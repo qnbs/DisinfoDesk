@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -196,7 +196,7 @@ export default defineConfig(() => {
             type: 'module',
           },
         }),
-      ],
+      ] as PluginOption[],
       build: {
         target: 'esnext',
         minify: 'esbuild',

@@ -3,18 +3,27 @@
 
 # ─── Supply-chain hardening ──────────────────────────────────────────────────
 # Block packages younger than 72h to mitigate supply-chain attacks
-# (see github.com/pnpm/pnpm — minimumReleaseAge introduced in v11).
+# (minimumReleaseAge introduced in pnpm v11).
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude: []
 
 # ─── Lifecycle-script allowlist (v11 default: blocked) ───────────────────────
-# Native build targets that we explicitly trust. Re-run `pnpm approve-builds`
-# after any dependency upgrade to catch new build scripts.
+# `onlyBuiltDependencies` is the broad allowlist for packages whose build
+# scripts may run during install. `allowBuilds` is the precise per-package
+# map maintained by `pnpm approve-builds` (true = run, false = skip silently).
 onlyBuiltDependencies:
   - "@tailwindcss/oxide"
-  - esbuild
   - "@swc/core"
+  - esbuild
   - onnxruntime-node
+  - sharp
+
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
+  sharp: true
+  core-js: false
+  protobufjs: false
 
 # ─── Peer-dependency resolution (no shamefully-hoist) ────────────────────────
 peerDependencyRules:

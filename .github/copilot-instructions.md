@@ -62,9 +62,9 @@
 ## Build, Test & CI/CD
 
 ### Dev Commands
-- `npm ci && npm run dev`: Vite on port 3000 (host 0.0.0.0).
-- `npm run lint` (max 300 warnings), `npm run typecheck` (non-blocking).
-- `npm run test:ci`: vitest single-run. `npm run build` → `npm run preview`.
+- `pnpm install --frozen-lockfile && pnpm run dev`: Vite on port 3000 (host 0.0.0.0).
+- `pnpm run lint` (max 300 warnings), `pnpm run typecheck` (non-blocking).
+- `pnpm run test:ci`: vitest single-run. `pnpm run build` → `pnpm run preview`.
 
 ### Vite Config
 - Dynamic `base` for GitHub Pages. Manual chunks: `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-icons`, `vendor-pdf`.

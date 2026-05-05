@@ -1,23 +1,36 @@
+# syntax=docker/dockerfile:1.7
 # ╔══════════════════════════════════════════════════════════════════╗
-# ║  DisinfoDesk — Production Docker Image                         ║
-# ║  Multi-stage build: Node build → Nginx serve                   ║
+# ║  DisinfoDesk — Production Docker Image (pnpm v11)              ║
+# ║  Multi-stage build: deps → build → nginx serve                 ║
 # ╚══════════════════════════════════════════════════════════════════╝
 
-# Stage 1: Build
+# Stage 1: Dependencies
+FROM node:22-alpine AS deps
+WORKDIR /app
+
+RUN corepack enable
+
+# Copy dependency files first for layer caching
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm config set store-dir /pnpm/store && \
+    pnpm install --frozen-lockfile
+
+# Stage 2: Build
 FROM node:22-alpine AS builder
 WORKDIR /app
 
-# Copy dependency files first for layer caching
-COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts
+RUN corepack enable
 
-# Copy remaining source
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
 COPY . .
 
 # Build production bundle
-RUN npm run build
+RUN pnpm run build
 
-# Stage 2: Serve with Nginx
+# Stage 3: Serve with Nginx
 FROM nginx:1.27-alpine AS production
 
 # Security: run as non-root

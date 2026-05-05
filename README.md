@@ -85,8 +85,8 @@ All keys are stored encrypted (AES-256-GCM) in a dedicated IndexedDB KeyVault wi
 ```bash
 git clone https://github.com/qnbs/DisinfoDesk.git
 cd DisinfoDesk
-npm ci
-npm run dev        # → http://localhost:3000
+pnpm install --frozen-lockfile
+pnpm run dev        # → http://localhost:3000
 ```
 
 Configure your AI provider API key in **Settings → Privacy & Data**.
@@ -94,13 +94,13 @@ Configure your AI provider API key in **Settings → Privacy & Data**.
 ### Commands
 
 ```bash
-npm run dev          # Dev server (Vite HMR, port 3000)
-npm run build        # Production build (manual chunks, CSP injection)
-npm run preview      # Preview production build
-npm run lint         # ESLint (max 300 warnings)
-npm run typecheck    # TypeScript strict check
-npm run test:ci      # Unit tests (Vitest)
-npm run e2e          # E2E tests (Playwright)
+pnpm run dev          # Dev server (Vite HMR, port 3000)
+pnpm run build        # Production build (manual chunks, CSP injection)
+pnpm run preview      # Preview production build
+pnpm run lint         # ESLint (max 300 warnings)
+pnpm run typecheck    # TypeScript strict check
+pnpm run test:ci      # Unit tests (Vitest)
+pnpm run test:e2e          # E2E tests (Playwright)
 ```
 
 ### Project Structure
@@ -163,7 +163,7 @@ Automated via GitHub Actions CI/CD pipeline:
 ### Contributing
 
 1. Fork → feature branch → make changes
-2. `npm run lint && npm run test:ci && npm run e2e`
+2. `pnpm run lint && pnpm run test:ci && pnpm run test:e2e`
 3. PR with [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, etc.)
 
 ### License
@@ -224,8 +224,8 @@ Alle Keys werden verschlüsselt (AES-256-GCM) mit SHA-256-Integritätsprüfung i
 ```bash
 git clone https://github.com/qnbs/DisinfoDesk.git
 cd DisinfoDesk
-npm ci
-npm run dev        # → http://localhost:3000
+pnpm install --frozen-lockfile
+pnpm run dev        # → http://localhost:3000
 ```
 
 KI-Anbieter-API-Key unter **Einstellungen → Datenschutz & Daten** konfigurieren.
@@ -233,13 +233,13 @@ KI-Anbieter-API-Key unter **Einstellungen → Datenschutz & Daten** konfiguriere
 ### Befehle
 
 ```bash
-npm run dev          # Dev-Server (Vite HMR, Port 3000)
-npm run build        # Produktions-Build (manuelle Chunks, CSP-Injection)
-npm run preview      # Produktions-Build Vorschau
-npm run lint         # ESLint (max. 300 Warnungen)
-npm run typecheck    # TypeScript Strict-Check
-npm run test:ci      # Unit-Tests (Vitest)
-npm run e2e          # E2E-Tests (Playwright)
+pnpm run dev          # Dev-Server (Vite HMR, Port 3000)
+pnpm run build        # Produktions-Build (manuelle Chunks, CSP-Injection)
+pnpm run preview      # Produktions-Build Vorschau
+pnpm run lint         # ESLint (max. 300 Warnungen)
+pnpm run typecheck    # TypeScript Strict-Check
+pnpm run test:ci      # Unit-Tests (Vitest)
+pnpm run test:e2e          # E2E-Tests (Playwright)
 ```
 
 ### Lizenz

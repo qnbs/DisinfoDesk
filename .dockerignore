@@ -14,3 +14,4 @@ test-results/
 __tests__/
 e2e/
 docs/
+.pnpm-store/

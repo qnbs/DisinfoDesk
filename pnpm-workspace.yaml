@@ -1,3 +1,14 @@
+allowBuilds:
+  '@google/genai': false
+  "@swc/core": true
+  core-js: false
+  esbuild: true
+  protobufjs: false
+  sharp: true
+
+# ─── Determinism & performance ───────────────────────────────────────────────
+autoInstallPeers: true
+dedupePeerDependents: true
 # pnpm v11 settings (camelCase) — replaces classic .npmrc.
 # Single-package repo: no 'packages:' list required.
 
@@ -18,13 +29,6 @@ onlyBuiltDependencies:
   - onnxruntime-node
   - sharp
 
-allowBuilds:
-  "@swc/core": true
-  esbuild: true
-  sharp: true
-  core-js: false
-  protobufjs: false
-
 # ─── Peer-dependency resolution (no shamefully-hoist) ────────────────────────
 peerDependencyRules:
   allowedVersions:
@@ -33,10 +37,6 @@ peerDependencyRules:
   ignoreMissing:
     - "@types/react"
     - "@types/react-dom"
-
-# ─── Determinism & performance ───────────────────────────────────────────────
-autoInstallPeers: true
-strictPeerDependencies: false
-dedupePeerDependents: true
 resolutionMode: highest
+strictPeerDependencies: false
 verifyDepsBeforeRun: warn

@@ -1,0 +1,33 @@
+# pnpm v11 settings (camelCase) — replaces classic .npmrc.
+# Single-package repo: no 'packages:' list required.
+
+# ─── Supply-chain hardening ──────────────────────────────────────────────────
+# Block packages younger than 72h to mitigate supply-chain attacks
+# (see github.com/pnpm/pnpm — minimumReleaseAge introduced in v11).
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude: []
+
+# ─── Lifecycle-script allowlist (v11 default: blocked) ───────────────────────
+# Native build targets that we explicitly trust. Re-run `pnpm approve-builds`
+# after any dependency upgrade to catch new build scripts.
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - esbuild
+  - "@swc/core"
+  - onnxruntime-node
+
+# ─── Peer-dependency resolution (no shamefully-hoist) ────────────────────────
+peerDependencyRules:
+  allowedVersions:
+    react: "19"
+    react-dom: "19"
+  ignoreMissing:
+    - "@types/react"
+    - "@types/react-dom"
+
+# ─── Determinism & performance ───────────────────────────────────────────────
+autoInstallPeers: true
+strictPeerDependencies: false
+dedupePeerDependents: true
+resolutionMode: highest
+verifyDepsBeforeRun: warn

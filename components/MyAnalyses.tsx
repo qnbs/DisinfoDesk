@@ -7,7 +7,7 @@ import {
   FileText, Search, Trash2, Download, SortAsc, SortDesc, ShieldCheck, BarChart3, Clock
 } from 'lucide-react';
 import {
-  Button, Card, Badge, PageHeader, PageFrame, EmptyState
+  Button, Card, Badge, PageHeader, PageFrame, EmptyState, AIDisclaimer
 } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppSelector } from '../store/hooks';
@@ -415,6 +415,7 @@ export const MyAnalyses: React.FC = () => {
         <StatsBar />
         <Toolbar />
         <AnalysesList />
+        <AIDisclaimer language={logic.language} />
       </PageFrame>
     </AnalysesContext.Provider>
   );

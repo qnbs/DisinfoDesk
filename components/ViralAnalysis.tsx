@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 const LazyTelemetryChart = React.lazy(() => import('./LazyTelemetryChart'));
 import {
-  Card, Button, PageFrame, PageHeader
+  Card, Button, PageFrame, PageHeader, AIDisclaimer
 } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setParams, resetParams } from '../store/slices/simulationSlice';
@@ -47,7 +47,7 @@ interface Particle {
 // --- 1. LOGIC HOOK ---
 
 const useViralAnalysisLogic = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   
@@ -98,7 +98,7 @@ const useViralAnalysisLogic = () => {
   const onBack = () => navigate('/');
 
   return {
-    t, params, rValue, past, future, canUndo, canRedo,
+    t, language, params, rValue, past, future, canUndo, canRedo,
     renderMode, setRenderMode,
     activeTool, setActiveTool,
     isPaused, setIsPaused,
@@ -540,11 +540,11 @@ const TacticalPanel: React.FC<{
 // --- 4. MAIN LAYOUT ---
 
 export const ViralAnalysis: React.FC = () => {
-    const { 
-        t, params, rValue, telemetry, setTelemetry, 
-        renderMode, setRenderMode, activeTool, setActiveTool, 
-        isPaused, setIsPaused, handleParamChange, applyScenario, 
-        handleReset, handleUndo, handleRedo, canUndo, canRedo 
+    const {
+        t, language, params, rValue, telemetry, setTelemetry,
+        renderMode, setRenderMode, activeTool, setActiveTool,
+        isPaused, setIsPaused, handleParamChange, applyScenario,
+        handleReset, handleUndo, handleRedo, canUndo, canRedo
     } = useViralAnalysisLogic();
 
     const updateStats = useCallback((infected: number, recovered: number) => {
@@ -674,6 +674,7 @@ export const ViralAnalysis: React.FC = () => {
                     </Card>
                 </div>
             </div>
+            <AIDisclaimer language={language} />
         </PageFrame>
     );
 };

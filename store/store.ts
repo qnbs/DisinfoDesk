@@ -1,9 +1,12 @@
 import { configureStore, combineReducers, UnknownAction, Reducer } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
-import { 
-  persistStore, 
-  persistReducer, 
-  FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER 
+import {
+  persistStore,
+  persistReducer,
+  createMigrate,
+  type MigrationManifest,
+  type PersistedState,
+  FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER
 } from 'redux-persist';
 import undoable, { excludeAction } from 'redux-undo';
 
@@ -24,20 +27,47 @@ import { listenerMiddleware } from './middleware/appListeners';
 import { rtkQueryErrorLogger } from './middleware/errorLogger';
 
 // --- Persistence Strategies ---
+//
+// Version bumps without a matching migration entry would silently keep stale
+// shapes. Each persistor below ships a MigrationManifest so future schema
+// changes can transform inbound state explicitly. Add a new numeric key when
+// you bump `version`; identity migrations are baselines for the current shape.
+
+const settingsMigrations: MigrationManifest = {
+  2: (state: PersistedState) => state,
+};
+
+const theoriesMigrations: MigrationManifest = {
+  2: (state: PersistedState) => state,
+  3: (state: PersistedState) => state,
+  4: (state: PersistedState) => state,
+};
+
+const uiMigrations: MigrationManifest = {
+  1: (state: PersistedState) => state,
+};
+
+const satireMigrations: MigrationManifest = {
+  1: (state: PersistedState) => state,
+};
+
+const migrateOpts = { debug: false } as const;
 
 const rootPersistConfig = {
   key: 'root_settings',
   version: 2,
   storage: dbService.reduxStorage,
-  whitelist: ['config', 'language', 'logs'], 
-  timeout: 5000, 
+  whitelist: ['config', 'language', 'logs'],
+  migrate: createMigrate(settingsMigrations, migrateOpts),
+  timeout: 5000,
 };
 
 const theoriesPersistConfig = {
   key: 'theory_data',
-  version: 4, 
+  version: 4,
   storage: dbService.reduxStorage,
-  whitelist: ['favorites', 'entitiesDe', 'entitiesEn'], 
+  whitelist: ['favorites', 'entitiesDe', 'entitiesEn'],
+  migrate: createMigrate(theoriesMigrations, migrateOpts),
   timeout: 10000,
 };
 
@@ -45,7 +75,17 @@ const uiPersistConfig = {
   key: 'ui_state',
   version: 1,
   storage: dbService.reduxStorage,
-  whitelist: ['chat', 'theoryDetails'], 
+  whitelist: ['chat', 'theoryDetails'],
+  migrate: createMigrate(uiMigrations, migrateOpts),
+  timeout: 5000,
+};
+
+const satirePersistConfig = {
+  key: 'satire_data',
+  version: 1,
+  storage: dbService.reduxStorage,
+  whitelist: ['data'],
+  migrate: createMigrate(satireMigrations, migrateOpts),
   timeout: 5000,
 };
 
@@ -61,7 +101,7 @@ const appReducer = combineReducers({
         filter: excludeAction(resetParams.type),
         syncFilter: true 
     }),
-    satire: satireReducer,
+    satire: persistReducer(satirePersistConfig, satireReducer),
     [aiApi.reducerPath]: aiApi.reducer,
 });
 

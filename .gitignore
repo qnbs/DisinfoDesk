@@ -35,3 +35,6 @@ make_data.cjs
 patch*.cjs
 patch*.js
 patch_*.js
+
+# Claude Code local state (per-developer permission allowlists, scheduled tasks)
+.claude/

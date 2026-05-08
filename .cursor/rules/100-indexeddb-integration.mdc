@@ -1,15 +1,20 @@
 ---
-description: Apply IndexedDB integration rules when touching persistence code to preserve encryption, TTL, and migration safety
-globs: services/dbService.ts,services/secureApiKeyService.ts,store/**/*.ts
+description: Preserve encryption TTL and migrations when editing IndexedDB or persist adapters
+globs:
+  - apps/web/services/dbService.ts
+  - apps/web/services/secureApiKeyService.ts
+  - apps/web/store/**/*.ts
 alwaysApply: false
 ---
 
-# IndexedDB Integration
+# IndexedDB & Persistenz
 
-- Persistenz nur ueber Service-Layer abstrahieren; keine direkten `indexedDB` Zugriffe aus UI-Komponenten.
-- Verschluesselungspfad beibehalten: AES-GCM fuer gespeicherte Nutzdaten und Schluesselmaterial.
-- Bei Schema-Aenderungen `DB_VERSION` sauber erhoehen und migrationssichere `onupgradeneeded` Logik schreiben.
-- Neue Stores/Indizes muessen Rueckwaertskompatibilitaet beachten und bestehende Daten nicht invalidieren.
-- TTL/Retention-Logik und Cleanup-Jobs nicht umgehen; neue Datentypen in Cleanup-Strategie aufnehmen.
-- Redux Persist Adapter in `@store/store.ts` und `dbService.reduxStorage` konsistent halten.
-- Nach Schema- oder Service-grenzen-Aenderungen: `graphify update .` fuer aktuellen Graph (`docs/GRAPHIFY_MCP.md`).
+- Keine direkten `indexedDB`-Aufrufe aus UI — nur über `apps/web/services/dbService.ts` und dokumentierte APIs.
+- Verschlüsselung (AES-GCM) und Integrität nicht schwächen; **DB_VERSION** / Upgrade-Pfad bei Schemaänderungen anpassen.
+- Redux-Persist: Adapter `dbService.reduxStorage`, Versionen und **MigrationManifest** in `apps/web/store/store.ts` bei Shape-Änderungen erhöhen.
+- TTL/Cleanup für neue Datentypen abbilden.
+- Nach relevanten Änderungen: `graphify update .` (siehe `docs/GRAPHIFY_MCP.md`).
+
+<example>
+Neuer Object Store → `onupgradeneeded`, Version bump, Migrationstest.
+</example>

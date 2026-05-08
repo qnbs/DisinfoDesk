@@ -1,0 +1,14 @@
+---
+alwaysApply: false
+---
+
+# MDC-Aktivierungsmodi (Referenz)
+
+| Modus | Frontmatter | Token-Tipp |
+|-------|-------------|------------|
+| **Always** | `alwaysApply: true` | Extrem kurz (Manifest nur); sonst Token-Tax |
+| **Auto** | `globs:` + `alwaysApply: false` | Nur wenn passende Dateien im Fokus |
+| **Agent** | präzise `description`, keine globs | Selten laden; Beschreibung = Hook für „Apply intelligently“ |
+| **Manual** | wie diese Datei: nur `alwaysApply: false` | Chat: `@902-mdc-activation-modes` |
+
+Kommagetrennte `globs`-Zeile ohne Leerzeichen nach Kommas; YAML-Listen oft robuster für `**/`-Pfade.

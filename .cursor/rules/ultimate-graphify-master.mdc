@@ -1,8 +1,8 @@
 ---
-description: Verweisdatei gemäß Nutzername; inhaltlich identisch zur Regel 860-graphify-master.mdc.
+description: Legacy filename stub pointing to canonical Graphify rule 860
 alwaysApply: false
 ---
 
-# Ultimate Graphify Master (Verweis)
+# ultimate-graphify-master
 
-Die verbindliche Agent-Regel liegt in **`860-graphify-master.mdc`** (alwaysApply). **Technische MCP-/CLI-Dokumentation:** `docs/GRAPHIFY_MCP.md`. Diese Datei dient der Auffindbarkeit des Namens `ultimate-graphify-master.mdc`.
+Inhaltlich ersetzt durch **`860-graphify-master.mdc`**. Nur für `@ultimate-graphify-master`-Aufrufe im Chat relevant.

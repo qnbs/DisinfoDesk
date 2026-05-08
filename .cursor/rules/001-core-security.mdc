@@ -1,16 +1,24 @@
 ---
-description: Enforce secure secret handling when editing app logic to prevent leaks and keep error telemetry actionable
-globs: *.*
+description: Protect secrets and telemetry when editing code so keys never leak and failures stay actionable
+globs:
+  - "**/*"
 alwaysApply: false
 ---
 
-# Core Security Baseline
+# Core Security (DisinfoDesk)
 
-- Secrets niemals hardcoden. API-Keys nur ueber sichere Stores (`.env` fuer Build-Zeit, KeyVault/IndexedDB fuer Runtime) laden.
-- Keine Credentials, Tokens, Schluessel oder personenbezogene Daten in Logs ausgeben.
-- Bei sicherheitsrelevanten Aenderungen existierende Schutzpfade respektieren: `@services/secureApiKeyService.ts`, `@services/dbService.ts`, `@utils/security.ts`.
-- Fehlerbehandlung muss deterministisch sein: kontrollierte Fehlertypen, klare User-Meldung, technische Ursache in strukturiertem Log.
-- `console.log` fuer Betriebsdaten vermeiden; falls noetig nur `console.warn`/`console.error` ohne Secrets und mit Kontext-ID.
-- Jede neue Netzwerkintegration braucht Timeout, Abort-Signal und explizite Fehlerklassifikation (`NETWORK_ERROR`, `HTTP_xxx`, Validation-Error).
-- User-Input vor Verarbeitung validieren/sanitizen (z. B. via Zod/DOMPurify je nach Datenfluss).
-- MCP- und Agent-Tool-Ausgaben duerfen keine Secrets, Keys oder personenbezogenen Rohdaten enthalten; Tool-Parameter nicht mit produktiven Credentials fuellen.
+- **API-Keys:** Niemals in Source, Kommentaren, Stores oder Logs. **Kein** Klartext-Key in `.env` für die SPA-Laufzeit — Projekt nutzt **KeyVault/IndexedDB** über `apps/web/services/secureApiKeyService.ts`. Build-/CI-Geheimnisse nur wo Pipeline es verlangt, nie ins Bundle.
+- Vertrauliche Daten nicht an MCP-Tools, Screenshots oder Paste schicken.
+- Fehlerbehandlung: strukturierte Codes (`NETWORK_ERROR`, HTTP-Status), Nutzer-Hinweis ohne Stack-Dumps in Produktion.
+- Logging: keine Secrets; Redux-Error-Logger nutzt Redaction — Pattern beibehalten (`apps/web/store/middleware/errorLogger.ts`).
+- Neue externe URLs: **CSP** in `apps/web/vite.config.ts` (`connect-src`) ergänzen.
+- Input: Sanitizing/Zod/DOMPurify je nach Pfad (`apps/web/utils/security.ts`).
+- Referenz: `apps/web/services/dbService.ts`, `apps/web/services/secureApiKeyService.ts`.
+
+<example>
+Neuer KI-Endpunkt → Key über Vault-API; URL in CSP; kein `console.log(apiKey)`.
+</example>
+
+<example type="invalid">
+`const key = process.env.GEMINI_KEY` in einer Komponente auslesen und an API senden.
+</example>

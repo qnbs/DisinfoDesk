@@ -1,16 +1,10 @@
 ---
-description: Konsultiere PRD und Instructions vor Architekturarbeit; nutze Graphify-MCP und weitere MCPs diszipliniert.
 alwaysApply: false
 ---
 
-# MCP und PRD Workflow
+# MCP, PRD & Bewusstseinsstrom
 
-- Vor architektonischen Aenderungen muss zwingend das Product Requirements Document konsultiert werden (`instructions.md` oder `PRD.md`).
-- Kontextuelle Erinnerungen und fortlaufende Erkenntnisse werden in `.notes/meeting_notes.md` als "Consciousness Stream" gepflegt.
-- **Graphify-MCP** (`.cursor/mcp.json`, Server `graphify`): Knowledge-Graph aus `graphify-out/graph.json`. **Kanonische Doku:** `docs/GRAPHIFY_MCP.md`. Tools u.a. `query_graph`, `get_node`, `get_neighbors`, `shortest_path`, `god_nodes`, `graph_stats`, `get_community`.
-- Geplante MCP-Server (Platzhalter, bei Bedarf aktivieren):
-  - Datenbank-MCP (Schema-Inspektion, Query-Diagnostik, Migrationskontrolle)
-  - GitHub-MCP (PR-Review, Issues, Checks, Release-Operations)
-  - Observability-MCP (Error-Triage, Laufzeitmetriken, Alert-Korrelation)
-  - Security-MCP (Dependency-Scanning, Secret-Leak-Checks, Policy-Drift)
-- Bei fehlendem PRD oder unklaren Anforderungen zuerst Rueckfrage stellen, dann erst strukturelle Aenderungen umsetzen.
+- Vor **strukturellen oder architektonischen** Änderungen **`instructions.md`** und **`PRD.md`** lesen; bei Lücken nachfragen.
+- Laufende Erkenntnisse / Decision-Log: **`.notes/meeting_notes.md`** („Consciousness Stream“) — kurz, datiert, ohne Secrets.
+- **Graphify MCP:** `.cursor/mcp.json` → Server `graphify`, Launcher `scripts/graphify-mcp.sh`; Kanon: `docs/GRAPHIFY_MCP.md`. Graph muss existieren: `graphify update .` vor erstem MCP-Nutzung nach Clone.
+- **Weitere MCPs (optional):** GitHub (PR/Issues), Postgres/DB, Observability — nur bei Bindings aktivieren; keine Tool-Namen erfinden.

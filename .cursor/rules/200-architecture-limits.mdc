@@ -1,15 +1,18 @@
 ---
-description: Enforce KISS and DRY during implementation to keep modules maintainable and prevent oversized files
-globs: *.*
+description: Enforce KISS DRY and file-size discipline during implementation and refactors
+globs:
+  - "**/*"
 alwaysApply: false
 ---
 
-# Architekturgrenzen (KISS + DRY)
+# Architekturgrenzen
 
-- Bevorzuge einfache, nachvollziehbare Loesungen (KISS) vor abstrahierten Mehrschichtkonstrukten ohne klaren Mehrwert.
-- Vermeide doppelte Logik (DRY): gemeinsame Hilfsfunktionen in `utils/` oder `services/` extrahieren.
-- Zielgroesse pro Datei: 200-700 Zeilen. Ueberschreitet eine Datei den Bereich, muss sie entlang fachlicher Grenzen aufgeteilt werden.
-- Komplexe Business-Logik niemals tief in JSX oder Routing-Definitionen einbetten; in testbare Funktionen auslagern.
-- Komponenten bleiben UI-zentriert; Datenzugriff, Validierung und Integrationen im Service-/Store-Layer halten.
-- Bei Refactors: oeffentliche Schnittstellen stabil halten oder Migration explizit dokumentieren.
-- Cross-Module-Navigation und Impact-Analyse: Graphify (`docs/GRAPHIFY_MCP.md`, `860-graphify-master.mdc`) vor breitem Blind-Scan nutzen.
+- **KISS** vor unnötigen Abstraktionen; **DRY** — gemeinsame Logik nach `apps/web/utils/` oder `apps/web/services/`.
+- **Dateigröße:** Ziel 200–700 Zeilen; darüber entlang fachlicher Grenzen splitten (Tests anpassen).
+- Geschäftslogik nicht in JSX/Routing-Tiefe; testbare Hilfen extrahieren.
+- UI bleibt darstellungsnah; Datenflüsse über Store/Services.
+- Cross-Module-Auswirkungen: Graphify (`860-graphify-master.mdc`, `docs/GRAPHIFY_MCP.md`) statt blindem Voll-Repo-Scan.
+
+<example>
+700+ Zeilen in einer Page → Unterkomponenten + Hooks + Services auslagern.
+</example>

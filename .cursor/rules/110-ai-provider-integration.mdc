@@ -1,15 +1,25 @@
 ---
-description: Govern AI provider integration changes when editing model services to keep validation, fallback, and safety consistent
-globs: services/ai*Service.ts,services/geminiService.ts,store/api/**/*.ts,utils/security.ts
+description: Keep AI calls bounded validated and provider-agnostic when editing model services or RTK AI API
+globs:
+  - apps/web/services/aiCostService.ts
+  - apps/web/services/aiGuardService.ts
+  - apps/web/services/aiProviderService.ts
+  - apps/web/services/aiValidationSchemas.ts
+  - apps/web/services/geminiService.ts
+  - apps/web/services/localFallbackService.ts
+  - apps/web/store/api/**/*.ts
 alwaysApply: false
 ---
 
-# AI Provider Integration
+# AI-Provider
 
-- Neue Provider nur im Service-Layer anbinden, nicht direkt in Komponenten.
-- API-Keys immer ueber `@services/secureApiKeyService.ts` beziehen; niemals im Store-State persistieren.
-- Jede Provider-Request benoetigt: Timeout, Abort, Retry-Strategie (falls fachlich erlaubt), Fehler-Mapping.
-- Antwortdaten strikt validieren (Schema/Type Guards), bevor sie in UI oder Persistenz fliessen.
-- Fallback-Pfade (lokal/offline) duplizieren nicht die gleiche Prompt- oder Sanitizing-Logik; gemeinsame Utility-Funktionen extrahieren.
-- Provider-spezifische Endpunkte/Modelnamen zentralisieren und nicht hart im Komponentenbaum verteilen.
-- Cross-Module-Auswirkungen neuer Provider-Pfade: vor breitem Suchen Graphify nutzen (`docs/GRAPHIFY_MCP.md`).
+- **Kein** `@google/genai` außerhalb `apps/web/services/geminiService.ts`.
+- Provider-Routing in `apps/web/services/aiProviderService.ts` / RTK `apps/web/store/api/aiApi.ts`; Komponenten nur über Hooks/Thunk.
+- Keys nur aus `apps/web/services/secureApiKeyService.ts`; nie im Redux-State persistieren.
+- Antworten mit **Zod**/Schemas validieren (`aiValidationSchemas`), Timeouts/Abort, klares Fehler-Mapping.
+- Lokaler Fallback: schwere Bundles lazy laden; keine doppelte Sanitize-Logik — gemeinsame Hilfen nutzen.
+- Cross-Module: vor breiter Suche Graphify MCP/CLI (`docs/GRAPHIFY_MCP.md`).
+
+<example>
+Neuer Endpoint → Schema erweitern, Provider-Funktion zentral, ein Test mit gemocktem `fetch`.
+</example>

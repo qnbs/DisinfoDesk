@@ -35,7 +35,8 @@
     "test:e2e:ui": "pnpm exec playwright test --config ./apps/web/playwright.config.ts --ui",
     "test:coverage": "vitest run --config ./apps/web/vitest.config.ts --coverage",
     "predeploy": "pnpm run lint && pnpm run typecheck && pnpm run build",
-    "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: apps/web/dist/bundle-stats.html'"
+    "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: apps/web/dist/bundle-stats.html'",
+    "graphify:update": "graphify update ."
   },
   "dependencies": {
     "@google/genai": "^1.51.0",

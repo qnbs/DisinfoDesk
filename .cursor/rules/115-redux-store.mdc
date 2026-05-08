@@ -1,0 +1,18 @@
+---
+description: Keep Redux slices migrations and RTK Query boundaries consistent when editing store code
+globs:
+  - apps/web/store/**/*.ts
+alwaysApply: false
+---
+
+# Redux Store
+
+- Slices unter `apps/web/store/slices/`; öffentliche Actions/Typen stabil halten oder Migration dokumentieren.
+- **redux-persist:** Pro Partition `version`, `whitelist`, `createMigrate` — siehe `@apps/web/store/store.ts` und `apps/web/store/migrations/`.
+- RTK Query nur in `@apps/web/store/api/`; `fakeBaseQuery`-Pattern beibehalten.
+- `redux-undo` nur für Simulation-Slice; nicht auf andere Reducer ausweiten ohne Konzept.
+- Listener/Middleware: `@apps/web/store/middleware/` — Seiteneffekte nicht in UI duplizieren.
+
+<example>
+Neues persistiertes Feld → Version erhöhen, Migration hinzufügen, Whitelist ergänzen.
+</example>

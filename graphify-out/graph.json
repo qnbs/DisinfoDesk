@@ -4989,8 +4989,8 @@
       "source_file": "apps/web/components/ConsentGuard.tsx",
       "source_location": "L18",
       "weight": 1.0,
-      "_src": "consentguard_consentguard",
-      "_tgt": "hooks_useappdispatch",
+      "_src": "hooks_useappdispatch",
+      "_tgt": "consentguard_consentguard",
       "source": "hooks_useappdispatch",
       "target": "consentguard_consentguard"
     },

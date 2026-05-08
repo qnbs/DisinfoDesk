@@ -1,7 +1,7 @@
 # Graph Report - DisinfoDesk  (2026-05-08)
 
 ## Corpus Check
-- 115 files · ~777,948 words
+- 115 files · ~777,965 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

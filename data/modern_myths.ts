@@ -83,7 +83,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't32',
     title: 'Monster von Loch Ness',
-    shortDescription: 'Surgeon\'s Photograph (1934, gestanden 1994: Spielzeug-U-Boot + Plastikkopf). Trotzdem: Sonar-Expeditionen (1987 Operation Deepscan, 2023 Largest Loch Ness Search), eDNA-Analyse 2019 (Ergebnis: sehr große Aale möglich). Plesiosaurier-Hypothese biologisch absurd (Kaltblüter in 6°C-See). Schottlands Nr.1-Tourismusmagnet mit £41M/Jahr. Perfekte Symbiose aus Mythos und Ökonomie.',
+    shortDescription: 'Surgeon\'s Photograph (1934; 1994 als Spielzeug-U-Boot mit Plastikkopf bekannt geworden). Sonar-Expeditionen (1987 Operation Deepscan, 2023 Largest Loch Ness Search) und eine eDNA-Analyse 2019 (Universität Otago, Gemmell et al.) ergaben hohe Aal-Konzentrationen, keine Reptilien-DNA. Eine Plesiosaurier-Population wäre in einem 6°C-See thermodynamisch nicht haltbar (Plesiosaurier-Stoffwechsel-Studien, Bernard et al., Science 2010). Schottlands meistbesuchte Sehenswürdigkeit, geschätzte £41 Mio. Jahresumsatz.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 92,
@@ -297,7 +297,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't32',
     title: 'Loch Ness Monster',
-    shortDescription: 'Surgeon\'s Photograph (1934, confessed 1994: toy submarine + plastic head). Despite this: sonar expeditions (1987 Operation Deepscan, 2023 Largest Loch Ness Search), eDNA analysis 2019 (result: very large eels possible). Plesiosaur hypothesis biologically absurd (cold-blooded in 6°C lake). Scotland\'s #1 tourist magnet at £41M/year. Perfect symbiosis of myth and economics.',
+    shortDescription: 'Surgeon\'s Photograph (1934; revealed in 1994 as a toy submarine with a plastic head). Sonar expeditions (1987 Operation Deepscan, 2023 Largest Loch Ness Search) and a 2019 eDNA analysis (University of Otago, Gemmell et al.) returned high eel concentrations and no reptilian DNA. A plesiosaur population would not be thermodynamically viable in a 6°C lake (plesiosaur metabolism studies, Bernard et al., Science 2010). Scotland\'s most visited attraction, estimated £41M annual revenue.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 92,

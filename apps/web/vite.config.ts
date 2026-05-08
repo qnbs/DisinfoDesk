@@ -244,7 +244,9 @@ export default defineConfig(() => {
       resolve: {
         alias: {
           '@': path.resolve(__dirname, '.'),
-        }
-      }
+          /** Workspace package stub (siehe packages/ui) — CSS @import @domain/ui/theme.css */
+          '@domain/ui': path.resolve(__dirname, '../../packages/ui/src'),
+        },
+      },
     };
 });

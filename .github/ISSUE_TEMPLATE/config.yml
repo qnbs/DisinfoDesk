@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussion
+    url: https://github.com/qnbs/DisinfoDesk/discussions
+    about: Questions, ideas, and open-ended conversation. Issues are for actionable bugs, features, and bias reports only.
+  - name: Security Vulnerability
+    url: https://github.com/qnbs/DisinfoDesk/blob/main/SECURITY.md
+    about: Found a security issue? Do NOT file a public issue — see SECURITY.md for the private disclosure process.

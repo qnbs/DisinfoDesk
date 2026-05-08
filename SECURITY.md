@@ -1,0 +1,74 @@
+# Security Policy
+
+DisinfoDesk takes security seriously. This document explains how to report a vulnerability and what to expect.
+
+## Supported Versions
+
+| Version | Supported          |
+|---------|--------------------|
+| 2.0.x   | ✅ active support  |
+| 1.x     | ❌ end-of-life     |
+
+Security fixes are backported only to the latest 2.x minor.
+
+## Reporting a Vulnerability
+
+**Do not file public GitHub issues for security reports.** Instead, contact the maintainer privately:
+
+- **Email:** 155236708+qnbs@users.noreply.github.com
+- **Subject prefix:** `[security] DisinfoDesk:`
+
+Please include:
+
+1. A description of the issue and its impact.
+2. Reproduction steps (URL, browser, version, console output).
+3. Whether the issue is already public anywhere.
+4. Your preferred disclosure timeline (default: 90 days).
+
+You will receive an acknowledgement within 7 days and an initial assessment within 14 days. If the report is confirmed, a fix is targeted within 30–90 days depending on severity, with the tightest window for actively exploited issues.
+
+## Disclosure Policy
+
+We follow **coordinated disclosure**: we will work with you on a fix, agree on a publication date, and credit you (if you wish) in the release notes and the GitHub Security Advisory. The default embargo is 90 days from initial report, shortened only if the issue is already public or actively exploited.
+
+## In Scope
+
+DisinfoDesk is a **client-only PWA** (no backend, no server). The threat model centers on:
+
+- **Client-side XSS** in any component that renders user-controlled or AI-returned content.
+- **CSP bypasses** via inline scripts, plugin XSS, or unsafe `dangerouslySetInnerHTML` usage.
+- **Crypto correctness** in `services/secureApiKeyService.ts` (AES-256-GCM, IV randomness, integrity HMAC).
+- **API-key leakage** through error messages, telemetry, console output, IndexedDB exposure, or storage in `localStorage`/`sessionStorage`.
+- **Service Worker poisoning** — cache attacks, SW update bypasses, response tampering.
+- **Prompt-injection escapes** in `services/aiGuardService.ts` that allow AI output to bypass DOMPurify.
+- **Supply chain** — dependency-confusion, lockfile tampering, malicious post-install hooks.
+- **Tauri desktop** — IPC security, `tauri.conf.json` CSP, file-system access boundaries.
+
+## Out of Scope
+
+- **Network-level attacks** against the user's own ISP, browser, or operating system — those are not in our control.
+- **Self-exploits** — actions a user takes against their own browser DevTools (Redux DevTools dispatching, IndexedDB editing) are not vulnerabilities.
+- **API-provider issues** — bugs in Google Gemini, xAI Grok, Anthropic Claude, or Ollama. Report those upstream.
+- **Theoretical attacks without a concrete reproduction** — please demonstrate impact.
+- **Vulnerabilities in unsupported versions** (1.x).
+- **Denial of service via large user input** — the app is single-user and client-only; the user can refresh.
+
+## Hardening Already in Place
+
+For context, the following defenses are already shipped:
+
+- AES-256-GCM with per-encryption fresh IV + SHA-256 integrity HMAC for API-key storage.
+- Strict CSP injected at build time via `vite.config.ts` `cspPlugin`.
+- Permissions-Policy disabling camera, microphone, geolocation, payment APIs.
+- DOMPurify-based sanitization in `services/aiGuardService.ts` for all AI-returned HTML.
+- Per-provider API-key format validation (Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`).
+- Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.
+- No third-party trackers, no analytics, no cookies.
+
+See `docs/SYSTEM_AUDIT_2026-05-07.md` for the most recent security audit.
+
+## Recognition
+
+Researchers who report valid vulnerabilities are credited in the relevant release notes and GitHub Security Advisory unless they request anonymity.
+
+We do not currently offer monetary bounties.

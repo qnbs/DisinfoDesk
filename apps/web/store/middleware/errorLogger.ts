@@ -37,13 +37,9 @@ export const rtkQueryErrorLogger: Middleware = (api: MiddlewareAPI) => (next) =>
       type: 'error'
     }));
 
-    // eslint-disable-next-line no-console
     console.groupCollapsed(`%c 🚨 Redux Error: ${errorCode}`, 'color: #ef4444; font-weight: bold;');
-    // eslint-disable-next-line no-console
     console.log('Action:', action);
-    // eslint-disable-next-line no-console
     console.log('Message:', errorMessage);
-    // eslint-disable-next-line no-console
     console.groupEnd();
   }
 

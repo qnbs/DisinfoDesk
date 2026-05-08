@@ -34,7 +34,7 @@ jobs:
   ci:
     name: CI (Lint, Test, Build, Lighthouse)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository

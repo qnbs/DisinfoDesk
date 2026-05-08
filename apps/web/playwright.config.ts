@@ -6,7 +6,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: process.env.CI ? 'github' : 'html',
+  // In CI: GitHub-Annotations + HTML-Report unter ./playwright-report (Artifact-Upload im Workflow)
+  reporter: process.env.CI
+    ? [
+        ['github'],
+        ['html', { outputFolder: 'playwright-report', open: 'never' }],
+      ]
+    : [['html', { open: 'on-failure' }]],
   timeout: 30_000,
 
   use: {

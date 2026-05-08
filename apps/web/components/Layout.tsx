@@ -19,6 +19,7 @@ import {
 import { syncStaticData } from '../store/slices/theoriesSlice';
 import { OmniSearch } from './OmniSearch';
 import { OnboardingTour } from './OnboardingTour';
+import { ConsentGuard } from './ConsentGuard';
 import { WhatsNewModal } from './ui/WhatsNewModal';
 import { playSound, haptic } from '../utils/microInteractions';
 
@@ -513,7 +514,9 @@ export const Layout: React.FC = () => {
             className="flex-1 w-full overflow-y-auto relative z-10 custom-scrollbar overscroll-contain pb-[80px] md:pb-0"
         >
             <Suspense fallback={<ContentLoader />}>
-              <Outlet />
+              <ConsentGuard>
+                <Outlet />
+              </ConsentGuard>
             </Suspense>
         </div>
       </main>

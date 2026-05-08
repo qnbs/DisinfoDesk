@@ -8286,8 +8286,8 @@
       "source_file": "apps/web/services/aiValidationSchemas.ts",
       "source_location": "L235",
       "weight": 1.0,
-      "_src": "aivalidationschemas_validatetheoryenrichment",
-      "_tgt": "aiguardservice_sanitizeaioutput",
+      "_src": "aiguardservice_sanitizeaioutput",
+      "_tgt": "aivalidationschemas_validatetheoryenrichment",
       "source": "aiguardservice_sanitizeaioutput",
       "target": "aivalidationschemas_validatetheoryenrichment"
     },

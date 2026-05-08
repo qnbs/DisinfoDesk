@@ -38,7 +38,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't14',
     title: 'Project Blue Beam',
-    shortDescription: 'NASA würde mittels Satelliten-Hologrammen eine falsche Alien-Invasion oder Messias-Rückkehr inszenieren, um globale Massenpanik und NWO-Akzeptanz zu erzwingen. Technisch absurd, aber langlebiges Motiv in Endzeitszenarien (Serge Monast 1994). Erlebt durch UAP-Diskurs Renaissance.',
+    shortDescription: 'Behauptung, NASA werde mittels Satelliten-Hologrammen eine falsche Alien-Invasion oder Messias-Rückkehr inszenieren, um globale Massenpanik und NWO-Akzeptanz zu erzwingen. Eine Hologramm-Projektion auf Atmosphärenmaßstab erfordert kohärente Lichtquellen und eine refraktive Trägerschicht, die der Atmosphäre fehlt (vgl. Optik-Lehrbücher zur Volumetrik). Quebec-Journalist Serge Monast formulierte das Motiv 1994; UAP-Hearings ab 2023 reaktivierten die Erzählung.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 58,
@@ -208,7 +208,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't14',
     title: 'Project Blue Beam',
-    shortDescription: 'NASA would use satellite holograms to stage a fake alien invasion or messiah return, forcing global mass panic and NWO acceptance. Technically absurd but long-lived motif in apocalyptic scenarios (Serge Monast 1994). Experiencing renaissance through UAP discourse.',
+    shortDescription: 'Claim that NASA will stage a fake alien invasion or messiah return via satellite holograms to force global mass panic and NWO acceptance. Atmospheric-scale holographic projection would require coherent light sources and a refractive medium that the atmosphere does not provide (cf. textbook volumetric optics). Quebec journalist Serge Monast formulated the motif in 1994; UAP hearings from 2023 reactivated the narrative.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 58,

@@ -1,5 +1,3 @@
-# Contributing to DisinfoDesk
-
 This guide is the **maintainer- and contributor-facing** counterpart to the user-oriented [`README.md`](README.md).  
 **Canonical documentation map:** [`docs/INDEX.md`](docs/INDEX.md).
 
@@ -29,6 +27,7 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 - Read **[`instructions.md`](instructions.md)** (execution norm) and relevant sections of **[`PRD.md`](PRD.md)** before larger changes.
 - Prefer **small, reviewable PRs** over bulk refactors unless coordinated.
 - **Never** commit API keys, tokens, real PII, or screenshots containing secrets (see §9).
+- Daten- und Tone-Beiträge für Theorien/Medien folgen [**`apps/web/data/STYLE_GUIDE.md`**](apps/web/data/STYLE_GUIDE.md).
 
 ---
 
@@ -71,23 +70,21 @@ For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible.
 
 ## 4. TypeScript (`tsconfig.json`)
 
-**Location:** root [`tsconfig.json`](tsconfig.json) (single config; no `src/` folder — app lives at repo root).
+**App-Config:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`pnpm run typecheck` nutzt `-p apps/web/tsconfig.json`). Root-[`tsconfig.json`](tsconfig.json) kann weiterhin als Einstieg/`extends` existieren.
 
 | Setting | Rationale |
 | --- | --- |
 | **`strict`: true** | Non-negotiable type safety baseline. |
 | **`moduleResolution`: `"bundler"`** | Matches Vite + native ESM. |
 | **`jsx`: `"react-jsx"`** | React 19 automatic JSX runtime. |
-| **`paths` → `@/*`** | Alias to repo root — consistent with Vite `resolve.alias`. |
-| **`allowImportingTsExtensions`: true** | Used with `noEmit` + bundler workflow. |
-| **`skipLibCheck`: true** | Faster builds; upstream `.d.ts` noise tolerated. |
+| **`paths` → `@/*`** | Alias relativ zu `apps/web/` — wie in `apps/web/vite.config.ts` `resolve.alias`. |
+| **`skipLibCheck`: true** | Schnellere Builds; Rauschen in Upstream-`.d.ts` toleriert. |
 
-**Excluded from `tsc --noEmit`** (see `exclude` array):
+**Excluded from `tsc --noEmit`** (siehe `exclude`):
 
-- `vitest.config.ts`, `vitest.setup.ts` — configured for Vitest, not the app compile graph.
-- `__tests__/`, `e2e/` — tested by Vitest / Playwright runners; exclusion avoids pulling test-only globals into the app typecheck.
+- `vitest.config.ts`, `vitest.setup.ts`, `__tests__/`, `e2e/` — Test-Runner, nicht App-Graph.
 
-If you add new **root-level** config files that confuse `tsc`, extend `exclude` deliberately rather than weakening `strict`.
+Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `strict` nicht abschwächen.
 
 ---
 
@@ -107,9 +104,9 @@ If you add new **root-level** config files that confuse `tsc`, extend `exclude` 
 
 | Layer | Command | Notes |
 | --- | --- | --- |
-| **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministic tests only. |
-| **Coverage** | `pnpm run test:coverage` | Optional locally; CI uploads coverage from `test:ci -- --coverage`. |
-| **E2E** | `pnpm run test:e2e` | Playwright under `e2e/`; install browsers via `pnpm exec playwright install chromium` (see CI). |
+| **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
+| **Coverage** | `pnpm run test:coverage` | Artefakt liegt unter `apps/web/coverage/` (CI entsprechend). |
+| **E2E** | `pnpm run test:e2e` | Playwright unter `apps/web/e2e/`; Config `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
 
@@ -121,12 +118,12 @@ If you add new **root-level** config files that confuse `tsc`, extend `exclude` 
 
 | File | Role |
 | --- | --- |
-| [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: collects against `./dist`, category thresholds, optional audits, **resource size ceilings in bytes** for scripts/total. |
+| [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: **`staticDistDir: "./apps/web/dist"`**, Kategorie-Schwellen, optionale Audits, **Resource-Limits in Bytes** für Scripts/Gesamt. |
 | [`budget.json`](budget.json) | **Performance budgets** consumed by LHCI (`budgetPath` in CI) — **kilobytes** for `resourceSizes` (e.g. script `1500` ≈ 1.5 MB). |
 
 **Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and verify Lighthouse still passes (job may `continue-on-error: true` — still treat regressions seriously).
 
-**Note:** LHCI uses `staticDistDir: "./dist"` and URL `http://localhost/` — the action serves the built folder; no manual server step is required in CI.
+**Note:** CI baut mit Vite aus `apps/web/`; der LHCI-Schritt dient den Artefakten unter `./apps/web/dist`.
 
 ---
 
@@ -204,3 +201,15 @@ Fragen und Architektur-Diskussionen: bitte an Maintainer-Issues oder interne Pro
 ---
 
 *Thank you for helping improve media literacy tooling.*
+
+---
+
+## Anhang — Beiträge zu Datensatz & Naming (von upstream/main)
+
+> **Sensibles Thema:** Inhalte folgen [`apps/web/data/STYLE_GUIDE.md`](apps/web/data/STYLE_GUIDE.md) — neutrale, evidenzbasierte Formulierung.
+
+**Branch-Namen:** `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `data/` — siehe Governance-Templates unter `.github/`.
+
+**Einzeltests:** Vitest — `pnpm exec vitest run apps/web/__tests__/...` · Playwright — `pnpm exec playwright test --config apps/web/playwright.config.ts`.
+
+**Responsible disclosure:** [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

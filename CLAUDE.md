@@ -141,3 +141,5 @@ After modifying code, run `graphify update .` (or `pnpm run graphify:update`) to
 - `PRD.md` — product requirements
 - `docs/INDEX.md` — central documentation map
 - `.cursor/rules/` — agent guardrails (security, IndexedDB, AI providers, architecture limits, testing, MCP/PRD, Graphify)
+- **Router consent:** `ConsentGuard` (`apps/web/components/ConsentGuard.tsx`) — erzwingt Alters- und Datenschutz-Zustimmung vor sichtbarem Routen-Inhalt; mit `App.tsx` / `OnboardingTour` verdrahtet lassen.
+

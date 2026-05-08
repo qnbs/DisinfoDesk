@@ -7,7 +7,7 @@ import {
   Search, ArrowRight, ArrowLeft, CheckCircle2, Download, AlertTriangle, ShieldCheck, FileText, Brain, ClipboardList, BarChart3, Award, ExternalLink, ChevronRight
 } from 'lucide-react';
 import {
-  Button, Card, PageHeader, PageFrame, Badge
+  Button, Card, PageHeader, PageFrame, Badge, AIDisclaimer
 } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppSelector } from '../store/hooks';
@@ -382,6 +382,8 @@ const AnalysisStep: React.FC = () => {
           </ul>
         </Card>
       )}
+
+      <AIDisclaimer language={language} />
     </div>
   );
 };
@@ -433,6 +435,8 @@ const VerdictStep: React.FC = () => {
           </div>
         </Card>
       )}
+
+      <AIDisclaimer language={language} />
     </div>
   );
 };

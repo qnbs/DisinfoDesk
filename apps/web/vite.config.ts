@@ -161,6 +161,9 @@ export default defineConfig(() => {
             icons: [
               { src: 'public/icons/icon.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'any' },
               { src: 'public/icons/icon-maskable.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'maskable' },
+              { src: 'public/icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
+              { src: 'public/icons/icon-512.png', type: 'image/png', sizes: '512x512', purpose: 'any' },
+              { src: 'public/icons/icon-maskable-512.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
             ],
             screenshots: [
               {

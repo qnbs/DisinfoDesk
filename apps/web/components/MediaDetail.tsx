@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useSettings } from '../contexts/SettingsContext';
-import { Button, Card, Badge, PageFrame, PageHeader } from './ui/Common';
+import { Button, Card, Badge, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { ReferencesModal } from './ui/ReferencesModal';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -402,6 +402,7 @@ export const MediaDetail: React.FC = () => {
                 <MediaDetailAnalysis />
                 <MediaDetailConnections />
             </div>
+            <AIDisclaimer language={references.language} />
 
             <ReferencesModal
                 isOpen={references.isReferencesOpen}

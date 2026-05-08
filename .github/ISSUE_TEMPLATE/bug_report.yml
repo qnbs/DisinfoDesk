@@ -1,0 +1,87 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly.
+title: "[bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report! Please fill out as much of this template as you can.
+        For security vulnerabilities, do **not** file a public issue — see [SECURITY.md](https://github.com/qnbs/DisinfoDesk/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: When I clicked X, I expected Y but got Z.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal, deterministic steps. Include URLs/hashes where relevant.
+      placeholder: |
+        1. Go to /#/dashboard
+        2. Click on...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser version, OS, screen size, anything relevant. For PWA installs, mention "installed" vs "browser tab".
+      placeholder: |
+        Chrome 138, macOS 14.5, 1440×900
+        Installed as PWA: yes/no
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Console output / errors
+      description: Open DevTools → Console and paste anything red. Strip API keys before pasting.
+      render: shell
+
+  - type: input
+    id: version
+    attributes:
+      label: DisinfoDesk version
+      description: Found in Settings → About, or check the URL/release notes.
+      placeholder: "2.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (your assessment)
+      options:
+        - "Low — annoying, has workaround"
+        - "Medium — feature partially broken"
+        - "High — feature unusable"
+        - "Critical — data loss / app unusable"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Pre-flight checks
+      options:
+        - label: I searched [existing issues](https://github.com/qnbs/DisinfoDesk/issues?q=is%3Aissue) and this isn't a duplicate.
+          required: true
+        - label: I am not reporting a security vulnerability (those go to SECURITY.md).
+          required: true

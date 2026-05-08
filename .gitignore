@@ -42,3 +42,6 @@ graphify-out/cache/
 # Turbo / lokale Notizen
 .turbo/
 .notes/
+
+# Claude Code local state (per-developer permission allowlists, scheduled tasks)
+.claude/

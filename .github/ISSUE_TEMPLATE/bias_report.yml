@@ -1,0 +1,80 @@
+name: Bias / tone report
+description: Report a theory or media entry that violates the dataset style guide.
+title: "[bias] "
+labels: ["bias-report", "data", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the dataset neutral and evidence-based.
+        Please review [`data/STYLE_GUIDE.md`](https://github.com/qnbs/DisinfoDesk/blob/main/data/STYLE_GUIDE.md) — the seven rules — before filing.
+
+  - type: input
+    id: entry_id
+    attributes:
+      label: Entry ID
+      description: e.g. "t1" for theory, "m6" for media. Found in URL after `#/theory/` or `#/media/`.
+      placeholder: t1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - "DE"
+        - "EN"
+        - "Both"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problematic
+    attributes:
+      label: Problematic sentence (verbatim)
+      description: Copy the exact sentence(s) you find biased. One block per sentence.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested rewrite
+      description: Your proposed neutral, evidence-based replacement. Keep the underlying factual claim intact.
+      render: markdown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: rule_violated
+    attributes:
+      label: Which style-guide rule does the current text violate?
+      options:
+        - "Rule 1 — Describe, don't diagnose"
+        - "Rule 2 — Persistence is data, not pathology"
+        - "Rule 3 — Cite, don't editorialize"
+        - "Rule 4 — Equivalent register EN/DE"
+        - "Rule 5 — Quote rather than paraphrase hostility"
+        - "Rule 6 — Separate harm assessment from belief assessment"
+        - "Rule 7 — Plain prose, no scare quotes or rhetorical questions"
+        - "Multiple / unclear"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Reasoning
+      description: Brief explanation. Why does the current phrasing violate the rule? Optionally link external sources for the factual claim.
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Pre-flight checks
+      options:
+        - label: I read [`data/STYLE_GUIDE.md`](https://github.com/qnbs/DisinfoDesk/blob/main/data/STYLE_GUIDE.md) and my report references a specific rule.
+          required: true
+        - label: My suggested rewrite preserves the factual claim — it changes tone, not substance.
+          required: true

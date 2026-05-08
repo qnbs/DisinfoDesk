@@ -4,7 +4,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't3',
     title: 'Reptiloide',
-    shortDescription: 'David Ickes Signaturtheorie: Shapshifting-Reptilien (Draco-Rasse) infiltrieren Elite-Positionen. Fusion aus antisemitischen Tropes (Blutlinien, Kontrolle) mit Sci-Fi-Ästhetik. Psychologisch: Dehumanisierung von Machthabern, Externalisierung von Schuld. Gefährlich durch othering-Dynamik, kulturell absurd.',
+    shortDescription: 'David Ickes Signaturtheorie (ab 1998): Shapeshifting-Reptilien einer „Draco-Rasse" hätten Elite-Positionen infiltriert. Strukturell baut die Erzählung antisemitische Tropes (verborgene Blutlinien, weltweite Kontrolle) in Science-Fiction-Bildsprache ein; das Vorläufer-Schema der „Protokolle der Weisen von Zion" (1903) ist in der Forschung dokumentiert (Cohn 1967; Barkun, „A Culture of Conspiracy", 2003).',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 48,
@@ -15,7 +15,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't10',
     title: 'Hohle Erde',
-    shortDescription: 'Hollow-Earth-Hypothese: Agartha-Zivilisation + innere Sonne + polare Öffnungen. Wurzeln in 17. Jh. (Edmond Halley), popularisiert durch Symmes (1818) und Nazi-Mythen (Admiral Byrd). Seismologie widerlegt (feste Masse). Jules-Verne-Ästhetik, harmlose Phantastik, geografisch absurd.',
+    shortDescription: 'Hypothese eines hohlen Erdinneren mit Agartha-Zivilisation, innerer Sonne und polaren Eintrittsöffnungen. Wurzeln im 17. Jh. (Edmond Halley, 1692), popularisiert durch John Cleves Symmes (1818) und Nachkriegs-Erzählungen um Admiral Byrd. Seismische Daten zeigen einen festen Eisen-Nickel-Kern (PREM-Erdmodell, Dziewonski/Anderson 1981). Kulturell anhaltend in Verne-Tradition; einzelne Stränge zirkulieren in rechtsesoterischen Strömungen (vgl. Goodrick-Clarke 2002).',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 34,
@@ -39,7 +39,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't22',
     title: 'Simulations-Theorie',
-    shortDescription: 'Nick Bostrom\'s philosophisches Gedankenexperiment (2003) als spirituelle Erlösungserzählung umgedeutet: Realität = Programm, Bewusstsein = Glitch. Vereint Quantenmechanik-Missverständnisse mit Gnostizismus. Elon Musk vulgarisierte These. Epistemisch unfalsifizierbar, kulturell einflussreich (Matrix-Ikonografie), harmlos.',
+    shortDescription: 'Nick Bostroms Trilemma (Philosophical Quarterly, 2003): eine fortgeschrittene Zivilisation würde mit hoher Wahrscheinlichkeit Ahnen-Simulationen ausführen — daher sei eine der drei Annahmen falsch. Populärwissenschaftlich von Elon Musk und im Matrix-Filmkanon übernommen. Bostrom selbst weist auf die epistemische Nichtfalsifizierbarkeit hin. In esoterischer Rezeption häufig mit gnostischen Erlösungsmotiven verbunden.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 83,
@@ -51,7 +51,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't28',
     title: 'Planet Nibiru (Planet X)',
-    shortDescription: 'Zecharia Sitchins Pseudo-Sumerologie: 12. Planet mit 3.600-Jahre-Orbit, Heimat der Anunnaki. Nancy Lieder (ZetaTalk) prophezeite 2003-Kollision, verschob auf 2012. Astronomisch widerlegt (gravitativer Einfluss sichtbar). Apokalypse-Evergreen, regelmäßig recycelt. Harmlose Weltuntergangs-Fantasy.',
+    shortDescription: 'Zecharia Sitchins Sumerologie-Auslegung (ab 1976): ein zwölfter Planet („Nibiru") mit 3.600-Jahre-Orbit als Heimat der Anunnaki. Nancy Lieder (ZetaTalk) sagte für 2003 eine Kollision voraus und verschob diese später auf 2012. Ein zusätzlicher massereicher Körper im inneren Sonnensystem wäre durch Bahnstörungen anderer Planeten messbar (vgl. Brown/Batygin 2016 zur Suche nach Planet Nine). Apokalyptisches Datum wird periodisch neu gesetzt.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 58,
@@ -62,7 +62,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't38',
     title: 'Nordics (Plejader)',
-    shortDescription: '1950er Contactee-Bewegung: blonde, menschenähnliche „Space Brothers" warnen vor Atomkrieg (George Adamski, Billy Meier). New-Age-Channeling (Barbara Marciniak) spiritualisierte Kontakte. Carl-Jung-Analyse: Projektionen archetypischer Idealfiguren. Harmlose Friedensbotschaft, esoterische Kommerzialisierung.',
+    shortDescription: 'Contactee-Bewegung der 1950er-Jahre um George Adamski und Billy Meier: Berichte über blonde, menschenähnliche Außerirdische, die vor einem nuklearen Krieg warnen. Spätere Channeling-Literatur (Barbara Marciniak) verband das Motiv mit New-Age-Eschatologie. Carl Jung interpretierte UFO-Erscheinungen als kollektive Projektion archetypischer Idealfiguren („Ein moderner Mythus", 1958). Die markierte Phänotypie (blond, blauäugig) ist in der Forschung als Idealisierungsmuster diskutiert worden.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 54,
@@ -73,7 +73,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't39',
     title: 'Aldebaran & Vril',
-    shortDescription: 'Post-WWII-Mythos: Thule/Vril-Gesellschaften channelten Aldebaran-Aliens für UFO-Technologie (Haunebu, Glocke), flüchteten nach Neuschwabenland. Keine primären NS-Quellen (1990er-Erfindung). Romantisiert Nazi-Okkultismus, verharmlost Kriegsverbrechen durch Alien-Erklärungen. Rechtsextreme Ankerpunkte, gefährlich.',
+    shortDescription: 'Post-1990er-Erzählung: Thule- und Vril-Gesellschaften hätten Kontakt zu Aldebaran-Außerirdischen aufgenommen, daraus Reichsflugscheiben (Haunebu, Die Glocke) entwickelt und sich nach „Neuschwabenland" zurückgezogen. Primäre NS-Quellen belegen die Vril-Gesellschaft nicht als technische Organisation; popularisiert wurde die Erzählung 1992 durch Jan Udo Holey (vgl. Goodrick-Clarke, „Black Sun", 2002). Korreliert mit Aktivitäten in rechtsesoterischen und „Reichsbürger"-Kreisen (Verfassungsschutz-Berichte mehrerer Bundesländer).',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 64,
@@ -187,7 +187,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't3',
     title: 'Reptilians',
-    shortDescription: 'David Icke\'s signature theory: shape-shifting reptilians (Draco race) infiltrate elite positions. Fusion of antisemitic tropes (bloodlines, control) with sci-fi aesthetics. Psychologically: dehumanization of power holders, externalization of blame. Dangerous through othering dynamics, culturally absurd.',
+    shortDescription: 'David Icke\'s signature theory (since 1998): shape-shifting reptilians of a "Draco race" are said to have infiltrated elite positions. Structurally, the narrative ports antisemitic tropes (hidden bloodlines, worldwide control) into science-fiction imagery; the precursor schema of "The Protocols of the Elders of Zion" (1903) is documented in the literature (Cohn 1967; Barkun, "A Culture of Conspiracy", 2003).',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 48,
@@ -198,7 +198,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't10',
     title: 'Hollow Earth',
-    shortDescription: 'Hollow Earth hypothesis: Agartha civilization + inner sun + polar openings. Roots in 17th century (Edmond Halley), popularized by Symmes (1818) and Nazi myths (Admiral Byrd). Seismology refutes (solid mass). Jules Verne aesthetics, harmless fantasy, geographically absurd.',
+    shortDescription: 'Hypothesis of a hollow Earth with an Agartha civilization, inner sun, and polar openings. Roots in the 17th century (Edmond Halley, 1692), popularized by John Cleves Symmes (1818) and post-war Admiral Byrd narratives. Seismic data show a solid iron–nickel core (PREM Earth model, Dziewonski/Anderson 1981). Culturally durable in the Verne tradition; some strands circulate in right-wing esoteric milieus (Goodrick-Clarke 2002).',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 34,
@@ -222,7 +222,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't22',
     title: 'Simulation Theory',
-    shortDescription: 'Nick Bostrom\'s philosophical thought experiment (2003) reinterpreted as spiritual salvation narrative: reality = program, consciousness = glitch. Combines quantum mechanics misunderstandings with Gnosticism. Elon Musk vulgarized the thesis. Epistemically unfalsifiable, culturally influential (Matrix iconography), harmless.',
+    shortDescription: 'Nick Bostrom\'s trilemma (Philosophical Quarterly, 2003): a sufficiently advanced civilization would likely run ancestor simulations — so one of three assumptions must be false. Popularised by Elon Musk and the Matrix film canon. Bostrom himself notes the epistemic unfalsifiability. In esoteric reception, frequently combined with gnostic salvation motifs.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 83,
@@ -234,7 +234,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't28',
     title: 'Planet Nibiru (Planet X)',
-    shortDescription: 'Zecharia Sitchin\'s pseudo-Sumerology: 12th planet with 3,600-year orbit, home of the Anunnaki. Nancy Lieder (ZetaTalk) prophesied 2003 collision, rescheduled to 2012. Astronomically refuted (gravitational influence would be visible). Apocalypse evergreen, regularly recycled. Harmless doomsday fantasy.',
+    shortDescription: 'Zecharia Sitchin\'s Sumerian reading (since 1976): a twelfth planet ("Nibiru") with a 3,600-year orbit as home of the Anunnaki. Nancy Lieder (ZetaTalk) predicted a 2003 collision, later rescheduled to 2012. An additional massive body in the inner solar system would be detectable via orbital perturbations of other planets (cf. Brown/Batygin 2016 on the search for Planet Nine). The apocalyptic date is periodically reset.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 58,
@@ -245,7 +245,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't38',
     title: 'Nordics (Pleiadians)',
-    shortDescription: '1950s contactee movement: blonde, human-like "Space Brothers" warning against nuclear war (George Adamski, Billy Meier). New Age channeling (Barbara Marciniak) spiritualized contacts. Carl Jung analysis: projections of archetypal ideal figures. Harmless peace message, esoteric commercialization.',
+    shortDescription: '1950s contactee movement around George Adamski and Billy Meier: reports of blonde, human-like extraterrestrials warning against nuclear war. Later channeling literature (Barbara Marciniak) tied the motif to New Age eschatology. Carl Jung read UFO encounters as a collective projection of archetypal ideal figures ("Flying Saucers: A Modern Myth", 1958). The marked phenotype (blonde, blue-eyed) has been discussed in the literature as an idealisation pattern.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 54,
@@ -256,7 +256,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't39',
     title: 'Aldebaran & Vril',
-    shortDescription: 'Post-WWII myth: Thule/Vril societies channeled Aldebaran aliens for UFO technology (Haunebu, Die Glocke), fled to Neuschwabenland. No primary Nazi sources (1990s invention). Romanticizes Nazi occultism, trivializes war crimes through alien explanations. Far-right anchor points, dangerous.',
+    shortDescription: 'Post-1990s narrative: Thule and Vril societies are said to have made contact with Aldebaran extraterrestrials, developed Reichsflugscheiben (Haunebu, Die Glocke), and withdrawn to "Neuschwabenland". Primary Nazi-era sources do not establish the Vril Society as a technical organisation; the narrative was popularised in 1992 by Jan Udo Holey (Goodrick-Clarke, "Black Sun", 2002). Correlates with activity in right-wing esoteric and "Reichsbürger" milieus (German state intelligence reports).',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 64,

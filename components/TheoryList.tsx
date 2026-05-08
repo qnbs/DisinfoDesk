@@ -17,6 +17,8 @@ import {
   setSearch, toggleCategory, toggleDanger, setTag, setSort, toggleFavorite, resetFilters, selectFilteredTheories, selectTagStats, addTheory
 } from '../store/slices/theoriesSlice';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { TheoryImportSchema } from '../types/schemas';
+import { DATA_VERSION } from '../data';
 
 type ViewMode = 'GRID' | 'LIST' | 'COMPACT';
 
@@ -445,7 +447,7 @@ const HeaderSection: React.FC = React.memo(() => {
     const handleExport = () => {
         const userTheoriesDe = Object.values(theoriesDe.entities).filter((t) => (t as Theory)?.isUserCreated);
         const userTheoriesEn = Object.values(theoriesEn.entities).filter((t) => (t as Theory)?.isUserCreated);
-        const exportData = { de: userTheoriesDe, en: userTheoriesEn };
+        const exportData = { schemaVersion: DATA_VERSION, de: userTheoriesDe, en: userTheoriesEn };
         const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -464,22 +466,25 @@ const HeaderSection: React.FC = React.memo(() => {
 
         const reader = new FileReader();
         reader.onload = (event) => {
+            let parsed: unknown;
             try {
-                const data = JSON.parse(event.target?.result as string);
-                let importedCount = 0;
-                
-                if (data.de && Array.isArray(data.de)) {
-                    data.de.forEach((t: Theory) => { dispatch(addTheory({ lang: 'de', theory: t })); importedCount++; });
-                }
-                if (data.en && Array.isArray(data.en)) {
-                    data.en.forEach((t: Theory) => { dispatch(addTheory({ lang: 'en', theory: t })); importedCount++; });
-                }
-                
-                showToast(`Imported ${importedCount} user theories successfully`, "success");
-            } catch (err) {
-                console.error('Failed to parse theory logic', err);
-                showToast("Failed to import user theories. Invalid format.", "error");
+                parsed = JSON.parse(event.target?.result as string);
+            } catch {
+                showToast("Failed to import: not valid JSON.", "error");
+                return;
             }
+            const result = TheoryImportSchema.safeParse(parsed);
+            if (!result.success) {
+                const issue = result.error.issues[0];
+                const path = issue.path.length ? issue.path.join('.') : '(root)';
+                showToast(`Import rejected at ${path}: ${issue.message}`, "error");
+                return;
+            }
+            const { de, en } = result.data;
+            let importedCount = 0;
+            de?.forEach((t) => { dispatch(addTheory({ lang: 'de', theory: t })); importedCount++; });
+            en?.forEach((t) => { dispatch(addTheory({ lang: 'en', theory: t })); importedCount++; });
+            showToast(`Imported ${importedCount} user theories successfully`, "success");
         };
         reader.readAsText(file);
         if (fileInputRef.current) fileInputRef.current.value = '';

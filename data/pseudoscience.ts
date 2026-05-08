@@ -5,7 +5,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't1',
     title: 'Die flache Erde',
-    shortDescription: 'Revival eines mittelalterlichen Missverständnisses: Erde als flache Scheibe mit Antarktis-Eiswand-„Rand". Trotz überwältigender Evidenz (Satellitendaten, Physik, Navigation) kulturell virulent durch YouTube-Algorithmen. Klassischer Dunning-Kruger-Fall mit naiver Empirismus-Ideologie.',
+    shortDescription: 'Behauptung einer flachen Erdscheibe mit Antarktis-Eiswand als Rand. Steht im Widerspruch zu Satellitendaten, kommerzieller Navigation, GPS-Geometrie und ~2400 Jahren astronomischer Messung (Eratosthenes, ca. 240 v. Chr.). Persistiert seit ~2010 in YouTube-Communities; Argumentationen berufen sich oft auf direkte Sinneserfahrung ohne Berücksichtigung von Krümmungseffekten über Distanz (NOAA Bedford-Level-Re-Test 2015).',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 58,
@@ -17,7 +17,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't2',
     title: 'Chemtrails',
-    shortDescription: 'Kondensstreifen als vermeintliches Geo-Engineering-Programm zur Bevölkerungsreduktion oder Gedankenkontrolle. Verwechselt Kondensation mit chemischer Dispersion. Trotz meteorologischer Aufklärung persistent durch visuelle Plausibilität („Himmel sieht komisch aus"). Mäßige Radikalisierung (Anti-Flugzeug-Aktivismus).',
+    shortDescription: 'Behauptung, Kondensstreifen seien ein Geo-Engineering-Programm zur Bevölkerungsreduktion oder Gedankenkontrolle. Atmosphärenphysik: Kondensstreifen sind Wasserdampf-Kondensation aus Triebwerksabgasen bei niedrigem Druck und Temperatur (NASA Earth Observatory; AMS-Stellungnahme 2018). Hält sich seit 1996 in Online-Communities, gestützt auf wechselnde Trail-Persistenz bei unterschiedlichen Luftfeuchten. Assoziiert mit Anti-Flugzeug-Aktivismus.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 77,
@@ -28,7 +28,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't6',
     title: '5G Gedankenkontrolle',
-    shortDescription: '5G-Mobilfunk als Gedankenkontrolle-Vektor oder COVID-Auslöser. Technisch absurd (Mikrowellen ≠ Gedankenübertragung), aber kulturell mächtig (200+ UK-Sendemasten 2020 angezündet). Peaked 2019-2020, seit 2024 rückläufig durch normalisierte 5G-Allgegenwart. Verbindet Technophobie mit NWO-Ängsten.',
+    shortDescription: 'Behauptung, 5G-Mobilfunk wirke als Gedankenkontrolle-Vektor oder Auslöser von COVID-19. Mikrowellen-Frequenzen tragen keine semantischen Signale (IEEE-Standards; WHO-Stellungnahme 2020 zu nicht-ionisierender Strahlung). Kulturell wirksam: über 200 UK-Sendemasten 2020 in Brand gesetzt (Ofcom-Statistik). Höhepunkt 2019-2020, seit 2024 rückläufig. Verbindet Technophobie mit NWO-Narrativen.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 52,
@@ -63,7 +63,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't19',
     title: 'Prä-Astronautik (Ancient Aliens)',
-    shortDescription: 'Erich von Dänikens postkoloniale Denkfaulheit: Nicht-europäische Megalithen (Pyramiden, Nazca, Moai) „müssen" von Aliens stammen, da indigene Völker „zu primitiv" waren. Ignoriert archäologische Arbeitsnachweise. Netflix-Serie fixierte Pop-Kultur-Ikonografie („Aliens-Guy"-Meme). Intellektuell harmlos, kulturell herablassend.',
+    shortDescription: 'Erich von Dänikens These (1968): Nicht-europäische Megalithen (Pyramiden, Nazca, Moai) seien von außerirdischen Besuchern errichtet worden, weil indigene Bevölkerungen sie nicht hätten bauen können. Steht im Widerspruch zu archäologischen Arbeitsbefunden — Werkzeugmarken, Steinbruch-Logistik, Bauphasen-Datierung (Lehner 1997 zur Cheops-Pyramide; Aveni zur Nazca-Geoglyphen-Forschung). Netflix-Serie etablierte das Aliens-Guy-Meme als Pop-Kultur-Ikon.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 88,
@@ -98,7 +98,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't51',
     title: 'Atlantis',
-    shortDescription: 'Platons politische Allegorie (Timaios/Kritias 360 v.Chr.) über Hybris, als reale Zivilisation fehlinterpretiert. Pseudoarchäologen lokalisieren es beliebig (Santorini, Antarktis, Bahamas), ignorieren null archäologische Evidenz. Theosophie (Blavatsky) mystifizierte Atlantis als „Wurzelrasse". #1 Gateway-Theorie: harmlos, populär, romantisch.',
+    shortDescription: 'Platons politische Allegorie (Timaios/Kritias, ca. 360 v. Chr.) über Hybris einer Seemacht, häufig als historischer Bericht gelesen. Vorgeschlagene Lokalisierungen (Santorini, Antarktis, Bahamas) stützen sich nicht auf archäologische Funde. Theosophie (Blavatsky, 1888) integrierte Atlantis als „Wurzelrasse" in ein rassentheoretisches Schema — eine Linie, die später von völkischen und esoterischen Strömungen aufgenommen wurde. Eine der populärsten Einstiegs-Theorien.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 95,
@@ -120,7 +120,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't66',
     title: 'Black Knight Satellit',
-    shortDescription: 'NASA-Weltraumschrott-Foto (1998, STS-88-Hitzeschild-Decke) als  alien-Überwachungssatellit (13.000 Jahre alt!) umgedeutet. Vereint Tesla-Radiowellen-Beobachtungen (1899), unidentifizierte Orbit-Objekte (1950er) und Paranoia. Visuelle Fehlinterpretation + mythologische Rückprojektion. Harmlose Sci-Fi-Ästhetik.',
+    shortDescription: 'NASA-Foto einer im Orbit verlorenen Hitzeschild-Decke (STS-88-Mission, 1998), umgedeutet als außerirdischer Überwachungssatellit mit Alter von 13.000 Jahren. Verbindet Tesla-Radiowellen-Beobachtungen (1899) und unidentifizierte Orbit-Objekte aus den 1950er Jahren. NASA dokumentierte das Objekt als verlorene Wärmedämmung (Mission-Debrief STS-88). Verlauf: visuelle Fehldeutung mit mythologischer Rückprojektion.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 59,
@@ -131,7 +131,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't69',
     title: 'Ley-Linien',
-    shortDescription: 'Alfred Watkins\' (1921) Beobachtung gerader Landschafts-Alignments von Menhiren, Kirchen, Hügeln. Archäologisch Zufall + Bestätigungsfehler (unendlich viele Linien durch beliebige Punkte ziehbar). New-Age-Bewegung deutete Linien als „Erdenergie-Kanäle". Harmlose Geomantie, nährt „Sacred Geometry"-Ästhetik.',
+    shortDescription: 'Alfred Watkins\' Beobachtung (1921) gerader Linien zwischen Menhiren, Kirchen und Hügeln in der englischen Landschaft. Statistisch erklärt durch Punktdichte und Auswahlbias: bei genügend Punkten lassen sich beliebig viele Linien ziehen (Forrest 1976; Williamson/Bellamy 1983). Die New-Age-Bewegung interpretierte die Linien als Erdenergie-Kanäle und verband sie mit „Sacred Geometry".',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 55,
@@ -142,7 +142,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't76',
     title: 'Wassergedächtnis',
-    shortDescription: 'Jacques Benvenistes diskreditierte Nature-Studie (1988): Wasser speichere Molekül-„Informationen" trotz Verdünnung unter Avogadro-Konstante. Immunologe Basis für Homöopathie-Apologetik. Von James Randi/Nature investigativ widerlegt. Kulturelle Resilienz durch esoterische Wellness-Industrie. Finanziell schädlich (verzögerte Medizin).',
+    shortDescription: 'Jacques Benvenistes Studie (Nature, 1988) postulierte, Wasser speichere Molekülinformationen auch nach Verdünnung unter die Avogadro-Konstante. Eine durch Nature beauftragte Nachprüfung mit James Randi und Walter Stewart fand keine Replikation; Nature stellte die Ergebnisse 1988 öffentlich in Frage. Die Hypothese dient als Bezugspunkt für Homöopathie-Apologetik. Korreliert mit dokumentierten Verzögerungen evidenzbasierter Behandlungen (Cochrane-Übersichtsarbeit 2014).',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 69,
@@ -156,7 +156,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't1',
     title: 'Flat Earth',
-    shortDescription: 'Revival of a medieval misunderstanding: Earth as flat disk with Antarctic ice wall "edge". Despite overwhelming evidence (satellite data, physics, navigation), culturally virulent through YouTube algorithms. Classic Dunning-Kruger case with naive empiricism ideology.',
+    shortDescription: 'Claim of a flat Earth disk with an Antarctic ice wall as its edge. Contradicts satellite data, commercial navigation, GPS geometry, and ~2,400 years of astronomical measurement (Eratosthenes, ca. 240 BCE). Persists since ~2010 in YouTube communities; arguments often rely on direct sensory experience without accounting for curvature effects over distance (NOAA Bedford Level re-test 2015).',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 58,
@@ -168,7 +168,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't2',
     title: 'Chemtrails',
-    shortDescription: 'Contrails as alleged geoengineering program for population reduction or mind control. Confuses condensation with chemical dispersion. Despite meteorological clarification, persistent through visual plausibility ("sky looks weird"). Moderate radicalization (anti-aircraft activism).',
+    shortDescription: 'Claim that contrails are a geoengineering program for population reduction or mind control. Atmospheric physics: contrails are water-vapour condensation from engine exhaust at low pressure and temperature (NASA Earth Observatory; AMS statement 2018). Held since 1996 in online communities, sustained by varying trail persistence at different humidities. Associated with anti-aircraft activism.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 77,
@@ -179,7 +179,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't6',
     title: '5G Mind Control',
-    shortDescription: '5G mobile network as mind control vector or COVID trigger. Technically absurd (microwaves ≠ thought transmission), but culturally powerful (200+ UK cell towers torched 2020). Peaked 2019-2020, declining since 2024 through normalized 5G ubiquity. Combines technophobia with NWO fears.',
+    shortDescription: 'Claim that 5G mobile networks act as a mind-control vector or trigger COVID-19. Microwave frequencies do not carry semantic signals (IEEE standards; WHO statement 2020 on non-ionizing radiation). Culturally consequential: over 200 UK cell towers were torched in 2020 (Ofcom statistics). Peaked 2019-2020, declining since 2024. Combines technophobia with NWO narratives.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 52,
@@ -214,7 +214,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't19',
     title: 'Ancient Astronauts',
-    shortDescription: 'Erich von Däniken\'s postcolonial intellectual laziness: non-European megaliths (pyramids, Nazca, Moai) "must" be alien-made because indigenous peoples were "too primitive". Ignores archaeological labor evidence. Netflix series solidified pop-culture iconography ("Aliens Guy" meme). Intellectually harmless, culturally condescending.',
+    shortDescription: 'Erich von Däniken\'s thesis (1968): non-European megaliths (pyramids, Nazca, Moai) were built by extraterrestrial visitors because indigenous populations could not have built them. Contradicts archaeological labour evidence — tool marks, quarry logistics, multi-phase construction dating (Lehner 1997 on the Great Pyramid; Aveni on Nazca geoglyph research). Netflix series cemented the Aliens-Guy meme as pop-culture iconography.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 88,
@@ -249,7 +249,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't51',
     title: 'Atlantis',
-    shortDescription: 'Plato\'s political allegory (Timaeus/Critias 360 BCE) about hubris, misinterpreted as real civilization. Pseudo-archaeologists localize it arbitrarily (Santorini, Antarctica, Bahamas), ignore zero archaeological evidence. Theosophy (Blavatsky) mystified Atlantis as "Root Race". #1 gateway theory: harmless, popular, romantic.',
+    shortDescription: 'Plato\'s political allegory (Timaeus/Critias, ca. 360 BCE) about the hubris of a sea power, often read as a historical report. Proposed locations (Santorini, Antarctica, Bahamas) are not supported by archaeological finds. Theosophy (Blavatsky, 1888) integrated Atlantis as a "Root Race" within a racialised schema — a thread later picked up by völkisch and esoteric currents. Among the most popular gateway theories.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 95,
@@ -271,7 +271,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't66',
     title: 'Black Knight Satellite',
-    shortDescription: 'NASA space debris photo (1998, STS-88 heat shield blanket) reinterpreted as alien surveillance satellite (13,000 years old!). Combines Tesla radio wave observations (1899), unidentified orbit objects (1950s), and paranoia. Visual misinterpretation + mythological back-projection. Harmless sci-fi aesthetics.',
+    shortDescription: 'NASA photo of a thermal blanket lost in orbit during STS-88 (1998), reinterpreted as an alien surveillance satellite said to be 13,000 years old. Combines Tesla radio-wave observations (1899) and unidentified orbital objects from the 1950s. NASA documented the object as lost thermal insulation (STS-88 mission debrief). Pattern: visual misidentification with mythological back-projection.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 59,
@@ -282,7 +282,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't69',
     title: 'Ley Lines',
-    shortDescription: 'Alfred Watkins\' (1921) observation of straight landscape alignments of menhirs, churches, hills. Archaeologically coincidence + confirmation bias (infinitely many lines drawable through arbitrary points). New Age movement interpreted lines as "earth energy channels". Harmless geomancy, nourishes "Sacred Geometry" aesthetics.',
+    shortDescription: 'Alfred Watkins\' observation (1921) of straight alignments between menhirs, churches, and hills in the English landscape. Statistically explained by point density and selection bias: with enough points, arbitrarily many lines can be drawn (Forrest 1976; Williamson/Bellamy 1983). The New Age movement reinterpreted the lines as earth-energy channels and tied them to "Sacred Geometry".',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 55,
@@ -293,7 +293,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't76',
     title: 'Water Memory',
-    shortDescription: 'Jacques Benveniste\'s discredited Nature study (1988): water stores molecular "information" despite dilution below Avogadro constant. Immunologist basis for homeopathy apologetics. Investigatively refuted by James Randi/Nature. Cultural resilience through esoteric wellness industry. Financially harmful (delayed medicine).',
+    shortDescription: 'Jacques Benveniste\'s Nature study (1988) claimed water stores molecular information even after dilution below the Avogadro constant. A Nature-commissioned re-test with James Randi and Walter Stewart found no replication; Nature publicly questioned the result the same year. The hypothesis is cited in homeopathy apologetics. Correlates with documented delays of evidence-based treatment (Cochrane review 2014).',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 69,

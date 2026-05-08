@@ -1,0 +1,22 @@
+# GitHub Linguist overrides — keep language stats honest.
+# See https://github.com/github-linguist/linguist/blob/main/docs/overrides.md
+
+# Build outputs and tooling artifacts should not count toward language stats.
+dist/**           linguist-generated=true
+coverage/**       linguist-generated=true
+playwright-report/** linguist-generated=true
+test-results/**   linguist-generated=true
+pnpm-lock.yaml    linguist-generated=true
+
+# Hide hand-authored HTML scaffolding from language detection except entry pages.
+*.html            linguist-detectable=false
+index.html        linguist-detectable=true
+404.html          linguist-detectable=true
+
+# Treat lockfile as text for sane diffs.
+pnpm-lock.yaml    text eol=lf
+
+# Normalize line endings.
+* text=auto eol=lf
+*.sh text eol=lf
+*.{cmd,bat} text eol=crlf

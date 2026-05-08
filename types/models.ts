@@ -118,6 +118,12 @@ export interface Author {
   imageUrl?: string; // Generated art URL
 }
 
+// Bias-classification scale used for media sources. Schema landed in v2.0;
+// values are populated incrementally in 2.1.x as the curatorial pass completes.
+// Methodology references where the rating originated so users can trace it.
+export type PoliticalLean = 'L' | 'CL' | 'C' | 'CR' | 'R' | 'NONE';
+export type BiasMethodology = 'AllSides' | 'MBFC' | 'AdFontes' | 'editorial';
+
 export interface MediaItem {
   id: string;
   title: string;
@@ -145,6 +151,9 @@ export interface MediaItem {
   disclaimerDe?: string;
   disclaimerEn?: string;
   imageUrl?: string; // Generated art URL
+  politicalLean?: PoliticalLean;
+  biasMethodology?: BiasMethodology;
+  biasSourceUrl?: string;
 }
 
 export interface TheoryDetail extends Theory {

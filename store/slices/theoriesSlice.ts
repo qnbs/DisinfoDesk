@@ -30,7 +30,7 @@ const initialState: TheoriesState = {
   favorites: [],
   entitiesDe: theoriesAdapter.setAll(theoriesAdapter.getInitialState(), THEORIES_DE),
   entitiesEn: theoriesAdapter.setAll(theoriesAdapter.getInitialState(), THEORIES_EN),
-  dataVersion: '1.0'
+  dataVersion: '2.0.0'
 };
 
 export const theoriesSlice = createSlice({

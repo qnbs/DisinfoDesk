@@ -21,3 +21,12 @@ export const THEORIES_EN: Theory[] = [
     ...GEOPOLITICS_THEORIES_EN,
     ...ESOTERIC_THEORIES_EN,
 ];
+
+// Schema version for persisted user-imports and dataset releases.
+// Bump on any breaking change to the Theory shape; redux-persist migrations
+// in store/store.ts cover stored state, this constant covers exported JSON.
+export const DATA_VERSION = '2.0.0';
+
+// Honest counts derived at build time. Surface these in UI rather than
+// hardcoded "200+" — the dataset is curated and grows incrementally.
+export const THEORY_COUNT = THEORIES_DE.length;

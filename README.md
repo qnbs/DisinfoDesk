@@ -15,12 +15,20 @@
 <p align="center">
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="CI/CD"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/codeql.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=00e5ff&style=flat-square" alt="MIT"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/releases/latest"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
+  <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">
   <img src="https://img.shields.io/badge/React-19-00d8ff?style=flat-square&logo=react" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178c6?style=flat-square&logo=typescript" alt="TS">
   <img src="https://img.shields.io/badge/Vite-6.2-646cff?style=flat-square&logo=vite" alt="Vite 6">
   <img src="https://img.shields.io/badge/Tailwind-4.2-06b6d4?style=flat-square&logo=tailwindcss" alt="Tailwind 4">
   <img src="https://img.shields.io/badge/PWA-Offline--Ready-ff6f00?style=flat-square" alt="PWA">
+  <img src="https://img.shields.io/badge/Tauri-Desktop-24c8db?style=flat-square&logo=tauri" alt="Tauri">
+</p>
+
+<p align="center">
+  <a href="https://qnbs.github.io/DisinfoDesk/"><img src="https://img.shields.io/badge/▶_Try_it_now-Live_Demo-00e5ff?style=for-the-badge" alt="Try it now"></a>
 </p>
 
 ---
@@ -31,17 +39,33 @@
 
 A **Progressive Web App** for analyzing disinformation, conspiracy theories, and dangerous narratives using multi-provider AI. Built as an offline-first SPA with client-side encryption and zero server-side storage.
 
-**[Live Demo →](https://qnbs.github.io/DisinfoDesk/)**
+**[▶ Live Demo →](https://qnbs.github.io/DisinfoDesk/)** · **[Desktop downloads](https://github.com/qnbs/DisinfoDesk/releases/latest)** (Windows / macOS / Linux)
+
+### Table of Contents
+
+- [Features](#features)
+- [Security Architecture](#security-architecture)
+- [Tech Stack](#tech-stack)
+- [AI Provider Setup](#ai-provider-setup)
+- [Quick Start](#quick-start)
+- [Commands](#commands)
+- [Project Structure](#project-structure)
+- [Build Optimizations](#build-optimizations)
+- [Deployment](#deployment)
+- [Contributing](#contributing) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md)
+- [License](#license)
+
+> **Screenshots** are tracked separately in [#screenshots](https://github.com/qnbs/DisinfoDesk/issues?q=label%3Ascreenshots) — coming in v2.0.x. The live demo above is the canonical visual reference until then.
 
 ### Features
 
 | Category | Highlights |
 |---|---|
-| **Analysis** | 200+ pre-loaded conspiracy theories across 7 categories, dual-language (EN/DE), custom theory editor, fact-check wizard with PDF export |
+| **Analysis** | 150+ hand-curated conspiracy theories across 5 categories, dual-language (EN/DE), custom theory editor, fact-check wizard with PDF export |
 | **AI Providers** | Google Gemini (3.1 Flash/Pro), xAI Grok (3 Mini/3), Anthropic Claude (Sonnet/Opus 4), Ollama (local LLMs), Chrome Built-in AI (on-device) |
 | **Chat** | Context-aware debunk chat with Dr. Veritas AI, streaming responses, conversation history, live sessions |
 | **Simulation** | Real-time virality simulation via Web Workers, force-directed network graph (D3.js), undo/redo timeline (50 frames) |
-| **Media Library** | 100+ media sources with reliability scoring, bias classification, 50+ author profiles with network visualization |
+| **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; bias-classification schema landed in v2.0, ratings rolling out in 2.1; 50+ author profiles with network visualization |
 | **Satire Lab** | AI-powered satirical content generator with classified/darknet/tabloid output formats |
 | **Security** | AES-256-GCM encryption + SHA-256 integrity verification, CSP headers, age-gate, AI disclaimers, privacy policy |
 | **PWA** | Service Worker with tiered cache strategies, installable, offline-first, responsive mobile-first UI |
@@ -162,9 +186,15 @@ Automated via GitHub Actions CI/CD pipeline:
 
 ### Contributing
 
-1. Fork → feature branch → make changes
-2. `pnpm run lint && pnpm run test:ci && pnpm run test:e2e`
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for the full guide. Short version:
+
+1. Fork → feature branch (`feat/...`, `fix/...`) → make changes
+2. `pnpm run lint && pnpm run typecheck && pnpm run test:ci`
 3. PR with [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, etc.)
+
+For dataset contributions (new theories, bias reports, tone fixes), see **[`data/STYLE_GUIDE.md`](data/STYLE_GUIDE.md)**.
+
+Project governance: [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md)
 
 ### License
 
@@ -178,17 +208,17 @@ Automated via GitHub Actions CI/CD pipeline:
 
 Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheorien und gefährlichen Narrativen mithilfe mehrerer KI-Anbieter. Offline-first SPA mit clientseitiger Verschlüsselung und ohne serverseitige Datenspeicherung.
 
-**[Live-Demo →](https://qnbs.github.io/DisinfoDesk/)**
+**[▶ Live-Demo →](https://qnbs.github.io/DisinfoDesk/)** · **[Desktop-Downloads](https://github.com/qnbs/DisinfoDesk/releases/latest)** (Windows / macOS / Linux)
 
 ### Funktionen
 
 | Kategorie | Highlights |
 |---|---|
-| **Analyse** | 200+ vorgeladene Verschwörungstheorien in 7 Kategorien, zweisprachig (EN/DE), eigener Theorie-Editor, Faktencheck-Assistent mit PDF-Export |
+| **Analyse** | 150+ hand-kuratierte Verschwörungstheorien in 5 Kategorien, zweisprachig (EN/DE), eigener Theorie-Editor, Faktencheck-Assistent mit PDF-Export |
 | **KI-Anbieter** | Google Gemini (3.1 Flash/Pro), xAI Grok (3 Mini/3), Anthropic Claude (Sonnet/Opus 4), Ollama (lokale LLMs), Chrome Built-in AI (On-Device) |
 | **Chat** | Kontextbezogener Debunk-Chat mit Dr. Veritas KI, Streaming-Antworten, Konversationsverlauf, Live-Sessions |
 | **Simulation** | Echtzeit-Viralitätssimulation über Web Workers, Force-Directed-Graph (D3.js), Undo/Redo (50 Frames) |
-| **Medienbibliothek** | 100+ Medienquellen mit Zuverlässigkeitsbewertung, Bias-Klassifikation, 50+ Autorenprofile mit Netzwerk-Visualisierung |
+| **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; Bias-Klassifikations-Schema seit v2.0 angelegt, Ratings in 2.1 befüllt; 50+ Autorenprofile mit Netzwerk-Visualisierung |
 | **Satire-Labor** | KI-gestützter satirischer Content-Generator mit Classified/Darknet/Tabloid-Formaten |
 | **Sicherheit** | AES-256-GCM-Verschlüsselung + SHA-256-Integritätsprüfung, CSP-Headers, Age-Gate, KI-Disclaimer, Datenschutzerklärung |
 | **PWA** | Service Worker mit gestaffelten Cache-Strategien, installierbar, offline-first, responsives Mobile-First-UI |

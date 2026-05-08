@@ -718,3 +718,10 @@ Die App kann **ohne Bedenken** in Production deployed werden. Alle Systeme sind 
 **Audit durchgeführt von:** GitHub Copilot (Claude Sonnet 4.5)  
 **Datum:** 9. März 2026  
 **Nächster Audit:** Empfohlen in 6 Monaten
+
+---
+
+## Verwandte Dokumentation (nach Audit-Datum ergänzt)
+
+- [Documentation index](INDEX.md) — Einstieg in alle `docs/`-Leitfäden
+- [Graphify & MCP](GRAPHIFY_MCP.md) — Knowledge-Graph (`graphify-out/`), Cursor-MCP, CLI (betrifft Wartbarkeit/Agenten-Workflows, nicht die Laufzeit der PWA)

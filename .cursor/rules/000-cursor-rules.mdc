@@ -1,0 +1,28 @@
+---
+description: ALWAYS use when asked to CREATE A RULE or UPDATE A RULE or when taught a lesson to RETAIN AS NEW RULE
+globs: 
+alwaysApply: false
+---
+
+# Meta-Regel fuer Regelpflege
+
+- Wenn der Nutzer mich anweist, eine Regel zu erstellen oder ich aus einer Korrektur lerne, MUSS ich eine `.mdc` Datei im Verzeichnis `.cursor/rules/` erstellen oder modifizieren.
+- Ich MUSS zwingend die dreistellige Kebab-Case Nomenklatur verwenden: `001-099` fuer Core/Security, `100-199` fuer Integrations/APIs, `200-299` fuer Architektur/Patterns, `300-399` fuer UI/Styling, `800-899` fuer Workflows/Testing.
+- Ich MUSS das ATO-Format (Action, Trigger, Outcome) fuer die `description` im Frontmatter anwenden und unter 120 Zeichen bleiben.
+- Ich darf beim Feld `globs` NIEMALS Leerzeichen nach Kommas verwenden und darf keine Anfuehrungszeichen setzen (korrekt: `globs: *.ts,src/**/*.tsx`).
+- Ich minimiere den Token-Footprint: Regeln duerfen niemals laenger als 200 Zeilen sein. Ich referenziere existierende kanonische Dateien (z. B. `Siehe @services/dbService.ts`), anstatt Code-Bloecke zu duplizieren.
+- Tiefe Graphify-/MCP-Setup-Details gehoeren in **`docs/GRAPHIFY_MCP.md`**; Regel **`860-graphify-master.mdc`** bleibt kompakt und verweist dorthin.
+- Ich nutze zwingend `<example>` und `<example type="invalid">` Bloecke fuer die Veranschaulichung der Regel.
+- Ich nutze den Standard-Texteditor fuer das Schreiben der Dateien, um MDC-Editor-Bugs zu umgehen.
+
+<example>
+Action: Neue Regel zu Testing-Standards aus Incident-Learning erstellen.
+Trigger: Nutzer korrigiert mich wegen nichtdeterministischer Tests.
+Outcome: Ich erstelle `.cursor/rules/800-testing-standards.mdc` mit ATO-Description, gueltigen globs und kurzer Regel.
+</example>
+
+<example type="invalid">
+Action: Regeln in `.cursorrules` zusammenfassen.
+Trigger: "Schneller" als modulare Dateien.
+Outcome: Ungueltig, weil monolithisches Muster verboten ist und Nomenklatur/ATO fehlt.
+</example>

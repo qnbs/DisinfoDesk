@@ -1,6 +1,7 @@
 # ╔══════════════════════════════════════════════════════════════════════════════╗
 # ║  DisinfoDesk — Tauri Desktop Builds (Windows, macOS, Linux)                 ║
 # ╚══════════════════════════════════════════════════════════════════════════════╝
+# Graphify/MCP: dev-only — docs/GRAPHIFY_MCP.md
 
 name: Tauri Desktop Build
 

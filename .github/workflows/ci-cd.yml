@@ -66,7 +66,7 @@ jobs:
         if: always()
         with:
           name: coverage-report
-          path: ./coverage/
+          path: ./apps/web/coverage/
           retention-days: 7
 
       - name: Build production bundle
@@ -76,7 +76,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: ./dist
+          path: ./apps/web/dist
           retention-days: 3
 
       - name: Lighthouse CI

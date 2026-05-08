@@ -41,7 +41,7 @@ RUN addgroup -g 1001 -S appgroup && \
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy build output
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 
 # Set correct ownership
 RUN chown -R appuser:appgroup /usr/share/nginx/html && \

@@ -1,0 +1,15 @@
+---
+description: Govern AI provider integration changes when editing model services to keep validation, fallback, and safety consistent
+globs: services/ai*Service.ts,services/geminiService.ts,store/api/**/*.ts,utils/security.ts
+alwaysApply: false
+---
+
+# AI Provider Integration
+
+- Neue Provider nur im Service-Layer anbinden, nicht direkt in Komponenten.
+- API-Keys immer ueber `@services/secureApiKeyService.ts` beziehen; niemals im Store-State persistieren.
+- Jede Provider-Request benoetigt: Timeout, Abort, Retry-Strategie (falls fachlich erlaubt), Fehler-Mapping.
+- Antwortdaten strikt validieren (Schema/Type Guards), bevor sie in UI oder Persistenz fliessen.
+- Fallback-Pfade (lokal/offline) duplizieren nicht die gleiche Prompt- oder Sanitizing-Logik; gemeinsame Utility-Funktionen extrahieren.
+- Provider-spezifische Endpunkte/Modelnamen zentralisieren und nicht hart im Komponentenbaum verteilen.
+- Cross-Module-Auswirkungen neuer Provider-Pfade: vor breitem Suchen Graphify nutzen (`docs/GRAPHIFY_MCP.md`).

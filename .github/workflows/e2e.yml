@@ -1,3 +1,4 @@
+# Playwright E2E — unabhaengig von Graphify; siehe docs/GRAPHIFY_MCP.md fuer Knowledge-Graph-CI (manuell).
 name: E2E Tests
 on:
   push:

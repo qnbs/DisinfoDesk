@@ -1,0 +1,16 @@
+---
+description: Enforce secure secret handling when editing app logic to prevent leaks and keep error telemetry actionable
+globs: *.*
+alwaysApply: false
+---
+
+# Core Security Baseline
+
+- Secrets niemals hardcoden. API-Keys nur ueber sichere Stores (`.env` fuer Build-Zeit, KeyVault/IndexedDB fuer Runtime) laden.
+- Keine Credentials, Tokens, Schluessel oder personenbezogene Daten in Logs ausgeben.
+- Bei sicherheitsrelevanten Aenderungen existierende Schutzpfade respektieren: `@services/secureApiKeyService.ts`, `@services/dbService.ts`, `@utils/security.ts`.
+- Fehlerbehandlung muss deterministisch sein: kontrollierte Fehlertypen, klare User-Meldung, technische Ursache in strukturiertem Log.
+- `console.log` fuer Betriebsdaten vermeiden; falls noetig nur `console.warn`/`console.error` ohne Secrets und mit Kontext-ID.
+- Jede neue Netzwerkintegration braucht Timeout, Abort-Signal und explizite Fehlerklassifikation (`NETWORK_ERROR`, `HTTP_xxx`, Validation-Error).
+- User-Input vor Verarbeitung validieren/sanitizen (z. B. via Zod/DOMPurify je nach Datenfluss).
+- MCP- und Agent-Tool-Ausgaben duerfen keine Secrets, Keys oder personenbezogenen Rohdaten enthalten; Tool-Parameter nicht mit produktiven Credentials fuellen.

@@ -1,0 +1,8 @@
+---
+description: Verweist auf die kanonische Graphify-Regel; vermeidet doppelte alwaysApply-Blöcke mit 860-graphify-master.mdc.
+alwaysApply: false
+---
+
+# Graphify (Kurzverweis)
+
+Vollständige Graphify-Vorgaben: **`.cursor/rules/860-graphify-master.mdc`** (`alwaysApply: true`). **Setup & MCP:** `docs/GRAPHIFY_MCP.md`. Kurzfassung: `graphify-out/`, `GRAPH_REPORT.md`, bei Codeänderungen `graphify update .` / `pnpm run graphify:update`, kein Commit von `graphify-out/cache/` (`.gitignore`).

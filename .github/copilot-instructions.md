@@ -1,7 +1,7 @@
 # Copilot Instructions for DisinfoDesk
 
 ## Architecture Overview
-**Root-level React 19 + TypeScript + Vite SPA** (no `src/` directory). Entry flow: `index.tsx` → `App.tsx` → `components/Layout.tsx`.
+**Root-level React 19 + TypeScript (~6.x strict) + Vite SPA** (no `src/` directory). Entry flow: `index.tsx` → `App.tsx` → `components/Layout.tsx`. Contributor workflow: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 - **Routing**: Hash-based (`createHashRouter`) for GitHub Pages deep-link compatibility.
 - **Shell**: `Layout.tsx` manages navigation, online/offline state, service worker UX, and `syncStaticData()` on startup.
 - **State**: Redux Toolkit-first with typed hooks; RTK Query (`store/api/aiApi.ts`) wraps AI calls.
@@ -59,18 +59,25 @@
 ### Accessibility
 - Chat log: `<div role="log" aria-live="polite">`. `:focus-visible` ring. `prefers-reduced-motion` respected.
 
+## Graphify & Cursor MCP (knowledge graph)
+
+- **Canonical doc:** `docs/GRAPHIFY_MCP.md` (MCP config, `mcp` Python package, troubleshooting).
+- **Cursor:** `.cursor/mcp.json` starts server `graphify` via `scripts/graphify-mcp.sh` (stdio). Requires `graphify-out/graph.json` — run `pnpm run graphify:update` or `graphify update .`.
+- **Agent rules:** `.cursor/rules/860-graphify-master.mdc` (Graphify-first for cross-module work). Tools: `query_graph`, `get_node`, `get_neighbors`, `shortest_path`, `god_nodes`, `graph_stats`, `get_community`.
+- **Do not commit** `graphify-out/cache/` (see `.gitignore`). Optional CI: `.github/workflows/graphify-graph.yml` (manual).
+
 ## Build, Test & CI/CD
 
 ### Dev Commands
 - `pnpm install --frozen-lockfile && pnpm run dev`: Vite on port 3000 (host 0.0.0.0).
-- `pnpm run lint` (max 300 warnings), `pnpm run typecheck` (non-blocking).
+- `pnpm run lint` (0 warnings; matches `eslint --max-warnings 0`), `pnpm run typecheck`.
 - `pnpm run test:ci`: vitest single-run. `pnpm run build` → `pnpm run preview`.
 
 ### Vite Config
 - Dynamic `base` for GitHub Pages. Manual chunks: `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-icons`, `vendor-pdf`.
 
 ### CI/CD Pipeline
-- Lint → Typecheck (warn) → Tests → Build → Lighthouse → Deploy (main only).
+- Lint → Typecheck → Tests → Build → Lighthouse → Deploy (main only). Graphify is dev-time only (see `docs/GRAPHIFY_MCP.md`).
 - TypeScript excludes `vitest.config.ts` and `vitest.setup.ts` via `tsconfig.json`.
 
 ## Service Worker & PWA

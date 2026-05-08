@@ -1,0 +1,15 @@
+---
+description: Apply IndexedDB integration rules when touching persistence code to preserve encryption, TTL, and migration safety
+globs: services/dbService.ts,services/secureApiKeyService.ts,store/**/*.ts
+alwaysApply: false
+---
+
+# IndexedDB Integration
+
+- Persistenz nur ueber Service-Layer abstrahieren; keine direkten `indexedDB` Zugriffe aus UI-Komponenten.
+- Verschluesselungspfad beibehalten: AES-GCM fuer gespeicherte Nutzdaten und Schluesselmaterial.
+- Bei Schema-Aenderungen `DB_VERSION` sauber erhoehen und migrationssichere `onupgradeneeded` Logik schreiben.
+- Neue Stores/Indizes muessen Rueckwaertskompatibilitaet beachten und bestehende Daten nicht invalidieren.
+- TTL/Retention-Logik und Cleanup-Jobs nicht umgehen; neue Datentypen in Cleanup-Strategie aufnehmen.
+- Redux Persist Adapter in `@store/store.ts` und `dbService.reduxStorage` konsistent halten.
+- Nach Schema- oder Service-grenzen-Aenderungen: `graphify update .` fuer aktuellen Graph (`docs/GRAPHIFY_MCP.md`).

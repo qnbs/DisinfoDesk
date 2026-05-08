@@ -35,3 +35,10 @@ make_data.cjs
 patch*.cjs
 patch*.js
 patch_*.js
+
+# Graphify — AST-Cache wächst lokal und gehört nicht ins Repo (siehe docs/GRAPHIFY_MCP.md)
+graphify-out/cache/
+
+# Turbo / lokale Notizen
+.turbo/
+.notes/

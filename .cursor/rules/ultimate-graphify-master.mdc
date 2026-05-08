@@ -1,0 +1,8 @@
+---
+description: Verweisdatei gemäß Nutzername; inhaltlich identisch zur Regel 860-graphify-master.mdc.
+alwaysApply: false
+---
+
+# Ultimate Graphify Master (Verweis)
+
+Die verbindliche Agent-Regel liegt in **`860-graphify-master.mdc`** (alwaysApply). **Technische MCP-/CLI-Dokumentation:** `docs/GRAPHIFY_MCP.md`. Diese Datei dient der Auffindbarkeit des Namens `ultimate-graphify-master.mdc`.

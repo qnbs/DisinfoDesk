@@ -1,0 +1,15 @@
+---
+description: Enforce KISS and DRY during implementation to keep modules maintainable and prevent oversized files
+globs: *.*
+alwaysApply: false
+---
+
+# Architekturgrenzen (KISS + DRY)
+
+- Bevorzuge einfache, nachvollziehbare Loesungen (KISS) vor abstrahierten Mehrschichtkonstrukten ohne klaren Mehrwert.
+- Vermeide doppelte Logik (DRY): gemeinsame Hilfsfunktionen in `utils/` oder `services/` extrahieren.
+- Zielgroesse pro Datei: 200-700 Zeilen. Ueberschreitet eine Datei den Bereich, muss sie entlang fachlicher Grenzen aufgeteilt werden.
+- Komplexe Business-Logik niemals tief in JSX oder Routing-Definitionen einbetten; in testbare Funktionen auslagern.
+- Komponenten bleiben UI-zentriert; Datenzugriff, Validierung und Integrationen im Service-/Store-Layer halten.
+- Bei Refactors: oeffentliche Schnittstellen stabil halten oder Migration explizit dokumentieren.
+- Cross-Module-Navigation und Impact-Analyse: Graphify (`docs/GRAPHIFY_MCP.md`, `860-graphify-master.mdc`) vor breitem Blind-Scan nutzen.

@@ -1,5 +1,6 @@
 # DisinfoDesk — Docker Compose
 # Usage: docker compose up [-d] [--build]
+# Graphify/MCP sind Entwickler-Tooling (siehe docs/GRAPHIFY_MCP.md), nicht Laufzeit dieses Containers.
 
 services:
   app:

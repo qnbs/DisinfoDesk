@@ -1,0 +1,15 @@
+---
+description: Enforce deterministic test behavior when editing tests to protect CI reliability and prevent false green builds
+globs: **/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,e2e/**/*.ts
+alwaysApply: false
+---
+
+# Testing Standards
+
+- Tests muessen deterministisch und isoliert laufen: kein Test darf vom Ausfuehrungszeitpunkt oder vorherigen Testfaellen abhaengen.
+- Das Auskommentieren, Skippen oder Abschwaechen fehlschlagender Tests zum Erzwingen gruener Builds ist ausdruecklich verboten.
+- Externe Abhaengigkeiten (Netzwerk, KI-Provider, Browser-APIs) sind gezielt zu mocken oder zu stubben.
+- Jeder Testfall besitzt klaren Arrange-Act-Assert-Fluss und prueft genau ein erwartetes Verhalten.
+- Zeit-/Zufallsabhaengige Logik mit kontrollierten Test-Utilities absichern (Fake Timers, fixierte Seeds).
+- Neue Features ohne mindestens einen passenden Unit- oder Integrationstest gelten als unvollstaendig.
+- Bei grossen Refactors: Knowledge-Graph aktualisieren (`graphify update .`), damit Agenten/Reviewer denselben strukturellen Stand sehen — siehe `docs/GRAPHIFY_MCP.md`.

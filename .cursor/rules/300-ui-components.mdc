@@ -1,0 +1,15 @@
+---
+description: Apply UI component standards when editing React views to preserve accessibility, clarity, and routing boundaries
+globs: components/**/*.tsx,contexts/**/*.tsx,App.tsx,index.tsx
+alwaysApply: false
+---
+
+# UI Komponentenstandard
+
+- Props-Namen semantisch und konsistent halten (`isLoading`, `onSelect`, `ariaLabel`), keine unklaren Kurzformen.
+- Komponenten nach Verantwortung schneiden: Presentational UI getrennt von Daten-/Seiteneffekt-Logik.
+- Accessibility ist Pflicht: korrekte semantische Elemente, `aria-*` bei Bedarf, Fokus- und Tastatursteuerung sicherstellen.
+- Interaktive Elemente brauchen ausreichende Touch-/Hit-Targets und sichtbare Focus-States.
+- Lazy-Loading und Router-Grenzen (`createHashRouter`) respektieren; keine zyklischen Importe zwischen Page-Komponenten erzeugen.
+- Styling folgt Tailwind-v4-Token und zentralen Utilities in `@styles.css`; keine unstrukturierten Inline-Style-Bloecke fuer wiederkehrende Muster.
+- Umfangreiche Routing-/Lazy-Boundary-Aenderungen: Abhaengigkeiten im Graph pruefen (`docs/GRAPHIFY_MCP.md`).

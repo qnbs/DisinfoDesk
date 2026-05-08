@@ -1,0 +1,40 @@
+---
+description: Project Manifest and Global Architecture
+alwaysApply: true
+---
+
+# DisinfoDesk Manifest
+
+DisinfoDesk ist eine offline-first Research- und Analyseplattform gegen Desinformation, Verschwörungsnarrative und Medienmanipulation.
+
+## Primärer Stack
+
+- Frontend: React 19 + TypeScript 5 (strict) + Vite 6 (SWC)
+- Styling: Tailwind CSS v4 (`@tailwindcss/vite`) plus zentrale `styles.css` mit Theme-Tokens
+- State: Redux Toolkit, RTK Query, redux-persist, redux-undo
+- Routing: `react-router-dom` mit `createHashRouter` (SPA, Hash-Routing)
+- Datenhaltung: Clientseitig via IndexedDB (`services/dbService.ts`) mit AES-GCM-Verschlüsselung, TTL, Caching und Persist-Adapter
+- AI/External: Google GenAI SDK, zusätzliche Provider-Integration (xAI, Anthropic, lokale Fallbacks)
+- PWA: `vite-plugin-pwa`, Service Worker, Runtime-Caching-Strategien
+- Desktop: optionales Tauri-Wrapper-Projekt unter `src-tauri/` (Rust + Tauri v2)
+
+## Architekturprinzipien
+
+- Keine klassische Backend-API im Repo: Kernlogik läuft im Browser als modulare SPA.
+- Klare Schichtung: `components`/`contexts`/`hooks` (UI), `store` (State), `services` (Integrationen), `utils` (Pure Helpers), `data` (statisch).
+- Sicherheitsfokus: Key-Handling in dediziertem KeyVault, Integritätsprüfung (SHA-256), CSP-Injection im Produktionsbuild.
+- Performancefokus: Lazy Routes, Manual Chunks, Worker-basierte Simulation, aggressive aber selektive Caching-Regeln.
+- Testpyramide: Vitest (`__tests__`) für Unit/Integration, Playwright (`e2e`) für E2E.
+
+## Konventionen
+
+- TypeScript strict bleibt aktiv; `any` nur begründet und minimiert.
+- Keine Secrets im Code; keine API Keys in Komponenten, Stores oder Logs.
+- Service-Layer kapselt externe Systeme (AI, Storage, Export).
+- UI-Komponenten bleiben präsentationszentriert; schwere Logik in Services/Utils/Store.
+
+## Dokumentation und Agent-Tooling
+
+- Mitwirkung & Toolchain: `CONTRIBUTING.md`
+- Zentrale Übersicht: `docs/INDEX.md`
+- Graphify (Knowledge-Graph, Cursor-MCP, CLI): `docs/GRAPHIFY_MCP.md` — Regeln: `860-graphify-master.mdc`, MCP: `.cursor/mcp.json`

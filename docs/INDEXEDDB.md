@@ -1,5 +1,7 @@
 # IndexedDB Architecture & Optimization Guide
 
+> **See also:** [Documentation index](./INDEX.md) · [Graphify & MCP (codebase knowledge graph)](./GRAPHIFY_MCP.md)
+
 ## Table of Contents
 1. [Overview](#overview)
 2. [Schema Design](#schema-design)

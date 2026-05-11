@@ -48,7 +48,7 @@
     "jspdf": "^4.2.1",
     "lucide-react": "^0.555.0",
     "react": "^19.2.5",
-    "react-dom": "^19.2.5",
+    "react-dom": "^19.2.6",
     "react-error-boundary": "^6.0.0",
     "react-redux": "^9.2.0",
     "react-router-dom": "^6.22.3",

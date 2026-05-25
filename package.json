@@ -43,11 +43,11 @@
     "@reduxjs/toolkit": "^2.11.0",
     "@remix-run/router": "^1.15.3",
     "@xenova/transformers": "^2.17.2",
-    "dompurify": "^3.4.2",
+    "dompurify": "^3.4.5",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.555.0",
-    "react": "^19.2.5",
+    "react": "^19.2.6",
     "react-dom": "^19.2.5",
     "react-error-boundary": "^6.0.0",
     "react-redux": "^9.2.0",
@@ -55,7 +55,7 @@
     "recharts": "^3.8.1",
     "redux-persist": "^6.0.0",
     "redux-undo": "^1.1.0",
-    "zod": "^4.4.2"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -64,7 +64,7 @@
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",
     "@types/node": "^22.14.0",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.2.15",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react-swc": "^4.3.0",
     "@vitest/coverage-v8": "^2.1.9",

@@ -193,6 +193,7 @@ const SettingsPageContext = createContext<
   ReturnType<typeof useSettingsPageLogic> | undefined
 >(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useSettingsPage = () => {
   const context = useContext(SettingsPageContext);
   if (!context) {

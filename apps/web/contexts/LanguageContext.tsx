@@ -4,6 +4,7 @@ import { Language } from '../types';
 import { translations } from '../utils/translations';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
+import i18n from '../i18n/init';
 
 interface LanguageContextType {
   language: Language;
@@ -17,9 +18,9 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const language = useAppSelector(state => state.settings.language);
   const dispatch = useAppDispatch();
 
-  // Sync <html lang> attribute for screen readers (WCAG 3.1.1)
   useEffect(() => {
     document.documentElement.lang = language;
+    void i18n.changeLanguage(language);
   }, [language]);
 
   const setLanguage = (lang: Language) => {

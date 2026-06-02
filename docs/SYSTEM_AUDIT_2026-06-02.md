@@ -26,11 +26,19 @@ Housekeeping merged **#52–#54**: Chrome Built-in AI, multi-provider chat, prov
 
 | Item | Notes |
 |------|--------|
-| i18next | Replace monolithic `translations.ts` |
-| File splits | Settings, Common, dbService (>700 lines) |
+| i18next locales | Split `translations.ts` → JSON namespaces; see `docs/I18N_MIGRATION.md` |
 | Coverage | Raise thresholds toward 85%+ |
 | Vite 8 polish | Optional `rolldownOptions` / `codeSplitting` in `vite.config.ts` |
 | Dependabot hygiene | Close superseded PRs #39, #46, #47, #49 manually if still open |
+
+## Completed (file splits + i18n scaffold)
+
+| Module | Split |
+|--------|--------|
+| `dbService` | `services/db/` (crypto, compression, core + extended service) |
+| `Common.tsx` | `components/ui/common/` (layout, primitives, feedback, interactive) |
+| `Settings.tsx` | `components/settings/` + `sections/*` (max ~532 lines/file) |
+| i18n | `i18n/init.ts` + Redux-synced `LanguageContext` |
 
 ## Verification
 

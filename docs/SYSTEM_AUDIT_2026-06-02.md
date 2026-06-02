@@ -22,6 +22,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Quality gates | ESLint `--max-warnings 0`, blocking typecheck, mobile LHCI (advisory) |
 | E2E | Playwright + `@axe-core/playwright` (`e2e/a11y.spec.ts`), shared `e2e/onboarding.ts` |
 | Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
+| Coverage phase 4 | aiCostService ~96%, aiProviderService ~60%, cryptoGuard ~75%, localFallback status API; global ~62% |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
 ## Open Backlog (prioritized)
@@ -31,7 +32,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Item | Notes |
 |------|--------|
 | **Global coverage 85%+** | Current ~60% (import-scoped); components excluded by design — needs component/integration tests |
-| **Service gaps** | `aiProviderService`, `aiCostService`, `localFallbackService`, `db/cryptoGuard`, `databaseService*` |
+| **Service gaps** | `databaseService*`, `pdfExportService`, deeper `localFallbackService` / `geminiService` |
 | **`predeploy` without tests** | Add `test:ci` to predeploy or document intentional omission |
 
 ### P2 — UX & state

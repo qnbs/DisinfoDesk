@@ -23,7 +23,7 @@ Zentrale Einstiege für Menschen und Agenten (ergänzend zu `README.md`, `PRD.md
 
 | Dokument | Thema |
 | --- | --- |
-| [SYSTEM_AUDIT_2026-06-02.md](./SYSTEM_AUDIT_2026-06-02.md) | **Aktueller** System-Audit (Score, Backlog, #52–#62) |
+| [SYSTEM_AUDIT_2026-06-02.md](./SYSTEM_AUDIT_2026-06-02.md) | **Aktueller** System-Audit (Score 9.8, Backlog, #52–#78) |
 | [SYSTEM_AUDIT_2026-05-07.md](./SYSTEM_AUDIT_2026-05-07.md) | Historischer Master-Plan (P2-Härtung) |
 | [SYSTEM_AUDIT_2026-03-09.md](./SYSTEM_AUDIT_2026-03-09.md) | Pre-`apps/web/`-Migration Snapshot |
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-This is a **pnpm workspace monorepo** (Node ≥22.11, pnpm 11). The application source has been migrated from the repo root into `apps/web/` — older docs (`.github/copilot-instructions.md`, several `.cursor/rules/*.mdc`) still describe the pre-migration layout where files lived at the repo root. **When in doubt, the live tree under `apps/web/` is authoritative.**
+This is a **pnpm workspace monorepo** (Node ≥22.11, pnpm 11). The application source lives in `apps/web/`. **When in doubt, the live tree under `apps/web/` is authoritative.**
 
 ```
 apps/web/           # The React 19 PWA — components/, services/, store/, utils/, hooks/, data/, types/, workers/, e2e/, __tests__/
@@ -25,7 +25,7 @@ pnpm install --frozen-lockfile        # Match CI install
 pnpm run dev                          # Vite dev server, port 3000, host 0.0.0.0
 pnpm run build                        # Production build with CSP injection + manual chunks
 pnpm run preview                      # Preview production bundle
-pnpm run lint                         # ESLint — currently allows up to 300 warnings (see "Lint policy" below)
+pnpm run lint                         # ESLint — 0 warnings allowed (--max-warnings 0)
 pnpm run lint:fix
 pnpm run typecheck                    # tsc --noEmit (strict)
 pnpm run test                         # Vitest watch
@@ -34,15 +34,11 @@ pnpm run test:coverage                # Vitest with v8 coverage
 pnpm run test:e2e                     # Playwright (requires `pnpm exec playwright install chromium` first)
 pnpm run test:e2e:ui                  # Playwright UI mode
 pnpm run predeploy                    # lint + typecheck + build (gate before deploy)
-pnpm run build:analyze                # Build + bundle visualizer (dist/bundle-stats.html)
+pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist/bundle-stats.html)
 ```
 
 **Run a single Vitest file:** `pnpm exec vitest run apps/web/__tests__/path/to/file.test.ts`
-**Run a single Playwright spec:** `pnpm exec playwright test apps/web/e2e/spec-name.spec.ts`
-
-### Lint policy mismatch
-
-The README and `CONTRIBUTING.md` claim **0 warnings allowed** (`--max-warnings 0`), but `package.json` currently sets `--max-warnings 300`. Treat the docs as the target: do not introduce new warnings. If you have to add one, document why.
+**Run a single Playwright spec:** `pnpm exec playwright test --config apps/web/playwright.config.ts apps/web/e2e/spec-name.spec.ts`
 
 ## Architecture (big picture)
 
@@ -50,11 +46,12 @@ The README and `CONTRIBUTING.md` claim **0 warnings allowed** (`--max-warnings 0
 `apps/web/index.tsx` → `App.tsx` → `components/Layout.tsx`. Routing is **hash-based** (`createHashRouter`) for GitHub Pages deep-link compatibility — combined with `404.html` redirect fallback and a dynamic `base` in Vite. Routes are lazy-loaded via `React.lazy()` + `Suspense`.
 
 ### State management
-**Redux Toolkit** with three persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
+**Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
 
 - `rootPersistConfig` (key `root_settings`, v2) — whitelists `config`, `language`, `logs`
-- `theoriesPersistConfig` (key `theory_data`, v4) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
+- `theoriesPersistConfig` (key `theory_data`, v5) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
 - `uiPersistConfig` (key `ui_state`, v1) — whitelists `chat`, `theoryDetails`
+- `satirePersistConfig` (key `satire_data`, v1) — satire slice state
 
 **When you add a persisted field, bump the relevant `version` and add it to `whitelist`** — see `apps/web/store/store.ts`. The `simulation` slice is wrapped in `redux-undo` (limit 50, excludes `resetParams`). RTK Query lives in `apps/web/store/api/aiApi.ts` with `fakeBaseQuery` + `queryFn` wrapping AI service calls; cache tags: `Analysis`, `Image`, `Satire`, `keepUnusedDataFor: 600`.
 
@@ -64,14 +61,17 @@ The `theoriesSlice` uses `createEntityAdapter` with **dual-language stores** (`e
 
 ### AI provider abstraction (non-negotiable)
 
-`AIProvider` type: `'gemini' | 'xai' | 'anthropic' | 'ollama'` (`apps/web/types/state.ts`). Selection lives in `settings.aiProvider`.
+`AIProvider` type: `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'local' | 'chrome'` (`apps/web/types/state.ts`). Selection lives in `settings.aiProvider`.
 
 - **Gemini** → `services/geminiService.ts` (uses `@google/genai` SDK). Components and slices must NEVER import `@google/genai` directly.
 - **xAI / Anthropic / Ollama** → `services/aiProviderService.ts` (OpenAI-compatible for xAI/Ollama; native Messages API for Anthropic).
+- **Chrome Built-in** → `services/chromeBuiltInService.ts`
+- **Orchestration** → `services/aiOrchestrationService.ts` (analyze, satire, enhance by provider; images Gemini-only)
+- **Chat streaming** → `services/chatRoutingService.ts` + `utils/chatFinalize.ts`
 - **Local fallback** → `services/localFallbackService.ts` + `packages/ai-core` (Transformers.js / ONNX, on-device).
 - **Cost & guardrails** → `services/aiCostService.ts`, `services/aiGuardService.ts`, `services/aiValidationSchemas.ts` (Zod).
 
-Always wrap AI responses in try/catch and use `cleanJsonOutput()` / `flattenToString()` from `geminiService` for defensive parsing.
+Always wrap AI responses in try/catch and use `cleanJsonOutput()` / `flattenToString()` from `utils/aiJsonParsing.ts` for defensive parsing.
 
 ### Key management & secrets
 `services/secureApiKeyService.ts` stores per-provider keys (`gemini_api_key`, `xai_api_key`, `anthropic_api_key`) AES-256-GCM encrypted in a dedicated IndexedDB **KeyVault** with SHA-256 integrity verification on the wrapping key. Format validation: Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`. Ollama needs only an endpoint URL.
@@ -79,7 +79,7 @@ Always wrap AI responses in try/catch and use `cleanJsonOutput()` / `flattenToSt
 **No build-time API key injection. No keys in `.env`, source, or `localStorage`. Ever.**
 
 ### Storage
-`services/dbService.ts` is the IndexedDB façade — handles analyses, chats, satires, app state, blobs — with **gzip (Compression Streams) + AES-GCM** encryption. It also exposes `dbService.reduxStorage` as the redux-persist adapter.
+`services/dbService.ts` is the IndexedDB façade (implementation under `services/db/`) — handles analyses, chats, satires, app state, blobs — with **gzip (Compression Streams) + AES-GCM** encryption. It also exposes `dbService.reduxStorage` as the redux-persist adapter.
 
 ### Service Worker / PWA
 Configured via `vite-plugin-pwa` in `apps/web/vite.config.ts` with `registerType: 'autoUpdate'`. Cache strategies:
@@ -117,8 +117,8 @@ Manual chunks in `vite.config.ts`: `vendor-react`, `vendor-ai`, `vendor-charts`,
 
 1. `App.tsx` — add a lazy import + route.
 2. `components/Layout.tsx` — add a `NavItem` (icon, path, i18n key).
-3. `utils/translations.ts` — add EN + DE strings (cyber-terminal tone matches the existing voice).
-4. Use primitives from `components/ui/Common.tsx` (`PageHeader`, `PageFrame`, `Button`, `Card`, `Badge`, `Skeleton`, `AIDisclaimer`).
+3. Add EN + DE strings in `apps/web/locales/{de,en}/<namespace>.json` (see `docs/I18N_MIGRATION.md`; keep parity).
+4. Use primitives from `components/ui/common/` (barrel `Common.tsx`: `PageHeader`, `PageFrame`, `Button`, `Card`, `Badge`, `Skeleton`, `AIDisclaimer`).
 5. Every AI-generated output surface needs an `AIDisclaimer`.
 
 ## CI/CD

@@ -1,50 +1,88 @@
 # DisinfoDesk — System Audit 2026-06-02
 
 **Version:** 2.0.2  
-**Scope:** `apps/web/`, `src-tauri/`, CI/CD, docs claims  
-**Last updated:** 2026-06-02 (P2 continuation)
+**Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
+**Last updated:** 2026-06-02 (post #62 docs + coverage pass)
 
 ## Executive Summary
 
-**Score: 8.9 / 10** (up from 8.7 post-i18n merge)
+**Score: 9.1 / 10** (up from 8.9 post-i18n, 8.7 pre-migration)
 
-Housekeeping merged **#52–#59**: Chrome Built-in AI, multi-provider chat, provider-routed theory/satire, **full i18next migration** (#58–#59), architecture helpers (theoryCatalog + per-ns i18n).
+The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~60% imported scope, per-directory thresholds enforced). Remaining work is aspirational hardening (85%+ global coverage, component tests, UX persistence polish) — not blockers.
 
-## Completed (sprint + housekeeping)
+## Completed (merged #52–#62)
 
 | Area | Change |
 |------|--------|
-| Chrome Built-in AI | `chromeBuiltInService.ts`, Settings panel, provider `chrome` |
-| Chat routing | DebunkChat + `chatRoutingService` / `chatFinalize` |
-| Theory / satire / editor | `aiOrchestrationService` — analyze, satire, enhance by provider; images Gemini-only |
-| CSP / Tauri | Ollama loopback, no `unsafe-inline`, `frontendDist` → `apps/web/dist` |
-| Dependencies | Vite 8, react-router-dom 7, @google/genai 2.x, lucide 1.x (#54) |
-| Quality | lint `max-warnings 0`, mobile LHCI, `AGENTS.md` |
-| P2 (this pass) | `@axe-core/playwright` E2E (`e2e/a11y.spec.ts`), orchestration unit tests, shared `e2e/onboarding.ts` |
+| i18next | Full JSON namespace migration (#58–#60), `theoryCatalog`, per-ns init, OmniSearch/Dashboard (#59) |
+| Chrome Built-in AI | `chromeBuiltInService.ts`, Settings, provider `chrome` |
+| Local fallback | Transformers.js via `localFallbackService` + `packages/ai-core`, provider `local` |
+| Chat / orchestration | `chatRoutingService`, `chatFinalize`, `aiOrchestrationService` (all providers) |
+| File splits | `services/db/`, `components/ui/common/`, `components/settings/` |
+| Quality gates | ESLint `--max-warnings 0`, blocking typecheck, mobile LHCI (advisory) |
+| E2E | Playwright + `@axe-core/playwright` (`e2e/a11y.spec.ts`), shared `e2e/onboarding.ts` |
+| Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
+| Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
-## Remaining (P2+ backlog)
+## Open Backlog (prioritized)
+
+### P1 — Quality & coverage
 
 | Item | Notes |
 |------|--------|
-| i18next locales | **Done** — JSON namespaces, `theoryCatalog`, per-ns i18n init; see `docs/I18N_MIGRATION.md` |
-| Coverage | **Phase 2 done** (#61 + phase 3) — aiGuard/validation/compression tests; global ~60%; target 85%+ |
-| Vite 8 polish | Optional `rolldownOptions` / `codeSplitting` in `vite.config.ts` |
-| Dependabot hygiene | Close superseded PRs #39, #46, #47, #49 manually if still open |
+| **Global coverage 85%+** | Current ~60% (import-scoped); components excluded by design — needs component/integration tests |
+| **Service gaps** | `aiProviderService`, `aiCostService`, `localFallbackService`, `db/cryptoGuard`, `databaseService*` |
+| **`predeploy` without tests** | Add `test:ci` to predeploy or document intentional omission |
 
-## Completed (file splits + i18n scaffold)
+### P2 — UX & state
 
-| Module | Split |
-|--------|--------|
-| `dbService` | `services/db/` (crypto, compression, core + extended service) |
-| `Common.tsx` | `components/ui/common/` (layout, primitives, feedback, interactive) |
-| `Settings.tsx` | `components/settings/` + `sections/*` (max ~532 lines/file) |
-| i18n | `i18n/init.ts` + per-namespace registration + `theoryCatalog.ts` |
+| Item | Notes |
+|------|--------|
+| **Persist `ui.activeFileId`** | Not in `uiPersistConfig` whitelist |
+| **Persist `settings.activeTab`** | Not in `rootPersistConfig` whitelist |
+| **Transformers download UX** | `setLoadProgress` not wired to Settings UI (~200 MB first fetch) |
+| **Privacy policy versioning** | No re-consent on policy updates |
+
+### P3 — Infra & hygiene
+
+| Item | Notes |
+|------|--------|
+| **Lighthouse blocking** | CI uses `continue-on-error: true` — consider hard fail on budget breach |
+| **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` |
+| **Dependabot triage** | Close superseded open PRs; 15+ remote dependabot branches |
+| **Tauri CI smoke** | Desktop build only on tags — optional PR smoke job |
+| **`coverage.all: true`** | Stabilize global metrics across mock boundaries |
+| **TypeScript strict extras** | `noUnusedLocals` / `noUnusedParameters` still off |
+
+### Done / de-prioritize
+
+- CSP without `unsafe-inline` ✓
+- ConsentGuard + onboarding ✓
+- Satire persist partition ✓
+- E2E AI mocking ✓
+- i18n parity test ✓
+
+## Content inventory (source of truth)
+
+See `docs/CONTENT_AUDIT.md` (auto-generated):
+
+| Asset | Count |
+|-------|-------|
+| Theories | 76 (5 active categories) |
+| Authors | 70 |
+| Media refs | 20+ |
+
+Do not claim "150+ theories" in marketing copy until dataset grows.
 
 ## Verification
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run typecheck && pnpm run lint && pnpm run test:ci && pnpm run build
+pnpm run typecheck && pnpm run lint && pnpm run test:coverage && pnpm run build
 pnpm exec playwright install chromium
 pnpm run test:e2e
 ```
+
+## Documentation map
+
+Central index: [`docs/INDEX.md`](./INDEX.md) · i18n: [`I18N_MIGRATION.md`](./I18N_MIGRATION.md) · Agents: [`AGENTS.md`](../AGENTS.md), [`CLAUDE.md`](../CLAUDE.md)

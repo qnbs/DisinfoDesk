@@ -9,7 +9,7 @@
 | `apps/web/locales/resources.ts` | `import.meta.glob` loader → `translations` object |
 | `apps/web/utils/translations.ts` | Re-export barrel (existing imports keep working) |
 
-Namespaces are loaded automatically from JSON filenames (23+ domains).
+Namespaces are loaded automatically from JSON filenames (**24 domains**).
 
 ## Runtime
 

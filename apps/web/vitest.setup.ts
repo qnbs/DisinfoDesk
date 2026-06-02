@@ -23,6 +23,7 @@ const indexedDB = {
   }),
 };
 
+if (typeof window !== 'undefined') {
 Object.defineProperty(window, 'indexedDB', { value: indexedDB });
 
 // Mock matchMedia
@@ -55,6 +56,7 @@ class IntersectionObserverMock {
   disconnect() {}
 }
 Object.defineProperty(window, 'IntersectionObserver', { value: IntersectionObserverMock });
+}
 
 // Suppress console during tests unless needed
 // console.log = () => {};

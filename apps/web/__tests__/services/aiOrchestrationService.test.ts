@@ -239,4 +239,66 @@ describe('aiOrchestrationService', () => {
       expect(generateTheoryImage).not.toHaveBeenCalled();
     });
   });
+
+  describe('generateSatireRouted — chrome and local', () => {
+    it('uses chrome built-in for chrome provider', async () => {
+      const { generateChromeBuiltInText } = await import('../../services/chromeBuiltInService');
+      vi.mocked(generateChromeBuiltInText).mockResolvedValue(
+        JSON.stringify({ title: 'Chrome Satire', content: 'Generated on-device' })
+      );
+
+      const result = await generateSatireRouted(
+        'en',
+        { topic: 'Birds' },
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'chrome' })
+      );
+
+      expect(generateChromeBuiltInText).toHaveBeenCalled();
+      expect(result.title).toBe('Chrome Satire');
+    });
+
+    it('uses local fallback for local provider', async () => {
+      const { generateSatireLocally } = await import('../../services/localFallbackService');
+      vi.mocked(generateSatireLocally).mockResolvedValue({
+        title: 'Local Satire',
+        content: 'Offline body',
+      });
+
+      const result = await generateSatireRouted(
+        'de',
+        { topic: 'Cats' },
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'local' })
+      );
+
+      expect(generateSatireLocally).toHaveBeenCalled();
+      expect(result.title).toBe('Local Satire');
+    });
+  });
+
+  describe('analyzeTheoryRouted — cache and fallback', () => {
+    it('returns cached analysis when available', async () => {
+      const { dbService } = await import('../../services/dbService');
+      const cachedDetail = {
+        ...mockTheory,
+        fullDescription: 'Cached',
+        originStory: 'O',
+        debunking: 'D',
+        scientificConsensus: 'S',
+        sources: [],
+      };
+      vi.mocked(dbService.getAnalysis).mockResolvedValue({
+        language: 'en',
+        data: cachedDetail,
+      });
+
+      const result = await analyzeTheoryRouted(
+        mockTheory,
+        'en',
+        aiConfigFromSettings(baseSettings)
+      );
+
+      expect(result.fullDescription).toBe('Cached');
+      expect(analyzeTheoryWithGemini).not.toHaveBeenCalled();
+    });
+  });
 });

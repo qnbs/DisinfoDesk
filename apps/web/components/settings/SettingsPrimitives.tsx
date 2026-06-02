@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { AlertOctagon, CheckCircle2 } from 'lucide-react';
-import { useLanguage } from '../../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 
 export const HoldButton: React.FC<{
   onComplete: () => void;
@@ -9,7 +9,7 @@ export const HoldButton: React.FC<{
   color?: string;
   sub?: string;
 }> = ({ onComplete, label, icon, color = 'bg-red-600', sub }) => {
-  const { t } = useLanguage();
+  const { t } = useTranslation();
   const [progress, setProgress] = useState(0);
   const intervalRef = useRef<number | null>(null);
   const [isComplete, setIsComplete] = useState(false);
@@ -59,9 +59,9 @@ export const HoldButton: React.FC<{
               icon || <AlertOctagon size={14} />
             )}
             {isComplete
-              ? t.settings.labels.protocolExecuted
+              ? t('settings.labels.protocolExecuted')
               : progress > 0
-                ? `${t.settings.labels.confirming} ${progress}%`
+                ? `${t('settings.labels.confirming')} ${progress}%`
                 : label}
           </div>
           {sub && (

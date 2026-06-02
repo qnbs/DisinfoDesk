@@ -2,11 +2,13 @@ import React from 'react';
 import {
   Terminal, Layout, Activity, HardDrive, AlertOctagon, Zap,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle } from '../SettingsPrimitives';
 
 export const AdvancedTools: React.FC = () => {
-  const { settings, handleUpdate, t } = useSettingsPage();
+  const { settings, handleUpdate } = useSettingsPage();
+  const { t } = useTranslation();
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -16,22 +18,22 @@ export const AdvancedTools: React.FC = () => {
         </h4>
         <div className="space-y-4">
           <ControlToggle
-            label={t.settings.labels.keyboardShortcuts}
-            description={t.settings.labels.keyboardShortcutsDesc}
+            label={t('settings.labels.keyboardShortcuts')}
+            description={t('settings.labels.keyboardShortcutsDesc')}
             checked={settings.keyboardShortcuts}
             onChange={(v) => handleUpdate('keyboardShortcuts', v)}
             icon={<Layout size={18} />}
           />
           <ControlToggle
-            label={t.settings.labels.debugMode}
-            description={t.settings.labels.debugModeDesc}
+            label={t('settings.labels.debugMode')}
+            description={t('settings.labels.debugModeDesc')}
             checked={settings.debugMode}
             onChange={(v) => handleUpdate('debugMode', v)}
             icon={<Terminal size={18} />}
           />
           <ControlToggle
-            label={t.settings.labels.verboseLogging}
-            description={t.settings.labels.verboseLoggingDesc}
+            label={t('settings.labels.verboseLogging')}
+            description={t('settings.labels.verboseLoggingDesc')}
             checked={settings.verboseLogging}
             onChange={(v) => handleUpdate('verboseLogging', v)}
             icon={<Activity size={18} />}
@@ -45,15 +47,15 @@ export const AdvancedTools: React.FC = () => {
         </h4>
         <div className="space-y-4">
           <ControlToggle
-            label={t.settings.labels.networkMonitor}
-            description={t.settings.labels.networkMonitorDesc}
+            label={t('settings.labels.networkMonitor')}
+            description={t('settings.labels.networkMonitorDesc')}
             checked={settings.networkMonitor}
             onChange={(v) => handleUpdate('networkMonitor', v)}
             icon={<Activity size={18} />}
           />
           <ControlToggle
-            label={t.settings.labels.cacheInspector}
-            description={t.settings.labels.cacheInspectorDesc}
+            label={t('settings.labels.cacheInspector')}
+            description={t('settings.labels.cacheInspectorDesc')}
             checked={settings.cacheInspector}
             onChange={(v) => handleUpdate('cacheInspector', v)}
             icon={<HardDrive size={18} />}
@@ -69,8 +71,8 @@ export const AdvancedTools: React.FC = () => {
           </h4>
         </div>
         <ControlToggle
-          label={t.settings.labels.experimentalFeatures}
-          description={t.settings.labels.experimentalFeaturesDesc}
+          label={t('settings.labels.experimentalFeatures')}
+          description={t('settings.labels.experimentalFeaturesDesc')}
           checked={settings.experimentalFeatures}
           onChange={(v) => handleUpdate('experimentalFeatures', v)}
           icon={<Zap size={18} />}

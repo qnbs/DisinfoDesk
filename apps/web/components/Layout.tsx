@@ -8,7 +8,7 @@ import {
   Outlet, NavLink, useLocation, useNavigate
 } from 'react-router-dom';
 import { BeforeInstallPromptEvent, NavItem } from '../types';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { cn } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { addLog } from '../store/slices/settingsSlice';
@@ -42,7 +42,7 @@ const BackgroundGrid = React.memo(() => (
 // --- Sidebar Footer (Memoized) ---
 const SystemIntegrityFooter: React.FC<{ isOnline: boolean; hasApiKey: boolean; isStandalone: boolean }> = React.memo(({ isOnline, hasApiKey, isStandalone }) => {
     const [latency, setLatency] = useState(24);
-    const { t } = useLanguage();
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const APP_VERSION = '1.0.0';
 
@@ -106,8 +106,8 @@ const SystemIntegrityFooter: React.FC<{ isOnline: boolean; hasApiKey: boolean; i
                         <button 
                             onClick={handleReboot}
                             className="text-slate-600 hover:text-accent-cyan transition-all p-2 rounded-lg hover:bg-slate-900 active:scale-95 touch-manipulation focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none hover:shadow-[0_0_10px_rgba(6,182,212,0.1)]"
-                            title={t.layout.footer.reboot}
-                          aria-label={t.layout.footer.reboot}
+                            title={t('layout.footer.reboot')}
+                          aria-label={t('layout.footer.reboot')}
                         >
                             <Power size={14} />
                         </button>
@@ -119,7 +119,7 @@ const SystemIntegrityFooter: React.FC<{ isOnline: boolean; hasApiKey: boolean; i
 });
 
 const ContentLoader = () => {
-  const { t } = useLanguage();
+  const { t } = useTranslation();
 
   return (
     <div className="flex h-full w-full items-center justify-center min-h-[400px] animate-fade-in" role="status" aria-live="polite">
@@ -130,8 +130,8 @@ const ContentLoader = () => {
               <div className="absolute inset-1.5 border-t border-purple-500/50 rounded-full animate-spin-reverse"></div>
               <div className="absolute inset-0 w-14 h-14 bg-accent-cyan/5 rounded-full blur-xl" />
           </div>
-          <div className="text-[10px] font-mono text-slate-500 animate-pulse tracking-[0.2em] uppercase">{t.layout.loadingModule}</div>
-          <span className="sr-only">{t.a11y?.loading || t.common.loading}</span>
+          <div className="text-[10px] font-mono text-slate-500 animate-pulse tracking-[0.2em] uppercase">{t('layout.loadingModule')}</div>
+          <span className="sr-only">{t('a11y.loading', { defaultValue: t('common.loading') })}</span>
           {/* Skeleton preview bars */}
           <div className="flex flex-col gap-2 w-48 opacity-40">
             <div className="h-2 w-full rounded shimmer-loading" />
@@ -147,7 +147,7 @@ const ContentLoader = () => {
 const ActiveFileIndicator: React.FC = React.memo(() => {
     const activeFileId = useAppSelector(selectActiveFile);
     const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t } = useTranslation();
     
     if (!activeFileId) return null;
 
@@ -158,11 +158,11 @@ const ActiveFileIndicator: React.FC = React.memo(() => {
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && navigate(`/archive/${activeFileId}`)}
-            aria-label={`${t.layout.activeFileAriaPrefix} ${activeFileId}`}
+            aria-label={`${t('layout.activeFileAriaPrefix')} ${activeFileId}`}
         >
             <div className="flex items-center gap-2 mb-1.5">
                 <FileKey size={12} className="text-accent-cyan" />
-              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest group-hover:text-accent-cyan transition-colors">{t.layout.openFile}</span>
+              <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest group-hover:text-accent-cyan transition-colors">{t('layout.openFile')}</span>
             </div>
             <div className="text-xs font-mono text-slate-300 truncate font-bold group-hover:text-white transition-colors">
                 {activeFileId.toUpperCase()}
@@ -213,7 +213,7 @@ const NavButton: React.FC<{ item: NavItem & { path: string }, id?: string, onCli
 
 export const Layout: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const { t } = useLanguage();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const location = useLocation();
   
@@ -328,29 +328,29 @@ export const Layout: React.FC = () => {
   }, [installPrompt]);
 
   const navItems: (NavItem & { path: string })[] = useMemo(() => [
-    { id: 'DASHBOARD', label: t.nav.dashboard, icon: <LayoutDashboard size={20} />, sub: t.layout.sub.overview, path: '/' },
-    { id: 'LIST', label: t.nav.archive, icon: <BookOpen size={20} />, sub: t.layout.sub.database, path: '/archive' },
-    { id: 'MEDIA', label: t.nav.media, icon: <Film size={20} />, sub: t.layout.sub.culture, path: '/media' },
-    { id: 'AUTHORS', label: t.nav.authors, icon: <Feather size={20} />, sub: t.layout.sub.profiles, path: '/authors' },
-    { id: 'DANGEROUS', label: t.nav.dangerous, icon: <ShieldAlert size={20} />, sub: t.layout.sub.threats, path: '/dangerous' },
-    { id: 'VIRALITY', label: t.nav.virality, icon: <Activity size={20} />, sub: t.layout.sub.analytics, path: '/virality' },
-    { id: 'CHAT', label: t.nav.chat, icon: <MessageSquare size={20} />, sub: t.layout.sub.uplink, path: '/chat' },
-    { id: 'SATIRE', label: t.nav.generator, icon: <Skull size={20} />, sub: t.layout.sub.simulation, path: '/satire' },
-    { id: 'EDITOR', label: t.nav.editor, icon: <Edit3 size={20} />, sub: t.layout.sub.creator, path: '/editor' },
+    { id: 'DASHBOARD', label: t('nav.dashboard'), icon: <LayoutDashboard size={20} />, sub: t('layout.sub.overview'), path: '/' },
+    { id: 'LIST', label: t('nav.archive'), icon: <BookOpen size={20} />, sub: t('layout.sub.database'), path: '/archive' },
+    { id: 'MEDIA', label: t('nav.media'), icon: <Film size={20} />, sub: t('layout.sub.culture'), path: '/media' },
+    { id: 'AUTHORS', label: t('nav.authors'), icon: <Feather size={20} />, sub: t('layout.sub.profiles'), path: '/authors' },
+    { id: 'DANGEROUS', label: t('nav.dangerous'), icon: <ShieldAlert size={20} />, sub: t('layout.sub.threats'), path: '/dangerous' },
+    { id: 'VIRALITY', label: t('nav.virality'), icon: <Activity size={20} />, sub: t('layout.sub.analytics'), path: '/virality' },
+    { id: 'CHAT', label: t('nav.chat'), icon: <MessageSquare size={20} />, sub: t('layout.sub.uplink'), path: '/chat' },
+    { id: 'SATIRE', label: t('nav.generator'), icon: <Skull size={20} />, sub: t('layout.sub.simulation'), path: '/satire' },
+    { id: 'EDITOR', label: t('nav.editor'), icon: <Edit3 size={20} />, sub: t('layout.sub.creator'), path: '/editor' },
   ], [t]);
 
   const bottomItems: (NavItem & { path: string })[] = useMemo(() => [
-    { id: 'DATABASE', label: t.nav.database, icon: <Database size={20} />, sub: t.layout.sub.storage, path: '/database' },
-    { id: 'SETTINGS', label: t.nav.settings, icon: <Settings size={20} />, sub: t.layout.sub.config, path: '/settings' },
-    { id: 'HELP', label: t.nav.help, icon: <HelpCircle size={20} />, sub: t.layout.sub.manual, path: '/help' },
-    { id: 'PRIVACY', label: t.nav.privacy, icon: <Shield size={20} />, sub: t.layout.sub.privacy, path: '/privacy' },
+    { id: 'DATABASE', label: t('nav.database'), icon: <Database size={20} />, sub: t('layout.sub.storage'), path: '/database' },
+    { id: 'SETTINGS', label: t('nav.settings'), icon: <Settings size={20} />, sub: t('layout.sub.config'), path: '/settings' },
+    { id: 'HELP', label: t('nav.help'), icon: <HelpCircle size={20} />, sub: t('layout.sub.manual'), path: '/help' },
+    { id: 'PRIVACY', label: t('nav.privacy'), icon: <Shield size={20} />, sub: t('layout.sub.privacy'), path: '/privacy' },
   ], [t]);
 
   const mobileNavItems = useMemo(() => [
-    { label: t.nav.dashboard, icon: <LayoutDashboard size={22} />, path: '/' },
-    { label: t.nav.archive, icon: <BookOpen size={22} />, path: '/archive' },
-    { label: t.nav.chat, icon: <MessageSquare size={22} />, path: '/chat' },
-    { label: t.nav.database, icon: <Database size={22} />, path: '/database' },
+    { label: t('nav.dashboard'), icon: <LayoutDashboard size={22} />, path: '/' },
+    { label: t('nav.archive'), icon: <BookOpen size={22} />, path: '/archive' },
+    { label: t('nav.chat'), icon: <MessageSquare size={22} />, path: '/chat' },
+    { label: t('nav.database'), icon: <Database size={22} />, path: '/database' },
   ], [t]);
 
   return (
@@ -361,7 +361,7 @@ export const Layout: React.FC = () => {
         href="#main-content" 
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-accent-cyan focus:text-slate-950 focus:rounded-lg focus:font-bold focus:shadow-neon-cyan"
       >
-        {t.a11y?.skipToMain || 'Skip to main content'}
+        {t('a11y.skipToMain', { defaultValue: 'Skip to main content' })}
       </a>
       
       <BackgroundGrid />
@@ -396,14 +396,14 @@ export const Layout: React.FC = () => {
             <button 
                 onClick={() => dispatch(setSearchOpen(true))}
                 className="p-2 min-w-[48px] min-h-[48px] flex items-center justify-center text-slate-400 hover:text-white transition-colors active:scale-95"
-                aria-label={t.layout.searchAria}
+                aria-label={t('layout.searchAria')}
             >
                 <SearchIcon size={20} />
             </button>
             <button 
               onClick={() => setSidebarOpen(!isSidebarOpen)} 
               className="p-2 min-w-[48px] min-h-[48px] flex items-center justify-center text-slate-400 hover:text-white transition-colors active:scale-95"
-              aria-label={isSidebarOpen ? t.layout.closeMenu : t.layout.openMenu}
+              aria-label={isSidebarOpen ? t('layout.closeMenu') : t('layout.openMenu')}
             >
               {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -455,8 +455,8 @@ export const Layout: React.FC = () => {
         
         {/* Mobile Sidebar Close */}
         <div className="md:hidden p-4 flex justify-between items-center border-b border-slate-800/50">
-             <span className="text-xs font-bold text-slate-500 uppercase tracking-widest pl-2">{t.layout.systemMenu}</span>
-             <button onClick={() => setSidebarOpen(false)} className="text-slate-500 hover:text-white p-2 rounded-lg hover:bg-slate-900" aria-label={t.layout.closeSidebar}><X size={20}/></button>
+             <span className="text-xs font-bold text-slate-500 uppercase tracking-widest pl-2">{t('layout.systemMenu')}</span>
+             <button onClick={() => setSidebarOpen(false)} className="text-slate-500 hover:text-white p-2 rounded-lg hover:bg-slate-900" aria-label={t('layout.closeSidebar')}><X size={20}/></button>
         </div>
 
         <nav className="flex-1 overflow-y-auto py-4 space-y-6 relative z-10 scrollbar-thin scrollbar-thumb-slate-800">
@@ -464,14 +464,14 @@ export const Layout: React.FC = () => {
           <ActiveFileIndicator />
 
           <div className="space-y-1">
-            <div className="px-6 mb-2 text-[9px] font-bold text-slate-600 uppercase tracking-widest font-mono">{t.layout.operations}</div>
+            <div className="px-6 mb-2 text-[9px] font-bold text-slate-600 uppercase tracking-widest font-mono">{t('layout.operations')}</div>
             {navItems.map((item) => (
               <NavButton key={item.id} item={item} id={item.id === 'CHAT' ? 'nav-chat' : undefined} onClick={() => setSidebarOpen(false)} />
             ))}
           </div>
 
           <div className="space-y-1">
-            <div className="px-6 mb-2 text-[9px] font-bold text-slate-600 uppercase tracking-widest font-mono">{t.layout.systemSection}</div>
+            <div className="px-6 mb-2 text-[9px] font-bold text-slate-600 uppercase tracking-widest font-mono">{t('layout.systemSection')}</div>
             {bottomItems.map((item) => (
                <NavButton key={item.id} item={item} onClick={() => setSidebarOpen(false)} />
             ))}
@@ -482,14 +482,14 @@ export const Layout: React.FC = () => {
                <button 
                  onClick={handleInstallClick}
                  className="w-full flex items-center gap-3 p-3 bg-gradient-to-r from-accent-cyan/10 to-purple-500/10 border border-accent-cyan/30 rounded-lg hover:border-accent-cyan/60 transition-all group text-left active:scale-95 shadow-md focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none hover:shadow-[0_0_20px_rgba(6,182,212,0.1)]"
-                 aria-label={t.layout.installAppAria}
+                 aria-label={t('layout.installAppAria')}
                >
                  <div className="w-8 h-8 rounded-lg bg-accent-cyan/10 flex items-center justify-center shrink-0">
                    <Download size={16} className="text-accent-cyan group-hover:animate-bounce" />
                  </div>
                  <div className="min-w-0">
-                    <div className="text-[10px] font-bold text-white uppercase tracking-wider">{t.layout.sidebar.install}</div>
-                    <div className="text-[9px] text-slate-500 font-mono">{t.layout.sidebar.installSub || 'Chrome App · Android · Desktop'}</div>
+                    <div className="text-[10px] font-bold text-white uppercase tracking-wider">{t('layout.sidebar.install')}</div>
+                    <div className="text-[9px] text-slate-500 font-mono">{t('layout.sidebar.installSub', { defaultValue: 'Chrome App · Android · Desktop' })}</div>
                  </div>
                </button>
             </div>
@@ -498,7 +498,7 @@ export const Layout: React.FC = () => {
             <div className="px-4 mt-4">
               <div className="w-full flex items-center gap-3 p-3 bg-green-950/20 border border-green-800/30 rounded-lg">
                 <Monitor size={16} className="text-green-500" />
-                <div className="text-[10px] font-bold text-green-400 uppercase tracking-wider">{t.layout.sidebar.installed || 'APP INSTALLIERT'}</div>
+                <div className="text-[10px] font-bold text-green-400 uppercase tracking-wider">{t('layout.sidebar.installed', { defaultValue: 'APP INSTALLIERT' })}</div>
               </div>
             </div>
           )}

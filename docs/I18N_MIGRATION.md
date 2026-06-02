@@ -14,7 +14,7 @@ Namespaces: `common`, `layout`, `nav`, `settings`, `list`, `chat`, `dashboard`, 
 ## Runtime
 
 - `apps/web/i18n/init.ts` — i18next loads merged `translation` namespace per language
-- `LanguageContext` — `t` object + `i18n.changeLanguage` synced with Redux
+- `LanguageContext` — `language` / `setLanguage` + `i18n.changeLanguage` synced with Redux; legacy `t` object still available for unmigrated components
 
 ## Regenerate JSON from legacy TS (if needed)
 
@@ -38,10 +38,10 @@ const { t } = useTranslation();
 t('settings.headerTitle'); // dot-separated path
 ```
 
-Existing code may keep `useLanguage().t.settings.headerTitle` until migrated.
+**Migrated (PR #56):** `Layout.tsx`, entire `components/settings/*` stack.
 
 ## Next steps
 
-- Migrate Layout/Settings to `useTranslation` + namespace keys
+- Migrate remaining pages (Dashboard, TheoryList, Chat, …) to `useTranslation`
 - Optional: per-namespace i18next `ns` instead of single merged tree
 - Remove `scripts/extract-locales.mjs` once JSON is authoritative in git history

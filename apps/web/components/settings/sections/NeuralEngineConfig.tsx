@@ -3,13 +3,15 @@ import {
   Zap, Brain, Shield, Server, Globe, Sparkles, Cpu, Activity,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
+import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, RangeSlider } from '../SettingsPrimitives';
 import { AIProvider } from '../../../types';
 import { PROVIDER_MODEL_OPTIONS, getDefaultModel } from '../../../services/aiProviderService';
 
 export const NeuralEngineConfig: React.FC = () => {
-  const { settings, handleUpdate, t, language } = useSettingsPage();
+  const { settings, handleUpdate, language } = useSettingsPage();
+  const { t } = useTranslation();
   const isPro =
     settings.aiModelVersion.includes('pro') ||
     settings.aiModelVersion.includes('opus');
@@ -85,7 +87,7 @@ export const NeuralEngineConfig: React.FC = () => {
                 <span className={isActive ? pm.color : 'text-slate-600'}>{pm.icon}</span>
                 {isActive && (
                   <div className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[8px] font-bold text-white/60 uppercase">
-                    {t.settings.labels.activeCore}
+                    {t('settings.labels.activeCore')}
                   </div>
                 )}
               </div>
@@ -120,7 +122,7 @@ export const NeuralEngineConfig: React.FC = () => {
                   <div
                     className={`px-2 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-bold uppercase ${meta.color}`}
                   >
-                    {t.settings.labels.activeCore}
+                    {t('settings.labels.activeCore')}
                   </div>
                 )}
               </div>
@@ -211,12 +213,12 @@ export const NeuralEngineConfig: React.FC = () => {
 
         <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
           <Activity size={14} className="text-accent-cyan" />{' '}
-          {t.settings.labels.synapticConfiguration}
+          {t('settings.labels.synapticConfiguration')}
         </h4>
 
         <div className="space-y-6 relative z-10">
           <RangeSlider
-            label={t.settings.labels.temp}
+            label={t('settings.labels.temp')}
             value={settings.aiTemperature}
             min={0}
             max={1}
@@ -229,7 +231,7 @@ export const NeuralEngineConfig: React.FC = () => {
             className={`transition-all duration-500 ${isPro ? 'opacity-100' : 'opacity-40 grayscale pointer-events-none'}`}
           >
             <RangeSlider
-              label={t.settings.labels.reasoningBudget}
+              label={t('settings.labels.reasoningBudget')}
               value={settings.thinkingBudget}
               min={0}
               max={8192}
@@ -263,7 +265,7 @@ export const NeuralEngineConfig: React.FC = () => {
             ))}
           </div>
           <div className="text-[9px] text-center font-mono text-slate-500 uppercase">
-            {t.settings.labels.currentSafetyProtocol}: {settings.safetyLevel}
+            {t('settings.labels.currentSafetyProtocol')}: {settings.safetyLevel}
           </div>
         </div>
       </div>
@@ -274,7 +276,7 @@ export const NeuralEngineConfig: React.FC = () => {
         </h4>
         <div className="space-y-6">
           <RangeSlider
-            label={t.settings.labels.maxOutputTokens}
+            label={t('settings.labels.maxOutputTokens')}
             value={settings.maxOutputTokens}
             min={512}
             max={8192}
@@ -285,7 +287,7 @@ export const NeuralEngineConfig: React.FC = () => {
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <RangeSlider
-              label={t.settings.labels.topK}
+              label={t('settings.labels.topK')}
               value={settings.topK}
               min={1}
               max={40}
@@ -294,7 +296,7 @@ export const NeuralEngineConfig: React.FC = () => {
               color="bg-purple-500"
             />
             <RangeSlider
-              label={t.settings.labels.topP}
+              label={t('settings.labels.topP')}
               value={settings.topP}
               min={0}
               max={1}
@@ -304,7 +306,7 @@ export const NeuralEngineConfig: React.FC = () => {
               color="bg-purple-500"
             />
             <RangeSlider
-              label={t.settings.labels.presencePenalty}
+              label={t('settings.labels.presencePenalty')}
               value={settings.presencePenalty}
               min={-2}
               max={2}
@@ -314,7 +316,7 @@ export const NeuralEngineConfig: React.FC = () => {
               color="bg-purple-500"
             />
             <RangeSlider
-              label={t.settings.labels.frequencyPenalty}
+              label={t('settings.labels.frequencyPenalty')}
               value={settings.frequencyPenalty}
               min={-2}
               max={2}
@@ -327,7 +329,7 @@ export const NeuralEngineConfig: React.FC = () => {
 
           <div>
             <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
-              {t.settings.labels.responseFormat}
+              {t('settings.labels.responseFormat')}
             </div>
             <div className="grid grid-cols-3 gap-3">
               {(['text', 'json', 'markdown'] as const).map((format) => (
@@ -347,8 +349,8 @@ export const NeuralEngineConfig: React.FC = () => {
           </div>
 
           <ControlToggle
-            label={t.settings.labels.enableGrounding}
-            description={t.settings.labels.enableGroundingDesc}
+            label={t('settings.labels.enableGrounding')}
+            description={t('settings.labels.enableGroundingDesc')}
             checked={settings.enableGrounding}
             onChange={(v) => handleUpdate('enableGrounding', v)}
             icon={<Shield size={18} />}

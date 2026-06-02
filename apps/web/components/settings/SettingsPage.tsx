@@ -10,7 +10,7 @@ import {
   HardDrive,
   Activity,
 } from 'lucide-react';
-import { useLanguage } from '../../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { Card, PageHeader } from '../ui/Common';
 import { SettingsPageProvider, useSettingsPage } from './useSettingsPage';
 import { NeuralEngineConfig } from './sections/NeuralEngineConfig';
@@ -22,30 +22,31 @@ import { BackupManager } from './sections/BackupManager';
 import { AdvancedTools } from './sections/AdvancedTools';
 
 const SettingsSidebar: React.FC = () => {
-  const { activeTab, handleSetActiveTab, t } = useSettingsPage();
+  const { activeTab, handleSetActiveTab } = useSettingsPage();
+  const { t } = useTranslation();
 
   const tabs = [
     {
       id: 'GENERAL',
-      label: t.settings.tabs.GENERAL,
+      label: t('settings.tabs.GENERAL'),
       icon: <Cpu size={16} />,
       color: 'text-blue-400',
     },
     {
       id: 'INTELLIGENCE',
-      label: t.settings.tabs.INTELLIGENCE,
+      label: t('settings.tabs.INTELLIGENCE'),
       icon: <Brain size={16} />,
       color: 'text-purple-400',
     },
     {
       id: 'INTERFACE',
-      label: t.settings.tabs.INTERFACE,
+      label: t('settings.tabs.INTERFACE'),
       icon: <Layout size={16} />,
       color: 'text-cyan-400',
     },
     {
       id: 'PRIVACY',
-      label: t.settings.tabs.PRIVACY,
+      label: t('settings.tabs.PRIVACY'),
       icon: <Shield size={16} />,
       color: 'text-green-400',
     },
@@ -69,7 +70,7 @@ const SettingsSidebar: React.FC = () => {
     },
     {
       id: 'SYSTEM',
-      label: t.settings.tabs.SYSTEM,
+      label: t('settings.tabs.SYSTEM'),
       icon: <Activity size={16} />,
       color: 'text-red-400',
     },
@@ -78,7 +79,7 @@ const SettingsSidebar: React.FC = () => {
   return (
     <div className="flex md:flex-col overflow-x-auto md:overflow-x-visible gap-2 pb-4 md:pb-0 md:pr-6 md:w-64 flex-shrink-0 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
       <div className="hidden md:block mb-4 pl-2 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
-        {t.settings.sidebarConfig}
+        {t('settings.sidebarConfig')}
       </div>
       {tabs.map((tab) => (
         <button
@@ -104,13 +105,14 @@ const SettingsSidebar: React.FC = () => {
 };
 
 const SettingsContent: React.FC = () => {
-  const { activeTab, t } = useSettingsPage();
+  const { activeTab } = useSettingsPage();
+  const { t } = useTranslation();
 
   switch (activeTab) {
     case 'GENERAL':
       return (
         <div className="p-2">
-          <h3 className="text-xl font-bold text-white mb-6">{t.settings.generalTitle}</h3>
+          <h3 className="text-xl font-bold text-white mb-6">{t('settings.generalTitle')}</h3>
           <div className="space-y-6">
             <InterfaceMatrix />
             <DataSovereignty />
@@ -137,7 +139,8 @@ const SettingsContent: React.FC = () => {
 };
 
 const LogTerminal: React.FC = () => {
-  const { logs, t } = useSettingsPage();
+  const { logs } = useSettingsPage();
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -151,7 +154,7 @@ const LogTerminal: React.FC = () => {
       <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none" />
       <div className="flex items-center justify-between bg-slate-900/90 px-4 py-2 border-b border-slate-800">
         <div className="flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest">
-          <Terminal size={12} /> {t.settings.labels.systemOutputStream}
+          <Terminal size={12} /> {t('settings.labels.systemOutputStream')}
         </div>
         <div className="flex gap-1.5">
           <div className="w-2 h-2 rounded-full bg-slate-700" />
@@ -186,16 +189,16 @@ const LogTerminal: React.FC = () => {
 };
 
 export const Settings: React.FC = () => {
-  const { t } = useLanguage();
+  const { t } = useTranslation();
 
   return (
     <SettingsPageProvider>
       <div className="max-w-6xl mx-auto animate-fade-in pb-20">
         <PageHeader
-          title={t.settings.headerTitle}
-          subtitle={t.settings.headerSubtitle}
+          title={t('settings.headerTitle')}
+          subtitle={t('settings.headerSubtitle')}
           icon={SettingsIcon}
-          status={t.settings.headerStatus}
+          status={t('settings.headerStatus')}
           visualizerState="IDLE"
         />
 

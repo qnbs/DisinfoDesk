@@ -18,7 +18,7 @@ const useSettingsPageLogic = () => {
     exportData,
     setActiveTab: contextSetActiveTab,
   } = useSettings();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const dispatch = useAppDispatch();
 
   const [systemMetrics, setSystemMetrics] = useState<
@@ -169,7 +169,6 @@ const useSettingsPageLogic = () => {
     settings,
     logs,
     language,
-    t,
     systemMetrics,
     handleUpdate,
     handleExportData: exportData,

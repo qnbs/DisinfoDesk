@@ -4,6 +4,7 @@ import {
   Trash2, Download, AlertOctagon, Lock, Wifi, Info, ExternalLink,
 } from 'lucide-react';
 import { Button, Badge } from '../../ui/Common';
+import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, HoldButton } from '../SettingsPrimitives';
 import { secureApiKeyService } from '../../../services/secureApiKeyService';
@@ -15,7 +16,6 @@ export const DataSovereignty: React.FC = () => {
     handleUpdate,
     handleExportData,
     handleSystemPurge,
-    t,
     language,
     apiKeyInput,
     setApiKeyInput,
@@ -28,6 +28,7 @@ export const DataSovereignty: React.FC = () => {
     saveGeminiKey,
     clearGeminiKey,
   } = useSettingsPage();
+  const { t } = useTranslation();
 
   const [xaiKeyInput, setXaiKeyInput] = useState('');
   const [xaiKeySaved, setXaiKeySaved] = useState(false);
@@ -319,30 +320,30 @@ export const DataSovereignty: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-br from-blue-900/10 to-transparent pointer-events-none" />
           <HardDrive size={48} className="text-blue-500 mb-4 opacity-80" />
           <div className="text-2xl font-black text-white font-display">
-            {t.settings.labels.localVault}
+            {t('settings.labels.localVault')}
           </div>
           <div className="text-xs text-blue-400 font-mono mt-2">
-            {t.settings.labels.indexedDbEncrypted}
+            {t('settings.labels.indexedDbEncrypted')}
           </div>
         </div>
         <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6 space-y-4">
           <ControlToggle
-            label={t.settings.labels.incognito}
-            description={t.settings.labels.incognitoDesc}
+            label={t('settings.labels.incognito')}
+            description={t('settings.labels.incognitoDesc')}
             checked={settings.incognitoMode}
             onChange={(v) => handleUpdate('incognitoMode', v)}
             icon={<Smartphone size={18} />}
           />
           <ControlToggle
-            label={t.settings.labels.autoArchiveChats}
-            description={t.settings.labels.autoArchiveDesc}
+            label={t('settings.labels.autoArchiveChats')}
+            description={t('settings.labels.autoArchiveDesc')}
             checked={settings.autoArchive}
             onChange={(v) => handleUpdate('autoArchive', v)}
             icon={<Server size={18} />}
           />
           <ControlToggle
-            label={t.settings.labels.telemetryEnabled}
-            description={t.settings.labels.telemetryEnabledDesc}
+            label={t('settings.labels.telemetryEnabled')}
+            description={t('settings.labels.telemetryEnabledDesc')}
             checked={settings.telemetryEnabled}
             onChange={(v) => handleUpdate('telemetryEnabled', v)}
             icon={<Activity size={18} />}
@@ -512,16 +513,16 @@ export const DataSovereignty: React.FC = () => {
           icon={<Download size={16} />}
           className="w-full h-12 bg-slate-900 hover:border-accent-cyan text-sm tracking-widest"
         >
-          {t.settings.labels.exportEncryptedShard}
+          {t('settings.labels.exportEncryptedShard')}
         </Button>
 
         <div className="pt-4">
           <label className="text-xs font-bold text-red-500 uppercase tracking-widest mb-4 block flex items-center gap-2">
-            <AlertOctagon size={12} /> {t.settings.labels.dangerZone}
+            <AlertOctagon size={12} /> {t('settings.labels.dangerZone')}
           </label>
           <HoldButton
-            label={t.settings.labels.initiateSystemPurge}
-            sub={t.settings.labels.purgeIrreversibleSub}
+            label={t('settings.labels.initiateSystemPurge')}
+            sub={t('settings.labels.purgeIrreversibleSub')}
             onComplete={handleSystemPurge}
             icon={<Trash2 size={16} />}
           />

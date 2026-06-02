@@ -1,0 +1,67 @@
+{
+  "title": "Das Archiv",
+  "subtitle": "Durchsuchen Sie die Datenbank nach Schlüsselwörtern, Namen und Themen.",
+  "secureAccessSubtitle": "SICHERER DATENBANK-ZUGANG // STUFE 4",
+  "searchPlaceholder": "Suche (z.B. NASA, Echsen)...",
+  "allCategories": "Alle Kategorien",
+  "threatMatrix": "Bedrohungs-Matrix",
+  "keywords": "Metadaten Keywords",
+  "filterTags": "Filtern nach Tags:",
+  "allTags": "Alle Tags",
+  "localBadge": "LOKAL",
+  "viralLoad": "Viral-Last",
+  "toggleFilters": "Filter umschalten",
+  "closeFilter": "Filter schließen",
+  "resetQueryParameters": "Abfrageparameter zurücksetzen",
+  "loadAdditionalRecords": "Weitere Datensätze laden",
+  "databaseQueryNull": "DATENBANKABFRAGE: NULL",
+  "telemetry": {
+    "totalRecords": "Datensätze gesamt",
+    "avgVirality": "Ø Viralität",
+    "activeThreats": "Aktive Bedrohungen",
+    "systemStatus": "Systemstatus",
+    "online": "ONLINE"
+  },
+  "labels": {
+    "category": "Kategorie",
+    "origin": "Ursprung",
+    "virality": "Viralität"
+  },
+  "compact": {
+    "id": "ID",
+    "subject": "Betreff",
+    "class": "Klasse",
+    "status": "Status",
+    "integrity": "Integrität"
+  },
+  "status": {
+    "critical": "KRITISCH",
+    "stable": "STABIL"
+  },
+  "filterHud": {
+    "parameterConfiguration": "Parameterkonfiguration",
+    "resetAll": "Alles zurücksetzen",
+    "sectorAnalysis": "Sektoranalyse",
+    "threatMatrix": "Bedrohungsmatrix",
+    "metadataIndex": "Metadaten-Index"
+  },
+  "favorites": {
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen"
+  },
+  "viewModePrefix": "Ansichtsmodus",
+  "noResults": "Keine Ergebnisse gefunden.",
+  "noResultsSub": "Vielleicht wurde diese Theorie von den Mächtigen bereits gelöscht?",
+  "view": {
+    "grid": "Raster",
+    "list": "Liste",
+    "compact": "Kompakt"
+  },
+  "sort": {
+    "viralHigh": "Viralität (Hoch)",
+    "viralLow": "Viralität (Niedrig)",
+    "newest": "Neueste (Ursprung)",
+    "oldest": "Älteste (Ursprung)",
+    "az": "A-Z"
+  }
+}

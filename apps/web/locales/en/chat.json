@@ -1,0 +1,42 @@
+{
+  "botName": "Dr. Veritas",
+  "botStatus": "Skeptical AI • Online",
+  "welcome": "Hello. I am Dr. Veritas.",
+  "headerTitle": "NEURAL UPLINK",
+  "subtitleForensic": "FORENSIC ANALYSIS TERMINAL",
+  "contextPrefix": "CONTEXT",
+  "active": "ACTIVE",
+  "statusEncrypted": "ENCRYPTED",
+  "placeholder": "Ask something...",
+  "reset": "Reset Uplink",
+  "save": "Archive Session",
+  "voice": "Voice Output",
+  "quickActions": {
+    "factCheck": "Fact Check",
+    "fallacies": "Find Fallacies",
+    "sources": "Sources"
+  },
+  "live": {
+    "signalStrength": "SIGNAL_STRENGTH",
+    "encryptionAes": "ENCRYPTION: AES-256",
+    "establishingUplink": "ESTABLISHING UPLINK",
+    "neuralBridgeActive": "NEURAL BRIDGE ACTIVE",
+    "handshaking": "Handshaking with Gemini Core...",
+    "voiceIntercept": "Voice interception enabled. Speak clearly to analyze narrative vectors.",
+    "terminateConnection": "TERMINATE CONNECTION",
+    "secureLineReady": "Secure Line Ready",
+    "waitingForInput": "Waiting for Input...",
+    "footerEncryption": "Encryption",
+    "footerLatency": "Latency"
+  },
+  "verdict": {
+    "true": "TRUTH",
+    "false": "DEBUNKED",
+    "misleading": "MISLEADING",
+    "unverified": "UNVERIFIED"
+  },
+  "error": "Connection interrupted.",
+  "micDenied": "Microphone access denied.",
+  "sessionSaved": "Session encrypted and archived.",
+  "sessionSaveFailed": "Save failed."
+}

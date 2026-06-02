@@ -1,0 +1,57 @@
+{
+  "back": "Back",
+  "backToLibrary": "Back to Library",
+  "analyzing": "Analyzing secret data...",
+  "accessing": "Accessing Gemini 2.5 Node",
+  "generateImage": "Generate Visualization",
+  "generating": "Generating Image...",
+  "report": "Report",
+  "references": "References",
+  "discussTheory": "Discuss Theory",
+  "initiateContextAnalysis": "Initiate contextual analysis with Dr. Veritas",
+  "theoryNotFound": "THEORY NOT FOUND",
+  "tapToInteract": "Tap to Interact",
+  "releaseLock": "Release Lock",
+  "present": "Present",
+  "sourceMatrix": "Source Matrix",
+  "noReferences": "No references available.",
+  "mediaReferences": "Media References",
+  "theory": "The Theory",
+  "origin": "Origin",
+  "danger": "Danger Level",
+  "popularity": "Spread",
+  "popSub": "Based on search queries & trends",
+  "debunk": "Fact Check",
+  "consensus": "Scientific Consensus",
+  "refutation": "Refutation",
+  "seeAlso": "See also: Related Files",
+  "sources": "Further Research",
+  "network": "Connections",
+  "timeline": "Timeline",
+  "connections": "Connections",
+  "error": "Error loading data.",
+  "refresh": "Refresh Analysis",
+  "edit": "Edit File",
+  "readTime": "Reading Time",
+  "min": "Min",
+  "topology": "Narrative Topology",
+  "nodesDetected": "Nodes Detected",
+  "timelineEvents": {
+    "inception": {
+      "title": "The Inception",
+      "desc": "The narrative first appears in public discourse."
+    },
+    "threshold": {
+      "title": "Viral Threshold",
+      "desc": "The theory bridges the gap from niche to subculture."
+    },
+    "mainstream": {
+      "title": "Mainstream Exposure",
+      "desc": "Mentioned in major media, films, or political discourse."
+    },
+    "current": {
+      "title": "Current Status",
+      "desc": "Current virality index."
+    }
+  }
+}

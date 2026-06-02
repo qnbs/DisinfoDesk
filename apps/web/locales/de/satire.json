@@ -1,0 +1,76 @@
+{
+  "title": "Der Aluhut-Generator",
+  "subtitle": "KI-generierte Verschwörungstheorien.",
+  "pageTitle": "REALITÄTS-ENGINE",
+  "pageSubtitle": "MEMETISCHES FABRIKATIONSPROTOKOLL",
+  "pageStatus": "UNREGULIERT",
+  "instruction": "Klicke auf den Button.",
+  "loading1": "Verbinde Punkte...",
+  "loading2": "Interpretiere Kornkreise...",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "buttonNew": "Neue Theorie",
+  "buttonStart": "Starten",
+  "archived": "Archived",
+  "saveVault": "Speichern",
+  "format": "Format",
+  "tone": "Tonfall",
+  "formats": {
+    "leak": "Geleaktes Memo",
+    "forum": "Foren-Rant",
+    "article": "Zeitungsartikel"
+  },
+  "tones": {
+    "angry": "Wütend",
+    "scientific": "Pseudo-Wissenschaftlich",
+    "mystical": "Mystisch"
+  },
+  "ui": {
+    "entropySource": "Entropiequelle",
+    "outputFormat": "Ausgabeformat",
+    "initiateFabrication": "FABRIKATION STARTEN",
+    "awaitingEntropy": "WARTE AUF ENTROPIE...",
+    "fabricationComplete": "FABRIKATION ABGESCHLOSSEN",
+    "fabricatingReality": "REALITÄT WIRD FABRIZIERT",
+    "outputBufferEmpty": "Ausgabepuffer leer",
+    "outputBufferHint": "Parameter konfigurieren und Entropie injizieren, um die Synthese zu starten.",
+    "rational": "Rational",
+    "skeptical": "Skeptisch",
+    "unhinged": "Enthemmt",
+    "authOmega": "Auth: OMEGA-9",
+    "destructionProtocol": "Zerstörungsprotokoll: AKTIV"
+  },
+  "params": {
+    "subject": "Zielobjekt",
+    "paranoia": "Realitätsverzerrung",
+    "archetype": "Archetyp"
+  },
+  "subjects": {
+    "CATS": "Katzen",
+    "INTERNET": "Das Internet",
+    "FOOD": "Fast Food",
+    "CLOUDS": "Wolken",
+    "OFFICE": "Büromaterial",
+    "SOCKS": "Socken",
+    "MATH": "Mathematik",
+    "TIME": "Zeitzonen"
+  },
+  "archetypes": {
+    "ANCIENT": {
+      "label": "Antike Mystik",
+      "desc": "Runen, Flüche und vergessene Götter."
+    },
+    "CYBER": {
+      "label": "Cyber Dystopie",
+      "desc": "KI, Glitches und Überwachung."
+    },
+    "GOV": {
+      "label": "Bürokratie",
+      "desc": "Formulare, Akten und geheime Komitees."
+    },
+    "BIO": {
+      "label": "Bio-Horror",
+      "desc": "Mutationen, Schleim und DNA."
+    }
+  }
+}

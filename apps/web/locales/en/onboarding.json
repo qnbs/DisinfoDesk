@@ -1,0 +1,25 @@
+{
+  "step0": {
+    "title": "LANGUAGE",
+    "msg": "Select language."
+  },
+  "step1": {
+    "title": "ORIENTATION",
+    "msg": "Welcome."
+  },
+  "step2": {
+    "title": "NAVIGATION",
+    "msg": "Use the sidebar."
+  },
+  "step3": {
+    "title": "SEARCH",
+    "msg": "Use OmniSearch (CMD+K)."
+  },
+  "step4": {
+    "title": "AI UPLINK",
+    "msg": "Dr. Veritas is ready."
+  },
+  "skip": "SKIP",
+  "next": "NEXT",
+  "init": "INITIALIZE"
+}

@@ -1,0 +1,52 @@
+{
+  "title": "PROTOCOL OMEGA",
+  "subtitle": "Analysis of narratives that pose immediate risks to societal stability.",
+  "status": "CRITICAL ALERT",
+  "defcon": "DEFCON",
+  "readiness": {
+    "max": "MAXIMUM READINESS",
+    "elevated": "ELEVATED ALERT",
+    "normal": "NORMAL READINESS"
+  },
+  "stats": {
+    "active": "Active Threats",
+    "avg": "Avg. Virality"
+  },
+  "listHeader": "Identified High-Priority Targets",
+  "priority": "Priority Targets",
+  "impact": "IMPACT SCORE",
+  "vector": "Vector Analysis",
+  "charts": {
+    "scatterTitle": "Severity Scatter",
+    "scatterX": "Virality",
+    "scatterY": "Severity",
+    "scatterZ": "Reach",
+    "radarTitle": "Impact Analysis",
+    "globeLabel": "THREAT MAP",
+    "feedTitle": "DATA STREAM",
+    "encrypted": "ENCRYPTED",
+    "intercepted": "INTERCEPTED"
+  },
+  "vectors": {
+    "destabilization": "Destabilization",
+    "biosecurity": "Bio-Security",
+    "revisionism": "Revisionism",
+    "cognitive": "Cognitive",
+    "social": "Social"
+  },
+  "actions": {
+    "view": "View Dossier",
+    "counter": "Counter",
+    "deploying": "Deploying..."
+  },
+  "advisory": {
+    "title": "Advisory Notice",
+    "text": "High-level memetic pathogens detected. Engagement without activated cognitive shielding is not recommended. Use AI containment protocols."
+  },
+  "heatmap": {
+    "title": "Author-Media Heatmap",
+    "empty": "No active overlaps detected.",
+    "openAuthor": "Open author profile",
+    "openMedia": "Open media entry"
+  }
+}

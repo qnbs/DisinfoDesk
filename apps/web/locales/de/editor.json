@@ -1,0 +1,31 @@
+{
+  "titleNew": "NEUE THEORIE",
+  "titleEdit": "AKTE BEARBEITEN",
+  "subtitle": "THEORIE LABOR // EDITOR",
+  "labels": {
+    "title": "Titel / Betreff",
+    "desc": "Kurzbeschreibung (Zusammenfassung)",
+    "category": "Kategorie",
+    "threat": "Gefahrenstufe",
+    "origin": "Ursprungsjahr",
+    "tags": "Meta-Tags",
+    "cover": "Cover Visualisierung",
+    "virality": "Viralitäts-Index"
+  },
+  "placeholders": {
+    "title": "z.B. Der Mond ist aus Käse",
+    "desc": "Beschreibe die Theorie in 1-2 Sätzen...",
+    "tags": "Tag hinzufügen...",
+    "image": "Bild-URL einfügen..."
+  },
+  "info": "Vom Benutzer erstellte Theorien werden lokal in Ihrem Browser-Cache gespeichert.",
+  "crossLinks": {
+    "title": "Auto-Verknüpfungen",
+    "subtitle": "Passende Autoren- und Medienknoten aus Tags/Titel",
+    "relatedAuthors": "Verknüpfte Autoren",
+    "relatedMedia": "Verknüpfte Medien",
+    "none": "Keine passenden Cross-Links gefunden.",
+    "openAuthor": "Autor öffnen",
+    "openMedia": "Medium öffnen"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "botName": "Dr. Veritas",
+  "botStatus": "Skeptiker-KI • Online",
+  "welcome": "Hallo. Ich bin Dr. Veritas.",
+  "headerTitle": "NEURALER UPLINK",
+  "subtitleForensic": "FORENSIK-ANALYSETERMINAL",
+  "contextPrefix": "KONTEXT",
+  "active": "AKTIV",
+  "statusEncrypted": "VERSCHLÜSSELT",
+  "placeholder": "Frage etwas...",
+  "reset": "Reset Uplink",
+  "save": "Sitzung archivieren",
+  "voice": "Sprachausgabe",
+  "quickActions": {
+    "factCheck": "Faktencheck",
+    "fallacies": "Fehlschlüsse finden",
+    "sources": "Quellen"
+  },
+  "live": {
+    "signalStrength": "SIGNALSTÄRKE",
+    "encryptionAes": "VERSCHLÜSSELUNG: AES-256",
+    "establishingUplink": "UPLINK WIRD HERGESTELLT",
+    "neuralBridgeActive": "NEURALBRÜCKE AKTIV",
+    "handshaking": "Handshake mit Gemini-Kern...",
+    "voiceIntercept": "Sprachabgriff aktiv. Für Analyse narrativer Vektoren deutlich sprechen.",
+    "terminateConnection": "VERBINDUNG TRENNEN",
+    "secureLineReady": "Sichere Leitung bereit",
+    "waitingForInput": "Warte auf Eingabe...",
+    "footerEncryption": "Verschlüsselung",
+    "footerLatency": "Latenz"
+  },
+  "verdict": {
+    "true": "WAHRHEIT",
+    "false": "WIDERLEGT",
+    "misleading": "IRREFÜHREND",
+    "unverified": "UNBESTÄTIGT"
+  },
+  "error": "Verbindung unterbrochen.",
+  "micDenied": "Mikrofonzugriff verweigert.",
+  "sessionSaved": "Sitzung verschlüsselt und archiviert.",
+  "sessionSaveFailed": "Speichern fehlgeschlagen."
+}

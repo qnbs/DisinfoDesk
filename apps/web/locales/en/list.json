@@ -1,0 +1,67 @@
+{
+  "title": "The Archive",
+  "subtitle": "Search the database for keywords, names, and topics.",
+  "secureAccessSubtitle": "SECURE DATABASE ACCESS // LEVEL 4",
+  "searchPlaceholder": "Search (e.g. NASA, Lizards)...",
+  "allCategories": "All Categories",
+  "threatMatrix": "Threat Matrix",
+  "keywords": "Metadata Keywords",
+  "filterTags": "Filter by Tags:",
+  "allTags": "All Tags",
+  "localBadge": "LOCAL",
+  "viralLoad": "Viral Load",
+  "toggleFilters": "Toggle Filters",
+  "closeFilter": "Close Filter",
+  "resetQueryParameters": "Reset Query Parameters",
+  "loadAdditionalRecords": "Load Additional Records",
+  "databaseQueryNull": "DATABASE QUERY: NULL",
+  "telemetry": {
+    "totalRecords": "Total Records",
+    "avgVirality": "Avg. Virality",
+    "activeThreats": "Active Threats",
+    "systemStatus": "System Status",
+    "online": "ONLINE"
+  },
+  "labels": {
+    "category": "Category",
+    "origin": "Origin",
+    "virality": "Virality"
+  },
+  "compact": {
+    "id": "ID",
+    "subject": "Subject",
+    "class": "Class",
+    "status": "Status",
+    "integrity": "Integrity"
+  },
+  "status": {
+    "critical": "CRITICAL",
+    "stable": "STABLE"
+  },
+  "filterHud": {
+    "parameterConfiguration": "Parameter Configuration",
+    "resetAll": "Reset All",
+    "sectorAnalysis": "Sector Analysis",
+    "threatMatrix": "Threat Matrix",
+    "metadataIndex": "Metadata Index"
+  },
+  "favorites": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
+  "viewModePrefix": "View mode",
+  "noResults": "No results found.",
+  "noResultsSub": "Maybe this theory was already deleted by the powers that be?",
+  "view": {
+    "grid": "Grid View",
+    "list": "List View",
+    "compact": "Table View"
+  },
+  "sort": {
+    "viralHigh": "Viral (High)",
+    "viralLow": "Viral (Low)",
+    "newest": "Newest",
+    "oldest": "Oldest",
+    "az": "A-Z"
+  }
+}

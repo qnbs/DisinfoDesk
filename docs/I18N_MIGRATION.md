@@ -1,25 +1,47 @@
-# i18next migration (incremental)
+# i18next migration
 
-## Current state
+## Source of truth
 
-- **Source of truth (interim):** `apps/web/utils/translations.ts` — nested `de` / `en` objects
-- **Runtime:** `apps/web/i18n/init.ts` loads both locales into i18next (`translation` namespace)
-- **App bridge:** `LanguageContext` keeps `t` typed from `translations.de` and calls `i18n.changeLanguage` when Redux language changes
+| Path | Role |
+|------|------|
+| `apps/web/locales/de/*.json` | German strings by domain (19 namespaces) |
+| `apps/web/locales/en/*.json` | English strings (must match de key paths) |
+| `apps/web/locales/resources.ts` | `import.meta.glob` → `translations` object |
+| `apps/web/utils/translations.ts` | Re-export barrel (existing imports keep working) |
 
-## Using i18next in new code
+Namespaces: `common`, `layout`, `nav`, `settings`, `list`, `chat`, `dashboard`, …
+
+## Runtime
+
+- `apps/web/i18n/init.ts` — i18next loads merged `translation` namespace per language
+- `LanguageContext` — `t` object + `i18n.changeLanguage` synced with Redux
+
+## Regenerate JSON from legacy TS (if needed)
+
+```bash
+node scripts/extract-locales.mjs
+```
+
+Only use when migrating bulk edits from an old monolithic file; normal workflow is edit JSON directly.
+
+## New strings
+
+1. Add key to **both** `locales/de/<namespace>.json` and `locales/en/<namespace>.json`
+2. Run `pnpm run test:ci` — `translationParity.test.ts` fails on missing keys
+
+## Using i18next in components
 
 ```tsx
 import { useTranslation } from 'react-i18next';
 
 const { t } = useTranslation();
-// Keys match nested paths, e.g. t('settings.headerTitle')
+t('settings.headerTitle'); // dot-separated path
 ```
 
-Existing components can keep `useLanguage().t` until migrated.
+Existing code may keep `useLanguage().t.settings.headerTitle` until migrated.
 
-## Next steps (P2+)
+## Next steps
 
-1. Split `translations.ts` into `apps/web/locales/de/*.json` and `en/*.json` by domain (nav, settings, list, …)
-2. Migrate high-churn screens first (Settings sections, Layout nav)
-3. Remove monolithic `translations.ts` once coverage is complete
-4. Add Vitest tests for missing keys (de/en parity)
+- Migrate Layout/Settings to `useTranslation` + namespace keys
+- Optional: per-namespace i18next `ns` instead of single merged tree
+- Remove `scripts/extract-locales.mjs` once JSON is authoritative in git history

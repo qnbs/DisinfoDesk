@@ -1,0 +1,43 @@
+{
+  "title": "Guide",
+  "howItWorks": "How does it work?",
+  "howItWorksText": "Select a theory.",
+  "dangerLevels": "Danger Levels",
+  "disclaimer": "Disclaimer",
+  "disclaimerText": "Educational purposes.",
+  "pageTitle": "SYSTEM KNOWLEDGE BASE",
+  "pageSubtitle": "GUIDE FOR TRUTH SEEKERS // LEVEL 1 ACCESS",
+  "pageStatus": "ONLINE",
+  "moduleIndex": "Module Index",
+  "buildInfo": "BUILD INFO",
+  "diagnostics": {
+    "vaultIntegrity": "Vault Integrity",
+    "indexedDbConnected": "INDEXED_DB: CONNECTED",
+    "geminiNeuralLink": "Gemini Neural Link",
+    "apiAuthenticated": "API: AUTHENTICATED",
+    "deepScanProgress": "Deep Scan Progress",
+    "checkingLogicGates": "Checking logic gates...",
+    "latency": "LATENCY",
+    "load": "LOAD"
+  },
+  "glossary": {
+    "filterTerminology": "Filter terminology...",
+    "jumpToModule": "Jump to Module",
+    "noMatchesFound": "NO_MATCHES_FOUND_IN_INDEX"
+  },
+  "faq": {
+    "requireAdvancedAnalysis": "Require Advanced Analysis?",
+    "drVeritasReady": "Dr. Veritas is online and ready for interrogation.",
+    "initiateUplink": "Initiate Uplink"
+  },
+  "guide": {
+    "verified": "VERIFIED",
+    "trainingComplete": "TRAINING COMPLETE",
+    "trainingCompleteDesc": "Agent authorization upgraded to Level 2."
+  },
+  "protocol": {
+    "activeProtocol": "Active Protocol",
+    "awaitingInput": "Awaiting Input... Hover over a threat level to inspect protocols"
+  },
+  "quote": "\"The truth is rarely pure and never simple.\" — O. Wilde"
+}

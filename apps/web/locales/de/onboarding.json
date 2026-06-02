@@ -1,0 +1,25 @@
+{
+  "step0": {
+    "title": "SPRACHE",
+    "msg": "Wählen Sie Ihre Sprache."
+  },
+  "step1": {
+    "title": "ORIENTIERUNG",
+    "msg": "Willkommen beim DisinfoDesk."
+  },
+  "step2": {
+    "title": "NAVIGATION",
+    "msg": "Nutzen Sie die Seitenleiste."
+  },
+  "step3": {
+    "title": "SUCHE",
+    "msg": "Nutzen Sie OmniSearch (CMD+K)."
+  },
+  "step4": {
+    "title": "KI UPLINK",
+    "msg": "Dr. Veritas steht bereit."
+  },
+  "skip": "ÜBERSPRINGEN",
+  "next": "WEITER",
+  "init": "INITIALISIEREN"
+}

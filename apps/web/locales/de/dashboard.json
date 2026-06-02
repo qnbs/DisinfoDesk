@@ -1,0 +1,54 @@
+{
+  "title": "Lagebericht",
+  "subtitle": "Aktueller Status der Desinformation und Mythenbildung.",
+  "total": "Erfasste Theorien",
+  "critical": "Gefährliche Narrative",
+  "virality": "Durchschnittliche Verbreitung",
+  "integrity": "Datenintegrität",
+  "sources": "KI-Analyse Aktiv",
+  "distribution": "Verteilung nach Kategorien",
+  "toplist": "Viralitäts-Topliste (Top 3)",
+  "temporal": "Temporale Bedrohungsmatrix",
+  "map": "Globale Inzidenz-Karte",
+  "mapLabel": "GLOBALE KARTE",
+  "live": "LIVE TRACKING",
+  "signals": "SIGNALE",
+  "load": "LAST",
+  "latency": "LATENZ",
+  "vault": "TRESOR",
+  "secure": "SICHER",
+  "defcon": "DEFCON",
+  "status": "Aktueller Status",
+  "launchpad": {
+    "title": "Mission Control",
+    "sections": {
+      "intel": "Active Intelligence",
+      "archives": "Datenbank & Archiv",
+      "system": "System & Tools"
+    },
+    "desc": {
+      "archive": "Zugriff auf die Hauptdatenbank.",
+      "media": "Analyse popkultureller Einflüsse.",
+      "authors": "Profile bekannter Akteure.",
+      "dangerous": "Hochriskante Narrative überwachen.",
+      "virality": "Verbreitungssimulation starten.",
+      "chat": "Interrogation via KI-Uplink.",
+      "editor": "Neue Akte anlegen.",
+      "satire": "Synthetische Narrative generieren.",
+      "vault": "Lokalen Speicher verwalten.",
+      "settings": "Systemkonfiguration anpassen.",
+      "help": "Benutzerhandbuch öffnen."
+    }
+  },
+  "feed": {
+    "title": "System Protokoll",
+    "intercept": "Verschlüsseltes Paket abgefangen",
+    "sentiment": "Analysiere Sentiment",
+    "ref": "Querverweis geprüft",
+    "node": "Knoten 42 offline",
+    "cluster": "Neuer Cluster entdeckt",
+    "context": "Kontext-Fenster aktualisiert",
+    "heuristic": "Heuristik Update",
+    "botnet": "Botnetz-Spitze erkannt"
+  }
+}

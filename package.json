@@ -36,7 +36,8 @@
     "test:coverage": "vitest run --config ./apps/web/vitest.config.ts --coverage",
     "predeploy": "pnpm run lint && pnpm run typecheck && pnpm run build",
     "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: apps/web/dist/bundle-stats.html'",
-    "graphify:update": "graphify update ."
+    "graphify:update": "graphify update .",
+    "locales:extract": "node scripts/extract-locales.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.7.0",

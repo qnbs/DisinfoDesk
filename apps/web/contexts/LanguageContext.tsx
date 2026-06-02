@@ -1,7 +1,7 @@
 
 import React, { createContext, useContext, useEffect, ReactNode } from 'react';
 import { Language } from '../types';
-import { translations } from '../utils/translations';
+import { translations, type TranslationLocale } from '../utils/translations';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
 import i18n from '../i18n/init';
@@ -9,7 +9,7 @@ import i18n from '../i18n/init';
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: typeof translations.de;
+  t: TranslationLocale;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -30,7 +30,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const value = {
     language,
     setLanguage,
-    t: translations[language as keyof typeof translations]
+    t: translations[language as Language]
   };
 
   return (

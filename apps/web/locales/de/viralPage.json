@@ -1,0 +1,41 @@
+{
+  "title": "VIRALE MECHANIK",
+  "subtitle": "Simulations-Engine",
+  "sim": {
+    "core": "Simulation Core",
+    "infected": "Infiziert",
+    "recovered": "Genesen",
+    "susceptible": "Anfällig",
+    "velocity": "Geschwindigkeit",
+    "rValue": "Reproduktionszahl",
+    "projected": "PROGNOSE",
+    "params": {
+      "title": "Vektor Parameter",
+      "emotional": "Emotionale Ladung",
+      "novelty": "Neuheitswert (Schock)",
+      "visual": "Visuelle \"Beweise\"",
+      "echo": "Echokammer-Dichte"
+    },
+    "scenarios": {
+      "echo": "Echokammer",
+      "bot": "Bot Angriff",
+      "organic": "Organisch",
+      "lockdown": "Lockdown"
+    },
+    "actions": {
+      "factCheck": "Faktencheck",
+      "ban": "Cluster Bann",
+      "observe": "Beobachten",
+      "cure": "Wahrheit (Heilung)",
+      "infect": "Desinfo (Infektion)"
+    },
+    "hud": {
+      "title": "VEKTOR_SIM_V4",
+      "mode": "MODUS",
+      "tool": "WERKZEUG"
+    },
+    "charts": {
+      "telemetry": "Echtzeit-Telemetrie"
+    }
+  }
+}

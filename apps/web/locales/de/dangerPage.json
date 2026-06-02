@@ -1,0 +1,52 @@
+{
+  "title": "PROTOKOLL OMEGA",
+  "subtitle": "Analyse von Narrativen, die ein unmittelbares Risiko für die gesellschaftliche Stabilität darstellen.",
+  "status": "KRITISCHER ALARM",
+  "defcon": "DEFCON",
+  "readiness": {
+    "max": "MAXIMALE BEREITSCHAFT",
+    "elevated": "ERHÖHTE ALARMSTUFE",
+    "normal": "NORMALE BEREITSCHAFT"
+  },
+  "stats": {
+    "active": "Aktive Bedrohungen",
+    "avg": "Ø Viralität"
+  },
+  "listHeader": "Identifizierte Hochrisiko-Ziele",
+  "priority": "Prioritäts-Ziele",
+  "impact": "IMPACT SCORE",
+  "vector": "Vektor-Analyse",
+  "charts": {
+    "scatterTitle": "Schweregrad-Verteilung",
+    "scatterX": "Viralität",
+    "scatterY": "Schweregrad",
+    "scatterZ": "Reichweite",
+    "radarTitle": "Einschlag-Analyse",
+    "globeLabel": "BEDROHUNGS-KARTE",
+    "feedTitle": "DATEN STROM",
+    "encrypted": "VERSCHLÜSSELT",
+    "intercepted": "ABGEFANGEN"
+  },
+  "vectors": {
+    "destabilization": "Destabilisierung",
+    "biosecurity": "Bio-Sicherheit",
+    "revisionism": "Revisionismus",
+    "cognitive": "Kognitiv",
+    "social": "Sozial"
+  },
+  "actions": {
+    "view": "Akte ansehen",
+    "counter": "Gegenmaßnahmen",
+    "deploying": "Wird ausgeführt..."
+  },
+  "advisory": {
+    "title": "Warnhinweis",
+    "text": "Hochgradig ansteckende memetische Erreger erkannt. Interaktion ohne kognitive Schutzmaßnahmen nicht empfohlen. Nutzen Sie KI-Eindämmungsprotokolle."
+  },
+  "heatmap": {
+    "title": "Author-Media Heatmap",
+    "empty": "Keine aktiven Überschneidungen erkannt.",
+    "openAuthor": "Autorprofil öffnen",
+    "openMedia": "Medium öffnen"
+  }
+}

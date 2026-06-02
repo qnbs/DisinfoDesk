@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Guidance for AI agents working in this repository. See also `CLAUDE.md` and `CONTRIBUTING.md`.
+
+## Cursor Cloud specific instructions
+
+### Product scope
+
+Single primary runnable product: **DisinfoDesk PWA** (`apps/web/`). No in-repo backend; IndexedDB + optional external AI APIs (user-provided keys in KeyVault). **Tauri** (`src-tauri/`) and **Docker** (`Dockerfile`) are optional and not required for web dev/E2E.
+
+### Services (what to run)
+
+| Service | When | URL |
+| --- | --- | --- |
+| **Vite dev** | Interactive development | `http://localhost:3000/DisinfoDesk/` — `pnpm run dev` |
+| **Vite preview** | Production smoke / Playwright | `http://localhost:4173/DisinfoDesk/` — `pnpm run build` then `pnpm run preview` |
+| **Playwright `webServer`** | E2E only | Starts preview automatically when running `pnpm run test:e2e` |
+
+`packages/ui` and `packages/ai-core` are bundled by Vite — no separate dev processes.
+
+### Toolchain
+
+- **Node** ≥ 22.11 (`package.json` → `devEngines.runtime`)
+- **pnpm** 11.x via Corepack: `corepack enable` (once per VM if needed)
+- Install: `pnpm install --frozen-lockfile` from repo root (all scripts live in root `package.json`)
+
+### Standard verification commands
+
+See `CONTRIBUTING.md` §3. Typical gate:
+
+```bash
+pnpm run lint
+pnpm run typecheck
+pnpm run test:ci
+pnpm run build
+```
+
+E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
+
+### Non-obvious gotchas
+
+- **Base path:** Vite `base` is `/DisinfoDesk/` (GitHub Pages). Always include that prefix in URLs and Playwright `baseURL`.
+- **First visit:** `ConsentGuard` / onboarding blocks routes until age + privacy checkboxes are accepted; E2E helper `dismissOnboarding()` in `apps/web/e2e/app.spec.ts` mirrors this.
+- **No API keys in env:** Keys go through `apps/web/services/secureApiKeyService.ts` (IndexedDB KeyVault). Do not add `.env` secrets for SPA runtime.
+- **Lint budget:** `package.json` allows `--max-warnings 300`; do not add new warnings without reason.
+- **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `pnpm run dev` binds `0.0.0.0:3000`.
+- **Playwright browsers** are not installed by `pnpm install`; run `pnpm exec playwright install chromium` before E2E.
+
+### Optional (out of default cloud scope)
+
+- Tauri desktop builds (`src-tauri/`, Rust toolchain)
+- Graphify CLI / MCP (`docs/GRAPHIFY_MCP.md`)
+- Live AI provider calls (require user keys in Settings)

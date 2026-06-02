@@ -62,7 +62,8 @@
     "peakYear": "Peak-Jahr:",
     "notAvailable": "k. A.",
     "sources": "Quellen",
-    "cognitiveHazard": "HOHES KOGNITIVES RISIKO"
+    "cognitiveHazard": "HOHES KOGNITIVES RISIKO",
+    "psychProfileTraits": ["Paranoide Ideation", "Autoritätskonflikt", "Mustersuche"]
   },
   "cats": {
     "all": "Alle Profile",

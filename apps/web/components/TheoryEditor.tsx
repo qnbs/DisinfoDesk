@@ -25,6 +25,7 @@ import {
   Save, X, Edit3, Tag, Eye, Sparkles, RefreshCw, Wand2, Hash, Brain, ShieldAlert, FileText, ImagePlus, Play, User, Film
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { pickLocalized } from '../utils/localizedContent';
 
 // --- 1. Logic Hook ---
 
@@ -85,7 +86,7 @@ const useTheoryEditorLogic = () => {
         return MEDIA_ITEMS.filter((item) => {
             const haystack = [
                 item.title,
-                language === 'de' ? item.descriptionDe : item.descriptionEn,
+                pickLocalized(language, item.descriptionDe, item.descriptionEn),
                 ...(item.tags || []),
                 ...(item.relatedTheoryTags || []),
             ].join(' ').toLowerCase();

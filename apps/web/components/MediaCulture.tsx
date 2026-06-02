@@ -22,6 +22,7 @@ import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
+import { pickLocalized } from '../utils/localizedContent';
 
 // --- 1. Logic Hook ---
 
@@ -76,8 +77,8 @@ const useMediaCultureLogic = () => {
             const matchesVerdict = verdictFilter === 'ALL' || item.factCheckVerdict === verdictFilter;
             const matchesAuthor = authorFilter === 'ALL' || (item.linkedAuthorIds || []).includes(authorFilter);
             const matchesTheoryTag = theoryTagFilter === 'ALL' || (item.relatedTheoryTags || []).includes(theoryTagFilter);
-            const matchesSearch = item.title.toLowerCase().includes(debouncedSearch.toLowerCase()) || 
-                                  (language === 'de' ? item.descriptionDe : item.descriptionEn).toLowerCase().includes(debouncedSearch.toLowerCase());
+            const matchesSearch = item.title.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+                                  pickLocalized(language, item.descriptionDe, item.descriptionEn).toLowerCase().includes(debouncedSearch.toLowerCase());
             return matchesType && matchesVerdict && matchesAuthor && matchesTheoryTag && matchesSearch;
         });
     }, [allMedia, filter, verdictFilter, authorFilter, theoryTagFilter, debouncedSearch, language]);
@@ -275,7 +276,7 @@ const SpotlightHero: React.FC = () => {
                     {spotlightItem.title}
                 </h2>
                 <p className="text-sm text-slate-300 mb-6 line-clamp-3 leading-relaxed animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-                    {language === 'de' ? spotlightItem.descriptionDe : spotlightItem.descriptionEn}
+                    {pickLocalized(language, spotlightItem.descriptionDe, spotlightItem.descriptionEn)}
                 </p>
                 <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
                     <Button variant="primary" icon={<Play size={16} fill="currentColor" />} onClick={() => onNavigateToDetail(spotlightItem.id)}>
@@ -320,11 +321,11 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                     <div className="mb-2 text-[10px] font-mono text-yellow-300 uppercase">{t('mediaPage.verdictLabel')}: {item.factCheckVerdict}</div>
                 )}
                 <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-4 flex-1">
-                    {language === 'de' ? item.descriptionDe : item.descriptionEn}
+                    {pickLocalized(language, item.descriptionDe, item.descriptionEn)}
                 </p>
                 {(item.satiricalPreviewDe || item.satiricalPreviewEn) && (
                     <p className="text-[11px] text-accent-purple mb-3 line-clamp-2">
-                        {language === 'de' ? item.satiricalPreviewDe : item.satiricalPreviewEn}
+                        {pickLocalized(language, item.satiricalPreviewDe, item.satiricalPreviewEn)}
                     </p>
                 )}
                 <div className="flex flex-wrap gap-1.5 mt-auto">

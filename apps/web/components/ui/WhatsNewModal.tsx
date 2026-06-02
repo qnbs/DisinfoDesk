@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { X, Sparkles, CheckCircle2, AlertCircle, Zap, Terminal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import type { Language } from '../../types';
+import { toLocaleTag } from '../../utils/localizedContent';
 
 type ChangelogBadge = 'new' | 'improved' | 'fixed' | 'security';
 
@@ -33,7 +35,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
   const changelog = changelogEntries[selectedVersion];
   if (!changelog) return null;
 
-  const dateLocale = i18n.language === 'de' ? 'de-DE' : 'en-US';
+  const dateLocale = toLocaleTag(i18n.language as Language);
 
   const getBadgeStyles = (badge?: ChangelogBadge) => {
     switch (badge) {

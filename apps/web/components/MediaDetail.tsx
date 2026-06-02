@@ -17,6 +17,7 @@ import { GenerationHUD } from './ui/GenerationHUD';
 import { ReferencesModal } from './ui/ReferencesModal';
 import { useNavigate, useParams } from 'react-router-dom';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
+import { pickLocalized } from '../utils/localizedContent';
 
 // --- 1. Logic Hook ---
 
@@ -65,8 +66,8 @@ const useMediaDetailLogic = () => {
 
         const findings = [
             analysis?.predictiveProgramming,
-            language === 'de' ? item.factCheckNoteDe : item.factCheckNoteEn,
-            language === 'de' ? item.whyItSpreadsDe : item.whyItSpreadsEn,
+            pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn),
+            pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn),
         ].filter((entry): entry is string => Boolean(entry));
 
         const references = [
@@ -89,10 +90,10 @@ const useMediaDetailLogic = () => {
             id: item.id,
             title: item.title,
             language,
-            summary: language === 'de' ? item.descriptionDe : item.descriptionEn,
+            summary: pickLocalized(language, item.descriptionDe, item.descriptionEn),
             findings,
             references,
-            disclaimer: language === 'de' ? item.disclaimerDe : item.disclaimerEn,
+            disclaimer: pickLocalized(language, item.disclaimerDe, item.disclaimerEn),
             metadata: {
                 mediaType: item.type,
                 year: item.year,
@@ -221,7 +222,7 @@ const MediaDetailHero: React.FC = () => {
                 </h1>
 
                 <p className="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mb-6">
-                    {language === 'de' ? item.descriptionDe : item.descriptionEn}
+                    {pickLocalized(language, item.descriptionDe, item.descriptionEn)}
                 </p>
 
                 {(item.satiricalCounterpartTitle || item.satiricalPreviewDe || item.satiricalPreviewEn) && (
@@ -229,7 +230,7 @@ const MediaDetailHero: React.FC = () => {
                         <div className="text-[10px] uppercase font-bold tracking-widest text-accent-purple mb-1">{t('mediaPage.detail.satiricalCounterpart')}</div>
                         {item.satiricalCounterpartTitle && <div className="text-sm text-white mb-1">{item.satiricalCounterpartTitle}</div>}
                         <div className="text-xs text-slate-300">
-                            {language === 'de' ? item.satiricalPreviewDe : item.satiricalPreviewEn}
+                            {pickLocalized(language, item.satiricalPreviewDe, item.satiricalPreviewEn)}
                         </div>
                     </div>
                 )}
@@ -381,10 +382,10 @@ const MediaDetailConnections: React.FC = () => {
                         {item.sourceUrl}
                     </a>
                 )}
-                <p className="text-xs text-slate-300 mt-3">{language === 'de' ? item.factCheckNoteDe : item.factCheckNoteEn}</p>
-                <p className="text-xs text-slate-400 mt-2">{language === 'de' ? item.whyItSpreadsDe : item.whyItSpreadsEn}</p>
-                <p className="text-xs text-accent-cyan mt-2">{language === 'de' ? item.learningPromptDe : item.learningPromptEn}</p>
-                <p className="text-[11px] text-yellow-300/90 mt-3">{language === 'de' ? item.disclaimerDe : item.disclaimerEn}</p>
+                <p className="text-xs text-slate-300 mt-3">{pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn)}</p>
+                <p className="text-xs text-slate-400 mt-2">{pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn)}</p>
+                <p className="text-xs text-accent-cyan mt-2">{pickLocalized(language, item.learningPromptDe, item.learningPromptEn)}</p>
+                <p className="text-[11px] text-yellow-300/90 mt-3">{pickLocalized(language, item.disclaimerDe, item.disclaimerEn)}</p>
             </Card>
         </div>
     );

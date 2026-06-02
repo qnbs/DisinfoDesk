@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
 import { selectAllAuthors } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
+import { pickLocalized } from '../utils/localizedContent';
 
 // --- Types & Constants ---
 
@@ -120,7 +121,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                 </div>
 
                 <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-6 font-medium group-hover:text-slate-300 transition-colors border-l-2 border-slate-800 pl-3 group-hover:border-accent-cyan/30">
-                    {language === 'de' ? author.bioDe : author.bioEn}
+                    {pickLocalized(language, author.bioDe, author.bioEn)}
                 </p>
 
                 <div className="mt-auto space-y-3">

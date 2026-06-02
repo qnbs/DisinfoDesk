@@ -62,7 +62,8 @@
     "peakYear": "Peak Year:",
     "notAvailable": "n/a",
     "sources": "Sources",
-    "cognitiveHazard": "HIGH COGNITIVE HAZARD"
+    "cognitiveHazard": "HIGH COGNITIVE HAZARD",
+    "psychProfileTraits": ["Paranoid Ideation", "Authority Challenge", "Pattern Seeking"]
   },
   "cats": {
     "all": "All Profiles",

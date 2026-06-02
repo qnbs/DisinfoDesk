@@ -59,14 +59,12 @@ const useAuthorDetailLogic = () => {
                 rhetoric: Math.floor(Math.random() * 30) + 70, // High rhetoric
                 logic: Math.floor(Math.random() * 40) + 30,
                 emotion: Math.floor(Math.random() * 50) + 40,
-                trait: language === 'de'
-                    ? ['Paranoide Ideation', 'Autoritätskonflikt', 'Mustersuche']
-                    : ['Paranoid Ideation', 'Authority Challenge', 'Pattern Seeking'],
+                trait: t('authors.detail.psychProfileTraits', { returnObjects: true }) as string[],
                 verdict: t('authors.detail.cognitiveHazard')
             });
             setProfiling(false);
         }, 2500);
-    }, [language, t]);
+    }, [t]);
 
     return { t, language, author, relatedMedia, onBack, onSearchRelated, activeTab, setActiveTab, runPsychProfile, profiling, profileData };
 };

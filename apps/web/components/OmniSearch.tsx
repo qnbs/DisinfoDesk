@@ -13,6 +13,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
 import { dbService } from '../services/dbService';
 import { Badge } from './ui/Common';
+import { pickLocalized } from '../utils/localizedContent';
 
 interface SearchResult {
   id: string;
@@ -164,7 +165,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
         ...(a.keyWorks || []),
         ...(a.keyClaims || []),
         ...(a.affiliations || []),
-        language === 'de' ? a.bioDe : a.bioEn
+        pickLocalized(language, a.bioDe, a.bioEn)
       ].join(' ').toLowerCase();
 
       if (authorText.includes(lowerQ)) {
@@ -187,7 +188,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
         m.type,
         String(m.year),
         m.creator,
-        language === 'de' ? m.descriptionDe : m.descriptionEn,
+        pickLocalized(language, m.descriptionDe, m.descriptionEn),
         ...(m.tags || []),
         ...(m.relatedTheoryTags || []),
         ...(m.linkedAuthorIds || []),

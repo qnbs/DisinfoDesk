@@ -335,7 +335,6 @@ const AdvancedPropagationNetwork: React.FC<{
 
             const w = canvas.width;
             const h = canvas.height;
-            const _separationDist = 30;
             const infectionRadius = 40 + (params.echoChamberDensity * 0.5);
             
             // Clear & Fade

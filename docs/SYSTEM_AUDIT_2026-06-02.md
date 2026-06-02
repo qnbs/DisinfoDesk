@@ -2,13 +2,13 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #73 global coverage 85%+ gate)
+**Last updated:** 2026-06-02 (post #76 backlog hardening)
 
 ## Executive Summary
 
-**Score: 9.6 / 10** (up from 9.4 post-docker CI fix)
+**Score: 9.7 / 10** (up from 9.6 post-coverage 85% gate)
 
-The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~90% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx (no duplicate Vite/rolldown build in Alpine).
+The repo is production-ready for the PWA path: strict lint/typecheck gates (`noUnusedLocals`/`noUnusedParameters`), multi-provider AI with guardrails, full i18next migration, and layered test coverage (~93% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx; Tauri Rust smoke runs on every PR.
 
 ## Completed (merged #52–#62)
 
@@ -28,7 +28,8 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
 | Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown `@binding-linux-x64-musl` failure on Alpine |
 | Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; ignore TS major + rolldown bindings |
-| Coverage 85% gate (#73) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 436 unit tests |
+| Coverage 85% gate (#75) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 437 unit tests |
+| Backlog hardening (#76) | databaseServiceCore stream/batch tests; Tauri smoke CI; TS `noUnusedLocals`/`noUnusedParameters`; ~93% lines |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -38,8 +39,8 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 
 | Item | Notes |
 |------|-------|
-| ~~**Global coverage 85%+**~~ | ✅ ~90% lines (unit-scoped); components excluded by design |
-| **Service gaps** | `databaseServiceCore` query/stream paths (partial), deeper batch-flush error paths |
+| ~~**Global coverage 85%+**~~ | ✅ ~93% lines (unit-scoped); components excluded by design |
+| ~~**Service gaps (databaseServiceCore)**~~ | ✅ streamAll, batch flush, query offset, broadcast sync |
 | **`predeploy` gate** | ~~Add `test:ci`~~ ✅ lint + typecheck + **test:coverage** + build + **lighthouse:ci** |
 
 ### P2 — UX & state
@@ -57,11 +58,11 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 |------|--------|
 | **Lighthouse blocking** | ~~CI uses `continue-on-error`~~ ✅ blocking gate; mobile profile via `formFactor` |
 | **Docker push on main** | ~~Alpine in-image Vite build (rolldown musl)~~ ✅ nginx serves CI artifact |
-| **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` |
+| **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` — deferred (manual chunks stable) |
 | **Dependabot triage** | ~~Close superseded open PRs; 15+ remote dependabot branches~~ ✅ branches pruned; ignores for TS major/rolldown; `pnpm run deps:outdated` |
-| **Tauri CI smoke** | Desktop build only on tags — optional PR smoke job |
-| **`coverage.all: true`** | Stabilize global metrics across mock boundaries |
-| **TypeScript strict extras** | `noUnusedLocals` / `noUnusedParameters` still off |
+| ~~**Tauri CI smoke**~~ | ✅ `tauri-smoke.yml` — Linux `cargo check` + `cargo test` on PR/main |
+| **`coverage.all: true`** | Deferred — scoped exclusions + per-file thresholds sufficient at ~93% |
+| ~~**TypeScript strict extras**~~ | ✅ `noUnusedLocals` + `noUnusedParameters` enabled (7 dead-code fixes) |
 
 ### Done / de-prioritize
 

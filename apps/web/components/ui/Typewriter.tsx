@@ -159,7 +159,6 @@ export const MarkdownLikeText: React.FC<MarkdownLikeTextProps> = ({
     let lastIndex = 0;
 
     const boldRegex = /\*\*(.*?)\*\*/g;
-    const _italicRegex = /\*(.*?)\*/g;
     const codeRegex = /`(.*?)`/g;
 
     let match;

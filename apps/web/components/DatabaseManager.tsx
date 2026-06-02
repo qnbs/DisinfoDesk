@@ -29,7 +29,7 @@ const ScrambleText: React.FC<{ text: string, active: boolean }> = ({ text, activ
         if (!active) return;
         let iter = 0;
         const interval = setInterval(() => {
-            setDisplay(text.split('').map((c, i) => {
+            setDisplay(text.split('').map((_char, i) => {
                 if (i < iter) return text[i];
                 return chars[Math.floor(Math.random() * chars.length)];
             }).join(''));

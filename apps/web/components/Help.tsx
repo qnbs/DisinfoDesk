@@ -1,7 +1,10 @@
 
 import React, {
-  useState, useMemo, createContext, useContext, useEffect
+  useState, useMemo, createContext, useContext, useEffect, lazy
 } from 'react';
+import { ChartSuspense } from './charts/ChartSuspense';
+
+const LazyHelpTelemetryChart = lazy(() => import('./charts/LazyHelpTelemetryChart'));
 import { useLanguage } from '../contexts/LanguageContext';
 import {
   HelpCircle, Book, Cpu, Search, ChevronDown, Shield, Activity, Brain, Network, Eye, FileText, FileCode, Layers, Lock, CheckCircle2, ArrowUpRight, Server, Wifi, Binary
@@ -10,10 +13,6 @@ import {
   Card, Button, Badge, PageHeader
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
-import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer
-} from 'recharts';
-
 // --- Types & Data ---
 
 type HelpTab = 'GUIDE' | 'DANGER_LEVELS' | 'GLOSSARY' | 'FAQ' | 'DOCS' | 'DIAGNOSTICS';
@@ -378,21 +377,9 @@ const DiagnosticsView: React.FC = () => {
                         <Badge label="LIVE" className="bg-green-500/10 text-green-500 border-green-500/30 animate-pulse" />
                     </div>
                     <div className="flex-1 w-full min-h-0">
-                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                            <AreaChart data={metrics}>
-                                <defs>
-                                    <linearGradient id="gradPing" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <XAxis dataKey="time" hide />
-                                <YAxis hide domain={[0, 60]} />
-                                <Tooltip contentStyle={{backgroundColor: '#0f172a', border: '1px solid #334155'}} />
-                                <Area type="monotone" dataKey="ping" stroke="#06b6d4" strokeWidth={2} fill="url(#gradPing)" isAnimationActive={false} />
-                                <Area type="monotone" dataKey="load" stroke="#8b5cf6" strokeWidth={1} fill="transparent" isAnimationActive={false} />
-                            </AreaChart>
-                        </ResponsiveContainer>
+                        <ChartSuspense minHeight={200}>
+                            <LazyHelpTelemetryChart data={metrics} />
+                        </ChartSuspense>
                     </div>
                     <div className="flex justify-between text-[9px] font-mono text-slate-500 mt-2">
                       <span>{t.help.diagnostics.latency}: {metrics[metrics.length-1]?.ping}ms</span>

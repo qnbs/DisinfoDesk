@@ -1,7 +1,15 @@
 
 import React, {
-  useState, useMemo, useCallback, createContext, useContext, useEffect
+  useState, useMemo, useCallback, createContext, useContext, useEffect, lazy
 } from 'react';
+import { ChartSuspense } from './charts/ChartSuspense';
+
+const LazyMediaScatterChart = lazy(() =>
+  import('./charts/LazyMediaCultureCharts').then((m) => ({ default: m.LazyMediaScatterChart }))
+);
+const LazyMediaBarChart = lazy(() =>
+  import('./charts/LazyMediaCultureCharts').then((m) => ({ default: m.LazyMediaBarChart }))
+);
 import { useLanguage } from '../contexts/LanguageContext';
 import { translations } from '../utils/translations';
 import { MEDIA_ITEMS } from '../constants';
@@ -10,9 +18,6 @@ import { AUTHORS_FULL } from '../data/enriched';
 import {
   Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Activity, Sliders, X, Clapperboard, FilterX, Star, Clock, ArrowDownCircle, Play, Upload
 } from 'lucide-react';
-import {
-  ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, Cell, BarChart, Bar, CartesianGrid
-} from 'recharts';
 import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
@@ -385,23 +390,14 @@ const MediaAnalytics: React.FC = () => {
                         <Activity size={16} className="text-accent-cyan" /> {t.mediaPage.charts.fictionReality}
                     </h3>
                     <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
-                        <ResponsiveContainer width="100%" height="100%" debounce={200} minWidth={0}>
-                            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                                <XAxis type="number" dataKey="x" name={t.mediaPage.charts.axisYear} domain={['auto', 'auto']} stroke="#64748b" tick={{fontSize: 10}} />
-                                <YAxis type="number" dataKey="y" name={t.mediaPage.charts.axisRealityScore} unit="%" stroke="#64748b" tick={{fontSize: 10}} />
-                                <ZAxis type="number" dataKey="z" range={[50, 400]} />
-                                <Tooltip 
-                                    cursor={{ strokeDasharray: '3 3' }}
-                                    contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: '12px' }}
-                                />
-                                <Scatter name={t.mediaPage.charts.seriesMedia} data={scatterData} fill="#8884d8">
-                                    {scatterData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.type === 'MOVIE' ? '#06b6d4' : entry.type === 'BOOK' ? '#8b5cf6' : '#ef4444'} />
-                                    ))}
-                                </Scatter>
-                            </ScatterChart>
-                        </ResponsiveContainer>
+                        <ChartSuspense minHeight={300}>
+                            <LazyMediaScatterChart
+                                data={scatterData}
+                                axisYearLabel={t.mediaPage.charts.axisYear}
+                                axisRealityLabel={t.mediaPage.charts.axisRealityScore}
+                                seriesLabel={t.mediaPage.charts.seriesMedia}
+                            />
+                        </ChartSuspense>
                     </div>
                 </Card>
 
@@ -410,18 +406,9 @@ const MediaAnalytics: React.FC = () => {
                         <PieChart size={16} className="text-accent-purple" /> {t.mediaPage.charts.distribution}
                     </h3>
                     <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
-                        <ResponsiveContainer width="100%" height="100%" debounce={200} minWidth={0}>
-                            <BarChart data={typeDistribution}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-                                <XAxis dataKey="name" stroke="#64748b" tick={{fontSize: 10}} />
-                                <YAxis stroke="#64748b" tick={{fontSize: 10}} />
-                                <Tooltip 
-                                    cursor={{fill: 'rgba(255,255,255,0.05)'}}
-                                    contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: '12px' }}
-                                />
-                                <Bar dataKey="value" fill="#8b5cf6" barSize={40} radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
+                        <ChartSuspense minHeight={300}>
+                            <LazyMediaBarChart data={typeDistribution} />
+                        </ChartSuspense>
                     </div>
                 </Card>
             </div>

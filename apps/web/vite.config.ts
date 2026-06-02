@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { buildContentSecurityPolicy, PERMISSIONS_POLICY } from './config/csp';
 
 /** GitHub Pages project path (repo name), unabhängig vom Shell-CWD. */
 const ghPagesBase = '/DisinfoDesk/';
@@ -15,23 +16,10 @@ function cspPlugin(): Plugin {
     name: 'html-csp',
     transformIndexHtml(html, ctx) {
       if (ctx.server) return html; // skip in dev
-      const csp = [
-        "default-src 'self'",
-        "script-src 'self'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: blob: https://*.githubusercontent.com",
-        "connect-src 'self' https://generativelanguage.googleapis.com https://api.x.ai https://api.anthropic.com https://api.openai.com https://huggingface.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co",
-        "worker-src 'self' blob:",
-        "frame-ancestors 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "object-src 'none'",
-        "upgrade-insecure-requests",
-      ].join('; ');
+      const csp = buildContentSecurityPolicy();
       return html.replace(
         '<!-- Security Headers -->',
-        `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />\n    <meta http-equiv="X-Permitted-Cross-Domain-Policies" content="none" />\n\n    <!-- Security Headers -->`
+        `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n    <meta http-equiv="Permissions-Policy" content="${PERMISSIONS_POLICY}" />\n    <meta http-equiv="X-Permitted-Cross-Domain-Policies" content="none" />\n\n    <!-- Security Headers -->`
       );
     },
   };
@@ -167,13 +155,13 @@ export default defineConfig(() => {
             ],
             screenshots: [
               {
-                src: 'https://images.unsplash.com/photo-1614064641938-3e8401107d65?q=80&w=1280&auto=format&fit=crop',
-                sizes: '1280x720', type: 'image/jpeg', form_factor: 'wide',
+                src: 'public/icons/icon.svg',
+                sizes: '1280x720', type: 'image/svg+xml', form_factor: 'wide',
                 label: 'Desktop Dashboard — Tactical Command Overview',
               },
               {
-                src: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=720&auto=format&fit=crop',
-                sizes: '720x1280', type: 'image/jpeg', form_factor: 'narrow',
+                src: 'public/icons/icon.svg',
+                sizes: '720x1280', type: 'image/svg+xml', form_factor: 'narrow',
                 label: 'Mobile Feed — On-the-Go Research',
               },
             ],
@@ -202,11 +190,11 @@ export default defineConfig(() => {
         }),
       ] as PluginOption[],
       build: {
-        target: 'esnext',
+        target: 'es2020',
         minify: 'esbuild',
         sourcemap: false,
         cssCodeSplit: true,
-        chunkSizeWarningLimit: 400,
+        chunkSizeWarningLimit: 250,
         rollupOptions: {
           output: {
             entryFileNames: 'assets/[name]-[hash].js',

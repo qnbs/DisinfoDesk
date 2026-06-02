@@ -1,11 +1,17 @@
 
 import React, {
-  useRef, useEffect, createContext, useContext, useCallback, useState
+  useRef, useEffect, createContext, useContext, useCallback, useState, lazy
 } from 'react';
+import { ChartSuspense } from './charts/ChartSuspense';
+
+const LazySettingsTelemetryChart = lazy(
+  () => import('./charts/LazySettingsTelemetryChart')
+);
 import { useLanguage } from '../contexts/LanguageContext';
 import {
-  Settings as SettingsIcon, Cpu, Layout, Terminal, Volume2, VolumeX, Eye, EyeOff, Trash2, Download, Smartphone, Shield, Zap, Brain, AlertOctagon, HardDrive, Activity, Lock, Palette, Grid, CheckCircle2, Server, Wifi, ExternalLink, Info, Sparkles
+  Settings as SettingsIcon, Cpu, Layout, Terminal, Volume2, VolumeX, Eye, EyeOff, Trash2, Download, Smartphone, Shield, Zap, Brain, AlertOctagon, HardDrive, Activity, Lock, Palette, Grid, CheckCircle2, Server, Wifi, ExternalLink, Info, Sparkles, Chrome
 } from 'lucide-react';
+import { ChromeBuiltInPanel } from './settings/ChromeBuiltInPanel';
 import {
   Card, Button, Badge, PageHeader
 } from './ui/Common';
@@ -13,9 +19,6 @@ import { useAppDispatch } from '../store/hooks';
 import { setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
 import { AppSettings, Language, AccentColor, AIProvider } from '../types';
 import { useSettings } from '../contexts/SettingsContext';
-import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
-} from 'recharts';
 import { secureApiKeyService } from '../services/secureApiKeyService';
 import { PROVIDER_MODEL_OPTIONS, getDefaultModel, testProviderConnection } from '../services/aiProviderService';
 
@@ -268,7 +271,8 @@ const NeuralEngineConfig: React.FC = () => {
       xai: { icon: <Brain size={18} />, color: 'text-orange-400', label: 'xAI Grok', border: 'border-orange-400/60', bg: 'bg-orange-400/5' },
       anthropic: { icon: <Shield size={18} />, color: 'text-amber-400', label: 'Anthropic Claude', border: 'border-amber-400/60', bg: 'bg-amber-400/5' },
       ollama: { icon: <Server size={18} />, color: 'text-green-400', label: 'Ollama (Local)', border: 'border-green-400/60', bg: 'bg-green-400/5' },
-      local: { icon: <Sparkles size={18} />, color: 'text-violet-400', label: language === 'de' ? 'Lokal (Kein Key)' : 'Local (No Key)', border: 'border-violet-400/60', bg: 'bg-violet-400/5' },
+      chrome: { icon: <Chrome size={18} />, color: 'text-sky-400', label: 'Chrome Built-in', border: 'border-sky-400/60', bg: 'bg-sky-400/5' },
+      local: { icon: <Sparkles size={18} />, color: 'text-violet-400', label: language === 'de' ? 'Transformers.js' : 'Transformers.js', border: 'border-violet-400/60', bg: 'bg-violet-400/5' },
     };
 
     const currentProvider = settings.aiProvider || 'gemini';
@@ -278,7 +282,7 @@ const NeuralEngineConfig: React.FC = () => {
     return (
         <div className="space-y-6 animate-fade-in">
             {/* Provider Selector */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 {(Object.keys(providerMeta) as AIProvider[]).map((p) => {
                   const pm = providerMeta[p];
                   const isActive = currentProvider === p;
@@ -295,7 +299,11 @@ const NeuralEngineConfig: React.FC = () => {
                         {isActive && <div className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[8px] font-bold text-white/60 uppercase">{t.settings.labels.activeCore}</div>}
                       </div>
                       <div className="text-xs font-bold text-white">{pm.label}</div>
-                      {p === 'local' && <div className="mt-1 px-1.5 py-0.5 bg-violet-500/10 border border-violet-500/30 rounded text-[8px] font-bold text-violet-300 uppercase w-fit">{language === 'de' ? 'Kein API-Key' : 'No API Key'}</div>}
+                      {(p === 'local' || p === 'chrome') && (
+                        <div className="mt-1 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[8px] font-bold text-slate-300 uppercase w-fit">
+                          {language === 'de' ? 'Kein API-Key' : 'No API Key'}
+                        </div>
+                      )}
                       {isActive && <div className={`absolute inset-0 ${pm.bg} pointer-events-none animate-pulse-slow rounded-xl`}></div>}
                     </button>
                   );
@@ -339,6 +347,10 @@ const NeuralEngineConfig: React.FC = () => {
                   className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white placeholder:text-slate-500 font-mono focus:border-green-400 focus:ring-1 focus:ring-green-400/30 transition-colors"
                 />
               </div>
+            )}
+
+            {currentProvider === 'chrome' && (
+              <ChromeBuiltInPanel language={language} modelId={settings.aiModelVersion} />
             )}
 
             {/* Local AI Info */}
@@ -743,7 +755,7 @@ const DataSovereignty: React.FC = () => {
     return (
         <div className="space-y-8 animate-fade-in">
             {/* Local AI Hint Banner */}
-            {!apiKeySaved && !xaiKeySaved && !anthropicKeySaved && settings.aiProvider !== 'local' && (
+            {!apiKeySaved && !xaiKeySaved && !anthropicKeySaved && settings.aiProvider !== 'local' && settings.aiProvider !== 'chrome' && (
               <div className="bg-gradient-to-r from-violet-950/40 to-slate-950/40 border border-violet-500/30 rounded-xl p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <Sparkles size={20} className="text-violet-400 shrink-0" />
@@ -908,26 +920,9 @@ const SystemDiagnostics: React.FC = () => {
                     </div>
                 </div>
                 <div className="flex-1 w-full">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                        <AreaChart data={systemMetrics}>
-                            <defs>
-                                <linearGradient id="cpuGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                                </linearGradient>
-                                <linearGradient id="memGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3}/>
-                                    <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                                </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                            <XAxis dataKey="time" hide />
-                            <YAxis hide domain={[0, 100]} />
-                            <Tooltip contentStyle={{backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '10px'}} />
-                            <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fill="url(#cpuGrad)" isAnimationActive={false} />
-                            <Area type="monotone" dataKey="mem" stroke="#a855f7" strokeWidth={2} fill="url(#memGrad)" isAnimationActive={false} />
-                        </AreaChart>
-                    </ResponsiveContainer>
+                    <ChartSuspense minHeight={200}>
+                        <LazySettingsTelemetryChart data={systemMetrics} />
+                    </ChartSuspense>
                 </div>
             </div>
 

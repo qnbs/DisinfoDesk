@@ -29,6 +29,20 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.noscript-fallback {
+  background: #020617;
+  color: #e2e8f0;
+  text-align: center;
+  padding: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
 /* ── Typography ── */
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;

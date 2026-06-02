@@ -87,9 +87,9 @@ describe('Service Worker configuration (vite-plugin-pwa)', () => {
 
   it('uses NetworkOnly for AI API calls (security)', () => {
     expect(viteConfig).toContain("handler: 'NetworkOnly'");
-    expect(viteConfig).toContain('generativelanguage.googleapis.com');
-    expect(viteConfig).toContain('api.x.ai');
-    expect(viteConfig).toContain('api.anthropic.com');
+    expect(viteConfig).toContain('generativelanguage\\.googleapis');
+    expect(viteConfig).toContain('api\\.x\\.ai');
+    expect(viteConfig).toContain('api\\.anthropic\\.com');
   });
 
   it('configures navigate fallback', () => {

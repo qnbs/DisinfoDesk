@@ -4,11 +4,13 @@
  * Hardened with prompt injection guard, rate limiting, cost tracking, Zod validation, and DOMPurify.
  */
 import { AIProvider } from '../types';
+import { DEFAULT_MODELS, PROVIDER_MODEL_OPTIONS, getDefaultModel } from '../config/aiModels';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateProviderResponse } from './aiValidationSchemas';
 import { generateTextLocally, getLocalFallbackStatus } from './localFallbackService';
+import { generateChromeBuiltInText, testChromeBuiltInConnection } from './chromeBuiltInService';
 
 export interface ProviderChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -31,44 +33,13 @@ export interface ProviderResponse {
 
 // --- Provider Endpoint Configs ---
 
-const PROVIDER_ENDPOINTS: Record<Exclude<AIProvider, 'gemini' | 'local'>, string> = {
+const PROVIDER_ENDPOINTS: Record<Exclude<AIProvider, 'gemini' | 'local' | 'chrome'>, string> = {
   xai: 'https://api.x.ai/v1/chat/completions',
   anthropic: 'https://api.anthropic.com/v1/messages',
   ollama: '' // Set dynamically from settings
 };
 
-const DEFAULT_MODELS: Record<AIProvider, string> = {
-  gemini: 'gemini-3.1-flash',
-  xai: 'grok-3-mini',
-  anthropic: 'claude-sonnet-4-20250514',
-  ollama: 'llama3.2',
-  local: 'local-phi3'
-};
-
-export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, { id: string; label: string; desc: string }[]> = {
-  gemini: [
-    { id: 'gemini-3.1-flash', label: 'Gemini 3.1 Flash', desc: 'Fast & efficient' },
-    { id: 'gemini-3.1-pro', label: 'Gemini 3.1 Pro', desc: 'Advanced reasoning' },
-  ],
-  xai: [
-    { id: 'grok-3-mini', label: 'Grok 3 Mini', desc: 'Fast & affordable' },
-    { id: 'grok-3', label: 'Grok 3', desc: 'Full power' },
-  ],
-  anthropic: [
-    { id: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4', desc: 'Balanced' },
-    { id: 'claude-opus-4-20250514', label: 'Claude Opus 4', desc: 'Most capable' },
-  ],
-  ollama: [
-    { id: 'llama3.2', label: 'LLaMA 3.2', desc: 'Meta open-source' },
-    { id: 'mistral', label: 'Mistral', desc: 'European open-source' },
-    { id: 'gemma2', label: 'Gemma 2', desc: 'Google open-source' },
-    { id: 'phi3', label: 'Phi-3', desc: 'Microsoft compact' },
-  ],
-  local: [
-    { id: 'local-phi3', label: 'Phi-3 Mini (Browser)', desc: 'No API key needed — runs in browser via WebAssembly' },
-    { id: 'local-distilbart', label: 'DistilBART (Browser)', desc: 'Optimized for summaries — no API key needed' },
-  ]
-};
+export { PROVIDER_MODEL_OPTIONS, getDefaultModel };
 
 // --- OpenAI-Compatible API Call (xAI & Ollama) ---
 
@@ -189,6 +160,16 @@ export async function callProvider(
     throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
   }
 
+  if (provider === 'chrome') {
+    const prompt = guardedMessages.map((m) => `${m.role}: ${m.content}`).join('\n');
+    const text = await generateChromeBuiltInText(prompt, 'en', (config.model as 'chrome-gemini-nano') || 'chrome-gemini-nano');
+    return {
+      text: sanitizeAIOutput(text),
+      provider: 'chrome',
+      model: config.model || DEFAULT_MODELS.chrome,
+    };
+  }
+
   if (provider === 'local') {
     const result = await generateTextLocally(
       guardedMessages.map(m => `${m.role}: ${m.content}`).join('\n'),
@@ -297,10 +278,13 @@ export async function testProviderConnection(
       return status.available ? { ok: true } : { ok: false, error: 'WEBASSEMBLY_NOT_SUPPORTED' };
     }
 
+    if (provider === 'chrome') {
+      return testChromeBuiltInConnection('en');
+    }
+
     return { ok: false, error: 'UNKNOWN_PROVIDER' };
   } catch {
     return { ok: false, error: 'NETWORK_ERROR' };
   }
 }
 
-export const getDefaultModel = (provider: AIProvider): string => DEFAULT_MODELS[provider];

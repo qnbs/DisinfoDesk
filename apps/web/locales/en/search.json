@@ -2,5 +2,10 @@
   "placeholder": "Search...",
   "noResults": "NO MATCHES",
   "footerLeft": "DISINFODESK OS v2.7",
-  "footerRight": "INDEXING COMPLETE"
+  "footerRight": "INDEXING COMPLETE",
+  "switchLanguageEn": "Switch Language (EN)",
+  "switchLanguageDe": "Sprache wechseln (DE)",
+  "localization": "Localization",
+  "autoLinkAuthor": "Auto-link: theory/author relation",
+  "autoLinkMedia": "Auto-link: media/theory relation"
 }

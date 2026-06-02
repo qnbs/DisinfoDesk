@@ -25,5 +25,7 @@
   "ready": "Bereit",
   "unsaved": "Ungespeichert",
   "visual": "Visuell",
-  "code": "Quellcode"
+  "code": "Quellcode",
+  "aiDisclaimerAria": "KI-Hinweis",
+  "aiDisclaimerText": "KI-generiert — Nur für Bildungszwecke. Keine medizinische, rechtliche oder faktische Beratung. Immer eigenständig verifizieren."
 }

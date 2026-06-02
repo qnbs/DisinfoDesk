@@ -62,6 +62,7 @@
     "viralLow": "Viral (Low)",
     "newest": "Newest",
     "oldest": "Oldest",
-    "az": "A-Z"
+    "az": "A-Z",
+    "ariaLabel": "Sort theories"
   }
 }

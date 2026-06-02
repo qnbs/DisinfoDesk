@@ -9,6 +9,7 @@ import { MEDIA_ITEMS } from '../constants';
 import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
+import { pickLocalized } from '../utils/localizedContent';
 import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
@@ -61,11 +62,11 @@ const useAuthorDetailLogic = () => {
                 trait: language === 'de'
                     ? ['Paranoide Ideation', 'Autoritätskonflikt', 'Mustersuche']
                     : ['Paranoid Ideation', 'Authority Challenge', 'Pattern Seeking'],
-                verdict: language === 'de' ? 'HOHES KOGNITIVES RISIKO' : 'HIGH COGNITIVE HAZARD'
+                verdict: t('authors.detail.cognitiveHazard')
             });
             setProfiling(false);
         }, 2500);
-    }, [language]);
+    }, [language, t]);
 
     return { t, language, author, relatedMedia, onBack, onSearchRelated, activeTab, setActiveTab, runPsychProfile, profiling, profileData };
 };
@@ -229,7 +230,7 @@ const RelatedMediaCarousel: React.FC = () => {
                             <div className="text-sm font-bold text-white line-clamp-1">{item.title}</div>
                             <div className="text-[10px] text-slate-500 font-mono mt-1">{item.type} · {item.year}</div>
                             <p className="text-xs text-slate-400 line-clamp-2 mt-2">
-                                {language === 'de' ? item.satiricalPreviewDe || item.descriptionDe : item.satiricalPreviewEn || item.descriptionEn}
+                                {pickLocalized(language, item.satiricalPreviewDe || item.descriptionDe, item.satiricalPreviewEn || item.descriptionEn)}
                             </p>
                         </div>
                     </button>
@@ -309,13 +310,13 @@ const DetailContent: React.FC = () => {
                 {activeTab === 'BIO' && (
                     <div className="space-y-6 animate-fade-in">
                         <Card className="p-4 border-yellow-700/40 bg-yellow-950/20">
-                            <p className="text-xs text-yellow-200">{language === 'de' ? author.disclaimerDe : author.disclaimerEn}</p>
+                            <p className="text-xs text-yellow-200">{pickLocalized(language, author.disclaimerDe, author.disclaimerEn)}</p>
                         </Card>
                         <Card variant="glass" className="p-8">
                             <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none"><Globe size={120} /></div>
                             <h3 className="text-lg font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2"><User size={20} className="text-accent-cyan"/> {t('authors.detail.profileSummary')}</h3>
                             <div className="prose prose-invert max-w-none text-slate-300 leading-loose font-sans text-base">
-                                <p className="whitespace-pre-line">{language === 'de' ? (author.fullBioDe || author.fullBio) : (author.fullBioEn || author.fullBio)}</p>
+                                <p className="whitespace-pre-line">{pickLocalized(language, author.fullBioDe || author.fullBio, author.fullBioEn || author.fullBio)}</p>
                             </div>
                         </Card>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -330,38 +331,38 @@ const DetailContent: React.FC = () => {
                             </Card>
                         </div>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{language === 'de' ? 'Kern-Claims' : 'Core Claims'}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.coreClaims')}</h4>
                             <ul className="space-y-2 text-sm text-slate-300">
                                 {author.keyClaims.map((claim, index) => <li key={index} className="pl-3 border-l border-slate-700">{claim}</li>)}
                             </ul>
                         </Card>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{language === 'de' ? 'Wirkung & Kontroversen' : 'Impact & Controversies'}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.impactControversies')}</h4>
                             <ul className="space-y-2 text-sm text-slate-300">
                                 {author.controversiesAndDebunkings.map((item, index) => <li key={index} className="pl-3 border-l border-slate-700">{item}</li>)}
                             </ul>
                         </Card>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{language === 'de' ? 'Lern-Insights' : 'Educational Insights'}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.learningInsights')}</h4>
                             <p className="text-sm text-slate-300 leading-relaxed">{author.educationalInsights}</p>
                         </Card>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{language === 'de' ? 'Einflussmetriken' : 'Influence Metrics'}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.influenceMetrics')}</h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-300">
-                                <div><span className="text-slate-500">{language === 'de' ? 'Plattformen:' : 'Platforms:'}</span> {author.influenceMetrics.mainPlatforms.join(', ')}</div>
-                                <div><span className="text-slate-500">{language === 'de' ? 'Peak-Reichweite:' : 'Peak Reach:'}</span> {author.influenceMetrics.peakReach}</div>
-                                <div><span className="text-slate-500">{language === 'de' ? 'Publikum:' : 'Audience:'}</span> {author.influenceMetrics.estimatedAudience}</div>
-                                <div><span className="text-slate-500">{language === 'de' ? 'Peak-Jahr:' : 'Peak Year:'}</span> {author.influenceMetrics.peakYear || (language === 'de' ? 'k. A.' : 'n/a')}</div>
+                                <div><span className="text-slate-500">{t('authors.detail.platforms')}</span> {author.influenceMetrics.mainPlatforms.join(', ')}</div>
+                                <div><span className="text-slate-500">{t('authors.detail.peakReach')}</span> {author.influenceMetrics.peakReach}</div>
+                                <div><span className="text-slate-500">{t('authors.detail.audience')}</span> {author.influenceMetrics.estimatedAudience}</div>
+                                <div><span className="text-slate-500">{t('authors.detail.peakYear')}</span> {author.influenceMetrics.peakYear || t('authors.detail.notAvailable')}</div>
                             </div>
                         </Card>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
                             <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.factCheckLearning')}</h4>
-                            <p className="text-sm text-slate-300 mb-3">{language === 'de' ? author.factCheckNoteDe : author.factCheckNoteEn}</p>
-                            <p className="text-xs text-slate-400 mb-2">{language === 'de' ? author.whyItSpreadsDe : author.whyItSpreadsEn}</p>
-                            <p className="text-xs text-accent-cyan">{language === 'de' ? author.learningPromptDe : author.learningPromptEn}</p>
+                            <p className="text-sm text-slate-300 mb-3">{pickLocalized(language, author.factCheckNoteDe, author.factCheckNoteEn)}</p>
+                            <p className="text-xs text-slate-400 mb-2">{pickLocalized(language, author.whyItSpreadsDe, author.whyItSpreadsEn)}</p>
+                            <p className="text-xs text-accent-cyan">{pickLocalized(language, author.learningPromptDe, author.learningPromptEn)}</p>
                         </Card>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{language === 'de' ? 'Quellen' : 'Sources'}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.sources')}</h4>
                             <ul className="space-y-2 text-sm text-slate-300">
                                 {author.sources.map((source, index) => <li key={index} className="pl-3 border-l border-slate-700">{source}</li>)}
                             </ul>

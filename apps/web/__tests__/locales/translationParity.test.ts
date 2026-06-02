@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { translations } from '../../locales/resources';
+import { translations, translationNamespaces } from '../../locales/resources';
 
 function collectKeys(obj: unknown, prefix = ''): string[] {
   if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
@@ -25,32 +25,7 @@ describe('locale JSON parity', () => {
   });
 
   it('loads expected namespaces from JSON', () => {
-    expect(Object.keys(translations.de).sort()).toEqual(
-      [
-        'a11y',
-        'analyses',
-        'authors',
-        'chat',
-        'common',
-        'dangerPage',
-        'dashboard',
-        'detail',
-        'editor',
-        'factCheck',
-        'help',
-        'layout',
-        'list',
-        'mediaPage',
-        'nav',
-        'onboarding',
-        'privacy',
-        'satire',
-        'search',
-        'settings',
-        'vault',
-        'viralPage',
-        'whatsNew',
-      ].sort()
-    );
+    expect(Object.keys(translations.de).sort()).toEqual([...translationNamespaces].sort());
+    expect(Object.keys(translations.en).sort()).toEqual([...translationNamespaces].sort());
   });
 });

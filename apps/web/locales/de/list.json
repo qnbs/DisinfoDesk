@@ -62,6 +62,7 @@
     "viralLow": "Viralität (Niedrig)",
     "newest": "Neueste (Ursprung)",
     "oldest": "Älteste (Ursprung)",
-    "az": "A-Z"
+    "az": "A-Z",
+    "ariaLabel": "Sortierung"
   }
 }

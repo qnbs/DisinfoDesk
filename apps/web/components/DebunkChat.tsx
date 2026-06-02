@@ -581,7 +581,6 @@ const TypewriterText: React.FC<{ text: string; isStreaming: boolean }> = React.m
 const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
     const isUser = msg.role === 'user';
     const isSystem = !isUser;
-    const { language } = useLanguage();
 
     return (
         <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} animate-fade-in-up`}>
@@ -627,7 +626,7 @@ const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
                         />
                     </div>
                 )}
-                {isSystem && <AIDisclaimer language={language} compact />}
+                {isSystem && <AIDisclaimer compact />}
             </div>
         </div>
     );

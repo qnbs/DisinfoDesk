@@ -412,7 +412,7 @@ const useTheoryDetailLogic = () => {
             },
         });
 
-        showToast(language === 'de' ? 'Fact-Check-Report exportiert.' : 'Fact-check report exported.', 'success');
+        showToast(t('detail.reportExported'), 'success');
     };
 
   return {
@@ -495,7 +495,7 @@ const TabNavigation: React.FC = () => {
 };
 
 const AnalysisContent: React.FC = () => {
-    const { details, t, loading, language } = useTheoryDetail();
+    const { details, t, loading } = useTheoryDetail();
     if (loading) return <div className="lg:col-span-2 min-h-[600px] flex items-center justify-center"><GenerationHUD mode="ANALYSIS" isVisible={true} className="w-full h-96" /></div>;
     if (!details) return null;
     return (
@@ -523,7 +523,7 @@ const AnalysisContent: React.FC = () => {
                     <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{details.debunking}</p>
                 </Card>
             </div>
-            <AIDisclaimer language={language} />
+            <AIDisclaimer />
         </div>
     );
 };

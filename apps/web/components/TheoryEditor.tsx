@@ -235,7 +235,7 @@ const useTheoryEditorLogic = () => {
 
     const handleSave = () => {
         if (!formState.title || !formState.shortDescription) {
-            showToast(language === 'de' ? 'Titel und Beschreibung fehlen.' : 'Title and description required.', 'error');
+            showToast(t('editor.validationRequired'), 'error');
             return;
         }
 

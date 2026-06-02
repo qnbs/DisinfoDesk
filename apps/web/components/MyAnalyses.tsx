@@ -428,7 +428,7 @@ export const MyAnalyses: React.FC = () => {
         <StatsBar />
         <Toolbar />
         <AnalysesList />
-        <AIDisclaimer language={logic.language} />
+        <AIDisclaimer />
       </PageFrame>
     </AnalysesContext.Provider>
   );

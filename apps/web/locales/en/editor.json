@@ -27,5 +27,6 @@
     "none": "No matching cross-links found.",
     "openAuthor": "Open author",
     "openMedia": "Open media"
-  }
+  },
+  "validationRequired": "Title and description required."
 }

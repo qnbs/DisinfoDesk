@@ -37,18 +37,14 @@ const useOnboardingLogic = () => {
     },
     {
       id: 1,
-      title: language === 'de' ? 'ALTERSVERIFIKATION' : 'AGE VERIFICATION',
-      message: language === 'de'
-        ? 'Diese App enthält Inhalte über Verschwörungstheorien und Desinformation zu Bildungszwecken. Du musst mindestens 16 Jahre alt sein, um fortzufahren.'
-        : 'This app contains content about conspiracy theories and disinformation for educational purposes. You must be at least 16 years old to continue.',
+      title: t('onboarding.consentAge.title'),
+      message: t('onboarding.consentAge.msg'),
       icon: <AlertTriangle size={32} className="text-amber-400" />,
     },
     {
       id: 2,
-      title: language === 'de' ? 'DATENSCHUTZ' : 'PRIVACY',
-      message: language === 'de'
-        ? 'Deine Daten bleiben auf deinem Gerät. API-Keys werden mit AES-256-GCM verschlüsselt. KI-Antworten sind maschinell generiert und keine Fakten. Bitte lies unsere Datenschutzerklärung.'
-        : 'Your data stays on your device. API keys are AES-256-GCM encrypted. AI responses are machine-generated and not factual. Please read our Privacy Policy.',
+      title: t('onboarding.consentPrivacy.title'),
+      message: t('onboarding.consentPrivacy.msg'),
       icon: <FileText size={32} className="text-green-400" />,
     },
     {
@@ -78,7 +74,7 @@ const useOnboardingLogic = () => {
       icon: <MessageSquare size={32} className="text-green-400" />,
       highlightId: "nav-chat"
     }
-  ], [t, language]);
+  ], [t]);
 
   const currentStep = TOUR_STEPS[stepIndex];
 
@@ -176,32 +172,28 @@ const OnboardingProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 // --- 3. Sub-Components ---
 
 const BootSequence: React.FC = () => {
-    const { finishBoot } = useOnboarding();
+    const { finishBoot, t } = useOnboarding();
     const [lines, setLines] = useState<string[]>([]);
+
+    const bootLines = useMemo(
+      () => t('onboarding.boot.lines', { returnObjects: true }) as string[],
+      [t],
+    );
     
     useEffect(() => {
-        const sequence = [
-            "Initializing DisinfoDesk Kernel v2.7...",
-            "Loading Neural Modules...",
-            "Connecting to Gemini 2.5 Node...",
-            "Encrypting Local Vault...",
-            "Identity Confirmed.",
-            "Welcome, Agent."
-        ];
-        
         let i = 0;
         const interval = setInterval(() => {
-            if (i < sequence.length) {
-                setLines(prev => [...prev, sequence[i]]);
+            if (i < bootLines.length) {
+                setLines(prev => [...prev, bootLines[i]]);
                 i++;
             } else {
                 clearInterval(interval);
-                setTimeout(finishBoot, 1200); // Slightly longer pause at end
+                setTimeout(finishBoot, 1200);
             }
-        }, 500); // Pace
+        }, 500);
 
         return () => clearInterval(interval);
-    }, [finishBoot]);
+    }, [finishBoot, bootLines]);
 
     return (
         <div className="fixed inset-0 z-[10000] bg-[#020617] flex flex-col justify-center items-center p-6 font-mono select-none overflow-hidden cursor-wait">
@@ -225,7 +217,7 @@ const BootSequence: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-2 opacity-60">
                             <Terminal size={12} className="text-accent-cyan" />
-                            <span className="text-[10px] font-bold font-mono text-slate-400 uppercase tracking-[0.2em]">DisinfoDesk OS // Boot</span>
+                            <span className="text-[10px] font-bold font-mono text-slate-400 uppercase tracking-[0.2em]">{t('onboarding.boot.header')}</span>
                         </div>
                         <div className="w-10"></div> 
                     </div>
@@ -239,34 +231,33 @@ const BootSequence: React.FC = () => {
                             let colorClass = "text-slate-400";
                             let prefix = ">";
                             let shadowClass = "";
-                            
-                            // Robust check for undefined to prevent crashes
                             const text = line || "";
+                            const isWelcome = idx === bootLines.length - 1;
                             
-                            if (text.includes("Initializing")) { 
+                            if (idx === 0) { 
                                 colorClass = "text-accent-cyan font-bold"; 
                                 shadowClass = "drop-shadow-[0_0_8px_rgba(6,182,212,0.6)]";
                             }
-                            else if (text.includes("Neural")) { 
+                            else if (idx === 1) { 
                                 colorClass = "text-accent-purple"; 
                                 prefix = "∿"; 
                                 shadowClass = "drop-shadow-[0_0_8px_rgba(139,92,246,0.6)]";
                             }
-                            else if (text.includes("Gemini")) { 
+                            else if (idx === 2) { 
                                 colorClass = "text-accent-purple font-semibold"; 
                                 prefix = "✦"; 
                                 shadowClass = "drop-shadow-[0_0_10px_rgba(139,92,246,0.8)]";
                             }
-                            else if (text.includes("Encrypting")) { 
+                            else if (idx === 3) { 
                                 colorClass = "text-slate-300"; 
                                 prefix = "🔒"; 
                             }
-                            else if (text.includes("Confirmed")) { 
+                            else if (idx === 4) { 
                                 colorClass = "text-green-400 font-bold"; 
                                 prefix = "✓"; 
                                 shadowClass = "drop-shadow-[0_0_8px_rgba(74,222,128,0.6)]";
                             }
-                            else if (text.includes("Welcome")) { 
+                            else if (isWelcome) { 
                                 colorClass = "text-white font-black text-xl tracking-widest mt-6 pt-6 border-t border-slate-800/50 block"; 
                                 prefix = ""; 
                                 shadowClass = "drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]";
@@ -274,7 +265,7 @@ const BootSequence: React.FC = () => {
 
                             return (
                                 <div key={idx} className={`flex items-start gap-3 ${colorClass} ${shadowClass} animate-fade-in`}>
-                                    {!text.includes("Welcome") && (
+                                    {!isWelcome && (
                                         <span className="text-slate-600 text-[10px] shrink-0 pt-1 font-normal select-none w-16 text-right">
                                             [{new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' })}]
                                         </span>
@@ -296,8 +287,8 @@ const BootSequence: React.FC = () => {
                 
                 {/* Decorative Footer */}
                 <div className="flex justify-between items-center mt-4 px-2 opacity-40 text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-                    <span>Mem: 64TB OK</span>
-                    <span>Uplink: Secure</span>
+                    <span>{t('onboarding.boot.footerMem')}</span>
+                    <span>{t('onboarding.boot.footerUplink')}</span>
                 </div>
             </div>
         </div>
@@ -306,7 +297,7 @@ const BootSequence: React.FC = () => {
 
 // Tactical SVG Reticle
 const HighlightReticle: React.FC = () => {
-    const { coords } = useOnboarding();
+    const { coords, t } = useOnboarding();
     if (!coords) return null;
 
     const padding = 10;
@@ -339,7 +330,7 @@ const HighlightReticle: React.FC = () => {
                     
                     {/* Target Label */}
                     <rect x={x} y={y - 25} width="80" height="20" fill="#06b6d4" opacity="0.8" />
-                    <text x={x + 5} y={y - 11} fill="black" fontSize="10" fontWeight="bold" fontFamily="monospace">TARGET_LOCK</text>
+                    <text x={x + 5} y={y - 11} fill="black" fontSize="10" fontWeight="bold" fontFamily="monospace">{t('onboarding.boot.targetLock')}</text>
                 </g>
             </svg>
         </div>
@@ -384,7 +375,7 @@ const TourCard: React.FC = () => {
                         
                         <div>
                             <div className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest mb-2">
-                                Briefing {stepIndex + 1}/{TOUR_STEPS.length}
+                                {t('onboarding.briefing', { current: stepIndex + 1, total: TOUR_STEPS.length })}
                             </div>
                             <h2 className="text-2xl font-black text-white uppercase tracking-tight mb-3">
                                 {currentStep.title}
@@ -407,7 +398,7 @@ const TourCard: React.FC = () => {
                                 `}
                             >
                                 <span className="text-2xl mb-2">🇩🇪</span>
-                                <span className={`text-xs font-bold font-mono uppercase ${language === 'de' ? 'text-accent-cyan' : 'text-slate-400'}`}>Deutsch</span>
+                                <span className={`text-xs font-bold font-mono uppercase ${language === 'de' ? 'text-accent-cyan' : 'text-slate-400'}`}>{t('onboarding.languageLabels.de')}</span>
                                 {language === 'de' && <Check size={12} className="text-accent-cyan mt-1" />}
                             </button>
                             
@@ -421,7 +412,7 @@ const TourCard: React.FC = () => {
                                 `}
                             >
                                 <span className="text-2xl mb-2">🇺🇸</span>
-                                <span className={`text-xs font-bold font-mono uppercase ${language === 'en' ? 'text-accent-cyan' : 'text-slate-400'}`}>English</span>
+                                <span className={`text-xs font-bold font-mono uppercase ${language === 'en' ? 'text-accent-cyan' : 'text-slate-400'}`}>{t('onboarding.languageLabels.en')}</span>
                                 {language === 'en' && <Check size={12} className="text-accent-cyan mt-1" />}
                             </button>
                         </div>
@@ -433,19 +424,17 @@ const TourCard: React.FC = () => {
                             <div className="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4">
                               <div className="flex items-center gap-3 text-amber-400 text-xs font-bold uppercase tracking-widest mb-2">
                                 <AlertTriangle size={14} />
-                                {language === 'de' ? 'Altersfreigabe: 16+' : 'Age Rating: 16+'}
+                                {t('onboarding.ageGate.rating')}
                               </div>
                               <p className="text-[11px] text-slate-400 leading-relaxed">
-                                {language === 'de'
-                                  ? 'Inhalte über Verschwörungstheorien, Desinformation und gefährliche Narrative dienen ausschließlich der Medienkompetenz und kritischen Analyse.'
-                                  : 'Content about conspiracy theories, disinformation, and dangerous narratives serves media literacy and critical analysis purposes only.'}
+                                {t('onboarding.ageGate.description')}
                               </p>
                             </div>
                             <label className="flex items-center gap-3 cursor-pointer group p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition-colors">
                               <input type="checkbox" checked={ageConfirmed} onChange={(e) => setAgeConfirmed(e.target.checked)}
                                 className="w-5 h-5 rounded border-2 border-slate-600 bg-slate-900 checked:bg-amber-500 checked:border-amber-500 accent-amber-500 cursor-pointer" />
                               <span className="text-xs text-slate-300 font-medium">
-                                {language === 'de' ? 'Ich bestätige, dass ich mindestens 16 Jahre alt bin.' : 'I confirm that I am at least 16 years old.'}
+                                {t('onboarding.ageGate.confirm')}
                               </span>
                             </label>
                           </div>
@@ -456,20 +445,20 @@ const TourCard: React.FC = () => {
                           <div className="w-full py-2 space-y-4">
                             <div className="bg-green-950/30 border border-green-500/30 rounded-xl p-4 space-y-2">
                               <div className="flex items-center gap-2 text-[10px] text-green-400 font-mono">
-                                <ShieldCheck size={12} /> {language === 'de' ? 'Datenverarbeitung:' : 'Data Processing:'}
+                                <ShieldCheck size={12} /> {t('onboarding.privacyGate.heading')}
                               </div>
                               <ul className="text-[10px] text-slate-400 space-y-1.5 list-none">
-                                <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5">✓</span> {language === 'de' ? '100% lokal — keine Daten auf Servern gespeichert' : '100% local — no data stored on servers'}</li>
-                                <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5">✓</span> {language === 'de' ? 'API-Keys mit AES-256-GCM verschlüsselt' : 'API keys encrypted with AES-256-GCM'}</li>
-                                <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5">✓</span> {language === 'de' ? 'KI-Anfragen gehen direkt an den gewählten Anbieter' : 'AI requests go directly to the chosen provider'}</li>
-                                <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">⚠</span> {language === 'de' ? 'KI-Antworten sind maschinell generiert — keine Fakten' : 'AI responses are machine-generated — not facts'}</li>
+                                <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5">✓</span> {t('onboarding.privacyGate.points.local')}</li>
+                                <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5">✓</span> {t('onboarding.privacyGate.points.keys')}</li>
+                                <li className="flex items-start gap-2"><span className="text-green-500 mt-0.5">✓</span> {t('onboarding.privacyGate.points.aiDirect')}</li>
+                                <li className="flex items-start gap-2"><span className="text-amber-400 mt-0.5">⚠</span> {t('onboarding.privacyGate.points.aiGenerated')}</li>
                               </ul>
                             </div>
                             <label className="flex items-center gap-3 cursor-pointer group p-3 rounded-lg border border-slate-700 hover:border-green-500/50 transition-colors">
                               <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)}
                                 className="w-5 h-5 rounded border-2 border-slate-600 bg-slate-900 checked:bg-green-500 checked:border-green-500 accent-green-500 cursor-pointer" />
                               <span className="text-xs text-slate-300 font-medium">
-                                {language === 'de' ? 'Ich akzeptiere die Datenschutzerklärung und Nutzungsbedingungen.' : 'I accept the Privacy Policy and Terms of Use.'}
+                                {t('onboarding.privacyGate.accept')}
                               </span>
                             </label>
                           </div>

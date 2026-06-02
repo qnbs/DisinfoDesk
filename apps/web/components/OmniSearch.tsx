@@ -92,7 +92,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
 
     // SYSTEM ACTIONS
     const actionItems: SearchResult[] = [
-        { id: 'act-lang', type: 'ACTION', title: language === 'de' ? 'Switch Language (EN)' : 'Sprache wechseln (DE)', subtitle: 'Localization', action: handleToggleLanguage, icon: <Globe size={14}/> },
+        { id: 'act-lang', type: 'ACTION', title: language === 'de' ? t('search.switchLanguageEn') : t('search.switchLanguageDe'), subtitle: t('search.localization'), action: handleToggleLanguage, icon: <Globe size={14}/> },
         { id: 'act-cont', type: 'ACTION', title: settings.highContrast ? 'Disable High Contrast' : 'Enable High Contrast', subtitle: 'Visual Mode', action: handleToggleContrast, icon: <Eye size={14}/> },
         { id: 'act-rel', type: 'ACTION', title: 'System Reboot', subtitle: 'Flush Cache', action: handleReload, icon: <RefreshCw size={14}/> },
         { id: 'act-exp', type: 'ACTION', title: 'Data Dump', subtitle: 'Export Vault', action: handleExport, icon: <Download size={14}/> },
@@ -218,7 +218,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
           id: m.id,
           type: 'MEDIA',
           title: m.title,
-          subtitle: language === 'de' ? 'Auto-Link: Theorie/Autor-Bezug' : 'Auto-link: theory/author relation',
+          subtitle: t('search.autoLinkAuthor'),
           link: `/media/${m.id}`,
           icon: <Film size={14} />
         });
@@ -235,7 +235,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
           id: a.id,
           type: 'AUTHOR',
           title: a.name,
-          subtitle: language === 'de' ? 'Auto-Link: Medien/Theorie-Bezug' : 'Auto-link: media/theory relation',
+          subtitle: t('search.autoLinkMedia'),
           link: `/authors/${a.id}`,
           icon: <User size={14} />
         });

@@ -307,7 +307,7 @@ const InputStep: React.FC = () => {
 };
 
 const AnalysisStep: React.FC = () => {
-  const { analysis, analysisLoading, analysisError, selectedTheory, language } = useWizard();
+  const { analysis, analysisLoading, analysisError, selectedTheory } = useWizard();
   const { t } = useTranslation();
 
   if (analysisLoading) {
@@ -387,13 +387,13 @@ const AnalysisStep: React.FC = () => {
         </Card>
       )}
 
-      <AIDisclaimer language={language} />
+      <AIDisclaimer />
     </div>
   );
 };
 
 const VerdictStep: React.FC = () => {
-  const { analysis, selectedTheory, language } = useWizard();
+  const { analysis, selectedTheory } = useWizard();
   const { t } = useTranslation();
   if (!analysis) return null;
 
@@ -441,7 +441,7 @@ const VerdictStep: React.FC = () => {
         </Card>
       )}
 
-      <AIDisclaimer language={language} />
+      <AIDisclaimer />
     </div>
   );
 };

@@ -543,7 +543,7 @@ const TacticalPanel: React.FC<{
 
 export const ViralAnalysis: React.FC = () => {
     const {
-        t, language, params, rValue, telemetry, setTelemetry,
+        t, params, rValue, telemetry, setTelemetry,
         renderMode, setRenderMode, activeTool, setActiveTool,
         isPaused, setIsPaused, handleParamChange, applyScenario,
         handleReset, handleUndo, handleRedo, canUndo, canRedo
@@ -676,7 +676,7 @@ export const ViralAnalysis: React.FC = () => {
                     </Card>
                 </div>
             </div>
-            <AIDisclaimer language={language} />
+            <AIDisclaimer />
         </PageFrame>
     );
 };

@@ -25,5 +25,7 @@
   "ready": "Ready",
   "unsaved": "Unsaved",
   "visual": "Visual",
-  "code": "Source Code"
+  "code": "Source Code",
+  "aiDisclaimerAria": "AI Disclaimer",
+  "aiDisclaimerText": "AI-generated — Educational purposes only. Not medical, legal, or factual advice. Always verify independently."
 }

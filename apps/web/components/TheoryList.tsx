@@ -448,7 +448,7 @@ const FilterHUD: React.FC = React.memo(() => {
 });
 
 const HeaderSection: React.FC = React.memo(() => {
-    const { t, language, localSearch, setLocalSearch, isFilterOpen, setIsFilterOpen, viewMode, setViewMode, sortOption, handleSetSort } = useTheoryList();                
+    const { t, localSearch, setLocalSearch, isFilterOpen, setIsFilterOpen, viewMode, setViewMode, sortOption, handleSetSort } = useTheoryList();                
     const dispatch = useAppDispatch();
     const { showToast } = useToast();
     const theoriesDe = useAppSelector(state => state.theories.entitiesDe);
@@ -567,7 +567,7 @@ const HeaderSection: React.FC = React.memo(() => {
                                 <select 
                                     value={sortOption}
                                     onChange={(e) => handleSetSort(e.target.value as SortOption)}
-                                    aria-label={language === 'de' ? 'Sortierung' : 'Sort theories'}
+                                    aria-label={t('list.sort.ariaLabel')}
                                     className="w-full h-full appearance-none bg-slate-950/50 border border-slate-700 text-slate-300 pl-3 pr-8 rounded-lg text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-accent-cyan cursor-pointer hover:bg-slate-900 transition-colors"
                                 >
                                     <option value="POPULARITY_DESC">{t('list.sort.viralHigh')}</option>

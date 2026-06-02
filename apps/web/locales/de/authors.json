@@ -51,7 +51,18 @@
     "profileSummary": "Profilzusammenfassung",
     "focusAreas": "Fokusbereiche",
     "searchDatabaseForAuthor": "Datenbank nach Autor durchsuchen",
-    "factCheckLearning": "Faktencheck & Lernen"
+    "factCheckLearning": "Faktencheck & Lernen",
+    "coreClaims": "Kern-Claims",
+    "impactControversies": "Wirkung & Kontroversen",
+    "learningInsights": "Lern-Insights",
+    "influenceMetrics": "Einflussmetriken",
+    "platforms": "Plattformen:",
+    "peakReach": "Peak-Reichweite:",
+    "audience": "Publikum:",
+    "peakYear": "Peak-Jahr:",
+    "notAvailable": "k. A.",
+    "sources": "Quellen",
+    "cognitiveHazard": "HOHES KOGNITIVES RISIKO"
   },
   "cats": {
     "all": "Alle Profile",

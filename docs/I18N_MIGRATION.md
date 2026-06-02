@@ -4,17 +4,26 @@
 
 | Path | Role |
 |------|------|
-| `apps/web/locales/de/*.json` | German strings by domain (19 namespaces) |
+| `apps/web/locales/de/*.json` | German strings by domain namespace |
 | `apps/web/locales/en/*.json` | English strings (must match de key paths) |
-| `apps/web/locales/resources.ts` | `import.meta.glob` → `translations` object |
+| `apps/web/locales/resources.ts` | `import.meta.glob` loader → `translations` object |
 | `apps/web/utils/translations.ts` | Re-export barrel (existing imports keep working) |
 
-Namespaces: `common`, `layout`, `nav`, `settings`, `list`, `chat`, `dashboard`, …
+Namespaces are loaded automatically from JSON filenames (23+ domains).
 
 ## Runtime
 
-- `apps/web/i18n/init.ts` — i18next loads merged `translation` namespace per language
-- `LanguageContext` — `language` / `setLanguage` + `i18n.changeLanguage` synced with Redux; legacy `t` object still available for unmigrated components
+- `apps/web/i18n/init.ts` — i18next loads all namespaces merged into one `translation` tree per language (`keySeparator: '.'` → `t('settings.headerTitle')`)
+- `LanguageContext` — **only** `language` / `setLanguage` synced with Redux + `i18n.changeLanguage`; no legacy `t` object
+
+## Bilingual static data
+
+For content fields like `descriptionDe` / `descriptionEn`, use:
+
+```tsx
+import { pickLocalized } from '@/utils/localizedContent';
+pickLocalized(language, item.descriptionDe, item.descriptionEn);
+```
 
 ## Regenerate JSON from legacy TS (if needed)
 
@@ -29,22 +38,21 @@ Only use when migrating bulk edits from an old monolithic file; normal workflow 
 1. Add key to **both** `locales/de/<namespace>.json` and `locales/en/<namespace>.json`
 2. Run `pnpm run test:ci` — `translationParity.test.ts` fails on missing keys
 
+No manual import in `resources.ts` — new JSON files are picked up via glob.
+
 ## Using i18next in components
 
 ```tsx
 import { useTranslation } from 'react-i18next';
 
 const { t } = useTranslation();
-t('settings.headerTitle'); // dot-separated path
+t('settings.headerTitle');
 ```
 
-**Migrated (PR #56):** `Layout.tsx`, entire `components/settings/*` stack, and all main pages:
+**Migrated:** all UI surfaces including Layout, Settings, pages, modals, Onboarding consent flow, `AIDisclaimer`.
 
-`TheoryList`, `TheoryDetail`, `DebunkChat`, `Dashboard`, `Help`, `MediaCulture`, `MediaDetail`, `DatabaseManager`, `DangerousNarratives`, `ViralAnalysis`, `SatireGenerator`, `AuthorLibrary`, `AuthorDetail`, `TheoryEditor`, `OmniSearch`, `OnboardingTour`, `ReferencesModal`.
+## Optional follow-ups
 
-**Fully migrated to `useTranslation()`:** all UI surfaces including `FactCheckWizard`, `MyAnalyses` (`factCheck`, `analyses`), `PrivacyPolicy` (`privacy`), and `WhatsNewModal` (`whatsNew`).
-
-## Next steps
-
-- Optional: per-namespace i18next `ns` instead of single merged tree
-- Remove `scripts/extract-locales.mjs` once JSON is authoritative in git history
+- Migrate remaining settings-section inline strings (`DataSovereignty`, `NeuralEngineConfig`, …)
+- Service-layer user messages (`chatRoutingService`, `localFallbackService`) into locale JSON
+- True per-namespace i18next `ns` loading (currently merged tree — simpler key paths)

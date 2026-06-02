@@ -404,7 +404,7 @@ export const MediaDetail: React.FC = () => {
                 <MediaDetailAnalysis />
                 <MediaDetailConnections />
             </div>
-            <AIDisclaimer language={references.language} />
+            <AIDisclaimer />
 
             <ReferencesModal
                 isOpen={references.isReferencesOpen}

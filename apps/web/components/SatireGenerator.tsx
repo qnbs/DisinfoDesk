@@ -572,7 +572,7 @@ const ConfigDeck: React.FC = () => {
 };
 
 const ResultViewer: React.FC = () => {
-    const { result, format, handleReset, handleSave, t, language } = useSatire();
+    const { result, format, handleReset, handleSave, t } = useSatire();
 
     if (!result) return null;
 
@@ -593,7 +593,7 @@ const ResultViewer: React.FC = () => {
                 {format === 'FORUM' && <DarkNetArtifact title={result.title} content={result.content} />}
                 {format === 'ARTICLE' && <TabloidArtifact title={result.title} content={result.content} />}
             </div>
-            <AIDisclaimer language={language} />
+            <AIDisclaimer />
         </div>
     );
 };

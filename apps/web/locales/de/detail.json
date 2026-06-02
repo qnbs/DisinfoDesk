@@ -53,5 +53,6 @@
       "title": "Aktueller Status",
       "desc": "Laufender Viralitäts-Index."
     }
-  }
+  },
+  "reportExported": "Fact-Check-Report exportiert."
 }

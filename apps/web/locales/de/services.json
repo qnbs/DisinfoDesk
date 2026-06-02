@@ -1,0 +1,56 @@
+{
+  "prompts": {
+    "drVeritasSystem": "Du bist 'Dr. Veritas', eine skeptische KI. Bewerte Behauptungen mit [VERDICT: WAHR/FALSCH/UNBELEGT] am Anfang.",
+    "contextPackage": "Kontextpaket:\n{{contextBrief}}",
+    "roleUser": "Nutzer",
+    "roleDrVeritas": "Dr. Veritas",
+    "langGerman": "German",
+    "langEnglish": "English",
+    "respondInGerman": "Respond in German.",
+    "respondInEnglish": "Respond in English.",
+    "chatSystem": "You are Dr. Veritas, a skeptical AI assistant. {{langNote}}\nUser: {{message}}\nAssistant:",
+    "satireSystem": "Write a funny satirical conspiracy theory about \"{{topic}}\". {{langNote}} Format: Title followed by content.",
+    "analyzeDescription": "Describe this conspiracy theory in detail: \"{{title}}\" — {{description}}. {{langNote}}",
+    "analyzeOrigin": "What is the origin story of the conspiracy theory \"{{title}}\"? {{langNote}}",
+    "analyzeDebunk": "Debunk this claim with facts and logic: \"{{title}}\". {{langNote}}",
+    "analyzeConsensus": "What does scientific consensus say about \"{{title}}\"? {{langNote}}",
+    "drVeritasLive": "Du bist 'Dr. Veritas', eine skeptische KI. Antworte kurz, prägnant und wissenschaftlich fundiert.",
+    "analyzeTheoryGemini": "Analyze the conspiracy theory: {{title}} ({{desc}}).\nLanguage: {{langLabel}}.\n\nYou act as a skeptical fact-checking engine.\nUse Google Search to find real-world origins, facts, and scientific rebuttals.\n\nCRITICAL: You MUST return a VALID JSON object string.\nDO NOT return Markdown formatting, code blocks, or introductory text. Just the JSON string.\n\nRequired JSON Structure:\n{\n  \"fullDescription\": \"Comprehensive narrative (400+ words)\",\n  \"originStory\": \"History, inventors, dates\",\n  \"debunking\": \"Factual refutation using logic and evidence\",\n  \"scientificConsensus\": \"What experts say\",\n  \"sources\": [\"List of string titles of key books/articles\"]\n}",
+    "analyzeTheoryOrchestration": "Analyze the conspiracy theory: {{title}} ({{desc}}).\nLanguage: {{langLabel}}.\n\nYou act as a skeptical fact-checking engine. Use your knowledge; cite well-known sources in the sources array when possible.\n\nCRITICAL: Return ONLY a valid JSON object string. No markdown fences or preamble.\n\nRequired JSON structure:\n{\n  \"fullDescription\": \"Comprehensive narrative (400+ words)\",\n  \"originStory\": \"History, inventors, dates\",\n  \"debunking\": \"Factual refutation using logic and evidence\",\n  \"scientificConsensus\": \"What experts say\",\n  \"sources\": [\"List of string titles of key books/articles\"]\n}",
+    "mediaAnalyze": "Analyze {{title}} ({{type}}, {{year}}) regarding conspiracy theories. Language: {{langLabel}}.",
+    "satireInvent": "Invent a satirical conspiracy theory about {{topic}}.\nArchetype: \"{{archetype}}\". Paranoia Level: {{level}}/100.\nLanguage: {{langLabel}}.\nFormat as a funny, pseudoscientific narrative.",
+    "satireJson": "Invent a satirical conspiracy theory about {{topic}}.\nArchetype: \"{{archetype}}\". Paranoia Level: {{level}}/100.\nLanguage: {{langLabel}}.\nReturn ONLY JSON: { \"title\": \"...\", \"content\": \"...\" }",
+    "theoryImageDefault": "Düstere, cineastische Illustration für Verschwörungstheorie: \"{{title}}\". Stil: Akte X, 8k, fotorealistisch.",
+    "enhanceExpand": "Act as a creative writer. Expand this short conspiracy theory description into a compelling 3-paragraph narrative suitable for a dossier.\nTitle: {{title}}.\nDraft: {{draft}}.\nLanguage: {{langLabel}}.",
+    "enhanceRedTeam": "Act as a ruthless logician. critique this conspiracy theory. List 3 major logical fallacies or gaps in the narrative.\nTheory: {{theory}}.\nLanguage: {{langLabel}}. Bullet points only.",
+    "enhanceTags": "Analyze this theory and generate 8 relevant metadata tags.\nTheory: {{theory}}.\nLanguage: {{langLabel}}.",
+    "enhanceExpandRouted": "Expand this conspiracy theory description into a compelling 3-paragraph narrative dossier.\nTitle: {{title}}.\nDraft: {{draft}}.\nLanguage: {{langLabel}}.",
+    "enhanceRedTeamRouted": "Critique this conspiracy theory. List 3 major logical fallacies or gaps.\nTheory: {{theory}}.\nLanguage: {{langLabel}}. Bullet points only.",
+    "enhanceTagsRouted": "Generate 8 metadata tags as JSON array only: { \"tags\": [\"tag1\", ...] }\nTheory: {{theory}}.\nLanguage: {{langLabel}}."
+  },
+  "routing": {
+    "missingGeminiKey": "⚠️ **Kein Gemini API-Key.** Einstellungen → Datenschutz → BYOK.",
+    "missingProviderKey": "⚠️ **API-Key fehlt** für den gewählten Provider in den Einstellungen.",
+    "chromeUnavailable": "⚠️ **Chrome Built-in AI** ist in diesem Browser nicht verfügbar. Chrome 138+ Desktop und `chrome://flags/#prompt-api-for-gemini-nano` erforderlich.",
+    "ollamaUnreachable": "⚠️ **Ollama nicht erreichbar.** Läuft der Server auf dem konfigurierten Endpoint?",
+    "connectionInterrupted": "[SYSTEM ERROR: Verbindung unterbrochen]"
+  },
+  "chrome": {
+    "noApi": "LanguageModel API nicht gefunden. Chrome 138+ Desktop mit aktivierter Prompt API erforderlich (chrome://flags/#prompt-api-for-gemini-nano).",
+    "ready": "Chrome Built-in AI ist bereit.",
+    "downloadRequired": "Modell-Download erforderlich — Provider wählen und Nachricht senden, um Download zu starten.",
+    "unavailable": "Gemini Nano ist auf diesem Gerät oder Browser-Build nicht verfügbar.",
+    "queryFailed": "LanguageModel-Verfügbarkeit konnte nicht abgefragt werden."
+  },
+  "fallback": {
+    "noResponse": "Local model could not generate a response.",
+    "originUnknown": "Origin unknown (local fallback).",
+    "debunkFailed": "Unable to generate debunking (offline mode).",
+    "consensusUnavailable": "No consensus data available offline.",
+    "generatedLocally": "[Generated locally — verify with online sources]",
+    "originStoryUnavailable": "Nicht verfügbar (Offline-Modus)",
+    "debunkUnavailable": "Keine Analyse möglich (Offline-Modus)",
+    "consensusNotAvailable": "Nicht verfügbar",
+    "defaultSatireTitle": "The {{topic}} Conspiracy"
+  }
+}

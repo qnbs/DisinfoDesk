@@ -7,7 +7,7 @@ import { ChartSuspense } from './charts/ChartSuspense';
 const LazyDangerousThreatScatter = lazy(() => import('./charts/LazyDangerousThreatScatter'));
 const LazyDangerousImpactRadar = lazy(() => import('./charts/LazyDangerousImpactRadar'));
 import { Theory, DangerLevel, DangerLevelEn } from '../types';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import {
   ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Wifi, Globe as GlobeIcon, FileDown
 } from 'lucide-react';
@@ -175,7 +175,7 @@ const TacticalGlobe: React.FC<{ activeNodes: number }> = ({ activeNodes }) => {
 
 // LIVE INTERCEPT TERMINAL
 const LiveInterceptFeed: React.FC = () => {
-    const { t } = useLanguage();
+    const { t } = useTranslation();
     const [lines, setLines] = useState<string[]>([]);
 
     useEffect(() => {
@@ -187,7 +187,7 @@ const LiveInterceptFeed: React.FC = () => {
             const code = codes[Math.floor(Math.random() * codes.length)];
             const size = Math.floor(Math.random() * 5000) + "TB";
             
-            const newLine = `[${timestamp}] SRC:${region} // PKT:${code} >> SIZE:${size} [${t.dangerPage.charts.intercepted}]`;
+            const newLine = `[${timestamp}] SRC:${region} // PKT:${code} >> SIZE:${size} [${t('dangerPage.charts.intercepted')}]`;
             
             setLines(prev => [newLine, ...prev].slice(0, 12));
         }, 800);
@@ -198,8 +198,8 @@ const LiveInterceptFeed: React.FC = () => {
         <div className="h-full bg-black/80 font-mono text-[10px] p-4 overflow-hidden border border-slate-800 rounded-lg relative min-h-[160px]">
             <div className="absolute inset-0 bg-repeat opacity-5 pointer-events-none" style={{ backgroundImage: 'linear-gradient(0deg, transparent 24%, rgba(32, 255, 77, .1) 25%, rgba(32, 255, 77, .1) 26%, transparent 27%, transparent 74%, rgba(32, 255, 77, .1) 75%, rgba(32, 255, 77, .1) 76%, transparent 77%, transparent), linear-gradient(90deg, transparent 24%, rgba(32, 255, 77, .1) 25%, rgba(32, 255, 77, .1) 26%, transparent 27%, transparent 74%, rgba(32, 255, 77, .1) 75%, rgba(32, 255, 77, .1) 76%, transparent 77%, transparent)' }}></div>
             <div className="flex items-center justify-between mb-2 text-slate-500 border-b border-slate-800 pb-1 relative z-10">
-                <span className="flex items-center gap-2"><Wifi size={10} className="animate-pulse text-green-500"/> {t.dangerPage.charts.feedTitle}</span>
-                <span>{t.dangerPage.charts.encrypted}</span>
+                <span className="flex items-center gap-2"><Wifi size={10} className="animate-pulse text-green-500"/> {t('dangerPage.charts.feedTitle')}</span>
+                <span>{t('dangerPage.charts.encrypted')}</span>
             </div>
             <div className="space-y-1 relative z-10">
                 {lines.map((l, i) => (
@@ -215,7 +215,7 @@ const LiveInterceptFeed: React.FC = () => {
 // --- 2. LOGIC ---
 
 const useDangerousNarrativesLogic = () => {
-  const { t, language } = useLanguage();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const theories = useAppSelector(selectAllTheories);
@@ -234,25 +234,25 @@ const useDangerousNarrativesLogic = () => {
   // Dynamic Radar Data
   const radarData = useMemo(() => {
       const vectors = {
-          [t.dangerPage.vectors.destabilization]: 0, 
-          [t.dangerPage.vectors.biosecurity]: 0,    
-          [t.dangerPage.vectors.revisionism]: 0,     
-          [t.dangerPage.vectors.cognitive]: 0,       
-          [t.dangerPage.vectors.social]: 0,          
+          [t('dangerPage.vectors.destabilization')]: 0, 
+          [t('dangerPage.vectors.biosecurity')]: 0,    
+          [t('dangerPage.vectors.revisionism')]: 0,     
+          [t('dangerPage.vectors.cognitive')]: 0,       
+          [t('dangerPage.vectors.social')]: 0,          
       };
 
       // Map categories to these keys
       const mapCat = (cat: string): string => {
-          if (cat.includes('Geo') || cat.includes('Polit')) return t.dangerPage.vectors.destabilization;
-          if (cat.includes('Health') || cat.includes('Gesund')) return t.dangerPage.vectors.biosecurity;
-          if (cat.includes('Hist')) return t.dangerPage.vectors.revisionism;
-          if (cat.includes('Pseudo') || cat.includes('Esot')) return t.dangerPage.vectors.cognitive;
-          return t.dangerPage.vectors.social;
+          if (cat.includes('Geo') || cat.includes('Polit')) return t('dangerPage.vectors.destabilization');
+          if (cat.includes('Health') || cat.includes('Gesund')) return t('dangerPage.vectors.biosecurity');
+          if (cat.includes('Hist')) return t('dangerPage.vectors.revisionism');
+          if (cat.includes('Pseudo') || cat.includes('Esot')) return t('dangerPage.vectors.cognitive');
+          return t('dangerPage.vectors.social');
       }
 
-      dangerousTheories.forEach(t => {
-          const score = t.popularity * getDangerScore(t.dangerLevel);
-          const key = mapCat(t.category);
+      dangerousTheories.forEach((theory) => {
+          const score = theory.popularity * getDangerScore(theory.dangerLevel);
+          const key = mapCat(theory.category);
           if (vectors[key] !== undefined) vectors[key] += score;
       });
 
@@ -266,13 +266,13 @@ const useDangerousNarrativesLogic = () => {
   }, [dangerousTheories, t]);
 
   const chartData = useMemo(() => {
-    return dangerousTheories.map(t => ({
-      id: t.id,
-      title: t.title,
-      popularity: t.popularity,
-      severity: getDangerScore(t.dangerLevel),
-      z: t.popularity * getDangerScore(t.dangerLevel),
-      category: t.category.split(' ')[0]
+    return dangerousTheories.map((theory) => ({
+      id: theory.id,
+      title: theory.title,
+      popularity: theory.popularity,
+      severity: getDangerScore(theory.dangerLevel),
+      z: theory.popularity * getDangerScore(theory.dangerLevel),
+      category: theory.category.split(' ')[0]
     }));
   }, [dangerousTheories]);
 
@@ -337,9 +337,10 @@ const useDangerousNarrativesLogic = () => {
       
       // Simulate "deploying" sequence
       setTimeout(() => {
-        const prompt = language === 'de' 
-            ? `Das Narrativ "${theory.title}" wurde als gefährlich eingestuft (Level: ${theory.dangerLevel}). Bitte analysiere die rhetorischen Strategien und widerlege die Kernbehauptungen.`
-            : `The narrative "${theory.title}" has been flagged as a threat (Level: ${theory.dangerLevel}). Please analyze its rhetorical strategies and debunk its core claims.`;
+        const prompt = t('dangerPage.deployPrompt', {
+          title: theory.title,
+          level: theory.dangerLevel,
+        });
             
         dispatch(injectChatContext({ 
             contextId: theory.id, 
@@ -387,7 +388,7 @@ const ThreatMatrixChart: React.FC = () => {
       </div>
       <div className="flex justify-between items-center mb-2 border-b border-red-900/20 pb-2">
           <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2">
-              <BarChart2 size={12} /> {t.dangerPage.charts.scatterTitle}
+              <BarChart2 size={12} /> {t('dangerPage.charts.scatterTitle')}
           </div>
           <div className="flex gap-2">
              <Badge label="Live Feed" className="bg-red-950/50 text-red-500 border-red-900 animate-pulse" />
@@ -397,8 +398,8 @@ const ThreatMatrixChart: React.FC = () => {
         <ChartSuspense minHeight={220}>
           <LazyDangerousThreatScatter
             data={chartData}
-            scatterXLabel={t.dangerPage.charts.scatterX}
-            scatterYLabel={t.dangerPage.charts.scatterY}
+            scatterXLabel={t('dangerPage.charts.scatterX')}
+            scatterYLabel={t('dangerPage.charts.scatterY')}
             onHoverId={setHoveredId}
           />
         </ChartSuspense>
@@ -413,7 +414,7 @@ const ImpactVectorRadar: React.FC = () => {
         <Card className="h-full min-h-[300px] w-full bg-slate-900/50 border-red-900/30 p-4 relative overflow-hidden flex flex-col backdrop-blur-md">
             <div className="flex justify-between items-center mb-2 border-b border-red-900/20 pb-2">
                 <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2">
-                    <Radar size={12} /> {t.dangerPage.charts.radarTitle}
+                    <Radar size={12} /> {t('dangerPage.charts.radarTitle')}
                 </div>
             </div>
             <div className="w-full relative flex-1">
@@ -444,12 +445,12 @@ const DefconStatus: React.FC = () => {
             {/* Blinking Background for DEFCON 1 */}
             {activeDefcon === 1 && <div className="absolute inset-0 bg-red-900/20 animate-pulse pointer-events-none"></div>}
             
-            <div className={`text-[10px] uppercase font-bold tracking-[0.3em] mb-2 opacity-80 ${style.text}`}>{t.dangerPage.defcon}</div>
+            <div className={`text-[10px] uppercase font-bold tracking-[0.3em] mb-2 opacity-80 ${style.text}`}>{t('dangerPage.defcon')}</div>
             <div className={`text-7xl font-black tracking-tighter font-display ${style.text} drop-shadow-2xl`}>
                 {activeDefcon}
             </div>
             <div className={`text-xs mt-3 font-mono uppercase tracking-widest font-bold ${style.text}`}>
-                {t.dangerPage.readiness[activeDefcon === 1 ? 'max' : activeDefcon <= 3 ? 'elevated' : 'normal']}
+                {t(`dangerPage.readiness.${activeDefcon === 1 ? 'max' : activeDefcon <= 3 ? 'elevated' : 'normal'}`)}
             </div>
             
             {/* Decorative Bars */}
@@ -469,7 +470,7 @@ const TacticalDossierList: React.FC = () => {
         <div className="space-y-4">
             <div className="flex items-center gap-2 mb-4 px-2">
                 <Siren className="text-red-500 animate-pulse" size={18} />
-                <h3 className="text-sm font-bold text-white uppercase tracking-widest">{t.dangerPage.listHeader}</h3>
+                <h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('dangerPage.listHeader')}</h3>
                 <div className="h-px flex-1 bg-gradient-to-r from-red-900/50 to-transparent"></div>
             </div>
 
@@ -504,14 +505,14 @@ const TacticalDossierList: React.FC = () => {
                             <div className="bg-slate-900/50 border-l border-slate-800 p-3 flex items-center gap-2 justify-end min-w-[140px]">
                                 {isDeploying ? (
                                     <div className="flex items-center gap-2 text-green-400 text-[10px] font-bold font-mono animate-pulse uppercase">
-                                        <Terminal size={12} /> {t.dangerPage.actions.deploying}
+                                        <Terminal size={12} /> {t('dangerPage.actions.deploying')}
                                     </div>
                                 ) : (
                                     <>
                                         <button 
                                             onClick={() => onNavigateTo(theory.id)}
                                             className="p-2 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
-                                            title={t.dangerPage.actions.view}
+                                            title={t('dangerPage.actions.view')}
                                         >
                                             <Microscope size={16} />
                                         </button>
@@ -519,7 +520,7 @@ const TacticalDossierList: React.FC = () => {
                                             onClick={() => onInitiateContainment(theory)}
                                             className="flex items-center gap-1 px-3 py-1.5 bg-red-900/20 hover:bg-red-600 border border-red-900/50 hover:border-red-500 text-red-400 hover:text-white rounded text-[10px] font-bold uppercase tracking-wider transition-all shadow-lg shadow-red-900/10 hover:shadow-red-600/20"
                                         >
-                                            <ShieldAlert size={12} /> {t.dangerPage.actions.counter}
+                                            <ShieldAlert size={12} /> {t('dangerPage.actions.counter')}
                                         </button>
                                     </>
                                 )}
@@ -538,11 +539,11 @@ const AuthorMediaHeatmapCard: React.FC = () => {
     return (
         <Card className="p-4 bg-slate-900/50 border-red-900/30">
             <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2 mb-3">
-                <Brain size={12} /> {t.dangerPage.heatmap.title}
+                <Brain size={12} /> {t('dangerPage.heatmap.title')}
             </div>
 
             {authorMediaHeatmap.length === 0 ? (
-                <div className="text-xs text-slate-500">{t.dangerPage.heatmap.empty}</div>
+                <div className="text-xs text-slate-500">{t('dangerPage.heatmap.empty')}</div>
             ) : (
                 <div className="space-y-2">
                     {authorMediaHeatmap.map((row) => (
@@ -551,7 +552,7 @@ const AuthorMediaHeatmapCard: React.FC = () => {
                                 <button
                                     onClick={() => onNavigateToAuthor(row.authorId)}
                                     className="text-slate-300 truncate pr-2 hover:text-accent-cyan transition-colors text-left"
-                                    title={t.dangerPage.heatmap.openAuthor}
+                                    title={t('dangerPage.heatmap.openAuthor')}
                                 >
                                     {row.name}
                                 </button>
@@ -567,7 +568,7 @@ const AuthorMediaHeatmapCard: React.FC = () => {
                                             key={media.id}
                                             onClick={() => onNavigateToMedia(media.id)}
                                             className="px-1.5 py-0.5 rounded border border-slate-700 text-[9px] text-slate-400 hover:text-accent-purple hover:border-accent-purple/40 transition-colors"
-                                            title={t.dangerPage.heatmap.openMedia}
+                                            title={t('dangerPage.heatmap.openMedia')}
                                         >
                                             {media.title}
                                         </button>
@@ -591,10 +592,10 @@ export const DangerousNarratives: React.FC = () => {
       <DangerousNarrativesContext.Provider value={logic}>
         <PageFrame>
           <PageHeader 
-            title={logic.t.dangerPage.title}
-            subtitle={logic.t.dangerPage.subtitle}
+            title={logic.t('dangerPage.title')}
+            subtitle={logic.t('dangerPage.subtitle')}
             icon={Siren}
-            status={logic.t.dangerPage.status}
+            status={logic.t('dangerPage.status')}
             statusColor="bg-red-600"
             visualizerState="ALERT"
             actions={
@@ -606,7 +607,7 @@ export const DangerousNarratives: React.FC = () => {
                         }}
                     >PDF</Button>
                     <Button variant="ghost" onClick={logic.onBack} size="sm" icon={<ArrowLeft size={16} />}>
-                        {logic.t.detail.back}
+                        {logic.t('detail.back')}
                     </Button>
                 </div>
             }
@@ -624,7 +625,7 @@ export const DangerousNarratives: React.FC = () => {
              <div className="md:col-span-2 relative min-h-[340px] h-full">
                 <Card className="w-full h-full p-0 bg-slate-950 border-slate-800 relative overflow-hidden group">
                     <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-2 py-1 rounded border border-slate-700 text-[10px] font-mono text-accent-cyan flex items-center gap-2">
-                        <GlobeIcon size={12} className="animate-spin-slow" /> {logic.t.dangerPage.charts.globeLabel}
+                        <GlobeIcon size={12} className="animate-spin-slow" /> {logic.t('dangerPage.charts.globeLabel')}
                     </div>
                     <TacticalGlobe activeNodes={logic.dangerousTheories.length} />
                     {/* Decorative Grid Overlay */}
@@ -651,9 +652,9 @@ export const DangerousNarratives: React.FC = () => {
                 <div className="p-4 rounded-lg bg-red-950/20 border border-red-900/50 flex gap-4 items-start">
                     <AlertOctagon className="text-red-500 shrink-0 mt-1" size={24} />
                     <div>
-                        <h4 className="text-sm font-bold text-red-400 uppercase tracking-wider mb-1">{logic.t.dangerPage.advisory.title}</h4>
+                        <h4 className="text-sm font-bold text-red-400 uppercase tracking-wider mb-1">{logic.t('dangerPage.advisory.title')}</h4>
                         <p className="text-xs text-slate-400 leading-relaxed">
-                            {logic.t.dangerPage.advisory.text}
+                            {logic.t('dangerPage.advisory.text')}
                         </p>
                     </div>
                 </div>

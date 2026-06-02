@@ -1,81 +1,10 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { mockAiProviderRoutes } from './aiMocks';
+import { dismissOnboarding } from './onboarding';
 
 test.beforeEach(async ({ page }) => {
   await mockAiProviderRoutes(page);
 });
-
-/**
- * Helper: Dismiss the onboarding tour by clicking through all steps.
- * The app shows a boot sequence + tour on first visit (no persisted state).
- * Steps 0 (language), 1 (age-gate), 2 (privacy) are mandatory.
- * Steps 1-2 require checking a checkbox before the Next button is enabled.
- */
-async function dismissOnboarding(page: Page) {
-  // Wait for boot sequence to finish (cursor-wait overlay disappears)
-  const bootOverlay = page.locator('.cursor-wait');
-  await bootOverlay.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
-
-  // Wait for the onboarding dialog to appear
-  const dialog = page.locator('[role="dialog"]');
-  await dialog.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
-  
-  if (!(await dialog.isVisible())) return;
-
-  // Click through all steps
-  for (let i = 0; i < 10; i++) {
-    if (!(await dialog.isVisible())) break;
-
-    // Check any unchecked checkbox in the dialog (age-gate / privacy steps)
-    const checkbox = dialog.locator('input[type="checkbox"]').first();
-    if (await checkbox.isVisible().catch(() => false)) {
-      if (!(await checkbox.isChecked())) {
-        await checkbox.check();
-        await page.waitForTimeout(200);
-      }
-    }
-
-    // Click the next/skip/init button
-    const actionBtn = dialog.locator('button').filter({ hasText: /weiter|next|start|los|begin|überspringen|skip|init/i }).first();
-    if (await actionBtn.isVisible().catch(() => false)) {
-      // Wait for button to be enabled (checkbox required on mandatory steps)
-      await actionBtn.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
-      const isDisabled = await actionBtn.isDisabled().catch(() => false);
-      if (!isDisabled) {
-        await actionBtn.click();
-        await page.waitForTimeout(600);
-      }
-    } else {
-      // Fallback: click any visible button in dialog
-      const anyBtn = dialog.locator('button').first();
-      if (await anyBtn.isVisible().catch(() => false)) {
-        await anyBtn.click();
-        await page.waitForTimeout(600);
-      } else {
-        break;
-      }
-    }
-  }
-
-  await page.waitForTimeout(500);
-
-  // Dismiss the WhatsNew modal if it appears after onboarding
-  const whatsNewDialog = page.locator('dialog[open]');
-  await whatsNewDialog.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-  if (await whatsNewDialog.isVisible()) {
-    const gotItBtn = whatsNewDialog.locator('button').filter({ hasText: /verstanden|got it/i }).first();
-    if (await gotItBtn.isVisible().catch(() => false)) {
-      await gotItBtn.click();
-      await page.waitForTimeout(500);
-    } else {
-      const closeBtn = whatsNewDialog.locator('button').first();
-      if (await closeBtn.isVisible().catch(() => false)) {
-        await closeBtn.click();
-        await page.waitForTimeout(500);
-      }
-    }
-  }
-}
 
 // ═══════════════════════════════════════════════════════════
 // NAVIGATION & SHELL

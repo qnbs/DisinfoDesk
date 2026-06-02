@@ -1,0 +1,76 @@
+{
+  "title": "Tinfoil Hat Generator",
+  "subtitle": "AI-generated conspiracy theories.",
+  "pageTitle": "REALITY ENGINE",
+  "pageSubtitle": "MEMETIC FABRICATION PROTOCOL",
+  "pageStatus": "UNREGULATED",
+  "instruction": "Click the button.",
+  "loading1": "Connecting dots...",
+  "loading2": "Interpretiere crop circles...",
+  "copy": "Copy",
+  "copied": "Copied",
+  "buttonNew": "New Theory",
+  "buttonStart": "Start",
+  "archived": "Archived",
+  "saveVault": "Save",
+  "format": "Format",
+  "tone": "Tone",
+  "formats": {
+    "leak": "Leaked Memo",
+    "forum": "Forum Rant",
+    "article": "News Article"
+  },
+  "tones": {
+    "angry": "Angry",
+    "scientific": "Pseudo-Scientific",
+    "mystical": "Mystical"
+  },
+  "ui": {
+    "entropySource": "Entropy Source",
+    "outputFormat": "Output Format",
+    "initiateFabrication": "INITIATE FABRICATION",
+    "awaitingEntropy": "AWAITING ENTROPY...",
+    "fabricationComplete": "FABRICATION COMPLETE",
+    "fabricatingReality": "FABRICATING REALITY",
+    "outputBufferEmpty": "Output Buffer Empty",
+    "outputBufferHint": "Configure parameters and inject entropy to begin synthesis.",
+    "rational": "Rational",
+    "skeptical": "Skeptical",
+    "unhinged": "Unhinged",
+    "authOmega": "Auth: OMEGA-9",
+    "destructionProtocol": "Destruction Protocol: ACTIVE"
+  },
+  "params": {
+    "subject": "Target Subject",
+    "paranoia": "Reality Distortion",
+    "archetype": "Archetype"
+  },
+  "subjects": {
+    "CATS": "Cats",
+    "INTERNET": "The Internet",
+    "FOOD": "Fast Food",
+    "CLOUDS": "Clouds",
+    "OFFICE": "Office Supplies",
+    "SOCKS": "Missing Socks",
+    "MATH": "Mathematics",
+    "TIME": "Time Zones"
+  },
+  "archetypes": {
+    "ANCIENT": {
+      "label": "Ancient Mysticism",
+      "desc": "Runes, curses, and forgotten gods."
+    },
+    "CYBER": {
+      "label": "Cyber Dystopia",
+      "desc": "AI, simulation glitches, and surveillance."
+    },
+    "GOV": {
+      "label": "Bureaucracy",
+      "desc": "Red tape, paperwork, and secret committees."
+    },
+    "BIO": {
+      "label": "Biological Horror",
+      "desc": "Mutations, slime, and DNA manipulation."
+    }
+  }
+}

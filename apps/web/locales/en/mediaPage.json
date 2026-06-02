@@ -1,0 +1,72 @@
+{
+  "title": "Fictions of Truth",
+  "subtitle": "Pop Culture Archive",
+  "status": "DECODING...",
+  "noSignal": "No Signal",
+  "access": "Access File",
+  "searchPlaceholder": "Search (e.g. movie, book, meme)...",
+  "featuredSelection": "Featured Selection",
+  "analyzeFile": "Analyze File",
+  "verdictLabel": "Verdict",
+  "allVerdicts": "All Verdicts",
+  "allAuthors": "All Authors",
+  "allTheoryLinks": "All Theory Links",
+  "dropMediaJson": "Drop media JSON here",
+  "importedSuffix": "imported",
+  "noMediaRecords": "No media records found matching your query.",
+  "loadMoreEntries": "Load More Entries",
+  "detail": {
+    "databaseTitle": "MEDIA DATABASE",
+    "filePrefix": "FILE",
+    "decoding": "DECODING...",
+    "itemNotFound": "Item not found.",
+    "satiricalCounterpart": "Satirical Counterpart",
+    "levelSuffix": "LEVEL",
+    "analysisUnavailable": "Analysis data unavailable.",
+    "linkedAuthors": "Linked Authors",
+    "factCheckLearning": "Fact-Check & Learning",
+    "sourceLabel": "Source",
+    "archiveTag": "Archive Tag"
+  },
+  "filter": {
+    "all": "All Media",
+    "movie": "Movies",
+    "book": "Literature",
+    "series": "TV Series",
+    "game": "Games",
+    "comic": "Comics",
+    "video": "Videos",
+    "article": "Articles",
+    "image": "Images"
+  },
+  "labels": {
+    "realityScore": "Reality Index",
+    "complexity": "Complexity",
+    "creator": "Creator",
+    "year": "Year",
+    "narrative": "The Narrative",
+    "symbolism": "Occult Symbolism",
+    "predictive": "Predictive Programming",
+    "parallels": "Real World Parallels",
+    "related": "Related Archives"
+  },
+  "complexity": {
+    "LOW": "Linear",
+    "MEDIUM": "Layered",
+    "HIGH": "Complex",
+    "MINDBENDING": "Mindbending"
+  },
+  "stats": {
+    "itemsIndexed": "Items Indexed",
+    "avgReality": "Avg Reality",
+    "topComplexity": "Top Complexity",
+    "avgYear": "Avg Year"
+  },
+  "charts": {
+    "fictionReality": "Fiction vs. Reality Index",
+    "distribution": "Media Distribution",
+    "axisYear": "Year",
+    "axisRealityScore": "Reality Index",
+    "seriesMedia": "Media"
+  }
+}

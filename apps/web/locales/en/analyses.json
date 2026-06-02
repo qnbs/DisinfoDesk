@@ -1,0 +1,31 @@
+{
+  "headerTitle": "My Analyses",
+  "headerSubtitle": "Saved fact-checks and analyses",
+  "searchPlaceholder": "Search analyses...",
+  "filter": {
+    "all": "All",
+    "theory": "Theories",
+    "media": "Media"
+  },
+  "sort": {
+    "date": "Date",
+    "title": "Title",
+    "newestFirst": "Newest first",
+    "oldestFirst": "Oldest first"
+  },
+  "empty": {
+    "title": "No analyses found",
+    "description": "Start a fact-check or analyze a theory.",
+    "action": "Start Fact-Check"
+  },
+  "stats": {
+    "total": "Total",
+    "debunked": "Debunked",
+    "avgScore": "Avg Score"
+  },
+  "actions": {
+    "newCheck": "New Check",
+    "export": "Export",
+    "delete": "Delete"
+  }
+}

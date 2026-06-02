@@ -2,37 +2,49 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, docs claims  
-**Delta:** Implements sprint from Plan Mode audit (Chrome Built-in AI, CSP/Ollama, Tauri, P1 partial)
+**Last updated:** 2026-06-02 (P2 continuation)
 
 ## Executive Summary
 
-**Score: 8.4 / 10** (up from 7.8 plan baseline)
+**Score: 8.7 / 10** (up from 8.4 post-sprint baseline)
 
-Sprint delivered: **Chrome Built-in AI** (Prompt API), **multi-provider chat routing**, hardened **CSP** (no `unsafe-inline`, Ollama localhost), **Tauri dist path fix**, local PWA screenshots, **lint 0 warnings**, **mobile Lighthouse** profile, **es2020** build target.
+Housekeeping merged **#52–#54**: Chrome Built-in AI, multi-provider chat, provider-routed theory/satire (`aiOrchestrationService`), **Vite 8**, **react-router 7**, **@google/genai 2.7**, **lucide 1.17**, Vitest 4 / jsdom 29.
 
-## Completed in this sprint
+## Completed (sprint + housekeeping)
 
 | Area | Change |
 |------|--------|
-| Chrome Built-in AI | `chromeBuiltInService.ts`, Settings panel, `chatRoutingService`, provider type `chrome` |
-| Chat routing | DebunkChat uses `settings.aiProvider` (all providers) |
-| CSP | `config/csp.ts`, Ollama loopback, removed `unsafe-inline` |
-| Tauri | `frontendDist` → `apps/web/dist`, CSP aligned |
-| PWA | Local manifest screenshots (no Unsplash) |
-| Quality | `max-warnings 0`, mobile LHCI, chunk limit 250, model SSoT `config/aiModels.ts` |
-| Docs | README TS 5.8 badge, SECURITY.md pointer |
+| Chrome Built-in AI | `chromeBuiltInService.ts`, Settings panel, provider `chrome` |
+| Chat routing | DebunkChat + `chatRoutingService` / `chatFinalize` |
+| Theory / satire / editor | `aiOrchestrationService` — analyze, satire, enhance by provider; images Gemini-only |
+| CSP / Tauri | Ollama loopback, no `unsafe-inline`, `frontendDist` → `apps/web/dist` |
+| Dependencies | Vite 8, react-router-dom 7, @google/genai 2.x, lucide 1.x (#54) |
+| Quality | lint `max-warnings 0`, mobile LHCI, `AGENTS.md` |
+| P2 (this pass) | `@axe-core/playwright` E2E (`e2e/a11y.spec.ts`), orchestration unit tests, shared `e2e/onboarding.ts` |
 
-## Remaining (P2+)
+## Remaining (P2+ backlog)
 
-- Theory analysis / satire / images still Gemini-centric in `aiApi.ts` — route by provider in v2.1
-- Component test coverage & axe-core E2E
-- i18next migration from `translations.ts`
-- File splits (>700 lines: Settings, Common, dbService)
-- Coverage thresholds 85%+
+| Item | Notes |
+|------|--------|
+| i18next locales | Split `translations.ts` → JSON namespaces; see `docs/I18N_MIGRATION.md` |
+| Coverage | Raise thresholds toward 85%+ |
+| Vite 8 polish | Optional `rolldownOptions` / `codeSplitting` in `vite.config.ts` |
+| Dependabot hygiene | Close superseded PRs #39, #46, #47, #49 manually if still open |
+
+## Completed (file splits + i18n scaffold)
+
+| Module | Split |
+|--------|--------|
+| `dbService` | `services/db/` (crypto, compression, core + extended service) |
+| `Common.tsx` | `components/ui/common/` (layout, primitives, feedback, interactive) |
+| `Settings.tsx` | `components/settings/` + `sections/*` (max ~532 lines/file) |
+| i18n | `i18n/init.ts` + Redux-synced `LanguageContext` |
 
 ## Verification
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm run typecheck && pnpm run lint && pnpm run test:ci && pnpm run build
+pnpm exec playwright install chromium
+pnpm run test:e2e
 ```

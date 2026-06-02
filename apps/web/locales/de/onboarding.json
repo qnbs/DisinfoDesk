@@ -1,0 +1,67 @@
+{
+  "step0": {
+    "title": "SPRACHE",
+    "msg": "Wählen Sie Ihre Sprache."
+  },
+  "consentAge": {
+    "title": "ALTERSVERIFIKATION",
+    "msg": "Diese App enthält Inhalte über Verschwörungstheorien und Desinformation zu Bildungszwecken. Du musst mindestens 16 Jahre alt sein, um fortzufahren."
+  },
+  "consentPrivacy": {
+    "title": "DATENSCHUTZ",
+    "msg": "Deine Daten bleiben auf deinem Gerät. API-Keys werden mit AES-256-GCM verschlüsselt. KI-Antworten sind maschinell generiert und keine Fakten. Bitte lies unsere Datenschutzerklärung."
+  },
+  "step1": {
+    "title": "ORIENTIERUNG",
+    "msg": "Willkommen beim DisinfoDesk."
+  },
+  "step2": {
+    "title": "NAVIGATION",
+    "msg": "Nutzen Sie die Seitenleiste."
+  },
+  "step3": {
+    "title": "SUCHE",
+    "msg": "Nutzen Sie OmniSearch (CMD+K)."
+  },
+  "step4": {
+    "title": "KI UPLINK",
+    "msg": "Dr. Veritas steht bereit."
+  },
+  "skip": "ÜBERSPRINGEN",
+  "next": "WEITER",
+  "init": "INITIALISIEREN",
+  "briefing": "Briefing {{current}}/{{total}}",
+  "languageLabels": {
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "ageGate": {
+    "rating": "Altersfreigabe: 16+",
+    "description": "Inhalte über Verschwörungstheorien, Desinformation und gefährliche Narrative dienen ausschließlich der Medienkompetenz und kritischen Analyse.",
+    "confirm": "Ich bestätige, dass ich mindestens 16 Jahre alt bin."
+  },
+  "privacyGate": {
+    "heading": "Datenverarbeitung:",
+    "points": {
+      "local": "100% lokal — keine Daten auf Servern gespeichert",
+      "keys": "API-Keys mit AES-256-GCM verschlüsselt",
+      "aiDirect": "KI-Anfragen gehen direkt an den gewählten Anbieter",
+      "aiGenerated": "KI-Antworten sind maschinell generiert — keine Fakten"
+    },
+    "accept": "Ich akzeptiere die Datenschutzerklärung und Nutzungsbedingungen."
+  },
+  "boot": {
+    "header": "DisinfoDesk OS // Boot",
+    "footerMem": "Mem: 64TB OK",
+    "footerUplink": "Uplink: Secure",
+    "targetLock": "TARGET_LOCK",
+    "lines": [
+      "Initialisiere DisinfoDesk Kernel v2.7...",
+      "Lade Neuronale Module...",
+      "Verbinde mit Gemini 2.5 Node...",
+      "Verschlüssele lokalen Tresor...",
+      "Identität bestätigt.",
+      "Willkommen, Agent."
+    ]
+  }
+}

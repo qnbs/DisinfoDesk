@@ -10,6 +10,7 @@ import type {
 } from '../types/chrome-ai';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
+import { buildDrVeritasSystemInstruction, translate } from '../i18n/translate';
 
 export type ChromeModelId = 'chrome-gemini-nano' | 'chrome-gemini-nano-multilingual';
 
@@ -73,8 +74,7 @@ export async function inspectChromeBuiltInCapabilities(
     return {
       supported: false,
       availability: 'no-api',
-      statusMessage:
-        'LanguageModel API not found. Use Chrome 138+ on desktop with Prompt API enabled (chrome://flags/#prompt-api-for-gemini-nano).',
+      statusMessage: translate('services.chrome.noApi', {}, language),
       downloadProgress: null,
     };
   }
@@ -83,10 +83,10 @@ export async function inspectChromeBuiltInCapabilities(
     const availability = await lm.availability(availabilityOptions(language, modelId));
     const statusMessage =
       availability === 'available'
-        ? 'Chrome Built-in AI is ready.'
+        ? translate('services.chrome.ready', {}, language)
         : availability === 'downloadable' || availability === 'downloading'
-          ? 'Model download required — select this provider and send a message to start download.'
-          : 'Gemini Nano is unavailable on this device or browser build.';
+          ? translate('services.chrome.downloadRequired', {}, language)
+          : translate('services.chrome.unavailable', {}, language);
 
     return {
       supported: true,
@@ -98,7 +98,7 @@ export async function inspectChromeBuiltInCapabilities(
     return {
       supported: true,
       availability: 'unavailable',
-      statusMessage: 'Could not query LanguageModel availability.',
+      statusMessage: translate('services.chrome.queryFailed', {}, language),
       downloadProgress: null,
     };
   }
@@ -180,25 +180,21 @@ export function resetChromeSession(): void {
   activeSessionModel = null;
 }
 
-function buildDrVeritasSystem(language: Language, contextBrief?: string): string {
-  return language === 'de'
-    ? `Du bist 'Dr. Veritas', eine skeptische KI. Bewerte Behauptungen mit [VERDICT: WAHR/FALSCH/UNBELEGT] am Anfang.${contextBrief ? `\n\nKontextpaket:\n${contextBrief}` : ''}`
-    : `You are 'Dr. Veritas', a skeptical AI. Rate claims with [VERDICT: TRUE/FALSE/UNVERIFIED] at the start.${contextBrief ? `\n\nContext package:\n${contextBrief}` : ''}`;
-}
-
 function buildConversationPrompt(
   history: string[],
   userMessage: string,
   language: Language,
   contextBrief?: string
 ): string {
-  const lines: string[] = [buildDrVeritasSystem(language, contextBrief), ''];
+  const lines: string[] = [buildDrVeritasSystemInstruction(language, contextBrief), ''];
+  const roleUser = translate('services.prompts.roleUser', {}, language);
+  const roleDr = translate('services.prompts.roleDrVeritas', {}, language);
   history.forEach((msg, i) => {
-    const role = i % 2 === 0 ? (language === 'de' ? 'Nutzer' : 'User') : 'Dr. Veritas';
+    const role = i % 2 === 0 ? roleUser : roleDr;
     lines.push(`${role}: ${msg}`);
   });
-  lines.push(`${language === 'de' ? 'Nutzer' : 'User'}: ${userMessage}`);
-  lines.push(`${language === 'de' ? 'Dr. Veritas' : 'Dr. Veritas'}:`);
+  lines.push(`${roleUser}: ${userMessage}`);
+  lines.push(`${roleDr}:`);
   return lines.join('\n');
 }
 

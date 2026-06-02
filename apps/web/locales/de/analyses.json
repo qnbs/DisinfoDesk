@@ -1,0 +1,31 @@
+{
+  "headerTitle": "Meine Analysen",
+  "headerSubtitle": "Gespeicherte Faktenchecks und Analysen",
+  "searchPlaceholder": "Analysen durchsuchen...",
+  "filter": {
+    "all": "Alle",
+    "theory": "Theorien",
+    "media": "Media"
+  },
+  "sort": {
+    "date": "Datum",
+    "title": "Titel",
+    "newestFirst": "Neueste zuerst",
+    "oldestFirst": "Älteste zuerst"
+  },
+  "empty": {
+    "title": "Keine Analysen gefunden",
+    "description": "Starten Sie einen Faktencheck oder analysieren Sie eine Theorie.",
+    "action": "Faktencheck starten"
+  },
+  "stats": {
+    "total": "Gesamt",
+    "debunked": "Widerlegt",
+    "avgScore": "Ø Score"
+  },
+  "actions": {
+    "newCheck": "Neuer Check",
+    "export": "Exportieren",
+    "delete": "Löschen"
+  }
+}

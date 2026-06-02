@@ -13,6 +13,12 @@ import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardSe
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateTheoryAnalysis, validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
 import { analyzeTheoryLocally, generateSatireLocally, chatLocally } from './localFallbackService';
+import {
+  buildDrVeritasLiveInstruction,
+  buildDrVeritasSystemInstruction,
+  promptLangLabel,
+  translate,
+} from '../i18n/translate';
 
 interface AIConfig {
     model?: string;
@@ -120,25 +126,15 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
         ? { thinkingConfig: { thinkingBudget: configOverride?.thinkingBudget || 1024 } }
         : {};
 
-    const prompt = `
-      Analyze the conspiracy theory: ${wrapUserContent('TITLE', theory.title, 200)} (${wrapUserContent('DESC', theory.shortDescription, 500)}).
-      Language: ${language === 'de' ? 'German' : 'English'}.
-      
-      You act as a skeptical fact-checking engine.
-      Use Google Search to find real-world origins, facts, and scientific rebuttals.
-      
-      CRITICAL: You MUST return a VALID JSON object string. 
-      DO NOT return Markdown formatting, code blocks, or introductory text. Just the JSON string.
-      
-      Required JSON Structure:
+    const prompt = translate(
+      'services.prompts.analyzeTheoryGemini',
       {
-        "fullDescription": "Comprehensive narrative (400+ words)",
-        "originStory": "History, inventors, dates",
-        "debunking": "Factual refutation using logic and evidence",
-        "scientificConsensus": "What experts say",
-        "sources": ["List of string titles of key books/articles"]
-      }
-    `;
+        title: wrapUserContent('TITLE', theory.title, 200),
+        desc: wrapUserContent('DESC', theory.shortDescription, 500),
+        langLabel: promptLangLabel(language),
+      },
+      language,
+    );
 
     const response = await ai.models.generateContent({
       model: model,
@@ -253,24 +249,27 @@ export const enhanceTheoryContent = async (
 ): Promise<string | string[]> => {
     rateLimiter.check();
     const ai = await getAiClient();
-    const langLabel = language === 'de' ? 'German' : 'English';
+    const langLabel = promptLangLabel(language);
 
     let prompt = "";
     let schema: Schema | undefined;
 
     if (mode === 'EXPAND') {
-        prompt = `Act as a creative writer. Expand this short conspiracy theory description into a compelling 3-paragraph narrative suitable for a dossier. 
-        Title: ${wrapUserContent('TITLE', currentTitle, 200)}. 
-        Draft: ${wrapUserContent('DRAFT', currentDesc, 2000)}. 
-        Language: ${langLabel}.`;
+        prompt = translate('services.prompts.enhanceExpand', {
+          title: wrapUserContent('TITLE', currentTitle, 200),
+          draft: wrapUserContent('DRAFT', currentDesc, 2000),
+          langLabel,
+        }, language);
     } else if (mode === 'RED_TEAM') {
-        prompt = `Act as a ruthless logician. critique this conspiracy theory. List 3 major logical fallacies or gaps in the narrative. 
-        Theory: ${wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200)}. 
-        Language: ${langLabel}. Bullet points only.`;
+        prompt = translate('services.prompts.enhanceRedTeam', {
+          theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
+          langLabel,
+        }, language);
     } else if (mode === 'TAGS') {
-        prompt = `Analyze this theory and generate 8 relevant metadata tags.
-        Theory: ${wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200)}.
-        Language: ${langLabel}.`;
+        prompt = translate('services.prompts.enhanceTags', {
+          theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
+          langLabel,
+        }, language);
         
         schema = {
             type: Type.OBJECT,
@@ -328,7 +327,12 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
       required: ["plotSummary", "hiddenSymbolism", "predictiveProgramming", "realWorldParallels"],
     };
 
-    const prompt = `Analyze ${wrapUserContent('MEDIA', item.title, 200)} (${sanitizePromptInput(item.type, 50)}, ${item.year}) regarding conspiracy theories. Language: ${language === 'de' ? 'German' : 'English'}.`;
+    const prompt = translate('services.prompts.mediaAnalyze', {
+      title: wrapUserContent('MEDIA', item.title, 200),
+      type: sanitizePromptInput(item.type, 50),
+      year: String(item.year),
+      langLabel: promptLangLabel(language),
+    }, language);
 
     const response = await ai.models.generateContent({
       model: model,
@@ -385,10 +389,12 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
       required: ["title", "content"],
     };
 
-    const prompt = `Invent a satirical conspiracy theory about ${wrapUserContent('TOPIC', topic, 200)}.
-      Archetype: "${sanitizePromptInput(archetype, 100)}". Paranoia Level: ${level}/100.
-      Language: ${language === 'de' ? 'German' : 'English'}.
-      Format as a funny, pseudoscientific narrative.`;
+    const prompt = translate('services.prompts.satireInvent', {
+      topic: wrapUserContent('TOPIC', topic, 200),
+      archetype: sanitizePromptInput(archetype, 100),
+      level: String(level),
+      langLabel: promptLangLabel(language),
+    }, language);
 
     const response = await ai.models.generateContent({
       model: 'gemini-3.1-flash',
@@ -427,9 +433,11 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
   try {
     rateLimiter.check();
     const ai = await getAiClient();
-    const prompt = customPrompt ? sanitizePromptInput(customPrompt, 1000) : (language === 'de'
-        ? `Düstere, cineastische Illustration für Verschwörungstheorie: "${sanitizePromptInput(theory.title, 200)}". Stil: Akte X, 8k, fotorealistisch.`
-        : `Dark, cinematic illustration for conspiracy theory: "${sanitizePromptInput(theory.title, 200)}". Style: X-Files, 8k, photorealistic.`);
+    const prompt = customPrompt
+      ? sanitizePromptInput(customPrompt, 1000)
+      : translate('services.prompts.theoryImageDefault', {
+          title: sanitizePromptInput(theory.title, 200),
+        }, language);
 
     const response = await ai.models.generateContent({
       model: 'gemini-3.1-flash-image',
@@ -471,9 +479,7 @@ export const connectLiveSession = async (
             speechConfig: {
                 voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
             },
-            systemInstruction: language === 'de'
-              ? `Du bist 'Dr. Veritas', eine skeptische KI. Antworte kurz, prägnant und wissenschaftlich fundiert.${contextBrief ? `\n\nKontextpaket:\n${contextBrief}` : ''}`
-              : `You are 'Dr. Veritas', a skeptical AI. Respond concisely and scientifically.${contextBrief ? `\n\nContext package:\n${contextBrief}` : ''}`
+            systemInstruction: buildDrVeritasLiveInstruction(language, contextBrief)
         }
     };
 
@@ -559,9 +565,7 @@ export const streamChatWithSkeptic = async function* (
         ? { thinkingConfig: { thinkingBudget: configOverride?.thinkingBudget || 1024 } } 
         : {};
 
-    const systemInstruction = language === 'de'
-      ? `Du bist 'Dr. Veritas', eine skeptische KI. Bewerte Behauptungen mit [VERDICT: WAHR/FALSCH/UNBELEGT] am Anfang.${contextBrief ? `\n\nKontextpaket:\n${contextBrief}` : ''}`
-      : `You are 'Dr. Veritas', a skeptical AI. Rate claims with [VERDICT: TRUE/FALSE/UNVERIFIED] at the start.${contextBrief ? `\n\nContext package:\n${contextBrief}` : ''}`;
+    const systemInstruction = buildDrVeritasSystemInstruction(language, contextBrief);
 
     if (chatSession && currentChatModel !== modelName) {
         chatSession = null;

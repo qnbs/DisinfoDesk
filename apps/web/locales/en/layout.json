@@ -1,0 +1,53 @@
+{
+  "loadingModule": "Loading Module",
+  "openFile": "Open File",
+  "activeFileAriaPrefix": "Open active file",
+  "updateAvailable": "SYSTEM UPDATE AVAILABLE",
+  "reload": "RELOAD",
+  "searchAria": "Search",
+  "openMenu": "Open Menu",
+  "closeMenu": "Close Menu",
+  "systemMenu": "System Menu",
+  "closeSidebar": "Close sidebar",
+  "operations": "Operations",
+  "systemSection": "System",
+  "installAppAria": "Install App",
+  "nativeApp": "NATIVE_APP",
+  "footer": {
+    "stable": "Uplink Stable",
+    "offline": "Offline Mode",
+    "ping": "PING",
+    "cache": "CACHE_ONLY",
+    "reboot": "System Reboot",
+    "id": "ID",
+    "integrity": "System Integrity"
+  },
+  "mobile": {
+    "uplink": "MOBILE UPLINK",
+    "command": "System Command"
+  },
+  "sidebar": {
+    "primary": "Primary Modules",
+    "core": "System Core",
+    "install": "INSTALL APP",
+    "installSub": "Chrome App · Android · Desktop",
+    "installed": "APP INSTALLED",
+    "local": "Local Protocol",
+    "online": "System Online"
+  },
+  "sub": {
+    "overview": "OVERVIEW",
+    "database": "DATABASE",
+    "culture": "CULTURE",
+    "profiles": "PROFILES",
+    "threats": "THREATS",
+    "analytics": "ANALYTICS",
+    "uplink": "AI UPLINK",
+    "simulation": "SIMULATION",
+    "creator": "CREATOR",
+    "storage": "STORAGE",
+    "config": "CONFIG",
+    "manual": "MANUAL",
+    "privacy": "LEGAL"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "VIRAL MECHANICS",
+  "subtitle": "Analytics Engine",
+  "sim": {
+    "core": "Simulation Core",
+    "infected": "Infected",
+    "recovered": "Recovered",
+    "susceptible": "Susceptible",
+    "velocity": "Velocity",
+    "rValue": "Reproduction Rate",
+    "projected": "PROJECTED",
+    "params": {
+      "title": "Vector Parameters",
+      "emotional": "Emotional Payload",
+      "novelty": "Novelty / Shock",
+      "visual": "Visual \"Evidence\"",
+      "echo": "Echo Chamber Density"
+    },
+    "scenarios": {
+      "echo": "Echo Chamber",
+      "bot": "Bot Attack",
+      "organic": "Organic Spread",
+      "lockdown": "Total Containment"
+    },
+    "actions": {
+      "factCheck": "Fact Check",
+      "ban": "Ban Cluster",
+      "observe": "Observe",
+      "cure": "Truth (Cure)",
+      "infect": "Disinfo (Infect)"
+    },
+    "hud": {
+      "title": "VECTOR_SIM_V4",
+      "mode": "MODE",
+      "tool": "TOOL"
+    },
+    "charts": {
+      "telemetry": "Live Telemetry"
+    }
+  }
+}

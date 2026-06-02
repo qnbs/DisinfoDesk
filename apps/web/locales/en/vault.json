@@ -1,0 +1,23 @@
+{
+  "title": "Vault Manager",
+  "subtitle": "Secure Storage Access",
+  "directory": "Directory",
+  "usedSpace": "Used Space",
+  "totalFiles": "Total Files",
+  "purge": "Batch Purge",
+  "empty": "Folder Empty",
+  "emptyDesc": "No records found.",
+  "searchPlaceholder": "Search ID / Title...",
+  "visual": "Visual",
+  "source": "Source",
+  "modify": "Modify",
+  "commit": "Commit",
+  "awaiting": "AWAITING INPUT",
+  "awaitingDesc": "Select a record.",
+  "tabs": {
+    "analyses": "Analyses",
+    "media": "Media",
+    "chats": "Chats",
+    "satires": "Satire"
+  }
+}

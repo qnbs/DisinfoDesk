@@ -1,0 +1,45 @@
+{
+  "title": "What's New",
+  "subtitle": "System Changelog",
+  "released": "Released",
+  "gotIt": "Got It",
+  "releaseNotes": "This release includes stability, performance, and security improvements. Find more details on GitHub.",
+  "badges": {
+    "new": "NEW",
+    "improved": "IMPROVED",
+    "fixed": "FIXED",
+    "security": "SECURITY"
+  },
+  "entries": [
+    {
+      "version": "2.0.0",
+      "date": "2026-05-08",
+      "title": "Security, Tauri Desktop & Honest Counts",
+      "badge": "new",
+      "items": [
+        "Router-level Consent Guard enforces age-gate (16+) and privacy acceptance",
+        "Satire content now persists across reloads",
+        "AI disclaimers added to Fact-Check, MyAnalyses, Viral-Analysis, Media-Detail",
+        "redux-persist migrations scaffolding for future schema bumps",
+        "First-time Tauri desktop builds shipped as release assets (Windows / macOS / Linux)",
+        "PWA install-prompt fix via 192/512 PNG fallback icons",
+        "Style guide for data contributions + bias-report issue template",
+        "Honest counts: 150+ theories (was 200+), 20+ media references (was 100+)"
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-03-04",
+      "title": "Official Release",
+      "badge": "new",
+      "items": [
+        "Curated media culture library",
+        "AI-powered debunk chat with real-time analysis",
+        "Satire generator for narrative experiments",
+        "Offline-first PWA with IndexedDB storage",
+        "Full DE/EN localization",
+        "Advanced visualizations (network, timeline, virality)"
+      ]
+    }
+  ]
+}

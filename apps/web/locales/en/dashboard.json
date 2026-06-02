@@ -1,0 +1,54 @@
+{
+  "title": "Situation Report",
+  "subtitle": "Current status of disinformation and myth formation.",
+  "total": "Recorded Theories",
+  "critical": "Dangerous Narratives",
+  "virality": "Average Spread",
+  "integrity": "Integrity",
+  "sources": "AI Analysis Active",
+  "distribution": "Distribution by Category",
+  "toplist": "Virality Top List (Top 3)",
+  "temporal": "Temporal Threat Matrix",
+  "map": "Global Incidence Map",
+  "mapLabel": "GLOBAL MAP",
+  "live": "LIVE TRACKING",
+  "signals": "SIGNALS",
+  "load": "LOAD",
+  "latency": "LATENCY",
+  "vault": "VAULT",
+  "secure": "SECURE",
+  "defcon": "DEFCON",
+  "status": "Current Status",
+  "launchpad": {
+    "title": "Mission Control",
+    "sections": {
+      "intel": "Active Intelligence",
+      "archives": "Databases & Archives",
+      "system": "System & Tools"
+    },
+    "desc": {
+      "archive": "Access main database.",
+      "media": "Analyze pop culture influence.",
+      "authors": "Profiles of key actors.",
+      "dangerous": "Monitor high-risk narratives.",
+      "virality": "Launch propagation simulation.",
+      "chat": "Interrogation via AI Uplink.",
+      "editor": "Create new dossier.",
+      "satire": "Generate synthetic narratives.",
+      "vault": "Manage local storage.",
+      "settings": "Adjust system config.",
+      "help": "Open manual."
+    }
+  },
+  "feed": {
+    "title": "System Log",
+    "intercept": "Intercepted encrypted packet",
+    "sentiment": "Analyzing sentiment",
+    "ref": "Cross-referencing",
+    "node": "Node 42 going dark",
+    "cluster": "New cluster detected",
+    "context": "Context window refreshed",
+    "heuristic": "Updating heuristic",
+    "botnet": "Botnet traffic spike"
+  }
+}

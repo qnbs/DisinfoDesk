@@ -1,0 +1,60 @@
+{
+  "back": "Zurück",
+  "backToLibrary": "Zurück zur Bibliothek",
+  "analyzing": "Analysiere Geheimdaten...",
+  "accessing": "Zugriff auf Gemini 2.5 Node",
+  "generateImage": "Visualisierung generieren",
+  "generating": "Generiere Bild...",
+  "report": "Report",
+  "references": "Referenzen",
+  "discussTheory": "Theorie diskutieren",
+  "initiateContextAnalysis": "Kontextanalyse mit Dr. Veritas starten",
+  "theoryNotFound": "THEORIE NICHT GEFUNDEN",
+  "tapToInteract": "Tippen zum Interagieren",
+  "releaseLock": "Sperre lösen",
+  "present": "Heute",
+  "sourceMatrix": "Quellen-Matrix",
+  "noReferences": "Keine Referenzen verfügbar.",
+  "mediaReferences": "Medien-Referenzen",
+  "theory": "Die Theorie",
+  "origin": "Ursprung",
+  "danger": "Gefahrenstufe",
+  "popularity": "Verbreitung",
+  "popSub": "Basierend auf Suchanfragen & Trends",
+  "debunk": "Fakten-Check",
+  "consensus": "Wissenschaftlicher Konsens",
+  "refutation": "Widerlegung",
+  "seeAlso": "Siehe auch: Verwandte Akten",
+  "sources": "Weiterführende Recherche",
+  "network": "Netzwerk",
+  "timeline": "Zeitstrahl",
+  "connections": "Verbindungen",
+  "error": "Fehler beim Laden der Daten.",
+  "refresh": "Analyse aktualisieren",
+  "edit": "Akte bearbeiten",
+  "readTime": "Lesezeit",
+  "min": "Min",
+  "topology": "Narrative Topologie",
+  "nodesDetected": "Knoten erkannt",
+  "timelineEvents": {
+    "inception": {
+      "title": "Die Gründung",
+      "desc": "Das Narrativ taucht erstmals im öffentlichen Diskurs auf."
+    },
+    "threshold": {
+      "title": "Virale Schwelle",
+      "desc": "Die Theorie überspringt die Nische zur Subkultur."
+    },
+    "mainstream": {
+      "title": "Mainstream Kontakt",
+      "desc": "Erwähnung in Massenmedien oder Filmen."
+    },
+    "current": {
+      "title": "Aktueller Status",
+      "desc": "Laufender Viralitäts-Index."
+    }
+  },
+  "reportExported": "Fact-Check-Report exportiert.",
+  "interrogatePrompt": "Analysiere die Akte \"{{title}}\" auf logische Widersprüche.",
+  "reportDisclaimer": "Educational simulation tool only – not medical, legal or psychological advice. Always verify independently."
+}

@@ -10,6 +10,7 @@ import {
   Button, Card, Badge, PageHeader, PageFrame, EmptyState, AIDisclaimer
 } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../store/hooks';
 import { dbService } from '../services/dbService';
 import { StoredAnalysis, StoredMediaAnalysis } from '../types';
@@ -35,7 +36,7 @@ interface AnalysisItem {
 // --- 1. Logic Hook ---
 
 const useAnalysesLogic = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
 
@@ -177,7 +178,7 @@ const useAnalysesLogic = () => {
     items, filteredItems, loading, searchQuery, setSearchQuery,
     sortField, setSortField, sortDir, toggleSort,
     filterType, setFilterType, handleDelete, handleExport, handleOpen,
-    loadItems, navigate, t, language, settings
+    loadItems, navigate, language, settings
   };
 };
 
@@ -193,7 +194,8 @@ const useAnalyses = () => {
 // --- 3. Sub-Components ---
 
 const Toolbar: React.FC = () => {
-  const { searchQuery, setSearchQuery, filterType, setFilterType, sortDir, toggleSort, sortField, setSortField, language } = useAnalyses();
+  const { searchQuery, setSearchQuery, filterType, setFilterType, sortDir, toggleSort, sortField, setSortField } = useAnalyses();
+  const { t } = useTranslation();
 
   return (
     <div className="flex flex-col md:flex-row gap-3 mb-6">
@@ -203,7 +205,7 @@ const Toolbar: React.FC = () => {
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          placeholder={language === 'de' ? 'Analysen durchsuchen...' : 'Search analyses...'}
+          placeholder={t('analyses.searchPlaceholder')}
           className="w-full bg-slate-900/70 border border-slate-700 rounded-lg py-2 pl-9 pr-4 text-xs text-white placeholder-slate-500 outline-none focus:border-accent-cyan transition-all font-mono"
         />
       </div>
@@ -219,7 +221,7 @@ const Toolbar: React.FC = () => {
                 filterType === ft ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-slate-500 hover:text-white'
               }`}
             >
-              {ft === 'all' ? (language === 'de' ? 'Alle' : 'All') : ft === 'theory' ? (language === 'de' ? 'Theorien' : 'Theories') : 'Media'}
+              {t(`analyses.filter.${ft}`)}
             </button>
           ))}
         </div>
@@ -228,7 +230,7 @@ const Toolbar: React.FC = () => {
         <button
           onClick={toggleSort}
           className="flex items-center gap-1 px-3 py-2 bg-slate-900/70 border border-slate-700 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white transition-all"
-          title={sortDir === 'desc' ? 'Newest first' : 'Oldest first'}
+          title={sortDir === 'desc' ? t('analyses.sort.newestFirst') : t('analyses.sort.oldestFirst')}
         >
           {sortDir === 'desc' ? <SortDesc size={12} /> : <SortAsc size={12} />}
         </button>
@@ -238,8 +240,8 @@ const Toolbar: React.FC = () => {
           onChange={e => setSortField(e.target.value as SortField)}
           className="bg-slate-900/70 border border-slate-700 rounded-lg px-2 py-2 text-[10px] font-mono text-slate-400 outline-none"
         >
-          <option value="timestamp">{language === 'de' ? 'Datum' : 'Date'}</option>
-          <option value="title">{language === 'de' ? 'Titel' : 'Title'}</option>
+          <option value="timestamp">{t('analyses.sort.date')}</option>
+          <option value="title">{t('analyses.sort.title')}</option>
         </select>
       </div>
     </div>
@@ -247,7 +249,8 @@ const Toolbar: React.FC = () => {
 };
 
 const AnalysisCard: React.FC<{ item: AnalysisItem }> = ({ item }) => {
-  const { handleOpen, handleExport, handleDelete, language } = useAnalyses();
+  const { handleOpen, handleExport, handleDelete } = useAnalyses();
+  const { t } = useTranslation();
 
   const verdictColor = !item.verdict ? 'text-slate-500' :
     item.verdict === 'DEBUNKED' ? 'text-green-400' :
@@ -304,14 +307,14 @@ const AnalysisCard: React.FC<{ item: AnalysisItem }> = ({ item }) => {
           <button 
             onClick={() => handleExport(item)} 
             className="p-2 rounded-lg text-slate-500 hover:text-accent-cyan hover:bg-slate-800 transition-all"
-            title={language === 'de' ? 'Exportieren' : 'Export'}
+            title={t('analyses.actions.export')}
           >
             <Download size={14} />
           </button>
           <button 
             onClick={() => handleDelete(item)} 
             className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 transition-all"
-            title={language === 'de' ? 'Löschen' : 'Delete'}
+            title={t('analyses.actions.delete')}
           >
             <Trash2 size={14} />
           </button>
@@ -322,7 +325,8 @@ const AnalysisCard: React.FC<{ item: AnalysisItem }> = ({ item }) => {
 };
 
 const AnalysesList: React.FC = () => {
-  const { filteredItems, loading, language, navigate } = useAnalyses();
+  const { filteredItems, loading, navigate } = useAnalyses();
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -344,13 +348,11 @@ const AnalysesList: React.FC = () => {
     return (
       <EmptyState
         icon={FileText}
-        title={language === 'de' ? 'Keine Analysen gefunden' : 'No analyses found'}
-        description={language === 'de' 
-          ? 'Starten Sie einen Faktencheck oder analysieren Sie eine Theorie.' 
-          : 'Start a fact-check or analyze a theory.'}
+        title={t('analyses.empty.title')}
+        description={t('analyses.empty.description')}
         action={
           <Button variant="primary" onClick={() => navigate('/factcheck')} icon={<ShieldCheck size={16} />}>
-            {language === 'de' ? 'Faktencheck starten' : 'Start Fact-Check'}
+            {t('analyses.empty.action')}
           </Button>
         }
       />
@@ -367,7 +369,8 @@ const AnalysesList: React.FC = () => {
 };
 
 const StatsBar: React.FC = () => {
-  const { items, language } = useAnalyses();
+  const { items } = useAnalyses();
+  const { t } = useTranslation();
 
   const stats = useMemo(() => {
     const total = items.length;
@@ -383,19 +386,19 @@ const StatsBar: React.FC = () => {
       <Card variant="glass" className="p-3 text-center">
         <div className="text-lg font-black text-white">{stats.total}</div>
         <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-          {language === 'de' ? 'Gesamt' : 'Total'}
+          {t('analyses.stats.total')}
         </div>
       </Card>
       <Card variant="glass" className="p-3 text-center">
         <div className="text-lg font-black text-green-400">{stats.debunked}</div>
         <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-          {language === 'de' ? 'Widerlegt' : 'Debunked'}
+          {t('analyses.stats.debunked')}
         </div>
       </Card>
       <Card variant="glass" className="p-3 text-center">
         <div className="text-lg font-black text-accent-cyan">{stats.avgScore}</div>
         <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-          {language === 'de' ? 'Ø Score' : 'Avg Score'}
+          {t('analyses.stats.avgScore')}
         </div>
       </Card>
     </div>
@@ -406,17 +409,18 @@ const StatsBar: React.FC = () => {
 
 export const MyAnalyses: React.FC = () => {
   const logic = useAnalysesLogic();
+  const { t } = useTranslation();
 
   return (
     <AnalysesContext.Provider value={logic}>
       <PageFrame>
         <PageHeader
             icon={BarChart3}
-          title={logic.language === 'de' ? 'Meine Analysen' : 'My Analyses'}
-          subtitle={logic.language === 'de' ? 'Gespeicherte Faktenchecks und Analysen' : 'Saved fact-checks and analyses'}
+          title={t('analyses.headerTitle')}
+          subtitle={t('analyses.headerSubtitle')}
             actions={
             <Button variant="primary" size="sm" onClick={() => logic.navigate('/factcheck')} icon={<ShieldCheck size={14} />}>
-              {logic.language === 'de' ? 'Neuer Check' : 'New Check'}
+              {t('analyses.actions.newCheck')}
             </Button>
           }
         />
@@ -424,7 +428,7 @@ export const MyAnalyses: React.FC = () => {
         <StatsBar />
         <Toolbar />
         <AnalysesList />
-        <AIDisclaimer language={logic.language} />
+        <AIDisclaimer />
       </PageFrame>
     </AnalysesContext.Provider>
   );

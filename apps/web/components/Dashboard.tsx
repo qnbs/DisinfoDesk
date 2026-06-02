@@ -7,7 +7,6 @@ const LazySparklineChart = lazy(() => import('./LazySparklineChart'));
 import {
   Globe, Activity, ShieldAlert, Radio, Terminal, Cpu, Lock, Wifi, MessageSquare, Skull, Database, Settings, HardDrive, LayoutGrid, Server, Brain, FileDown, User, Film
 } from 'lucide-react';
-import { useLanguage } from '../contexts/LanguageContext';
 import { Card, PageFrame, PageHeader } from './ui/Common';
 import { exportElementPDF } from '../services/pdfExportService';
 import { useAppSelector } from '../store/hooks';
@@ -341,7 +340,6 @@ const CommandDeck: React.FC = () => {
 // --- 4. MAIN DASHBOARD ---
 
 export const Dashboard: React.FC = () => {
-    useLanguage();
     const theories = useAppSelector(selectAllTheories);
     
     // Derived Stats

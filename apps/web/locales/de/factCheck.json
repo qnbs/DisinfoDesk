@@ -1,0 +1,43 @@
+{
+  "headerTitle": "Faktencheck-Assistent",
+  "headerSubtitle": "Geführter Faktencheck in 4 Schritten",
+  "reportDisclaimer": "Automatisch generiert. Keine journalistische Quelle.",
+  "steps": {
+    "input": "Theorie auswählen",
+    "analysis": "KI-Analyse",
+    "verdict": "Urteil",
+    "export": "Export"
+  },
+  "input": {
+    "title": "Theorie auswählen",
+    "description": "Wählen Sie eine Theorie für den Faktencheck.",
+    "searchPlaceholder": "Theorie suchen..."
+  },
+  "analysis": {
+    "running": "KI-Analyse läuft",
+    "searchingSources": "Gemini durchsucht Quellen...",
+    "failed": "Analyse fehlgeschlagen",
+    "apiKeyHint": "Bitte prüfen Sie Ihren API-Key in den Einstellungen.",
+    "summary": "ZUSAMMENFASSUNG",
+    "findings": "BEFUNDE"
+  },
+  "verdict": {
+    "label": "URTEIL",
+    "complete": "ANALYSE ABGESCHLOSSEN",
+    "factCheck": "FAKTENLAGE",
+    "sources": "QUELLEN"
+  },
+  "export": {
+    "complete": "Analyse abgeschlossen",
+    "jsonTitle": "JSON exportieren",
+    "jsonDescription": "Standardformat für weitere Analyse",
+    "saved": "Gespeichert ✓",
+    "saveToAnalyses": "In Meine Analysen speichern",
+    "vaultHint": "Lokal verschlüsselt im Tresor",
+    "newCheck": "Neuer Check",
+    "myAnalyses": "Meine Analysen"
+  },
+  "nav": {
+    "next": "Weiter"
+  }
+}

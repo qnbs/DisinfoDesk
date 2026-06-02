@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { Globe, Download, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
-import type { Language } from '../../types';
+import { useTranslation } from 'react-i18next';
 import {
   inspectChromeBuiltInCapabilities,
   subscribeChromeDownloadProgress,
   testChromeBuiltInConnection,
   type ChromeBuiltInCapabilities,
 } from '../../services/chromeBuiltInService';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { Button } from '../ui/Common';
 
 interface ChromeBuiltInPanelProps {
-  language: Language;
   modelId: string;
 }
 
-export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ language, modelId }) => {
+export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId }) => {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
   const [caps, setCaps] = useState<ChromeBuiltInCapabilities | null>(null);
   const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
   const [testing, setTesting] = useState(false);
@@ -53,21 +55,13 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ language
     void refresh();
   };
 
-  const de = language === 'de';
-
   return (
     <div className="bg-gradient-to-br from-sky-950/30 to-slate-950/30 border border-sky-500/30 rounded-xl p-5 space-y-4">
       <div className="flex items-start gap-3">
         <Globe size={22} className="text-sky-400 mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h4 className="text-sm font-bold text-sky-300 mb-1">
-            {de ? 'Chrome Built-in AI (Gemini Nano)' : 'Chrome Built-in AI (Gemini Nano)'}
-          </h4>
-          <p className="text-[11px] text-slate-400 leading-relaxed">
-            {de
-              ? 'Läuft vollständig on-device über die Prompt API (LanguageModel). Kein API-Key, keine Cloud-Verbindung. Chrome 138+ Desktop; Flag: chrome://flags/#prompt-api-for-gemini-nano'
-              : 'Runs fully on-device via the Prompt API (LanguageModel). No API key, no cloud connection. Chrome 138+ desktop; flag: chrome://flags/#prompt-api-for-gemini-nano'}
-          </p>
+          <h4 className="text-sm font-bold text-sky-300 mb-1">{t('settings.chrome.title')}</h4>
+          <p className="text-[11px] text-slate-400 leading-relaxed">{t('settings.chrome.desc')}</p>
         </div>
       </div>
 
@@ -85,7 +79,7 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ language
       {downloadPercent !== null && downloadPercent < 100 && (
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[10px] text-sky-300 uppercase tracking-wider">
-            <Download size={12} /> {de ? 'Modell-Download' : 'Model download'}
+            <Download size={12} /> {t('settings.chrome.modelDownload')}
           </div>
           <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
             <div
@@ -104,20 +98,18 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ language
           icon={<RefreshCw size={14} className={testing ? 'animate-spin' : ''} />}
           onClick={() => void refresh()}
         >
-          {de ? 'Status prüfen' : 'Check status'}
+          {t('settings.chrome.checkStatus')}
         </Button>
         <Button variant="primary" size="sm" onClick={() => void handleTest()} disabled={testing}>
-          {de ? 'Verbindung testen' : 'Test connection'}
+          {t('settings.chrome.testConnection')}
         </Button>
       </div>
 
       {testOk === true && (
-        <p className="text-[10px] text-green-400">{de ? 'Test erfolgreich.' : 'Test passed.'}</p>
+        <p className="text-[10px] text-green-400">{t('settings.chrome.testPassed')}</p>
       )}
       {testOk === false && (
-        <p className="text-[10px] text-red-400">
-          {de ? 'Test fehlgeschlagen — Flag/Browser prüfen.' : 'Test failed — check flag/browser.'}
-        </p>
+        <p className="text-[10px] text-red-400">{t('settings.chrome.testFailed')}</p>
       )}
     </div>
   );

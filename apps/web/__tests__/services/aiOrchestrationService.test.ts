@@ -3,6 +3,8 @@ import {
   aiConfigFromSettings,
   analyzeTheoryRouted,
   generateSatireRouted,
+  enhanceTheoryContentRouted,
+  generateTheoryImageRouted,
 } from '../../services/aiOrchestrationService';
 import type { AppSettings, Theory } from '../../types';
 
@@ -24,7 +26,7 @@ vi.mock('../../services/chromeBuiltInService', () => ({
 vi.mock('../../services/localFallbackService', () => ({
   analyzeTheoryLocally: vi.fn(),
   generateSatireLocally: vi.fn(),
-  generateTextLocally: vi.fn(),
+  generateTextLocally: vi.fn().mockResolvedValue({ text: '{"tags":["tag-a","tag-b"]}' }),
 }));
 
 vi.mock('../../services/dbService', () => ({
@@ -39,7 +41,12 @@ vi.mock('../../services/aiCostService', () => ({
   trackCost: vi.fn(),
 }));
 
-import { analyzeTheoryWithGemini, generateSatireTheory } from '../../services/geminiService';
+import {
+  analyzeTheoryWithGemini,
+  enhanceTheoryContent,
+  generateSatireTheory,
+  generateTheoryImage,
+} from '../../services/geminiService';
 import { callProvider } from '../../services/aiProviderService';
 
 const baseSettings: AppSettings = {
@@ -134,6 +141,102 @@ describe('aiOrchestrationService', () => {
 
       expect(generateSatireTheory).toHaveBeenCalled();
       expect(result.title).toBe('Satire');
+    });
+
+    it('uses callProvider for ollama', async () => {
+      vi.mocked(callProvider).mockResolvedValue({
+        text: JSON.stringify({ title: 'Ollama Satire', content: 'Generated locally' }),
+        model: 'llama3',
+      });
+
+      const result = await generateSatireRouted(
+        'en',
+        { topic: 'Tea' },
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'ollama' })
+      );
+
+      expect(callProvider).toHaveBeenCalled();
+      expect(result.title).toBe('Ollama Satire');
+    });
+  });
+
+  describe('enhanceTheoryContentRouted', () => {
+    it('delegates to gemini enhanceTheoryContent when provider is gemini', async () => {
+      vi.mocked(enhanceTheoryContent).mockResolvedValue('Expanded dossier');
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'EXPAND',
+        'en',
+        aiConfigFromSettings(baseSettings)
+      );
+
+      expect(enhanceTheoryContent).toHaveBeenCalledWith('Title', 'Draft', 'EXPAND', 'en');
+      expect(result).toBe('Expanded dossier');
+    });
+
+    it('routes EXPAND through callProvider for xai', async () => {
+      vi.mocked(callProvider).mockResolvedValue({
+        text: 'XAI expanded narrative',
+        model: 'grok-2',
+      });
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'EXPAND',
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+      );
+
+      expect(callProvider).toHaveBeenCalled();
+      expect(result).toBe('XAI expanded narrative');
+    });
+
+    it('parses TAGS JSON from ollama via callProvider', async () => {
+      vi.mocked(callProvider).mockResolvedValue({
+        text: JSON.stringify({ tags: ['alpha', 'beta'] }),
+        model: 'llama3',
+      });
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'TAGS',
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'ollama' })
+      );
+
+      expect(callProvider).toHaveBeenCalled();
+      expect(result).toEqual(['alpha', 'beta']);
+    });
+  });
+
+  describe('generateTheoryImageRouted', () => {
+    it('delegates to gemini when provider is gemini', async () => {
+      vi.mocked(generateTheoryImage).mockResolvedValue('data:image/png;base64,abc');
+
+      const result = await generateTheoryImageRouted(
+        mockTheory,
+        'en',
+        aiConfigFromSettings(baseSettings)
+      );
+
+      expect(generateTheoryImage).toHaveBeenCalled();
+      expect(result).toBe('data:image/png;base64,abc');
+    });
+
+    it('throws IMAGE_GEMINI_ONLY for non-gemini providers', async () => {
+      await expect(
+        generateTheoryImageRouted(
+          mockTheory,
+          'en',
+          aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+        )
+      ).rejects.toThrow(/IMAGE_GEMINI_ONLY/);
+
+      expect(generateTheoryImage).not.toHaveBeenCalled();
     });
   });
 });

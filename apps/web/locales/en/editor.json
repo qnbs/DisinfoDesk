@@ -1,0 +1,32 @@
+{
+  "titleNew": "NEW THEORY",
+  "titleEdit": "EDIT FILE",
+  "subtitle": "THEORY LAB // EDITOR",
+  "labels": {
+    "title": "Title / Subject",
+    "desc": "Short Description (Summary)",
+    "category": "Category",
+    "threat": "Threat Level",
+    "origin": "Year of Origin",
+    "tags": "Meta Tags",
+    "cover": "Cover Visualization",
+    "virality": "Virality Index"
+  },
+  "placeholders": {
+    "title": "e.g. The Moon is made of cheese",
+    "desc": "Describe the theory in 1-2 sentences...",
+    "tags": "Add tag...",
+    "image": "Paste image URL..."
+  },
+  "info": "User-created theories are stored locally in your browser cache.",
+  "crossLinks": {
+    "title": "Auto Links",
+    "subtitle": "Matching author and media nodes from tags/title",
+    "relatedAuthors": "Related Authors",
+    "relatedMedia": "Related Media",
+    "none": "No matching cross-links found.",
+    "openAuthor": "Open author",
+    "openMedia": "Open media"
+  },
+  "validationRequired": "Title and description required."
+}

@@ -14,7 +14,7 @@ import {
 import {
   Database, Trash2, Edit3, Save, Search, Server, FileText, MessageSquare, Skull, Lock, Download, CheckSquare, Square, Cpu, ShieldCheck, Terminal, HardDrive, Film, Eye, X, Clock, Scan
 } from 'lucide-react';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 type Tab = 'ANALYSES' | 'MEDIA' | 'CHATS' | 'SATIRES';
 type DatabaseRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMediaAnalysis;
@@ -45,7 +45,7 @@ const ScrambleText: React.FC<{ text: string, active: boolean }> = ({ text, activ
 // --- 1. LOGIC HOOK ---
 
 const useVaultLogic = () => {
-    const { t } = useLanguage();
+    const { t } = useTranslation();
     const { showToast } = useToast();
     
     const [activeTab, setActiveTab] = useState<Tab>('ANALYSES');
@@ -224,10 +224,10 @@ const DataBankSelector: React.FC = () => {
     const { activeTab, handleTabChange, stats, t } = useVault();
     
     const banks: { id: Tab, label: string, icon: React.ElementType, color: string }[] = [
-        { id: 'ANALYSES', label: t.vault.tabs.analyses, icon: FileText, color: 'bg-accent-cyan' },
-        { id: 'MEDIA', label: t.vault.tabs.media, icon: Film, color: 'bg-accent-purple' },
-        { id: 'CHATS', label: t.vault.tabs.chats, icon: MessageSquare, color: 'bg-green-500' },
-        { id: 'SATIRES', label: t.vault.tabs.satires, icon: Skull, color: 'bg-yellow-500' },
+        { id: 'ANALYSES', label: t('vault.tabs.analyses'), icon: FileText, color: 'bg-accent-cyan' },
+        { id: 'MEDIA', label: t('vault.tabs.media'), icon: Film, color: 'bg-accent-purple' },
+        { id: 'CHATS', label: t('vault.tabs.chats'), icon: MessageSquare, color: 'bg-green-500' },
+        { id: 'SATIRES', label: t('vault.tabs.satires'), icon: Skull, color: 'bg-yellow-500' },
     ];
 
     // Explicit mapping to match StoreName

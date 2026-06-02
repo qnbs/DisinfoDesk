@@ -1,0 +1,72 @@
+{
+  "title": "Fiktionen der Wahrheit",
+  "subtitle": "Popkultur Archiv",
+  "status": "DECODIERE...",
+  "noSignal": "Kein Signal",
+  "access": "Akte öffnen",
+  "searchPlaceholder": "Suche (z.B. Film, Buch, Meme)...",
+  "featuredSelection": "Ausgewählte Datei",
+  "analyzeFile": "Datei analysieren",
+  "verdictLabel": "Urteil",
+  "allVerdicts": "Alle Urteile",
+  "allAuthors": "Alle Autoren",
+  "allTheoryLinks": "Alle Theorie-Links",
+  "dropMediaJson": "Media-JSON hier ablegen",
+  "importedSuffix": "importiert",
+  "noMediaRecords": "Keine Medieneinträge passend zur Suche gefunden.",
+  "loadMoreEntries": "Mehr Einträge laden",
+  "detail": {
+    "databaseTitle": "MEDIA DATENBANK",
+    "filePrefix": "DATEI",
+    "decoding": "DECODIERE...",
+    "itemNotFound": "Medium nicht gefunden.",
+    "satiricalCounterpart": "Satirisches Gegenstück",
+    "levelSuffix": "STUFE",
+    "analysisUnavailable": "Analysedaten nicht verfügbar.",
+    "linkedAuthors": "Verknüpfte Autoren",
+    "factCheckLearning": "Faktencheck & Lernen",
+    "sourceLabel": "Quelle",
+    "archiveTag": "Archiv-Tag"
+  },
+  "filter": {
+    "all": "Alle Medien",
+    "movie": "Filme",
+    "book": "Literatur",
+    "series": "TV-Serien",
+    "game": "Spiele",
+    "comic": "Comics",
+    "video": "Videos",
+    "article": "Artikel",
+    "image": "Bilder"
+  },
+  "labels": {
+    "realityScore": "Realitäts-Index",
+    "complexity": "Komplexität",
+    "creator": "Schöpfer",
+    "year": "Jahr",
+    "narrative": "Das Narrativ",
+    "symbolism": "Okkulte Symbolik",
+    "predictive": "Predictive Programming",
+    "parallels": "Reale Parallelen",
+    "related": "Verwandte Akten"
+  },
+  "complexity": {
+    "LOW": "Linear",
+    "MEDIUM": "Vielschichtig",
+    "HIGH": "Komplex",
+    "MINDBENDING": "Mindbending"
+  },
+  "stats": {
+    "itemsIndexed": "Einträge indiziert",
+    "avgReality": "Ø Realität",
+    "topComplexity": "Top-Komplexität",
+    "avgYear": "Ø Jahr"
+  },
+  "charts": {
+    "fictionReality": "Fiktion vs. Realitäts-Index",
+    "distribution": "Medienverteilung",
+    "axisYear": "Jahr",
+    "axisRealityScore": "Realitäts-Index",
+    "seriesMedia": "Medien"
+  }
+}

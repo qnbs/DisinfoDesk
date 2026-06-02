@@ -1,0 +1,43 @@
+{
+  "headerTitle": "Fact-Check Wizard",
+  "headerSubtitle": "Guided fact-check in 4 steps",
+  "reportDisclaimer": "Auto-generated. Not a journalistic source.",
+  "steps": {
+    "input": "Select Theory",
+    "analysis": "AI Analysis",
+    "verdict": "Verdict",
+    "export": "Export"
+  },
+  "input": {
+    "title": "Select a Theory",
+    "description": "Choose a theory for fact-checking.",
+    "searchPlaceholder": "Search theories..."
+  },
+  "analysis": {
+    "running": "AI Analysis Running",
+    "searchingSources": "Gemini searching sources...",
+    "failed": "Analysis Failed",
+    "apiKeyHint": "Please check your API key in settings.",
+    "summary": "SUMMARY",
+    "findings": "FINDINGS"
+  },
+  "verdict": {
+    "label": "VERDICT",
+    "complete": "ANALYSIS COMPLETE",
+    "factCheck": "FACT CHECK",
+    "sources": "SOURCES"
+  },
+  "export": {
+    "complete": "Analysis Complete",
+    "jsonTitle": "Export JSON",
+    "jsonDescription": "Standard format for further analysis",
+    "saved": "Saved ✓",
+    "saveToAnalyses": "Save to My Analyses",
+    "vaultHint": "Locally encrypted in vault",
+    "newCheck": "New Check",
+    "myAnalyses": "My Analyses"
+  },
+  "nav": {
+    "next": "Next"
+  }
+}

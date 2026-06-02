@@ -5,6 +5,7 @@ import {
   Theory, Category, CategoryEn, DangerLevel, DangerLevelEn
 } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { addTheory, updateTheory, selectAllTheories } from '../store/slices/theoriesSlice';
@@ -24,11 +25,13 @@ import {
   Save, X, Edit3, Tag, Eye, Sparkles, RefreshCw, Wand2, Hash, Brain, ShieldAlert, FileText, ImagePlus, Play, User, Film
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { pickLocalized } from '../utils/localizedContent';
 
 // --- 1. Logic Hook ---
 
 const useTheoryEditorLogic = () => {
-    const { t, language } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const { showToast } = useToast();
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
@@ -83,7 +86,7 @@ const useTheoryEditorLogic = () => {
         return MEDIA_ITEMS.filter((item) => {
             const haystack = [
                 item.title,
-                language === 'de' ? item.descriptionDe : item.descriptionEn,
+                pickLocalized(language, item.descriptionDe, item.descriptionEn),
                 ...(item.tags || []),
                 ...(item.relatedTheoryTags || []),
             ].join(' ').toLowerCase();
@@ -233,7 +236,7 @@ const useTheoryEditorLogic = () => {
 
     const handleSave = () => {
         if (!formState.title || !formState.shortDescription) {
-            showToast(language === 'de' ? 'Titel und Beschreibung fehlen.' : 'Title and description required.', 'error');
+            showToast(t('editor.validationRequired'), 'error');
             return;
         }
 
@@ -356,7 +359,7 @@ const EditorHeader: React.FC = () => {
     
     return (
         <PageHeader 
-            title={existingTheory ? t.editor.titleEdit : t.editor.titleNew}
+            title={existingTheory ? t('editor.titleEdit') : t('editor.titleNew')}
             subtitle="THEORY LABORATORY // SECURE ENVIRONMENT"
             icon={Edit3}
             status={touched ? "UNCOMMITTED CHANGES" : "READY"}
@@ -364,10 +367,10 @@ const EditorHeader: React.FC = () => {
             actions={
                 <div className="flex gap-2">
                     <Button variant="ghost" onClick={handleCancel} icon={<X size={16} />}>
-                        {t.common.cancel}
+                        {t('common.cancel')}
                     </Button>
                     <Button variant="primary" onClick={handleSave} icon={<Save size={16} />} className="shadow-neon-cyan px-6">
-                        {t.common.save}
+                        {t('common.save')}
                     </Button>
                 </div>
             }
@@ -390,7 +393,7 @@ const MainInfoForm: React.FC = () => {
             <div className="space-y-4">
                 <div className="flex justify-between items-end">
                     <label className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                        <FileText size={14} className="text-accent-cyan"/> {t.editor.labels.title}
+                        <FileText size={14} className="text-accent-cyan"/> {t('editor.labels.title')}
                     </label>
                 </div>
                 <input 
@@ -398,14 +401,14 @@ const MainInfoForm: React.FC = () => {
                     value={formState.title}
                     onChange={(e) => handleChange('title', e.target.value)}
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-white focus:border-accent-cyan outline-none transition-all font-bold text-lg focus:ring-1 focus:ring-accent-cyan placeholder-slate-600"
-                    placeholder={t.editor.placeholders.title}
+                    placeholder={t('editor.placeholders.title')}
                 />
             </div>
             
             <div className="flex-1 flex flex-col">
                 <div className="flex justify-between items-center mb-2">
                     <label className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                        <Brain size={14} className="text-accent-purple"/> {t.editor.labels.desc}
+                        <Brain size={14} className="text-accent-purple"/> {t('editor.labels.desc')}
                     </label>
                     <div className="flex gap-1 flex-wrap">
                         <button 
@@ -429,7 +432,7 @@ const MainInfoForm: React.FC = () => {
                         value={formState.shortDescription}
                         onChange={(e) => handleChange('shortDescription', e.target.value)}
                         className="w-full h-full bg-slate-950 border border-slate-700 rounded-lg p-4 text-slate-300 focus:border-accent-cyan outline-none transition-all resize-none leading-relaxed text-sm font-sans focus:ring-1 focus:ring-accent-cyan min-h-[250px]"
-                        placeholder={t.editor.placeholders.desc}
+                        placeholder={t('editor.placeholders.desc')}
                     />
                     <div className="absolute bottom-2 right-2 text-[9px] text-slate-600 font-mono bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
                         {formState.shortDescription.length} chars
@@ -477,16 +480,16 @@ const CrossLinkPanel: React.FC = () => {
     return (
         <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-4 space-y-4">
             <div>
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">{t.editor.crossLinks.title}</h3>
-                <p className="text-[10px] text-slate-500 mt-1">{t.editor.crossLinks.subtitle}</p>
+                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">{t('editor.crossLinks.title')}</h3>
+                <p className="text-[10px] text-slate-500 mt-1">{t('editor.crossLinks.subtitle')}</p>
             </div>
 
             {relatedAuthors.length === 0 && relatedMedia.length === 0 ? (
-                <div className="text-xs text-slate-500">{t.editor.crossLinks.none}</div>
+                <div className="text-xs text-slate-500">{t('editor.crossLinks.none')}</div>
             ) : (
                 <>
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 flex items-center gap-2"><User size={12} /> {t.editor.crossLinks.relatedAuthors}</div>
+                        <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 flex items-center gap-2"><User size={12} /> {t('editor.crossLinks.relatedAuthors')}</div>
                         <div className="flex flex-wrap gap-2">
                             {relatedAuthors.map((author) => (
                                 <button key={author.id} onClick={() => onOpenAuthor(author.id)} className="px-2 py-1 text-[10px] border border-slate-700 rounded bg-slate-950 text-slate-300 hover:border-accent-cyan hover:text-accent-cyan transition-colors">
@@ -497,7 +500,7 @@ const CrossLinkPanel: React.FC = () => {
                     </div>
 
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 flex items-center gap-2"><Film size={12} /> {t.editor.crossLinks.relatedMedia}</div>
+                        <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 flex items-center gap-2"><Film size={12} /> {t('editor.crossLinks.relatedMedia')}</div>
                         <div className="flex flex-wrap gap-2">
                             {relatedMedia.map((media) => (
                                 <button key={media.id} onClick={() => onOpenMedia(media.id)} className="px-2 py-1 text-[10px] border border-slate-700 rounded bg-slate-950 text-slate-300 hover:border-accent-purple hover:text-accent-purple transition-colors">
@@ -520,7 +523,7 @@ const MetadataPanel: React.FC = () => {
             {/* Classifiers */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t.editor.labels.category}</label>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t('editor.labels.category')}</label>
                     <select 
                         value={formState.category}
                         onChange={(e) => handleChange('category', e.target.value)}
@@ -530,7 +533,7 @@ const MetadataPanel: React.FC = () => {
                     </select>
                 </div>
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t.editor.labels.threat}</label>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t('editor.labels.threat')}</label>
                     <select 
                         value={formState.dangerLevel}
                         onChange={(e) => handleChange('dangerLevel', e.target.value)}
@@ -544,7 +547,7 @@ const MetadataPanel: React.FC = () => {
             {/* Virality Slider */}
             <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex justify-between items-end">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t.editor.labels.virality}</label>
+                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t('editor.labels.virality')}</label>
                     <span className="text-xs font-mono text-accent-cyan font-bold bg-accent-cyan/10 px-2 py-0.5 rounded">{formState.popularity}%</span>
                 </div>
                 <div className="relative h-2 w-full bg-slate-900 rounded-full border border-slate-700">
@@ -565,7 +568,7 @@ const MetadataPanel: React.FC = () => {
             {/* Tagging System */}
             <div className="space-y-2 pt-2 border-t border-slate-800">
                 <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2">
-                    <Tag size={12} /> {t.editor.labels.tags}
+                    <Tag size={12} /> {t('editor.labels.tags')}
                 </label>
                 <div className="flex gap-2 mb-2">
                     <input 

@@ -1,0 +1,103 @@
+{
+  "title": "Datenschutz & Nutzungsbedingungen",
+  "subtitle": "PROTOKOLL :: DATENSCHUTZ-MATRIX",
+  "lastUpdated": "Letzte Aktualisierung",
+  "updatedDate": "2025-07-18",
+  "sections": [
+    {
+      "title": "1. Verantwortlicher & Zweck",
+      "content": "DisinfoDesk ist ein Open-Source-Bildungsprojekt zur Analyse von Desinformation und Verschwörungstheorien. Die Anwendung dient ausschließlich Bildungs- und Forschungszwecken.",
+      "details": [
+        "Kein kommerzieller Zweck — vollständig Open Source (MIT-Lizenz)",
+        "Keine Registrierung oder Kontoerstellung erforderlich",
+        "Hosting über GitHub Pages (statische Bereitstellung)"
+      ]
+    },
+    {
+      "title": "2. Datenverarbeitung & Speicherung",
+      "content": "Alle Nutzerdaten werden ausschließlich lokal im Browser gespeichert. Es findet keine serverseitige Datenerfassung oder -speicherung statt.",
+      "details": [
+        "IndexedDB für Analysen, Chats, Satire-Inhalte und App-Status",
+        "Gzip-Komprimierung + AES-256-GCM-Verschlüsselung für gespeicherte Daten",
+        "API-Schlüssel werden per Web Crypto API (AES-256-GCM) in einem separaten KeyVault verschlüsselt",
+        "SHA-256-Integritätsprüfung zum Schutz vor Manipulation der Verschlüsselungsschlüssel",
+        "Keine Cookies, kein localStorage für sensible Daten, keine Tracker"
+      ]
+    },
+    {
+      "title": "3. KI-Dienste & API-Kommunikation",
+      "content": "Die Anwendung kommuniziert direkt mit KI-Anbietern über deren APIs. Es gibt keinen zwischengeschalteten Backend-Server.",
+      "details": [
+        "Direkte Browser-zu-API-Kommunikation (kein Proxy, kein Backend)",
+        "Unterstützte Anbieter: Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokal), Chrome Built-in AI",
+        "API-Schlüssel werden nie an Dritte übertragen — nur direkt an den gewählten Anbieter",
+        "KI-Antworten sind automatisch generiert und keine faktische Beratung",
+        "Jede KI-Antwort wird mit einem Haftungsausschluss versehen"
+      ]
+    },
+    {
+      "title": "4. Sicherheitsmaßnahmen",
+      "content": "Die Anwendung implementiert mehrschichtige Sicherheitsmaßnahmen zum Schutz der Nutzerdaten.",
+      "details": [
+        "Content Security Policy (CSP) in Produktion mit strikten Direktiven",
+        "Permissions-Policy: Kamera, Mikrofon, Geolocation und Zahlungen deaktiviert",
+        "X-Frame-Options: DENY — Schutz vor Clickjacking",
+        "X-Content-Type-Options: nosniff — Schutz vor MIME-Sniffing",
+        "Strict Referrer Policy: strict-origin-when-cross-origin",
+        "Upgrade-Insecure-Requests: Automatische HTTPS-Umleitung",
+        "Service Worker mit differenzierten Caching-Strategien"
+      ]
+    },
+    {
+      "title": "5. Keine Tracking- oder Analysedienste",
+      "content": "DisinfoDesk verwendet keinerlei externe Tracking-, Analyse- oder Werbedienste.",
+      "details": [
+        "Kein Google Analytics, kein Meta Pixel, keine Werbenetzwerke",
+        "Keine Fingerprinting-Techniken",
+        "DNS-Prefetch deaktiviert (X-DNS-Prefetch-Control: off)",
+        "Keine Cross-Domain-Policies (X-Permitted-Cross-Domain-Policies: none)"
+      ]
+    },
+    {
+      "title": "6. Drittanbieter-Dienste",
+      "content": "Die einzigen externen Verbindungen entstehen durch die vom Nutzer konfigurierten KI-Anbieter.",
+      "details": [
+        "Google Gemini API (ai.google.dev) — wenn konfiguriert",
+        "xAI Grok API (api.x.ai) — wenn konfiguriert",
+        "Anthropic Claude API (api.anthropic.com) — wenn konfiguriert",
+        "Ollama (lokaler Endpunkt) — wenn konfiguriert",
+        "Chrome Built-in AI (lokal im Browser) — keine externe Verbindung",
+        "GitHub Pages (Hosting) — Standard-Webserver-Logs durch GitHub"
+      ]
+    },
+    {
+      "title": "7. Altersverifikation & Bildungsinhalte",
+      "content": "Die Anwendung behandelt potenziell verstörende Themen (Verschwörungstheorien, Desinformation) in einem bildungskritischen Kontext.",
+      "details": [
+        "Mindestalter: 16 Jahre (Altersverifikation im Onboarding)",
+        "Inhalte dienen ausschließlich der Bildung und kritischen Analyse",
+        "Keine Verbreitung oder Förderung von Verschwörungstheorien",
+        "KI-generierte Inhalte sind als solche gekennzeichnet"
+      ]
+    },
+    {
+      "title": "8. Datenlöschung & Kontrolle",
+      "content": "Nutzer haben volle Kontrolle über ihre lokal gespeicherten Daten.",
+      "details": [
+        "Alle Daten können jederzeit über den Datenbank-Manager gelöscht werden",
+        "Browser-Cache und IndexedDB können manuell geleert werden",
+        "Kein serverseitiges Backup — gelöschte Daten sind unwiederbringlich entfernt",
+        "Export/Import-Funktion für persönliche Datensicherung"
+      ]
+    },
+    {
+      "title": "9. Kontakt & Open Source",
+      "content": "DisinfoDesk ist ein Open-Source-Projekt. Fragen, Anregungen und Beiträge sind willkommen.",
+      "details": [
+        "Quellcode: GitHub Repository (MIT-Lizenz)",
+        "Issues und Pull Requests über GitHub",
+        "Keine personenbezogene Datenerhebung — keine DSGVO-Auskunftsanfragen notwendig"
+      ]
+    }
+  ]
+}

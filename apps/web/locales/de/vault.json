@@ -1,0 +1,23 @@
+{
+  "title": "Tresor Manager",
+  "subtitle": "Sicherer Speicherzugriff",
+  "directory": "Verzeichnis",
+  "usedSpace": "Belegter Speicher",
+  "totalFiles": "Dateien Gesamt",
+  "purge": "Batch Löschung",
+  "empty": "Ordner Leer",
+  "emptyDesc": "Keine Aufzeichnungen gefunden.",
+  "searchPlaceholder": "Suche ID / Titel...",
+  "visual": "Visuell",
+  "source": "Quellcode",
+  "modify": "Modifizieren",
+  "commit": "Bestätigen",
+  "awaiting": "WARTE AUF EINGABE",
+  "awaitingDesc": "Wählen Sie einen Datensatz.",
+  "tabs": {
+    "analyses": "Analysen",
+    "media": "Medien",
+    "chats": "Chats",
+    "satires": "Satire"
+  }
+}

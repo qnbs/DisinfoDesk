@@ -1,0 +1,103 @@
+{
+  "title": "Privacy Policy & Terms of Use",
+  "subtitle": "PROTOCOL :: PRIVACY MATRIX",
+  "lastUpdated": "Last updated",
+  "updatedDate": "2025-07-18",
+  "sections": [
+    {
+      "title": "1. Controller & Purpose",
+      "content": "DisinfoDesk is an open-source educational project for analyzing disinformation and conspiracy theories. The application serves exclusively educational and research purposes.",
+      "details": [
+        "No commercial purpose — fully Open Source (MIT License)",
+        "No registration or account creation required",
+        "Hosted via GitHub Pages (static deployment)"
+      ]
+    },
+    {
+      "title": "2. Data Processing & Storage",
+      "content": "All user data is stored exclusively locally in the browser. No server-side data collection or storage takes place.",
+      "details": [
+        "IndexedDB for analyses, chats, satire content, and app state",
+        "Gzip compression + AES-256-GCM encryption for stored data",
+        "API keys encrypted via Web Crypto API (AES-256-GCM) in a separate KeyVault",
+        "SHA-256 integrity verification to protect against encryption key tampering",
+        "No cookies, no localStorage for sensitive data, no trackers"
+      ]
+    },
+    {
+      "title": "3. AI Services & API Communication",
+      "content": "The application communicates directly with AI providers via their APIs. There is no intermediary backend server.",
+      "details": [
+        "Direct browser-to-API communication (no proxy, no backend)",
+        "Supported providers: Google Gemini, xAI Grok, Anthropic Claude, Ollama (local), Chrome Built-in AI",
+        "API keys are never transmitted to third parties — only directly to the selected provider",
+        "AI responses are automatically generated and do not constitute factual advice",
+        "Every AI response includes a disclaimer"
+      ]
+    },
+    {
+      "title": "4. Security Measures",
+      "content": "The application implements multi-layered security measures to protect user data.",
+      "details": [
+        "Content Security Policy (CSP) in production with strict directives",
+        "Permissions-Policy: Camera, microphone, geolocation, and payments disabled",
+        "X-Frame-Options: DENY — protection against clickjacking",
+        "X-Content-Type-Options: nosniff — protection against MIME sniffing",
+        "Strict Referrer Policy: strict-origin-when-cross-origin",
+        "Upgrade-Insecure-Requests: Automatic HTTPS redirection",
+        "Service Worker with differentiated caching strategies"
+      ]
+    },
+    {
+      "title": "5. No Tracking or Analytics",
+      "content": "DisinfoDesk does not use any external tracking, analytics, or advertising services.",
+      "details": [
+        "No Google Analytics, no Meta Pixel, no ad networks",
+        "No fingerprinting techniques",
+        "DNS Prefetch disabled (X-DNS-Prefetch-Control: off)",
+        "No Cross-Domain Policies (X-Permitted-Cross-Domain-Policies: none)"
+      ]
+    },
+    {
+      "title": "6. Third-Party Services",
+      "content": "The only external connections are made through the AI providers configured by the user.",
+      "details": [
+        "Google Gemini API (ai.google.dev) — when configured",
+        "xAI Grok API (api.x.ai) — when configured",
+        "Anthropic Claude API (api.anthropic.com) — when configured",
+        "Ollama (local endpoint) — when configured",
+        "Chrome Built-in AI (local in browser) — no external connection",
+        "GitHub Pages (hosting) — standard web server logs by GitHub"
+      ]
+    },
+    {
+      "title": "7. Age Verification & Educational Content",
+      "content": "The application deals with potentially disturbing topics (conspiracy theories, disinformation) in an educational-critical context.",
+      "details": [
+        "Minimum age: 16 years (age verification during onboarding)",
+        "Content serves exclusively educational and critical analysis purposes",
+        "No dissemination or promotion of conspiracy theories",
+        "AI-generated content is labeled as such"
+      ]
+    },
+    {
+      "title": "8. Data Deletion & Control",
+      "content": "Users have full control over their locally stored data.",
+      "details": [
+        "All data can be deleted at any time via the Database Manager",
+        "Browser cache and IndexedDB can be cleared manually",
+        "No server-side backup — deleted data is permanently removed",
+        "Export/Import function for personal data backup"
+      ]
+    },
+    {
+      "title": "9. Contact & Open Source",
+      "content": "DisinfoDesk is an open-source project. Questions, suggestions, and contributions are welcome.",
+      "details": [
+        "Source code: GitHub Repository (MIT License)",
+        "Issues and Pull Requests via GitHub",
+        "No personal data collection — no GDPR data access requests necessary"
+      ]
+    }
+  ]
+}

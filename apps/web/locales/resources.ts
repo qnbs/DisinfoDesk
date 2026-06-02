@@ -1,5 +1,6 @@
 import type { Language } from '../types';
 
+import deAnalyses from './de/analyses.json';
 import deA11y from './de/a11y.json';
 import deAuthors from './de/authors.json';
 import deChat from './de/chat.json';
@@ -8,6 +9,7 @@ import deDangerPage from './de/dangerPage.json';
 import deDashboard from './de/dashboard.json';
 import deDetail from './de/detail.json';
 import deEditor from './de/editor.json';
+import deFactCheck from './de/factCheck.json';
 import deHelp from './de/help.json';
 import deLayout from './de/layout.json';
 import deList from './de/list.json';
@@ -19,6 +21,7 @@ import deSearch from './de/search.json';
 import deSettings from './de/settings.json';
 import deVault from './de/vault.json';
 import deViralPage from './de/viralPage.json';
+import enAnalyses from './en/analyses.json';
 import enA11y from './en/a11y.json';
 import enAuthors from './en/authors.json';
 import enChat from './en/chat.json';
@@ -27,6 +30,7 @@ import enDangerPage from './en/dangerPage.json';
 import enDashboard from './en/dashboard.json';
 import enDetail from './en/detail.json';
 import enEditor from './en/editor.json';
+import enFactCheck from './en/factCheck.json';
 import enHelp from './en/help.json';
 import enLayout from './en/layout.json';
 import enList from './en/list.json';
@@ -41,6 +45,7 @@ import enViralPage from './en/viralPage.json';
 
 export const translations = {
   de: {
+    analyses: deAnalyses,
     a11y: deA11y,
     authors: deAuthors,
     chat: deChat,
@@ -49,6 +54,7 @@ export const translations = {
     dashboard: deDashboard,
     detail: deDetail,
     editor: deEditor,
+    factCheck: deFactCheck,
     help: deHelp,
     layout: deLayout,
     list: deList,
@@ -62,6 +68,7 @@ export const translations = {
     viralPage: deViralPage,
   },
   en: {
+    analyses: enAnalyses,
     a11y: enA11y,
     authors: enAuthors,
     chat: enChat,
@@ -70,6 +77,7 @@ export const translations = {
     dashboard: enDashboard,
     detail: enDetail,
     editor: enEditor,
+    factCheck: enFactCheck,
     help: enHelp,
     layout: enLayout,
     list: enList,

@@ -42,10 +42,11 @@ t('settings.headerTitle'); // dot-separated path
 
 `TheoryList`, `TheoryDetail`, `DebunkChat`, `Dashboard`, `Help`, `MediaCulture`, `MediaDetail`, `DatabaseManager`, `DangerousNarratives`, `ViralAnalysis`, `SatireGenerator`, `AuthorLibrary`, `AuthorDetail`, `TheoryEditor`, `OmniSearch`, `OnboardingTour`, `ReferencesModal`.
 
-Still on `useLanguage()` only (language / setLanguage, no `t` object): `PrivacyPolicy`, `WhatsNewModal`, `FactCheckWizard`, `MyAnalyses`.
+Still on `useLanguage()` only (language / setLanguage, no `t` object): `PrivacyPolicy`, `WhatsNewModal`.
+
+**Fully migrated to `useTranslation()`:** includes `FactCheckWizard`, `MyAnalyses` (namespaces `factCheck`, `analyses`).
 
 ## Next steps
 
-- Optional: migrate remaining hardcoded strings in `FactCheckWizard` / `MyAnalyses` to locale JSON
 - Optional: per-namespace i18next `ns` instead of single merged tree
 - Remove `scripts/extract-locales.mjs` once JSON is authoritative in git history

@@ -28,6 +28,7 @@ describe('locale JSON parity', () => {
     expect(Object.keys(translations.de).sort()).toEqual(
       [
         'a11y',
+        'analyses',
         'authors',
         'chat',
         'common',
@@ -35,6 +36,7 @@ describe('locale JSON parity', () => {
         'dashboard',
         'detail',
         'editor',
+        'factCheck',
         'help',
         'layout',
         'list',

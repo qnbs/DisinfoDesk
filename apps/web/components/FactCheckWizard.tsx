@@ -10,6 +10,7 @@ import {
   Button, Card, PageHeader, PageFrame, Badge, AIDisclaimer
 } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../store/hooks';
 import { THEORIES_DE_FULL, THEORIES_EN_FULL } from '../constants';
 import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
@@ -31,6 +32,7 @@ interface WizardState {
 
 const useWizardLogic = () => {
   const { language } = useLanguage();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
   const theories = language === 'de' ? THEORIES_DE_FULL : THEORIES_EN_FULL;
@@ -78,11 +80,11 @@ const useWizardLogic = () => {
   const progressPercent = ((currentStepIndex + 1) / steps.length) * 100;
 
   const stepLabels = useMemo(() => ({
-    INPUT: language === 'de' ? 'Theorie auswählen' : 'Select Theory',
-    ANALYSIS: language === 'de' ? 'KI-Analyse' : 'AI Analysis',
-    VERDICT: language === 'de' ? 'Urteil' : 'Verdict',
-    EXPORT: language === 'de' ? 'Export' : 'Export',
-  }), [language]);
+    INPUT: t('factCheck.steps.input'),
+    ANALYSIS: t('factCheck.steps.analysis'),
+    VERDICT: t('factCheck.steps.verdict'),
+    EXPORT: t('factCheck.steps.export'),
+  }), [t]);
 
   const goNext = useCallback(() => {
     const idx = steps.indexOf(state.step);
@@ -134,13 +136,11 @@ const useWizardLogic = () => {
       summary: analysis.debunking || analysis.fullDescription,
       findings,
       references: (analysis.sources || []).map(s => ({ title: s.title, url: s.url })),
-      disclaimer: language === 'de' 
-        ? 'Automatisch generiert. Keine journalistische Quelle.'
-        : 'Auto-generated. Not a journalistic source.',
+      disclaimer: t('factCheck.reportDisclaimer'),
     };
     downloadFactCheckReport(report);
     playSound('success', settings.soundEnabled);
-  }, [analysis, selectedTheory, language, settings.soundEnabled]);
+  }, [analysis, selectedTheory, language, settings.soundEnabled, t]);
 
   const handleSaveAnalysis = useCallback(async () => {
     if (!analysis || !selectedTheory) return;
@@ -239,7 +239,8 @@ const ProgressBar: React.FC = () => {
 };
 
 const InputStep: React.FC = () => {
-  const { filteredTheories, searchQuery, setSearchQuery, selectTheory, state, language } = useWizard();
+  const { filteredTheories, searchQuery, setSearchQuery, selectTheory, state } = useWizard();
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -250,10 +251,10 @@ const InputStep: React.FC = () => {
     <div className="animate-fade-in space-y-6">
       <div className="text-center mb-6">
         <h2 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-          {language === 'de' ? 'Theorie auswählen' : 'Select a Theory'}
+          {t('factCheck.input.title')}
         </h2>
         <p className="text-sm text-slate-400 font-mono">
-          {language === 'de' ? 'Wählen Sie eine Theorie für den Faktencheck.' : 'Choose a theory for fact-checking.'}
+          {t('factCheck.input.description')}
         </p>
       </div>
 
@@ -264,7 +265,7 @@ const InputStep: React.FC = () => {
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          placeholder={language === 'de' ? 'Theorie suchen...' : 'Search theories...'}
+          placeholder={t('factCheck.input.searchPlaceholder')}
           className="w-full bg-slate-900/70 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-all font-mono"
         />
       </div>
@@ -307,6 +308,7 @@ const InputStep: React.FC = () => {
 
 const AnalysisStep: React.FC = () => {
   const { analysis, analysisLoading, analysisError, selectedTheory, language } = useWizard();
+  const { t } = useTranslation();
 
   if (analysisLoading) {
     return (
@@ -319,10 +321,10 @@ const AnalysisStep: React.FC = () => {
         </div>
         <div className="text-center">
           <div className="text-sm font-bold text-white uppercase tracking-widest mb-2">
-            {language === 'de' ? 'KI-Analyse läuft' : 'AI Analysis Running'}
+            {t('factCheck.analysis.running')}
           </div>
           <div className="text-[10px] text-slate-500 font-mono">
-            {language === 'de' ? 'Gemini durchsucht Quellen...' : 'Gemini searching sources...'}
+            {t('factCheck.analysis.searchingSources')}
           </div>
         </div>
         <div className="flex gap-2">
@@ -339,10 +341,10 @@ const AnalysisStep: React.FC = () => {
       <div className="animate-fade-in flex flex-col items-center justify-center py-16 gap-4 text-center">
         <AlertTriangle size={48} className="text-red-400" />
         <div className="text-sm font-bold text-red-400 uppercase">
-          {language === 'de' ? 'Analyse fehlgeschlagen' : 'Analysis Failed'}
+          {t('factCheck.analysis.failed')}
         </div>
         <p className="text-xs text-slate-500 font-mono max-w-sm">
-          {language === 'de' ? 'Bitte prüfen Sie Ihren API-Key in den Einstellungen.' : 'Please check your API key in settings.'}
+          {t('factCheck.analysis.apiKeyHint')}
         </p>
       </div>
     );
@@ -363,7 +365,7 @@ const AnalysisStep: React.FC = () => {
       {summaryText && (
         <Card variant="glass" className="p-5">
           <h3 className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest mb-3 flex items-center gap-2">
-            <ClipboardList size={12} /> {language === 'de' ? 'ZUSAMMENFASSUNG' : 'SUMMARY'}
+            <ClipboardList size={12} /> {t('factCheck.analysis.summary')}
           </h3>
           <p className="text-sm text-slate-300 leading-relaxed">{summaryText}</p>
         </Card>
@@ -372,7 +374,7 @@ const AnalysisStep: React.FC = () => {
       {findings.length > 0 && (
         <Card variant="glass" className="p-5">
           <h3 className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest mb-3 flex items-center gap-2">
-            <BarChart3 size={12} /> {language === 'de' ? 'BEFUNDE' : 'FINDINGS'}
+            <BarChart3 size={12} /> {t('factCheck.analysis.findings')}
           </h3>
           <ul className="space-y-3">
             {findings.map((item, idx) => (
@@ -392,6 +394,7 @@ const AnalysisStep: React.FC = () => {
 
 const VerdictStep: React.FC = () => {
   const { analysis, selectedTheory, language } = useWizard();
+  const { t } = useTranslation();
   if (!analysis) return null;
 
   return (
@@ -401,10 +404,10 @@ const VerdictStep: React.FC = () => {
           <ShieldCheck size={28} />
           <div>
             <div className="text-[10px] font-mono uppercase tracking-widest opacity-70">
-              {language === 'de' ? 'URTEIL' : 'VERDICT'}
+              {t('factCheck.verdict.label')}
             </div>
             <div className="text-xl font-black uppercase tracking-wider">
-              {language === 'de' ? 'ANALYSE ABGESCHLOSSEN' : 'ANALYSIS COMPLETE'}
+              {t('factCheck.verdict.complete')}
             </div>
           </div>
         </div>
@@ -413,7 +416,7 @@ const VerdictStep: React.FC = () => {
 
       <Card variant="glass" className="p-5">
         <h3 className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest mb-3 flex items-center gap-2">
-          <ClipboardList size={12} /> {language === 'de' ? 'FAKTENLAGE' : 'FACT CHECK'}
+          <ClipboardList size={12} /> {t('factCheck.verdict.factCheck')}
         </h3>
         <p className="text-sm text-slate-300 leading-relaxed">{analysis.debunking}</p>
       </Card>
@@ -421,7 +424,7 @@ const VerdictStep: React.FC = () => {
       {analysis.sources && analysis.sources.length > 0 && (
         <Card variant="glass" className="p-5">
           <h3 className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest mb-3 flex items-center gap-2">
-            <ExternalLink size={12} /> {language === 'de' ? 'QUELLEN' : 'SOURCES'}
+            <ExternalLink size={12} /> {t('factCheck.verdict.sources')}
           </h3>
           <div className="space-y-2">
             {analysis.sources.slice(0, 5).map((src, idx) => (
@@ -444,7 +447,8 @@ const VerdictStep: React.FC = () => {
 };
 
 const ExportStep: React.FC = () => {
-  const { handleExportJSON, handleSaveAnalysis, handleReset, savedId, selectedTheory, language, navigate } = useWizard();
+  const { handleExportJSON, handleSaveAnalysis, handleReset, savedId, selectedTheory, navigate } = useWizard();
+  const { t } = useTranslation();
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -453,7 +457,7 @@ const ExportStep: React.FC = () => {
           <CheckCircle2 size={32} className="text-green-400" />
         </div>
         <h2 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-          {language === 'de' ? 'Analyse abgeschlossen' : 'Analysis Complete'}
+          {t('factCheck.export.complete')}
         </h2>
         <p className="text-sm text-slate-400 font-mono">{selectedTheory?.title}</p>
       </div>
@@ -465,10 +469,10 @@ const ExportStep: React.FC = () => {
         >
           <Download size={24} className="text-accent-cyan mb-3 group-hover:scale-110 transition-transform" />
           <div className="text-sm font-bold text-white mb-1">
-            {language === 'de' ? 'JSON exportieren' : 'Export JSON'}
+            {t('factCheck.export.jsonTitle')}
           </div>
           <div className="text-[10px] text-slate-500 font-mono">
-            {language === 'de' ? 'Standardformat für weitere Analyse' : 'Standard format for further analysis'}
+            {t('factCheck.export.jsonDescription')}
           </div>
         </button>
 
@@ -488,22 +492,22 @@ const ExportStep: React.FC = () => {
           )}
           <div className="text-sm font-bold text-white mb-1">
             {savedId 
-              ? (language === 'de' ? 'Gespeichert ✓' : 'Saved ✓')
-              : (language === 'de' ? 'In Meine Analysen speichern' : 'Save to My Analyses')
+              ? t('factCheck.export.saved')
+              : t('factCheck.export.saveToAnalyses')
             }
           </div>
           <div className="text-[10px] text-slate-500 font-mono">
-            {language === 'de' ? 'Lokal verschlüsselt im Tresor' : 'Locally encrypted in vault'}
+            {t('factCheck.export.vaultHint')}
           </div>
         </button>
       </div>
 
       <div className="flex gap-3 pt-4">
         <Button variant="ghost" onClick={handleReset} className="flex-1">
-          {language === 'de' ? 'Neuer Check' : 'New Check'}
+          {t('factCheck.export.newCheck')}
         </Button>
         <Button variant="primary" onClick={() => navigate('/analyses')} className="flex-1" icon={<ArrowRight size={16} />}>
-          {language === 'de' ? 'Meine Analysen' : 'My Analyses'}
+          {t('factCheck.export.myAnalyses')}
         </Button>
       </div>
     </div>
@@ -511,7 +515,8 @@ const ExportStep: React.FC = () => {
 };
 
 const WizardNavigation: React.FC = () => {
-  const { goBack, goNext, canGoNext, currentStepIndex, steps, state, language } = useWizard();
+  const { goBack, goNext, canGoNext, currentStepIndex, steps, state } = useWizard();
+  const { t } = useTranslation();
 
   if (state.step === 'EXPORT') return null;
 
@@ -524,7 +529,7 @@ const WizardNavigation: React.FC = () => {
         icon={<ArrowLeft size={16} />}
         className="text-xs"
       >
-        {language === 'de' ? 'Zurück' : 'Back'}
+        {t('common.back')}
       </Button>
       <div className="text-[10px] font-mono text-slate-600">
         {currentStepIndex + 1} / {steps.length}
@@ -536,7 +541,7 @@ const WizardNavigation: React.FC = () => {
         icon={<ArrowRight size={16} />}
         className="text-xs shadow-neon-cyan"
       >
-        {language === 'de' ? 'Weiter' : 'Next'}
+        {t('factCheck.nav.next')}
       </Button>
     </div>
   );
@@ -546,15 +551,15 @@ const WizardNavigation: React.FC = () => {
 
 export const FactCheckWizard: React.FC = () => {
   const logic = useWizardLogic();
-  const { language } = logic;
+  const { t } = useTranslation();
 
   return (
     <WizardContext.Provider value={logic}>
       <PageFrame>
         <PageHeader
           icon={ShieldCheck}
-          title={language === 'de' ? 'Faktencheck-Assistent' : 'Fact-Check Wizard'}
-          subtitle={language === 'de' ? 'Geführter Faktencheck in 4 Schritten' : 'Guided fact-check in 4 steps'}
+          title={t('factCheck.headerTitle')}
+          subtitle={t('factCheck.headerSubtitle')}
         />
 
         <Card variant="elevated" className="p-6 md:p-8 max-w-3xl mx-auto">

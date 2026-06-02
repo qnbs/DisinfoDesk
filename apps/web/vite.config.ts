@@ -191,7 +191,7 @@ export default defineConfig(() => {
       ] as PluginOption[],
       build: {
         target: 'es2020',
-        minify: 'esbuild',
+        minify: true,
         sourcemap: false,
         cssCodeSplit: true,
         chunkSizeWarningLimit: 250,

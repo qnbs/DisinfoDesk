@@ -50,6 +50,7 @@ export interface AppSettings {
   hasSeenOnboarding: boolean;
   hasAgeConsent: boolean; // User confirmed 16+ age
   hasAcceptedPrivacy: boolean; // User accepted privacy policy
+  acceptedPrivacyVersion: string; // Matches PRIVACY_POLICY_VERSION when current
   autoArchive: boolean; // Chat automation
   telemetryEnabled: boolean; // Anonymous usage stats
   experimentalFeatures: boolean; // Beta features

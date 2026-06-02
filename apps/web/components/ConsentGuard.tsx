@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { updateSetting } from '../store/slices/settingsSlice';
+import { isConsentGateOpen, hasValidPrivacyConsent } from '../utils/consentPolicy';
 
 /**
  * Router-level enforcement of the onboarding consent triplet.
- * If any of (hasSeenOnboarding, hasAgeConsent, hasAcceptedPrivacy) is false,
+ * If any of (hasSeenOnboarding, hasAgeConsent, hasAcceptedPrivacy + policy version) is false,
  * route content is suppressed so the OnboardingTour overlay (rendered in Layout)
  * remains the only interactable surface.
  *
@@ -17,14 +18,13 @@ export const ConsentGuard: React.FC<{ children: React.ReactNode }> = ({ children
   const config = useAppSelector(s => s.settings.config);
   const dispatch = useAppDispatch();
 
-  const allGated =
-    config.hasSeenOnboarding && config.hasAgeConsent && config.hasAcceptedPrivacy;
+  const allGated = isConsentGateOpen(config);
 
   useEffect(() => {
-    if (config.hasSeenOnboarding && (!config.hasAgeConsent || !config.hasAcceptedPrivacy)) {
+    if (config.hasSeenOnboarding && (!config.hasAgeConsent || !hasValidPrivacyConsent(config))) {
       dispatch(updateSetting({ key: 'hasSeenOnboarding', value: false }));
     }
-  }, [config.hasSeenOnboarding, config.hasAgeConsent, config.hasAcceptedPrivacy, dispatch]);
+  }, [config, dispatch]);
 
   if (!allGated) return null;
   return <>{children}</>;

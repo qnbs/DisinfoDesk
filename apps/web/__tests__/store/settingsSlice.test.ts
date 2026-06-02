@@ -148,6 +148,7 @@ describe('settingsSlice', () => {
       const state = getInitialState();
       const next = settingsReducer(state, setPrivacyAccepted());
       expect(next.config.hasAcceptedPrivacy).toBe(true);
+      expect(next.config.acceptedPrivacyVersion).toBeTruthy();
     });
   });
 

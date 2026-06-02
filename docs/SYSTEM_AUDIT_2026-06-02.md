@@ -43,7 +43,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | **Persist `ui.activeFileId`** | ~~Not in whitelist~~ ✅ `ui_state` v2 |
 | **Persist `settings.activeTab`** | ~~Not in whitelist~~ ✅ `root_settings` v3 |
 | **Transformers download UX** | ~~`setLoadProgress` not wired~~ ✅ `LocalFallbackPanel` in Settings |
-| **Privacy policy versioning** | No re-consent on policy updates |
+| **Privacy policy versioning** | ~~No re-consent~~ ✅ `PRIVACY_POLICY_VERSION` + `acceptedPrivacyVersion` |
 
 ### P3 — Infra & hygiene
 

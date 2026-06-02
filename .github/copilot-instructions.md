@@ -27,9 +27,9 @@
 
 | Key | Version | Whitelist highlights |
 | --- | --- | --- |
-| `root_settings` | v2 | `config`, `language`, `logs` |
+| `root_settings` | v3 | `config`, `language`, `logs`, `activeTab` |
 | `theory_data` | v5 | `favorites`, `entitiesDe`, `entitiesEn` |
-| `ui_state` | v1 | `chat`, `theoryDetails` |
+| `ui_state` | v2 | `chat`, `theoryDetails`, `activeFileId` |
 | `satire_data` | v1 | satire slice state |
 
 Use `useAppDispatch` / `useAppSelector` from `apps/web/store/hooks.ts`.

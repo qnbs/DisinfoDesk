@@ -207,6 +207,11 @@
     "statCost": "Kosten",
     "statCapable": "Fähig",
     "localNote": "⚠️ Hinweis: Lokale Modelle sind kleiner als Cloud-KI und liefern einfachere Ergebnisse. Für beste Qualität, nutze einen Cloud-Provider mit API-Key.",
+    "modelDownload": "Modell-Download",
+    "preloadModels": "Modelle vorladen",
+    "modelsReady": "{{count}} Modell(e) lokal gecacht",
+    "localAvailable": "WebAssembly-Laufzeit bereit — Modelle werden beim ersten Aufruf geladen (~200 MB).",
+    "localUnavailable": "Lokale Inferenz nicht verfügbar (WebAssembly oder Worker fehlt).",
     "advancedParams": "Erweiterte KI-Parameter",
     "entropyFormat": "{{value}}% Entropy"
   },

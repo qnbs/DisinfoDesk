@@ -36,6 +36,7 @@ import { rtkQueryErrorLogger } from './middleware/errorLogger';
 
 const settingsMigrations: MigrationManifest = {
   2: (state: PersistedState) => state,
+  3: (state: PersistedState) => state,
 };
 
 const theoriesMigrations: MigrationManifest = {
@@ -48,6 +49,7 @@ const theoriesMigrations: MigrationManifest = {
 
 const uiMigrations: MigrationManifest = {
   1: (state: PersistedState) => state,
+  2: (state: PersistedState) => state,
 };
 
 const satireMigrations: MigrationManifest = {
@@ -58,9 +60,9 @@ const migrateOpts = { debug: false } as const;
 
 const rootPersistConfig = {
   key: 'root_settings',
-  version: 2,
+  version: 3,
   storage: dbService.reduxStorage,
-  whitelist: ['config', 'language', 'logs'],
+  whitelist: ['config', 'language', 'logs', 'activeTab'],
   migrate: createMigrate(settingsMigrations, migrateOpts),
   timeout: 5000,
 };
@@ -76,9 +78,9 @@ const theoriesPersistConfig = {
 
 const uiPersistConfig = {
   key: 'ui_state',
-  version: 1,
+  version: 2,
   storage: dbService.reduxStorage,
-  whitelist: ['chat', 'theoryDetails'],
+  whitelist: ['chat', 'theoryDetails', 'activeFileId'],
   migrate: createMigrate(uiMigrations, migrateOpts),
   timeout: 5000,
 };
@@ -141,6 +143,9 @@ export const store = configureStore({
 });
 
 export const persistor = persistStore(store);
+
+/** Persist partition configs (exported for regression tests). */
+export { rootPersistConfig, uiPersistConfig };
 
 setupListeners(store.dispatch);
 

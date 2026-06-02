@@ -207,6 +207,11 @@
     "statCost": "Cost",
     "statCapable": "Capable",
     "localNote": "⚠️ Note: Local models are smaller than cloud AI and produce simpler results. For best quality, use a cloud provider with an API key.",
+    "modelDownload": "Model download",
+    "preloadModels": "Preload models",
+    "modelsReady": "{{count}} model(s) cached locally",
+    "localAvailable": "WebAssembly runtime ready — models download on first use (~200 MB).",
+    "localUnavailable": "Local inference unavailable (WebAssembly or Worker missing).",
     "advancedParams": "Advanced AI Parameters",
     "entropyFormat": "{{value}}% Entropy"
   },

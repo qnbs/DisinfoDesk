@@ -48,9 +48,9 @@ pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist
 ### State management
 **Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
 
-- `rootPersistConfig` (key `root_settings`, v2) — whitelists `config`, `language`, `logs`
+- `rootPersistConfig` (key `root_settings`, v3) — whitelists `config`, `language`, `logs`, `activeTab`
 - `theoriesPersistConfig` (key `theory_data`, v5) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
-- `uiPersistConfig` (key `ui_state`, v1) — whitelists `chat`, `theoryDetails`
+- `uiPersistConfig` (key `ui_state`, v2) — whitelists `chat`, `theoryDetails`, `activeFileId`
 - `satirePersistConfig` (key `satire_data`, v1) — satire slice state
 
 **When you add a persisted field, bump the relevant `version` and add it to `whitelist`** — see `apps/web/store/store.ts`. The `simulation` slice is wrapped in `redux-undo` (limit 50, excludes `resetParams`). RTK Query lives in `apps/web/store/api/aiApi.ts` with `fakeBaseQuery` + `queryFn` wrapping AI service calls; cache tags: `Analysis`, `Image`, `Satire`, `keepUnusedDataFor: 600`.

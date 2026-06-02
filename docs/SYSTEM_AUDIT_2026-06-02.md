@@ -37,6 +37,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Coverage phase 5 (#70) | databaseServiceCore ~70%, localFallback ~93%, pdfExport ~98%; global ~81%; 40 E2E specs green |
 | appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
 | Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown `@binding-linux-x64-musl` failure on Alpine |
+| Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; ignore TS major + rolldown bindings |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -66,7 +67,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | **Lighthouse blocking** | ~~CI uses `continue-on-error`~~ ✅ blocking gate; mobile profile via `formFactor` |
 | **Docker push on main** | ~~Alpine in-image Vite build (rolldown musl)~~ ✅ nginx serves CI artifact |
 | **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` |
-| **Dependabot triage** | Close superseded open PRs; 15+ remote dependabot branches |
+| **Dependabot triage** | ~~Close superseded open PRs; 15+ remote dependabot branches~~ ✅ branches pruned; ignores for TS major/rolldown; `pnpm run deps:outdated` |
 | **Tauri CI smoke** | Desktop build only on tags — optional PR smoke job |
 | **`coverage.all: true`** | Stabilize global metrics across mock boundaries |
 | **TypeScript strict extras** | `noUnusedLocals` / `noUnusedParameters` still off |

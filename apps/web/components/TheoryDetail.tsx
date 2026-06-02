@@ -8,7 +8,7 @@ import {
   aiConfigFromSettings,
 } from '../services/aiOrchestrationService';
 import {
-  ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Youtube, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download, Share2
+  ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Video, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download, Share2
 } from 'lucide-react';
 import { generateShareLink, copyShareLink } from '../services/shareService';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -459,7 +459,7 @@ const HeroSection: React.FC = () => {
         <img src={generatedImage || theory.imageUrl} alt={`Visualisierung zur Theorie: ${theory.title}`} className={`w-full h-full object-cover transition-opacity duration-700 ${imageLoading ? 'opacity-20' : 'opacity-70'}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19] via-[#0B0F19]/60 to-transparent"></div>
         <div className="absolute top-4 right-4 z-20 flex flex-col md:flex-row gap-2">
-           {theory.videoUrl && <a href={theory.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold font-mono transition-all shadow-neon-red uppercase tracking-wider"><Youtube size={16} /> Deep Dive</a>}
+           {theory.videoUrl && <a href={theory.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold font-mono transition-all shadow-neon-red uppercase tracking-wider"><Video size={16} /> Deep Dive</a>}
            <Button variant="secondary" size="sm" onClick={handleGenerateImage} disabled={imageLoading} isLoading={imageLoading} className="bg-slate-900/80 backdrop-blur-md border-white/20 hover:border-accent-purple shadow-lg">{imageLoading ? t.detail.generating : t.detail.generateImage}</Button>
         </div>
         <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10 md:right-10">

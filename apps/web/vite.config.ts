@@ -203,7 +203,7 @@ export default defineConfig(() => {
             manualChunks: (id) => {
               if (!id.includes('node_modules')) return undefined;
 
-              if (id.includes('react') || id.includes('react-dom') || id.includes('react-router') || id.includes('react-redux') || id.includes('@reduxjs') || id.includes('redux-persist') || id.includes('redux-undo') || id.includes('react-error-boundary') || id.includes('@remix-run') || id.includes('/redux/') || id.includes('redux-thunk') || id.includes('/scheduler/') || id.includes('/immer/') || id.includes('/reselect/') || id.includes('use-sync-external-store') || id.includes('es-toolkit')) {
+              if (id.includes('react') || id.includes('react-dom') || id.includes('react-router') || id.includes('react-redux') || id.includes('@reduxjs') || id.includes('redux-persist') || id.includes('redux-undo') || id.includes('react-error-boundary') || id.includes('/redux/') || id.includes('redux-thunk') || id.includes('/scheduler/') || id.includes('/immer/') || id.includes('/reselect/') || id.includes('use-sync-external-store') || id.includes('es-toolkit')) {
                 return 'vendor-react';
               }
 

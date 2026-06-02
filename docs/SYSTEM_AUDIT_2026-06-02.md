@@ -23,6 +23,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | E2E | Playwright + `@axe-core/playwright` (`e2e/a11y.spec.ts`), shared `e2e/onboarding.ts` |
 | Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
 | Coverage phase 4 | aiCostService ~96%, aiProviderService ~60%, cryptoGuard ~75%, localFallback status API; global ~62% |
+| P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
 ## Open Backlog (prioritized)
@@ -33,15 +34,15 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 |------|--------|
 | **Global coverage 85%+** | Current ~60% (import-scoped); components excluded by design — needs component/integration tests |
 | **Service gaps** | `databaseService*`, `pdfExportService`, deeper `localFallbackService` / `geminiService` |
-| **`predeploy` without tests** | Add `test:ci` to predeploy or document intentional omission |
+| **`predeploy` without tests** | ~~Add `test:ci` to predeploy~~ ✅ Done — `predeploy` runs lint + typecheck + test:ci + build |
 
 ### P2 — UX & state
 
 | Item | Notes |
 |------|--------|
-| **Persist `ui.activeFileId`** | Not in `uiPersistConfig` whitelist |
-| **Persist `settings.activeTab`** | Not in `rootPersistConfig` whitelist |
-| **Transformers download UX** | `setLoadProgress` not wired to Settings UI (~200 MB first fetch) |
+| **Persist `ui.activeFileId`** | ~~Not in whitelist~~ ✅ `ui_state` v2 |
+| **Persist `settings.activeTab`** | ~~Not in whitelist~~ ✅ `root_settings` v3 |
+| **Transformers download UX** | ~~`setLoadProgress` not wired~~ ✅ `LocalFallbackPanel` in Settings |
 | **Privacy policy versioning** | No re-consent on policy updates |
 
 ### P3 — Infra & hygiene

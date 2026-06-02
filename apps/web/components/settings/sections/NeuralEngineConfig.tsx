@@ -3,6 +3,7 @@ import {
   Zap, Brain, Shield, Server, Globe, Sparkles, Cpu, Activity,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
+import { LocalFallbackPanel } from '../LocalFallbackPanel';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, RangeSlider } from '../SettingsPrimitives';
@@ -161,44 +162,7 @@ export const NeuralEngineConfig: React.FC = () => {
         <ChromeBuiltInPanel modelId={settings.aiModelVersion} />
       )}
 
-      {currentProvider === 'local' && (
-        <div className="bg-gradient-to-br from-violet-950/30 to-slate-950/30 border border-violet-500/30 rounded-xl p-5">
-          <div className="flex items-start gap-3 mb-3">
-            <Sparkles size={20} className="text-violet-400 mt-0.5 shrink-0" />
-            <div>
-              <h4 className="text-sm font-bold text-violet-300 mb-1">
-                {t('settings.neural.localTitle')}
-              </h4>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                {t('settings.neural.localDesc')}
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <div className="text-violet-400 text-lg font-bold">100%</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-wider">
-                {t('settings.neural.statPrivate')}
-              </div>
-            </div>
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <div className="text-violet-400 text-lg font-bold">0€</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-wider">
-                {t('settings.neural.statCost')}
-              </div>
-            </div>
-            <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
-              <div className="text-violet-400 text-lg font-bold">Offline</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-wider">
-                {t('settings.neural.statCapable')}
-              </div>
-            </div>
-          </div>
-          <p className="text-[10px] text-slate-500 mt-3 leading-relaxed">
-            {t('settings.neural.localNote')}
-          </p>
-        </div>
-      )}
+      {currentProvider === 'local' && <LocalFallbackPanel />}
 
       <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">

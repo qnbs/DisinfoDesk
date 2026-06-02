@@ -159,6 +159,11 @@ describe('DatabaseServiceCore', () => {
   beforeEach(() => {
     idb = createVaultIndexedDBMock();
     vi.stubGlobal('BroadcastChannel', MockBroadcastChannel);
+    vi.stubGlobal('IDBKeyRange', {
+      bound: (...args: unknown[]) => ({ bound: args }),
+      lowerBound: (value: unknown) => ({ lower: value }),
+      upperBound: (value: unknown) => ({ upper: value }),
+    });
     vi.stubGlobal('indexedDB', { open: idb.open });
     vi.spyOn(CryptoGuard.prototype, 'encrypt').mockImplementation(async (data) => ({
       ...(data as object),
@@ -247,5 +252,19 @@ describe('DatabaseServiceCore', () => {
     await expect(resultPromise).resolves.toBe('ok');
     expect(attempts).toBe(2);
     vi.useRealTimers();
+  });
+
+  it('query returns paginated items with hasMore flag', async () => {
+    await service.put('analyses', { id: 'q1', title: 'One', timestamp: 1 });
+    await service.put('analyses', { id: 'q2', title: 'Two', timestamp: 2 });
+
+    const page = await service.query<{ id: string; title: string }>('analyses', {
+      limit: 1,
+      orderBy: 'desc',
+    });
+
+    expect(page.items).toHaveLength(1);
+    expect(page.hasMore).toBe(true);
+    expect(page.nextKey).toBeDefined();
   });
 });

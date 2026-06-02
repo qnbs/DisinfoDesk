@@ -18,6 +18,9 @@ describe('DatabaseService', () => {
         estimate: vi.fn().mockResolvedValue({ usage: 2_000_000, quota: 10_000_000 }),
       },
     });
+    vi.stubGlobal('IDBKeyRange', {
+      upperBound: (value: number) => ({ upper: value }),
+    });
     service = new DatabaseService();
   });
 
@@ -109,5 +112,177 @@ describe('DatabaseService', () => {
 
     const removed = await service.cleanupExpiredRecords();
     expect(removed).toBe(0);
+  });
+
+  it('cleanupExpiredRecords deletes expired rows and broadcasts count', async () => {
+    const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
+    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+      let deleted = false;
+      const mockStore = {
+        indexNames: { contains: (name: string) => name === 'expiresAt' },
+        index: () => ({
+          openCursor: () => {
+            const req = {
+              result: null as IDBCursorWithValue | null,
+              onsuccess: null as (() => void) | null,
+              onerror: null as (() => void) | null,
+            };
+            queueMicrotask(() => {
+              if (!deleted) {
+                deleted = true;
+                req.result = {
+                  delete: vi.fn(),
+                  continue: () => {
+                    req.result = null;
+                    req.onsuccess?.();
+                  },
+                } as unknown as IDBCursorWithValue;
+              } else {
+                req.result = null;
+              }
+              req.onsuccess?.();
+            });
+            return req;
+          },
+        }),
+      };
+      await callback([mockStore as never]);
+    });
+
+    const removed = await service.cleanupExpiredRecords();
+    expect(removed).toBeGreaterThan(0);
+    expect(postSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'cleanup' }));
+  });
+
+  it('warns when quota exceeds threshold', async () => {
+    vi.stubGlobal('navigator', {
+      storage: {
+        estimate: vi.fn().mockResolvedValue({ usage: 9_000_000, quota: 10_000_000 }),
+      },
+    });
+    const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const quota = await service.checkQuota();
+    expect(quota.percentage).toBeGreaterThan(0.8);
+    expect(postSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'quota_warning' }));
+    warnSpy.mockRestore();
+  });
+
+  it('getPerformanceMetrics computes averages from metrics', () => {
+    service['metrics'].transactionCount = 4;
+    service['metrics'].totalTransactionTime = 200;
+    service['metrics'].cacheHits = 3;
+    service['metrics'].cacheMisses = 1;
+    service['metrics'].lastCleanup = 123;
+    service['metrics'].expiredRecords = 5;
+
+    const metrics = service.getPerformanceMetrics();
+    expect(metrics.averageTransactionTime).toBe(50);
+    expect(metrics.cacheHitRate).toBeCloseTo(0.75);
+    expect(metrics.expiredRecords).toBe(5);
+  });
+
+  it('getStorageStats aggregates record counts and quota', async () => {
+    const mockDb = {
+      objectStoreNames: ['analyses', 'chats'] as unknown as DOMStringList,
+    };
+    vi.spyOn(service, 'ensureDBOpen').mockResolvedValue(mockDb as unknown as IDBDatabase);
+    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+      const mockStore = {
+        count: () => {
+          const req = {
+            result: 2,
+            onsuccess: null as (() => void) | null,
+            onerror: null as (() => void) | null,
+          };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        },
+        openCursor: () => {
+          const req = {
+            result: null as IDBCursorWithValue | null,
+            onsuccess: null as (() => void) | null,
+          };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        },
+      };
+      return callback([mockStore as never]);
+    });
+
+    const stats = await service.getStorageStats();
+    expect(stats.totalRecords).toBe(4);
+    expect(stats.encrypted).toBe(true);
+    expect(stats.quotaUsage).toBeCloseTo(0.2, 1);
+  });
+
+  it('delegates media, chat, and satire convenience methods', async () => {
+    const putSpy = vi.spyOn(service, 'put').mockResolvedValue(undefined);
+    const getSpy = vi.spyOn(service, 'get').mockResolvedValue({ id: 'm1' });
+
+    await service.saveMediaAnalysis({ id: 'm1' } as never);
+    await service.saveChat({ id: 'c1' } as never);
+    await service.saveSatire({ id: 's1' } as never);
+    await service.getMediaAnalysis('m1');
+
+    expect(putSpy).toHaveBeenCalledWith('media_analyses', { id: 'm1' });
+    expect(putSpy).toHaveBeenCalledWith('chats', { id: 'c1' });
+    expect(putSpy).toHaveBeenCalledWith('satires', { id: 's1' });
+    expect(getSpy).toHaveBeenCalledWith('media_analyses', 'm1');
+  });
+
+  it('clear wipes store and broadcasts', async () => {
+    const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
+    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+      const mockStore = {
+        clear: () => {
+          const req = { onsuccess: null as (() => void) | null, onerror: null as (() => void) | null };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        },
+      };
+      await callback([mockStore as never]);
+    });
+
+    await service.clear('analyses');
+    expect(postSpy).toHaveBeenCalledWith(expect.objectContaining({ op: 'clear', storeName: 'analyses' }));
+  });
+
+  it('deleteBatch removes ids and broadcasts count', async () => {
+    const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
+    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+      const mockStore = {
+        delete: (_id: string) => {
+          const req = { onsuccess: null as (() => void) | null, onerror: null as (() => void) | null };
+          queueMicrotask(() => req.onsuccess?.());
+          return req;
+        },
+      };
+      await callback([mockStore as never]);
+    });
+
+    await service.deleteBatch('chats', ['c1', 'c2']);
+    expect(postSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ op: 'deleteBatch', storeName: 'chats', count: 2 }),
+    );
+  });
+
+  it('saveImageBlob stores decoded blob payload', async () => {
+    const tinyPng =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const putSpy = vi.spyOn(service, 'put').mockResolvedValue(undefined);
+
+    await service.saveImageBlob('img-1', tinyPng);
+    expect(putSpy).toHaveBeenCalledWith(
+      'blob_storage',
+      expect.objectContaining({ id: 'img-1', mimeType: 'image/png', refCount: 1 }),
+    );
+  });
+
+  it('getImageBlob returns null when record missing', async () => {
+    vi.spyOn(service, 'get').mockResolvedValue(undefined);
+    const result = await service.getImageBlob('missing');
+    expect(result).toBeNull();
   });
 });

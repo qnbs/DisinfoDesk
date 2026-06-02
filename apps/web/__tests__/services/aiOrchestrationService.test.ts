@@ -70,8 +70,11 @@ const mockTheory: Theory = {
 };
 
 describe('aiOrchestrationService', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    const { dbService } = await import('../../services/dbService');
+    vi.mocked(dbService.getAnalysis).mockResolvedValue(null);
+    vi.mocked(dbService.saveAnalysis).mockResolvedValue(undefined);
   });
 
   describe('aiConfigFromSettings', () => {
@@ -299,6 +302,184 @@ describe('aiOrchestrationService', () => {
 
       expect(result.fullDescription).toBe('Cached');
       expect(analyzeTheoryWithGemini).not.toHaveBeenCalled();
+    });
+
+    it('uses local provider path for analyzeTheoryRouted', async () => {
+      const { analyzeTheoryLocally } = await import('../../services/localFallbackService');
+      vi.mocked(analyzeTheoryLocally).mockResolvedValue({
+        fullDescription: 'Local analysis',
+        originStory: 'Local origin',
+        debunking: 'Local debunk',
+        scientificConsensus: 'Local consensus',
+        sources: ['Local source'],
+      });
+
+      const result = await analyzeTheoryRouted(
+        mockTheory,
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'local' })
+      );
+
+      expect(analyzeTheoryLocally).toHaveBeenCalled();
+      expect(result.fullDescription).toBe('Local analysis');
+      expect(result.sources[0]?.sourceType).toBe('LOCAL');
+    });
+
+    it('uses chrome built-in for chrome provider', async () => {
+      const { generateChromeBuiltInText } = await import('../../services/chromeBuiltInService');
+      vi.mocked(generateChromeBuiltInText).mockResolvedValue(
+        JSON.stringify({
+          fullDescription: 'Chrome analysis',
+          originStory: 'C',
+          debunking: 'D',
+          scientificConsensus: 'S',
+          sources: [{ title: 'Chrome ref' }],
+        })
+      );
+
+      const result = await analyzeTheoryRouted(
+        mockTheory,
+        'de',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'chrome' })
+      );
+
+      expect(generateChromeBuiltInText).toHaveBeenCalled();
+      expect(result.fullDescription).toBe('Chrome analysis');
+    });
+
+    it('falls back to local when xai provider fails', async () => {
+      const { analyzeTheoryLocally } = await import('../../services/localFallbackService');
+      vi.mocked(callProvider).mockRejectedValue(new Error('Network down'));
+      vi.mocked(analyzeTheoryLocally).mockResolvedValue({
+        fullDescription: 'Fallback analysis',
+        originStory: 'F',
+        debunking: 'D',
+        scientificConsensus: 'S',
+        sources: [],
+      });
+
+      const result = await analyzeTheoryRouted(
+        mockTheory,
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+      );
+
+      expect(result.fullDescription).toBe('Fallback analysis');
+    });
+
+    it('handles invalid JSON from provider with graceful parse fallback', async () => {
+      vi.mocked(callProvider).mockResolvedValue({
+        text: 'not valid json at all',
+        model: 'grok-2',
+      });
+
+      const result = await analyzeTheoryRouted(
+        mockTheory,
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+      );
+
+      expect(result.fullDescription).toContain('not valid json');
+    });
+  });
+
+  describe('enhanceTheoryContentRouted — additional modes', () => {
+    it('routes RED_TEAM through callProvider for xai', async () => {
+      vi.mocked(callProvider).mockResolvedValue({
+        text: 'Red team critique',
+        model: 'grok-2',
+      });
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'RED_TEAM',
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+      );
+
+      expect(callProvider).toHaveBeenCalled();
+      expect(result).toBe('Red team critique');
+    });
+
+    it('uses chrome for TAGS mode and returns empty array on invalid JSON', async () => {
+      const { generateChromeBuiltInText } = await import('../../services/chromeBuiltInService');
+      vi.mocked(generateChromeBuiltInText).mockResolvedValue('not-json');
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'TAGS',
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'chrome' })
+      );
+
+      expect(generateChromeBuiltInText).toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+
+    it('uses local provider for EXPAND mode', async () => {
+      const { generateTextLocally } = await import('../../services/localFallbackService');
+      vi.mocked(generateTextLocally).mockResolvedValue({ text: 'Locally expanded' });
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'EXPAND',
+        'de',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'local' })
+      );
+
+      expect(generateTextLocally).toHaveBeenCalled();
+      expect(result).toBe('Locally expanded');
+    });
+
+    it('returns empty tags when ollama returns invalid TAGS JSON', async () => {
+      vi.mocked(callProvider).mockResolvedValue({
+        text: 'broken',
+        model: 'llama3',
+      });
+
+      const result = await enhanceTheoryContentRouted(
+        'Title',
+        'Draft',
+        'TAGS',
+        'en',
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'ollama' })
+      );
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('generateSatireRouted — error fallback', () => {
+    it('falls back to local satire when callProvider fails', async () => {
+      const { generateSatireLocally } = await import('../../services/localFallbackService');
+      vi.mocked(callProvider).mockRejectedValue(new Error('Provider offline'));
+      vi.mocked(generateSatireLocally).mockResolvedValue({
+        title: 'Fallback Satire',
+        content: 'Offline content',
+      });
+
+      const result = await generateSatireRouted(
+        'en',
+        { topic: 'Pizza' },
+        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+      );
+
+      expect(result.title).toBe('Fallback Satire');
+    });
+
+    it('re-throws RATE_LIMIT errors without local fallback', async () => {
+      vi.mocked(callProvider).mockRejectedValue(new Error('RATE_LIMIT exceeded'));
+
+      await expect(
+        generateSatireRouted(
+          'en',
+          { topic: 'Pizza' },
+          aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
+        )
+      ).rejects.toThrow(/RATE_LIMIT/);
     });
   });
 });

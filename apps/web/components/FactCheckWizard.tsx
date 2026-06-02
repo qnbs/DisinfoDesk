@@ -30,7 +30,7 @@ interface WizardState {
 // --- 1. Logic Hook ---
 
 const useWizardLogic = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
   const theories = language === 'de' ? THEORIES_DE_FULL : THEORIES_EN_FULL;
@@ -166,7 +166,7 @@ const useWizardLogic = () => {
     state, selectedTheory, filteredTheories, analysis, analysisLoading, analysisError,
     steps, currentStepIndex, progressPercent, stepLabels, canGoNext, savedId,
     searchQuery, setSearchQuery, selectTheory, goNext, goBack, handleExportJSON,
-    handleSaveAnalysis, handleReset, navigate, t, language, settings
+    handleSaveAnalysis, handleReset, navigate, language, settings
   };
 };
 

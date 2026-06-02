@@ -8,6 +8,7 @@ const LazyAuthorInfluenceRadar = lazy(() => import('./charts/LazyAuthorInfluence
 import { MEDIA_ITEMS } from '../constants';
 import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
@@ -23,7 +24,8 @@ import { RootState } from '../store/store';
 // --- 1. Logic Hook ---
 
 const useAuthorDetailLogic = () => {
-    const { t, language } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const { authorId } = useParams<{ authorId: string }>();
     
@@ -84,7 +86,7 @@ const TimelineVisualizer: React.FC<{ timeline: Author['timeline'] }> = ({ timeli
     return (
         <div className="mt-6 border-t border-slate-800 pt-6">
             <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                <History size={12} /> {t.authors.detail.temporalActivity}
+                <History size={12} /> {t('authors.detail.temporalActivity')}
             </h4>
             <div className="space-y-2">
                 {timeline.map((entry, index) => (
@@ -114,12 +116,12 @@ const PsychProfileView: React.FC = () => {
         return (
             <div className="h-[400px] flex flex-col items-center justify-center bg-slate-900/30 border border-slate-800 rounded-xl text-center p-8">
                 <Brain size={48} className="text-slate-700 mb-4" />
-                <h3 className="text-lg font-bold text-white mb-2">{t.authors.detail.neuralRequired}</h3>
+                <h3 className="text-lg font-bold text-white mb-2">{t('authors.detail.neuralRequired')}</h3>
                 <p className="text-slate-400 text-sm mb-6 max-w-sm">
-                    {t.authors.detail.neuralRequiredDesc}
+                    {t('authors.detail.neuralRequiredDesc')}
                 </p>
                 <Button onClick={runPsychProfile} icon={<Fingerprint size={16} />} className="shadow-neon-cyan">
-                    {t.authors.detail.initiateScan}
+                    {t('authors.detail.initiateScan')}
                 </Button>
             </div>
         );
@@ -131,7 +133,7 @@ const PsychProfileView: React.FC = () => {
             
             <div className="flex items-center justify-between mb-8 border-b border-slate-800 pb-4">
                 <h3 className="text-sm font-bold text-accent-purple uppercase tracking-widest flex items-center gap-2">
-                    <Activity size={16} /> {t.authors.detail.cognitiveForensics}
+                    <Activity size={16} /> {t('authors.detail.cognitiveForensics')}
                 </h3>
                 <Badge label={profileData.verdict} className="bg-red-950/50 text-red-500 border-red-900 animate-pulse" />
             </div>
@@ -140,22 +142,22 @@ const PsychProfileView: React.FC = () => {
                 {/* Stats */}
                 <div className="space-y-6">
                     <div>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t.authors.detail.rhetoricIntensity}</div>
+                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t('authors.detail.rhetoricIntensity')}</div>
                         <div className="h-2 bg-slate-900 rounded-full overflow-hidden"><div className="h-full bg-purple-500" style={{width: `${profileData.rhetoric}%`}}></div></div>
                     </div>
                     <div>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t.authors.detail.logicalConsistency}</div>
+                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t('authors.detail.logicalConsistency')}</div>
                         <div className="h-2 bg-slate-900 rounded-full overflow-hidden"><div className="h-full bg-blue-500" style={{width: `${profileData.logic}%`}}></div></div>
                     </div>
                     <div>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t.authors.detail.emotionalManipulation}</div>
+                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t('authors.detail.emotionalManipulation')}</div>
                         <div className="h-2 bg-slate-900 rounded-full overflow-hidden"><div className="h-full bg-red-500" style={{width: `${profileData.emotion}%`}}></div></div>
                     </div>
                 </div>
 
                 {/* Traits */}
                 <div className="md:col-span-2 bg-slate-900/50 rounded-lg p-4 border border-slate-800">
-                    <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t.authors.detail.detectedPatterns}</h4>
+                    <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.detectedPatterns')}</h4>
                     <div className="flex flex-wrap gap-2">
                         {profileData.trait.map((t: string, i: number) => (
                             <div key={i} className="px-3 py-2 bg-slate-950 border border-slate-700 rounded text-xs font-mono text-slate-300 flex items-center gap-2">
@@ -164,7 +166,7 @@ const PsychProfileView: React.FC = () => {
                         ))}
                     </div>
                     <div className="mt-4 text-xs text-slate-400 font-mono leading-relaxed p-3 bg-black/40 rounded border-l-2 border-accent-purple">
-                        "{t.authors.detail.profileInsightQuote}"
+                        "{t('authors.detail.profileInsightQuote')}"
                     </div>
                 </div>
             </div>
@@ -180,15 +182,15 @@ const InfluenceRadar: React.FC<{ author: Author }> = ({ author }) => {
     const controversy = Math.min(100, Math.max(20, Math.round(author.controversiesAndDebunkings.length * 25)));
 
     const radarData = useMemo(() => [
-        { subject: t.authors.detail.rhetoric, value: rhetoric },
-        { subject: t.authors.detail.reach, value: reach },
-        { subject: t.authors.detail.persistence, value: persistence },
-        { subject: t.authors.detail.controversy, value: controversy },
+        { subject: t('authors.detail.rhetoric'), value: rhetoric },
+        { subject: t('authors.detail.reach'), value: reach },
+        { subject: t('authors.detail.persistence'), value: persistence },
+        { subject: t('authors.detail.controversy'), value: controversy },
     ], [t, rhetoric, reach, persistence, controversy]);
 
     return (
         <Card className="p-6 border-slate-800 bg-slate-900/50">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t.authors.detail.influenceRadar}</h4>
+            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.influenceRadar')}</h4>
             <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="w-full sm:w-44 h-44 shrink-0">
                     <ChartSuspense minHeight={176}>
@@ -196,10 +198,10 @@ const InfluenceRadar: React.FC<{ author: Author }> = ({ author }) => {
                     </ChartSuspense>
                 </div>
                 <div className="text-xs text-slate-400 space-y-2 font-mono">
-                    <div>{t.authors.detail.rhetoric}: {rhetoric}</div>
-                    <div>{t.authors.detail.reach}: {reach}</div>
-                    <div>{t.authors.detail.persistence}: {persistence}</div>
-                    <div>{t.authors.detail.controversy}: {controversy}</div>
+                    <div>{t('authors.detail.rhetoric')}: {rhetoric}</div>
+                    <div>{t('authors.detail.reach')}: {reach}</div>
+                    <div>{t('authors.detail.persistence')}: {persistence}</div>
+                    <div>{t('authors.detail.controversy')}: {controversy}</div>
                 </div>
             </div>
         </Card>
@@ -214,7 +216,7 @@ const RelatedMediaCarousel: React.FC = () => {
 
     return (
         <Card className="p-6 border-slate-800 bg-slate-900/50">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-4">{t.authors.detail.relatedMedia}</h4>
+            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-4">{t('authors.detail.relatedMedia')}</h4>
             <div className="flex gap-3 overflow-x-auto pb-2">
                 {relatedMedia.map((item) => (
                     <button
@@ -245,19 +247,19 @@ const DetailHeader: React.FC = () => {
     return (
         <PageHeader 
             title={author.name}
-            subtitle={`${t.authors.detail.dossierPrefix}: ${author.id.toUpperCase()}`}
+            subtitle={`${t('authors.detail.dossierPrefix')}: ${author.id.toUpperCase()}`}
             icon={User}
-            status={t.authors.detail.classifiedStatus}
+            status={t('authors.detail.classifiedStatus')}
             statusColor="bg-purple-500"
             visualizerState="BUSY"
-            actions={<Button variant="ghost" onClick={onBack} size="sm" icon={<ArrowLeft size={16} />}>{t.detail.back}</Button>}
+            actions={<Button variant="ghost" onClick={onBack} size="sm" icon={<ArrowLeft size={16} />}>{t('detail.back')}</Button>}
         />
     );
 };
 
 const DetailContent: React.FC = () => {
     const { author, activeTab, setActiveTab, t, language, onSearchRelated } = useAuthorDetail();
-    if (!author) return <div className="text-center p-20 text-red-500 font-mono">{t.authors.detail.fileMissing}</div>;
+    if (!author) return <div className="text-center p-20 text-red-500 font-mono">{t('authors.detail.fileMissing')}</div>;
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-fade-in">
@@ -276,12 +278,12 @@ const DetailContent: React.FC = () => {
                     </div>
                     <div className="p-6 space-y-6 relative bg-slate-900">
                         <div className="flex justify-between items-center pb-4 border-b border-slate-800">
-                            <span className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Zap size={14} className="text-yellow-500"/> {t.authors.detail.influence}</span>
+                            <span className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Zap size={14} className="text-yellow-500"/> {t('authors.detail.influence')}</span>
                             <div className="text-2xl font-black text-white font-display">{author.influenceLevel} <span className="text-sm text-slate-600 font-mono">/100</span></div>
                         </div>
                         
                         <div>
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2"><Book size={12}/> {t.authors.works}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2"><Book size={12}/> {t('authors.works')}</h4>
                             <ul className="space-y-2">
                                 {author.notableWorks.map((work, i) => (
                                     <li key={i} className="text-sm text-slate-300 pl-3 border-l-2 border-slate-700 hover:border-accent-cyan hover:text-white transition-colors cursor-default py-1">
@@ -300,8 +302,8 @@ const DetailContent: React.FC = () => {
             {/* Right Column: Tabs & Content */}
             <div className="lg:col-span-8">
                 <div className="flex gap-1 mb-6 border-b border-slate-800 overflow-x-auto">
-                    <button onClick={() => setActiveTab('BIO')} className={`px-4 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${activeTab === 'BIO' ? 'border-accent-cyan text-accent-cyan' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>{t.authors.detail.tabBiography}</button>
-                    <button onClick={() => setActiveTab('PSYCH')} className={`px-4 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-purple focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${activeTab === 'PSYCH' ? 'border-accent-purple text-accent-purple' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>{t.authors.detail.tabPsych}</button>
+                    <button onClick={() => setActiveTab('BIO')} className={`px-4 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${activeTab === 'BIO' ? 'border-accent-cyan text-accent-cyan' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>{t('authors.detail.tabBiography')}</button>
+                    <button onClick={() => setActiveTab('PSYCH')} className={`px-4 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-purple focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${activeTab === 'PSYCH' ? 'border-accent-purple text-accent-purple' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>{t('authors.detail.tabPsych')}</button>
                 </div>
 
                 {activeTab === 'BIO' && (
@@ -311,20 +313,20 @@ const DetailContent: React.FC = () => {
                         </Card>
                         <Card variant="glass" className="p-8">
                             <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none"><Globe size={120} /></div>
-                            <h3 className="text-lg font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2"><User size={20} className="text-accent-cyan"/> {t.authors.detail.profileSummary}</h3>
+                            <h3 className="text-lg font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2"><User size={20} className="text-accent-cyan"/> {t('authors.detail.profileSummary')}</h3>
                             <div className="prose prose-invert max-w-none text-slate-300 leading-loose font-sans text-base">
                                 <p className="whitespace-pre-line">{language === 'de' ? (author.fullBioDe || author.fullBio) : (author.fullBioEn || author.fullBio)}</p>
                             </div>
                         </Card>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Card className="p-6 border-slate-800 bg-slate-900/50">
-                                <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t.authors.detail.focusAreas}</h4>
+                                <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.focusAreas')}</h4>
                                 <div className="flex flex-wrap gap-2">
                                     {author.focusAreas.map(area => <Badge key={area} label={area} className="bg-slate-800 border-slate-700 text-slate-400" />)}
                                 </div>
                             </Card>
                             <Card className="p-6 bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800 flex items-center justify-center">
-                                <Button variant="secondary" size="sm" icon={<Search size={14} />} className="text-xs" onClick={onSearchRelated}>{t.authors.detail.searchDatabaseForAuthor}</Button>
+                                <Button variant="secondary" size="sm" icon={<Search size={14} />} className="text-xs" onClick={onSearchRelated}>{t('authors.detail.searchDatabaseForAuthor')}</Button>
                             </Card>
                         </div>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
@@ -353,7 +355,7 @@ const DetailContent: React.FC = () => {
                             </div>
                         </Card>
                         <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t.authors.detail.factCheckLearning}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.factCheckLearning')}</h4>
                             <p className="text-sm text-slate-300 mb-3">{language === 'de' ? author.factCheckNoteDe : author.factCheckNoteEn}</p>
                             <p className="text-xs text-slate-400 mb-2">{language === 'de' ? author.whyItSpreadsDe : author.whyItSpreadsEn}</p>
                             <p className="text-xs text-accent-cyan">{language === 'de' ? author.learningPromptDe : author.learningPromptEn}</p>

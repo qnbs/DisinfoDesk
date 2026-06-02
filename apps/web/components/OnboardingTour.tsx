@@ -5,6 +5,7 @@ import { completeOnboarding, setLanguage as setReduxLanguage, updateSetting } fr
 import { Button, Card } from './ui/Common';
 import { Terminal, ArrowRight, ShieldCheck, Search, MessageSquare, LayoutDashboard, Globe, Check, AlertTriangle, FileText } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 
 interface Step {
   id: number;
@@ -19,7 +20,8 @@ interface Step {
 const useOnboardingLogic = () => {
   const dispatch = useAppDispatch();
   const hasSeenOnboarding = useAppSelector(state => state.settings.config.hasSeenOnboarding);
-  const { t, language, setLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const { t } = useTranslation();
   const [stepIndex, setStepIndex] = useState(0);
   const [isBooting, setIsBooting] = useState(!hasSeenOnboarding);
   const [coords, setCoords] = useState<{top: number, left: number, width: number, height: number} | null>(null);
@@ -29,8 +31,8 @@ const useOnboardingLogic = () => {
   const TOUR_STEPS: Step[] = useMemo(() => [
     {
       id: 0,
-      title: t.onboarding.step0.title,
-      message: t.onboarding.step0.msg,
+      title: t('onboarding.step0.title'),
+      message: t('onboarding.step0.msg'),
       icon: <Globe size={32} className="text-white" />,
     },
     {
@@ -51,28 +53,28 @@ const useOnboardingLogic = () => {
     },
     {
       id: 3,
-      title: t.onboarding.step1.title,
-      message: t.onboarding.step1.msg,
+      title: t('onboarding.step1.title'),
+      message: t('onboarding.step1.msg'),
       icon: <Terminal size={32} className="text-accent-cyan" />,
     },
     {
       id: 4,
-      title: t.onboarding.step2.title,
-      message: t.onboarding.step2.msg,
+      title: t('onboarding.step2.title'),
+      message: t('onboarding.step2.msg'),
       icon: <LayoutDashboard size={32} className="text-accent-purple" />,
       highlightId: "nav-sidebar"
     },
     {
       id: 5,
-      title: t.onboarding.step3.title,
-      message: t.onboarding.step3.msg,
+      title: t('onboarding.step3.title'),
+      message: t('onboarding.step3.msg'),
       icon: <Search size={32} className="text-accent-cyan" />,
       highlightId: "nav-search"
     },
     {
       id: 6,
-      title: t.onboarding.step4.title,
-      message: t.onboarding.step4.msg,
+      title: t('onboarding.step4.title'),
+      message: t('onboarding.step4.msg'),
       icon: <MessageSquare size={32} className="text-green-400" />,
       highlightId: "nav-chat"
     }
@@ -476,11 +478,11 @@ const TourCard: React.FC = () => {
                         <div className="flex gap-3 w-full mt-2">
                             {canSkip && (
                             <Button variant="ghost" onClick={handleSkip} className="flex-1 text-xs text-slate-500 hover:text-white uppercase tracking-wider">
-                                {t.onboarding.skip}
+                                {t('onboarding.skip')}
                             </Button>
                             )}
                             <Button variant="primary" onClick={handleNext} disabled={!canProceed} className={`${canSkip ? 'flex-[2]' : 'flex-1'} shadow-neon-cyan ${!canProceed ? 'opacity-40 cursor-not-allowed' : ''}`} icon={stepIndex === TOUR_STEPS.length - 1 ? <ShieldCheck size={16}/> : <ArrowRight size={16}/>}>
-                                {stepIndex === TOUR_STEPS.length - 1 ? t.onboarding.init : t.onboarding.next}
+                                {stepIndex === TOUR_STEPS.length - 1 ? t('onboarding.init') : t('onboarding.next')}
                             </Button>
                         </div>
                     </div>

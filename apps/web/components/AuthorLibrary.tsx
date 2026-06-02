@@ -3,6 +3,7 @@ import React, {
 } from 'react';
 import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import {
   PageFrame, PageHeader, Card, Badge, EmptyState, Button
 } from './ui/Common';
@@ -24,7 +25,8 @@ type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 // 3D Tilt Card Effect (Optimized)
 const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
     const cardRef = useRef<HTMLDivElement>(null);
-    const { language, t } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const rafRef = useRef<number | null>(null);
 
     const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -101,7 +103,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                         </div>
                         {author.influenceLevel >= 85 && (
                             <div className="text-[9px] font-bold text-red-400 border border-red-500/30 px-2 py-0.5 rounded bg-red-950/20 animate-pulse">
-                                {t.authors.highImpact}
+                                {t('authors.highImpact')}
                             </div>
                         )}
                     </div>
@@ -133,7 +135,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                     <div className="pt-3 border-t border-slate-800/50 flex justify-between items-center text-[10px] font-mono text-slate-500">
                         <span className="flex items-center gap-1">
                             <Activity size={10} className="text-accent-purple" />
-                            {t.authors.influenceIndexShort}
+                            {t('authors.influenceIndexShort')}
                         </span>
                         <div className="flex items-center gap-2">
                             <div className="w-16 h-1 bg-slate-800 rounded-full overflow-hidden">
@@ -153,7 +155,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
 
 // Network Graph Component
 const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void }> = React.memo(({ authors, onSelect }) => {
-    const { t } = useLanguage();
+    const { t } = useTranslation();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(true);
@@ -303,8 +305,8 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none"></div>
             <canvas ref={canvasRef} className="block w-full h-full cursor-crosshair relative z-10" role="img" aria-label="Network graph showing connections between conspiracy theory authors" />
             <div className="absolute bottom-4 left-4 p-3 bg-slate-900/80 backdrop-blur rounded border border-slate-700 text-[10px] font-mono text-slate-400 pointer-events-none z-20">
-                <div className="flex items-center gap-2 mb-1"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> {t.authors.standardNode}</div>
-                <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-red-500"></div> {t.authors.highInfluenceNode}</div>
+                <div className="flex items-center gap-2 mb-1"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> {t('authors.standardNode')}</div>
+                <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-red-500"></div> {t('authors.highInfluenceNode')}</div>
             </div>
         </div>
     );
@@ -313,7 +315,8 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
 // --- 1. Logic Hook ---
 
 const useAuthorLibraryLogic = () => {
-    const { t, language } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const authors = useAppSelector((state: RootState) => selectAllAuthors(state));
     const [searchTerm, setSearchTerm] = useState('');
@@ -326,11 +329,11 @@ const useAuthorLibraryLogic = () => {
 
     // Dynamic Category Config using translations
     const categoryConfig = useMemo(() => ({
-        ALL: { label: t.authors.cats.all, icon: <Users size={14} />, keywords: [], color: 'text-slate-400' },
-        COSMIC: { label: t.authors.cats.cosmic, icon: <Rocket size={14} />, keywords: ['Aliens', 'UFOs', 'Space', 'Mars', 'Nibiru'], color: 'text-purple-400' },
-        SYSTEM: { label: t.authors.cats.system, icon: <GlobeLock size={14} />, keywords: ['NWO', 'Deep State', 'Elite', 'Globalism'], color: 'text-red-400' },
-        HISTORY: { label: t.authors.cats.history, icon: <Landmark size={14} />, keywords: ['History', 'Banking', 'Economics', 'Wall Street'], color: 'text-yellow-400' },
-        ESOTERIC: { label: t.authors.cats.esoteric, icon: <Ghost size={14} />, keywords: ['Occult', 'Spirituality', 'Cryptozoology', 'Magic'], color: 'text-cyan-400' }
+        ALL: { label: t('authors.cats.all'), icon: <Users size={14} />, keywords: [], color: 'text-slate-400' },
+        COSMIC: { label: t('authors.cats.cosmic'), icon: <Rocket size={14} />, keywords: ['Aliens', 'UFOs', 'Space', 'Mars', 'Nibiru'], color: 'text-purple-400' },
+        SYSTEM: { label: t('authors.cats.system'), icon: <GlobeLock size={14} />, keywords: ['NWO', 'Deep State', 'Elite', 'Globalism'], color: 'text-red-400' },
+        HISTORY: { label: t('authors.cats.history'), icon: <Landmark size={14} />, keywords: ['History', 'Banking', 'Economics', 'Wall Street'], color: 'text-yellow-400' },
+        ESOTERIC: { label: t('authors.cats.esoteric'), icon: <Ghost size={14} />, keywords: ['Occult', 'Spirituality', 'Cryptozoology', 'Magic'], color: 'text-cyan-400' }
     }), [t]);
 
     useEffect(() => {
@@ -405,16 +408,16 @@ const LibraryHeader: React.FC = React.memo(() => {
     
     return (
         <PageHeader 
-            title={t.authors.title}
-            subtitle={t.authors.subtitle}
+            title={t('authors.title')}
+            subtitle={t('authors.subtitle')}
             icon={Feather}
-            status={`${totalCount} ${t.authors.indexed}`}
+            status={`${totalCount} ${t('authors.indexed')}`}
             visualizerState="IDLE"
             actions={
                 <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
-                    <button onClick={() => setViewMode('GRID')} aria-label={t.authors.viewGrid} className={`p-2 rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><LayoutGrid size={16} /></button>
-                    <button onClick={() => setViewMode('LIST')} aria-label={t.authors.viewList} className={`p-2 rounded transition-colors ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><List size={16} /></button>
-                    <button onClick={() => setViewMode('NETWORK')} aria-label={t.authors.viewNetwork} className={`p-2 rounded transition-colors ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><Network size={16} /></button>
+                    <button onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} className={`p-2 rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><LayoutGrid size={16} /></button>
+                    <button onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} className={`p-2 rounded transition-colors ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><List size={16} /></button>
+                    <button onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} className={`p-2 rounded transition-colors ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><Network size={16} /></button>
                 </div>
             }
         >
@@ -423,12 +426,12 @@ const LibraryHeader: React.FC = React.memo(() => {
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent-cyan transition-colors" size={16} />
                     <input 
                         type="text" 
-                        placeholder={t.authors.searchPlaceholder}
+                        placeholder={t('authors.searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-600"
                     />
-                    {searchTerm && <button onClick={() => setSearchTerm('')} aria-label={t.authors.clearSearch} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-white rounded-full hover:bg-slate-800"><X size={14} /></button>}
+                    {searchTerm && <button onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-white rounded-full hover:bg-slate-800"><X size={14} /></button>}
                 </div>
                 
                 <div className="relative">
@@ -460,7 +463,7 @@ const LibraryContent: React.FC = () => {
     const { displayAuthors, filteredAuthors, viewMode, hasMore, handleLoadMore, activeCategory, searchTerm, featuredAuthor, onNavigateToDetail, t } = useAuthorLibrary();
 
     if (displayAuthors.length === 0) {
-        return <div className="py-20"><EmptyState title={t.authors.notFound} description={t.authors.notFoundDesc} icon={Users} /></div>;
+        return <div className="py-20"><EmptyState title={t('authors.notFound')} description={t('authors.notFoundDesc')} icon={Users} /></div>;
     }
 
     return (
@@ -476,11 +479,11 @@ const LibraryContent: React.FC = () => {
                 >
                     <div className="absolute inset-0 bg-slate-900 opacity-50"><img src={featuredAuthor.imageUrl} alt={`Feature-Porträt von ${featuredAuthor.name}`} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" /></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-transparent" />
-                    <div className="absolute top-4 right-4 bg-black/60 backdrop-blur border border-accent-purple/30 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-purple flex items-center gap-2"><Star size={12} className="fill-accent-purple" /> {t.authors.featuredChoice}</div>
+                    <div className="absolute top-4 right-4 bg-black/60 backdrop-blur border border-accent-purple/30 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-purple flex items-center gap-2"><Star size={12} className="fill-accent-purple" /> {t('authors.featuredChoice')}</div>
                     <div className="relative z-10 p-8 md:p-12 max-w-3xl">
-                        <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /><span className="text-slate-400 font-mono text-xs flex items-center gap-1"><Zap size={12} className="text-yellow-500" /> {t.authors.influenceShort}: {featuredAuthor.influenceLevel}%</span></div>
+                        <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /><span className="text-slate-400 font-mono text-xs flex items-center gap-1"><Zap size={12} className="text-yellow-500" /> {t('authors.influenceShort')}: {featuredAuthor.influenceLevel}%</span></div>
                         <h2 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter drop-shadow-md">{featuredAuthor.name}</h2>
-                        <Button variant="secondary" icon={<ArrowRight size={16} />}>{t.authors.viewDossier}</Button>
+                        <Button variant="secondary" icon={<ArrowRight size={16} />}>{t('authors.viewDossier')}</Button>
                     </div>
                 </div>
             )}
@@ -503,7 +506,7 @@ const LibraryContent: React.FC = () => {
                                 >
                                     <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt={`Avatar von ${author.name}`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
                                     <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-500 font-mono">{author.lifespan} • {author.nationality}</div></div>
-                                    <div className="text-[9px] font-mono text-slate-600 group-hover:text-accent-purple">{author.influenceLevel}% {t.authors.influenceShort}</div>
+                                    <div className="text-[9px] font-mono text-slate-600 group-hover:text-accent-purple">{author.influenceLevel}% {t('authors.influenceShort')}</div>
                                 </div>
                             )
                     ))}
@@ -511,7 +514,7 @@ const LibraryContent: React.FC = () => {
             )}
 
             {hasMore && viewMode !== 'NETWORK' && (
-                <div className="flex justify-center mt-12"><Button variant="secondary" onClick={handleLoadMore} className="w-full md:w-auto min-w-[200px]" icon={<ArrowDownCircle size={16} />}>{t.authors.loadMoreProfiles}</Button></div>
+                <div className="flex justify-center mt-12"><Button variant="secondary" onClick={handleLoadMore} className="w-full md:w-auto min-w-[200px]" icon={<ArrowDownCircle size={16} />}>{t('authors.loadMoreProfiles')}</Button></div>
             )}
         </div>
     );
@@ -521,7 +524,7 @@ const SemanticIndex: React.FC = React.memo(() => {
     const { allFocusAreas, handleTagClick, t } = useAuthorLibrary();
     return (
         <div className="mt-8 pt-8 border-t border-slate-800 animate-fade-in">
-            <div className="flex items-center gap-3 mb-6"><Hash size={16} className="text-accent-cyan" /><h3 className="text-sm font-bold text-white uppercase tracking-widest">{t.authors.semantic}</h3><div className="h-px flex-1 bg-gradient-to-r from-slate-800 to-transparent"></div></div>
+            <div className="flex items-center gap-3 mb-6"><Hash size={16} className="text-accent-cyan" /><h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('authors.semantic')}</h3><div className="h-px flex-1 bg-gradient-to-r from-slate-800 to-transparent"></div></div>
             <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} onClick={() => handleTagClick(area)} className="px-3 py-1.5 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-500 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5">{area}</button>)}</div></Card>
         </div>
     );

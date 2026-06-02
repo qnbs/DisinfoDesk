@@ -11,7 +11,7 @@ const LazyMediaBarChart = lazy(() =>
   import('./charts/LazyMediaCultureCharts').then((m) => ({ default: m.LazyMediaBarChart }))
 );
 import { useLanguage } from '../contexts/LanguageContext';
-import { translations } from '../utils/translations';
+import { useTranslation } from 'react-i18next';
 import { MEDIA_ITEMS } from '../constants';
 import { MediaItem, MediaType } from '../types';
 import { AUTHORS_FULL } from '../data/enriched';
@@ -26,7 +26,8 @@ import { useNavigate } from 'react-router-dom';
 // --- 1. Logic Hook ---
 
 const useMediaCultureLogic = () => {
-    const { t, language } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const [viewMode, setViewMode] = useState<'GRID' | 'ANALYTICS'>('GRID');
     const [filter, setFilter] = useState<MediaType | 'ALL'>('ALL');
@@ -143,14 +144,14 @@ const useMediaCultureLogic = () => {
     const handleLoadMore = () => setVisibleCount(prev => prev + 12);
 
     const filters: { id: MediaType | 'ALL', label: string, icon: React.ReactNode }[] = [
-        { id: 'ALL', label: t.mediaPage.filter.all, icon: <LayoutGrid size={14} /> },
-        { id: 'MOVIE', label: t.mediaPage.filter.movie, icon: <Film size={14} /> },
-        { id: 'SERIES', label: t.mediaPage.filter.series, icon: <Tv size={14} /> },
-        { id: 'BOOK', label: t.mediaPage.filter.book, icon: <Book size={14} /> },
-        { id: 'GAME', label: t.mediaPage.filter.game, icon: <Gamepad2 size={14} /> },
-        { id: 'VIDEO', label: t.mediaPage.filter.video, icon: <Play size={14} /> },
-        { id: 'ARTICLE', label: t.mediaPage.filter.article, icon: <ExternalLink size={14} /> },
-        { id: 'IMAGE', label: t.mediaPage.filter.image, icon: <LayoutGrid size={14} /> },
+        { id: 'ALL', label: t('mediaPage.filter.all'), icon: <LayoutGrid size={14} /> },
+        { id: 'MOVIE', label: t('mediaPage.filter.movie'), icon: <Film size={14} /> },
+        { id: 'SERIES', label: t('mediaPage.filter.series'), icon: <Tv size={14} /> },
+        { id: 'BOOK', label: t('mediaPage.filter.book'), icon: <Book size={14} /> },
+        { id: 'GAME', label: t('mediaPage.filter.game'), icon: <Gamepad2 size={14} /> },
+        { id: 'VIDEO', label: t('mediaPage.filter.video'), icon: <Play size={14} /> },
+        { id: 'ARTICLE', label: t('mediaPage.filter.article'), icon: <ExternalLink size={14} /> },
+        { id: 'IMAGE', label: t('mediaPage.filter.image'), icon: <LayoutGrid size={14} /> },
     ];
 
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
@@ -253,7 +254,7 @@ const SpotlightHero: React.FC = () => {
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onNavigateToDetail(spotlightItem.id)}
             role="button"
             tabIndex={0}
-            aria-label={`${translations[language as 'de' | 'en'].a11y?.viewDetails || 'View details for'} ${spotlightItem.title}`}
+            aria-label={`${t('a11y.viewDetails', { defaultValue: 'View details for' })} ${spotlightItem.title}`}
         >
             <div className="absolute inset-0">
                 <img src={spotlightItem.imageUrl} alt={`Artwork: ${spotlightItem.title}`} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 opacity-60" />
@@ -262,7 +263,7 @@ const SpotlightHero: React.FC = () => {
             </div>
 
             <div className="absolute top-4 right-4 bg-black/50 backdrop-blur border border-white/10 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-cyan flex items-center gap-2">
-                <Star size={12} className="fill-accent-cyan" /> {t.mediaPage.featuredSelection}
+                <Star size={12} className="fill-accent-cyan" /> {t('mediaPage.featuredSelection')}
             </div>
 
             <div className="absolute bottom-0 left-0 p-6 md:p-10 w-full md:w-2/3 lg:w-1/2 z-10">
@@ -278,7 +279,7 @@ const SpotlightHero: React.FC = () => {
                 </p>
                 <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
                     <Button variant="primary" icon={<Play size={16} fill="currentColor" />} onClick={() => onNavigateToDetail(spotlightItem.id)}>
-                        {t.mediaPage.analyzeFile}
+                        {t('mediaPage.analyzeFile')}
                     </Button>
                 </div>
             </div>
@@ -312,11 +313,11 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
             
             <div className="flex-1 p-4 flex flex-col relative bg-slate-900">
                 <div className="flex justify-between items-center mb-3 text-[10px] font-mono text-slate-500 border-b border-slate-800 pb-2">
-                    <span className="flex items-center gap-1"><Activity size={12} className="text-accent-cyan"/> {t.mediaPage.labels.realityScore.toUpperCase()}: {item.realityScore}%</span>
+                    <span className="flex items-center gap-1"><Activity size={12} className="text-accent-cyan"/> {t('mediaPage.labels.realityScore').toUpperCase()}: {item.realityScore}%</span>
                     <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
                 </div>
                 {item.factCheckVerdict && (
-                    <div className="mb-2 text-[10px] font-mono text-yellow-300 uppercase">{t.mediaPage.verdictLabel}: {item.factCheckVerdict}</div>
+                    <div className="mb-2 text-[10px] font-mono text-yellow-300 uppercase">{t('mediaPage.verdictLabel')}: {item.factCheckVerdict}</div>
                 )}
                 <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-4 flex-1">
                     {language === 'de' ? item.descriptionDe : item.descriptionEn}
@@ -377,25 +378,25 @@ const MediaAnalytics: React.FC = () => {
         <div className="animate-fade-in space-y-6">
             {stats && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <StatsCard label={t.mediaPage.stats.itemsIndexed} value={stats.total} icon={<DatabaseIcon size={20} />} color="text-slate-300" />
-                    <StatsCard label={t.mediaPage.stats.avgReality} value={`${stats.avgReality}%`} icon={<Activity size={20} />} color="text-accent-cyan" />
-                    <StatsCard label={t.mediaPage.stats.topComplexity} value={stats.topComplexity} icon={<BrainIcon size={20} />} color="text-accent-purple" />
-                    <StatsCard label={t.mediaPage.stats.avgYear} value={Math.round(filteredMedia.reduce((acc, i) => acc + i.year, 0) / stats.total) || '-'} icon={<Clock size={20} />} color="text-yellow-500" />
+                    <StatsCard label={t('mediaPage.stats.itemsIndexed')} value={stats.total} icon={<DatabaseIcon size={20} />} color="text-slate-300" />
+                    <StatsCard label={t('mediaPage.stats.avgReality')} value={`${stats.avgReality}%`} icon={<Activity size={20} />} color="text-accent-cyan" />
+                    <StatsCard label={t('mediaPage.stats.topComplexity')} value={stats.topComplexity} icon={<BrainIcon size={20} />} color="text-accent-purple" />
+                    <StatsCard label={t('mediaPage.stats.avgYear')} value={Math.round(filteredMedia.reduce((acc, i) => acc + i.year, 0) / stats.total) || '-'} icon={<Clock size={20} />} color="text-yellow-500" />
                 </div>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card className="min-h-[400px] flex flex-col">
                     <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <Activity size={16} className="text-accent-cyan" /> {t.mediaPage.charts.fictionReality}
+                        <Activity size={16} className="text-accent-cyan" /> {t('mediaPage.charts.fictionReality')}
                     </h3>
                     <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
                         <ChartSuspense minHeight={300}>
                             <LazyMediaScatterChart
                                 data={scatterData}
-                                axisYearLabel={t.mediaPage.charts.axisYear}
-                                axisRealityLabel={t.mediaPage.charts.axisRealityScore}
-                                seriesLabel={t.mediaPage.charts.seriesMedia}
+                                axisYearLabel={t('mediaPage.charts.axisYear')}
+                                axisRealityLabel={t('mediaPage.charts.axisRealityScore')}
+                                seriesLabel={t('mediaPage.charts.seriesMedia')}
                             />
                         </ChartSuspense>
                     </div>
@@ -403,7 +404,7 @@ const MediaAnalytics: React.FC = () => {
 
                 <Card className="min-h-[400px] flex flex-col">
                     <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <PieChart size={16} className="text-accent-purple" /> {t.mediaPage.charts.distribution}
+                        <PieChart size={16} className="text-accent-purple" /> {t('mediaPage.charts.distribution')}
                     </h3>
                     <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
                         <ChartSuspense minHeight={300}>
@@ -434,8 +435,8 @@ const MediaHeader: React.FC = () => {
 
     return (
         <PageHeader 
-            title={t.mediaPage.title}
-            subtitle={t.mediaPage.subtitle}
+            title={t('mediaPage.title')}
+            subtitle={t('mediaPage.subtitle')}
             icon={Clapperboard}
             actions={
                 <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
@@ -464,7 +465,7 @@ const MediaHeader: React.FC = () => {
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
                     <input 
                         type="text" 
-                        placeholder={t.mediaPage.searchPlaceholder}
+                        placeholder={t('mediaPage.searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-3 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner"
@@ -483,7 +484,7 @@ const MediaHeader: React.FC = () => {
                 {/* Filters */}
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="mr-2 text-slate-400 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-                        <Sliders size={12} /> {t.common.filter}:
+                        <Sliders size={12} /> {t('common.filter')}:
                     </div>
                     {filters.map(f => (
                         <FilterChip 
@@ -499,7 +500,7 @@ const MediaHeader: React.FC = () => {
                             onClick={handleClearFilters}
                             className="ml-auto text-xs text-red-400 hover:text-red-300 flex items-center gap-1 font-bold uppercase tracking-wide px-3 py-2 hover:bg-red-950/30 rounded transition-colors"
                         >
-                            <FilterX size={12} /> {t.common.clear}
+                            <FilterX size={12} /> {t('common.clear')}
                         </button>
                     )}
                 </div>
@@ -510,7 +511,7 @@ const MediaHeader: React.FC = () => {
                         onChange={(e) => setVerdictFilter(e.target.value as NonNullable<MediaItem['factCheckVerdict']> | 'ALL')}
                         className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
                     >
-                        <option value="ALL">{t.mediaPage.allVerdicts}</option>
+                        <option value="ALL">{t('mediaPage.allVerdicts')}</option>
                         <option value="VERIFIED">VERIFIED</option>
                         <option value="MISLEADING">MISLEADING</option>
                         <option value="UNVERIFIED">UNVERIFIED</option>
@@ -523,7 +524,7 @@ const MediaHeader: React.FC = () => {
                         onChange={(e) => setAuthorFilter(e.target.value)}
                         className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
                     >
-                        <option value="ALL">{t.mediaPage.allAuthors}</option>
+                        <option value="ALL">{t('mediaPage.allAuthors')}</option>
                         {allAuthors.map((author) => <option key={author.authorId} value={author.authorId}>{author.name}</option>)}
                     </select>
 
@@ -532,7 +533,7 @@ const MediaHeader: React.FC = () => {
                         onChange={(e) => setTheoryTagFilter(e.target.value)}
                         className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
                     >
-                        <option value="ALL">{t.mediaPage.allTheoryLinks}</option>
+                        <option value="ALL">{t('mediaPage.allTheoryLinks')}</option>
                         {allTheoryTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
                     </select>
 
@@ -541,7 +542,7 @@ const MediaHeader: React.FC = () => {
                         onDrop={onDropFile}
                         className="border border-dashed border-slate-600 rounded px-3 py-2 text-xs text-slate-400 flex items-center gap-2"
                     >
-                        <Upload size={14} /> {t.mediaPage.dropMediaJson} ({importedCount} {t.mediaPage.importedSuffix})
+                        <Upload size={14} /> {t('mediaPage.dropMediaJson')} ({importedCount} {t('mediaPage.importedSuffix')})
                     </div>
                 </div>
             </div>
@@ -569,8 +570,8 @@ const ContentSwitcher: React.FC = () => {
         return (
             <div className="min-h-[400px] flex items-center justify-center">
                 <EmptyState 
-                    title={t.list.noResults}
-                    description={t.mediaPage.noMediaRecords}
+                    title={t('list.noResults')}
+                    description={t('mediaPage.noMediaRecords')}
                     icon={Search} 
                 />
             </div>
@@ -605,7 +606,7 @@ const ContentSwitcher: React.FC = () => {
                         className="w-full md:w-auto min-w-[200px] py-4 border-slate-700 hover:border-accent-cyan"
                         icon={<ArrowDownCircle size={16} />}
                     >
-                        {t.mediaPage.loadMoreEntries}
+                        {t('mediaPage.loadMoreEntries')}
                     </Button>
                 </div>
             )}

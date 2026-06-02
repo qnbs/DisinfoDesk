@@ -8,6 +8,7 @@ import {
 import { THEORIES_DE_FULL, THEORIES_EN_FULL, MEDIA_ITEMS } from '../constants';
 import { AUTHORS_FULL } from '../data/enriched';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
 import { dbService } from '../services/dbService';
@@ -30,7 +31,8 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  const { t, language, setLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const settings = useAppSelector(state => state.settings.config);
 
@@ -79,13 +81,13 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
   const flatResults: SearchResult[] = useMemo(() => {
     // SYSTEM NAVIGATION
     const navItems: SearchResult[] = [
-        { id: 'nav-dash', type: 'NAV', title: t.nav.dashboard, subtitle: 'Command Center', link: '/', icon: <Activity size={14}/> },
-        { id: 'nav-arch', type: 'NAV', title: t.nav.archive, subtitle: 'Main Database', link: '/archive', icon: <FileText size={14}/> },
-        { id: 'nav-dang', type: 'NAV', title: t.nav.dangerous, subtitle: 'Threat Matrix', link: '/dangerous', icon: <ShieldAlert size={14}/> },
-        { id: 'nav-vir', type: 'NAV', title: t.nav.virality, subtitle: 'Simulation Engine', link: '/virality', icon: <Globe size={14}/> },
-        { id: 'nav-chat', type: 'NAV', title: t.nav.chat, subtitle: 'AI Interrogation', link: '/chat', icon: <MessageSquare size={14}/> },
-        { id: 'nav-vault', type: 'NAV', title: t.nav.database, subtitle: 'Secure Vault', link: '/database', icon: <Database size={14}/> },
-        { id: 'nav-set', type: 'NAV', title: t.nav.settings, subtitle: 'System Config', link: '/settings', icon: <Settings size={14}/> },
+        { id: 'nav-dash', type: 'NAV', title: t('nav.dashboard'), subtitle: 'Command Center', link: '/', icon: <Activity size={14}/> },
+        { id: 'nav-arch', type: 'NAV', title: t('nav.archive'), subtitle: 'Main Database', link: '/archive', icon: <FileText size={14}/> },
+        { id: 'nav-dang', type: 'NAV', title: t('nav.dangerous'), subtitle: 'Threat Matrix', link: '/dangerous', icon: <ShieldAlert size={14}/> },
+        { id: 'nav-vir', type: 'NAV', title: t('nav.virality'), subtitle: 'Simulation Engine', link: '/virality', icon: <Globe size={14}/> },
+        { id: 'nav-chat', type: 'NAV', title: t('nav.chat'), subtitle: 'AI Interrogation', link: '/chat', icon: <MessageSquare size={14}/> },
+        { id: 'nav-vault', type: 'NAV', title: t('nav.database'), subtitle: 'Secure Vault', link: '/database', icon: <Database size={14}/> },
+        { id: 'nav-set', type: 'NAV', title: t('nav.settings'), subtitle: 'System Config', link: '/settings', icon: <Settings size={14}/> },
     ];
 
     // SYSTEM ACTIONS
@@ -327,8 +329,8 @@ const SearchHeader: React.FC = () => {
                 ref={inputRef}
                 type="text"
                 className="flex-1 bg-transparent text-lg text-white placeholder-slate-600 outline-none font-mono tracking-wide"
-                placeholder={t.search.placeholder}
-                aria-label={t.search.placeholder}
+                placeholder={t('search.placeholder')}
+                aria-label={t('search.placeholder')}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -362,7 +364,7 @@ const SearchResults: React.FC = () => {
           {flatResults.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-slate-400 opacity-70">
               <Search size={32} className="mb-2" />
-              <div className="font-mono text-xs uppercase tracking-widest">{t.search.noResults}</div>
+              <div className="font-mono text-xs uppercase tracking-widest">{t('search.noResults')}</div>
             </div>
           ) : (
             <div className="p-2 space-y-4">
@@ -428,7 +430,7 @@ const SearchFooter: React.FC = () => {
     return (
         <div className="p-2 border-t border-slate-800 bg-slate-950 text-[10px] text-slate-500 flex justify-between font-mono px-4 h-8 items-center">
             <div className="flex gap-4">
-                <span className="flex items-center gap-1"><Cpu size={10} className="text-accent-cyan"/> {t.search.footerLeft}</span>
+                <span className="flex items-center gap-1"><Cpu size={10} className="text-accent-cyan"/> {t('search.footerLeft')}</span>
                 <span className="hidden md:inline opacity-50">PID: {pid}</span>
             </div>
             <div className="flex items-center gap-4">

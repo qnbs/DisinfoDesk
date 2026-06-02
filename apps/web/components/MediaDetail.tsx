@@ -10,6 +10,7 @@ import {
     ExternalLink, Search, Download
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
 import { Button, Card, Badge, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
@@ -22,7 +23,8 @@ import { downloadFactCheckReport } from '../utils/factCheckReport';
 const useMediaDetailLogic = () => {
     const { mediaId } = useParams<{ mediaId: string }>();
     const navigate = useNavigate();
-    const { language, t } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const { settings } = useSettings();
     
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
@@ -70,13 +72,13 @@ const useMediaDetailLogic = () => {
         const references = [
             item.sourceUrl
                 ? {
-                    title: `${item.title} ${t.mediaPage.detail.sourceLabel}`,
+                    title: `${item.title} ${t('mediaPage.detail.sourceLabel')}`,
                     url: item.sourceUrl,
                     sourceType: 'WEB',
                 }
                 : null,
             ...item.relatedTheoryTags.map((tag) => ({
-                title: `${t.mediaPage.detail.archiveTag}: ${tag}`,
+                title: `${t('mediaPage.detail.archiveTag')}: ${tag}`,
                 sourceType: 'INTERNAL',
             })),
         ].filter((entry): entry is { title: string; url?: string; sourceType: string } => Boolean(entry));
@@ -157,18 +159,18 @@ const MediaDetailHeader: React.FC = () => {
 
     return (
         <PageHeader 
-            title={t.mediaPage.detail.databaseTitle}
-            subtitle={`${t.mediaPage.detail.filePrefix}: ${item.id.toUpperCase()}`}
+            title={t('mediaPage.detail.databaseTitle')}
+            subtitle={`${t('mediaPage.detail.filePrefix')}: ${item.id.toUpperCase()}`}
             icon={Clapperboard}
-            status={t.mediaPage.detail.decoding}
+            status={t('mediaPage.detail.decoding')}
             statusColor={loading ? "bg-yellow-500" : "bg-green-500"}
             actions={
                 <div className="flex items-center gap-2">
                     <Button variant="secondary" onClick={onExportReport} size="sm" icon={<Download size={14} />}>
-                        {t.detail.report}
+                        {t('detail.report')}
                     </Button>
                     <Button variant="ghost" onClick={onBack} size="sm" icon={<ArrowLeft size={16} />}>
-                        {t.detail.backToLibrary}
+                        {t('detail.backToLibrary')}
                     </Button>
                 </div>
             }
@@ -178,7 +180,7 @@ const MediaDetailHeader: React.FC = () => {
 
 const MediaDetailHero: React.FC = () => {
     const { item, language, t } = useMediaDetail();
-    if (!item) return <div className="p-8 text-center text-red-500">{t.mediaPage.detail.itemNotFound}</div>;
+    if (!item) return <div className="p-8 text-center text-red-500">{t('mediaPage.detail.itemNotFound')}</div>;
 
     return (
         <div className="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl mb-8 min-h-[400px] flex flex-col md:flex-row group">
@@ -191,7 +193,7 @@ const MediaDetailHero: React.FC = () => {
                         <div className="opacity-20 transform scale-150 mb-4">
                             <MediaTypeIcon type={item.type} size={80} />
                         </div>
-                        <div className="font-mono text-xs text-slate-600 uppercase tracking-widest border border-slate-700 px-2 py-1 rounded">{t.mediaPage.noSignal}</div>
+                        <div className="font-mono text-xs text-slate-600 uppercase tracking-widest border border-slate-700 px-2 py-1 rounded">{t('mediaPage.noSignal')}</div>
                     </div>
                  )}
                  {/* Scanline Overlay */}
@@ -224,7 +226,7 @@ const MediaDetailHero: React.FC = () => {
 
                 {(item.satiricalCounterpartTitle || item.satiricalPreviewDe || item.satiricalPreviewEn) && (
                     <div className="mb-5 p-3 rounded border border-accent-purple/30 bg-accent-purple/5 max-w-2xl">
-                        <div className="text-[10px] uppercase font-bold tracking-widest text-accent-purple mb-1">{t.mediaPage.detail.satiricalCounterpart}</div>
+                        <div className="text-[10px] uppercase font-bold tracking-widest text-accent-purple mb-1">{t('mediaPage.detail.satiricalCounterpart')}</div>
                         {item.satiricalCounterpartTitle && <div className="text-sm text-white mb-1">{item.satiricalCounterpartTitle}</div>}
                         <div className="text-xs text-slate-300">
                             {language === 'de' ? item.satiricalPreviewDe : item.satiricalPreviewEn}
@@ -235,7 +237,7 @@ const MediaDetailHero: React.FC = () => {
                 {/* Metrics */}
                 <div className="flex flex-col sm:flex-row gap-6 mt-4 border-t border-slate-800/50 pt-6">
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t.mediaPage.labels.realityScore}</div>
+                        <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.realityScore')}</div>
                         <div className="flex items-center gap-2">
                             <div className="h-2 w-24 bg-slate-800 rounded-full overflow-hidden">
                                 <div className="h-full bg-accent-cyan shadow-[0_0_10px_cyan]" style={{ width: `${item.realityScore}%` }}></div>
@@ -244,9 +246,9 @@ const MediaDetailHero: React.FC = () => {
                         </div>
                     </div>
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t.mediaPage.labels.complexity}</div>
+                        <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.complexity')}</div>
                         <div className={`px-2 py-0.5 rounded border text-[10px] font-bold inline-block ${getComplexityColor(item.complexity)}`}>
-                            {item.complexity} {t.mediaPage.detail.levelSuffix}
+                            {item.complexity} {t('mediaPage.detail.levelSuffix')}
                         </div>
                     </div>
                 </div>
@@ -274,17 +276,17 @@ const MediaDetailAnalysis: React.FC = () => {
                     <Book size={100} />
                 </div>
                 <h3 className="text-sm font-bold text-white mb-4 uppercase tracking-wider flex items-center gap-2">
-                    <Search size={16} className="text-accent-cyan" /> {t.mediaPage.labels.narrative}
+                    <Search size={16} className="text-accent-cyan" /> {t('mediaPage.labels.narrative')}
                 </h3>
                 <p className="text-slate-400 text-sm leading-relaxed whitespace-pre-wrap">
-                    {analysis?.plotSummary || t.mediaPage.detail.analysisUnavailable}
+                    {analysis?.plotSummary || t('mediaPage.detail.analysisUnavailable')}
                 </p>
             </Card>
 
             {/* Hidden Symbolism */}
             <Card className="p-6 bg-slate-900/80 border-purple-500/20">
                 <h3 className="text-sm font-bold text-white mb-4 uppercase tracking-wider flex items-center gap-2">
-                    <Eye size={16} className="text-accent-purple" /> {t.mediaPage.labels.symbolism}
+                    <Eye size={16} className="text-accent-purple" /> {t('mediaPage.labels.symbolism')}
                 </h3>
                 <div className="prose prose-invert prose-sm">
                     <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">
@@ -296,7 +298,7 @@ const MediaDetailAnalysis: React.FC = () => {
             {/* Predictive Programming */}
             <Card className="p-6 border-red-500/20 bg-gradient-to-br from-slate-900 to-red-950/10">
                 <h3 className="text-sm font-bold text-white mb-4 uppercase tracking-wider flex items-center gap-2">
-                    <Zap size={16} className="text-red-500" /> {t.mediaPage.labels.predictive}
+                    <Zap size={16} className="text-red-500" /> {t('mediaPage.labels.predictive')}
                 </h3>
                 <p className="text-slate-300 leading-relaxed text-sm whitespace-pre-wrap">
                     {analysis?.predictiveProgramming}
@@ -317,7 +319,7 @@ const MediaDetailConnections: React.FC = () => {
             {/* Real World Parallels */}
             <Card className="p-6 bg-slate-950 border-slate-800">
                 <h3 className="text-xs font-bold text-slate-500 mb-4 uppercase tracking-wider flex items-center gap-2">
-                    <Brain size={14} /> {t.mediaPage.labels.parallels}
+                    <Brain size={14} /> {t('mediaPage.labels.parallels')}
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed font-mono whitespace-pre-wrap">
                     {analysis?.realWorldParallels}
@@ -327,7 +329,7 @@ const MediaDetailConnections: React.FC = () => {
             {/* Tags / Links */}
             <Card className="p-6">
                 <h3 className="text-xs font-bold text-slate-500 mb-4 uppercase tracking-wider flex items-center gap-2">
-                    <ExternalLink size={14} /> {t.mediaPage.labels.related}
+                    <ExternalLink size={14} /> {t('mediaPage.labels.related')}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                     {item.relatedTheoryTags.map(tag => (
@@ -346,7 +348,7 @@ const MediaDetailConnections: React.FC = () => {
             {item.linkedAuthorIds && item.linkedAuthorIds.length > 0 && (
                 <Card className="p-6">
                     <h3 className="text-xs font-bold text-slate-500 mb-4 uppercase tracking-wider flex items-center gap-2">
-                        <User size={14} /> {t.mediaPage.detail.linkedAuthors}
+                        <User size={14} /> {t('mediaPage.detail.linkedAuthors')}
                     </h3>
                     <div className="flex flex-wrap gap-2">
                         {item.linkedAuthorIds.map((authorId) => {
@@ -368,10 +370,10 @@ const MediaDetailConnections: React.FC = () => {
             <Card className="p-6 bg-slate-950 border-slate-800">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-                        <Search size={14} /> {t.mediaPage.detail.factCheckLearning}
+                        <Search size={14} /> {t('mediaPage.detail.factCheckLearning')}
                     </h3>
                     <Button size="sm" variant="secondary" onClick={() => setIsReferencesOpen(true)}>
-                        {t.detail.references}
+                        {t('detail.references')}
                     </Button>
                 </div>
                 {item.sourceUrl && (
@@ -407,17 +409,17 @@ export const MediaDetail: React.FC = () => {
             <ReferencesModal
                 isOpen={references.isReferencesOpen}
                 onClose={() => references.setIsReferencesOpen(false)}
-                title={references.item?.title || references.t.detail.mediaReferences}
+                title={references.item?.title || references.t('detail.mediaReferences')}
                 references={[
                     references.item?.sourceUrl
                         ? {
-                            title: `${references.item.title} ${references.t.mediaPage.detail.sourceLabel}`,
+                            title: `${references.item.title} ${references.t('mediaPage.detail.sourceLabel')}`,
                             url: references.item.sourceUrl,
                             sourceType: 'WEB',
                         }
                         : null,
                     ...(references.item?.relatedTheoryTags || []).map((tag) => ({
-                        title: `${references.t.mediaPage.detail.archiveTag}: ${tag}`,
+                        title: `${references.t('mediaPage.detail.archiveTag')}: ${tag}`,
                         sourceType: 'INTERNAL',
                     })),
                 ].filter((entry): entry is { title: string; url?: string; sourceType: string } => Boolean(entry))}

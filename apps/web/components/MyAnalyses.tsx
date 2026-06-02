@@ -35,7 +35,7 @@ interface AnalysisItem {
 // --- 1. Logic Hook ---
 
 const useAnalysesLogic = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
 
@@ -177,7 +177,7 @@ const useAnalysesLogic = () => {
     items, filteredItems, loading, searchQuery, setSearchQuery,
     sortField, setSortField, sortDir, toggleSort,
     filterType, setFilterType, handleDelete, handleExport, handleOpen,
-    loadItems, navigate, t, language, settings
+    loadItems, navigate, language, settings
   };
 };
 

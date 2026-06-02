@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { generateShareLink, copyShareLink } from '../services/shareService';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
 import { useToast } from '../contexts/ToastContext';
 import {
@@ -30,7 +31,7 @@ import { downloadFactCheckReport } from '../utils/factCheckReport';
 interface ForceNode { id: string; label: string; color?: string; type?: string; x: number; y: number; vx: number; vy: number; }
 interface ForceLink { source: string; target: string; }
 const InteractiveForceGraph: React.FC<{ nodes: Omit<ForceNode, 'x' | 'y' | 'vx' | 'vy'>[], links: ForceLink[], onNodeClick: (id: string) => void }> = ({ nodes: initialNodes, links: initialLinks, onNodeClick }) => {
-    const { t } = useLanguage();
+    const { t } = useTranslation();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
@@ -220,7 +221,7 @@ const InteractiveForceGraph: React.FC<{ nodes: Omit<ForceNode, 'x' | 'y' | 'vx' 
                     onClick={() => setIsInteractive(true)}
                 >
                     <div className="px-4 py-2 bg-slate-900 border border-slate-700 rounded-full text-xs font-bold text-white shadow-lg pointer-events-auto animate-pulse">
-                        {t.detail.tapToInteract}
+                        {t('detail.tapToInteract')}
                     </div>
                 </div>
             )}
@@ -229,7 +230,7 @@ const InteractiveForceGraph: React.FC<{ nodes: Omit<ForceNode, 'x' | 'y' | 'vx' 
                     className="absolute top-4 right-4 p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white"
                     onClick={() => setIsInteractive(false)}
                 >
-                    {t.detail.releaseLock}
+                    {t('detail.releaseLock')}
                 </button>
             )}
             <div className="absolute bottom-4 right-4 text-[9px] text-slate-500 font-mono pointer-events-none">
@@ -257,7 +258,8 @@ const useTheoryDetailLogic = () => {
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
   
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
+  const { t } = useTranslation();
   const { settings } = useSettings();
   const { showToast } = useToast();
 
@@ -460,12 +462,12 @@ const HeroSection: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19] via-[#0B0F19]/60 to-transparent"></div>
         <div className="absolute top-4 right-4 z-20 flex flex-col md:flex-row gap-2">
            {theory.videoUrl && <a href={theory.videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold font-mono transition-all shadow-neon-red uppercase tracking-wider"><Video size={16} /> Deep Dive</a>}
-           <Button variant="secondary" size="sm" onClick={handleGenerateImage} disabled={imageLoading} isLoading={imageLoading} className="bg-slate-900/80 backdrop-blur-md border-white/20 hover:border-accent-purple shadow-lg">{imageLoading ? t.detail.generating : t.detail.generateImage}</Button>
+           <Button variant="secondary" size="sm" onClick={handleGenerateImage} disabled={imageLoading} isLoading={imageLoading} className="bg-slate-900/80 backdrop-blur-md border-white/20 hover:border-accent-purple shadow-lg">{imageLoading ? t('detail.generating') : t('detail.generateImage')}</Button>
         </div>
         <div className="absolute bottom-6 left-6 right-6 md:bottom-10 md:left-10 md:right-10">
           <div className="flex flex-wrap gap-2 mb-4">
             <Badge label={theory.category} color="purple" />
-            <Badge label={`${t.detail.origin}: ${theory.originYear}`} className="bg-slate-800/80 text-slate-300 border-slate-600" />
+            <Badge label={`${t('detail.origin')}: ${theory.originYear}`} className="bg-slate-800/80 text-slate-300 border-slate-600" />
             {theory.isUserCreated && <Badge label="USER FILE" className="bg-yellow-500/20 text-yellow-400 border-yellow-500/50" />}
           </div>
           <h1 className="text-3xl md:text-5xl lg:text-7xl font-black text-white mb-3 drop-shadow-[0_4px_15px_rgba(0,0,0,0.8)] leading-none font-display uppercase tracking-tight break-words">{theory.title}</h1>
@@ -485,7 +487,7 @@ const TabNavigation: React.FC = () => {
                     {tab === 'ANALYSIS' && <FileText size={16} />}
                     {tab === 'NETWORK' && <GitBranch size={16} />}
                     {tab === 'TIMELINE' && <History size={16} />}
-                    {tab === 'ANALYSIS' ? t.detail.theory : tab === 'NETWORK' ? t.detail.connections : t.detail.timeline}
+                    {tab === 'ANALYSIS' ? t('detail.theory') : tab === 'NETWORK' ? t('detail.connections') : t('detail.timeline')}
                 </button>
             ))}
         </div>
@@ -500,24 +502,24 @@ const AnalysisContent: React.FC = () => {
         <div className="lg:col-span-2 space-y-8 animate-fade-in">
             <Card variant="glass" className="p-6 md:p-8 relative border-t-4 border-t-accent-cyan bg-slate-900/40">
                 <div className="absolute top-6 right-6 opacity-10 text-accent-cyan pointer-events-none"><Quote size={80} /></div>
-                <h3 className="flex items-center text-white text-lg font-bold mb-6 uppercase tracking-widest font-display"><BookOpen className="mr-3 text-accent-cyan" size={20} /> {t.detail.theory}</h3>
+                <h3 className="flex items-center text-white text-lg font-bold mb-6 uppercase tracking-widest font-display"><BookOpen className="mr-3 text-accent-cyan" size={20} /> {t('detail.theory')}</h3>
                 <div className="prose prose-invert prose-lg max-w-none text-slate-300 font-sans leading-loose whitespace-pre-wrap selection:bg-accent-cyan/30">{details.fullDescription}</div>
-                <div className="mt-8 flex items-center gap-2 text-xs text-slate-500 font-mono border-t border-white/5 pt-4"><Clock size={12} /> {t.detail.readTime}: {Math.ceil(details.fullDescription.length / 500)} {t.detail.min}</div>
+                <div className="mt-8 flex items-center gap-2 text-xs text-slate-500 font-mono border-t border-white/5 pt-4"><Clock size={12} /> {t('detail.readTime')}: {Math.ceil(details.fullDescription.length / 500)} {t('detail.min')}</div>
             </Card>
             <div className="relative p-6 md:p-8 rounded-xl bg-slate-950 border border-white/10 overflow-hidden group hover:border-white/20 transition-colors">
                 <div className="absolute inset-0 bg-noise opacity-5 pointer-events-none"></div>
                 <div className="relative z-10">
-                    <h3 className="flex items-center text-accent-purple text-base font-bold mb-4 uppercase tracking-widest border-b border-white/10 pb-2"><History className="mr-3" size={18} /> {t.detail.origin}</h3>
+                    <h3 className="flex items-center text-accent-purple text-base font-bold mb-4 uppercase tracking-widest border-b border-white/10 pb-2"><History className="mr-3" size={18} /> {t('detail.origin')}</h3>
                     <p className="text-slate-400 text-sm md:text-base leading-relaxed whitespace-pre-wrap">{details.originStory}</p>
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card variant="solid" className="p-6 bg-emerald-950/20 border-emerald-500/20 hover:border-emerald-500/40 transition-colors">
-                    <h3 className="flex items-center text-emerald-400 font-bold mb-4 text-xs uppercase tracking-widest"><CheckCircle2 size={16} className="mr-2" /> {t.detail.consensus}</h3>
+                    <h3 className="flex items-center text-emerald-400 font-bold mb-4 text-xs uppercase tracking-widest"><CheckCircle2 size={16} className="mr-2" /> {t('detail.consensus')}</h3>
                     <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{details.scientificConsensus}</p>
                 </Card>
                 <Card variant="solid" className="p-6 bg-red-950/20 border-red-500/20 hover:border-red-500/40 transition-colors">
-                    <h3 className="flex items-center text-red-400 font-bold mb-4 text-xs uppercase tracking-widest"><AlertTriangle size={16} className="mr-2" /> {t.detail.refutation}</h3>
+                    <h3 className="flex items-center text-red-400 font-bold mb-4 text-xs uppercase tracking-widest"><AlertTriangle size={16} className="mr-2" /> {t('detail.refutation')}</h3>
                     <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{details.debunking}</p>
                 </Card>
             </div>
@@ -530,10 +532,10 @@ const TimelineView: React.FC = () => {
     const { theory, t } = useTheoryDetail();
     if (!theory) return null;
     const events = [
-        { year: theory.originYear || t.common.unknown, title: t.detail.timelineEvents.inception.title, desc: t.detail.timelineEvents.inception.desc },
-        { year: parseInt(theory.originYear?.match(/\d{4}/)?.[0] || '2000') + 5, title: t.detail.timelineEvents.threshold.title, desc: t.detail.timelineEvents.threshold.desc },
-        { year: parseInt(theory.originYear?.match(/\d{4}/)?.[0] || '2000') + 10, title: t.detail.timelineEvents.mainstream.title, desc: t.detail.timelineEvents.mainstream.desc },
-        { year: t.detail.present, title: t.detail.timelineEvents.current.title, desc: `${t.detail.timelineEvents.current.desc} (${theory.popularity}%)` }
+        { year: theory.originYear || t('common.unknown'), title: t('detail.timelineEvents.inception.title'), desc: t('detail.timelineEvents.inception.desc') },
+        { year: parseInt(theory.originYear?.match(/\d{4}/)?.[0] || '2000') + 5, title: t('detail.timelineEvents.threshold.title'), desc: t('detail.timelineEvents.threshold.desc') },
+        { year: parseInt(theory.originYear?.match(/\d{4}/)?.[0] || '2000') + 10, title: t('detail.timelineEvents.mainstream.title'), desc: t('detail.timelineEvents.mainstream.desc') },
+        { year: t('detail.present'), title: t('detail.timelineEvents.current.title'), desc: `${t('detail.timelineEvents.current.desc')} (${theory.popularity}%)` }
     ];
     return (
         <div className="lg:col-span-2 pl-4 md:pl-0">
@@ -559,20 +561,20 @@ const StatsCard: React.FC = () => {
     <div className="space-y-4">
         <Card variant="cyber" className="p-6 border-t-4 border-t-orange-500">
         <div className="mb-8">
-            <h4 className="text-slate-500 text-xs font-bold uppercase mb-3 flex items-center gap-2 tracking-widest font-display"><ShieldCheck size={14} /> {t.detail.danger}</h4>
+            <h4 className="text-slate-500 text-xs font-bold uppercase mb-3 flex items-center gap-2 tracking-widest font-display"><ShieldCheck size={14} /> {t('detail.danger')}</h4>
             <div className="flex items-center justify-between mb-2"><div className="text-2xl font-black text-white uppercase tracking-tight font-display">{theory.dangerLevel}</div><div className={`w-3 h-3 rounded-full ${theory.dangerLevel.includes('High') || theory.dangerLevel.includes('Extreme') ? 'bg-red-500 animate-pulse' : 'bg-green-500'}`}></div></div>
             <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden"><div className={`h-full rounded-full ${theory.dangerLevel.includes('High') ? 'bg-red-500' : 'bg-yellow-500'}`} style={{ width: '75%' }}></div></div>
         </div>
         <div>
-            <h4 className="text-slate-500 text-xs font-bold uppercase mb-3 flex items-center gap-2 tracking-widest font-display"><History size={14} /> {t.detail.popularity}</h4>
+            <h4 className="text-slate-500 text-xs font-bold uppercase mb-3 flex items-center gap-2 tracking-widest font-display"><History size={14} /> {t('detail.popularity')}</h4>
             <div className="flex items-end gap-2 mb-1"><div className="text-4xl font-mono font-bold text-white leading-none">{theory.popularity}</div><div className="text-sm font-bold text-slate-500 mb-1">/ 100</div></div>
-            <p className="text-[10px] text-slate-600 font-mono mt-2 pt-2 border-t border-slate-800">{t.detail.popSub}</p>
+            <p className="text-[10px] text-slate-600 font-mono mt-2 pt-2 border-t border-slate-800">{t('detail.popSub')}</p>
         </div>
         </Card>
         <button onClick={handleInterrogate} className="w-full p-4 rounded-xl bg-gradient-to-r from-accent-purple/20 to-accent-cyan/20 border border-accent-purple/50 hover:border-accent-cyan hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] transition-all group relative overflow-hidden active:scale-98 touch-manipulation">
             <div className="absolute inset-0 bg-noise opacity-10"></div>
             <div className="relative z-10 flex items-center justify-between">
-                <div className="text-left"><div className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><MessageSquare size={16} className="text-accent-cyan" /> {t.detail.discussTheory}</div><div className="text-[10px] text-slate-400 font-mono mt-1">{t.detail.initiateContextAnalysis}</div></div>
+                <div className="text-left"><div className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><MessageSquare size={16} className="text-accent-cyan" /> {t('detail.discussTheory')}</div><div className="text-[10px] text-slate-400 font-mono mt-1">{t('detail.initiateContextAnalysis')}</div></div>
                 <div className="p-2 bg-slate-900 rounded-lg group-hover:scale-110 transition-transform"><ArrowLeft className="rotate-180 text-white" size={16} /></div>
             </div>
         </button>
@@ -587,9 +589,9 @@ const SourcesCard: React.FC = () => {
   return (
     <Card variant="glass" className="p-6">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-slate-400 text-xs font-bold uppercase flex items-center tracking-widest font-display"><Link size={14} className="mr-2 text-accent-cyan" /> {t.detail.sources}</h3>
+                <h3 className="text-slate-400 text-xs font-bold uppercase flex items-center tracking-widest font-display"><Link size={14} className="mr-2 text-accent-cyan" /> {t('detail.sources')}</h3>
                 <Button size="sm" variant="secondary" onClick={() => setIsReferencesOpen(true)}>
-                    {t.detail.references}
+                    {t('detail.references')}
                 </Button>
             </div>
       <div className="flex flex-col gap-3">
@@ -609,7 +611,7 @@ const RelatedTheories: React.FC = () => {
   if (relatedTheories.length === 0) return null;
   return (
     <Card variant="glass" className="p-6">
-      <h3 className="flex items-center text-slate-400 text-xs font-bold uppercase mb-4 tracking-widest font-display"><GitBranch className="mr-2 text-accent-purple" size={14} /> {t.detail.seeAlso}</h3>
+      <h3 className="flex items-center text-slate-400 text-xs font-bold uppercase mb-4 tracking-widest font-display"><GitBranch className="mr-2 text-accent-purple" size={14} /> {t('detail.seeAlso')}</h3>
       <div className="space-y-3">
         {relatedTheories.map((related) => (
           <div key={related.id} onClick={() => onNavigateTo(related.id)} className="group relative h-20 rounded-lg overflow-hidden cursor-pointer border border-slate-800 hover:border-accent-cyan/50 transition-all shadow-sm active:scale-[0.98]" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') onNavigateTo(related.id); }}>
@@ -640,12 +642,12 @@ const TheoryDetailLayout: React.FC = () => {
         setIsReferencesOpen
     } = useTheoryDetail();
     const navigate = useNavigate();
-    if (!theory) return <PageFrame><div className="text-center py-20"><h2 className="text-2xl font-bold text-white mb-4">{t.detail.theoryNotFound}</h2><Button onClick={onBack}>{t.detail.back}</Button></div></PageFrame>;
+    if (!theory) return <PageFrame><div className="text-center py-20"><h2 className="text-2xl font-bold text-white mb-4">{t('detail.theoryNotFound')}</h2><Button onClick={onBack}>{t('detail.back')}</Button></div></PageFrame>;
     const handleEdit = () => navigate(`/editor/${theory.id}`);
 
     return (
         <PageFrame>
-            <PageHeader title={(t.detail as Record<string, unknown>).caseFile as string || "CASE FILE"} subtitle={`ID: ${theory.id.toUpperCase()}`} icon={FileKey} actions={<div className="flex gap-2"><Button variant="ghost" size="sm" onClick={async () => { const link = generateShareLink({ type: 'theory', id: theory.id, title: theory.title, lang: language as 'de' | 'en', summary: theory.shortDescription }); const ok = await copyShareLink(link); if (ok) showToast('Share link copied!', 'success'); }} icon={<Share2 size={14} />} className="text-xs">Share</Button><Button variant="secondary" onClick={handleRefreshAnalysis} icon={<RefreshCw size={14} />} disabled={loading} className="text-xs font-bold border-white/10 hover:border-white">{t.detail.refresh}</Button><Button variant="secondary" onClick={handleExportReport} icon={<Download size={14} />} disabled={!details} className="text-xs font-bold border-white/10 hover:border-white">{t.detail.report}</Button><Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={16} />} className="text-slate-400 hover:text-white text-xs uppercase font-bold">{t.detail.back}</Button>{theory.isUserCreated && <Button variant="primary" size="sm" onClick={handleEdit} icon={<Edit3 size={14} />} className="text-xs">{t.detail.edit}</Button>}</div>} />
+            <PageHeader title={t('detail.caseFile') as string || "CASE FILE"} subtitle={`ID: ${theory.id.toUpperCase()}`} icon={FileKey} actions={<div className="flex gap-2"><Button variant="ghost" size="sm" onClick={async () => { const link = generateShareLink({ type: 'theory', id: theory.id, title: theory.title, lang: language as 'de' | 'en', summary: theory.shortDescription }); const ok = await copyShareLink(link); if (ok) showToast('Share link copied!', 'success'); }} icon={<Share2 size={14} />} className="text-xs">Share</Button><Button variant="secondary" onClick={handleRefreshAnalysis} icon={<RefreshCw size={14} />} disabled={loading} className="text-xs font-bold border-white/10 hover:border-white">{t('detail.refresh')}</Button><Button variant="secondary" onClick={handleExportReport} icon={<Download size={14} />} disabled={!details} className="text-xs font-bold border-white/10 hover:border-white">{t('detail.report')}</Button><Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={16} />} className="text-slate-400 hover:text-white text-xs uppercase font-bold">{t('detail.back')}</Button>{theory.isUserCreated && <Button variant="primary" size="sm" onClick={handleEdit} icon={<Edit3 size={14} />} className="text-xs">{t('detail.edit')}</Button>}</div>} />
             <HeroSection />
             <TabNavigation />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

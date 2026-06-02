@@ -38,10 +38,14 @@ const { t } = useTranslation();
 t('settings.headerTitle'); // dot-separated path
 ```
 
-**Migrated (PR #56):** `Layout.tsx`, entire `components/settings/*` stack.
+**Migrated (PR #56):** `Layout.tsx`, entire `components/settings/*` stack, and all main pages:
+
+`TheoryList`, `TheoryDetail`, `DebunkChat`, `Dashboard`, `Help`, `MediaCulture`, `MediaDetail`, `DatabaseManager`, `DangerousNarratives`, `ViralAnalysis`, `SatireGenerator`, `AuthorLibrary`, `AuthorDetail`, `TheoryEditor`, `OmniSearch`, `OnboardingTour`, `ReferencesModal`.
+
+Still on `useLanguage()` only (language / setLanguage, no `t` object): `PrivacyPolicy`, `WhatsNewModal`, `FactCheckWizard`, `MyAnalyses`.
 
 ## Next steps
 
-- Migrate remaining pages (Dashboard, TheoryList, Chat, …) to `useTranslation`
+- Optional: migrate remaining hardcoded strings in `FactCheckWizard` / `MyAnalyses` to locale JSON
 - Optional: per-namespace i18next `ns` instead of single merged tree
 - Remove `scripts/extract-locales.mjs` once JSON is authoritative in git history

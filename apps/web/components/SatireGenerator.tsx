@@ -6,6 +6,7 @@ import {
   RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, MousePointer2, ShieldAlert, Globe
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { SatireSubject, SatireArchetype } from '../types';
 import { Button, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -149,7 +150,8 @@ const EntropyCanvas: React.FC<{ onEntropyFull: () => void, active: boolean }> = 
 // --- 2. LOGIC HOOK ---
 
 const useSatireLogic = () => {
-    const { t, language } = useLanguage();
+    const { language } = useLanguage();
+  const { t } = useTranslation();
     const dispatch = useAppDispatch();
     const { data: result, error } = useAppSelector(state => state.satire);
     
@@ -166,21 +168,21 @@ const useSatireLogic = () => {
 
     // Data Maps (memoized to avoid re-creating on every render)
     const subjects: SatireSubject[] = useMemo(() => [
-        { id: 'CATS', label: t.satire.subjects.CATS, icon: '🐈' },
-        { id: 'INTERNET', label: t.satire.subjects.INTERNET, icon: '🌐' },
-        { id: 'FOOD', label: t.satire.subjects.FOOD, icon: '🍔' },
-        { id: 'CLOUDS', label: t.satire.subjects.CLOUDS, icon: '☁️' },
-        { id: 'OFFICE', label: t.satire.subjects.OFFICE, icon: '📎' },
-        { id: 'SOCKS', label: t.satire.subjects.SOCKS, icon: '🧦' },
-        { id: 'MATH', label: t.satire.subjects.MATH, icon: '➗' },
-        { id: 'TIME', label: t.satire.subjects.TIME, icon: '⏰' }
+        { id: 'CATS', label: t('satire.subjects.CATS'), icon: '🐈' },
+        { id: 'INTERNET', label: t('satire.subjects.INTERNET'), icon: '🌐' },
+        { id: 'FOOD', label: t('satire.subjects.FOOD'), icon: '🍔' },
+        { id: 'CLOUDS', label: t('satire.subjects.CLOUDS'), icon: '☁️' },
+        { id: 'OFFICE', label: t('satire.subjects.OFFICE'), icon: '📎' },
+        { id: 'SOCKS', label: t('satire.subjects.SOCKS'), icon: '🧦' },
+        { id: 'MATH', label: t('satire.subjects.MATH'), icon: '➗' },
+        { id: 'TIME', label: t('satire.subjects.TIME'), icon: '⏰' }
     ], [t]);
 
     const archetypes: SatireArchetype[] = useMemo(() => [
-        { id: 'ANCIENT', label: t.satire.archetypes.ANCIENT.label, desc: t.satire.archetypes.ANCIENT.desc },
-        { id: 'CYBER', label: t.satire.archetypes.CYBER.label, desc: t.satire.archetypes.CYBER.desc },
-        { id: 'GOV', label: t.satire.archetypes.GOV.label, desc: t.satire.archetypes.GOV.desc },
-        { id: 'BIO', label: t.satire.archetypes.BIO.label, desc: t.satire.archetypes.BIO.desc }
+        { id: 'ANCIENT', label: t('satire.archetypes.ANCIENT.label'), desc: t('satire.archetypes.ANCIENT.desc') },
+        { id: 'CYBER', label: t('satire.archetypes.CYBER.label'), desc: t('satire.archetypes.CYBER.desc') },
+        { id: 'GOV', label: t('satire.archetypes.GOV.label'), desc: t('satire.archetypes.GOV.desc') },
+        { id: 'BIO', label: t('satire.archetypes.BIO.label'), desc: t('satire.archetypes.BIO.desc') }
     ], [t]);
 
     // Fabrication Sequence (stable reference)
@@ -320,7 +322,7 @@ const ParanoiaSlider: React.FC = () => {
             <div className="flex justify-between items-center mb-4">
                 <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                     <Activity size={12} className={paranoia > 80 ? "text-red-500 animate-pulse" : "text-slate-400"} />
-                    {t.satire.params.paranoia}
+                    {t('satire.params.paranoia')}
                 </div>
                 <div 
                     className={`font-mono font-black text-xl ${paranoia > 80 ? 'text-red-500' : 'text-accent-cyan'}`}
@@ -339,9 +341,9 @@ const ParanoiaSlider: React.FC = () => {
             />
             
             <div className="flex justify-between mt-2 text-[9px] font-mono text-slate-600 uppercase">
-                <span>{t.satire.ui.rational}</span>
-                <span>{t.satire.ui.skeptical}</span>
-                <span className="text-red-500 font-bold">{t.satire.ui.unhinged}</span>
+                <span>{t('satire.ui.rational')}</span>
+                <span>{t('satire.ui.skeptical')}</span>
+                <span className="text-red-500 font-bold">{t('satire.ui.unhinged')}</span>
             </div>
         </div>
     );
@@ -350,7 +352,7 @@ const ParanoiaSlider: React.FC = () => {
 // --- 5. ARTIFACT RENDERERS ---
 
 const ClassifiedArtifact: React.FC<{ title: string, content: string }> = ({ title, content }) => {
-    const { t } = useLanguage();
+    const { t } = useTranslation();
 
     return (
     <div className="relative bg-[#e5e5e5] text-black p-4 sm:p-8 md:p-12 font-mono shadow-2xl transform rotate-1 rounded-sm border border-slate-400 min-h-[400px] sm:min-h-[600px] overflow-hidden">
@@ -376,8 +378,8 @@ const ClassifiedArtifact: React.FC<{ title: string, content: string }> = ({ titl
 
         {/* Footer */}
         <div className="mt-12 pt-4 border-t border-black flex justify-between text-[10px] uppercase font-bold tracking-widest relative z-10">
-            <span>{t.satire.ui.authOmega}</span>
-            <span>{t.satire.ui.destructionProtocol}</span>
+            <span>{t('satire.ui.authOmega')}</span>
+            <span>{t('satire.ui.destructionProtocol')}</span>
         </div>
 
         {/* Watermark */}
@@ -470,7 +472,7 @@ const FabricationTerminal: React.FC = () => {
             <div className="w-full max-w-md space-y-4">
                 <div className="text-accent-cyan animate-pulse text-center text-4xl mb-8">
                     <Cpu size={64} className="mx-auto mb-4" />
-                    {t.satire.ui.fabricatingReality}
+                    {t('satire.ui.fabricatingReality')}
                 </div>
                 
                 <div className="bg-black border border-slate-800 rounded-lg p-4 h-48 overflow-hidden relative shadow-2xl">
@@ -506,7 +508,7 @@ const ConfigDeck: React.FC = () => {
             <div className="space-y-2">
                 <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
                     <Fingerprint size={12} className={entropyReady ? "text-green-500" : "text-slate-400"} />
-                    {t.satire.ui.entropySource}
+                    {t('satire.ui.entropySource')}
                 </div>
                 <EntropyCanvas active={!entropyReady} onEntropyFull={() => setEntropyReady(true)} />
             </div>
@@ -514,14 +516,14 @@ const ConfigDeck: React.FC = () => {
             {/* 2. Modules */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in-up opacity-0" style={{ animationDelay: '100ms', animationFillMode: 'forwards' }}>
                 <ModuleSelector 
-                    title={t.satire.params.subject} 
+                    title={t('satire.params.subject')} 
                     icon={Database} 
                     options={subjects} 
                     selected={subject} 
                     onChange={setSubject} 
                 />
                 <ModuleSelector 
-                    title={t.satire.params.archetype} 
+                    title={t('satire.params.archetype')} 
                     icon={Dna} 
                     options={archetypes} 
                     selected={archetype} 
@@ -534,7 +536,7 @@ const ConfigDeck: React.FC = () => {
                 <ParanoiaSlider />
                 <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
                     <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 mb-3">
-                        <Newspaper size={12} /> {t.satire.ui.outputFormat}
+                        <Newspaper size={12} /> {t('satire.ui.outputFormat')}
                     </div>
                     <div className="flex gap-2">
                         {['LEAK', 'FORUM', 'ARTICLE'].map(fmt => (
@@ -548,7 +550,7 @@ const ConfigDeck: React.FC = () => {
                                         : 'bg-slate-950 border-slate-700 text-slate-500 hover:text-slate-300'}
                                 `}
                             >
-                                {fmt === 'LEAK' ? t.satire.formats.leak : fmt === 'FORUM' ? t.satire.formats.forum : t.satire.formats.article}
+                                {fmt === 'LEAK' ? t('satire.formats.leak') : fmt === 'FORUM' ? t('satire.formats.forum') : t('satire.formats.article')}
                             </button>
                         ))}
                     </div>
@@ -563,7 +565,7 @@ const ConfigDeck: React.FC = () => {
                 size="lg" 
                 className={`w-full py-6 text-lg font-black tracking-[0.2em] shadow-[0_0_30px_rgba(6,182,212,0.3)] transition-all ${!entropyReady ? 'opacity-50 grayscale' : 'hover:scale-[1.01]'}`}
             >
-                {entropyReady ? t.satire.ui.initiateFabrication : t.satire.ui.awaitingEntropy}
+                {entropyReady ? t('satire.ui.initiateFabrication') : t('satire.ui.awaitingEntropy')}
             </Button>
         </div>
     );
@@ -578,11 +580,11 @@ const ResultViewer: React.FC = () => {
         <div className="animate-fade-in space-y-6">
             <div className="flex justify-between items-center bg-slate-900/80 backdrop-blur p-4 rounded-xl border border-slate-800 shadow-2xl">
                 <div className="text-xs font-mono text-green-400 flex items-center gap-2">
-                    <Check size={14} /> {t.satire.ui.fabricationComplete}
+                    <Check size={14} /> {t('satire.ui.fabricationComplete')}
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="secondary" size="sm" onClick={handleSave} icon={<Save size={14} />}>{t.satire.saveVault}</Button>
-                    <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} />}>{t.common.reset}</Button>
+                    <Button variant="secondary" size="sm" onClick={handleSave} icon={<Save size={14} />}>{t('satire.saveVault')}</Button>
+                    <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} />}>{t('common.reset')}</Button>
                 </div>
             </div>
 
@@ -603,10 +605,10 @@ export const SatireGenerator: React.FC = () => {
         <SatireContext.Provider value={logic}>
             <PageFrame>
                 <PageHeader 
-                    title={logic.t.satire.pageTitle}
-                    subtitle={logic.t.satire.pageSubtitle}
+                    title={logic.t('satire.pageTitle')}
+                    subtitle={logic.t('satire.pageSubtitle')}
                     icon={Globe}
-                    status={logic.t.satire.pageStatus}
+                    status={logic.t('satire.pageStatus')}
                     statusColor="bg-red-500"
                 />
 
@@ -624,8 +626,8 @@ export const SatireGenerator: React.FC = () => {
                                     <div className="absolute inset-0 bg-accent-purple/10 blur-2xl rounded-full scale-150 group-hover:bg-accent-purple/20 transition-all duration-700" />
                                     <ShieldAlert size={56} className="relative text-slate-600 group-hover:text-accent-purple/60 transition-colors duration-500" />
                                 </div>
-                                <h3 className="text-lg font-bold text-slate-500 uppercase tracking-[0.2em] mb-2 font-display">{logic.t.satire.ui.outputBufferEmpty}</h3>
-                                <p className="text-slate-600 text-xs font-mono max-w-xs">{logic.t.satire.ui.outputBufferHint}</p>
+                                <h3 className="text-lg font-bold text-slate-500 uppercase tracking-[0.2em] mb-2 font-display">{logic.t('satire.ui.outputBufferEmpty')}</h3>
+                                <p className="text-slate-600 text-xs font-mono max-w-xs">{logic.t('satire.ui.outputBufferHint')}</p>
                                 <div className="mt-6 flex gap-3 opacity-30">
                                     <div className="h-1.5 w-8 rounded-full shimmer-loading" />
                                     <div className="h-1.5 w-12 rounded-full shimmer-loading" style={{ animationDelay: '200ms' }} />

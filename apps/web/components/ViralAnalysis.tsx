@@ -3,6 +3,7 @@ import React, {
 } from 'react';
 import { SimulationParams } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import {
   Network, RefreshCw, Undo, Redo, Flame, Zap, Shield, Users, Layers, Play, Pause, Activity, Lock, AlertTriangle, Microscope, BarChart3
 } from 'lucide-react';
@@ -47,7 +48,8 @@ interface Particle {
 // --- 1. LOGIC HOOK ---
 
 const useViralAnalysisLogic = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   
@@ -505,14 +507,14 @@ const TacticalPanel: React.FC<{
     params: SimulationParams, 
     onChange: (key: keyof SimulationParams, val: number) => void 
 }> = ({ params, onChange }) => {
-    const { t } = useLanguage();
+    const { t } = useTranslation();
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 text-[10px] font-mono">
             {[
-                { key: 'emotionalPayload', label: t.viralPage.sim.params.emotional, color: 'accent-red' },
-                { key: 'novelty', label: t.viralPage.sim.params.novelty, color: 'accent-purple' },
-                { key: 'visualProof', label: t.viralPage.sim.params.visual, color: 'accent-cyan' },
-                { key: 'echoChamberDensity', label: t.viralPage.sim.params.echo, color: 'accent-yellow' },
+                { key: 'emotionalPayload', label: t('viralPage.sim.params.emotional'), color: 'accent-red' },
+                { key: 'novelty', label: t('viralPage.sim.params.novelty'), color: 'accent-purple' },
+                { key: 'visualProof', label: t('viralPage.sim.params.visual'), color: 'accent-cyan' },
+                { key: 'echoChamberDensity', label: t('viralPage.sim.params.echo'), color: 'accent-yellow' },
             ].map((p) => (
                 <div key={p.key} className="bg-slate-900 border border-slate-800 p-3 rounded-lg relative overflow-hidden group">
                     <div className="flex justify-between mb-2 z-10 relative">
@@ -563,8 +565,8 @@ export const ViralAnalysis: React.FC = () => {
     return (
         <PageFrame>
             <PageHeader
-                title={t.viralPage.title}
-                subtitle={t.viralPage.subtitle}
+                title={t('viralPage.title')}
+                subtitle={t('viralPage.subtitle')}
                 icon={Network}
                 status={status}
                 statusColor={rValue < 1 ? 'bg-green-500' : rValue < 3 ? 'bg-yellow-500' : 'bg-red-500'}
@@ -573,7 +575,7 @@ export const ViralAnalysis: React.FC = () => {
                     <div className="flex gap-2">
                         <Button variant="ghost" onClick={handleUndo} disabled={!canUndo} icon={<Undo size={16}/>} />
                         <Button variant="ghost" onClick={handleRedo} disabled={!canRedo} icon={<Redo size={16}/>} />
-                        <Button variant="secondary" onClick={handleReset} icon={<RefreshCw size={16}/>}>{t.common.reset}</Button>
+                        <Button variant="secondary" onClick={handleReset} icon={<RefreshCw size={16}/>}>{t('common.reset')}</Button>
                     </div>
                 }
             />
@@ -593,8 +595,8 @@ export const ViralAnalysis: React.FC = () => {
                     {/* HUD Overlay */}
                     <div className="absolute top-4 left-4 flex gap-4 pointer-events-none">
                         <div className="bg-slate-900/90 backdrop-blur px-3 py-2 rounded border border-slate-700 text-xs font-mono text-slate-400 shadow-lg">
-                            <div className="flex items-center gap-2 mb-1"><span className="text-white font-bold">{t.viralPage.sim.hud.mode}:</span> {renderMode}</div>
-                            <div className="flex items-center gap-2"><span className="text-white font-bold">{t.viralPage.sim.hud.tool}:</span> {activeTool}</div>
+                            <div className="flex items-center gap-2 mb-1"><span className="text-white font-bold">{t('viralPage.sim.hud.mode')}:</span> {renderMode}</div>
+                            <div className="flex items-center gap-2"><span className="text-white font-bold">{t('viralPage.sim.hud.tool')}:</span> {activeTool}</div>
                         </div>
                     </div>
 
@@ -615,13 +617,13 @@ export const ViralAnalysis: React.FC = () => {
 
                         <div className="w-px h-10 bg-slate-700 mx-2"></div>
 
-                        <button onClick={() => setActiveTool('OBSERVE')} className={`p-3 rounded-lg border transition-all ${activeTool === 'OBSERVE' ? 'bg-slate-700 text-white border-slate-500' : 'bg-slate-800 text-slate-400 border-slate-600'}`} title={t.viralPage.sim.actions.observe} aria-label={t.viralPage.sim.actions.observe}>
+                        <button onClick={() => setActiveTool('OBSERVE')} className={`p-3 rounded-lg border transition-all ${activeTool === 'OBSERVE' ? 'bg-slate-700 text-white border-slate-500' : 'bg-slate-800 text-slate-400 border-slate-600'}`} title={t('viralPage.sim.actions.observe')} aria-label={t('viralPage.sim.actions.observe')}>
                             <Microscope size={18} />
                         </button>
-                        <button onClick={() => setActiveTool('CURE')} className={`p-3 rounded-lg border transition-all ${activeTool === 'CURE' ? 'bg-green-500 text-slate-900 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.4)]' : 'bg-green-900/20 text-green-500 border-green-900'}`} title={t.viralPage.sim.actions.cure} aria-label={t.viralPage.sim.actions.cure}>
+                        <button onClick={() => setActiveTool('CURE')} className={`p-3 rounded-lg border transition-all ${activeTool === 'CURE' ? 'bg-green-500 text-slate-900 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.4)]' : 'bg-green-900/20 text-green-500 border-green-900'}`} title={t('viralPage.sim.actions.cure')} aria-label={t('viralPage.sim.actions.cure')}>
                             <Shield size={18} />
                         </button>
-                        <button onClick={() => setActiveTool('INFECT')} className={`p-3 rounded-lg border transition-all ${activeTool === 'INFECT' ? 'bg-red-500 text-white border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.4)]' : 'bg-red-900/20 text-red-500 border-red-900'}`} title={t.viralPage.sim.actions.infect} aria-label={t.viralPage.sim.actions.infect}>
+                        <button onClick={() => setActiveTool('INFECT')} className={`p-3 rounded-lg border transition-all ${activeTool === 'INFECT' ? 'bg-red-500 text-white border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.4)]' : 'bg-red-900/20 text-red-500 border-red-900'}`} title={t('viralPage.sim.actions.infect')} aria-label={t('viralPage.sim.actions.infect')}>
                             <AlertTriangle size={18} />
                         </button>
                     </div>
@@ -632,12 +634,12 @@ export const ViralAnalysis: React.FC = () => {
                     {/* R-Value Core */}
                     <Card className="p-6 bg-slate-950/80 border-slate-800 shadow-xl relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-10"><Activity size={64} /></div>
-                        <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1">{t.viralPage.sim.rValue}</div>
+                        <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1">{t('viralPage.sim.rValue')}</div>
                         <div className={`text-5xl font-black font-display tracking-tighter ${statusColor} drop-shadow-glow`}>
                             {rValue.toFixed(2)}
                         </div>
                         <div className="text-xs text-slate-400 mt-2 font-mono">
-                            <span className="text-accent-cyan">{t.viralPage.sim.projected}:</span> {Math.pow(rValue, 5).toFixed(0)} NODES / 5 GEN
+                            <span className="text-accent-cyan">{t('viralPage.sim.projected')}:</span> {Math.pow(rValue, 5).toFixed(0)} NODES / 5 GEN
                         </div>
                         <div className="w-full h-1 bg-slate-900 mt-4 rounded-full overflow-hidden">
                             <div className={`h-full ${statusColor.replace('text-', 'bg-')}`} style={{ width: `${Math.min(100, (rValue/5)*100)}%` }}></div>
@@ -646,16 +648,16 @@ export const ViralAnalysis: React.FC = () => {
 
                     {/* Scenarios */}
                     <div className="grid grid-cols-2 gap-2">
-                        <Button variant="secondary" size="sm" onClick={() => applyScenario('ECHO')} className="text-[10px] justify-start bg-slate-900"><Layers size={12}/> {t.viralPage.sim.scenarios.echo}</Button>
-                        <Button variant="secondary" size="sm" onClick={() => applyScenario('BOTS')} className="text-[10px] justify-start bg-slate-900"><Zap size={12}/> {t.viralPage.sim.scenarios.bot}</Button>
-                        <Button variant="secondary" size="sm" onClick={() => applyScenario('ORGANIC')} className="text-[10px] justify-start bg-slate-900"><Users size={12}/> {t.viralPage.sim.scenarios.organic}</Button>
-                        <Button variant="secondary" size="sm" onClick={() => applyScenario('LOCKDOWN')} className="text-[10px] justify-start bg-slate-900 text-blue-400 border-blue-900/50"><Lock size={12}/> {t.viralPage.sim.scenarios.lockdown}</Button>
+                        <Button variant="secondary" size="sm" onClick={() => applyScenario('ECHO')} className="text-[10px] justify-start bg-slate-900"><Layers size={12}/> {t('viralPage.sim.scenarios.echo')}</Button>
+                        <Button variant="secondary" size="sm" onClick={() => applyScenario('BOTS')} className="text-[10px] justify-start bg-slate-900"><Zap size={12}/> {t('viralPage.sim.scenarios.bot')}</Button>
+                        <Button variant="secondary" size="sm" onClick={() => applyScenario('ORGANIC')} className="text-[10px] justify-start bg-slate-900"><Users size={12}/> {t('viralPage.sim.scenarios.organic')}</Button>
+                        <Button variant="secondary" size="sm" onClick={() => applyScenario('LOCKDOWN')} className="text-[10px] justify-start bg-slate-900 text-blue-400 border-blue-900/50"><Lock size={12}/> {t('viralPage.sim.scenarios.lockdown')}</Button>
                     </div>
 
                     {/* Sliders */}
                     <Card className="flex-1 border-slate-800 bg-slate-950/50 flex flex-col p-0">
                         <div className="p-3 border-b border-slate-800 bg-slate-900/50 text-xs font-bold text-slate-400 uppercase tracking-widest">
-                            {t.viralPage.sim.params.title}
+                            {t('viralPage.sim.params.title')}
                         </div>
                         <TacticalPanel params={params} onChange={handleParamChange} />
                     </Card>
@@ -663,7 +665,7 @@ export const ViralAnalysis: React.FC = () => {
                     {/* Live Telemetry Chart */}
                     <Card className="h-48 border-slate-800 bg-slate-950/80 p-0 flex flex-col">
                         <div className="p-3 border-b border-slate-800 flex justify-between items-center">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2"><BarChart3 size={12}/> {t.viralPage.sim.charts.telemetry}</span>
+                            <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2"><BarChart3 size={12}/> {t('viralPage.sim.charts.telemetry')}</span>
                             <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-[0_0_8px_red]"></span>
                         </div>
                         <div className="flex-1 w-full min-h-0">

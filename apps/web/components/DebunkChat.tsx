@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { exportChatPDF } from '../services/pdfExportService';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
 import { Message } from '../types';
 import {
@@ -200,7 +201,8 @@ const ReactiveCore: React.FC<{ active: boolean, mode: 'IDLE' | 'LISTENING' | 'SP
 // --- 2. LOGIC HOOK ---
 
 const useDebunkChatLogic = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
+  const { t } = useTranslation();
   const { settings } = useSettings();
   const dispatch = useAppDispatch();
   const { showToast } = useToast();
@@ -351,7 +353,7 @@ const useDebunkChatLogic = () => {
       } catch (e) {
           console.error("Live Init Failed", e);
           setMode('TEXT');
-          showToast(t.chat?.micDenied || "Microphone access denied.", 'error');
+          showToast(t('chat.micDenied', { defaultValue: 'Microphone access denied.' }), 'error');
       }
   };
 
@@ -462,15 +464,15 @@ const useDebunkChatLogic = () => {
             timestamp: Date.now(), 
             messages 
         }); 
-        showToast(t.chat?.sessionSaved || "Session archived.", 'success'); 
-    } catch (e) { console.error(e); showToast(t.chat?.sessionSaveFailed || "Save failed.", 'error'); }
+        showToast(t('chat.sessionSaved', { defaultValue: 'Session archived.' }), 'success'); 
+    } catch (e) { console.error(e); showToast(t('chat.sessionSaveFailed', { defaultValue: 'Save failed.' }), 'error'); }
   };
 
   // Quick Action Prompts
   const quickActions = [
-      { label: t.chat.quickActions.factCheck, prompt: "Fact check the previous claim strictly." },
-      { label: t.chat.quickActions.fallacies, prompt: "Identify any logical fallacies in this argument." },
-      { label: t.chat.quickActions.sources, prompt: "Provide reputable sources for this topic." }
+      { label: t('chat.quickActions.factCheck'), prompt: "Fact check the previous claim strictly." },
+      { label: t('chat.quickActions.fallacies'), prompt: "Identify any logical fallacies in this argument." },
+      { label: t('chat.quickActions.sources'), prompt: "Provide reputable sources for this topic." }
   ];
 
   const triggerQuickAction = (prompt: string) => handleSend(prompt);
@@ -504,16 +506,16 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
 
   return (
     <PageHeader 
-                title={t.chat.headerTitle}
-                subtitle={contextId ? `${t.chat.contextPrefix}: ${contextId.toUpperCase()} // ${t.chat.active}` : t.chat.subtitleForensic}
+                title={t('chat.headerTitle')}
+                subtitle={contextId ? `${t('chat.contextPrefix')}: ${contextId.toUpperCase()} // ${t('chat.active')}` : t('chat.subtitleForensic')}
         icon={Cpu} 
-                status={mode === 'LIVE' ? status : t.chat.statusEncrypted}
+                status={mode === 'LIVE' ? status : t('chat.statusEncrypted')}
         statusColor={mode === 'LIVE' && status === 'CONNECTED' ? "bg-red-500" : "bg-green-500"}
         visualizerState={mode === 'LIVE' ? 'LISTENING' : 'IDLE'}
         actions={
             <div className="flex items-center gap-2">
                                 <Button variant="ghost" size="sm" onClick={handleExportPDF} icon={<FileDown size={16}/>} className="border-slate-700 hover:border-purple-500">PDF</Button>
-                                <Button variant="ghost" size="sm" onClick={handleSaveSession} icon={<Save size={16}/>} className="border-slate-700 hover:border-accent-cyan">{t.chat.save}</Button>
+                                <Button variant="ghost" size="sm" onClick={handleSaveSession} icon={<Save size={16}/>} className="border-slate-700 hover:border-accent-cyan">{t('chat.save')}</Button>
                 <button onClick={handleReset} className="text-slate-400 hover:text-red-400 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-slate-900 rounded-lg" aria-label="Reset chat"><Trash2 size={18} /></button>
             </div>
         } 
@@ -656,8 +658,8 @@ export const DebunkChat: React.FC = () => {
                         {/* Top HUD */}
                         <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-start text-xs font-mono text-red-500/70 pointer-events-none">
                             <div>
-                                <div>{t.chat.live.signalStrength}: -42dBm</div>
-                                <div>{t.chat.live.encryptionAes}</div>
+                                <div>{t('chat.live.signalStrength')}: -42dBm</div>
+                                <div>{t('chat.live.encryptionAes')}</div>
                             </div>
                             <div className="text-right">
                                 <div>UPTIME: LIVE</div>
@@ -678,15 +680,15 @@ export const DebunkChat: React.FC = () => {
 
                         {/* Status Text */}
                         <h2 className="text-3xl font-black text-white mb-2 tracking-[0.2em] font-display uppercase drop-shadow-glow">
-                            {liveStatus === 'CONNECTING' ? t.chat.live.establishingUplink : t.chat.live.neuralBridgeActive}
+                            {liveStatus === 'CONNECTING' ? t('chat.live.establishingUplink') : t('chat.live.neuralBridgeActive')}
                         </h2>
                         <p className="text-slate-500 font-mono text-sm mb-12 max-w-md text-center">
-                            {liveStatus === 'CONNECTING' ? t.chat.live.handshaking : t.chat.live.voiceIntercept}
+                            {liveStatus === 'CONNECTING' ? t('chat.live.handshaking') : t('chat.live.voiceIntercept')}
                         </p>
 
                         {/* Terminate Button */}
                         <Button variant="danger" size="lg" onClick={stopLiveSession} icon={<StopCircle size={20} />} className="px-10 py-5 text-base tracking-widest shadow-[0_0_30px_rgba(239,68,68,0.4)] border-red-500 hover:bg-red-600 hover:text-white">
-                            {t.chat.live.terminateConnection}
+                            {t('chat.live.terminateConnection')}
                         </Button>
                     </div>
                 )}
@@ -711,8 +713,8 @@ export const DebunkChat: React.FC = () => {
                                         <Bot size={48} className="text-accent-cyan/30 group-hover:text-accent-cyan/50 transition-colors duration-700" />
                                     </div>
                                 </div>
-                                <h3 className="text-base font-bold text-white/80 mb-2 font-display uppercase tracking-[0.15em]">{t.chat.live.secureLineReady}</h3>
-                                <p className="text-slate-500 text-xs font-mono uppercase tracking-widest text-center max-w-xs leading-relaxed">{t.chat.live.waitingForInput}</p>
+                                <h3 className="text-base font-bold text-white/80 mb-2 font-display uppercase tracking-[0.15em]">{t('chat.live.secureLineReady')}</h3>
+                                <p className="text-slate-500 text-xs font-mono uppercase tracking-widest text-center max-w-xs leading-relaxed">{t('chat.live.waitingForInput')}</p>
                                 <div className="mt-6 flex items-center gap-2 text-[9px] font-mono text-slate-600 uppercase tracking-widest">
                                     <Lock size={10} className="text-green-500/50" />
                                     <span>TLS 1.3 // AES-256-GCM</span>
@@ -752,7 +754,7 @@ export const DebunkChat: React.FC = () => {
                             <Button 
                                 onClick={startLiveSession}
                                 className="bg-red-500/10 border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white h-[50px] w-[50px] flex items-center justify-center p-0 rounded-lg shrink-0 transition-all hover:shadow-[0_0_15px_rgba(239,68,68,0.4)]"
-                                title={t.chat.voice}
+                                title={t('chat.voice')}
                             >
                                 <Radio size={22} className={mode === 'LIVE' ? 'animate-pulse' : ''} />
                             </Button>
@@ -762,11 +764,11 @@ export const DebunkChat: React.FC = () => {
                                 <input 
                                     type="text"
                                     id="chat-input-field"
-                                    aria-label={t.a11y?.chatInput || t.chat.placeholder}
+                                    aria-label={t('a11y.chatInput', { defaultValue: t('chat.placeholder') })}
                                     value={input} 
                                     onChange={(e) => handleInputChange(e.target.value)} 
                                     onKeyDown={handleKeyDown} 
-                                    placeholder={t.chat.placeholder} 
+                                    placeholder={t('chat.placeholder')} 
                                     disabled={loading} 
                                     className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-4 pr-12 py-3.5 text-sm focus:outline-none focus:border-accent-cyan text-white shadow-inner font-mono transition-all placeholder-slate-600 h-[50px]" 
                                     autoComplete="off"
@@ -789,8 +791,8 @@ export const DebunkChat: React.FC = () => {
                         
                         {/* Footer Status */}
                         <div className="mt-2 flex justify-between text-[9px] font-mono text-slate-600 uppercase tracking-wider px-1">
-                            <span>{t.chat.live.footerEncryption}: TLS 1.3</span>
-                            <span>{t.chat.live.footerLatency}: 24ms</span>
+                            <span>{t('chat.live.footerEncryption')}: TLS 1.3</span>
+                            <span>{t('chat.live.footerLatency')}: 24ms</span>
                         </div>
                     </div>
                 </div>

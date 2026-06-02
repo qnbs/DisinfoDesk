@@ -5,7 +5,8 @@
 # ╚══════════════════════════════════════════════════════════════════╝
 
 # Stage 1: Dependencies
-FROM node:22-alpine AS deps
+# Use glibc (bookworm-slim), not Alpine: Vite 8 / Rolldown needs @rolldown/binding-*-gnu
+FROM node:22-bookworm-slim AS deps
 WORKDIR /app
 
 RUN corepack enable
@@ -18,7 +19,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile
 
 # Stage 2: Build
-FROM node:22-alpine AS builder
+FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 
 RUN corepack enable

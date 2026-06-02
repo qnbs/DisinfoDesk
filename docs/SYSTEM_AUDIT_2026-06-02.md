@@ -2,6 +2,7 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
+<<<<<<< HEAD
 **Last updated:** 2026-06-02 (post #70 phase-2 service tests + E2E verified)
 
 ## Executive Summary
@@ -9,6 +10,15 @@
 **Score: 9.5 / 10** (up from 9.3 post-coverage CI fix)
 
 The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~81% unit-scoped, per-directory thresholds enforced). E2E suite (40 specs) and coverage CI both green.
+=======
+**Last updated:** 2026-06-02 (post #71 docker CI fix + housekeeping)
+
+## Executive Summary
+
+**Score: 9.4 / 10** (up from 9.3 post-coverage CI fix)
+
+The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~75% unit-scoped). Docker push on `main` now serves the CI-built bundle via nginx (no duplicate Vite/rolldown build in Alpine).
+>>>>>>> 124fb48 (fix(docker): serve CI dist artifact via nginx (no Alpine Vite rebuild))
 
 ## Completed (merged #52–#62)
 
@@ -26,6 +36,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Coverage CI fix (#69) | Scoped exclusions for integration layers; appListeners + databaseService tests; global ~75%; middleware 100% lines |
 | Coverage phase 5 (#70) | databaseServiceCore ~70%, localFallback ~93%, pdfExport ~98%; global ~81%; 40 E2E specs green |
 | appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
+| Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown `@binding-linux-x64-musl` failure on Alpine |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -53,6 +64,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Item | Notes |
 |------|--------|
 | **Lighthouse blocking** | ~~CI uses `continue-on-error`~~ ✅ blocking gate; mobile profile via `formFactor` |
+| **Docker push on main** | ~~Alpine in-image Vite build (rolldown musl)~~ ✅ nginx serves CI artifact |
 | **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` |
 | **Dependabot triage** | Close superseded open PRs; 15+ remote dependabot branches |
 | **Tauri CI smoke** | Desktop build only on tags — optional PR smoke job |
@@ -84,6 +96,7 @@ Do not claim "150+ theories" in marketing copy until dataset grows.
 ```bash
 pnpm install --frozen-lockfile
 pnpm run typecheck && pnpm run lint && pnpm run test:coverage && pnpm run build
+pnpm run docker:build   # optional: nginx image from local dist
 pnpm exec playwright install chromium
 pnpm run test:e2e
 ```

@@ -4,18 +4,15 @@ import { Button } from '../../ui/Common';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, RangeSlider } from '../SettingsPrimitives';
+import { toLocaleTag } from '../../../utils/localizedContent';
 
 export const BackupManager: React.FC = () => {
   const { settings, handleUpdate, language } = useSettingsPage();
   const { t } = useTranslation();
   const lastBackup =
     settings.lastBackupTimestamp > 0
-      ? new Date(settings.lastBackupTimestamp).toLocaleString(
-          language === 'de' ? 'de-DE' : 'en-US',
-        )
-      : language === 'de'
-        ? 'Nie'
-        : 'Never';
+      ? new Date(settings.lastBackupTimestamp).toLocaleString(toLocaleTag(language))
+      : t('settings.backup.never');
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -83,7 +80,7 @@ export const BackupManager: React.FC = () => {
             onClick={() => handleUpdate('lastBackupTimestamp', Date.now())}
             icon={<Download size={14} />}
           >
-            {language === 'de' ? 'Jetzt sichern' : 'Backup Now'}
+            {t('settings.backup.backupNow')}
           </Button>
         </div>
       </div>

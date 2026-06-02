@@ -49,10 +49,21 @@ const { t } = useTranslation();
 t('settings.headerTitle');
 ```
 
-**Migrated:** all UI surfaces including Layout, Settings, pages, modals, Onboarding consent flow, `AIDisclaimer`.
+**Migrated:** all UI surfaces including Layout, Settings (incl. API-Key sections, Neural/Backup/Chrome panels), pages, modals, Onboarding consent flow, `AIDisclaimer`.
+
+## Non-React code (services)
+
+```ts
+import { translate, buildDrVeritasSystemInstruction } from '@/i18n/translate';
+
+translate('services.routing.missingGeminiKey', {}, language);
+buildDrVeritasSystemInstruction(language, contextBrief);
+```
+
+Strings live in `locales/*/services.json`. Vitest loads i18n via `vitest.setup.ts`.
 
 ## Optional follow-ups
 
-- Migrate remaining settings-section inline strings (`DataSovereignty`, `NeuralEngineConfig`, …)
-- Service-layer user messages (`chatRoutingService`, `localFallbackService`) into locale JSON
+- `Help.tsx` inline `HELP_DATA.de/en`
+- `geminiService.ts` / `aiOrchestrationService.ts` prompt language labels
 - True per-namespace i18next `ns` loading (currently merged tree — simpler key paths)

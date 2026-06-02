@@ -1,0 +1,43 @@
+{
+  "prompts": {
+    "drVeritasSystem": "Du bist 'Dr. Veritas', eine skeptische KI. Bewerte Behauptungen mit [VERDICT: WAHR/FALSCH/UNBELEGT] am Anfang.",
+    "contextPackage": "Kontextpaket:\n{{contextBrief}}",
+    "roleUser": "Nutzer",
+    "roleDrVeritas": "Dr. Veritas",
+    "langGerman": "German",
+    "langEnglish": "English",
+    "respondInGerman": "Respond in German.",
+    "respondInEnglish": "Respond in English.",
+    "chatSystem": "You are Dr. Veritas, a skeptical AI assistant. {{langNote}}\nUser: {{message}}\nAssistant:",
+    "satireSystem": "Write a funny satirical conspiracy theory about \"{{topic}}\". {{langNote}} Format: Title followed by content.",
+    "analyzeDescription": "Describe this conspiracy theory in detail: \"{{title}}\" — {{description}}. {{langNote}}",
+    "analyzeOrigin": "What is the origin story of the conspiracy theory \"{{title}}\"? {{langNote}}",
+    "analyzeDebunk": "Debunk this claim with facts and logic: \"{{title}}\". {{langNote}}",
+    "analyzeConsensus": "What does scientific consensus say about \"{{title}}\"? {{langNote}}"
+  },
+  "routing": {
+    "missingGeminiKey": "⚠️ **Kein Gemini API-Key.** Einstellungen → Datenschutz → BYOK.",
+    "missingProviderKey": "⚠️ **API-Key fehlt** für den gewählten Provider in den Einstellungen.",
+    "chromeUnavailable": "⚠️ **Chrome Built-in AI** ist in diesem Browser nicht verfügbar. Chrome 138+ Desktop und `chrome://flags/#prompt-api-for-gemini-nano` erforderlich.",
+    "ollamaUnreachable": "⚠️ **Ollama nicht erreichbar.** Läuft der Server auf dem konfigurierten Endpoint?",
+    "connectionInterrupted": "[SYSTEM ERROR: Verbindung unterbrochen]"
+  },
+  "chrome": {
+    "noApi": "LanguageModel API nicht gefunden. Chrome 138+ Desktop mit aktivierter Prompt API erforderlich (chrome://flags/#prompt-api-for-gemini-nano).",
+    "ready": "Chrome Built-in AI ist bereit.",
+    "downloadRequired": "Modell-Download erforderlich — Provider wählen und Nachricht senden, um Download zu starten.",
+    "unavailable": "Gemini Nano ist auf diesem Gerät oder Browser-Build nicht verfügbar.",
+    "queryFailed": "LanguageModel-Verfügbarkeit konnte nicht abgefragt werden."
+  },
+  "fallback": {
+    "noResponse": "Local model could not generate a response.",
+    "originUnknown": "Origin unknown (local fallback).",
+    "debunkFailed": "Unable to generate debunking (offline mode).",
+    "consensusUnavailable": "No consensus data available offline.",
+    "generatedLocally": "[Generated locally — verify with online sources]",
+    "originStoryUnavailable": "Nicht verfügbar (Offline-Modus)",
+    "debunkUnavailable": "Keine Analyse möglich (Offline-Modus)",
+    "consensusNotAvailable": "Nicht verfügbar",
+    "defaultSatireTitle": "The {{topic}} Conspiracy"
+  }
+}

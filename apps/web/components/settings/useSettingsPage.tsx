@@ -7,6 +7,7 @@ import { useAppDispatch } from '../../store/hooks';
 import { setLanguage as setReduxLanguage } from '../../store/slices/settingsSlice';
 import { AppSettings, Language } from '../../types';
 import { secureApiKeyService } from '../../services/secureApiKeyService';
+import { translate } from '../../i18n/translate';
 
 const useSettingsPageLogic = () => {
   const {
@@ -82,18 +83,13 @@ const useSettingsPageLogic = () => {
       if (value.trim()) {
         const { valid, error } = secureApiKeyService.validateKeyFormat(value);
         if (!valid) {
-          const hints: Record<string, [string, string]> = {
-            KEY_TOO_SHORT: [
-              'Key zu kurz (min. 30 Zeichen)',
-              'Key too short (min. 30 characters)',
-            ],
-            INVALID_KEY_FORMAT: [
-              'Ungültiges Format – erwartet: AIza...',
-              'Invalid format – expected: AIza...',
-            ],
-          };
-          const [de, en] = hints[error ?? ''] ?? ['', ''];
-          setApiKeyFormatHint(language === 'de' ? de : en);
+          const hintKey =
+            error === 'KEY_TOO_SHORT'
+              ? 'settings.apiKeys.keyTooShort'
+              : error === 'INVALID_KEY_FORMAT'
+                ? 'settings.apiKeys.invalidFormat'
+                : '';
+          setApiKeyFormatHint(hintKey ? translate(hintKey, {}, language) : '');
         } else {
           setApiKeyFormatHint('');
         }
@@ -108,9 +104,7 @@ const useSettingsPageLogic = () => {
     const { valid } = secureApiKeyService.validateKeyFormat(apiKeyInput);
     if (!valid) {
       setApiKeyStatus(
-        language === 'de'
-          ? 'Ungültiges Key-Format. Bitte prüfen.'
-          : 'Invalid key format. Please check.',
+        translate('settings.apiKeys.invalidKeyFormat', {}, language),
       );
       return;
     }
@@ -120,12 +114,8 @@ const useSettingsPageLogic = () => {
       if (!testResult.ok) {
         const msg =
           testResult.error === 'INVALID_KEY'
-            ? language === 'de'
-              ? 'API-Key ungültig – Zugriff verweigert.'
-              : 'API key invalid – access denied.'
-            : language === 'de'
-              ? 'Verbindungstest fehlgeschlagen. Key wird trotzdem gespeichert.'
-              : 'Connection test failed. Key saved anyway.';
+            ? translate('settings.apiKeys.keyInvalidAccessDenied', {}, language)
+            : translate('settings.apiKeys.connectionTestFailed', {}, language);
         if (testResult.error === 'INVALID_KEY') {
           setApiKeyStatus(msg);
           setApiKeyTesting(false);
@@ -139,15 +129,11 @@ const useSettingsPageLogic = () => {
       setApiKeyFormatHint('');
       setApiKeyVisible(false);
       setApiKeyStatus(
-        language === 'de'
-          ? '✓ API-Key validiert & verschlüsselt gespeichert (AES-256-GCM).'
-          : '✓ API key validated & stored encrypted (AES-256-GCM).',
+        translate('settings.apiKeys.savedEncrypted', {}, language),
       );
     } catch {
       setApiKeyStatus(
-        language === 'de'
-          ? 'Speichern fehlgeschlagen. Bitte API-Key prüfen.'
-          : 'Save failed. Please verify API key.',
+        translate('settings.apiKeys.saveFailed', {}, language),
       );
     } finally {
       setApiKeyTesting(false);
@@ -158,9 +144,7 @@ const useSettingsPageLogic = () => {
     await secureApiKeyService.clearApiKey();
     setApiKeySaved(false);
     setApiKeyStatus(
-      language === 'de'
-        ? 'API-Key aus KeyVault entfernt.'
-        : 'API key removed from KeyVault.',
+      translate('settings.apiKeys.keyRemoved', {}, language),
     );
   }, [language]);
 

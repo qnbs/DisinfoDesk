@@ -16,7 +16,7 @@ export const InterfaceMatrix: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6">
         <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Palette size={14} className="text-accent-purple" /> Visual Signature
+          <Palette size={14} className="text-accent-purple" /> {t('settings.interface.visualSignature')}
         </h4>
         <div className="flex gap-4">
           {colors.map((c) => (
@@ -24,7 +24,7 @@ export const InterfaceMatrix: React.FC = () => {
               key={c}
               type="button"
               onClick={() => handleUpdate('accentColor', c)}
-              aria-label={`${language === 'de' ? 'Akzentfarbe' : 'Accent color'}: ${c}`}
+              aria-label={`${t('settings.interface.accentColor')}: ${c}`}
               aria-pressed={settings.accentColor === c}
               className={`
                 w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all hover:scale-110

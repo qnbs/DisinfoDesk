@@ -143,5 +143,88 @@
       "desc": "Erweitert."
     }
   },
-  "privacyNote": "Local-First Architektur."
+  "privacyNote": "Local-First Architektur.",
+  "apiKeys": {
+    "keyTooShort": "Key zu kurz (min. 30 Zeichen)",
+    "invalidFormat": "Ungültiges Format – erwartet: AIza...",
+    "invalidKeyFormat": "Ungültiges Key-Format. Bitte prüfen.",
+    "keyInvalidAccessDenied": "API-Key ungültig – Zugriff verweigert.",
+    "connectionTestFailed": "Verbindungstest fehlgeschlagen. Key wird trotzdem gespeichert.",
+    "savedEncrypted": "✓ API-Key validiert & verschlüsselt gespeichert (AES-256-GCM).",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte API-Key prüfen.",
+    "keyRemoved": "API-Key aus KeyVault entfernt.",
+    "invalidFormatShort": "Ungültiges Format.",
+    "keyInvalidShort": "Key ungültig.",
+    "encryptedSaved": "✓ Verschlüsselt gespeichert.",
+    "saveFailedShort": "Fehler beim Speichern.",
+    "providerKeyRemoved": "Key entfernt.",
+    "validating": "Validiere...",
+    "saveKey": "Key speichern",
+    "deleteKey": "Key löschen",
+    "notConfigured": "Nicht konfiguriert",
+    "encryptedInKeyVault": "🔐 Verschlüsselt im KeyVault",
+    "keyVaultBadge": "🔐 KeyVault",
+    "noApiKeyBannerTitle": "Kein API-Key? Kein Problem!",
+    "noApiKeyBannerDesc": "Nutze die Browser-KI kostenlos und ohne Registrierung — direkt lokal auf deinem Gerät.",
+    "activate": "Aktivieren",
+    "securityNotice": "🔒 Sicherheitshinweis: Der API-Key wird ausschließlich lokal in einem dedizierten IndexedDB-KeyVault gespeichert und mit AES-256-GCM verschlüsselt. Niemals im Quellcode, in .env oder in localStorage.",
+    "geminiRecommendation": "💡 Empfehlung: Erstelle einen dedizierten API-Key in Google AI Studio, beschränke ihn auf deine Domain (*.github.io) und aktiviere Rate-Limits.",
+    "showApiKey": "API-Key anzeigen",
+    "hideApiKey": "API-Key verbergen"
+  },
+  "guides": {
+    "gemini": {
+      "title": "Anleitung: Gemini API-Key erstellen",
+      "step1Prefix": "1. Öffne",
+      "step1Link": "Google AI Studio",
+      "step2": "2. Melde dich mit deinem Google-Konto an",
+      "step3": "3. Klicke \"Create API Key\" und wähle ein Projekt",
+      "step4": "4. Kopiere den Key (beginnt mit AIza...) und füge ihn oben ein",
+      "free": "⚡ Kostenlos: 15 Anfragen/Minute, 1.500/Tag im Free-Tier"
+    },
+    "xai": {
+      "title": "Anleitung: xAI Grok API-Key erstellen",
+      "step1": "1. Öffne <a>https://console.x.ai</a> und melde dich an",
+      "step2": "2. Navigiere zu \"API Keys\" im Dashboard",
+      "step3": "3. Klicke \"Create API Key\"",
+      "step4": "4. Kopiere den Key (beginnt mit xai-...) und füge ihn oben ein",
+      "free": "⚡ $25 Free Credits für neue Accounts"
+    },
+    "anthropic": {
+      "title": "Anleitung: Anthropic Claude API-Key erstellen",
+      "step1": "1. Öffne <a>https://console.anthropic.com</a>",
+      "step2": "2. Erstelle ein Konto oder melde dich an",
+      "step3": "3. Gehe zu \"API Keys\" → \"Create Key\"",
+      "step4": "4. Kopiere den Key (beginnt mit sk-ant-...) und füge ihn oben ein",
+      "free": "⚡ $5 Free Credits für neue Accounts"
+    }
+  },
+  "neural": {
+    "noApiKey": "Kein API-Key",
+    "localTitle": "Browser-KI — Kein API-Key erforderlich",
+    "localDesc": "KI-Modelle laufen direkt im Browser via WebAssembly (Transformers.js). Keine Daten verlassen dein Gerät. Modelle werden beim ersten Aufruf heruntergeladen und im Browser gecacht.",
+    "statPrivate": "Privat",
+    "statCost": "Kosten",
+    "statCapable": "Fähig",
+    "localNote": "⚠️ Hinweis: Lokale Modelle sind kleiner als Cloud-KI und liefern einfachere Ergebnisse. Für beste Qualität, nutze einen Cloud-Provider mit API-Key.",
+    "advancedParams": "Erweiterte KI-Parameter",
+    "entropyFormat": "{{value}}% Entropy"
+  },
+  "backup": {
+    "never": "Nie",
+    "backupNow": "Jetzt sichern"
+  },
+  "interface": {
+    "visualSignature": "Visuelle Signatur",
+    "accentColor": "Akzentfarbe"
+  },
+  "chrome": {
+    "title": "Chrome Built-in AI (Gemini Nano)",
+    "desc": "Läuft vollständig on-device über die Prompt API (LanguageModel). Kein API-Key, keine Cloud-Verbindung. Chrome 138+ Desktop; Flag: chrome://flags/#prompt-api-for-gemini-nano",
+    "modelDownload": "Modell-Download",
+    "checkStatus": "Status prüfen",
+    "testConnection": "Verbindung testen",
+    "testPassed": "Test erfolgreich.",
+    "testFailed": "Test fehlgeschlagen — Flag/Browser prüfen."
+  }
 }

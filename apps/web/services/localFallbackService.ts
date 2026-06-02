@@ -1,6 +1,8 @@
+import { translate } from '../i18n/translate';
+
 /**
  * Transformers.js Local Fallback Service
- * 
+ *
  * Provides local AI inference when cloud APIs are unavailable.
  * Uses @xenova/transformers for text generation, summarization, and classification.
  * 
@@ -172,7 +174,7 @@ export async function generateTextLocally(
     : String(generated).trim();
 
   return {
-    text: output || 'Local model could not generate a response.',
+    text: output || translate('services.fallback.noResponse'),
     model: MODELS.textGeneration,
     provider: 'local',
     fromFallback: true,
@@ -243,7 +245,11 @@ export async function analyzeTheoryLocally(
   sources: string[];
   fromFallback: true;
 }> {
-  const langNote = language === 'de' ? 'Respond in German.' : 'Respond in English.';
+  const langNote = translate(
+    language === 'de' ? 'services.prompts.respondInGerman' : 'services.prompts.respondInEnglish',
+    {},
+    language,
+  );
 
   try {
     const pipe = await getTextGenPipeline();
@@ -251,19 +257,19 @@ export async function analyzeTheoryLocally(
     // Generate each section with a focused prompt
     const sections = await Promise.all([
       pipe(
-        `Describe this conspiracy theory in detail: "${title}" — ${description}. ${langNote}`,
+        translate('services.prompts.analyzeDescription', { title, description, langNote }, language),
         { max_new_tokens: 256, temperature: 0.6, do_sample: true }
       ),
       pipe(
-        `What is the origin story of the conspiracy theory "${title}"? ${langNote}`,
+        translate('services.prompts.analyzeOrigin', { title, langNote }, language),
         { max_new_tokens: 128, temperature: 0.5, do_sample: true }
       ),
       pipe(
-        `Debunk this claim with facts and logic: "${title}". ${langNote}`,
+        translate('services.prompts.analyzeDebunk', { title, langNote }, language),
         { max_new_tokens: 192, temperature: 0.4, do_sample: true }
       ),
       pipe(
-        `What does scientific consensus say about "${title}"? ${langNote}`,
+        translate('services.prompts.analyzeConsensus', { title, langNote }, language),
         { max_new_tokens: 128, temperature: 0.4, do_sample: true }
       ),
     ]);
@@ -276,19 +282,19 @@ export async function analyzeTheoryLocally(
 
     return {
       fullDescription: extract(sections[0], '') || description,
-      originStory: extract(sections[1], '') || 'Origin unknown (local fallback).',
-      debunking: extract(sections[2], '') || 'Unable to generate debunking (offline mode).',
-      scientificConsensus: extract(sections[3], '') || 'No consensus data available offline.',
-      sources: ['[Generated locally — verify with online sources]'],
+      originStory: extract(sections[1], '') || translate('services.fallback.originUnknown', {}, language),
+      debunking: extract(sections[2], '') || translate('services.fallback.debunkFailed', {}, language),
+      scientificConsensus: extract(sections[3], '') || translate('services.fallback.consensusUnavailable', {}, language),
+      sources: [translate('services.fallback.generatedLocally', {}, language)],
       fromFallback: true,
     };
   } catch {
     // If even local model fails, return a minimal structured response
     return {
       fullDescription: description || title,
-      originStory: language === 'de' ? 'Nicht verfügbar (Offline-Modus)' : 'Not available (offline mode)',
-      debunking: language === 'de' ? 'Keine Analyse möglich (Offline-Modus)' : 'Analysis not possible (offline mode)',
-      scientificConsensus: language === 'de' ? 'Nicht verfügbar' : 'Not available',
+      originStory: translate('services.fallback.originStoryUnavailable', {}, language),
+      debunking: translate('services.fallback.debunkUnavailable', {}, language),
+      scientificConsensus: translate('services.fallback.consensusNotAvailable', {}, language),
       sources: [],
       fromFallback: true,
     };
@@ -302,8 +308,9 @@ export async function chatLocally(
   message: string,
   language: 'de' | 'en'
 ): Promise<LocalFallbackResult> {
-  const langNote = language === 'de' ? 'Respond in German.' : '';
-  const prompt = `You are Dr. Veritas, a skeptical AI assistant. ${langNote}\nUser: ${message}\nAssistant:`;
+  const langNote =
+    language === 'de' ? translate('services.prompts.respondInGerman', {}, language) : '';
+  const prompt = translate('services.prompts.chatSystem', { langNote, message }, language);
 
   return generateTextLocally(prompt, 256);
 }
@@ -315,14 +322,15 @@ export async function generateSatireLocally(
   topic: string,
   language: 'de' | 'en'
 ): Promise<{ title: string; content: string; fromFallback: true }> {
-  const langNote = language === 'de' ? 'Respond in German.' : '';
-  const prompt = `Write a funny satirical conspiracy theory about "${topic}". ${langNote} Format: Title followed by content.`;
+  const langNote =
+    language === 'de' ? translate('services.prompts.respondInGerman', {}, language) : '';
+  const prompt = translate('services.prompts.satireSystem', { topic, langNote }, language);
 
   const result = await generateTextLocally(prompt, 384);
   const lines = result.text.split('\n').filter(Boolean);
 
   return {
-    title: lines[0] || `The ${topic} Conspiracy`,
+    title: lines[0] || translate('services.fallback.defaultSatireTitle', { topic }, language),
     content: lines.slice(1).join('\n') || result.text,
     fromFallback: true,
   };

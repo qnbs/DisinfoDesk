@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import './i18n/init';
 
 // Mock IndexedDB for tests
 const indexedDB = {

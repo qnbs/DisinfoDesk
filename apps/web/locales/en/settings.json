@@ -143,5 +143,88 @@
       "desc": "Enhanced."
     }
   },
-  "privacyNote": "Local-First Architecture."
+  "privacyNote": "Local-First Architecture.",
+  "apiKeys": {
+    "keyTooShort": "Key too short (min. 30 characters)",
+    "invalidFormat": "Invalid format – expected: AIza...",
+    "invalidKeyFormat": "Invalid key format. Please check.",
+    "keyInvalidAccessDenied": "API key invalid – access denied.",
+    "connectionTestFailed": "Connection test failed. Key saved anyway.",
+    "savedEncrypted": "✓ API key validated & stored encrypted (AES-256-GCM).",
+    "saveFailed": "Save failed. Please verify API key.",
+    "keyRemoved": "API key removed from KeyVault.",
+    "invalidFormatShort": "Invalid format.",
+    "keyInvalidShort": "Key invalid.",
+    "encryptedSaved": "✓ Encrypted & saved.",
+    "saveFailedShort": "Save failed.",
+    "providerKeyRemoved": "Key removed.",
+    "validating": "Validating...",
+    "saveKey": "Save key",
+    "deleteKey": "Delete key",
+    "notConfigured": "Not configured",
+    "encryptedInKeyVault": "🔐 Encrypted in KeyVault",
+    "keyVaultBadge": "🔐 KeyVault",
+    "noApiKeyBannerTitle": "No API Key? No Problem!",
+    "noApiKeyBannerDesc": "Use Browser AI for free, no registration — runs locally on your device.",
+    "activate": "Activate",
+    "securityNotice": "🔒 Security notice: The API key is stored exclusively in a dedicated IndexedDB KeyVault, encrypted with AES-256-GCM. Never in source code, .env, or localStorage.",
+    "geminiRecommendation": "💡 Recommendation: Create a dedicated API key in Google AI Studio, restrict it to your domain (*.github.io) and enable rate limits.",
+    "showApiKey": "Show API key",
+    "hideApiKey": "Hide API key"
+  },
+  "guides": {
+    "gemini": {
+      "title": "Guide: Create Gemini API Key",
+      "step1Prefix": "1. Open",
+      "step1Link": "Google AI Studio",
+      "step2": "2. Sign in with your Google account",
+      "step3": "3. Click \"Create API Key\" and select a project",
+      "step4": "4. Copy the key (starts with AIza...) and paste it above",
+      "free": "⚡ Free: 15 requests/min, 1,500/day on free tier"
+    },
+    "xai": {
+      "title": "Guide: Create xAI Grok API Key",
+      "step1": "1. Open <a>https://console.x.ai</a> and sign in",
+      "step2": "2. Navigate to \"API Keys\" in dashboard",
+      "step3": "3. Click \"Create API Key\"",
+      "step4": "4. Copy the key (starts with xai-...) and paste above",
+      "free": "⚡ $25 Free Credits for new accounts"
+    },
+    "anthropic": {
+      "title": "Guide: Create Anthropic Claude API Key",
+      "step1": "1. Open <a>https://console.anthropic.com</a>",
+      "step2": "2. Create an account or sign in",
+      "step3": "3. Go to \"API Keys\" → \"Create Key\"",
+      "step4": "4. Copy the key (starts with sk-ant-...) and paste above",
+      "free": "⚡ $5 Free Credits for new accounts"
+    }
+  },
+  "neural": {
+    "noApiKey": "No API Key",
+    "localTitle": "Browser AI — No API Key Required",
+    "localDesc": "AI models run directly in your browser via WebAssembly (Transformers.js). No data leaves your device. Models are downloaded on first use and cached in the browser.",
+    "statPrivate": "Private",
+    "statCost": "Cost",
+    "statCapable": "Capable",
+    "localNote": "⚠️ Note: Local models are smaller than cloud AI and produce simpler results. For best quality, use a cloud provider with an API key.",
+    "advancedParams": "Advanced AI Parameters",
+    "entropyFormat": "{{value}}% Entropy"
+  },
+  "backup": {
+    "never": "Never",
+    "backupNow": "Backup Now"
+  },
+  "interface": {
+    "visualSignature": "Visual Signature",
+    "accentColor": "Accent color"
+  },
+  "chrome": {
+    "title": "Chrome Built-in AI (Gemini Nano)",
+    "desc": "Runs fully on-device via the Prompt API (LanguageModel). No API key, no cloud connection. Chrome 138+ desktop; flag: chrome://flags/#prompt-api-for-gemini-nano",
+    "modelDownload": "Model download",
+    "checkStatus": "Check status",
+    "testConnection": "Test connection",
+    "testPassed": "Test passed.",
+    "testFailed": "Test failed — check flag/browser."
+  }
 }

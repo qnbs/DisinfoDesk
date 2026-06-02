@@ -16,7 +16,6 @@ export const DataSovereignty: React.FC = () => {
     handleUpdate,
     handleExportData,
     handleSystemPurge,
-    language,
     apiKeyInput,
     setApiKeyInput,
     apiKeySaved,
@@ -54,7 +53,7 @@ export const DataSovereignty: React.FC = () => {
       if (!valid) {
         setProviderKeyStatus((prev) => ({
           ...prev,
-          [provider]: language === 'de' ? 'Ungültiges Format.' : 'Invalid format.',
+          [provider]: t('settings.apiKeys.invalidFormatShort'),
         }));
         return;
       }
@@ -64,7 +63,7 @@ export const DataSovereignty: React.FC = () => {
         if (!testResult.ok && testResult.error === 'INVALID_KEY') {
           setProviderKeyStatus((prev) => ({
             ...prev,
-            [provider]: language === 'de' ? 'Key ungültig.' : 'Key invalid.',
+            [provider]: t('settings.apiKeys.keyInvalidShort'),
           }));
           setProviderKeyTesting(null);
           return;
@@ -79,19 +78,18 @@ export const DataSovereignty: React.FC = () => {
         }
         setProviderKeyStatus((prev) => ({
           ...prev,
-          [provider]:
-            language === 'de' ? '✓ Verschlüsselt gespeichert.' : '✓ Encrypted & saved.',
+          [provider]: t('settings.apiKeys.encryptedSaved'),
         }));
       } catch {
         setProviderKeyStatus((prev) => ({
           ...prev,
-          [provider]: language === 'de' ? 'Fehler beim Speichern.' : 'Save failed.',
+          [provider]: t('settings.apiKeys.saveFailedShort'),
         }));
       } finally {
         setProviderKeyTesting(null);
       }
     },
-    [language],
+    [t],
   );
 
   const clearProviderKey = useCallback(
@@ -101,11 +99,31 @@ export const DataSovereignty: React.FC = () => {
       else setAnthropicKeySaved(false);
       setProviderKeyStatus((prev) => ({
         ...prev,
-        [provider]: language === 'de' ? 'Key entfernt.' : 'Key removed.',
+        [provider]: t('settings.apiKeys.providerKeyRemoved'),
       }));
     },
-    [language],
+    [t],
   );
+
+  const renderGuideStep = (step: string, url: string) => {
+    if (!step.includes('<a>')) return step;
+    const [before, rest] = step.split('<a>');
+    const [linkText, after = ''] = rest.split('</a>');
+    return (
+      <>
+        {before}
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent-cyan hover:underline inline-flex items-center gap-1"
+        >
+          {linkText} <ExternalLink size={9} />
+        </a>
+        {after}
+      </>
+    );
+  };
 
   const renderProviderKeyInput = ({
     provider,
@@ -122,58 +140,11 @@ export const DataSovereignty: React.FC = () => {
     onChange: (v: string) => void;
     saved: boolean;
   }) => {
-    const guideContent =
-      provider === 'xai'
-        ? {
-            title:
-              language === 'de'
-                ? 'Anleitung: xAI Grok API-Key erstellen'
-                : 'Guide: Create xAI Grok API Key',
-            steps:
-              language === 'de'
-                ? [
-                    '1. Öffne <a>https://console.x.ai</a> und melde dich an',
-                    '2. Navigiere zu "API Keys" im Dashboard',
-                    '3. Klicke "Create API Key"',
-                    '4. Kopiere den Key (beginnt mit xai-...) und füge ihn oben ein',
-                  ]
-                : [
-                    '1. Open <a>https://console.x.ai</a> and sign in',
-                    '2. Navigate to "API Keys" in dashboard',
-                    '3. Click "Create API Key"',
-                    '4. Copy the key (starts with xai-...) and paste above',
-                  ],
-            url: 'https://console.x.ai',
-            free:
-              language === 'de'
-                ? '⚡ $25 Free Credits für neue Accounts'
-                : '⚡ $25 Free Credits for new accounts',
-          }
-        : {
-            title:
-              language === 'de'
-                ? 'Anleitung: Anthropic Claude API-Key erstellen'
-                : 'Guide: Create Anthropic Claude API Key',
-            steps:
-              language === 'de'
-                ? [
-                    '1. Öffne <a>https://console.anthropic.com</a>',
-                    '2. Erstelle ein Konto oder melde dich an',
-                    '3. Gehe zu "API Keys" → "Create Key"',
-                    '4. Kopiere den Key (beginnt mit sk-ant-...) und füge ihn oben ein',
-                  ]
-                : [
-                    '1. Open <a>https://console.anthropic.com</a>',
-                    '2. Create an account or sign in',
-                    '3. Go to "API Keys" → "Create Key"',
-                    '4. Copy the key (starts with sk-ant-...) and paste above',
-                  ],
-            url: 'https://console.anthropic.com',
-            free:
-              language === 'de'
-                ? '⚡ $5 Free Credits für neue Accounts'
-                : '⚡ $5 Free Credits for new accounts',
-          };
+    const guideNs = `settings.guides.${provider}` as const;
+    const guideUrl = provider === 'xai' ? 'https://console.x.ai' : 'https://console.anthropic.com';
+    const guideSteps = (['step1', 'step2', 'step3', 'step4'] as const).map((key) =>
+      t(`${guideNs}.${key}`),
+    );
 
     return (
       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
@@ -208,12 +179,8 @@ export const DataSovereignty: React.FC = () => {
             }
           >
             {providerKeyTesting === provider
-              ? language === 'de'
-                ? 'Validiere...'
-                : 'Validating...'
-              : language === 'de'
-                ? 'Key speichern'
-                : 'Save key'}
+              ? t('settings.apiKeys.validating')
+              : t('settings.apiKeys.saveKey')}
           </Button>
           <Button
             variant="ghost"
@@ -222,15 +189,13 @@ export const DataSovereignty: React.FC = () => {
             disabled={!saved}
             icon={<Trash2 size={14} />}
           >
-            {language === 'de' ? 'Key löschen' : 'Delete key'}
+            {t('settings.apiKeys.deleteKey')}
           </Button>
           <Badge
             label={
               saved
-                ? '🔐 KeyVault'
-                : language === 'de'
-                  ? 'Nicht konfiguriert'
-                  : 'Not configured'
+                ? t('settings.apiKeys.keyVaultBadge')
+                : t('settings.apiKeys.notConfigured')
             }
             className={
               saved
@@ -249,30 +214,13 @@ export const DataSovereignty: React.FC = () => {
         <details className="mt-3 group">
           <summary className="flex items-center gap-2 cursor-pointer text-[11px] text-accent-cyan hover:text-white transition-colors select-none">
             <Info size={12} />
-            {guideContent.title}
+            {t(`${guideNs}.title`)}
           </summary>
           <div className="mt-2 p-3 bg-slate-900/60 border border-slate-800 rounded-lg text-[10px] text-slate-400 space-y-1.5 leading-relaxed">
-            {guideContent.steps.map((step, i) => (
-              <p key={i}>
-                {step.includes('<a>') ? (
-                  <>
-                    {step.split('<a>')[0]}
-                    <a
-                      href={guideContent.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent-cyan hover:underline inline-flex items-center gap-1"
-                    >
-                      {step.split('<a>')[1].split('</a>')[0]} <ExternalLink size={9} />
-                    </a>
-                    {step.split('</a>')[1] || ''}
-                  </>
-                ) : (
-                  step
-                )}
-              </p>
+            {guideSteps.map((step, i) => (
+              <p key={i}>{renderGuideStep(step, guideUrl)}</p>
             ))}
-            <p className="text-yellow-400/70">{guideContent.free}</p>
+            <p className="text-yellow-400/70">{t(`${guideNs}.free`)}</p>
           </div>
         </details>
       </div>
@@ -291,12 +239,10 @@ export const DataSovereignty: React.FC = () => {
               <Sparkles size={20} className="text-violet-400 shrink-0" />
               <div>
                 <p className="text-xs font-bold text-violet-300">
-                  {language === 'de' ? 'Kein API-Key? Kein Problem!' : 'No API Key? No Problem!'}
+                  {t('settings.apiKeys.noApiKeyBannerTitle')}
                 </p>
                 <p className="text-[10px] text-slate-400 mt-0.5">
-                  {language === 'de'
-                    ? 'Nutze die Browser-KI kostenlos und ohne Registrierung — direkt lokal auf deinem Gerät.'
-                    : 'Use Browser AI for free, no registration — runs locally on your device.'}
+                  {t('settings.apiKeys.noApiKeyBannerDesc')}
                 </p>
               </div>
             </div>
@@ -310,7 +256,7 @@ export const DataSovereignty: React.FC = () => {
               icon={<Sparkles size={14} />}
               className="shrink-0 border-violet-500/50 text-violet-300 hover:bg-violet-500/10"
             >
-              {language === 'de' ? 'Aktivieren' : 'Activate'}
+              {t('settings.apiKeys.activate')}
             </Button>
           </div>
         )}
@@ -357,9 +303,7 @@ export const DataSovereignty: React.FC = () => {
             <Shield size={14} className="text-accent-cyan" /> Gemini API Key (BYOK)
           </label>
           <p className="text-[11px] text-yellow-300 mb-3 leading-relaxed">
-            {language === 'de'
-              ? '🔒 Sicherheitshinweis: Der API-Key wird ausschließlich lokal in einem dedizierten IndexedDB-KeyVault gespeichert und mit AES-256-GCM verschlüsselt. Niemals im Quellcode, in .env oder in localStorage.'
-              : '🔒 Security notice: The API key is stored exclusively in a dedicated IndexedDB KeyVault, encrypted with AES-256-GCM. Never in source code, .env, or localStorage.'}
+            {t('settings.apiKeys.securityNotice')}
           </p>
           <div className="relative">
             <input
@@ -376,7 +320,7 @@ export const DataSovereignty: React.FC = () => {
               type="button"
               onClick={() => setApiKeyVisible(!apiKeyVisible)}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors p-1"
-              aria-label={apiKeyVisible ? 'Hide API key' : 'Show API key'}
+              aria-label={apiKeyVisible ? t('settings.apiKeys.hideApiKey') : t('settings.apiKeys.showApiKey')}
             >
               {apiKeyVisible ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -399,12 +343,8 @@ export const DataSovereignty: React.FC = () => {
               }
             >
               {apiKeyTesting
-                ? language === 'de'
-                  ? 'Validiere...'
-                  : 'Validating...'
-                : language === 'de'
-                  ? 'Key speichern'
-                  : 'Save key'}
+                ? t('settings.apiKeys.validating')
+                : t('settings.apiKeys.saveKey')}
             </Button>
             <Button
               variant="ghost"
@@ -413,17 +353,13 @@ export const DataSovereignty: React.FC = () => {
               disabled={!apiKeySaved}
               icon={<Trash2 size={14} />}
             >
-              {language === 'de' ? 'Key löschen' : 'Delete key'}
+              {t('settings.apiKeys.deleteKey')}
             </Button>
             <Badge
               label={
                 apiKeySaved
-                  ? language === 'de'
-                    ? '🔐 Verschlüsselt im KeyVault'
-                    : '🔐 Encrypted in KeyVault'
-                  : language === 'de'
-                    ? 'Nicht konfiguriert'
-                    : 'Not configured'
+                  ? t('settings.apiKeys.encryptedInKeyVault')
+                  : t('settings.apiKeys.notConfigured')
               }
               className={
                 apiKeySaved
@@ -441,50 +377,30 @@ export const DataSovereignty: React.FC = () => {
           )}
           <div className="mt-3 p-2.5 bg-slate-900/50 border border-slate-800/50 rounded-lg">
             <p className="text-[10px] text-slate-500 leading-relaxed">
-              {language === 'de'
-                ? '💡 Empfehlung: Erstelle einen dedizierten API-Key in Google AI Studio, beschränke ihn auf deine Domain (*.github.io) und aktiviere Rate-Limits.'
-                : '💡 Recommendation: Create a dedicated API key in Google AI Studio, restrict it to your domain (*.github.io) and enable rate limits.'}
+              {t('settings.apiKeys.geminiRecommendation')}
             </p>
           </div>
           <details className="mt-3 group">
             <summary className="flex items-center gap-2 cursor-pointer text-[11px] text-accent-cyan hover:text-white transition-colors select-none">
               <Info size={12} />
-              {language === 'de'
-                ? 'Anleitung: Gemini API-Key erstellen'
-                : 'Guide: Create Gemini API Key'}
+              {t('settings.guides.gemini.title')}
             </summary>
             <div className="mt-2 p-3 bg-slate-900/60 border border-slate-800 rounded-lg text-[10px] text-slate-400 space-y-1.5 leading-relaxed">
               <p>
-                {language === 'de' ? '1. Öffne' : '1. Open'}{' '}
+                {t('settings.guides.gemini.step1Prefix')}{' '}
                 <a
                   href="https://aistudio.google.com/apikey"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-accent-cyan hover:underline inline-flex items-center gap-1"
                 >
-                  Google AI Studio <ExternalLink size={9} />
+                  {t('settings.guides.gemini.step1Link')} <ExternalLink size={9} />
                 </a>
               </p>
-              <p>
-                {language === 'de'
-                  ? '2. Melde dich mit deinem Google-Konto an'
-                  : '2. Sign in with your Google account'}
-              </p>
-              <p>
-                {language === 'de'
-                  ? '3. Klicke "Create API Key" und wähle ein Projekt'
-                  : '3. Click "Create API Key" and select a project'}
-              </p>
-              <p>
-                {language === 'de'
-                  ? '4. Kopiere den Key (beginnt mit AIza...) und füge ihn oben ein'
-                  : '4. Copy the key (starts with AIza...) and paste it above'}
-              </p>
-              <p className="text-yellow-400/70">
-                {language === 'de'
-                  ? '⚡ Kostenlos: 15 Anfragen/Minute, 1.500/Tag im Free-Tier'
-                  : '⚡ Free: 15 requests/min, 1,500/day on free tier'}
-              </p>
+              <p>{t('settings.guides.gemini.step2')}</p>
+              <p>{t('settings.guides.gemini.step3')}</p>
+              <p>{t('settings.guides.gemini.step4')}</p>
+              <p className="text-yellow-400/70">{t('settings.guides.gemini.free')}</p>
             </div>
           </details>
         </div>

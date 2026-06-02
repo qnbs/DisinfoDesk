@@ -10,7 +10,7 @@ import { AIProvider } from '../../../types';
 import { PROVIDER_MODEL_OPTIONS, getDefaultModel } from '../../../services/aiProviderService';
 
 export const NeuralEngineConfig: React.FC = () => {
-  const { settings, handleUpdate, language } = useSettingsPage();
+  const { settings, handleUpdate } = useSettingsPage();
   const { t } = useTranslation();
   const isPro =
     settings.aiModelVersion.includes('pro') ||
@@ -94,7 +94,7 @@ export const NeuralEngineConfig: React.FC = () => {
               <div className="text-xs font-bold text-white">{pm.label}</div>
               {(p === 'local' || p === 'chrome') && (
                 <div className="mt-1 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[8px] font-bold text-slate-300 uppercase w-fit">
-                  {language === 'de' ? 'Kein API-Key' : 'No API Key'}
+                  {t('settings.neural.noApiKey')}
                 </div>
               )}
               {isActive && (
@@ -158,7 +158,7 @@ export const NeuralEngineConfig: React.FC = () => {
       )}
 
       {currentProvider === 'chrome' && (
-        <ChromeBuiltInPanel language={language} modelId={settings.aiModelVersion} />
+        <ChromeBuiltInPanel modelId={settings.aiModelVersion} />
       )}
 
       {currentProvider === 'local' && (
@@ -167,14 +167,10 @@ export const NeuralEngineConfig: React.FC = () => {
             <Sparkles size={20} className="text-violet-400 mt-0.5 shrink-0" />
             <div>
               <h4 className="text-sm font-bold text-violet-300 mb-1">
-                {language === 'de'
-                  ? 'Browser-KI — Kein API-Key erforderlich'
-                  : 'Browser AI — No API Key Required'}
+                {t('settings.neural.localTitle')}
               </h4>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                {language === 'de'
-                  ? 'KI-Modelle laufen direkt im Browser via WebAssembly (Transformers.js). Keine Daten verlassen dein Gerät. Modelle werden beim ersten Aufruf heruntergeladen und im Browser gecacht.'
-                  : 'AI models run directly in your browser via WebAssembly (Transformers.js). No data leaves your device. Models are downloaded on first use and cached in the browser.'}
+                {t('settings.neural.localDesc')}
               </p>
             </div>
           </div>
@@ -182,26 +178,24 @@ export const NeuralEngineConfig: React.FC = () => {
             <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
               <div className="text-violet-400 text-lg font-bold">100%</div>
               <div className="text-[9px] text-slate-500 uppercase tracking-wider">
-                {language === 'de' ? 'Privat' : 'Private'}
+                {t('settings.neural.statPrivate')}
               </div>
             </div>
             <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
               <div className="text-violet-400 text-lg font-bold">0€</div>
               <div className="text-[9px] text-slate-500 uppercase tracking-wider">
-                {language === 'de' ? 'Kosten' : 'Cost'}
+                {t('settings.neural.statCost')}
               </div>
             </div>
             <div className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-center">
               <div className="text-violet-400 text-lg font-bold">Offline</div>
               <div className="text-[9px] text-slate-500 uppercase tracking-wider">
-                {language === 'de' ? 'Fähig' : 'Capable'}
+                {t('settings.neural.statCapable')}
               </div>
             </div>
           </div>
           <p className="text-[10px] text-slate-500 mt-3 leading-relaxed">
-            {language === 'de'
-              ? '⚠️ Hinweis: Lokale Modelle sind kleiner als Cloud-KI und liefern einfachere Ergebnisse. Für beste Qualität, nutze einen Cloud-Provider mit API-Key.'
-              : '⚠️ Note: Local models are smaller than cloud AI and produce simpler results. For best quality, use a cloud provider with an API key.'}
+            {t('settings.neural.localNote')}
           </p>
         </div>
       )}
@@ -224,7 +218,7 @@ export const NeuralEngineConfig: React.FC = () => {
             max={1}
             step={0.1}
             onChange={(v) => handleUpdate('aiTemperature', v)}
-            format={(v) => `${(v * 100).toFixed(0)}% Entropy`}
+            format={(v) => t('settings.neural.entropyFormat', { value: (v * 100).toFixed(0) })}
           />
 
           <div
@@ -272,7 +266,7 @@ export const NeuralEngineConfig: React.FC = () => {
 
       <div className="bg-gradient-to-br from-purple-950/30 to-slate-950/30 border border-purple-900/50 rounded-xl p-6">
         <h4 className="text-xs font-bold text-purple-300 uppercase tracking-widest mb-6 flex items-center gap-2">
-          <Brain size={14} className="text-purple-400" /> Advanced AI Parameters
+          <Brain size={14} className="text-purple-400" /> {t('settings.neural.advancedParams')}
         </h4>
         <div className="space-y-6">
           <RangeSlider

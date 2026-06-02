@@ -3,9 +3,41 @@
   "noResults": "KEINE TREFFER",
   "footerLeft": "DISINFODESK OS v2.7",
   "footerRight": "INDEXIERUNG FERTIG",
-  "switchLanguageEn": "Switch Language (EN)",
+  "switchLanguageEn": "Sprache wechseln (EN)",
   "switchLanguageDe": "Sprache wechseln (DE)",
-  "localization": "Localization",
+  "localization": "Lokalisierung",
   "autoLinkAuthor": "Auto-Link: Theorie/Autor-Bezug",
-  "autoLinkMedia": "Auto-Link: Medien/Theorie-Bezug"
+  "autoLinkMedia": "Auto-Link: Medien/Theorie-Bezug",
+  "navSub": {
+    "dashboard": "Kommandozentrale",
+    "archive": "Hauptdatenbank",
+    "dangerous": "Bedrohungsmatrix",
+    "virality": "Simulations-Engine",
+    "chat": "KI-Verhör",
+    "database": "Sicherer Tresor",
+    "settings": "Systemkonfiguration"
+  },
+  "actions": {
+    "enableHighContrast": "Hohen Kontrast aktivieren",
+    "disableHighContrast": "Hohen Kontrast deaktivieren",
+    "visualMode": "Visueller Modus",
+    "systemReboot": "System-Neustart",
+    "flushCache": "Cache leeren",
+    "dataDump": "Daten-Export",
+    "exportVault": "Tresor exportieren"
+  },
+  "groups": {
+    "commands": "BEFEHLE",
+    "system": "SYSTEM",
+    "database": "DATENBANK"
+  },
+  "hints": {
+    "tryPrefix": "Tippe",
+    "trySuffix": "für Befehle",
+    "close": "Suche schließen",
+    "target": "Ziel",
+    "nodes": "Knoten"
+  },
+  "badgeCmd": "CMD",
+  "ariaLabel": "OmniSearch"
 }

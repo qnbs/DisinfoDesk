@@ -4,8 +4,40 @@
   "footerLeft": "DISINFODESK OS v2.7",
   "footerRight": "INDEXING COMPLETE",
   "switchLanguageEn": "Switch Language (EN)",
-  "switchLanguageDe": "Sprache wechseln (DE)",
+  "switchLanguageDe": "Switch Language (DE)",
   "localization": "Localization",
   "autoLinkAuthor": "Auto-link: theory/author relation",
-  "autoLinkMedia": "Auto-link: media/theory relation"
+  "autoLinkMedia": "Auto-link: media/theory relation",
+  "navSub": {
+    "dashboard": "Command Center",
+    "archive": "Main Database",
+    "dangerous": "Threat Matrix",
+    "virality": "Simulation Engine",
+    "chat": "AI Interrogation",
+    "database": "Secure Vault",
+    "settings": "System Config"
+  },
+  "actions": {
+    "enableHighContrast": "Enable High Contrast",
+    "disableHighContrast": "Disable High Contrast",
+    "visualMode": "Visual Mode",
+    "systemReboot": "System Reboot",
+    "flushCache": "Flush Cache",
+    "dataDump": "Data Dump",
+    "exportVault": "Export Vault"
+  },
+  "groups": {
+    "commands": "COMMANDS",
+    "system": "SYSTEM",
+    "database": "DATABASE"
+  },
+  "hints": {
+    "tryPrefix": "Try",
+    "trySuffix": "for commands",
+    "close": "Close search",
+    "target": "Target",
+    "nodes": "nodes"
+  },
+  "badgeCmd": "CMD",
+  "ariaLabel": "OmniSearch"
 }

@@ -12,6 +12,7 @@ import { exportElementPDF } from '../services/pdfExportService';
 import { useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // --- 1. SOPHISTICATED UTILS ---
 
@@ -59,6 +60,7 @@ const CipherText: React.FC<{ text: string, className?: string, reveal?: boolean 
 
 // WebGL-Style Canvas Globe (Performance Optimized)
 const HoloGlobe: React.FC<{ active: boolean, markers: {id: string, color: string}[] }> = ({ active, markers }) => {
+    const { t } = useTranslation();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const parentRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(true);
@@ -197,7 +199,7 @@ const HoloGlobe: React.FC<{ active: boolean, markers: {id: string, color: string
         };
     }, [active, markers, isVisible]);
 
-    return <div ref={parentRef} className="w-full h-full absolute inset-0"><canvas ref={canvasRef} className="block" role="img" aria-label="Interactive holographic globe showing disinformation threat vectors worldwide" /></div>;
+    return <div ref={parentRef} className="w-full h-full absolute inset-0"><canvas ref={canvasRef} className="block" role="img" aria-label={t('dashboard.situation.globeAria')} /></div>;
 };
 
 // SVG Threat Gauge
@@ -299,17 +301,18 @@ const MetricTile: React.FC<{
 
 const CommandDeck: React.FC = () => {
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
-    const commands = [
-        { id: 'scan', label: 'Threat Scan', sub: 'Protocol Omega', icon: ShieldAlert, path: '/dangerous', color: 'border-red-500/30 text-red-400 hover:bg-red-950/20' },
-        { id: 'sim', label: 'Simulation', sub: 'Viral Vector', icon: Globe, path: '/virality', color: 'border-orange-500/30 text-orange-400 hover:bg-orange-950/20' },
-        { id: 'uplink', label: 'AI Uplink', sub: 'Dr. Veritas', icon: MessageSquare, path: '/chat', color: 'border-purple-500/30 text-accent-purple hover:bg-purple-950/20' },
-        { id: 'arch', label: 'Archives', sub: 'Main Database', icon: Database, path: '/archive', color: 'border-blue-500/30 text-blue-400 hover:bg-blue-950/20' },
-        { id: 'authors', label: 'Authors', sub: 'Intel Profiles', icon: User, path: '/authors', color: 'border-cyan-500/30 text-accent-cyan hover:bg-cyan-950/20' },
-        { id: 'media', label: 'Media Vault', sub: 'Pop Culture', icon: Film, path: '/media', color: 'border-green-500/30 text-green-400 hover:bg-green-950/20' },
-        { id: 'fab', label: 'Fabricator', sub: 'Satire Engine', icon: Skull, path: '/satire', color: 'border-pink-500/30 text-pink-400 hover:bg-pink-950/20' },
-        { id: 'sys', label: 'System', sub: 'Configuration', icon: Settings, path: '/settings', color: 'border-slate-500/30 text-slate-400 hover:bg-slate-800' },
-    ];
+    const commands = useMemo(() => [
+        { id: 'scan', label: t('dashboard.commandDeck.scan.label'), sub: t('dashboard.commandDeck.scan.sub'), icon: ShieldAlert, path: '/dangerous', color: 'border-red-500/30 text-red-400 hover:bg-red-950/20' },
+        { id: 'sim', label: t('dashboard.commandDeck.sim.label'), sub: t('dashboard.commandDeck.sim.sub'), icon: Globe, path: '/virality', color: 'border-orange-500/30 text-orange-400 hover:bg-orange-950/20' },
+        { id: 'uplink', label: t('dashboard.commandDeck.uplink.label'), sub: t('dashboard.commandDeck.uplink.sub'), icon: MessageSquare, path: '/chat', color: 'border-purple-500/30 text-accent-purple hover:bg-purple-950/20' },
+        { id: 'arch', label: t('dashboard.commandDeck.arch.label'), sub: t('dashboard.commandDeck.arch.sub'), icon: Database, path: '/archive', color: 'border-blue-500/30 text-blue-400 hover:bg-blue-950/20' },
+        { id: 'authors', label: t('dashboard.commandDeck.authors.label'), sub: t('dashboard.commandDeck.authors.sub'), icon: User, path: '/authors', color: 'border-cyan-500/30 text-accent-cyan hover:bg-cyan-950/20' },
+        { id: 'media', label: t('dashboard.commandDeck.media.label'), sub: t('dashboard.commandDeck.media.sub'), icon: Film, path: '/media', color: 'border-green-500/30 text-green-400 hover:bg-green-950/20' },
+        { id: 'fab', label: t('dashboard.commandDeck.fab.label'), sub: t('dashboard.commandDeck.fab.sub'), icon: Skull, path: '/satire', color: 'border-pink-500/30 text-pink-400 hover:bg-pink-950/20' },
+        { id: 'sys', label: t('dashboard.commandDeck.sys.label'), sub: t('dashboard.commandDeck.sys.sub'), icon: Settings, path: '/settings', color: 'border-slate-500/30 text-slate-400 hover:bg-slate-800' },
+    ], [t]);
 
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
@@ -340,6 +343,7 @@ const CommandDeck: React.FC = () => {
 // --- 4. MAIN DASHBOARD ---
 
 export const Dashboard: React.FC = () => {
+    const { t } = useTranslation();
     const theories = useAppSelector(selectAllTheories);
     
     // Derived Stats
@@ -357,25 +361,25 @@ export const Dashboard: React.FC = () => {
     return (
         <PageFrame>
             <PageHeader 
-                title="SITUATION REPORT"
-                subtitle="GLOBAL DISINFORMATION MONITORING GRID"
+                title={t('dashboard.situation.headerTitle')}
+                subtitle={t('dashboard.situation.headerSubtitle')}
                 icon={LayoutGrid}
-                status="ONLINE"
+                status={t('common.online').toUpperCase()}
                 visualizerState="BUSY"
                 actions={
                     <button 
                         onClick={() => { const el = document.getElementById('main-content'); if (el) exportElementPDF(el, 'Dashboard-Situation-Report'); }}
                         className="text-slate-400 hover:text-accent-cyan transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-slate-900 rounded-lg"
-                        aria-label="Export Dashboard as PDF"
+                        aria-label={t('dashboard.situation.exportPdf')}
                     >
                         <FileDown size={18} />
                     </button>
                 }
             >
                 <div className="flex flex-wrap gap-4 text-[10px] font-mono text-slate-500 mt-2">
-                    <span className="flex items-center gap-1"><Wifi size={10} className="text-green-500"/> UPLINK: STABLE</span>
-                    <span className="flex items-center gap-1"><Lock size={10} className="text-accent-cyan"/> ENCRYPTION: AES-256</span>
-                    <span className="flex items-center gap-1"><Server size={10} className="text-accent-purple"/> NODE: GEMINI-PRO</span>
+                    <span className="flex items-center gap-1"><Wifi size={10} className="text-green-500"/> {t('dashboard.situation.uplinkStable')}</span>
+                    <span className="flex items-center gap-1"><Lock size={10} className="text-accent-cyan"/> {t('dashboard.situation.encryption')}</span>
+                    <span className="flex items-center gap-1"><Server size={10} className="text-accent-purple"/> {t('dashboard.situation.nodeGemini')}</span>
                 </div>
             </PageHeader>
 
@@ -386,24 +390,24 @@ export const Dashboard: React.FC = () => {
                 <Card className="col-span-1 md:col-span-2 lg:col-span-4 row-span-2 relative bg-slate-950 border-slate-800 p-0 overflow-hidden shadow-elevation-2 group animate-fade-in-up opacity-0" style={{ animationDelay: '0ms', animationFillMode: 'forwards' }}>
                     <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
                         <div className="px-2 py-1 bg-slate-900/80 backdrop-blur rounded border border-slate-700 text-xs font-mono text-accent-cyan flex items-center gap-2">
-                            <Globe size={12} className="animate-spin-slow" /> LIVE TRACKING
+                            <Globe size={12} className="animate-spin-slow" /> {t('dashboard.live')}
                         </div>
                     </div>
                     <HoloGlobe active={true} markers={markers} />
                     {/* Overlay Grid */}
                     <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none mix-blend-overlay"></div>
                     <div className="absolute bottom-4 left-4 z-10 text-[10px] font-mono text-slate-500">
-                        <div>ACTIVE_NODES: {totalFiles}</div>
-                        <div>LATENCY: 24ms</div>
+                        <div>{t('dashboard.situation.activeNodes')}: {totalFiles}</div>
+                        <div>{t('dashboard.situation.latencyValue', { ms: 24 })}</div>
                     </div>
                 </Card>
 
                 {/* 2. Defcon Status */}
                 <Card className="col-span-1 md:col-span-2 lg:col-span-2 bg-slate-900/50 border-slate-800 flex items-center justify-between p-6 animate-fade-in-up opacity-0" style={{ animationDelay: '100ms', animationFillMode: 'forwards' }}>
                     <div>
-                        <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Global Status</div>
-                        <div className="text-xl font-black text-white font-display tracking-tight">DEFCON 4</div>
-                        <div className="text-[10px] text-green-400 mt-1 font-mono uppercase">Readiness: Normal</div>
+                        <div className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">{t('dashboard.situation.globalStatus')}</div>
+                        <div className="text-xl font-black text-white font-display tracking-tight">{t('dashboard.situation.defconLevel')}</div>
+                        <div className="text-[10px] text-green-400 mt-1 font-mono uppercase">{t('dashboard.situation.readinessNormal')}</div>
                     </div>
                     <ThreatGauge value={4} />
                 </Card>
@@ -412,7 +416,7 @@ export const Dashboard: React.FC = () => {
                 <Card className="col-span-1 md:col-span-2 lg:col-span-2 bg-slate-900/50 border-slate-800 p-4 flex flex-col animate-fade-in-up opacity-0" style={{ animationDelay: '200ms', animationFillMode: 'forwards' }}>
                     <div className="flex justify-between items-center mb-2">
                         <div className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2">
-                            <Cpu size={12} /> Sys Load
+                            <Cpu size={12} /> {t('dashboard.situation.sysLoad')}
                         </div>
                         <div className="text-xs font-mono text-accent-purple">{sysLoad[sysLoad.length-1]}%</div>
                     </div>
@@ -432,7 +436,7 @@ export const Dashboard: React.FC = () => {
                 {/* 4. Metrics Row */}
                 <div className="col-span-1 md:col-span-4 lg:col-span-6 grid grid-cols-2 md:grid-cols-4 gap-4">
                     <MetricTile 
-                        title="Archived" 
+                        title={t('dashboard.situation.metricArchived')} 
                         value={totalFiles} 
                         icon={HardDrive} 
                         color="text-slate-400" 
@@ -440,7 +444,7 @@ export const Dashboard: React.FC = () => {
                         delay={0}
                     />
                     <MetricTile 
-                        title="Threats" 
+                        title={t('dashboard.situation.metricThreats')} 
                         value={criticalThreats} 
                         trend="up"
                         icon={ShieldAlert} 
@@ -449,7 +453,7 @@ export const Dashboard: React.FC = () => {
                         delay={80}
                     />
                     <MetricTile 
-                        title="Viral Vel." 
+                        title={t('dashboard.situation.metricViralVel')} 
                         value={`${avgVirality}%`} 
                         icon={Radio} 
                         color="text-accent-cyan" 
@@ -457,8 +461,8 @@ export const Dashboard: React.FC = () => {
                         delay={160}
                     />
                     <MetricTile 
-                        title="Intel AI" 
-                        value="ACTIVE" 
+                        title={t('dashboard.situation.metricIntelAi')} 
+                        value={t('dashboard.situation.metricActive')} 
                         icon={Brain} 
                         color="text-accent-purple" 
                         sparkData={sysLoad}
@@ -470,7 +474,7 @@ export const Dashboard: React.FC = () => {
                 <div className="col-span-1 md:col-span-4 lg:col-span-6">
                     <div className="flex items-center gap-2 mb-4">
                         <Terminal size={16} className="text-accent-cyan" />
-                        <h3 className="text-sm font-bold text-white uppercase tracking-widest">Command Interface</h3>
+                        <h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('dashboard.situation.commandInterface')}</h3>
                         <div className="h-px bg-slate-800 flex-1 ml-4"></div>
                     </div>
                     <CommandDeck />
@@ -481,11 +485,11 @@ export const Dashboard: React.FC = () => {
             {/* Live Feed Footer */}
             <Card className="mt-6 p-3 bg-black border-slate-800 flex items-center gap-4 font-mono text-xs overflow-hidden">
                 <div className="text-green-500 font-bold whitespace-nowrap flex items-center gap-2">
-                    <Activity size={12} className="animate-pulse" /> LIVE FEED
+                    <Activity size={12} className="animate-pulse" /> {t('dashboard.liveFeed.label')}
                 </div>
                 <div className="flex-1 overflow-hidden relative h-4">
                     <div className="absolute whitespace-nowrap animate-marquee text-slate-500">
-                        Analyzing node 0x89A... Sector 7 clear... New narrative detected in vector [Q]... Intercepting packet stream... Decrypting [AES-256]... Uplink secure...
+                        {t('dashboard.liveFeed.ticker')}
                     </div>
                 </div>
             </Card>

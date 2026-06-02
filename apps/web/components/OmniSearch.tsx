@@ -82,21 +82,21 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
   const flatResults: SearchResult[] = useMemo(() => {
     // SYSTEM NAVIGATION
     const navItems: SearchResult[] = [
-        { id: 'nav-dash', type: 'NAV', title: t('nav.dashboard'), subtitle: 'Command Center', link: '/', icon: <Activity size={14}/> },
-        { id: 'nav-arch', type: 'NAV', title: t('nav.archive'), subtitle: 'Main Database', link: '/archive', icon: <FileText size={14}/> },
-        { id: 'nav-dang', type: 'NAV', title: t('nav.dangerous'), subtitle: 'Threat Matrix', link: '/dangerous', icon: <ShieldAlert size={14}/> },
-        { id: 'nav-vir', type: 'NAV', title: t('nav.virality'), subtitle: 'Simulation Engine', link: '/virality', icon: <Globe size={14}/> },
-        { id: 'nav-chat', type: 'NAV', title: t('nav.chat'), subtitle: 'AI Interrogation', link: '/chat', icon: <MessageSquare size={14}/> },
-        { id: 'nav-vault', type: 'NAV', title: t('nav.database'), subtitle: 'Secure Vault', link: '/database', icon: <Database size={14}/> },
-        { id: 'nav-set', type: 'NAV', title: t('nav.settings'), subtitle: 'System Config', link: '/settings', icon: <Settings size={14}/> },
+        { id: 'nav-dash', type: 'NAV', title: t('nav.dashboard'), subtitle: t('search.navSub.dashboard'), link: '/', icon: <Activity size={14}/> },
+        { id: 'nav-arch', type: 'NAV', title: t('nav.archive'), subtitle: t('search.navSub.archive'), link: '/archive', icon: <FileText size={14}/> },
+        { id: 'nav-dang', type: 'NAV', title: t('nav.dangerous'), subtitle: t('search.navSub.dangerous'), link: '/dangerous', icon: <ShieldAlert size={14}/> },
+        { id: 'nav-vir', type: 'NAV', title: t('nav.virality'), subtitle: t('search.navSub.virality'), link: '/virality', icon: <Globe size={14}/> },
+        { id: 'nav-chat', type: 'NAV', title: t('nav.chat'), subtitle: t('search.navSub.chat'), link: '/chat', icon: <MessageSquare size={14}/> },
+        { id: 'nav-vault', type: 'NAV', title: t('nav.database'), subtitle: t('search.navSub.database'), link: '/database', icon: <Database size={14}/> },
+        { id: 'nav-set', type: 'NAV', title: t('nav.settings'), subtitle: t('search.navSub.settings'), link: '/settings', icon: <Settings size={14}/> },
     ];
 
     // SYSTEM ACTIONS
     const actionItems: SearchResult[] = [
         { id: 'act-lang', type: 'ACTION', title: language === 'de' ? t('search.switchLanguageEn') : t('search.switchLanguageDe'), subtitle: t('search.localization'), action: handleToggleLanguage, icon: <Globe size={14}/> },
-        { id: 'act-cont', type: 'ACTION', title: settings.highContrast ? 'Disable High Contrast' : 'Enable High Contrast', subtitle: 'Visual Mode', action: handleToggleContrast, icon: <Eye size={14}/> },
-        { id: 'act-rel', type: 'ACTION', title: 'System Reboot', subtitle: 'Flush Cache', action: handleReload, icon: <RefreshCw size={14}/> },
-        { id: 'act-exp', type: 'ACTION', title: 'Data Dump', subtitle: 'Export Vault', action: handleExport, icon: <Download size={14}/> },
+        { id: 'act-cont', type: 'ACTION', title: settings.highContrast ? t('search.actions.disableHighContrast') : t('search.actions.enableHighContrast'), subtitle: t('search.actions.visualMode'), action: handleToggleContrast, icon: <Eye size={14}/> },
+        { id: 'act-rel', type: 'ACTION', title: t('search.actions.systemReboot'), subtitle: t('search.actions.flushCache'), action: handleReload, icon: <RefreshCw size={14}/> },
+        { id: 'act-exp', type: 'ACTION', title: t('search.actions.dataDump'), subtitle: t('search.actions.exportVault'), action: handleExport, icon: <Download size={14}/> },
     ];
 
     // Handle Slash Commands
@@ -340,13 +340,13 @@ const SearchHeader: React.FC = () => {
             <div className="flex gap-2 items-center">
                 {!query && (
                     <div className="hidden md:flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded">
-                        <span>Try</span>
+                        <span>{t('search.hints.tryPrefix')}</span>
                         <span className="text-accent-purple font-bold">/</span>
-                        <span>for commands</span>
+                        <span>{t('search.hints.trySuffix')}</span>
                     </div>
                 )}
                 <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-white rounded hover:bg-slate-800 transition-colors touch-action-manipulation">
-                    <span className="sr-only">Close search</span>
+                    <span className="sr-only">{t('search.hints.close')}</span>
                     <kbd className="hidden md:inline font-mono text-[10px] border border-slate-700 rounded px-1.5 py-0.5">ESC</kbd>
                     <span className="md:hidden"><Command size={18}/></span>
                 </button>
@@ -357,6 +357,12 @@ const SearchHeader: React.FC = () => {
 
 const SearchResults: React.FC = () => {
     const { groupedResults, flatResults, selectedIndex, setSelectedIndex, handleSelect, t } = useOmniSearch();
+
+    const groupLabels: Record<string, string> = {
+        COMMANDS: t('search.groups.commands'),
+        SYSTEM: t('search.groups.system'),
+        DATABASE: t('search.groups.database'),
+    };
 
     let globalIndex = 0;
 
@@ -374,7 +380,7 @@ const SearchResults: React.FC = () => {
                         <div className="px-2 mb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono flex items-center gap-2">
                             {group === 'SYSTEM' && <Terminal size={10} />}
                             {group === 'DATABASE' && <Database size={10} />}
-                            {group}
+                            {groupLabels[group] ?? group}
                         </div>
                         <div className="space-y-1">
                             {(items as SearchResult[]).map((res) => {
@@ -403,7 +409,7 @@ const SearchResults: React.FC = () => {
                                             <div>
                                                 <div className="font-bold text-xs flex items-center gap-2 tracking-wide">
                                                     {res.title}
-                                                    {res.type === 'ACTION' && <Badge label="CMD" className="text-[8px] py-0 px-1 border-slate-700 text-slate-500"/>}
+                                                    {res.type === 'ACTION' && <Badge label={t('search.badgeCmd')} className="text-[8px] py-0 px-1 border-slate-700 text-slate-500"/>}
                                                 </div>
                                                 <div className={`text-[10px] ${isSelected ? 'text-cyan-200/70' : 'text-slate-600'}`}>
                                                     {res.subtitle}
@@ -437,24 +443,24 @@ const SearchFooter: React.FC = () => {
             <div className="flex items-center gap-4">
                 {currentItem && (
                     <span className="text-slate-400 uppercase hidden md:inline truncate max-w-[150px]">
-                        Target: {currentItem.id}
+                        {t('search.hints.target')}: {currentItem.id}
                     </span>
                 )}
-                <span className="font-bold text-slate-300">{flatResults.length} NODES</span>
+                <span className="font-bold text-slate-300">{flatResults.length} {t('search.hints.nodes').toUpperCase()}</span>
             </div>
         </div>
     );
 };
 
 const OmniSearchLayout: React.FC = () => {
-    const { onClose } = useOmniSearch();
+    const { onClose, t } = useOmniSearch();
     return (
         <div 
             className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xl flex items-start justify-center pt-safe-top md:pt-[15vh] px-2 md:px-4 animate-fade-in" 
             onClick={onClose}
             role="dialog"
             aria-modal="true"
-            aria-label="OmniSearch"
+            aria-label={t('search.ariaLabel')}
         >
             <div 
                 className="w-full max-w-2xl bg-slate-900/70 backdrop-blur-2xl border border-white/[0.1] rounded-xl shadow-[0_16px_64px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden flex flex-col max-h-[70vh] ring-1 ring-white/[0.06] animate-fade-in-scale"

@@ -49,7 +49,7 @@ const { t } = useTranslation();
 t('settings.headerTitle');
 ```
 
-**Migrated:** all UI surfaces including Layout, Settings, Help content, pages, modals, Onboarding, `AIDisclaimer`. Service prompts in `geminiService`, `aiOrchestrationService`, routing/fallback layers. Static bilingual data fields use `pickLocalized()` (`MediaDetail`, `MediaCulture`, `AuthorLibrary`, `TheoryEditor`, `OmniSearch`, `AuthorDetail`).
+**Migrated:** all UI surfaces including Layout, Settings, Help content, pages, modals, Onboarding, `AIDisclaimer`, OmniSearch, Dashboard situation report. Service prompts in `geminiService`, `aiOrchestrationService`, routing/fallback layers. Static bilingual data fields use `pickLocalized()` (`MediaDetail`, `MediaCulture`, `AuthorLibrary`, `TheoryEditor`, `OmniSearch`, `AuthorDetail`).
 
 ## Non-React code (services)
 
@@ -65,3 +65,4 @@ Strings live in `locales/*/services.json`. Vitest loads i18n via `vitest.setup.t
 ## Optional follow-ups
 
 - True per-namespace i18next `ns` loading (currently merged tree — simpler key paths)
+- Dual theory stores (`THEORIES_DE_FULL` / `entitiesDe`) — architectural, not i18n strings

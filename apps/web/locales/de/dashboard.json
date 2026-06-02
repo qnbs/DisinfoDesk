@@ -50,5 +50,40 @@
     "context": "Kontext-Fenster aktualisiert",
     "heuristic": "Heuristik Update",
     "botnet": "Botnetz-Spitze erkannt"
+  },
+  "situation": {
+    "headerTitle": "LAGEBERICHT",
+    "headerSubtitle": "GLOBALES DESINFORMATIONS-ÜBERWACHUNGSNETZ",
+    "exportPdf": "Dashboard als PDF exportieren",
+    "uplinkStable": "UPLINK: STABIL",
+    "encryption": "VERSCHLÜSSELUNG: AES-256",
+    "nodeGemini": "KNOTEN: GEMINI-PRO",
+    "activeNodes": "AKTIVE_KNOTEN",
+    "latencyValue": "LATENZ: {{ms}}ms",
+    "globalStatus": "Globaler Status",
+    "defconLevel": "DEFCON 4",
+    "readinessNormal": "Bereitschaft: Normal",
+    "sysLoad": "Sys-Last",
+    "metricArchived": "Archiviert",
+    "metricThreats": "Bedrohungen",
+    "metricViralVel": "Virale Geschw.",
+    "metricIntelAi": "Intel KI",
+    "metricActive": "AKTIV",
+    "commandInterface": "Kommando-Interface",
+    "globeAria": "Interaktiver Hologlobus mit Desinformations-Bedrohungsvektoren weltweit"
+  },
+  "liveFeed": {
+    "label": "LIVE FEED",
+    "ticker": "Analysiere Knoten 0x89A... Sektor 7 frei... Neue Narrative in Vektor [Q] erkannt... Paketstrom abgefangen... Entschlüsselung [AES-256]... Uplink sicher..."
+  },
+  "commandDeck": {
+    "scan": { "label": "Bedrohungs-Scan", "sub": "Protokoll Omega" },
+    "sim": { "label": "Simulation", "sub": "Viraler Vektor" },
+    "uplink": { "label": "KI-Uplink", "sub": "Dr. Veritas" },
+    "arch": { "label": "Archive", "sub": "Hauptdatenbank" },
+    "authors": { "label": "Autoren", "sub": "Intel-Profile" },
+    "media": { "label": "Medien-Tresor", "sub": "Popkultur" },
+    "fab": { "label": "Fabrikator", "sub": "Satire-Engine" },
+    "sys": { "label": "System", "sub": "Konfiguration" }
   }
 }

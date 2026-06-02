@@ -2,7 +2,7 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #76 backlog hardening)
+**Last updated:** 2026-06-02 (post CodeQL alerts #105–#108)
 
 ## Executive Summary
 
@@ -30,6 +30,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates (`noU
 | Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; ignore TS major + rolldown bindings |
 | Coverage 85% gate (#75) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 437 unit tests |
 | Backlog hardening (#76) | databaseServiceCore stream/batch tests; Tauri smoke CI; TS `noUnusedLocals`/`noUnusedParameters`; ~93% lines |
+| CodeQL hygiene (#78) | Alerts #105–#108: legacy `coverage/` removed from git; Markdown table escaping in `audit-content.mjs`; unused import in `extract-locales.mjs`; CodeQL `paths-ignore` for coverage caches |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -63,6 +64,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates (`noU
 | ~~**Tauri CI smoke**~~ | ✅ `tauri-smoke.yml` — Linux `cargo check` + `cargo test` on PR/main |
 | **`coverage.all: true`** | Deferred — scoped exclusions + per-file thresholds sufficient at ~93% |
 | ~~**TypeScript strict extras**~~ | ✅ `noUnusedLocals` + `noUnusedParameters` enabled (7 dead-code fixes) |
+| ~~**CodeQL open alerts (#105–#108)**~~ | ✅ legacy root `coverage/` de-tracked; script escaping + dead-code cleanup |
 
 ### Done / de-prioritize
 

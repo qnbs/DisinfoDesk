@@ -170,11 +170,20 @@ async function countMedia() {
   return extractEntryBlocks(src, 'RAW_MEDIA_ITEMS').length;
 }
 
+/** Escape dynamic cell content for Markdown pipe tables (backslash, pipe, newlines). */
+function escapeMarkdownTableCell(value) {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\r\n|\r|\n/g, ' ');
+}
+
 function fmtTable(headers, rows) {
+  const esc = escapeMarkdownTableCell;
   const sep = headers.map(() => '---').join(' | ');
-  const head = headers.join(' | ');
-  const body = rows.map((r) => r.join(' | ')).join('\n');
-  return `| ${head} |\n| ${sep} |\n${rows.length ? rows.map((r) => `| ${r.join(' | ')} |`).join('\n') : ''}`;
+  const head = headers.map(esc).join(' | ');
+  const bodyRows = rows.map((r) => `| ${r.map(esc).join(' | ')} |`).join('\n');
+  return `| ${head} |\n| ${sep} |\n${bodyRows}`;
 }
 
 function buildAutoSection({ all, perCat, authorCount, mediaCount }) {
@@ -204,7 +213,7 @@ function buildAutoSection({ all, perCat, authorCount, mediaCount }) {
         ['ID', 'Titel', 'Kategorie', 'Score', 'Datei'],
         lowQuality.map((e) => [
           `\`${e.id || '?'}\``,
-          (e.title || '?').replace(/\|/g, '\\|').slice(0, 60),
+          (e.title || '?').slice(0, 60),
           e.category || '?',
           String(e.score),
           `\`${e._sourceFile}\``,

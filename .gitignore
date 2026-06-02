@@ -38,8 +38,9 @@ patch*.cjs
 patch*.js
 patch_*.js
 
-# Vitest coverage output
+# Vitest coverage output (current + legacy root artifact tree)
 apps/web/coverage/
+/coverage/
 
 # Lighthouse CI local reports
 .lighthouseci/

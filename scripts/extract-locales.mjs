@@ -4,7 +4,6 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { pathToFileURL } from 'url';
 
 const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.join(root, 'apps/web/locales');

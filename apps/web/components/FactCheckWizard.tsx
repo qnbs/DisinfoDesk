@@ -64,9 +64,11 @@ const useWizardLogic = () => {
     {
       theory: selectedTheory!,
       language,
+      provider: settings.aiProvider,
       model: settings.aiModelVersion,
       temp: settings.aiTemperature,
       budget: settings.thinkingBudget,
+      ollamaEndpoint: settings.ollamaEndpoint,
     },
     { skip: !state.analysisTriggered || !selectedTheory }
   );

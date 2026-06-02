@@ -1,8 +1,9 @@
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { SatireResponse, SatireOptions, Language, SatireParams } from '../../types';
-import { generateSatireTheory } from '../../services/geminiService';
+import { generateSatireRouted, aiConfigFromSettings } from '../../services/aiOrchestrationService';
 import { dbService } from '../../services/dbService';
+import type { RootState } from '../store';
 
 interface SatireState {
   data: SatireResponse | null;
@@ -19,9 +20,17 @@ const initialState: SatireState = {
 // Async Thunk handles API call and DB persistence
 export const generateAndSaveSatire = createAsyncThunk(
   'satire/generate',
-  async ({ language, options }: { language: Language; options: SatireOptions }, { rejectWithValue }) => {
+  async (
+    { language, options }: { language: Language; options: SatireOptions },
+    { rejectWithValue, getState }
+  ) => {
     try {
-      const data = await generateSatireTheory(language, options);
+      const settings = (getState() as RootState).settings.config;
+      const data = await generateSatireRouted(
+        language,
+        options,
+        aiConfigFromSettings(settings)
+      );
       
       // Auto-persist successfully generated satire (optional, can be separated)
       // Here we just return data, component decides to save or we can do it here.

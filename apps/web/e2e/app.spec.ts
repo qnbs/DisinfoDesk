@@ -1,4 +1,9 @@
 import { test, expect, Page } from '@playwright/test';
+import { mockAiProviderRoutes } from './aiMocks';
+
+test.beforeEach(async ({ page }) => {
+  await mockAiProviderRoutes(page);
+});
 
 /**
  * Helper: Dismiss the onboarding tour by clicking through all steps.

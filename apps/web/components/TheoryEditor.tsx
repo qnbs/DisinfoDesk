@@ -12,7 +12,11 @@ import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
 import { GenerationHUD, HUDMode } from './ui/GenerationHUD';
-import { enhanceTheoryContent, generateTheoryImage } from '../services/geminiService';
+import {
+  enhanceTheoryContentRouted,
+  generateTheoryImageRouted,
+  aiConfigFromSettings,
+} from '../services/aiOrchestrationService';
 import { generateArt } from '../utils/artEngine';
 import { MEDIA_ITEMS } from '../constants';
 import { AUTHORS_FULL } from '../data/enriched';
@@ -30,6 +34,7 @@ const useTheoryEditorLogic = () => {
     const navigate = useNavigate();
     const { theoryId } = useParams<{ theoryId: string }>();
     const allTheories = useAppSelector(selectAllTheories);
+    const settings = useAppSelector((state) => state.settings.config);
     
     const existingTheory = useMemo(() => 
         theoryId ? allTheories.find(t => t.id === theoryId) : null,
@@ -162,7 +167,13 @@ const useTheoryEditorLogic = () => {
         setAiAction(mode);
 
         try {
-            const result = await enhanceTheoryContent(formState.title, formState.shortDescription, mode, language);
+            const result = await enhanceTheoryContentRouted(
+                formState.title,
+                formState.shortDescription,
+                mode,
+                language,
+                aiConfigFromSettings(settings)
+            );
             
             if (mode === 'EXPAND' && typeof result === 'string') {
                 setFormState(prev => ({ ...prev, shortDescription: result }));
@@ -189,7 +200,12 @@ const useTheoryEditorLogic = () => {
         try {
             // Use custom prompt if typed, otherwise default
             const promptToUse = imagePrompt || undefined; 
-            const art = await generateTheoryImage(formState, language, promptToUse);
+            const art = await generateTheoryImageRouted(
+                formState,
+                language,
+                aiConfigFromSettings(settings),
+                promptToUse
+            );
             if (art) {
                 setFormState(prev => ({ ...prev, imageUrl: art }));
                 setTouched(true);

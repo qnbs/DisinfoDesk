@@ -1,8 +1,9 @@
 
 import React, {
-  useMemo, useState, useEffect, useRef
+  useMemo, useState, useEffect, useRef, Suspense, lazy
 } from 'react';
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
+
+const LazySparklineChart = lazy(() => import('./LazySparklineChart'));
 import {
   Globe, Activity, ShieldAlert, Radio, Terminal, Cpu, Lock, Wifi, MessageSquare, Skull, Database, Settings, HardDrive, LayoutGrid, Server, Brain, FileDown, User, Film
 } from 'lucide-react';
@@ -250,6 +251,8 @@ const MetricTile: React.FC<{
     delay?: number 
 }> = ({ title, value, trend, icon: Icon, color, sparkData, delay = 0 }) => {
     const chartData = useMemo(() => sparkData.map((val, i) => ({ i, val })), [sparkData]);
+    const strokeColor =
+      color === 'text-red-500' ? '#ef4444' : color === 'text-accent-cyan' ? '#06b6d4' : '#8b5cf6';
     const trendPercent = useMemo(() => {
         if (sparkData.length < 2) return 0;
         const first = sparkData[0];
@@ -281,24 +284,15 @@ const MetricTile: React.FC<{
 
             {/* Sparkline */}
             <div className="absolute bottom-0 left-0 right-0 h-12 opacity-30 group-hover:opacity-50 transition-opacity">
-                <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData}>
-                        <defs>
-                            <linearGradient id={`grad-${title}`} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor={color === 'text-red-500' ? '#ef4444' : color === 'text-accent-cyan' ? '#06b6d4' : '#8b5cf6'} stopOpacity={0.5}/>
-                                <stop offset="100%" stopColor={color === 'text-red-500' ? '#ef4444' : color === 'text-accent-cyan' ? '#06b6d4' : '#8b5cf6'} stopOpacity={0}/>
-                            </linearGradient>
-                        </defs>
-                        <Area 
-                            type="monotone" 
-                            dataKey="val" 
-                            stroke={color === 'text-red-500' ? '#ef4444' : color === 'text-accent-cyan' ? '#06b6d4' : '#8b5cf6'} 
-                            strokeWidth={2} 
-                            fill={`url(#grad-${title})`} 
-                            isAnimationActive={false} 
-                        />
-                    </AreaChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<div className="h-full w-full bg-slate-800/20" aria-hidden />}>
+                    <LazySparklineChart
+                        data={chartData}
+                        dataKey="val"
+                        stroke={strokeColor}
+                        gradientId={`grad-${title.replace(/\s+/g, '-')}`}
+                        gradientColor={strokeColor}
+                    />
+                </Suspense>
             </div>
         </Card>
     );
@@ -425,17 +419,15 @@ export const Dashboard: React.FC = () => {
                         <div className="text-xs font-mono text-accent-purple">{sysLoad[sysLoad.length-1]}%</div>
                     </div>
                     <div className="flex-1 w-full min-h-[80px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={sysLoad.map((v, i) => ({ i, v }))}>
-                                <defs>
-                                    <linearGradient id="gradLoad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.5}/>
-                                        <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <Area type="monotone" dataKey="v" stroke="#8b5cf6" strokeWidth={2} fill="url(#gradLoad)" isAnimationActive={false} />
-                            </AreaChart>
-                        </ResponsiveContainer>
+                        <Suspense fallback={<div className="h-full w-full bg-slate-800/20" aria-hidden />}>
+                            <LazySparklineChart
+                                data={sysLoad.map((v, i) => ({ i, v }))}
+                                dataKey="v"
+                                stroke="#8b5cf6"
+                                gradientId="gradLoad"
+                                gradientColor="#8b5cf6"
+                            />
+                        </Suspense>
                     </div>
                 </Card>
 

@@ -2,7 +2,11 @@ import React, {
   useEffect, useState, useMemo, useCallback, createContext, useContext, useRef
 } from 'react';
 import { TheoryDetail as ITheoryDetail } from '../types';
-import { analyzeTheoryWithGemini, generateTheoryImage } from '../services/geminiService';
+import {
+  analyzeTheoryRouted,
+  generateTheoryImageRouted,
+  aiConfigFromSettings,
+} from '../services/aiOrchestrationService';
 import {
   ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Youtube, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download, Share2
 } from 'lucide-react';
@@ -293,12 +297,14 @@ const useTheoryDetailLogic = () => {
       if (force) setDetails(null); 
       
       try {
-        const result = await analyzeTheoryWithGemini(theory, language, {
-          model: settings.aiModelVersion,
-          temperature: settings.aiTemperature,
-          thinkingBudget: 2048, // Request deeper thought
-          forceRefresh: force
-        });
+        const result = await analyzeTheoryRouted(
+          theory,
+          language,
+          aiConfigFromSettings(settings, {
+            thinkingBudget: 2048,
+            forceRefresh: force,
+          })
+        );
         
         setDetails(result);
         if (force) showToast('Analysis refreshed successfully', 'success');
@@ -316,7 +322,7 @@ const useTheoryDetailLogic = () => {
       } finally {
         setLoading(false);
       }
-  }, [theory, language, settings.aiModelVersion, settings.aiTemperature, showToast, dispatch]);
+  }, [theory, language, settings, showToast, dispatch]);
 
   useEffect(() => {
     if (theory) {
@@ -339,7 +345,11 @@ const useTheoryDetailLogic = () => {
     if (!theory) return;
     setImageLoading(true);
     try {
-        const result = await generateTheoryImage(theory, language);
+        const result = await generateTheoryImageRouted(
+          theory,
+          language,
+          aiConfigFromSettings(settings)
+        );
         if (result) {
             setGeneratedImage(result);
             showToast('Visual evidence generated successfully.', 'success');
@@ -352,7 +362,7 @@ const useTheoryDetailLogic = () => {
     } finally {
         setImageLoading(false);
     }
-  }, [theory, language, showToast, dispatch]);
+  }, [theory, language, settings, showToast, dispatch]);
 
   const onBack = useCallback(() => navigate('/archive'), [navigate]);
   const onNavigateTo = useCallback((id: string) => navigate(`/archive/${id}`), [navigate]);

@@ -29,7 +29,6 @@ interface Particle {
 
 let canvas: OffscreenCanvas | null = null;
 let ctx: OffscreenCanvasRenderingContext2D | null = null;
-let _animFrame: number = 0;
 let lastUpdate = 0;
 let isPaused = false;
 let isMobileMode = false;
@@ -105,7 +104,7 @@ function render(time: number) {
     if (!ctx || !canvas) return;
     
     if (isPaused) {
-        _animFrame = requestAnimationFrame(render);
+        requestAnimationFrame(render);
         return;
     }
 
@@ -229,7 +228,7 @@ function render(time: number) {
         ctx.globalAlpha = 1.0;
     }
 
-    _animFrame = requestAnimationFrame(render);
+    requestAnimationFrame(render);
 }
 
 self.onmessage = (e) => {
@@ -244,7 +243,7 @@ self.onmessage = (e) => {
             isMobileMode = payload.isMobileMode;
             ctx = canvas!.getContext('2d');
             initSimulation();
-            _animFrame = requestAnimationFrame(render);
+            requestAnimationFrame(render);
             break;
         case 'UPDATE_PARAMS':
             params = { ...params, ...payload };

@@ -1,0 +1,62 @@
+# Lightweight Tauri/Rust smoke check on PRs — catches Cargo breakages before tag releases.
+# Full multi-platform desktop builds remain in tauri.yml (tag-triggered).
+
+name: Tauri Smoke
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tauri-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-smoke:
+    name: Tauri Rust Smoke (Linux)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf libayatana-appindicator3-dev
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend bundle (Tauri beforeBuildCommand)
+        run: pnpm run build
+
+      - name: Cargo check (Tauri crate)
+        run: cargo check --manifest-path src-tauri/Cargo.toml --all-targets
+
+      - name: Cargo test (Tauri crate)
+        run: cargo test --manifest-path src-tauri/Cargo.toml --all-targets

@@ -32,10 +32,10 @@ const escapeXML = (str: string) => {
 // --- SAFE ENCODING UTILITY ---
 function utf8_to_b64(str: string): string {
   try {
-    return window.btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
-        function toSolidBytes(match, p1) {
-            return String.fromCharCode(parseInt(p1, 16));
-        }));
+    return window.btoa(encodeURIComponent(str).replace(
+      /%([0-9A-F]{2})/g,
+      (_match, p1) => String.fromCharCode(parseInt(p1, 16)),
+    ));
   } catch (e: unknown) {
     console.error("Encoding error", e);
     return "";

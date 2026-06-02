@@ -51,7 +51,7 @@ export default defineConfig({
         'services/pdfExportService.ts': { lines: 70, functions: 65, branches: 40, statements: 70 },
         'services/db/compression.ts': { lines: 90, functions: 90, branches: 80, statements: 90 },
         'services/db/cryptoGuard.ts': { lines: 70, functions: 75, branches: 55, statements: 70 },
-        'services/db/databaseServiceCore.ts': { lines: 70, functions: 70, branches: 40, statements: 70 },
+        'services/db/databaseServiceCore.ts': { lines: 85, functions: 80, branches: 65, statements: 85 },
         'services/db/databaseService.ts': { lines: 80, functions: 80, branches: 60, statements: 80 },
         'utils/consentPolicy.ts': { lines: 90, functions: 90, branches: 80, statements: 90 },
         'store/middleware/**': { lines: 90, functions: 85, branches: 70, statements: 90 },

@@ -424,9 +424,8 @@ const useDebunkChatLogic = () => {
         }
     } catch (err) { 
         if (!abortControllerRef.current?.signal.aborted) {
-            dispatch(updateLastChatMessage(
-              getChatErrorMessage(err, language, settings.aiProvider || 'gemini')
-            ));
+            fullResponse = getChatErrorMessage(err, language, settings.aiProvider || 'gemini');
+            dispatch(updateLastChatMessage(fullResponse));
         }
     } finally {
         if (!abortControllerRef.current?.signal.aborted) {

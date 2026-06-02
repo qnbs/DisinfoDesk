@@ -1,7 +1,9 @@
 
 import React, {
-  useState, useEffect, useCallback, useMemo, createContext, useContext
+  useState, useEffect, useCallback, useMemo, createContext, useContext, Suspense, lazy
 } from 'react';
+
+const LazySparklineChart = lazy(() => import('./LazySparklineChart'));
 import { dbService, StorageStats } from '../services/dbService';
 import {
   StoredAnalysis, StoredChat, StoredSatire, StoredMediaAnalysis
@@ -14,8 +16,6 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useToast } from '../contexts/ToastContext';
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
-
 type Tab = 'ANALYSES' | 'MEDIA' | 'CHATS' | 'SATIRES';
 type DatabaseRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMediaAnalysis;
 
@@ -553,12 +553,15 @@ const VaultTelemetry: React.FC = () => {
                 </div>
 
                 <div className="h-8 w-full">
-                    {/* Tiny Sparkline for activity visualization */}
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                        <AreaChart data={activitySparkData}>
-                            <Area type="monotone" dataKey="val" stroke="#334155" fill="#1e293b" strokeWidth={1} />
-                        </AreaChart>
-                    </ResponsiveContainer>
+                    <Suspense fallback={<div className="h-full w-full bg-slate-800/20" aria-hidden />}>
+                        <LazySparklineChart
+                            data={activitySparkData}
+                            dataKey="val"
+                            stroke="#334155"
+                            gradientId="vault-activity-spark"
+                            gradientColor="#1e293b"
+                        />
+                    </Suspense>
                 </div>
             </div>
         </PageHeader>

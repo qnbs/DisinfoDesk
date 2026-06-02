@@ -1,7 +1,12 @@
 
 import React, {
-  useRef, useEffect, createContext, useContext, useCallback, useState
+  useRef, useEffect, createContext, useContext, useCallback, useState, lazy
 } from 'react';
+import { ChartSuspense } from './charts/ChartSuspense';
+
+const LazySettingsTelemetryChart = lazy(
+  () => import('./charts/LazySettingsTelemetryChart')
+);
 import { useLanguage } from '../contexts/LanguageContext';
 import {
   Settings as SettingsIcon, Cpu, Layout, Terminal, Volume2, VolumeX, Eye, EyeOff, Trash2, Download, Smartphone, Shield, Zap, Brain, AlertOctagon, HardDrive, Activity, Lock, Palette, Grid, CheckCircle2, Server, Wifi, ExternalLink, Info, Sparkles, Chrome
@@ -14,9 +19,6 @@ import { useAppDispatch } from '../store/hooks';
 import { setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
 import { AppSettings, Language, AccentColor, AIProvider } from '../types';
 import { useSettings } from '../contexts/SettingsContext';
-import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
-} from 'recharts';
 import { secureApiKeyService } from '../services/secureApiKeyService';
 import { PROVIDER_MODEL_OPTIONS, getDefaultModel, testProviderConnection } from '../services/aiProviderService';
 
@@ -918,26 +920,9 @@ const SystemDiagnostics: React.FC = () => {
                     </div>
                 </div>
                 <div className="flex-1 w-full">
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                        <AreaChart data={systemMetrics}>
-                            <defs>
-                                <linearGradient id="cpuGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                                </linearGradient>
-                                <linearGradient id="memGrad" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3}/>
-                                    <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                                </linearGradient>
-                            </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                            <XAxis dataKey="time" hide />
-                            <YAxis hide domain={[0, 100]} />
-                            <Tooltip contentStyle={{backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '10px'}} />
-                            <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fill="url(#cpuGrad)" isAnimationActive={false} />
-                            <Area type="monotone" dataKey="mem" stroke="#a855f7" strokeWidth={2} fill="url(#memGrad)" isAnimationActive={false} />
-                        </AreaChart>
-                    </ResponsiveContainer>
+                    <ChartSuspense minHeight={200}>
+                        <LazySettingsTelemetryChart data={systemMetrics} />
+                    </ChartSuspense>
                 </div>
             </div>
 

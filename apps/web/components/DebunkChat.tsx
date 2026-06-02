@@ -6,8 +6,11 @@ import { connectLiveSession, base64ToUint8Array } from '../services/geminiServic
 import {
   streamRoutedChat,
   resetChatSessionsForProvider,
-  getChatErrorMessage,
 } from '../services/chatRoutingService';
+import {
+  buildChatFinalizePayload,
+  resolveStreamResponseOnError,
+} from '../utils/chatFinalize';
 import { dbService } from '../services/dbService';
 import { THEORIES_DE_FULL, THEORIES_EN_FULL, MEDIA_ITEMS } from '../constants';
 import { AUTHORS_FULL } from '../data/enriched';
@@ -424,22 +427,17 @@ const useDebunkChatLogic = () => {
         }
     } catch (err) { 
         if (!abortControllerRef.current?.signal.aborted) {
-            fullResponse = getChatErrorMessage(err, language, settings.aiProvider || 'gemini');
+            fullResponse = resolveStreamResponseOnError(
+              fullResponse,
+              err,
+              language,
+              settings.aiProvider || 'gemini'
+            );
             dispatch(updateLastChatMessage(fullResponse));
         }
     } finally {
         if (!abortControllerRef.current?.signal.aborted) {
-            const regex = /\[?\**VERDICT\**:\s*(WAHR|FALSCH|IRREFÜHREND|UNBELEGT|TRUE|FALSE|MISLEADING|UNVERIFIED)\]?/i;
-            const match = fullResponse.match(regex);
-            let verdict: Message['verdict'] = null;
-            if (match) {
-                const v = match[1].toUpperCase();
-                if (v.includes('WAHR') || v.includes('TRUE')) verdict = 'TRUE';
-                else if (v.includes('FALSCH') || v.includes('FALSE')) verdict = 'FALSE';
-                else if (v.includes('IRRE') || v.includes('MISLEAD')) verdict = 'MISLEADING';
-                else verdict = 'UNVERIFIED';
-            }
-            const cleanText = fullResponse.replace(regex, '').trim();
+            const { text: cleanText, verdict } = buildChatFinalizePayload(fullResponse);
             dispatch(finalizeLastChatMessage({ text: cleanText, verdict }));
             playSound('receive', settings.soundEnabled);
             dispatch(setChatThinking(false));

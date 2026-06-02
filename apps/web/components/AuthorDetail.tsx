@@ -1,16 +1,16 @@
 
 import React, {
-  useMemo, useCallback, createContext, useContext, useState
+  useMemo, useCallback, createContext, useContext, useState, lazy
 } from 'react';
+import { ChartSuspense } from './charts/ChartSuspense';
+
+const LazyAuthorInfluenceRadar = lazy(() => import('./charts/LazyAuthorInfluenceRadar'));
 import { MEDIA_ITEMS } from '../constants';
 import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
-import {
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip
-} from 'recharts';
 import {
   ArrowLeft, User, Book, Globe, Zap, Search, Brain, Fingerprint, History, Activity, Lock
 } from 'lucide-react';
@@ -191,18 +191,9 @@ const InfluenceRadar: React.FC<{ author: Author }> = ({ author }) => {
             <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t.authors.detail.influenceRadar}</h4>
             <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="w-full sm:w-44 h-44 shrink-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <RadarChart data={radarData}>
-                            <PolarGrid stroke="#334155" />
-                            <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                            <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                            <Radar dataKey="value" stroke="#06b6d4" fill="#06b6d4" fillOpacity={0.25} strokeWidth={2} />
-                            <Tooltip
-                                contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', fontSize: '11px' }}
-                                itemStyle={{ color: '#e2e8f0' }}
-                            />
-                        </RadarChart>
-                    </ResponsiveContainer>
+                    <ChartSuspense minHeight={176}>
+                        <LazyAuthorInfluenceRadar data={radarData} />
+                    </ChartSuspense>
                 </div>
                 <div className="text-xs text-slate-400 space-y-2 font-mono">
                     <div>{t.authors.detail.rhetoric}: {rhetoric}</div>

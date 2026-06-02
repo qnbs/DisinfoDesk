@@ -1,16 +1,17 @@
 
 import React, {
-  useMemo, useState, useEffect, useRef, createContext, useContext
+  useMemo, useState, useEffect, useRef, createContext, useContext, lazy
 } from 'react';
+import { ChartSuspense } from './charts/ChartSuspense';
+
+const LazyDangerousThreatScatter = lazy(() => import('./charts/LazyDangerousThreatScatter'));
+const LazyDangerousImpactRadar = lazy(() => import('./charts/LazyDangerousImpactRadar'));
 import { Theory, DangerLevel, DangerLevelEn } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import {
   ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Wifi, Globe as GlobeIcon, FileDown
 } from 'lucide-react';
 import { exportElementPDF } from '../services/pdfExportService';
-import {
-  ScatterChart, Scatter, XAxis, YAxis, ZAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar as RechartsRadar
-} from 'recharts';
 import {
   Card, Button, Badge, PageFrame, PageHeader
 } from './ui/Common';
@@ -393,63 +394,14 @@ const ThreatMatrixChart: React.FC = () => {
           </div>
       </div>
       <div className="w-full flex-1">
-        <ResponsiveContainer width="100%" height="100%" debounce={200} minWidth={0}>
-            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
-            <XAxis 
-                type="number" 
-                dataKey="popularity" 
-                name={t.dangerPage.charts.scatterX} 
-                unit="%" 
-                stroke="#64748b" 
-                tick={{fontSize: 9, fontFamily: 'monospace', fill: '#64748b'}}
-                tickLine={false}
-                axisLine={{ stroke: '#334155' }}
-            />
-            <YAxis 
-                type="number" 
-                dataKey="severity" 
-                name={t.dangerPage.charts.scatterY} 
-                domain={[0, 5]} 
-                stroke="#64748b"
-                tick={{fontSize: 9, fontFamily: 'monospace', fill: '#64748b'}}
-                tickLine={false}
-                axisLine={{ stroke: '#334155' }}
-                tickFormatter={(val) => ['-', 'LOW', 'MED', 'HIGH', 'EXT'][val] || ''}
-            />
-            <ZAxis type="number" dataKey="z" range={[60, 500]} />
-            <Tooltip 
-                cursor={{ strokeDasharray: '3 3', stroke: '#ef4444' }}
-                content={({ active, payload }) => {
-                if (active && payload && payload.length && payload[0] && payload[0].payload) {
-                    const d = payload[0].payload;
-                    return (
-                    <div className="bg-slate-950 border border-red-500/50 p-3 rounded shadow-xl backdrop-blur-md z-50">
-                        <div className="text-white font-bold text-xs mb-1 uppercase tracking-wide">{d.title}</div>
-                        <div className="w-full h-px bg-red-900/50 my-1"></div>
-                        <div className="text-[10px] text-slate-400 font-mono">
-                           <span className="text-accent-cyan">{t.dangerPage.charts.scatterX.toUpperCase()}:</span> {d.popularity}%<br/>
-                           <span className="text-red-500">{t.dangerPage.charts.scatterY.toUpperCase()}:</span> {d.severity}/4
-                        </div>
-                    </div>
-                    );
-                }
-                return null;
-                }}
-            />
-            <ReferenceLine y={2.5} stroke="#ef4444" strokeDasharray="3 3" opacity={0.5} />
-            <Scatter name="Threats" data={chartData} shape="circle" onMouseEnter={(data) => setHoveredId(data.payload.id)} onMouseLeave={() => setHoveredId(null)}>
-                {chartData.map((entry, index) => (
-                <Cell 
-                    key={`cell-${index}`} 
-                    fill={entry.severity >= 3 ? '#ef4444' : '#f59e0b'} 
-                    fillOpacity={0.6}
-                    stroke={entry.severity >= 3 ? '#ef4444' : '#f59e0b'}
-                    className="hover:opacity-100 transition-opacity cursor-crosshair"
-                />
-                ))}
-            </Scatter>
-            </ScatterChart>
-        </ResponsiveContainer>
+        <ChartSuspense minHeight={220}>
+          <LazyDangerousThreatScatter
+            data={chartData}
+            scatterXLabel={t.dangerPage.charts.scatterX}
+            scatterYLabel={t.dangerPage.charts.scatterY}
+            onHoverId={setHoveredId}
+          />
+        </ChartSuspense>
       </div>
     </Card>
   );
@@ -465,25 +417,9 @@ const ImpactVectorRadar: React.FC = () => {
                 </div>
             </div>
             <div className="w-full relative flex-1">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                    <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-                        <PolarGrid stroke="#334155" strokeDasharray="3 3" />
-                        <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 9, fontFamily: 'monospace' }} />
-                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                        <RechartsRadar
-                            name="Threat"
-                            dataKey="value"
-                            stroke="#ef4444"
-                            strokeWidth={2}
-                            fill="#ef4444"
-                            fillOpacity={0.2}
-                        />
-                        <Tooltip 
-                            contentStyle={{ backgroundColor: '#0f172a', borderColor: '#ef4444', fontSize: '10px' }}
-                            itemStyle={{ color: '#fca5a5' }} 
-                        />
-                    </RadarChart>
-                </ResponsiveContainer>
+                <ChartSuspense minHeight={220}>
+                  <LazyDangerousImpactRadar data={radarData} />
+                </ChartSuspense>
                 {/* Decorative scanning circle */}
                 <div className="absolute inset-0 pointer-events-none border border-red-500/10 rounded-full scale-75 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
             </div>

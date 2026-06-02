@@ -42,6 +42,8 @@ export default defineConfig({
         'services/localFallbackService.ts': { lines: 15, functions: 15, branches: 1, statements: 15 },
         'services/db/compression.ts': { lines: 90, functions: 90, branches: 80, statements: 90 },
         'services/db/cryptoGuard.ts': { lines: 70, functions: 75, branches: 55, statements: 70 },
+        'services/db/databaseService.ts': { lines: 25, functions: 20, branches: 10, statements: 25 },
+        'utils/consentPolicy.ts': { lines: 90, functions: 90, branches: 80, statements: 90 },
         'store/middleware/**': { lines: 95, functions: 90, branches: 75, statements: 95 },
         'i18n/**': { lines: 90, functions: 85, branches: 70, statements: 90 },
       },

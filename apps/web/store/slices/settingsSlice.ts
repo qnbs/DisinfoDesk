@@ -1,7 +1,7 @@
 
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AppSettings, SystemLog, Language } from '../../types';
-import { DEFAULT_SETTINGS } from '../../constants';
+import { DEFAULT_SETTINGS, PRIVACY_POLICY_VERSION } from '../../constants';
 
 interface SettingsState {
   config: AppSettings;
@@ -51,6 +51,7 @@ export const settingsSlice = createSlice({
     },
     setPrivacyAccepted: (state) => {
       state.config.hasAcceptedPrivacy = true;
+      state.config.acceptedPrivacyVersion = PRIVACY_POLICY_VERSION;
     }
   },
 });

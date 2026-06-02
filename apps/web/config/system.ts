@@ -19,6 +19,9 @@ export const APP_CONFIG = {
     }
 } as const;
 
+/** Bump when privacy policy text changes — triggers re-consent for returning users. */
+export const PRIVACY_POLICY_VERSION = '2026-06-02';
+
 export const DEFAULT_SETTINGS: AppSettings = {
     // Core Neural Config
     aiProvider: 'gemini',
@@ -61,6 +64,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     hasSeenOnboarding: false,
     hasAgeConsent: false,
     hasAcceptedPrivacy: false,
+    acceptedPrivacyVersion: '',
     autoArchive: true,
     telemetryEnabled: false,
     experimentalFeatures: false,

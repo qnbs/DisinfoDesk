@@ -43,11 +43,13 @@ describe('locale JSON parity', () => {
         'mediaPage',
         'nav',
         'onboarding',
+        'privacy',
         'satire',
         'search',
         'settings',
         'vault',
         'viralPage',
+        'whatsNew',
       ].sort()
     );
   });

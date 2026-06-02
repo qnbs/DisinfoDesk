@@ -16,11 +16,13 @@ import deList from './de/list.json';
 import deMediaPage from './de/mediaPage.json';
 import deNav from './de/nav.json';
 import deOnboarding from './de/onboarding.json';
+import dePrivacy from './de/privacy.json';
 import deSatire from './de/satire.json';
 import deSearch from './de/search.json';
 import deSettings from './de/settings.json';
 import deVault from './de/vault.json';
 import deViralPage from './de/viralPage.json';
+import deWhatsNew from './de/whatsNew.json';
 import enAnalyses from './en/analyses.json';
 import enA11y from './en/a11y.json';
 import enAuthors from './en/authors.json';
@@ -37,11 +39,13 @@ import enList from './en/list.json';
 import enMediaPage from './en/mediaPage.json';
 import enNav from './en/nav.json';
 import enOnboarding from './en/onboarding.json';
+import enPrivacy from './en/privacy.json';
 import enSatire from './en/satire.json';
 import enSearch from './en/search.json';
 import enSettings from './en/settings.json';
 import enVault from './en/vault.json';
 import enViralPage from './en/viralPage.json';
+import enWhatsNew from './en/whatsNew.json';
 
 export const translations = {
   de: {
@@ -61,11 +65,13 @@ export const translations = {
     mediaPage: deMediaPage,
     nav: deNav,
     onboarding: deOnboarding,
+    privacy: dePrivacy,
     satire: deSatire,
     search: deSearch,
     settings: deSettings,
     vault: deVault,
     viralPage: deViralPage,
+    whatsNew: deWhatsNew,
   },
   en: {
     analyses: enAnalyses,
@@ -84,11 +90,13 @@ export const translations = {
     mediaPage: enMediaPage,
     nav: enNav,
     onboarding: enOnboarding,
+    privacy: enPrivacy,
     satire: enSatire,
     search: enSearch,
     settings: enSettings,
     vault: enVault,
     viralPage: enViralPage,
+    whatsNew: enWhatsNew,
   },
 } as const;
 

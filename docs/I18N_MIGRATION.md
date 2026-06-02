@@ -42,9 +42,7 @@ t('settings.headerTitle'); // dot-separated path
 
 `TheoryList`, `TheoryDetail`, `DebunkChat`, `Dashboard`, `Help`, `MediaCulture`, `MediaDetail`, `DatabaseManager`, `DangerousNarratives`, `ViralAnalysis`, `SatireGenerator`, `AuthorLibrary`, `AuthorDetail`, `TheoryEditor`, `OmniSearch`, `OnboardingTour`, `ReferencesModal`.
 
-Still on `useLanguage()` only (language / setLanguage, no `t` object): `PrivacyPolicy`, `WhatsNewModal`.
-
-**Fully migrated to `useTranslation()`:** includes `FactCheckWizard`, `MyAnalyses` (namespaces `factCheck`, `analyses`).
+**Fully migrated to `useTranslation()`:** all UI surfaces including `FactCheckWizard`, `MyAnalyses` (`factCheck`, `analyses`), `PrivacyPolicy` (`privacy`), and `WhatsNewModal` (`whatsNew`).
 
 ## Next steps
 

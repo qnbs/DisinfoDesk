@@ -1,0 +1,45 @@
+{
+  "title": "Was ist neu",
+  "subtitle": "System-Changelog",
+  "released": "Veröffentlicht",
+  "gotIt": "Verstanden",
+  "releaseNotes": "Diese Version enthält Stabilität, Leistungs- und Sicherheitsverbesserungen. Weitere Details findest du auf GitHub.",
+  "badges": {
+    "new": "NEU",
+    "improved": "VERBESSERT",
+    "fixed": "BEHOBEN",
+    "security": "SICHERHEIT"
+  },
+  "entries": [
+    {
+      "version": "2.0.0",
+      "date": "2026-05-08",
+      "title": "Sicherheit, Tauri Desktop & ehrliche Zahlen",
+      "badge": "new",
+      "items": [
+        "Router-Level Consent-Guard erzwingt Age-Gate (16+) und Datenschutz-Zustimmung",
+        "Satire-Texte werden persistiert (kein Datenverlust bei Reload)",
+        "AI-Disclaimer in Fact-Check, MyAnalyses, Viral-Analysis und Media-Detail",
+        "redux-persist-Migrations als Scaffolding für künftige Schema-Bumps",
+        "Tauri-Desktop-Builds erstmals als Release-Asset (Windows / macOS / Linux)",
+        "PWA-Install-Prompt-Fix mit PNG-Fallback-Icons (192/512)",
+        "Style-Guide für Daten-Beiträge + Bias-Report-Issue-Template",
+        "Ehrliche Zahlen: 150+ Theorien (statt 200+), 20+ Medien-Referenzen (statt 100+)"
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-03-04",
+      "title": "Offizielle Veröffentlichung",
+      "badge": "new",
+      "items": [
+        "Medienkultur-Bibliothek mit kuratierten Referenzen",
+        "KI-gestützter Debunk-Chat mit Echtzeit-Analyse",
+        "Satire-Generator für Narrative-Experimente",
+        "Offline-First PWA mit IndexedDB-Speicherung",
+        "Vollständige DE/EN-Lokalisierung",
+        "Fortgeschrittene Visuals (Netzwerk, Zeitstrahl, Verbreitungsanalyse)"
+      ]
+    }
+  ]
+}

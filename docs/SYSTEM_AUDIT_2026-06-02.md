@@ -2,7 +2,7 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #77–#78 — TS 6, Rolldown, CodeQL)
+**Last updated:** 2026-06-02 (post #80 coverage.include scope)
 
 ## Executive Summary
 
@@ -32,6 +32,7 @@ The repo is production-ready for the PWA path: TypeScript 6, Vite 8 Rolldown `co
 | Backlog hardening (#76) | databaseServiceCore stream/batch tests; Tauri smoke CI; TS `noUnusedLocals`/`noUnusedParameters`; ~93% lines |
 | CodeQL hygiene (#78) | Alerts #105–#108: legacy `coverage/` removed from git; Markdown table escaping in `audit-content.mjs`; unused import in `extract-locales.mjs`; CodeQL `paths-ignore` for coverage caches |
 | TypeScript 6 + Rolldown (#77) | TS `~6.0.3`; `baseUrl` removed; `rolldownOptions.output.codeSplitting` replaces deprecated `manualChunks`; Dependabot TS-major ignore lifted |
+| Coverage include scope (#80) | Vitest 4 `coverage.include` (replaces removed `coverage.all`); CSP + `useDomainTranslation` tests; workers excluded (E2E) |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -58,7 +59,7 @@ All P2 items complete (persist fields, Transformers UX, privacy versioning).
 | ~~**Vite 8 rolldown polish**~~ | ✅ `rolldownOptions.output.codeSplitting` + `resolveVendorChunkName()` (#77) |
 | ~~**Dependabot triage**~~ | ✅ branches pruned; TS-major ignore lifted post-#77; `@rolldown/binding-*` still ignored |
 | ~~**Tauri CI smoke**~~ | ✅ `tauri-smoke.yml` — Linux `cargo check` + `cargo test` on PR/main |
-| **`coverage.all: true`** | Deferred — scoped exclusions + per-file thresholds sufficient at ~93% |
+| ~~**`coverage.all: true`**~~ | ✅ Vitest 4 `coverage.include` for services/store/utils/i18n/config; regression tests for `csp.ts` + `useDomainTranslation` |
 | ~~**TypeScript strict extras**~~ | ✅ `noUnusedLocals` + `noUnusedParameters` enabled (7 dead-code fixes) |
 | ~~**CodeQL open alerts (#105–#108)**~~ | ✅ legacy root `coverage/` de-tracked; script escaping + dead-code cleanup |
 | ~~**TypeScript 6 migration**~~ | ✅ `~6.0.3`; `paths` alias without deprecated `baseUrl` |
@@ -76,6 +77,7 @@ All P2 items complete (persist fields, Transformers UX, privacy versioning).
 - TypeScript strict extras ✓
 - CodeQL hygiene ✓
 - TypeScript 6 + Rolldown codeSplitting ✓
+- Coverage include scope (Vitest 4) ✓
 
 ## Content inventory (source of truth)
 

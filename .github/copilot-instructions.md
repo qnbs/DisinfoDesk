@@ -61,11 +61,11 @@ pnpm run build       # output: apps/web/dist/
 pnpm run test:e2e    # Playwright — config: apps/web/playwright.config.ts
 ```
 
-**Manual chunks** (`vite.config.ts`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`
+**Vendor code splitting** (`vite.config.ts` → `build.rolldownOptions.output.codeSplitting`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`
 
 **PWA:** `vite-plugin-pwa` + Workbox — AI API routes **NetworkOnly** (never cache responses)
 
-**Lighthouse:** runs in CI with `continue-on-error: true` (advisory, not blocking)
+**Lighthouse:** blocking gate in CI (`predeploy` + workflow); mobile profile via `formFactor`
 
 ## File Organization (apps/web/)
 

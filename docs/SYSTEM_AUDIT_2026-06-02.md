@@ -2,13 +2,13 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post CodeQL alerts #105–#108)
+**Last updated:** 2026-06-02 (post #77–#78 — TS 6, Rolldown, CodeQL)
 
 ## Executive Summary
 
-**Score: 9.7 / 10** (up from 9.6 post-coverage 85% gate)
+**Score: 9.8 / 10** (up from 9.7 post-TS6/Rolldown + CodeQL hygiene)
 
-The repo is production-ready for the PWA path: strict lint/typecheck gates (`noUnusedLocals`/`noUnusedParameters`), multi-provider AI with guardrails, full i18next migration, and layered test coverage (~93% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx; Tauri Rust smoke runs on every PR.
+The repo is production-ready for the PWA path: TypeScript 6, Vite 8 Rolldown `codeSplitting`, strict lint/typecheck gates (`noUnusedLocals`/`noUnusedParameters`), multi-provider AI with guardrails, full i18next migration, and layered test coverage (~93% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx; Tauri Rust smoke runs on every PR; CodeQL alerts #105–#108 resolved.
 
 ## Completed (merged #52–#77)
 
@@ -27,10 +27,11 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates (`noU
 | Coverage phase 5 (#70) | databaseServiceCore ~70%, localFallback ~93%, pdfExport ~98%; global ~81%; 40 E2E specs green |
 | appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
 | Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown `@binding-linux-x64-musl` failure on Alpine |
-| Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; ignore TS major + rolldown bindings |
+| Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; `@rolldown/binding-*` ignore retained |
 | Coverage 85% gate (#75) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 437 unit tests |
 | Backlog hardening (#76) | databaseServiceCore stream/batch tests; Tauri smoke CI; TS `noUnusedLocals`/`noUnusedParameters`; ~93% lines |
 | CodeQL hygiene (#78) | Alerts #105–#108: legacy `coverage/` removed from git; Markdown table escaping in `audit-content.mjs`; unused import in `extract-locales.mjs`; CodeQL `paths-ignore` for coverage caches |
+| TypeScript 6 + Rolldown (#77) | TS `~6.0.3`; `baseUrl` removed; `rolldownOptions.output.codeSplitting` replaces deprecated `manualChunks`; Dependabot TS-major ignore lifted |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -52,14 +53,15 @@ All P2 items complete (persist fields, Transformers UX, privacy versioning).
 
 | Item | Notes |
 |------|--------|
-| **Lighthouse blocking** | ~~CI uses `continue-on-error`~~ ✅ blocking gate; mobile profile via `formFactor` |
-| **Docker push on main** | ~~Alpine in-image Vite build (rolldown musl)~~ ✅ nginx serves CI artifact |
-| **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` — deferred (manual chunks stable) |
-| **Dependabot triage** | ~~Close superseded open PRs; 15+ remote dependabot branches~~ ✅ branches pruned; ignores for TS major/rolldown; `pnpm run deps:outdated` |
+| ~~**Lighthouse blocking**~~ | ✅ blocking gate; mobile profile via `formFactor` |
+| ~~**Docker push on main**~~ | ✅ nginx serves CI artifact |
+| ~~**Vite 8 rolldown polish**~~ | ✅ `rolldownOptions.output.codeSplitting` + `resolveVendorChunkName()` (#77) |
+| ~~**Dependabot triage**~~ | ✅ branches pruned; TS-major ignore lifted post-#77; `@rolldown/binding-*` still ignored |
 | ~~**Tauri CI smoke**~~ | ✅ `tauri-smoke.yml` — Linux `cargo check` + `cargo test` on PR/main |
 | **`coverage.all: true`** | Deferred — scoped exclusions + per-file thresholds sufficient at ~93% |
 | ~~**TypeScript strict extras**~~ | ✅ `noUnusedLocals` + `noUnusedParameters` enabled (7 dead-code fixes) |
 | ~~**CodeQL open alerts (#105–#108)**~~ | ✅ legacy root `coverage/` de-tracked; script escaping + dead-code cleanup |
+| ~~**TypeScript 6 migration**~~ | ✅ `~6.0.3`; `paths` alias without deprecated `baseUrl` |
 
 ### Done / de-prioritize
 
@@ -72,7 +74,8 @@ All P2 items complete (persist fields, Transformers UX, privacy versioning).
 - Docker push on main ✓
 - Tauri CI smoke ✓
 - TypeScript strict extras ✓
-- Vite 8 rolldown polish ✓
+- CodeQL hygiene ✓
+- TypeScript 6 + Rolldown codeSplitting ✓
 
 ## Content inventory (source of truth)
 

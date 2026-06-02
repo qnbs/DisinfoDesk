@@ -182,7 +182,7 @@ DisinfoDesk/
 
 | Topic | Detail |
 | --- | --- |
-| **Manual chunks** | vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers — parallel loading, better caching |
+| **Vendor code splitting** | Rolldown `codeSplitting.groups` via `resolveVendorChunkName()` — vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
 | **Lazy routes** | 20+ routes via `React.lazy()` + `Suspense` |
 | **Tree shaking** | Vite + SWC dead-code elimination |
 | **Assets** | Gzip/Brotli compression; image caching (Cache-First, 120 entries, 60-day TTL) |
@@ -327,7 +327,7 @@ pnpm run graphify:update   # graphify-out/ aktualisieren (CLI graphify)
 
 | Thema | Detail |
 | --- | --- |
-| **Manuelle Chunks** | vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
+| **Vendor-Code-Splitting** | Rolldown `codeSplitting` — vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
 | **Lazy Routes** | 20+ Routen mit `React.lazy()` + `Suspense` |
 | **CSS** | Tailwind CSS v4 (`@tailwindcss/vite`) |
 | **CI/CD** | Lint → Typecheck → Tests → Build → Lighthouse → Deploy auf GitHub Pages (`main`); Docker-Push auf `main` — siehe [`.github/workflows/`](.github/workflows/) |

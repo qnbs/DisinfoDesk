@@ -90,7 +90,7 @@ Configured via `vite-plugin-pwa` in `apps/web/vite.config.ts` with `registerType
 CSP is injected at build time via the `cspPlugin` in `vite.config.ts` (production only). Update its `connect-src` if you add a new AI provider host.
 
 ### Vendor chunking
-Manual chunks in `vite.config.ts`: `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`. If you add a heavy dep, decide which chunk it belongs to (or leave to Rollup) — don't accidentally drag a giant lib into the entry bundle.
+Rolldown `codeSplitting.groups` in `vite.config.ts` (via `resolveVendorChunkName()`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`. If you add a heavy dep, extend `resolveVendorChunkName()` — don't accidentally drag a giant lib into the entry bundle.
 
 ### Path alias
 `@/*` resolves to `apps/web/` (per `apps/web/vite.config.ts` `resolve.alias`). Use it for cross-folder imports.

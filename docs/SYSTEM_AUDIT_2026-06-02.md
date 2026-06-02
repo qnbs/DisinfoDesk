@@ -19,7 +19,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Local fallback | Transformers.js via `localFallbackService` + `packages/ai-core`, provider `local` |
 | Chat / orchestration | `chatRoutingService`, `chatFinalize`, `aiOrchestrationService` (all providers) |
 | File splits | `services/db/`, `components/ui/common/`, `components/settings/` |
-| Quality gates | ESLint `--max-warnings 0`, blocking typecheck, mobile LHCI (advisory) |
+| Quality gates | ESLint `--max-warnings 0`, blocking typecheck, blocking mobile LHCI |
 | E2E | Playwright + `@axe-core/playwright` (`e2e/a11y.spec.ts`), shared `e2e/onboarding.ts` |
 | Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
 | Coverage phase 4 | aiCostService ~96%, aiProviderService ~60%, cryptoGuard ~75%, localFallback status API; global ~62% |
@@ -49,7 +49,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 
 | Item | Notes |
 |------|--------|
-| **Lighthouse blocking** | CI uses `continue-on-error: true` — consider hard fail on budget breach |
+| **Lighthouse blocking** | ~~CI uses `continue-on-error`~~ ✅ blocking gate; mobile profile via `formFactor` |
 | **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` |
 | **Dependabot triage** | Close superseded open PRs; 15+ remote dependabot branches |
 | **Tauri CI smoke** | Desktop build only on tags — optional PR smoke job |

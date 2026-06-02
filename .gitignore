@@ -41,6 +41,9 @@ patch_*.js
 # Vitest coverage output
 apps/web/coverage/
 
+# Lighthouse CI local reports
+.lighthouseci/
+
 # Graphify — AST-Cache wächst lokal und gehört nicht ins Repo (siehe docs/GRAPHIFY_MCP.md)
 graphify-out/cache/
 

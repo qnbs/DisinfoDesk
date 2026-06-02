@@ -123,7 +123,7 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 | [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: **`staticDistDir: "./apps/web/dist"`**, Kategorie-Schwellen, optionale Audits, **Resource-Limits in Bytes** für Scripts/Gesamt. |
 | [`budget.json`](budget.json) | **Performance budgets** consumed by LHCI (`budgetPath` in CI) — **kilobytes** for `resourceSizes` (e.g. script `1500` ≈ 1.5 MB). |
 
-**Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and verify Lighthouse still passes (job may `continue-on-error: true` — still treat regressions seriously).
+**Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and run `pnpm run build && pnpm run lighthouse:ci` — Lighthouse is a **blocking** CI gate.
 
 **Note:** CI baut mit Vite aus `apps/web/`; der LHCI-Schritt dient den Artefakten unter `./apps/web/dist`.
 

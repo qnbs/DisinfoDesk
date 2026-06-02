@@ -198,7 +198,7 @@ Automated via GitHub Actions CI/CD pipeline:
 | 2. Typecheck | `tsc --noEmit` (**blocking** on failure) |
 | 3. Tests | Vitest unit tests (coverage artifact) |
 | 4. Build | Production bundle + CSP injection |
-| 5. Lighthouse | LHCI on `./apps/web/dist` — advisory (`continue-on-error` in CI); budgets in [`lighthouserc.json`](lighthouserc.json) |
+| 5. Lighthouse | LHCI on `./apps/web/dist` — **blocking**; mobile budgets in [`lighthouserc.json`](lighthouserc.json) + [`budget.json`](budget.json) |
 | 6. Deploy | GitHub Pages (`main` only); Docker image push on `main` |
 
 Workflow files: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), [`e2e.yml`](.github/workflows/e2e.yml), [`codeql.yml`](.github/workflows/codeql.yml), [`tauri.yml`](.github/workflows/tauri.yml); optional manual graph: [`graphify-graph.yml`](.github/workflows/graphify-graph.yml).

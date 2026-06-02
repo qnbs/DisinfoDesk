@@ -34,7 +34,7 @@
     "test:e2e": "pnpm exec playwright test --config ./apps/web/playwright.config.ts",
     "test:e2e:ui": "pnpm exec playwright test --config ./apps/web/playwright.config.ts --ui",
     "test:coverage": "vitest run --config ./apps/web/vitest.config.ts --coverage",
-    "predeploy": "pnpm run lint && pnpm run typecheck && pnpm run test:ci && pnpm run build",
+    "predeploy": "pnpm run lint && pnpm run typecheck && pnpm run test:coverage && pnpm run build && pnpm run lighthouse:ci",
     "lighthouse:ci": "lhci autorun --config=./lighthouserc.json",
     "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: apps/web/dist/bundle-stats.html'",
     "graphify:update": "graphify update .",

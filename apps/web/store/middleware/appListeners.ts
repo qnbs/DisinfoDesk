@@ -1,7 +1,7 @@
 
 import { createListenerMiddleware, addListener, TypedStartListening, TypedAddListener } from '@reduxjs/toolkit';
 import type { RootState, AppDispatch } from '../store';
-import { toggleFavorite } from '../slices/theoriesSlice';
+import { toggleFavorite, theoriesAdapter } from '../slices/theoriesSlice';
 import { setParams } from '../slices/simulationSlice';
 import { addLog } from '../slices/settingsSlice';
 import { generateAndSaveSatire } from '../slices/satireSlice';
@@ -21,7 +21,9 @@ startAppListening({
   effect: async (action, listenerApi) => {
     const theoryId = action.payload;
     // We can access the state to get the theory title for a better log
-    const theory = listenerApi.getState().theories.entitiesDe[theoryId] || listenerApi.getState().theories.entitiesEn[theoryId];
+    const { entitiesDe, entitiesEn } = listenerApi.getState().theories;
+    const selectors = theoriesAdapter.getSelectors();
+    const theory = selectors.selectById(entitiesDe, theoryId) ?? selectors.selectById(entitiesEn, theoryId);
     const title = theory ? theory.title : theoryId;
     const isFav = listenerApi.getState().theories.favorites.includes(theoryId);
 

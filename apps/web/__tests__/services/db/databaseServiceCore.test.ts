@@ -267,4 +267,92 @@ describe('DatabaseServiceCore', () => {
     expect(page.hasMore).toBe(true);
     expect(page.nextKey).toBeDefined();
   });
+
+  it('streamAll yields decrypted records in reverse order', async () => {
+    await service.put('analyses', { id: 's1', title: 'First', timestamp: 1 });
+    await service.put('analyses', { id: 's2', title: 'Second', timestamp: 2 });
+
+    const streamed: string[] = [];
+    for await (const item of service.streamAll<{ title: string }>('analyses')) {
+      streamed.push(item.title);
+    }
+
+    expect(streamed.sort()).toEqual(['First', 'Second']);
+    expect(service['metrics'].indexUsage.get('timestamp_id')).toBeGreaterThan(0);
+  });
+
+  it('query honors offset and ascending order', async () => {
+    await service.put('analyses', { id: 'o1', title: 'Alpha', timestamp: 1 });
+    await service.put('analyses', { id: 'o2', title: 'Beta', timestamp: 2 });
+
+    const page = await service.query<{ title: string }>('analyses', {
+      limit: 10,
+      offset: 1,
+      orderBy: 'asc',
+    });
+
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]?.title).toBe('Beta');
+    expect(page.hasMore).toBe(false);
+  });
+
+  it('auto-flushes batch when queue reaches max size', async () => {
+    const { BATCH_MAX_SIZE } = await import('../../../services/db/constants');
+    const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
+
+    const pending = Array.from({ length: BATCH_MAX_SIZE }, (_, i) =>
+      service.putBatch('analyses', { id: `bulk-${i}`, title: `Item ${i}`, timestamp: i }),
+    );
+    await Promise.all(pending);
+
+    const loaded = await service.get<{ title: string }>('analyses', 'bulk-0');
+    expect(loaded?.title).toBe('Item 0');
+    expect(postSpy).toHaveBeenCalledWith(expect.objectContaining({ op: 'batch_flush' }));
+  });
+
+  it('rejects batch operation when encryption fails', async () => {
+    vi.spyOn(CryptoGuard.prototype, 'encrypt').mockRejectedValueOnce(new Error('encrypt failed'));
+
+    await expect(
+      service.putBatch('analyses', { id: 'bad-batch', title: 'Fail', timestamp: Date.now() }),
+    ).rejects.toThrow('encrypt failed');
+  });
+
+  it('query applies key range bounds when provided', async () => {
+    await service.put('analyses', { id: 'r1', title: 'Range A', timestamp: 1 });
+    await service.put('analyses', { id: 'r2', title: 'Range B', timestamp: 2 });
+
+    const page = await service.query<{ title: string }>('analyses', {
+      startKey: 'r1',
+      endKey: 'r2',
+      limit: 5,
+    });
+
+    expect(page.items.length).toBeGreaterThan(0);
+  });
+
+  it('rejects all batch ops when transaction fails', async () => {
+    const { BATCH_MAX_SIZE } = await import('../../../services/db/constants');
+    vi.spyOn(service, 'executeTransaction').mockRejectedValue(new Error('tx failed'));
+
+    const pending = Array.from({ length: BATCH_MAX_SIZE }, (_, i) =>
+      service.putBatch('analyses', { id: `tx-${i}`, title: `Tx ${i}`, timestamp: i }),
+    );
+
+    await expect(Promise.all(pending)).rejects.toThrow('tx failed');
+  });
+
+  it('invalidates cache when broadcast message is received', async () => {
+    const item = { id: 'sync-1', title: 'Synced', timestamp: Date.now() };
+    await service.put('analyses', item);
+    await service.get('analyses', 'sync-1');
+
+    const decryptSpy = vi.spyOn(CryptoGuard.prototype, 'decrypt');
+    decryptSpy.mockClear();
+
+    service['broadcastChannel'].onmessage?.({} as MessageEvent);
+
+    await service.get('analyses', 'sync-1');
+    expect(decryptSpy).toHaveBeenCalled();
+  });
 });

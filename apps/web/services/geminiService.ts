@@ -2,8 +2,6 @@
 import {
   GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, Type, Chat, type LiveServerMessage, Modality
 } from "@google/genai";
-// LiveSession type is not exported in current SDK; define locally
-type _LiveSession = { sendRealtimeInput: (data: unknown[]) => void; close: () => void };
 import {
   Theory, TheoryDetail, Language, SatireResponse, SourceItem, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions, RawTheoryAnalysisJSON
 } from '../types';

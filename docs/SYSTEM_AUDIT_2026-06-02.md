@@ -2,13 +2,13 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #69 coverage CI fix + appListeners hardening)
+**Last updated:** 2026-06-02 (post #70 phase-2 service tests + E2E verified)
 
 ## Executive Summary
 
-**Score: 9.3 / 10** (up from 9.1 post-Lighthouse blocking)
+**Score: 9.5 / 10** (up from 9.3 post-coverage CI fix)
 
-The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~75% unit-scoped, per-directory thresholds enforced). CI coverage gate is green again after scoping integration layers and adding listener/DB tests.
+The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~81% unit-scoped, per-directory thresholds enforced). E2E suite (40 specs) and coverage CI both green.
 
 ## Completed (merged #52–#62)
 
@@ -24,6 +24,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
 | Coverage phase 4 | aiCostService ~96%, aiProviderService ~60%, cryptoGuard ~75%, localFallback status API; global ~62% |
 | Coverage CI fix (#69) | Scoped exclusions for integration layers; appListeners + databaseService tests; global ~75%; middleware 100% lines |
+| Coverage phase 5 (#70) | databaseServiceCore ~70%, localFallback ~93%, pdfExport ~98%; global ~81%; 40 E2E specs green |
 | appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
@@ -34,8 +35,8 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 
 | Item | Notes |
 |------|--------|
-| **Global coverage 85%+** | Current ~75% (unit-scoped); components + integration layers excluded by design |
-| **Service gaps** | `databaseServiceCore` (IndexedDB integration), `pdfExportService`, deeper `localFallbackService` |
+| **Global coverage 85%+** | Current ~81% (unit-scoped); components excluded by design |
+| **Service gaps** | `databaseService` TTL/export paths (partial), deeper `aiOrchestrationService` |
 | **`predeploy` gate** | ~~Add `test:ci`~~ ✅ lint + typecheck + **test:coverage** + build + **lighthouse:ci** |
 
 ### P2 — UX & state

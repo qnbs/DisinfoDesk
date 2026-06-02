@@ -540,14 +540,17 @@ const InterfaceMatrix: React.FC = () => {
                     {colors.map(c => (
                         <button
                             key={c}
+                            type="button"
                             onClick={() => handleUpdate('accentColor', c)}
+                            aria-label={`${language === 'de' ? 'Akzentfarbe' : 'Accent color'}: ${c}`}
+                            aria-pressed={settings.accentColor === c}
                             className={`
                                 w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all hover:scale-110
                                 ${settings.accentColor === c ? 'border-white shadow-[0_0_15px_currentColor]' : 'border-transparent opacity-50 hover:opacity-100'}
                             `}
                             style={{ backgroundColor: `var(--color-${c}-500)`, color: `var(--color-${c}-500)` }}
                         >
-                            {settings.accentColor === c && <div className="w-3 h-3 bg-white rounded-full" />}
+                            {settings.accentColor === c && <div className="w-3 h-3 bg-white rounded-full" aria-hidden="true" />}
                         </button>
                     ))}
                 </div>

@@ -16,7 +16,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   setSearch, toggleCategory, toggleDanger, setTag, setSort, toggleFavorite, resetFilters, selectFilteredTheories, selectTagStats, addTheory
 } from '../store/slices/theoriesSlice';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TheoryImportSchema } from '../types/schemas';
 import { DATA_VERSION } from '../data';
 
@@ -166,19 +166,28 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
 });
 
 const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(({ theory, index }) => {
-    const { onSelect, handleToggleFavorite, favorites, t } = useTheoryList();
+    const { handleToggleFavorite, favorites, t } = useTheoryList();
   const isFav = favorites.includes(theory.id);
   const isDanger = theory.dangerLevel.includes('High') || theory.dangerLevel.includes('Extreme');
 
   return (
-    <div 
-      onClick={() => onSelect(theory)}
-      className="group relative h-[340px] bg-slate-900 border border-slate-800 rounded-xl overflow-hidden cursor-pointer hover:border-accent-cyan/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all duration-300 animate-fade-in-up active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+    <article
+      className="group relative h-[340px] bg-slate-900 border border-slate-800 rounded-xl overflow-hidden hover:border-accent-cyan/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all duration-300 animate-fade-in-up"
       style={{ animationDelay: `${index * 50}ms` }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onSelect(theory)}
     >
+      <button
+        type="button"
+        onClick={() => handleToggleFavorite(theory.id)}
+        className="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-white text-white hover:text-red-600 transition-colors backdrop-blur-md border border-white/10 z-20 focus-visible:ring-2 focus-visible:ring-white outline-none"
+        aria-label={isFav ? t.list.favorites.remove : t.list.favorites.add}
+      >
+        <Heart size={14} className={isFav ? "fill-red-600 text-red-600" : ""} />
+      </button>
+
+      <Link
+        to={`/archive/${theory.id}`}
+        className="block h-full cursor-pointer active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded-xl"
+      >
       {/* Dynamic Border Glow */}
       <div className="absolute inset-0 bg-accent-cyan/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-0"></div>
       
@@ -195,22 +204,14 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
            <Badge label={theory.category.split(' ')[0]} className="bg-slate-950/90 text-white border-slate-700 backdrop-blur-md shadow-lg" />
            {theory.isUserCreated && <Badge label={t.list.localBadge} className="bg-yellow-500/20 text-yellow-400 border-yellow-500/50" />}
         </div>
-
-        <button
-          onClick={(e) => { e.stopPropagation(); handleToggleFavorite(theory.id); }}
-          className="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-white text-white hover:text-red-600 transition-colors backdrop-blur-md border border-white/10 z-20 group/btn focus-visible:ring-2 focus-visible:ring-white outline-none"
-          aria-label={isFav ? t.list.favorites.remove : t.list.favorites.add}
-        >
-          <Heart size={14} className={isFav ? "fill-red-600 text-red-600" : ""} />
-        </button>
       </div>
 
       {/* Content Section */}
       <div className="p-5 flex flex-col h-[180px] relative z-10 bg-slate-900/95 backdrop-blur-sm">
         {/* Header Line */}
         <div className="flex justify-between items-center mb-2">
-           <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1">
-              <Globe size={10} /> {theory.originYear}
+           <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
+              <Globe size={10} aria-hidden="true" /> {theory.originYear}
            </span>
            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${isDanger ? 'text-red-400 border-red-900/50 bg-red-950/30' : 'text-green-400 border-green-900/50 bg-green-950/30'}`}>
               {theory.dangerLevel.split(' ')[0]}
@@ -221,14 +222,14 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
         <h3 className="text-sm font-bold text-white mb-2 line-clamp-2 leading-normal py-0.5 group-hover:text-accent-cyan transition-colors font-display tracking-wide uppercase">
           {theory.title}
         </h3>
-        <p className="text-xs text-slate-400 line-clamp-2 mb-auto leading-relaxed">
+        <p className="text-xs text-slate-300 line-clamp-2 mb-auto leading-relaxed">
           {theory.shortDescription}
         </p>
         
         {/* Footer Metrics */}
         <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
             <div className="flex flex-col gap-0.5 w-full mr-4">
-                <div className="flex justify-between text-[9px] font-mono text-slate-500 uppercase tracking-wider">
+                <div className="flex justify-between text-[9px] font-mono text-slate-400 uppercase tracking-wider">
                     <span>{t.list.viralLoad}</span>
                     <span className="text-accent-purple">{theory.popularity}%</span>
                 </div>
@@ -236,12 +237,13 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
                     <div className="h-full bg-gradient-to-r from-accent-purple to-accent-cyan" style={{ width: `${theory.popularity}%` }}></div>
                 </div>
             </div>
-            <div className="p-1.5 rounded-lg border border-slate-700 text-slate-500 group-hover:text-white group-hover:bg-slate-800 transition-colors">
-                <ChevronRight size={14} />
+            <div className="p-1.5 rounded-lg border border-slate-700 text-slate-400 group-hover:text-white group-hover:bg-slate-800 transition-colors">
+                <ChevronRight size={14} aria-hidden="true" />
             </div>
         </div>
       </div>
-    </div>
+      </Link>
+    </article>
   );
 });
 
@@ -444,7 +446,7 @@ const FilterHUD: React.FC = React.memo(() => {
 });
 
 const HeaderSection: React.FC = React.memo(() => {
-    const { t, localSearch, setLocalSearch, isFilterOpen, setIsFilterOpen, viewMode, setViewMode, sortOption, handleSetSort } = useTheoryList();                
+    const { t, language, localSearch, setLocalSearch, isFilterOpen, setIsFilterOpen, viewMode, setViewMode, sortOption, handleSetSort } = useTheoryList();                
     const dispatch = useAppDispatch();
     const { showToast } = useToast();
     const theoriesDe = useAppSelector(state => state.theories.entitiesDe);
@@ -563,7 +565,8 @@ const HeaderSection: React.FC = React.memo(() => {
                                 <select 
                                     value={sortOption}
                                     onChange={(e) => handleSetSort(e.target.value as SortOption)}
-                                    className="w-full h-full appearance-none bg-slate-950/50 border border-slate-700 text-slate-400 pl-3 pr-8 rounded-lg text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-accent-cyan cursor-pointer hover:bg-slate-900 transition-colors"
+                                    aria-label={language === 'de' ? 'Sortierung' : 'Sort theories'}
+                                    className="w-full h-full appearance-none bg-slate-950/50 border border-slate-700 text-slate-300 pl-3 pr-8 rounded-lg text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-accent-cyan cursor-pointer hover:bg-slate-900 transition-colors"
                                 >
                                     <option value="POPULARITY_DESC">{t.list.sort.viralHigh}</option>
                                     <option value="POPULARITY_ASC">{t.list.sort.viralLow}</option>

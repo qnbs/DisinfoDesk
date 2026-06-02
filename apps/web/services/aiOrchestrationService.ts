@@ -32,6 +32,7 @@ import {
 import type { AppSettings } from '../types';
 import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
 import { DEFAULT_MODELS } from '../config/aiModels';
+import { promptLangLabel, translate } from '../i18n/translate';
 
 export interface AIRequestConfig {
   provider: AIProvider;
@@ -62,34 +63,27 @@ function isChromeModel(model?: string): model is ChromeModelId {
 }
 
 function buildTheoryAnalysisPrompt(theory: Theory, language: Language): string {
-  const langLabel = language === 'de' ? 'German' : 'English';
-  return `
-Analyze the conspiracy theory: ${wrapUserContent('TITLE', theory.title, 200)} (${wrapUserContent('DESC', theory.shortDescription, 500)}).
-Language: ${langLabel}.
-
-You act as a skeptical fact-checking engine. Use your knowledge; cite well-known sources in the sources array when possible.
-
-CRITICAL: Return ONLY a valid JSON object string. No markdown fences or preamble.
-
-Required JSON structure:
-{
-  "fullDescription": "Comprehensive narrative (400+ words)",
-  "originStory": "History, inventors, dates",
-  "debunking": "Factual refutation using logic and evidence",
-  "scientificConsensus": "What experts say",
-  "sources": ["List of string titles of key books/articles"]
-}
-`.trim();
+  return translate(
+    'services.prompts.analyzeTheoryOrchestration',
+    {
+      title: wrapUserContent('TITLE', theory.title, 200),
+      desc: wrapUserContent('DESC', theory.shortDescription, 500),
+      langLabel: promptLangLabel(language),
+    },
+    language,
+  );
 }
 
 function buildSatirePrompt(language: Language, options?: SatireOptions): string {
   const topic = options?.topic || 'Office Supplies';
   const level = options?.paranoiaLevel ?? 50;
   const archetype = options?.archetype || 'General';
-  return `Invent a satirical conspiracy theory about ${wrapUserContent('TOPIC', topic, 200)}.
-Archetype: "${archetype}". Paranoia Level: ${level}/100.
-Language: ${language === 'de' ? 'German' : 'English'}.
-Return ONLY JSON: { "title": "...", "content": "..." }`;
+  return translate('services.prompts.satireJson', {
+    topic: wrapUserContent('TOPIC', topic, 200),
+    archetype,
+    level: String(level),
+    langLabel: promptLangLabel(language),
+  }, language);
 }
 
 function parseTheoryJson(
@@ -313,22 +307,25 @@ export async function enhanceTheoryContentRouted(
     return enhanceTheoryContent(currentTitle, currentDesc, mode, language);
   }
 
-  const langLabel = language === 'de' ? 'German' : 'English';
+  const langLabel = promptLangLabel(language);
   let prompt = '';
 
   if (mode === 'EXPAND') {
-    prompt = `Expand this conspiracy theory description into a compelling 3-paragraph narrative dossier.
-Title: ${wrapUserContent('TITLE', currentTitle, 200)}.
-Draft: ${wrapUserContent('DRAFT', currentDesc, 2000)}.
-Language: ${langLabel}.`;
+    prompt = translate('services.prompts.enhanceExpandRouted', {
+      title: wrapUserContent('TITLE', currentTitle, 200),
+      draft: wrapUserContent('DRAFT', currentDesc, 2000),
+      langLabel,
+    }, language);
   } else if (mode === 'RED_TEAM') {
-    prompt = `Critique this conspiracy theory. List 3 major logical fallacies or gaps.
-Theory: ${wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200)}.
-Language: ${langLabel}. Bullet points only.`;
+    prompt = translate('services.prompts.enhanceRedTeamRouted', {
+      theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
+      langLabel,
+    }, language);
   } else {
-    prompt = `Generate 8 metadata tags as JSON array only: { "tags": ["tag1", ...] }
-Theory: ${wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200)}.
-Language: ${langLabel}.`;
+    prompt = translate('services.prompts.enhanceTagsRouted', {
+      theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
+      langLabel,
+    }, language);
   }
 
   checkRateLimit(config.provider);

@@ -48,5 +48,6 @@
     "empty": "No active overlaps detected.",
     "openAuthor": "Open author profile",
     "openMedia": "Open media entry"
-  }
+  },
+  "deployPrompt": "The narrative \"{{title}}\" has been flagged as a threat (Level: {{level}}). Please analyze its rhetorical strategies and debunk its core claims."
 }

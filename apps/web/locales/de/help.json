@@ -39,5 +39,70 @@
     "activeProtocol": "Aktives Protokoll",
     "awaitingInput": "Warte auf Eingabe... Bewege den Mauszeiger über eine Bedrohungsstufe, um Protokolle zu prüfen"
   },
-  "quote": "\"Die Wahrheit ist selten rein und niemals einfach.\" — O. Wilde"
+  "quote": "\"Die Wahrheit ist selten rein und niemals einfach.\" — O. Wilde",
+  "content": {
+    "tabs": {
+      "GUIDE": "Agenten-Training",
+      "DANGER_LEVELS": "Bedrohungs-Matrix",
+      "GLOSSARY": "Neuronaler Index",
+      "FAQ": "FAQ / Uplink",
+      "DOCS": "System-Handbuch",
+      "DIAGNOSTICS": "System-Diagnose"
+    },
+    "guide": {
+      "intro": "Initialisierung des Agenten-Protokolls. Befolgen Sie die Sequenz zur vollständigen System-Synchronisation.",
+      "steps": [
+        { "id": 1, "title": "Zielerfassung", "desc": "Navigieren Sie zum Archiv. Identifizieren Sie ein Narrativ zur forensischen Untersuchung." },
+        { "id": 2, "title": "KI-Forensik", "desc": "Aktivieren Sie die Gemini 2.5 Engine. Extrahieren Sie Ursprung, Faktenlage und Anomalien." },
+        { "id": 3, "title": "Verhör & Uplink", "desc": "Initiieren Sie einen Uplink zu Dr. Veritas. Nutzen Sie die sokratische Methode zur Dekonstruktion." },
+        { "id": 4, "title": "Visuelle Synthese", "desc": "Generieren Sie im Editor visuelle Beweismittel. Speichern Sie die Akte im Vault." }
+      ]
+    },
+    "dangerProtocols": {
+      "LOW": { "label": "Stufe I: Harmlos", "desc": "Unterhaltsame Mythen ohne kinetisches Schadenspotenzial. Passive Beobachtung.", "protocol": "OBSERVE_ONLY" },
+      "MEDIUM": { "label": "Stufe II: Bedenklich", "desc": "Falschinformationen, die Misstrauen säen oder Gesundheit gefährden. Faktencheck zwingend.", "protocol": "ANALYZE_TAG" },
+      "HIGH": { "label": "Stufe III: Gefährlich", "desc": "Narrative mit Radikalisierungspotenzial. Aktive Eindämmung erforderlich.", "protocol": "ACTIVE_COUNTER" },
+      "EXTREME": { "label": "Stufe IV: Systemkritisch", "desc": "Unmittelbare Bedrohung für Demokratie oder Menschenleben. Maximale Alarmstufe.", "protocol": "TOTAL_LOCKDOWN" }
+    },
+    "glossaryItems": [
+      { "term": "Echokammer", "definition": "Ein geschlossenes Informations-Ökosystem, in dem Überzeugungen durch algorithmische Rückkopplung verstärkt werden.", "category": "Psychology", "relatedRoute": "/virality" },
+      { "term": "Confirmation Bias", "definition": "Kognitive Verzerrung: Die selektive Wahrnehmung von Informationen, die eigene Hypothesen stützen.", "category": "Psychology" },
+      { "term": "False Flag", "definition": "Verdeckte Operationen, die so gestaltet sind, dass sie einer anderen Partei zugeschrieben werden.", "category": "Disinformation", "relatedRoute": "/dangerous" },
+      { "term": "Deepfake", "definition": "Synthetische Medieninhalte, generiert durch GANs (Generative Adversarial Networks), zur Identitätstäuschung.", "category": "Tech", "relatedRoute": "/media" },
+      { "term": "Whataboutism", "definition": "Rhetorische Ablenkungstaktik durch Gegenbeschuldigungen, um kritischen Diskurs zu sabotieren.", "category": "Disinformation", "relatedRoute": "/chat" },
+      { "term": "Gish Gallop", "definition": "Überflutung des Gegners mit einer Masse an halbwahren Argumenten, um eine Widerlegung unmöglich zu machen.", "category": "Disinformation" },
+      { "term": "R-Wert", "definition": "Viraler Reproduktionsfaktor eines Memes. Bestimmt die Geschwindigkeit der narrativen Infektion.", "category": "Tech", "relatedRoute": "/virality" },
+      { "term": "Gaslighting", "definition": "Psychologische Manipulation, die das Opfer an der eigenen Wahrnehmung der Realität zweifeln lässt.", "category": "Psychology" }
+    ],
+    "faqItems": [
+      { "q": "Ist die KI-Analyse deterministisch?", "a": "Nein. Gemini 2.5 operiert probabilistisch. Halluzinationen sind möglich. Primärquellen-Verifikation ist obligatorisch.", "complexity": "MED" },
+      { "q": "Sicherheitsstatus der Daten?", "a": "DisinfoDesk nutzt eine \"Local-First\" Architektur. Alle Chats und Analysen verbleiben im IndexedDB Vault.", "complexity": "HIGH" },
+      { "q": "Berechnung der Gefahrenstufe?", "a": "Multifaktorielle Analyse basierend auf historischer Gewaltbereitschaft, Verbreitungsgeschwindigkeit und gesellschaftlichem Erosionspotenzial.", "complexity": "HIGH" }
+    ],
+    "docSections": [
+      {
+        "id": "CORE",
+        "title": "Kernel & Architektur",
+        "content": [
+          { "subtitle": "React 19 Concurrent Mode", "text": "Das System nutzt die neuesten React-Features für nicht-blockierendes Rendering komplexer Datenvisualisierungen.", "codeSnippet": "Suspense boundaries wrap all lazy-loaded modules for seamless transitions." },
+          { "subtitle": "Redux State Management", "text": "Ein normalisierter State-Tree mit Time-Travel Debugging (Redux-Undo) für Simulationsparameter." }
+        ]
+      },
+      {
+        "id": "INTELLIGENCE",
+        "title": "Neuronale Module",
+        "content": [
+          { "subtitle": "Gemini 2.5 Pipeline", "text": "Direkte Integration via @google/genai SDK. Die \"Thinking Budget\" Konfiguration ermöglicht tiefere logische Ketten.", "details": ["Model: gemini-2.5-flash (Speed)", "Model: gemini-3-pro (Reasoning)", "Safety: BLOCK_ONLY_HIGH"] },
+          { "subtitle": "Dr. Veritas Persona", "text": "System-Prompt Injektion zwingt das Modell in die Rolle eines wissenschaftlichen Skeptikers. Antworten werden in Echtzeit gestreamt." }
+        ]
+      },
+      {
+        "id": "VAULT",
+        "title": "Verschlüsselte Speicherung",
+        "content": [
+          { "subtitle": "IndexedDB Abstraktion", "text": "Der dbService agiert als asynchroner Wrapper um die Browser-Datenbank. Ermöglicht Speicherung von Blobs und großen Textmengen.", "codeSnippet": "await dbService.put(\"analyses\", { id, data, timestamp });" }
+        ]
+      }
+    ]
+  }
 }

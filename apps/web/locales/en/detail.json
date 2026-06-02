@@ -54,5 +54,7 @@
       "desc": "Current virality index."
     }
   },
-  "reportExported": "Fact-check report exported."
+  "reportExported": "Fact-check report exported.",
+  "interrogatePrompt": "Analyze file \"{{title}}\" for logical inconsistencies.",
+  "reportDisclaimer": "Educational simulation tool only – not medical, legal or psychological advice. Always verify independently."
 }

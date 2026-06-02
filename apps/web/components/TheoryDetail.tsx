@@ -371,9 +371,7 @@ const useTheoryDetailLogic = () => {
 
   const handleInterrogate = () => {
       if (!theory) return;
-      const prompt = language === 'de' 
-        ? `Analysiere die Akte "${theory.title}" auf logische Widersprüche.`
-        : `Analyze file "${theory.title}" for logical inconsistencies.`;
+      const prompt = t('detail.interrogatePrompt', { title: theory.title });
         
       dispatch(injectChatContext({ 
           contextId: theory.id, 
@@ -386,9 +384,7 @@ const useTheoryDetailLogic = () => {
         if (!theory || !details) return;
 
         const findings = [details.scientificConsensus, details.debunking].filter(Boolean);
-        const disclaimer = language === 'de'
-            ? 'Educational simulation tool only – not medical, legal or psychological advice. Always verify independently.'
-            : 'Educational simulation tool only – not medical, legal or psychological advice. Always verify independently.';
+        const disclaimer = t('detail.reportDisclaimer');
 
         downloadFactCheckReport({
             generatedAt: new Date().toISOString(),

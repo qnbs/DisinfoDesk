@@ -49,7 +49,7 @@ const { t } = useTranslation();
 t('settings.headerTitle');
 ```
 
-**Migrated:** all UI surfaces including Layout, Settings (incl. API-Key sections, Neural/Backup/Chrome panels), pages, modals, Onboarding consent flow, `AIDisclaimer`.
+**Migrated:** all UI surfaces including Layout, Settings, Help content, pages, modals, Onboarding, `AIDisclaimer`. Service prompts in `geminiService`, `aiOrchestrationService`, routing/fallback layers.
 
 ## Non-React code (services)
 
@@ -64,6 +64,5 @@ Strings live in `locales/*/services.json`. Vitest loads i18n via `vitest.setup.t
 
 ## Optional follow-ups
 
-- `Help.tsx` inline `HELP_DATA.de/en`
-- `geminiService.ts` / `aiOrchestrationService.ts` prompt language labels
 - True per-namespace i18next `ns` loading (currently merged tree — simpler key paths)
+- `pickLocalized()` sweep for static bilingual data fields (`MediaDetail`, `MediaCulture`, …)

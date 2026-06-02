@@ -54,5 +54,7 @@
       "desc": "Laufender Viralitäts-Index."
     }
   },
-  "reportExported": "Fact-Check-Report exportiert."
+  "reportExported": "Fact-Check-Report exportiert.",
+  "interrogatePrompt": "Analysiere die Akte \"{{title}}\" auf logische Widersprüche.",
+  "reportDisclaimer": "Educational simulation tool only – not medical, legal or psychological advice. Always verify independently."
 }

@@ -7,7 +7,6 @@ import { ChartSuspense } from './charts/ChartSuspense';
 const LazyDangerousThreatScatter = lazy(() => import('./charts/LazyDangerousThreatScatter'));
 const LazyDangerousImpactRadar = lazy(() => import('./charts/LazyDangerousImpactRadar'));
 import { Theory, DangerLevel, DangerLevelEn } from '../types';
-import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import {
   ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Wifi, Globe as GlobeIcon, FileDown
@@ -216,7 +215,6 @@ const LiveInterceptFeed: React.FC = () => {
 // --- 2. LOGIC ---
 
 const useDangerousNarrativesLogic = () => {
-  const { language } = useLanguage();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -339,9 +337,10 @@ const useDangerousNarrativesLogic = () => {
       
       // Simulate "deploying" sequence
       setTimeout(() => {
-        const prompt = language === 'de' 
-            ? `Das Narrativ "${theory.title}" wurde als gefährlich eingestuft (Level: ${theory.dangerLevel}). Bitte analysiere die rhetorischen Strategien und widerlege die Kernbehauptungen.`
-            : `The narrative "${theory.title}" has been flagged as a threat (Level: ${theory.dangerLevel}). Please analyze its rhetorical strategies and debunk its core claims.`;
+        const prompt = t('dangerPage.deployPrompt', {
+          title: theory.title,
+          level: theory.dangerLevel,
+        });
             
         dispatch(injectChatContext({ 
             contextId: theory.id, 

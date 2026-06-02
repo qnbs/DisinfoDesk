@@ -25,6 +25,15 @@ describe('chatFinalize', () => {
     it('returns null when no verdict present', () => {
       expect(parseChatVerdict('plain answer')).toBeNull();
     });
+
+    it('parses MISLEADING verdict', () => {
+      expect(parseChatVerdict('**VERDICT**: IRREFÜHREND')).toBe('MISLEADING');
+      expect(parseChatVerdict('VERDICT: MISLEADING')).toBe('MISLEADING');
+    });
+
+    it('parses UNVERIFIED verdict', () => {
+      expect(parseChatVerdict('**VERDICT**: UNBELEGT')).toBe('UNVERIFIED');
+    });
   });
 
   describe('buildChatFinalizePayload', () => {

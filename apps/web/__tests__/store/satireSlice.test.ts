@@ -1,9 +1,30 @@
-import { describe, it, expect } from 'vitest';
-import satireReducer, { resetSatire } from '../../store/slices/satireSlice';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { configureStore } from '@reduxjs/toolkit';
+import satireReducer, {
+  resetSatire,
+  generateAndSaveSatire,
+  saveSatireToVault,
+} from '../../store/slices/satireSlice';
+
+vi.mock('../../services/aiOrchestrationService', () => ({
+  generateSatireRouted: vi.fn(),
+  aiConfigFromSettings: vi.fn(() => ({ provider: 'gemini' })),
+}));
+
+vi.mock('../../services/dbService', () => ({
+  dbService: { saveSatire: vi.fn() },
+}));
+
+import { generateSatireRouted } from '../../services/aiOrchestrationService';
+import { dbService } from '../../services/dbService';
 
 const getInitialState = () => satireReducer(undefined, { type: '@@INIT' });
 
 describe('satireSlice', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   describe('initial state', () => {
     it('starts with idle status', () => {
       const state = getInitialState();
@@ -54,6 +75,65 @@ describe('satireSlice', () => {
       });
       expect(next.status).toBe('failed');
       expect(next.error).toBe('API error occurred');
+    });
+  });
+
+  describe('async thunks', () => {
+    const mockStore = () =>
+      configureStore({
+        reducer: { satire: satireReducer, settings: () => ({ config: {} }) },
+      });
+
+    it('generateAndSaveSatire resolves with satire data', async () => {
+      vi.mocked(generateSatireRouted).mockResolvedValue({
+        title: 'Satire Title',
+        content: 'Satire body',
+      });
+      const store = mockStore();
+      await store.dispatch(
+        generateAndSaveSatire({ language: 'de', options: { topic: 'flat earth', archetype: 'prophet' } })
+      );
+      const state = store.getState().satire;
+      expect(state.status).toBe('succeeded');
+      expect(state.data?.title).toBe('Satire Title');
+    });
+
+    it('generateAndSaveSatire rejects on orchestration error', async () => {
+      vi.mocked(generateSatireRouted).mockRejectedValue(new Error('Satire failed'));
+      const store = mockStore();
+      await store.dispatch(
+        generateAndSaveSatire({ language: 'en', options: {} })
+      );
+      expect(store.getState().satire.status).toBe('failed');
+      expect(store.getState().satire.error).toBe('Satire failed');
+    });
+
+    it('saveSatireToVault persists to dbService', async () => {
+      vi.mocked(dbService.saveSatire).mockResolvedValue(undefined);
+      const store = mockStore();
+      const result = await store.dispatch(
+        saveSatireToVault({
+          satire: { title: 'T', content: 'C' },
+          params: { subject: 'test', archetype: 'prophet', paranoia: 5 },
+        })
+      );
+      expect(result.payload).toBe(true);
+      expect(dbService.saveSatire).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'T', content: 'C' })
+      );
+    });
+
+    it('saveSatireToVault rejects when db save fails', async () => {
+      vi.mocked(dbService.saveSatire).mockRejectedValue(new Error('DB error'));
+      const store = mockStore();
+      const result = await store.dispatch(
+        saveSatireToVault({
+          satire: { title: 'T', content: 'C' },
+          params: { subject: 'test', archetype: 'prophet', paranoia: 3 },
+        })
+      );
+      expect(result.meta.requestStatus).toBe('rejected');
+      expect(result.payload).toBe('DB error');
     });
   });
 });

@@ -1,6 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { generateShareLink, parseShareLink, isSharedView, exportShareJSON } from '../../services/shareService';
+import {
+  generateShareLink,
+  parseShareLink,
+  isSharedView,
+  exportShareJSON,
+  exportSharePDF,
+  copyShareLink,
+} from '../../services/shareService';
 import type { SharePayload } from '../../services/shareService';
+
+vi.mock('../../services/pdfExportService', () => ({
+  exportFactCheckPDF: vi.fn().mockResolvedValue(undefined),
+}));
+
+import { exportFactCheckPDF } from '../../services/pdfExportService';
 
 // Mock window.location for hash-based routing tests
 const mockLocation = (hash: string) => {
@@ -148,6 +161,80 @@ describe('shareService', () => {
       createElementSpy.mockRestore();
       URL.createObjectURL = originalCreateObjectURL;
       URL.revokeObjectURL = originalRevokeObjectURL;
+    });
+  });
+
+  describe('exportSharePDF', () => {
+    it('maps theory payload to fact-check report and exports PDF', async () => {
+      const payload: SharePayload = {
+        type: 'theory',
+        id: 'pdf-test',
+        title: 'PDF Test',
+        lang: 'de',
+        summary: 'Summary text',
+        findings: ['Finding A'],
+        references: [{ title: 'Ref 1', url: 'https://example.com' }],
+        sharedAt: '2026-06-02T12:00:00.000Z',
+        version: 1,
+      };
+
+      await exportSharePDF(payload);
+
+      expect(exportFactCheckPDF).toHaveBeenCalledWith(
+        expect.objectContaining({
+          reportType: 'THEORY',
+          id: 'pdf-test',
+          title: 'PDF Test',
+          language: 'de',
+          findings: ['Finding A'],
+        })
+      );
+    });
+
+    it('maps report type to MEDIA reportType', async () => {
+      const payload: SharePayload = {
+        type: 'report',
+        id: 'rpt-pdf',
+        title: 'Media Report',
+        lang: 'en',
+        sharedAt: '2026-06-02T12:00:00.000Z',
+        version: 1,
+      };
+
+      await exportSharePDF(payload);
+
+      expect(exportFactCheckPDF).toHaveBeenCalledWith(
+        expect.objectContaining({ reportType: 'MEDIA' })
+      );
+    });
+  });
+
+  describe('copyShareLink', () => {
+    it('uses clipboard API when available', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.assign(navigator, { clipboard: { writeText } });
+
+      const ok = await copyShareLink('https://example.com/#/shared?data=abc');
+
+      expect(ok).toBe(true);
+      expect(writeText).toHaveBeenCalledWith('https://example.com/#/shared?data=abc');
+    });
+
+    it('falls back to execCommand when clipboard fails', async () => {
+      Object.assign(navigator, {
+        clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      });
+      const execCommand = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', {
+        value: execCommand,
+        configurable: true,
+        writable: true,
+      });
+
+      const ok = await copyShareLink('https://fallback.test/link');
+
+      expect(ok).toBe(true);
+      expect(execCommand).toHaveBeenCalledWith('copy');
     });
   });
 });

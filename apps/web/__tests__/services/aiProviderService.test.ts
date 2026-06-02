@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { callProvider, testProviderConnection } from '../../services/aiProviderService';
+import { testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
 
 vi.mock('../../services/secureApiKeyService', () => ({
   secureApiKeyService: {
@@ -97,6 +98,77 @@ describe('aiProviderService', () => {
         expect.any(Object)
       );
     });
+
+    it('routes chrome provider through generateChromeBuiltInText', async () => {
+      const { generateChromeBuiltInText } = await import('../../services/chromeBuiltInService');
+      vi.mocked(generateChromeBuiltInText).mockResolvedValue('chrome response');
+
+      const result = await callProvider('chrome', [{ role: 'user', content: 'hello' }]);
+      expect(generateChromeBuiltInText).toHaveBeenCalled();
+      expect(result.provider).toBe('chrome');
+      expect(result.text).toBe('chrome response');
+    });
+
+    it('throws when anthropic key is missing', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue(null);
+      await expect(
+        callProvider('anthropic', [{ role: 'user', content: 'test' }])
+      ).rejects.toThrow(/MISSING_ANTHROPIC_API_KEY/);
+    });
+
+    it('calls anthropic messages API with system prompt', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('sk-ant-test');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({ content: [{ type: 'text', text: 'claude says hi' }] }),
+          { status: 200 }
+        )
+      );
+
+      const result = await callProvider(
+        'anthropic',
+        [
+          { role: 'system', content: 'You are helpful' },
+          { role: 'user', content: 'hello' },
+        ],
+        { model: 'claude-sonnet-4-20250514', temperature: 0.5 }
+      );
+
+      expect(result.provider).toBe('anthropic');
+      expect(result.text).toBe('claude says hi');
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        'https://api.anthropic.com/v1/messages',
+        expect.objectContaining({ method: 'POST' })
+      );
+    });
+
+    it('throws on provider API error response', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('xai-test-key');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response('rate limited', { status: 429 })
+      );
+
+      await expect(
+        callProvider('xai', [{ role: 'user', content: 'hello' }])
+      ).rejects.toThrow(/Provider API error 429/);
+    });
+
+    it('requests json response format when configured', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('xai-test-key');
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }),
+          { status: 200 }
+        )
+      );
+
+      await callProvider('xai', [{ role: 'user', content: 'json please' }], {
+        responseFormat: 'json',
+      });
+
+      const body = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
+      expect(body.response_format).toEqual({ type: 'json_object' });
+    });
   });
 
   describe('testProviderConnection', () => {
@@ -122,6 +194,37 @@ describe('aiProviderService', () => {
     it('checks local fallback availability', async () => {
       const result = await testProviderConnection('local');
       expect(result.ok).toBe(true);
+    });
+
+    it('validates gemini key via secureApiKeyService', async () => {
+      const result = await testProviderConnection('gemini', 'AIza-test-key');
+      expect(result.ok).toBe(true);
+    });
+
+    it('probes anthropic with minimal message', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 200 }));
+      const result = await testProviderConnection('anthropic', 'sk-ant-test');
+      expect(result.ok).toBe(true);
+    });
+
+    it('returns INVALID_KEY for anthropic 401', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 401 }));
+      const result = await testProviderConnection('anthropic', 'sk-ant-bad');
+      expect(result.ok).toBe(false);
+      expect(result.error).toBe('INVALID_KEY');
+    });
+
+    it('delegates chrome connection test', async () => {
+      vi.mocked(testChromeBuiltInConnection).mockResolvedValue({ ok: true });
+      const result = await testProviderConnection('chrome');
+      expect(result.ok).toBe(true);
+    });
+
+    it('returns NETWORK_ERROR when fetch throws', async () => {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+      const result = await testProviderConnection('ollama', undefined, 'http://localhost:11434');
+      expect(result.ok).toBe(false);
+      expect(result.error).toBe('NETWORK_ERROR');
     });
   });
 });

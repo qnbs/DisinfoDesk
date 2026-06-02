@@ -2,23 +2,13 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-<<<<<<< HEAD
-**Last updated:** 2026-06-02 (post #70 phase-2 service tests + E2E verified)
+**Last updated:** 2026-06-02 (post #73 global coverage 85%+ gate)
 
 ## Executive Summary
 
-**Score: 9.5 / 10** (up from 9.3 post-coverage CI fix)
+**Score: 9.6 / 10** (up from 9.4 post-docker CI fix)
 
-The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~81% unit-scoped, per-directory thresholds enforced). E2E suite (40 specs) and coverage CI both green.
-=======
-**Last updated:** 2026-06-02 (post #71 docker CI fix + housekeeping)
-
-## Executive Summary
-
-**Score: 9.4 / 10** (up from 9.3 post-coverage CI fix)
-
-The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~75% unit-scoped). Docker push on `main` now serves the CI-built bundle via nginx (no duplicate Vite/rolldown build in Alpine).
->>>>>>> 124fb48 (fix(docker): serve CI dist artifact via nginx (no Alpine Vite rebuild))
+The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~90% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx (no duplicate Vite/rolldown build in Alpine).
 
 ## Completed (merged #52–#62)
 
@@ -38,6 +28,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
 | Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown `@binding-linux-x64-musl` failure on Alpine |
 | Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; ignore TS major + rolldown bindings |
+| Coverage 85% gate (#73) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 436 unit tests |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -46,9 +37,9 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 ### P1 — Quality & coverage
 
 | Item | Notes |
-|------|--------|
-| **Global coverage 85%+** | Current ~81% (unit-scoped); components excluded by design |
-| **Service gaps** | `databaseService` TTL/export paths (partial), deeper `aiOrchestrationService` |
+|------|-------|
+| ~~**Global coverage 85%+**~~ | ✅ ~90% lines (unit-scoped); components excluded by design |
+| **Service gaps** | `databaseServiceCore` query/stream paths (partial), deeper batch-flush error paths |
 | **`predeploy` gate** | ~~Add `test:ci`~~ ✅ lint + typecheck + **test:coverage** + build + **lighthouse:ci** |
 
 ### P2 — UX & state

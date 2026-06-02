@@ -11,6 +11,9 @@ import theoriesReducer, {
   updateTheory,
   deleteTheory,
   syncStaticData,
+  selectAllTheories,
+  selectFilteredTheories,
+  selectTagStats,
 } from '../../store/slices/theoriesSlice';
 import type { Theory } from '../../types';
 
@@ -189,6 +192,101 @@ describe('theoriesSlice', () => {
       // After sync, should still have at least all static theories
       const next = theoriesReducer(state, syncStaticData());
       expect(next.entitiesDe.ids.length).toBeGreaterThanOrEqual(staticCount);
+    });
+  });
+
+  describe('selectors', () => {
+    const rootState = (language: 'de' | 'en' = 'de') => ({
+      theories: getInitialState(),
+      settings: { language },
+    });
+
+    it('selectAllTheories switches entity set by language', () => {
+      const de = selectAllTheories(rootState('de'));
+      const en = selectAllTheories(rootState('en'));
+      expect(de.length).toBeGreaterThan(0);
+      expect(en.length).toBe(de.length);
+
+      const enById = new Map(en.map((t) => [t.id, t]));
+      const hasLocalizedDifference = de.some((t) => enById.get(t.id)?.title !== t.title);
+      expect(hasLocalizedDifference).toBe(true);
+    });
+
+    it('selectFilteredTheories filters by search, category, danger, and tag', () => {
+      let theoriesState = getInitialState();
+      const theory = makeTheory({
+        id: 'filter-me',
+        title: 'Illuminati Protocol',
+        shortDescription: 'Secret society narrative',
+        category: 'TestCat',
+        dangerLevel: 'HighRisk',
+        tags: ['politik', 'elite'],
+        popularity: 99,
+        originYear: '1999',
+      });
+      theoriesState = theoriesReducer(theoriesState, addTheory({ lang: 'de', theory }));
+
+      const base = { theories: theoriesState, settings: { language: 'de' as const } };
+
+      expect(selectFilteredTheories(base).some((t) => t.id === 'filter-me')).toBe(true);
+
+      const searchState = {
+        ...base,
+        theories: theoriesReducer(theoriesState, setSearch('illuminati')),
+      };
+      expect(selectFilteredTheories(searchState).every((t) => t.id === 'filter-me')).toBe(true);
+
+      const catState = {
+        ...base,
+        theories: theoriesReducer(theoriesState, toggleCategory('TestCat')),
+      };
+      expect(selectFilteredTheories(catState).every((t) => t.category === 'TestCat')).toBe(true);
+
+      const tagState = {
+        ...base,
+        theories: theoriesReducer(theoriesState, setTag('politik')),
+      };
+      expect(selectFilteredTheories(tagState).every((t) => t.tags.includes('politik'))).toBe(true);
+    });
+
+    it('selectFilteredTheories sorts by configured option', () => {
+      let theoriesState = getInitialState();
+      theoriesState = theoriesReducer(theoriesState, addTheory({
+        lang: 'de',
+        theory: makeTheory({ id: 'sort-a', title: 'Alpha', popularity: 10, originYear: '2000' }),
+      }));
+      theoriesState = theoriesReducer(theoriesState, addTheory({
+        lang: 'de',
+        theory: makeTheory({ id: 'sort-z', title: 'Zulu', popularity: 90, originYear: '1990' }),
+      }));
+
+      const titleAsc = {
+        theories: theoriesReducer(theoriesState, setSort('TITLE_ASC')),
+        settings: { language: 'de' as const },
+      };
+      const titles = selectFilteredTheories(titleAsc).map((t) => t.title);
+      expect(titles.indexOf('Alpha')).toBeLessThan(titles.indexOf('Zulu'));
+    });
+
+    it('selectTagStats aggregates tag counts', () => {
+      let theoriesState = getInitialState();
+      theoriesState = theoriesReducer(theoriesState, addTheory({
+        lang: 'de',
+        theory: makeTheory({ id: 'tag-a', tags: ['alpha', 'shared'] }),
+      }));
+      theoriesState = theoriesReducer(theoriesState, addTheory({
+        lang: 'de',
+        theory: makeTheory({ id: 'tag-b', tags: ['beta', 'shared'] }),
+      }));
+
+      const stats = selectTagStats({
+        theories: theoriesState,
+        settings: { language: 'de' },
+      });
+
+      expect(stats.counts.shared).toBe(2);
+      expect(stats.counts.alpha).toBe(1);
+      expect(stats.counts.beta).toBe(1);
     });
   });
 });

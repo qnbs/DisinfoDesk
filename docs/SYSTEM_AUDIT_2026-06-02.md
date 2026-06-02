@@ -27,7 +27,7 @@ Housekeeping merged **#52–#59**: Chrome Built-in AI, multi-provider chat, prov
 | Item | Notes |
 |------|--------|
 | i18next locales | **Done** — JSON namespaces, `theoryCatalog`, per-ns i18n init; see `docs/I18N_MIGRATION.md` |
-| Coverage | Raise thresholds toward 85%+ |
+| Coverage | **In progress** — utils/i18n/slices thresholds in `vitest.config.ts`; global target 85%+ |
 | Vite 8 polish | Optional `rolldownOptions` / `codeSplitting` in `vite.config.ts` |
 | Dependabot hygiene | Close superseded PRs #39, #46, #47, #49 manually if still open |
 

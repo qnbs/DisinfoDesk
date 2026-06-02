@@ -1,5 +1,4 @@
-# Docker
-dist/
+# Docker build context (apps/web/dist must be present — from pnpm build or CI artifact)
 node_modules/
 .git/
 .github/

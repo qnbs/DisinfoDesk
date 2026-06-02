@@ -48,12 +48,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@500;600;700&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@500;600;700&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 
-    <!-- Minimal FOUC prevention – full styles are in styles.css (Tailwind build-time) -->
-    <style>body{background:#020617;color:#e2e8f0}#root{display:flex;flex-direction:column;min-height:100vh}</style>
 </head>
   <body>
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-3 focus:bg-accent-cyan focus:text-black focus:rounded-lg focus:font-bold focus:text-sm focus:shadow-lg focus:min-h-[48px] focus:flex focus:items-center" style="scroll-margin-top: 0">Zum Hauptinhalt springen</a>
-    <noscript><div style="background:#020617;color:#e2e8f0;text-align:center;padding:2rem;font-family:sans-serif">JavaScript wird benötigt. Bitte aktiviere JavaScript in deinem Browser.</div></noscript>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-3 focus:bg-accent-cyan focus:text-black focus:rounded-lg focus:font-bold focus:text-sm focus:shadow-lg focus:min-h-[48px] focus:flex focus:items-center scroll-mt-0">Zum Hauptinhalt springen</a>
+    <noscript><div class="noscript-fallback" role="alert">JavaScript wird benötigt. Bitte aktiviere JavaScript in deinem Browser.</div></noscript>
     <div id="root"></div>
     <script type="module" src="index.tsx"></script>
   </body>

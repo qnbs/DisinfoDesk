@@ -29,6 +29,8 @@ const COST_PER_MILLION_INPUT: Record<string, number> = {
   'phi3': 0,
   // Fallback (local)
   'local-fallback': 0,
+  'chrome-gemini-nano': 0,
+  'chrome-gemini-nano-multilingual': 0,
 };
 
 const COST_PER_MILLION_OUTPUT: Record<string, number> = {
@@ -44,6 +46,8 @@ const COST_PER_MILLION_OUTPUT: Record<string, number> = {
   'gemma2': 0,
   'phi3': 0,
   'local-fallback': 0,
+  'chrome-gemini-nano': 0,
+  'chrome-gemini-nano-multilingual': 0,
 };
 
 // --- Rate Limiter ---
@@ -60,6 +64,7 @@ const RATE_LIMITS: Record<AIProvider | 'local', { maxCalls: number; windowMs: nu
   anthropic: { maxCalls: 40, windowMs: 3600000 },  // 40/hour
   ollama: { maxCalls: 200, windowMs: 3600000 },    // 200/hour (local, generous)
   local: { maxCalls: 300, windowMs: 3600000 },     // 300/hour (transformers.js, very generous)
+  chrome: { maxCalls: 120, windowMs: 3600000 },   // 120/hour (on-device, generous)
 };
 
 const buckets: Record<string, RateBucket> = {};

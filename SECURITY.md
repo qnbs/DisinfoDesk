@@ -65,7 +65,7 @@ For context, the following defenses are already shipped:
 - Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.
 - No third-party trackers, no analytics, no cookies.
 
-See `docs/SYSTEM_AUDIT_2026-05-07.md` for the most recent security audit.
+See `docs/SYSTEM_AUDIT_2026-06-02.md` for the most recent security audit.
 
 ## Recognition
 

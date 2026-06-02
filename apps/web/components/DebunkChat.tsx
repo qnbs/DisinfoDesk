@@ -2,9 +2,12 @@
 import React, {
   useState, useRef, useEffect, useCallback, createContext, useContext
 } from 'react';
+import { connectLiveSession, base64ToUint8Array } from '../services/geminiService';
 import {
-  streamChatWithSkeptic, resetChatSession, connectLiveSession, base64ToUint8Array
-} from '../services/geminiService';
+  streamRoutedChat,
+  resetChatSessionsForProvider,
+  getChatErrorMessage,
+} from '../services/chatRoutingService';
 import { dbService } from '../services/dbService';
 import { THEORIES_DE_FULL, THEORIES_EN_FULL, MEDIA_ITEMS } from '../constants';
 import { AUTHORS_FULL } from '../data/enriched';
@@ -399,10 +402,20 @@ const useDebunkChatLogic = () => {
     let fullResponse = "";
     
     try {
-        const stream = streamChatWithSkeptic(history, textToSend, language, { 
-            model: settings.aiModelVersion, 
-            temperature: settings.aiTemperature 
-        }, buildContextBrief(activeContextId, language));
+        const stream = streamRoutedChat(
+          history,
+          textToSend,
+          language,
+          {
+            provider: settings.aiProvider || 'gemini',
+            model: settings.aiModelVersion,
+            temperature: settings.aiTemperature,
+            thinkingBudget: settings.thinkingBudget,
+            ollamaEndpoint: settings.ollamaEndpoint,
+          },
+          buildContextBrief(activeContextId, language),
+          abortControllerRef.current?.signal
+        );
         
         for await (const chunk of stream) {
             if (abortControllerRef.current?.signal.aborted) break;
@@ -411,16 +424,9 @@ const useDebunkChatLogic = () => {
         }
     } catch (err) { 
         if (!abortControllerRef.current?.signal.aborted) {
-            const errMsg = err instanceof Error ? err.message : '';
-            if (errMsg.includes('MISSING_GEMINI_API_KEY')) {
-                dispatch(updateLastChatMessage(
-                    language === 'de'
-                        ? '⚠️ **Kein API-Key konfiguriert.** Bitte unter *Einstellungen → Datenschutz → BYOK* deinen Gemini API-Key hinterlegen.'
-                        : '⚠️ **No API key configured.** Please add your Gemini API key in *Settings → Privacy → BYOK*.'
-                ));
-            } else {
-                dispatch(updateLastChatMessage(fullResponse + "\n\n[SYSTEM ERROR: Uplink interrupted]"));
-            }
+            dispatch(updateLastChatMessage(
+              getChatErrorMessage(err, language, settings.aiProvider || 'gemini')
+            ));
         }
     } finally {
         if (!abortControllerRef.current?.signal.aborted) {
@@ -441,14 +447,14 @@ const useDebunkChatLogic = () => {
         }
         abortControllerRef.current = null;
     }
-    }, [input, loading, messages, language, settings.aiModelVersion, settings.aiTemperature, settings.soundEnabled, dispatch, activeContextId]);
+    }, [input, loading, messages, language, settings.aiProvider, settings.aiModelVersion, settings.aiTemperature, settings.thinkingBudget, settings.ollamaEndpoint, settings.soundEnabled, dispatch, activeContextId]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } };
   
   const handleReset = useCallback(() => { 
       dispatch(clearChat()); 
-      resetChatSession(); 
-  }, [dispatch]);
+      resetChatSessionsForProvider(settings.aiProvider || 'gemini');
+  }, [dispatch, settings.aiProvider]);
 
   const handleSaveSession = async () => {
     if (messages.length <= 1) return;

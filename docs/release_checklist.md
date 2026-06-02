@@ -101,6 +101,8 @@ Jeder Punkt muss explizit mit `[x]`, `[ ]` oder `N/A` markiert werden.
 - [ ] `PRD.md` wurde angepasst, falls sich Scope oder Produktannahmen geaendert haben.
 - [ ] `instructions.md` wurde angepasst, falls operative Normen geaendert wurden.
 - [ ] Falls notwendig: `.cursor/rules/*.mdc` wurden erweitert/aktualisiert.
+- [ ] UI-String-Aenderungen: EN/DE-Paritaet geprueft (`translationParity.test.ts` / `docs/I18N_MIGRATION.md`).
+- [ ] `docs/INDEX.md` und ggf. `docs/SYSTEM_AUDIT_2026-06-02.md` bei Architektur-/Status-Aenderungen aktualisiert.
 - [ ] Bei **grossflaechigen Modul-/Architekturaenderungen**: `graphify update .` (oder `pnpm run graphify:update`) ausgefuehrt und bei Bedarf `docs/GRAPHIFY_MCP.md` / `graphify-out/GRAPH_REPORT.md` fuer Reviewer verlinkt.
 
 **Doku-Befund:**
@@ -109,10 +111,10 @@ Jeder Punkt muss explizit mit `[x]`, `[ ]` oder `N/A` markiert werden.
 
 ## Gate 7 - CI/CD und Release-Freigabe
 
-- [ ] Lint erfolgreich oder mit expliziter Risikoabnahme.
-- [ ] Typecheck erfolgreich oder mit expliziter Risikoabnahme.
-- [ ] Unit/Integration erfolgreich.
-- [ ] E2E erfolgreich fuer betroffene Kernpfade.
+- [ ] Lint erfolgreich (`--max-warnings 0`; keine Risikoabnahme fuer Warnungen).
+- [ ] Typecheck erfolgreich (blockierend in CI).
+- [ ] Unit/Integration erfolgreich (`test:ci`; Coverage-Schwellen in `vitest.config.ts`).
+- [ ] E2E erfolgreich fuer betroffene Kernpfade (`pnpm run test:e2e`; optional `e2e/a11y.spec.ts` bei UI).
 - [ ] Offene Risiken sind transparent benannt und akzeptiert.
 - [ ] Rollback-Plan fuer kritische Releases ist definiert.
 

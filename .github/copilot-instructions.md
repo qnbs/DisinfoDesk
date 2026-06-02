@@ -1,102 +1,85 @@
 # Copilot Instructions for DisinfoDesk
 
+**Authoritative layout:** `apps/web/` (pnpm monorepo). Root holds tooling only (`package.json`, workflows, Tauri). See also [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md).
+
 ## Architecture Overview
-**Root-level React 19 + TypeScript (~6.x strict) + Vite SPA** (no `src/` directory). Entry flow: `index.tsx` → `App.tsx` → `components/Layout.tsx`. Contributor workflow: [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-- **Routing**: Hash-based (`createHashRouter`) for GitHub Pages deep-link compatibility.
-- **Shell**: `Layout.tsx` manages navigation, online/offline state, service worker UX, and `syncStaticData()` on startup.
-- **State**: Redux Toolkit-first with typed hooks; RTK Query (`store/api/aiApi.ts`) wraps AI calls.
-- **Storage**: IndexedDB (via `dbService.ts`) with `redux-persist` adapter; all persisted fields must be whitelisted in `store/store.ts`.
+
+- **Entry:** `apps/web/index.tsx` → `App.tsx` → `components/Layout.tsx`
+- **Routing:** Hash-based (`createHashRouter`) for GitHub Pages; dynamic Vite `base`; `404.html` redirect fallback
+- **State:** Redux Toolkit + `redux-persist` via `apps/web/services/dbService.ts` (`reduxStorage` adapter)
+- **i18n:** i18next — strings in `apps/web/locales/{de,en}/*.json` (24 namespaces); see `docs/I18N_MIGRATION.md`
+- **Storage:** IndexedDB facade `apps/web/services/db/` (compression, crypto, core) re-exported as `dbService.ts`
 
 ## Critical Boundaries (Non-Negotiable)
-- **No direct `@google/genai` in components/slices**: all Gemini calls route through `services/geminiService.ts`.
-- **Multi-provider AI**: `AIProvider` type (`'gemini' | 'xai' | 'anthropic' | 'ollama'`) in `types/state.ts`. Provider selection stored in `settings.aiProvider`. Non-Gemini calls route through `services/aiProviderService.ts`.
-- **No build-time API key injection**: keys are runtime-only, set via `Settings.tsx` + `secureApiKeyService.ts` (AES-256-GCM encrypted in IndexedDB KeyVault).
-- **GitHub Pages compatibility**: maintain `vite.config.ts` dynamic `base`, hash routes, and `404.html` redirect fallback.
-- **Persist whitelist versioning**: when adding persisted fields, bump `version` in `store/store.ts` persist config and add the field to `whitelist` array.
 
-## AI Provider Architecture
+- **No `@google/genai` outside** `apps/web/services/geminiService.ts`
+- **Multi-provider AI:** `AIProvider` = `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'local' | 'chrome'` (`apps/web/types/state.ts`)
+  - Gemini → `geminiService.ts`
+  - xAI / Anthropic / Ollama → `aiProviderService.ts`
+  - Local Transformers.js → `localFallbackService.ts` + `packages/ai-core`
+  - Chrome Built-in AI → `chromeBuiltInService.ts`
+  - Orchestration (analyze/satire/enhance routing) → `aiOrchestrationService.ts`
+  - Chat streaming → `chatRoutingService.ts`
+- **No build-time API keys** — runtime KeyVault only (`secureApiKeyService.ts`, AES-256-GCM)
+- **Persist whitelist:** bump `version` + add field in `apps/web/store/store.ts` when persisting new Redux fields
 
-### Provider Routing
-- **Gemini**: `@google/genai` SDK via `services/geminiService.ts`. Models: `gemini-3.1-flash`, `gemini-3.1-pro`, `gemini-3.1-flash-image`.
-- **xAI Grok**: OpenAI-compatible API via `services/aiProviderService.ts`. Models: `grok-3-mini`, `grok-3`.
-- **Anthropic Claude**: Native Messages API via `services/aiProviderService.ts`. Models: `claude-sonnet-4`, `claude-opus-4`.
-- **Ollama (Local)**: OpenAI-compatible API at configurable endpoint (`settings.ollamaEndpoint`). Models: `llama3.2`, `mistral`, `gemma2`, `phi3`.
+## Redux Persist Partitions
 
-### Key Management
-- `secureApiKeyService.ts` stores per-provider keys: `gemini_api_key`, `xai_api_key`, `anthropic_api_key`.
-- Validation per provider: Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`.
-- Ollama needs no key, only endpoint URL.
-- Methods: `setProviderKey(provider, key)`, `getProviderKey(provider)`, `hasProviderKey(provider)`, `clearProviderKey(provider)`.
+| Key | Version | Whitelist highlights |
+| --- | --- | --- |
+| `root_settings` | v2 | `config`, `language`, `logs` |
+| `theory_data` | v5 | `favorites`, `entitiesDe`, `entitiesEn` |
+| `ui_state` | v1 | `chat`, `theoryDetails` |
+| `satire_data` | v1 | satire slice state |
 
-## State Management & Data Patterns
+Use `useAppDispatch` / `useAppSelector` from `apps/web/store/hooks.ts`.
 
-### Redux Slices & Adapters
-- Always use `useAppDispatch` / `useAppSelector` from `store/hooks.ts` (typed wrappers).
-- **`theoriesSlice`** uses `createEntityAdapter` with **dual language stores**: `entitiesDe` and `entitiesEn` (normalized, sorted by popularity).
-- **`syncStaticData()`** replaces static theories while preserving `isUserCreated` records—call in `Layout.tsx` on mount.
-- **Undo/redo**: `redux-undo` wraps only `simulation` reducer (limit: 50 frames, excludes `resetParams` action).
+## AI & Security
 
-### RTK Query & AI Caching
-- Endpoints use `fakeBaseQuery` + `queryFn` wrapper around `geminiService` functions.
-- Cache tags: `Analysis` (by theory ID + language), `Image`, `Satire`. Use `keepUnusedDataFor: 600`.
+- Validate AI output with Zod in `aiValidationSchemas.ts`; guard prompts in `aiGuardService.ts`
+- Parse JSON via `cleanJsonOutput()` / `flattenToString()` from `apps/web/utils/aiJsonParsing.ts`
+- Model defaults SSoT: `apps/web/config/aiModels.ts`
+- CSP injected at build time in `apps/web/vite.config.ts` — update `connect-src` for new API hosts
 
-### Defensive Output Parsing
-- `geminiService` includes `cleanJsonOutput()` and `flattenToString()`.
-- Always wrap AI responses in try-catch.
+## Adding a New Page
 
-## Component & UI Conventions
+1. Lazy route in `apps/web/App.tsx`
+2. `NavItem` in `components/Layout.tsx`
+3. EN + DE strings in `apps/web/locales/{de,en}/<namespace>.json` (+ parity test)
+4. UI primitives from `components/ui/common/` (barrel `Common.tsx`)
+5. `AIDisclaimer` on every AI-generated surface
+6. `ConsentGuard` must remain wired for age/privacy consent
 
-### Adding a New Page
-1. **Route**: lazy import + route in `App.tsx`.
-2. **Navigation**: `NavItem` in `Layout.tsx` (icon, path, i18n key).
-3. **Translations**: EN/DE strings in `utils/translations.ts` (cyber-terminal tone).
-4. **Base components**: use `components/ui/Common.tsx` (`PageHeader`, `PageFrame`, `Button`, `Card`, `Badge`, `Skeleton`).
+## Build & Test
 
-### Performance Patterns
-- Memoize backgrounds with `React.memo`. Lazy load routes. `useMemo` for expensive selectors.
-- Canvas animations: `IntersectionObserver` to pause off-screen.
+```bash
+pnpm install --frozen-lockfile
+pnpm run lint          # ESLint --max-warnings 0
+pnpm run typecheck
+pnpm run test:ci     # CI adds --coverage
+pnpm run build       # output: apps/web/dist/
+pnpm run test:e2e    # Playwright — config: apps/web/playwright.config.ts
+```
 
-### Accessibility
-- Chat log: `<div role="log" aria-live="polite">`. `:focus-visible` ring. `prefers-reduced-motion` respected.
+**Manual chunks** (`vite.config.ts`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`
 
-## Graphify & Cursor MCP (knowledge graph)
+**PWA:** `vite-plugin-pwa` + Workbox — AI API routes **NetworkOnly** (never cache responses)
 
-- **Canonical doc:** `docs/GRAPHIFY_MCP.md` (MCP config, `mcp` Python package, troubleshooting).
-- **Cursor:** `.cursor/mcp.json` starts server `graphify` via `scripts/graphify-mcp.sh` (stdio). Requires `graphify-out/graph.json` — run `pnpm run graphify:update` or `graphify update .`.
-- **Agent rules:** `.cursor/rules/860-graphify-master.mdc` (Graphify-first for cross-module work). Tools: `query_graph`, `get_node`, `get_neighbors`, `shortest_path`, `god_nodes`, `graph_stats`, `get_community`.
-- **Do not commit** `graphify-out/cache/` (see `.gitignore`). Optional CI: `.github/workflows/graphify-graph.yml` (manual).
+**Lighthouse:** runs in CI with `continue-on-error: true` (advisory, not blocking)
 
-## Build, Test & CI/CD
+## File Organization (apps/web/)
 
-### Dev Commands
-- `pnpm install --frozen-lockfile && pnpm run dev`: Vite on port 3000 (host 0.0.0.0).
-- `pnpm run lint` (0 warnings; matches `eslint --max-warnings 0`), `pnpm run typecheck`.
-- `pnpm run test:ci`: vitest single-run. `pnpm run build` → `pnpm run preview`.
+| Path | Role |
+| --- | --- |
+| `services/geminiService.ts` | Gemini SDK only |
+| `services/aiProviderService.ts` | xAI / Anthropic / Ollama |
+| `services/aiOrchestrationService.ts` | Provider-routed theory/satire/enhance |
+| `services/chatRoutingService.ts` | Dr. Veritas streaming |
+| `services/db/` | IndexedDB, compression, encryption |
+| `components/settings/` | Settings UI (split from monolith) |
+| `utils/theoryCatalog.ts` | Static theory categories / danger levels |
+| `i18n/` | init, buildResources, translate, useDomainTranslation |
 
-### Vite Config
-- Dynamic `base` for GitHub Pages. Manual chunks: `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-icons`, `vendor-pdf`.
+## Graphify
 
-### CI/CD Pipeline
-- Lint → Typecheck → Tests → Build → Lighthouse → Deploy (main only). Graphify is dev-time only (see `docs/GRAPHIFY_MCP.md`).
-- TypeScript excludes `vitest.config.ts` and `vitest.setup.ts` via `tsconfig.json`.
-
-## Service Worker & PWA
-- Images: Cache-First (120 entries, 60-day TTL). Fonts: Cache-First (1-year). JS/CSS: Stale-While-Revalidate. API: Network-First.
-- Increment `CACHE_SUFFIX` in `sw.js` to force cache purge on deploy.
-- Registration in `Layout.tsx` with update banner UX via `postMessage({ type: 'SKIP_WAITING' })`.
-
-## Data Storage & Security
-- **IndexedDB** (`dbService.ts`): analyses, chats, satires, app state, binary blobs. Gzip compression + AES-GCM encryption.
-- **API Keys** (`secureApiKeyService.ts`): dedicated IndexedDB KeyVault, AES-256-GCM per-provider. Never localStorage.
-
-## File Organization
-- **`store/store.ts`**: Redux store, persist whitelist, middleware.
-- **`services/geminiService.ts`**: Gemini AI logic (analysis, chat, image, live session).
-- **`services/aiProviderService.ts`**: xAI/Claude/Ollama abstraction (OpenAI-compatible + Anthropic native API).
-- **`services/secureApiKeyService.ts`**: Multi-provider encrypted key storage.
-- **`services/dbService.ts`**: IndexedDB schema, compression, encryption.
-- **`components/Layout.tsx`**: App shell, nav, SW registration.
-- **`components/ui/Common.tsx`**: Reusable UI primitives.
-- **`utils/translations.ts`**: EN/DE strings.
-- **`config/system.ts`**: Default settings, app config, model defaults.
-- **`types/state.ts`**: `AIProvider`, `AppSettings`, and all state types.
+See `docs/GRAPHIFY_MCP.md`. Do not commit `graphify-out/cache/`.

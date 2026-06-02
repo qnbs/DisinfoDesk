@@ -24,7 +24,7 @@
   <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">
   <img src="https://img.shields.io/badge/React-19-00d8ff?style=flat-square&logo=react" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178c6?style=flat-square&logo=typescript" alt="TypeScript 5.8">
-  <img src="https://img.shields.io/badge/Vite-6.x-646cff?style=flat-square&logo=vite" alt="Vite 6.x">
+  <img src="https://img.shields.io/badge/Vite-8.x-646cff?style=flat-square&logo=vite" alt="Vite 8.x">
   <img src="https://img.shields.io/badge/Tailwind-4.x-06b6d4?style=flat-square&logo=tailwindcss" alt="Tailwind 4.x">
   <img src="https://img.shields.io/badge/PWA-Offline--Ready-ff6f00?style=flat-square" alt="PWA">
   <img src="https://img.shields.io/badge/Tauri-Desktop-24c8db?style=flat-square&logo=tauri" alt="Tauri">
@@ -64,11 +64,11 @@ A **Progressive Web App** for analyzing disinformation, conspiracy theories, and
 
 | Category | Highlights |
 | --- | --- |
-| **Analysis** | 150+ hand-curated conspiracy theories across 5 categories, dual-language (EN/DE), custom theory editor, fact-check wizard with PDF export |
-| **AI Providers** | Google Gemini (3.1 Flash/Pro), xAI Grok (3 Mini/3), Anthropic Claude (Sonnet/Opus 4), Ollama (local LLMs), Chrome Built-in AI (on-device) |
+| **Analysis** | 76 hand-curated conspiracy theories across 5 categories, dual-language (EN/DE), custom theory editor, fact-check wizard with PDF export |
+| **AI Providers** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (local LLMs), Transformers.js (on-device fallback), Chrome Built-in AI (Gemini Nano) |
 | **Chat** | Context-aware debunk chat with Dr. Veritas AI, streaming responses, conversation history, live sessions |
 | **Simulation** | Real-time virality simulation via Web Workers, force-directed network graph (D3.js), undo/redo timeline (50 frames) |
-| **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; bias-classification schema landed in v2.0, ratings rolling out in 2.1; 50+ author profiles with network visualization |
+| **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; 70 author profiles with network visualization |
 | **Satire Lab** | AI-powered satirical content generator with classified/darknet/tabloid output formats |
 | **Security** | AES-256-GCM encryption + SHA-256 integrity verification, CSP headers, age-gate, AI disclaimers, privacy policy |
 | **PWA** | Service Worker with tiered cache strategies, installable, offline-first, responsive mobile-first UI |
@@ -80,7 +80,7 @@ DisinfoDesk implements defense-in-depth security:
 | Layer | Implementation |
 | --- | --- |
 | **API Key Encryption** | AES-256-GCM via Web Crypto API in dedicated IndexedDB KeyVault |
-| **Key Integrity** | SHA-256 HMAC verification on wrapping key — tamper detection |
+| **Key Integrity** | SHA-256 digest verification on wrapping key — tamper detection |
 | **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
 | **Permissions Policy** | Camera, microphone, geolocation, payment APIs all disabled |
 | **HTTP Headers** | X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer, upgrade-insecure-requests |
@@ -93,7 +93,7 @@ DisinfoDesk implements defense-in-depth security:
 
 ### Tech Stack
 
-React 19 · TypeScript 5.8 · Vite 6.x (SWC) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · Web Workers · D3.js · Recharts · Playwright · Vitest
+React 19 · TypeScript 5.8 · Vite 8.x (SWC) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
 
 ### AI Provider Setup
 
@@ -103,6 +103,7 @@ React 19 · TypeScript 5.8 · Vite 6.x (SWC) · Tailwind CSS 4.x · Redux Toolki
 | **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-3-mini, grok-3 |
 | **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-4, claude-opus-4 |
 | **Ollama (Local)** | No key needed | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
+| **Local (Transformers.js)** | No key needed | Built-in fallback | On-device text (no API key) |
 | **Chrome Built-in AI** | No key needed | Chrome 138+ with flags | Gemini Nano (on-device) |
 
 All keys are stored encrypted (AES-256-GCM) in a dedicated IndexedDB KeyVault with SHA-256 integrity verification. Never in source code, `.env`, or localStorage.
@@ -126,7 +127,7 @@ pnpm install --frozen-lockfile
 pnpm run dev        # → http://localhost:3000
 ```
 
-Configure your AI provider API key in **Settings → Privacy & Data**.
+Configure your AI provider API key in **Settings → General or Privacy**.
 
 ### Documentation & AI workspace
 
@@ -136,7 +137,10 @@ Configure your AI provider API key in **Settings → Privacy & Data**.
 | [**docs/INDEX.md**](docs/INDEX.md) | Central documentation map |
 | [**docs/GRAPHIFY_MCP.md**](docs/GRAPHIFY_MCP.md) | Knowledge graph & Cursor MCP (`pnpm run graphify:update`) |
 | [**instructions.md**](instructions.md) | Operational delivery norms |
-| [**PRD.md**](PRD.md) | Product requirements |
+| [**docs/I18N_MIGRATION.md**](docs/I18N_MIGRATION.md) | i18next namespaces, parity tests, contributor workflow |
+| [**docs/SYSTEM_AUDIT_2026-06-02.md**](docs/SYSTEM_AUDIT_2026-06-02.md) | Current audit, backlog, verification gates |
+| [**AGENTS.md**](AGENTS.md) | Cursor Cloud / agent quickstart |
+| [**CLAUDE.md**](CLAUDE.md) | Claude Code architecture & guardrails |
 
 ### Commands
 
@@ -162,7 +166,8 @@ DisinfoDesk/
 │   ├── services/          # Gemini, Provider-Abstraktion, DB, Keys, Export
 │   ├── store/             # Redux, persist/Migrationen, RTK Query
 │   ├── data/             # Kuratierte Theorien-/Medien-Daten + STYLE_GUIDE.md
-│   ├── utils/, config/, contexts/, workers/, types/
+│   ├── i18n/, locales/    # i18next (24 namespaces)
+│   ├── hooks/, config/, contexts/, workers/, types/
 │   ├── e2e/, __tests__/
 │   ├── vite.config.ts
 │   └── index.html / index.tsx
@@ -177,7 +182,7 @@ DisinfoDesk/
 
 | Topic | Detail |
 | --- | --- |
-| **Manual chunks** | vendor-react, vendor-ai, vendor-charts, vendor-icons, vendor-pdf — parallel loading, better caching |
+| **Manual chunks** | vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers — parallel loading, better caching |
 | **Lazy routes** | 20+ routes via `React.lazy()` + `Suspense` |
 | **Tree shaking** | Vite + SWC dead-code elimination |
 | **Assets** | Gzip/Brotli compression; image caching (Cache-First, 120 entries, 60-day TTL) |
@@ -193,7 +198,7 @@ Automated via GitHub Actions CI/CD pipeline:
 | 2. Typecheck | `tsc --noEmit` (**blocking** on failure) |
 | 3. Tests | Vitest unit tests (coverage artifact) |
 | 4. Build | Production bundle + CSP injection |
-| 5. Lighthouse | LHCI auf `./apps/web/dist` — [`lighthouserc.json`](lighthouserc.json), [`budget.json`](budget.json) (avoid regressions) |
+| 5. Lighthouse | LHCI on `./apps/web/dist` — advisory (`continue-on-error` in CI); budgets in [`lighthouserc.json`](lighthouserc.json) |
 | 6. Deploy | GitHub Pages (`main` only); Docker image push on `main` |
 
 Workflow files: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), [`e2e.yml`](.github/workflows/e2e.yml), [`codeql.yml`](.github/workflows/codeql.yml), [`tauri.yml`](.github/workflows/tauri.yml); optional manual graph: [`graphify-graph.yml`](.github/workflows/graphify-graph.yml).
@@ -228,11 +233,11 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 
 | Kategorie | Highlights |
 | --- | --- |
-| **Analyse** | 150+ hand-kuratierte Verschwörungstheorien in 5 Kategorien, zweisprachig (EN/DE), eigener Theorie-Editor, Faktencheck-Assistent mit PDF-Export |
-| **KI-Anbieter** | Google Gemini (3.1 Flash/Pro), xAI Grok (3 Mini/3), Anthropic Claude (Sonnet/Opus 4), Ollama (lokale LLMs), Chrome Built-in AI (On-Device) |
+| **Analyse** | 76 hand-kuratierte Verschwörungstheorien in 5 Kategorien, zweisprachig (EN/DE), eigener Theorie-Editor, Faktencheck-Assistent mit PDF-Export |
+| **KI-Anbieter** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokale LLMs), Transformers.js (On-Device-Fallback), Chrome Built-in AI (Gemini Nano) |
 | **Chat** | Kontextbezogener Debunk-Chat mit Dr. Veritas KI, Streaming-Antworten, Konversationsverlauf, Live-Sessions |
 | **Simulation** | Echtzeit-Viralitätssimulation über Web Workers, Force-Directed-Graph (D3.js), Undo/Redo (50 Frames) |
-| **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; Bias-Klassifikations-Schema seit v2.0 angelegt, Ratings in 2.1 befüllt; 50+ Autorenprofile mit Netzwerk-Visualisierung |
+| **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; 70 Autorenprofile mit Netzwerk-Visualisierung |
 | **Satire-Labor** | KI-gestützter satirischer Content-Generator mit Classified/Darknet/Tabloid-Formaten |
 | **Sicherheit** | AES-256-GCM-Verschlüsselung + SHA-256-Integritätsprüfung, CSP-Headers, Age-Gate, KI-Disclaimer, Datenschutzerklärung |
 | **PWA** | Service Worker mit gestaffelten Cache-Strategien, installierbar, offline-first, responsives Mobile-First-UI |
@@ -242,7 +247,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | Schicht | Implementierung |
 | --- | --- |
 | **API-Key-Verschlüsselung** | AES-256-GCM via Web Crypto API in dediziertem IndexedDB-KeyVault |
-| **Key-Integrität** | SHA-256-HMAC-Verifikation des Wrapping-Keys — Manipulationserkennung |
+| **Key-Integrität** | SHA-256-Digest-Verifikation des Wrapping-Keys — Manipulationserkennung |
 | **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
 | **Permissions Policy** | Kamera, Mikrofon, Geolocation, Payment APIs deaktiviert |
 | **HTTP-Headers** | X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer, upgrade-insecure-requests |
@@ -255,7 +260,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 
 ### Technologie-Stack
 
-React 19 · TypeScript 5.8 · Vite 6.x (SWC) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · Web Workers · D3.js · Recharts · Playwright · Vitest
+React 19 · TypeScript 5.8 · Vite 8.x (SWC) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
 
 ### KI-Anbieter einrichten
 
@@ -265,6 +270,7 @@ React 19 · TypeScript 5.8 · Vite 6.x (SWC) · Tailwind CSS 4.x · Redux Toolki
 | **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-3-mini, grok-3 |
 | **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-4, claude-opus-4 |
 | **Ollama (Lokal)** | Kein Key nötig | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
+| **Lokal (Transformers.js)** | Kein Key nötig | Eingebauter Fallback | On-Device-Text (ohne API-Key) |
 | **Chrome Built-in AI** | Kein Key nötig | Chrome 138+ mit Flags | Gemini Nano (On-Device) |
 
 Alle Keys werden verschlüsselt (AES-256-GCM) mit SHA-256-Integritätsprüfung in einem dedizierten IndexedDB-KeyVault gespeichert.
@@ -288,7 +294,7 @@ pnpm install --frozen-lockfile
 pnpm run dev        # → http://localhost:3000
 ```
 
-KI-Anbieter-API-Key unter **Einstellungen → Datenschutz & Daten** konfigurieren.
+KI-Anbieter-API-Key unter **Einstellungen → Allgemein oder Datenschutz** konfigurieren.
 
 ### Dokumentation & KI-Workspace
 
@@ -298,6 +304,10 @@ KI-Anbieter-API-Key unter **Einstellungen → Datenschutz & Daten** konfiguriere
 | [**docs/INDEX.md**](docs/INDEX.md) | Dokumentationsübersicht |
 | [**docs/GRAPHIFY_MCP.md**](docs/GRAPHIFY_MCP.md) | Knowledge-Graph & Cursor MCP (`pnpm run graphify:update`) |
 | [**instructions.md**](instructions.md) | Operative Liefernormen |
+| [**docs/I18N_MIGRATION.md**](docs/I18N_MIGRATION.md) | i18next-Namespaces, Paritätstests |
+| [**docs/SYSTEM_AUDIT_2026-06-02.md**](docs/SYSTEM_AUDIT_2026-06-02.md) | Aktueller Audit & Backlog |
+| [**AGENTS.md**](AGENTS.md) | Cursor Cloud / Agent-Schnellstart |
+| [**CLAUDE.md**](CLAUDE.md) | Claude Code Architektur |
 | [**PRD.md**](PRD.md) | Produktanforderungen |
 
 ### Befehle
@@ -317,7 +327,7 @@ pnpm run graphify:update   # graphify-out/ aktualisieren (CLI graphify)
 
 | Thema | Detail |
 | --- | --- |
-| **Manuelle Chunks** | vendor-react, vendor-ai, vendor-charts, vendor-icons, vendor-pdf |
+| **Manuelle Chunks** | vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
 | **Lazy Routes** | 20+ Routen mit `React.lazy()` + `Suspense` |
 | **CSS** | Tailwind CSS v4 (`@tailwindcss/vite`) |
 | **CI/CD** | Lint → Typecheck → Tests → Build → Lighthouse → Deploy auf GitHub Pages (`main`); Docker-Push auf `main` — siehe [`.github/workflows/`](.github/workflows/) |

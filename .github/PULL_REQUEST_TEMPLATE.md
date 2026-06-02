@@ -24,11 +24,13 @@
 - [ ] `pnpm run lint` clean
 - [ ] `pnpm run typecheck` clean
 - [ ] `pnpm run test:ci` passes
+- [ ] `pnpm run test:e2e` passes (for UI/routing changes)
 - [ ] `pnpm run build` succeeds
 - [ ] Manually tested in Chrome
 - [ ] Manually tested in one other browser (Firefox / Safari / Edge)
 - [ ] For UI: respects `prefers-reduced-motion`
-- [ ] For data: followed [`data/STYLE_GUIDE.md`](../data/STYLE_GUIDE.md)
+- [ ] For UI strings: updated both `apps/web/locales/de/` and `apps/web/locales/en/` (parity test)
+- [ ] For data: followed [`apps/web/data/STYLE_GUIDE.md`](../apps/web/data/STYLE_GUIDE.md)
 
 ## Screenshots / Recordings
 
@@ -42,7 +44,7 @@
 
 - [ ] Commits follow [Conventional Commits](https://www.conventionalcommits.org/) format
 - [ ] No `.env`, secrets, or API keys included
-- [ ] No build artifacts (`dist/`, `coverage/`, `playwright-report/`) committed
+- [ ] No build artifacts (`apps/web/dist/`, `apps/web/coverage/`, `playwright-report/`) committed
 - [ ] Documentation updated where relevant (README, CONTRIBUTING, code comments)
 - [ ] Self-reviewed the diff one last time
 

@@ -40,9 +40,11 @@ E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 ### Non-obvious gotchas
 
 - **Base path:** Vite `base` is `/DisinfoDesk/` (GitHub Pages). Always include that prefix in URLs and Playwright `baseURL`.
-- **First visit:** `ConsentGuard` / onboarding blocks routes until age + privacy checkboxes are accepted; E2E helper `dismissOnboarding()` in `apps/web/e2e/app.spec.ts` mirrors this.
+- **First visit:** `ConsentGuard` / onboarding blocks routes until age + privacy checkboxes are accepted; E2E helper `dismissOnboarding()` in `apps/web/e2e/onboarding.ts`.
 - **No API keys in env:** Keys go through `apps/web/services/secureApiKeyService.ts` (IndexedDB KeyVault). Do not add `.env` secrets for SPA runtime.
-- **Lint budget:** `package.json` allows `--max-warnings 300`; do not add new warnings without reason.
+- **Lint:** ESLint `--max-warnings 0` — do not introduce new warnings.
+- **i18n:** UI strings live in `apps/web/locales/{de,en}/*.json` — see `docs/I18N_MIGRATION.md`; run parity tests after string changes.
+- **AI providers:** six values — `gemini`, `xai`, `anthropic`, `ollama`, `local`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
 - **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `pnpm run dev` binds `0.0.0.0:3000`.
 - **Playwright browsers** are not installed by `pnpm install`; run `pnpm exec playwright install chromium` before E2E.
 

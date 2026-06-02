@@ -2,22 +2,42 @@
 
 Zentrale Einstiege für Menschen und Agenten (ergänzend zu `README.md`, `PRD.md`, `instructions.md`).
 
+## Mitwirkung & Release
+
 | Dokument | Thema |
 | --- | --- |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Mitwirkung: Node/pnpm, ESLint/TS strict, Tests, Lighthouse (`lighthouserc`/`budget`), CI, Security, Graphify |
-| [GRAPHIFY_MCP.md](./GRAPHIFY_MCP.md) | Knowledge-Graph (`graphify-out/`), Cursor-MCP (`graphify`), CLI, Troubleshooting, CI-Hinweis |
-| [INDEXEDDB.md](./INDEXEDDB.md) | IndexedDB-Schema, Verschlüsselung, Performance, Migrationen |
-| [CONTENT_AUDIT.md](./CONTENT_AUDIT.md) | Bestandsaufnahme der Content-Schicht (Theorien, Authors, Media); auto-generiert via `scripts/audit-content.mjs` |
-| [CONTENT_SCHEMA.md](./CONTENT_SCHEMA.md) | Theory-Schemafelder (v1 + v2), Sub-Typen, Validierung, Migration v4→v5 |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Node/pnpm, ESLint/TS strict, Tests, Lighthouse, CI, Security, Graphify |
 | [release_checklist.md](./release_checklist.md) | Ausführbare Release-Gates |
-| [SYSTEM_AUDIT_2026-03-09.md](./SYSTEM_AUDIT_2026-03-09.md) | Historischer System-Audit-Snapshot (Punkt-in-Zeit) |
+| [CONTENT_AUDIT.md](./CONTENT_AUDIT.md) | Content-Bestand (Theorien, Authors, Media); `scripts/audit-content.mjs` |
+| [CONTENT_SCHEMA.md](./CONTENT_SCHEMA.md) | Theory-Schema v1/v2, Validierung, Migration v4→v5 |
 
-## Cursor / KI-Workspace
+## Architektur & Daten
 
-- Projekt-Manifest: `.cursor/index.mdc`
-- Regeln: `.cursor/rules/*.mdc` (nummeriert: Core, Integration, Architektur, UI, Workflows)
-- MCP-Projektkonfiguration: `.cursor/mcp.json`
+| Dokument | Thema |
+| --- | --- |
+| [INDEXEDDB.md](./INDEXEDDB.md) | IndexedDB-Schema, Verschlüsselung, Performance, Migrationen |
+| [I18N_MIGRATION.md](./I18N_MIGRATION.md) | i18next: 24 JSON-Namespaces, `buildResources`, `useDomainTranslation` |
+| [GRAPHIFY_MCP.md](./GRAPHIFY_MCP.md) | Knowledge-Graph (`graphify-out/`), Cursor-MCP, CLI |
+
+## Audits & Status
+
+| Dokument | Thema |
+| --- | --- |
+| [SYSTEM_AUDIT_2026-06-02.md](./SYSTEM_AUDIT_2026-06-02.md) | **Aktueller** System-Audit (Score, Backlog, #52–#62) |
+| [SYSTEM_AUDIT_2026-05-07.md](./SYSTEM_AUDIT_2026-05-07.md) | Historischer Master-Plan (P2-Härtung) |
+| [SYSTEM_AUDIT_2026-03-09.md](./SYSTEM_AUDIT_2026-03-09.md) | Pre-`apps/web/`-Migration Snapshot |
+
+## Agent-Workspace
+
+| Dokument | Thema |
+| --- | --- |
+| [../AGENTS.md](../AGENTS.md) | Cursor Cloud / Agent-Schnellstart |
+| [../CLAUDE.md](../CLAUDE.md) | Claude Code: Architektur, Guardrails, Commands |
+| [../instructions.md](../instructions.md) | Lieferprioritäten (Security > Correctness > PRD) |
+| [../PRD.md](../PRD.md) | Produktanforderungen |
+| `.cursor/rules/*.mdc` | Cursor-Regeln (Security, AI, IndexedDB, Testing, Graphify) |
+| `.cursor/mcp.json` | Graphify MCP |
 
 ## Copilot (GitHub)
 
-- `.github/copilot-instructions.md`
+- [../.github/copilot-instructions.md](../.github/copilot-instructions.md) — aligned to `apps/web/` layout (2026-06-02)

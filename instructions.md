@@ -68,7 +68,7 @@ Eine Aufgabe ist erst fertig, wenn:
 - Architekturentscheidungen und offene Fragen in `.notes/meeting_notes.md` fuehren.
 - Produktaenderungen mit PRD-Scope auf `PRD.md` rueckspiegeln.
 - Wenn neue dauerhafte Arbeitsnormen entstehen, passende `.cursor/rules/*.mdc` ergaenzen.
-- Externe Mitwirkende und detaillierte Toolchain-/CI-Erklaerungen: `CONTRIBUTING.md` und `docs/INDEX.md`.
+- Externe Mitwirkende und detaillierte Toolchain-/CI-Erklaerungen: `CONTRIBUTING.md`, `docs/INDEX.md`, `docs/I18N_MIGRATION.md` (UI-Strings).
 
 ## 11. MCP und Graphify (Cursor / Agents)
 

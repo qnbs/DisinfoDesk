@@ -92,7 +92,7 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 
 - **ESLint** is invoked as:
 
-  `eslint . --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0`
+  `eslint "apps/web" --report-unused-disable-directives --max-warnings 0`
 
   So **warnings fail CI** — fix or suppress with a justified comment.
 
@@ -105,10 +105,12 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 | Layer | Command | Notes |
 | --- | --- | --- |
 | **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
-| **Coverage** | `pnpm run test:coverage` | Artefakt liegt unter `apps/web/coverage/` (CI entsprechend). |
+| **Coverage** | `pnpm run test:coverage` | Artefakt unter `apps/web/coverage/`; CI: `pnpm run test:ci -- --coverage`. |
 | **E2E** | `pnpm run test:e2e` | Playwright unter `apps/web/e2e/`; Config `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
+
+**i18n:** UI strings live in `apps/web/locales/{de,en}/*.json`. After adding/changing keys, run `pnpm exec vitest run apps/web/__tests__/locales/translationParity.test.ts`. See `docs/I18N_MIGRATION.md`.
 
 ---
 

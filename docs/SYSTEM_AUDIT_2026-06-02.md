@@ -10,7 +10,7 @@
 
 The repo is production-ready for the PWA path: strict lint/typecheck gates (`noUnusedLocals`/`noUnusedParameters`), multi-provider AI with guardrails, full i18next migration, and layered test coverage (~93% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx; Tauri Rust smoke runs on every PR.
 
-## Completed (merged #52–#62)
+## Completed (merged #52–#77)
 
 | Area | Change |
 |------|--------|
@@ -31,7 +31,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates (`noU
 | Coverage 85% gate (#75) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 437 unit tests |
 | Backlog hardening (#76) | databaseServiceCore stream/batch tests; Tauri smoke CI; TS `noUnusedLocals`/`noUnusedParameters`; ~93% lines |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
-| Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
+| Docs | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
 ## Open Backlog (prioritized)
 
@@ -45,12 +45,7 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates (`noU
 
 ### P2 — UX & state
 
-| Item | Notes |
-|------|--------|
-| **Persist `ui.activeFileId`** | ~~Not in whitelist~~ ✅ `ui_state` v2 |
-| **Persist `settings.activeTab`** | ~~Not in whitelist~~ ✅ `root_settings` v3 |
-| **Transformers download UX** | ~~`setLoadProgress` not wired~~ ✅ `LocalFallbackPanel` in Settings |
-| **Privacy policy versioning** | ~~No re-consent~~ ✅ `PRIVACY_POLICY_VERSION` + `acceptedPrivacyVersion` |
+All P2 items complete (persist fields, Transformers UX, privacy versioning).
 
 ### P3 — Infra & hygiene
 
@@ -71,6 +66,11 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates (`noU
 - Satire persist partition ✓
 - E2E AI mocking ✓
 - i18n parity test ✓
+- Lighthouse blocking ✓
+- Docker push on main ✓
+- Tauri CI smoke ✓
+- TypeScript strict extras ✓
+- Vite 8 rolldown polish ✓
 
 ## Content inventory (source of truth)
 

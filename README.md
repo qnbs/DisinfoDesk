@@ -23,7 +23,7 @@
   <a href="https://github.com/qnbs/DisinfoDesk/releases/latest"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
   <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">
   <img src="https://img.shields.io/badge/React-19-00d8ff?style=flat-square&logo=react" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-5.8-3178c6?style=flat-square&logo=typescript" alt="TypeScript 5.8">
+  <img src="https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square&logo=typescript" alt="TypeScript 6.0">
   <img src="https://img.shields.io/badge/Vite-8.x-646cff?style=flat-square&logo=vite" alt="Vite 8.x">
   <img src="https://img.shields.io/badge/Tailwind-4.x-06b6d4?style=flat-square&logo=tailwindcss" alt="Tailwind 4.x">
   <img src="https://img.shields.io/badge/PWA-Offline--Ready-ff6f00?style=flat-square" alt="PWA">
@@ -93,7 +93,7 @@ DisinfoDesk implements defense-in-depth security:
 
 ### Tech Stack
 
-React 19 · TypeScript 5.8 · Vite 8.x (SWC) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
+React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
 
 ### AI Provider Setup
 
@@ -260,7 +260,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 
 ### Technologie-Stack
 
-React 19 · TypeScript 5.8 · Vite 8.x (SWC) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
+React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
 
 ### KI-Anbieter einrichten
 

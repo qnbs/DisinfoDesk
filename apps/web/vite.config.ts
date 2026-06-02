@@ -7,6 +7,63 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { buildContentSecurityPolicy, PERMISSIONS_POLICY } from './config/csp';
 
+/** Stable vendor chunk names for Rolldown `codeSplitting` (replaces deprecated manualChunks). */
+function resolveVendorChunkName(id: string): string | null {
+  if (!id.includes('node_modules')) return null;
+
+  if (
+    id.includes('react') ||
+    id.includes('react-dom') ||
+    id.includes('react-router') ||
+    id.includes('react-redux') ||
+    id.includes('@reduxjs') ||
+    id.includes('redux-persist') ||
+    id.includes('redux-undo') ||
+    id.includes('react-error-boundary') ||
+    id.includes('/redux/') ||
+    id.includes('redux-thunk') ||
+    id.includes('/scheduler/') ||
+    id.includes('/immer/') ||
+    id.includes('/reselect/') ||
+    id.includes('use-sync-external-store') ||
+    id.includes('es-toolkit')
+  ) {
+    return 'vendor-react';
+  }
+
+  if (id.includes('@google/genai') || id.includes('dompurify') || id.includes('zod')) {
+    return 'vendor-ai';
+  }
+
+  if (
+    id.includes('recharts') ||
+    id.includes('d3-') ||
+    id.includes('victory-vendor') ||
+    id.includes('decimal.js-light') ||
+    id.includes('eventemitter3') ||
+    id.includes('tiny-invariant') ||
+    id.includes('clsx')
+  ) {
+    return 'vendor-charts';
+  }
+
+  if (
+    id.includes('jspdf') ||
+    id.includes('html2canvas') ||
+    id.includes('fflate') ||
+    id.includes('canvg') ||
+    id.includes('css-line-break')
+  ) {
+    return 'vendor-pdf';
+  }
+
+  if (id.includes('@xenova/transformers') || id.includes('onnxruntime')) {
+    return 'vendor-transformers';
+  }
+
+  return null;
+}
+
 /** GitHub Pages project path (repo name), unabhängig vom Shell-CWD. */
 const ghPagesBase = '/DisinfoDesk/';
 
@@ -195,39 +252,21 @@ export default defineConfig(() => {
         sourcemap: false,
         cssCodeSplit: true,
         chunkSizeWarningLimit: 250,
-        rollupOptions: {
+        rolldownOptions: {
           output: {
             entryFileNames: 'assets/[name]-[hash].js',
             chunkFileNames: 'assets/[name]-[hash].js',
             assetFileNames: 'assets/[name]-[hash][extname]',
-            manualChunks: (id) => {
-              if (!id.includes('node_modules')) return undefined;
-
-              if (id.includes('react') || id.includes('react-dom') || id.includes('react-router') || id.includes('react-redux') || id.includes('@reduxjs') || id.includes('redux-persist') || id.includes('redux-undo') || id.includes('react-error-boundary') || id.includes('/redux/') || id.includes('redux-thunk') || id.includes('/scheduler/') || id.includes('/immer/') || id.includes('/reselect/') || id.includes('use-sync-external-store') || id.includes('es-toolkit')) {
-                return 'vendor-react';
-              }
-
-              if (id.includes('@google/genai') || id.includes('dompurify') || id.includes('zod')) {
-                return 'vendor-ai';
-              }
-
-              if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor') || id.includes('decimal.js-light') || id.includes('eventemitter3') || id.includes('tiny-invariant') || id.includes('clsx')) {
-                return 'vendor-charts';
-              }
-
-              if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('fflate') || id.includes('canvg') || id.includes('css-line-break')) {
-                return 'vendor-pdf';
-              }
-
-              if (id.includes('@xenova/transformers') || id.includes('onnxruntime')) {
-                return 'vendor-transformers';
-              }
-
-              // Let Rollup optimally co-locate remaining deps with their importers
-              return undefined;
-            }
-          }
-        }
+            codeSplitting: {
+              groups: [
+                {
+                  name: (id) => resolveVendorChunkName(id),
+                  test: (id) => id.includes('node_modules'),
+                },
+              ],
+            },
+          },
+        },
       },
       resolve: {
         alias: {

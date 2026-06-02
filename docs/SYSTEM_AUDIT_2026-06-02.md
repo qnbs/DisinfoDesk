@@ -2,15 +2,15 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #73 global coverage 85%+ gate)
+**Last updated:** 2026-06-02 (post #77 TypeScript 6 + Rolldown codeSplitting)
 
 ## Executive Summary
 
-**Score: 9.6 / 10** (up from 9.4 post-docker CI fix)
+**Score: 9.8 / 10** (up from 9.6 post-coverage 85% gate)
 
-The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~90% unit-scoped lines, global gate **85%**). Docker push on `main` serves the CI-built bundle via nginx (no duplicate Vite/rolldown build in Alpine).
+The repo is production-ready for the PWA path: **TypeScript 6.0**, Vite **8/Rolldown** native `codeSplitting`, strict unused checks, multi-provider AI with guardrails, ~93% unit-scoped coverage (85% gate), Tauri smoke on PR, nginx Docker on main.
 
-## Completed (merged #52–#62)
+## Completed (merged #52–#77)
 
 | Area | Change |
 |------|--------|
@@ -21,16 +21,14 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | File splits | `services/db/`, `components/ui/common/`, `components/settings/` |
 | Quality gates | ESLint `--max-warnings 0`, blocking typecheck, blocking mobile LHCI |
 | E2E | Playwright + `@axe-core/playwright` (`e2e/a11y.spec.ts`), shared `e2e/onboarding.ts` |
-| Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
-| Coverage phase 4 | aiCostService ~96%, aiProviderService ~60%, cryptoGuard ~75%, localFallback status API; global ~62% |
-| Coverage CI fix (#69) | Scoped exclusions for integration layers; appListeners + databaseService tests; global ~75%; middleware 100% lines |
-| Coverage phase 5 (#70) | databaseServiceCore ~70%, localFallback ~93%, pdfExport ~98%; global ~81%; 40 E2E specs green |
-| appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
-| Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown `@binding-linux-x64-musl` failure on Alpine |
-| Dependabot housekeeping (#72) | Stale remote branches pruned (0 left); safe patch/minor bump; ignore TS major + rolldown bindings |
-| Coverage 85% gate (#73) | Global threshold 85% lines/statements; aiOrchestration/aiProvider/databaseService tests; 436 unit tests |
+| Coverage (#61–#75) | Global gate **85%**; service tests for aiOrchestration/aiProvider/databaseService; ~93% lines scoped |
+| Docker CI (#71) | nginx-only image + CI `dist` artifact; fixes rolldown musl failure on Alpine |
+| Dependabot (#72) | Stale branches pruned; rolldown binding ignores |
+| Backlog hardening (#76) | databaseServiceCore stream/batch tests; Tauri smoke CI; `noUnusedLocals`/`noUnusedParameters` |
+| TypeScript 6 (#77) | TS 6.0.3; deprecated `baseUrl` removed; Dependabot TS major unblocked |
+| Rolldown polish (#77) | `build.rolldownOptions.output.codeSplitting` replaces deprecated `manualChunks` |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
-| Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
+| Docs | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
 ## Open Backlog (prioritized)
 
@@ -38,30 +36,21 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 
 | Item | Notes |
 |------|-------|
-| ~~**Global coverage 85%+**~~ | ✅ ~90% lines (unit-scoped); components excluded by design |
-| **Service gaps** | `databaseServiceCore` query/stream paths (partial), deeper batch-flush error paths |
-| **`predeploy` gate** | ~~Add `test:ci`~~ ✅ lint + typecheck + **test:coverage** + build + **lighthouse:ci** |
+| ~~**Global coverage 85%+**~~ | ✅ ~93% lines (unit-scoped) |
+| ~~**Service gaps (databaseServiceCore)**~~ | ✅ stream/batch/query paths covered |
+| **`predeploy` gate** | ✅ lint + typecheck + test:coverage + build + lighthouse:ci |
 
 ### P2 — UX & state
 
-| Item | Notes |
-|------|--------|
-| **Persist `ui.activeFileId`** | ~~Not in whitelist~~ ✅ `ui_state` v2 |
-| **Persist `settings.activeTab`** | ~~Not in whitelist~~ ✅ `root_settings` v3 |
-| **Transformers download UX** | ~~`setLoadProgress` not wired~~ ✅ `LocalFallbackPanel` in Settings |
-| **Privacy policy versioning** | ~~No re-consent~~ ✅ `PRIVACY_POLICY_VERSION` + `acceptedPrivacyVersion` |
+All P2 items complete (persist fields, Transformers UX, privacy versioning).
 
 ### P3 — Infra & hygiene
 
 | Item | Notes |
-|------|--------|
-| **Lighthouse blocking** | ~~CI uses `continue-on-error`~~ ✅ blocking gate; mobile profile via `formFactor` |
-| **Docker push on main** | ~~Alpine in-image Vite build (rolldown musl)~~ ✅ nginx serves CI artifact |
-| **Vite 8 rolldown polish** | Optional `rolldownOptions` / `codeSplitting` |
-| **Dependabot triage** | ~~Close superseded open PRs; 15+ remote dependabot branches~~ ✅ branches pruned; ignores for TS major/rolldown; `pnpm run deps:outdated` |
-| **Tauri CI smoke** | Desktop build only on tags — optional PR smoke job |
-| **`coverage.all: true`** | Stabilize global metrics across mock boundaries |
-| **TypeScript strict extras** | `noUnusedLocals` / `noUnusedParameters` still off |
+|------|-------|
+| **`coverage.all: true`** | Deferred — scoped exclusions sufficient at ~93% |
+| **TypeScript 7 preview** | Watch Go-native compiler; TS 6 is TS7 migration bridge |
+| **Full Bundle Mode (Vite/Rolldown)** | Opt-in dev bundling — experimental upstream |
 
 ### Done / de-prioritize
 
@@ -70,6 +59,11 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 - Satire persist partition ✓
 - E2E AI mocking ✓
 - i18n parity test ✓
+- Lighthouse blocking ✓
+- Docker push on main ✓
+- Tauri CI smoke ✓
+- TypeScript strict extras ✓
+- Vite 8 rolldown polish ✓
 
 ## Content inventory (source of truth)
 

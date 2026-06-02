@@ -1,9 +1,13 @@
 import React, {
   useState, useEffect, useMemo, createContext, useContext
 } from 'react';
+import { Theory } from '../types';
 import {
-  Theory, Category, CategoryEn, DangerLevel, DangerLevelEn
-} from '../types';
+  getCategoriesForLanguage,
+  getDangerLevelsForLanguage,
+  getDefaultCategory,
+  getDefaultDangerLevel,
+} from '../utils/theoryCatalog';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
@@ -52,8 +56,8 @@ const useTheoryEditorLogic = () => {
         id: creationSeed.id,
         title: '',
         shortDescription: '',
-        category: language === 'de' ? Category.MODERN_MYTHS : CategoryEn.MODERN_MYTHS,
-        dangerLevel: language === 'de' ? DangerLevel.LOW : DangerLevelEn.LOW,
+        category: getDefaultCategory(language),
+        dangerLevel: getDefaultDangerLevel(language),
         popularity: 50,
         originYear: new Date().getFullYear().toString(),
         tags: [],
@@ -137,8 +141,8 @@ const useTheoryEditorLogic = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [formState.title, formState.category, formState.id]);
 
-    const categories = language === 'de' ? Object.values(Category) : Object.values(CategoryEn);
-    const dangerLevels = language === 'de' ? Object.values(DangerLevel) : Object.values(DangerLevelEn);
+    const categories = getCategoriesForLanguage(language);
+    const dangerLevels = getDangerLevelsForLanguage(language);
 
     const handleChange = (field: keyof Theory, value: Theory[keyof Theory]) => {
         setFormState(prev => ({ ...prev, [field]: value }));

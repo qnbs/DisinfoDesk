@@ -2,8 +2,9 @@ import React, {
   useState, useMemo, useEffect, createContext, useContext
 } from 'react';
 import {
-  Theory, Category, CategoryEn, DangerLevel, DangerLevelEn, SortOption
+  Theory, SortOption
 } from '../types';
+import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
 import {
   Search, Cloud, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, ArrowDownCircle, Database, Activity, ChevronRight, Globe, Download, Upload
 } from 'lucide-react';
@@ -334,8 +335,8 @@ const FilterHUD: React.FC = React.memo(() => {
       selectedTag, handleSetTag, tagData, handleResetFilters
   } = useTheoryList();
 
-  const categories = language === 'de' ? Object.values(Category) : Object.values(CategoryEn);
-  const dangerLevels = language === 'de' ? Object.values(DangerLevel) : Object.values(DangerLevelEn);
+  const categories = getCategoriesForLanguage(language);
+  const dangerLevels = getDangerLevelsForLanguage(language);
 
   if (!isFilterOpen) return null;
 

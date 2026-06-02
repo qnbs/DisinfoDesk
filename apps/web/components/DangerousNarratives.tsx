@@ -6,7 +6,8 @@ import { ChartSuspense } from './charts/ChartSuspense';
 
 const LazyDangerousThreatScatter = lazy(() => import('./charts/LazyDangerousThreatScatter'));
 const LazyDangerousImpactRadar = lazy(() => import('./charts/LazyDangerousImpactRadar'));
-import { Theory, DangerLevel, DangerLevelEn } from '../types';
+import { Theory } from '../types';
+import { getCriticalDangerLevels } from '../utils/theoryCatalog';
 import { useTranslation } from 'react-i18next';
 import {
   ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Wifi, Globe as GlobeIcon, FileDown
@@ -225,7 +226,7 @@ const useDangerousNarrativesLogic = () => {
   const [deploying, setDeploying] = useState<string | null>(null);
 
   const dangerousTheories = useMemo(() => {
-    const criticalLevels: string[] = [DangerLevel.HIGH, DangerLevel.EXTREME, DangerLevelEn.HIGH, DangerLevelEn.EXTREME];
+    const criticalLevels = getCriticalDangerLevels();
     return theories.filter(theory => 
       criticalLevels.includes(theory.dangerLevel)
     ).sort((a, b) => (b.popularity * getDangerScore(b.dangerLevel)) - (a.popularity * getDangerScore(a.dangerLevel)));

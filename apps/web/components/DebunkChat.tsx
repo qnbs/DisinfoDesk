@@ -12,7 +12,8 @@ import {
   resolveStreamResponseOnError,
 } from '../utils/chatFinalize';
 import { dbService } from '../services/dbService';
-import { THEORIES_DE_FULL, THEORIES_EN_FULL, MEDIA_ITEMS } from '../constants';
+import { MEDIA_ITEMS } from '../constants';
+import { getStaticTheories } from '../utils/theoryCatalog';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
   Send, Bot, Trash2, Cpu, Save, StopCircle, Radio, Lock, Zap, Fingerprint, RefreshCw, FileDown
@@ -37,7 +38,7 @@ type LiveSession = { sendRealtimeInput: (data: unknown[]) => void; close: () => 
 const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
     if (!contextId) return undefined;
 
-    const theories = language === 'de' ? THEORIES_DE_FULL : THEORIES_EN_FULL;
+    const theories = getStaticTheories(language);
     const theory = theories.find((entry) => entry.id === contextId);
     if (!theory) return `Context ID: ${contextId}`;
 

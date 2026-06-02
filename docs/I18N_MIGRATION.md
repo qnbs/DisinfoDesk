@@ -13,8 +13,21 @@ Namespaces are loaded automatically from JSON filenames (23+ domains).
 
 ## Runtime
 
-- `apps/web/i18n/init.ts` — i18next loads all namespaces merged into one `translation` tree per language (`keySeparator: '.'` → `t('settings.headerTitle')`)
-- `LanguageContext` — **only** `language` / `setLanguage` synced with Redux + `i18n.changeLanguage`; no legacy `t` object
+- `apps/web/i18n/init.ts` — registers **per-domain namespaces** (`settings`, `nav`, …) **and** merged `translation` tree for legacy flat keys (`t('settings.headerTitle')`)
+- `apps/web/i18n/buildResources.ts` — builds dual registration (`translation` + each JSON file)
+- `apps/web/i18n/useDomainTranslation.ts` — scoped hook: `useDomainTranslation('settings')` → `t('headerTitle')`
+- `LanguageContext` — **only** `language` / `setLanguage` synced with Redux + `i18n.changeLanguage`
+
+### Key styles (both supported)
+
+```tsx
+// Legacy flat (defaultNS = translation)
+t('settings.headerTitle');
+
+// Domain-scoped namespace
+const { t } = useDomainTranslation('settings');
+t('headerTitle');
+```
 
 ## Bilingual static data
 
@@ -24,6 +37,15 @@ For content fields like `descriptionDe` / `descriptionEn`, use:
 import { pickLocalized } from '@/utils/localizedContent';
 pickLocalized(language, item.descriptionDe, item.descriptionEn);
 ```
+
+For static theory corpora and locale enums:
+
+```tsx
+import { getStaticTheories, getCategoriesForLanguage } from '@/utils/theoryCatalog';
+getStaticTheories(language);
+```
+
+Redux keeps dual theory entity stores (`entitiesDe` / `entitiesEn`) because `Theory.category` and `Theory.dangerLevel` are locale-specific display strings — not i18n JSON keys.
 
 ## Regenerate JSON from legacy TS (if needed)
 
@@ -49,7 +71,7 @@ const { t } = useTranslation();
 t('settings.headerTitle');
 ```
 
-**Migrated:** all UI surfaces including Layout, Settings, Help content, pages, modals, Onboarding, `AIDisclaimer`, OmniSearch, Dashboard situation report. Service prompts in `geminiService`, `aiOrchestrationService`, routing/fallback layers. Static bilingual data fields use `pickLocalized()` (`MediaDetail`, `MediaCulture`, `AuthorLibrary`, `TheoryEditor`, `OmniSearch`, `AuthorDetail`).
+**Migrated:** all UI surfaces including Layout, Settings, Help, pages, modals, Onboarding, `AIDisclaimer`, OmniSearch, Dashboard. Service prompts in `geminiService`, `aiOrchestrationService`, routing/fallback layers. Static bilingual fields use `pickLocalized()`. Theory locale switching uses `theoryCatalog` + Redux selectors.
 
 ## Non-React code (services)
 
@@ -64,5 +86,5 @@ Strings live in `locales/*/services.json`. Vitest loads i18n via `vitest.setup.t
 
 ## Optional follow-ups
 
-- True per-namespace i18next `ns` loading (currently merged tree — simpler key paths)
-- Dual theory stores (`THEORIES_DE_FULL` / `entitiesDe`) — architectural, not i18n strings
+- Lazy-loaded locale chunks per route (only if bundle size requires it)
+- Unified bilingual `Theory` schema (single entity store) — large persist migration

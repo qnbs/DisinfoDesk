@@ -15,6 +15,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
+      // Vitest 4: `coverage.all` removed — explicit `include` surfaces untested files in scope
+      include: [
+        'services/**/*.{ts,tsx}',
+        'store/**/*.{ts,tsx}',
+        'utils/**/*.{ts,tsx}',
+        'i18n/**/*.{ts,tsx}',
+        'config/**/*.{ts,tsx}',
+      ],
       exclude: [
         'node_modules/',
         'dist/',
@@ -27,6 +35,8 @@ export default defineConfig({
         '**/constants.ts',
         '**/locales/**',
         '**/microInteractions.ts',
+        // Web Worker simulation — covered via E2E / manual QA (OffscreenCanvas)
+        'workers/**',
         // Integration-heavy layers — covered via E2E / dedicated mock suites
         'services/geminiService.ts',
         'services/secureApiKeyService.ts',

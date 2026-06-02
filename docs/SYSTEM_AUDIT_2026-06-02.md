@@ -2,13 +2,13 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #62 docs + coverage pass)
+**Last updated:** 2026-06-02 (post #69 coverage CI fix + appListeners hardening)
 
 ## Executive Summary
 
-**Score: 9.1 / 10** (up from 8.9 post-i18n, 8.7 pre-migration)
+**Score: 9.3 / 10** (up from 9.1 post-Lighthouse blocking)
 
-The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~60% imported scope, per-directory thresholds enforced). Remaining work is aspirational hardening (85%+ global coverage, component tests, UX persistence polish) — not blockers.
+The repo is production-ready for the PWA path: strict lint/typecheck gates, multi-provider AI with guardrails, full i18next migration, and layered test coverage (~75% unit-scoped, per-directory thresholds enforced). CI coverage gate is green again after scoping integration layers and adding listener/DB tests.
 
 ## Completed (merged #52–#62)
 
@@ -23,6 +23,8 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 | E2E | Playwright + `@axe-core/playwright` (`e2e/a11y.spec.ts`), shared `e2e/onboarding.ts` |
 | Coverage (#61–#62) | utils ~96%, i18n ~100%, slices ~96%, aiGuard/validation/compression tests; global gate 55% |
 | Coverage phase 4 | aiCostService ~96%, aiProviderService ~60%, cryptoGuard ~75%, localFallback status API; global ~62% |
+| Coverage CI fix (#69) | Scoped exclusions for integration layers; appListeners + databaseService tests; global ~75%; middleware 100% lines |
+| appListeners fix | Entity-adapter lookup for favorite audit logs (was broken flat-key access) |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs (this pass) | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -32,9 +34,9 @@ The repo is production-ready for the PWA path: strict lint/typecheck gates, mult
 
 | Item | Notes |
 |------|--------|
-| **Global coverage 85%+** | Current ~60% (import-scoped); components excluded by design — needs component/integration tests |
-| **Service gaps** | `databaseService*`, `pdfExportService`, deeper `localFallbackService` / `geminiService` |
-| **`predeploy` without tests** | ~~Add `test:ci` to predeploy~~ ✅ Done — `predeploy` runs lint + typecheck + test:ci + build |
+| **Global coverage 85%+** | Current ~75% (unit-scoped); components + integration layers excluded by design |
+| **Service gaps** | `databaseServiceCore` (IndexedDB integration), `pdfExportService`, deeper `localFallbackService` |
+| **`predeploy` gate** | ~~Add `test:ci`~~ ✅ lint + typecheck + **test:coverage** + build + **lighthouse:ci** |
 
 ### P2 — UX & state
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Chrome, Download, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Globe, Download, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import type { Language } from '../../types';
 import {
   inspectChromeBuiltInCapabilities,
@@ -58,7 +58,7 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ language
   return (
     <div className="bg-gradient-to-br from-sky-950/30 to-slate-950/30 border border-sky-500/30 rounded-xl p-5 space-y-4">
       <div className="flex items-start gap-3">
-        <Chrome size={22} className="text-sky-400 mt-0.5 shrink-0" aria-hidden />
+        <Globe size={22} className="text-sky-400 mt-0.5 shrink-0" aria-hidden />
         <div>
           <h4 className="text-sm font-bold text-sky-300 mb-1">
             {de ? 'Chrome Built-in AI (Gemini Nano)' : 'Chrome Built-in AI (Gemini Nano)'}

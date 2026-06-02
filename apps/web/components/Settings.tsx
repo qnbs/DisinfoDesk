@@ -9,7 +9,7 @@ const LazySettingsTelemetryChart = lazy(
 );
 import { useLanguage } from '../contexts/LanguageContext';
 import {
-  Settings as SettingsIcon, Cpu, Layout, Terminal, Volume2, VolumeX, Eye, EyeOff, Trash2, Download, Smartphone, Shield, Zap, Brain, AlertOctagon, HardDrive, Activity, Lock, Palette, Grid, CheckCircle2, Server, Wifi, ExternalLink, Info, Sparkles, Chrome
+  Settings as SettingsIcon, Cpu, Layout, Terminal, Volume2, VolumeX, Eye, EyeOff, Trash2, Download, Smartphone, Shield, Zap, Brain, AlertOctagon, HardDrive, Activity, Lock, Palette, Grid, CheckCircle2, Server, Wifi, ExternalLink, Info, Sparkles, Globe
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from './settings/ChromeBuiltInPanel';
 import {
@@ -271,7 +271,7 @@ const NeuralEngineConfig: React.FC = () => {
       xai: { icon: <Brain size={18} />, color: 'text-orange-400', label: 'xAI Grok', border: 'border-orange-400/60', bg: 'bg-orange-400/5' },
       anthropic: { icon: <Shield size={18} />, color: 'text-amber-400', label: 'Anthropic Claude', border: 'border-amber-400/60', bg: 'bg-amber-400/5' },
       ollama: { icon: <Server size={18} />, color: 'text-green-400', label: 'Ollama (Local)', border: 'border-green-400/60', bg: 'bg-green-400/5' },
-      chrome: { icon: <Chrome size={18} />, color: 'text-sky-400', label: 'Chrome Built-in', border: 'border-sky-400/60', bg: 'bg-sky-400/5' },
+      chrome: { icon: <Globe size={18} />, color: 'text-sky-400', label: 'Chrome Built-in', border: 'border-sky-400/60', bg: 'bg-sky-400/5' },
       local: { icon: <Sparkles size={18} />, color: 'text-violet-400', label: language === 'de' ? 'Transformers.js' : 'Transformers.js', border: 'border-violet-400/60', bg: 'bg-violet-400/5' },
     };
 

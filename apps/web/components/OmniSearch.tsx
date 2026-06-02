@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, FileText, User, Film, Settings, Database, ShieldAlert, Activity, MessageSquare, Globe, Eye, RefreshCw, Download, Terminal, Command, ChevronRight, Cpu
 } from 'lucide-react';
-import { THEORIES_DE_FULL, THEORIES_EN_FULL, MEDIA_ITEMS } from '../constants';
+import { MEDIA_ITEMS } from '../constants';
 import { AUTHORS_FULL } from '../data/enriched';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { updateSetting, setLanguage as setReduxLanguage } from '../store/slices/
 import { dbService } from '../services/dbService';
 import { Badge } from './ui/Common';
 import { pickLocalized } from '../utils/localizedContent';
+import { getStaticTheories } from '../utils/theoryCatalog';
 
 interface SearchResult {
   id: string;
@@ -127,7 +128,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
     const matchedTheoryTags = new Set<string>();
     const matchedAuthorIds = new Set<string>();
     const matchedMediaIds = new Set<string>();
-    const theories = language === 'de' ? THEORIES_DE_FULL : THEORIES_EN_FULL;
+    const theories = getStaticTheories(language);
 
     // Filter Nav & Actions
     [...navItems, ...actionItems].forEach(item => {

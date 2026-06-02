@@ -15,7 +15,8 @@ interface TheoriesState {
   filterTag: string | null;
   sortOption: SortOption;
   favorites: string[];
-  // We store both languages normalized, but switch usage based on settings
+  // Dual entity stores: Theory records carry locale-specific category/danger strings.
+  // User-created theories are stored per language; selectAllTheories switches by settings.language.
   entitiesDe: ReturnType<typeof theoriesAdapter.getInitialState>;
   entitiesEn: ReturnType<typeof theoriesAdapter.getInitialState>;
   dataVersion: string; // Used to track if static data needs hydration

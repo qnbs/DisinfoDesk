@@ -6,9 +6,9 @@
 
 ## Executive Summary
 
-**Score: 8.7 / 10** (up from 8.4 post-sprint baseline)
+**Score: 8.9 / 10** (up from 8.7 post-i18n merge)
 
-Housekeeping merged **#52–#54**: Chrome Built-in AI, multi-provider chat, provider-routed theory/satire (`aiOrchestrationService`), **Vite 8**, **react-router 7**, **@google/genai 2.7**, **lucide 1.17**, Vitest 4 / jsdom 29.
+Housekeeping merged **#52–#59**: Chrome Built-in AI, multi-provider chat, provider-routed theory/satire, **full i18next migration** (#58–#59), architecture helpers (theoryCatalog + per-ns i18n).
 
 ## Completed (sprint + housekeeping)
 
@@ -26,7 +26,7 @@ Housekeeping merged **#52–#54**: Chrome Built-in AI, multi-provider chat, prov
 
 | Item | Notes |
 |------|--------|
-| i18next locales | Split `translations.ts` → JSON namespaces; see `docs/I18N_MIGRATION.md` |
+| i18next locales | **Done** — JSON namespaces, `theoryCatalog`, per-ns i18n init; see `docs/I18N_MIGRATION.md` |
 | Coverage | Raise thresholds toward 85%+ |
 | Vite 8 polish | Optional `rolldownOptions` / `codeSplitting` in `vite.config.ts` |
 | Dependabot hygiene | Close superseded PRs #39, #46, #47, #49 manually if still open |
@@ -38,7 +38,7 @@ Housekeeping merged **#52–#54**: Chrome Built-in AI, multi-provider chat, prov
 | `dbService` | `services/db/` (crypto, compression, core + extended service) |
 | `Common.tsx` | `components/ui/common/` (layout, primitives, feedback, interactive) |
 | `Settings.tsx` | `components/settings/` + `sections/*` (max ~532 lines/file) |
-| i18n | `i18n/init.ts` + Redux-synced `LanguageContext` |
+| i18n | `i18n/init.ts` + per-namespace registration + `theoryCatalog.ts` |
 
 ## Verification
 

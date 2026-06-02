@@ -12,7 +12,7 @@ import {
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../store/hooks';
-import { THEORIES_DE_FULL, THEORIES_EN_FULL } from '../constants';
+import { getStaticTheories } from '../utils/theoryCatalog';
 import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
 import { dbService } from '../services/dbService';
 import { playSound, haptic } from '../utils/microInteractions';
@@ -35,7 +35,7 @@ const useWizardLogic = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
-  const theories = language === 'de' ? THEORIES_DE_FULL : THEORIES_EN_FULL;
+  const theories = useMemo(() => getStaticTheories(language), [language]);
 
   const [state, setState] = useState<WizardState>({
     step: 'INPUT',

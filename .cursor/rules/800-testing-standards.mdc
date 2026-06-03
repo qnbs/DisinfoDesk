@@ -16,6 +16,7 @@ alwaysApply: false
 - Netzwerk, KI, IndexedDB, `fetch` gezielt mocken (`vi.mock`, MSW, Playwright-Fixtures).
 - Arrange–Act–Assert; ein klares erwartetes Verhalten pro Testfall.
 - E2E-Konfiguration: `@apps/web/playwright.config.ts`; Coverage-Pfad `apps/web/coverage/` wie CI.
+- Vor Abschluss: **`pnpm run ci:local`** — siehe `docs/CI.md` und **810-ci-correction-loop.mdc**.
 
 <example>
 Provider-Test → `fetch` stub, fixture JSON, kein Live-API-Call.

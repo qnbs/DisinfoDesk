@@ -113,8 +113,10 @@ Jeder Punkt muss explizit mit `[x]`, `[ ]` oder `N/A` markiert werden.
 
 - [ ] Lint erfolgreich (`--max-warnings 0`; keine Risikoabnahme fuer Warnungen).
 - [ ] Typecheck erfolgreich (blockierend in CI).
-- [ ] Unit/Integration erfolgreich (`test:ci`; Coverage-Schwellen in `vitest.config.ts`).
+- [ ] Unit/Integration erfolgreich (`pnpm run test:coverage`; Schwellen in `vitest.config.ts`; lokal: `pnpm run ci:local`).
+- [ ] Lighthouse erfolgreich bei Bundle-/Performance-Aenderungen (`pnpm run ci:predeploy`).
 - [ ] E2E erfolgreich fuer betroffene Kernpfade (`pnpm run test:e2e`; optional `e2e/a11y.spec.ts` bei UI).
+- [ ] CI-Korrekturschleife eingehalten (`docs/CI.md`, `instructions.md` §13).
 - [ ] Offene Risiken sind transparent benannt und akzeptiert.
 - [ ] Rollback-Plan fuer kritische Releases ist definiert.
 

@@ -23,17 +23,19 @@ The root `package.json` holds **all** scripts, dependencies, and tooling — `ap
 ```bash
 pnpm install --frozen-lockfile        # Match CI install
 pnpm run dev                          # Vite dev server, port 3000, host 0.0.0.0
-pnpm run build                        # Production build with CSP injection + manual chunks
+pnpm run build                        # Production build with CSP injection + Rolldown codeSplitting
 pnpm run preview                      # Preview production bundle
 pnpm run lint                         # ESLint — 0 warnings allowed (--max-warnings 0)
 pnpm run lint:fix
 pnpm run typecheck                    # tsc --noEmit (strict)
 pnpm run test                         # Vitest watch
 pnpm run test:ci                      # Vitest single run (verbose)
-pnpm run test:coverage                # Vitest with v8 coverage
+pnpm run test:coverage                # Vitest with v8 coverage (CI + ci:local)
 pnpm run test:e2e                     # Playwright (requires `pnpm exec playwright install chromium` first)
 pnpm run test:e2e:ui                  # Playwright UI mode
-pnpm run predeploy                    # lint + typecheck + build (gate before deploy)
+pnpm run ci:local                     # lint + typecheck + test:coverage + build (mirrors ci-cd.yml)
+pnpm run ci:predeploy                 # ci:local + lighthouse:ci (release gate)
+pnpm run predeploy                    # alias for ci:predeploy
 pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist/bundle-stats.html)
 ```
 
@@ -123,7 +125,13 @@ Rolldown `codeSplitting.groups` in `vite.config.ts` (via `resolveVendorChunkName
 
 ## CI/CD
 
-GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse → Pages deploy + Docker push on `main`), `e2e.yml` (Playwright), `codeql.yml` (weekly), `tauri.yml` (desktop on tags), `graphify-graph.yml` (manual). Typecheck is **blocking**. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (script ≈1.5 MB, total ≈3 MB).
+**Reference:** [`docs/CI.md`](docs/CI.md) — workflow map, **`ci:local`** parity, **CI correction loop (OODA)**.
+
+GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → **test:coverage** → build → **blocking Lighthouse** → Pages + Docker on `main`), `e2e.yml` (Playwright), `codeql.yml` (weekly + PR), `tauri-smoke.yml` (Rust smoke), `tauri.yml` (desktop on tags), `graphify-graph.yml` (manual). Shared setup: `.github/actions/setup-node-pnpm`.
+
+**Before done:** `pnpm run ci:local`. **Never** weaken gates to go green (`instructions.md` §6, §13; `.cursor/rules/810-ci-correction-loop.mdc`).
+
+Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (script ≈1.5 MB, total ≈3 MB).
 
 ## Graphify (knowledge graph)
 

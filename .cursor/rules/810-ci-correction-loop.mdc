@@ -1,0 +1,45 @@
+---
+description: Run ci:local before done; fix CI root cause; persist learnings in docs/CI.md — never weaken gates
+globs:
+  - .github/workflows/**
+  - .github/actions/**
+  - apps/web/vitest.config.ts
+  - lighthouserc.json
+  - budget.json
+  - package.json
+alwaysApply: true
+---
+
+# CI-Korrekturschleife (persistent & proaktiv)
+
+Vollständige Referenz: **`docs/CI.md`**. Normativ: **`instructions.md` §13**.
+
+## Vor Abschluss jeder Implementierung
+
+1. `pnpm install --frozen-lockfile` (bei Lockfile- oder Dep-Änderungen).
+2. **`pnpm run ci:local`** — muss grün sein (`lint` → `typecheck` → `test:coverage` → `build`).
+3. UI/Routing/Bundle-Änderungen: zusätzlich **`pnpm run test:e2e`** (Chromium installiert?).
+4. Lighthouse-/Budget-Änderungen: **`pnpm run ci:predeploy`**.
+
+## Bei CI-Fehlern (GitHub Actions)
+
+- **OODA:** Beobachten (Logs) → lokal reproduzieren (gleicher Befehl) → Root Cause fixen → `ci:local` → pushen.
+- **Verboten:** `test.skip`, Assertions abschwächen, `--max-warnings` erhöhen, Coverage/Lighthouse-Schwellen senken, `continue-on-error` für blockierende Gates ohne Maintainer-Freigabe.
+
+## Nach Workflow- oder Gate-Änderungen
+
+Aktualisieren: `docs/CI.md`, `CONTRIBUTING.md` §8, `instructions.md` §13, ggf. `AGENTS.md` / `CLAUDE.md` / `.github/copilot-instructions.md`.
+
+## Proaktiv (auch bei grünem CI)
+
+- CodeQL-Alerts und Dependabot-PRs triagieren.
+- `lighthouserc.json` und `budget.json` gemeinsam pflegen.
+- Wiederkehrende Fehler → Regel hier oder in `800-testing-standards.mdc` festhalten.
+
+<example>
+PR mit Service-Änderung → `pnpm run ci:local` grün → dann pushen und Workflow-Runs prüfen.
+</example>
+
+<example type="invalid">
+CI rot wegen Coverage → Threshold in `vitest.config.ts` von 85 auf 70 senken statt Test schreiben.
+</example>

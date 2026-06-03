@@ -83,3 +83,29 @@ Eine Aufgabe ist erst fertig, wenn:
 - Kurz, praezise, umsetzungsorientiert.
 - Keine Behauptungen ohne Verifikation.
 - Unklarheiten frueh eskalieren statt implizit anzunehmen.
+
+## 13. CI-Korrekturschleife (dauerhaft verbindlich)
+
+Vollstaendige Referenz: **`docs/CI.md`**. Cursor-Regel: **`.cursor/rules/810-ci-correction-loop.mdc`**.
+
+### Lokale Gates (1:1 zu GitHub Actions)
+
+| Script | Inhalt |
+| --- | --- |
+| **`pnpm run ci:local`** | Lint → Typecheck → Coverage → Build (Job `ci` in `ci-cd.yml`) |
+| **`pnpm run ci:predeploy`** | `ci:local` + Lighthouse (voller Release-Gate-Pfad) |
+| **`pnpm run test:e2e`** | Playwright (paralleler Workflow `e2e.yml`) |
+
+### OODA-Schleife (persistent & proaktiv)
+
+1. **Observe:** Vor PR `pnpm run ci:local`; bei UI-Aenderungen zusaetzlich E2E; PR-Workflows auf GitHub pruefen; CodeQL/Dependabot proaktiv sichten.
+2. **Orient:** CI-Fehler lokal mit **demselben Befehl** reproduzieren; Root Cause vor Symptom-Fix.
+3. **Decide:** Gates nicht abschwaechen (`test.skip`, Coverage senken, `--max-warnings` erhoehen, `continue-on-error` ohne Freigabe).
+4. **Act:** Fix + Regressionstest → `ci:local` → Push → CI erneut pruefen.
+5. **Persist:** Learnings in `docs/CI.md`, `.cursor/rules/`, ggf. `SYSTEM_AUDIT` dokumentieren.
+
+### Agent-Pflicht vor „fertig“
+
+- `pnpm install --frozen-lockfile` bei Dep-/Lockfile-Aenderungen.
+- **`pnpm run ci:local`** muss gruen sein; Ergebnis im PR/Commit-Kontext nennen.
+- Workflow-Aenderungen: `docs/CI.md` + `CONTRIBUTING.md` §8 + diese Sektion aktualisieren.

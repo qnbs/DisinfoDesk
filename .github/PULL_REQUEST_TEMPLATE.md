@@ -19,13 +19,11 @@
 
 ## Tested
 
-<!-- How did you test this? Mark all that apply -->
+<!-- How did you test this? Mark all that apply. Prefer `pnpm run ci:local` — see docs/CI.md -->
 
-- [ ] `pnpm run lint` clean
-- [ ] `pnpm run typecheck` clean
-- [ ] `pnpm run test:ci` passes
+- [ ] `pnpm run ci:local` passes (lint → typecheck → test:coverage → build)
 - [ ] `pnpm run test:e2e` passes (for UI/routing changes)
-- [ ] `pnpm run build` succeeds
+- [ ] `pnpm run ci:predeploy` passes (for Lighthouse/bundle budget changes)
 - [ ] Manually tested in Chrome
 - [ ] Manually tested in one other browser (Firefox / Safari / Edge)
 - [ ] For UI: respects `prefers-reduced-motion`

@@ -26,16 +26,19 @@ Single primary runnable product: **DisinfoDesk PWA** (`apps/web/`). No in-repo b
 
 ### Standard verification commands
 
-See `CONTRIBUTING.md` §3. Typical gate:
+See `CONTRIBUTING.md` §3 and **`docs/CI.md`** (CI correction loop). **Before marking work done, run:**
 
 ```bash
-pnpm run lint
-pnpm run typecheck
-pnpm run test:ci
-pnpm run build
+pnpm install --frozen-lockfile   # when deps/lockfile changed
+pnpm run ci:local                # lint → typecheck → test:coverage → build
 ```
 
-E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
+Optional by change type:
+
+```bash
+pnpm run test:e2e                # UI/routing (after playwright install)
+pnpm run ci:predeploy            # + Lighthouse (release / bundle budget changes)
+```
 
 ### Non-obvious gotchas
 
@@ -47,6 +50,7 @@ E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 - **AI providers:** six values — `gemini`, `xai`, `anthropic`, `ollama`, `local`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
 - **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `pnpm run dev` binds `0.0.0.0:3000`.
 - **Playwright browsers** are not installed by `pnpm install`; run `pnpm exec playwright install chromium` before E2E.
+- **CI correction loop:** run `pnpm run ci:local` before done; see `docs/CI.md` and `.cursor/rules/810-ci-correction-loop.mdc`.
 
 ### Optional (out of default cloud scope)
 

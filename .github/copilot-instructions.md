@@ -54,12 +54,12 @@ Use `useAppDispatch` / `useAppSelector` from `apps/web/store/hooks.ts`.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run lint          # ESLint --max-warnings 0
-pnpm run typecheck
-pnpm run test:ci     # CI adds --coverage
-pnpm run build       # output: apps/web/dist/
-pnpm run test:e2e    # Playwright — config: apps/web/playwright.config.ts
+pnpm run ci:local      # lint → typecheck → test:coverage → build (run before PR done)
+pnpm run test:e2e      # Playwright — config: apps/web/playwright.config.ts
+pnpm run ci:predeploy  # ci:local + Lighthouse (release / budget changes)
 ```
+
+**CI correction loop:** [`docs/CI.md`](../docs/CI.md), [`instructions.md`](../instructions.md) §13, rule **810-ci-correction-loop.mdc**.
 
 **Vendor code splitting** (`vite.config.ts` → `build.rolldownOptions.output.codeSplitting`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`
 

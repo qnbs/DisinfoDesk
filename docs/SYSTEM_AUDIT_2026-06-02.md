@@ -2,7 +2,7 @@
 
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
-**Last updated:** 2026-06-02 (post #80 coverage.include scope)
+**Last updated:** 2026-06-02 (post #81 CI correction loop)
 
 ## Executive Summary
 
@@ -33,6 +33,7 @@ The repo is production-ready for the PWA path: TypeScript 6, Vite 8 Rolldown `co
 | CodeQL hygiene (#78) | Alerts #105–#108: legacy `coverage/` removed from git; Markdown table escaping in `audit-content.mjs`; unused import in `extract-locales.mjs`; CodeQL `paths-ignore` for coverage caches |
 | TypeScript 6 + Rolldown (#77) | TS `~6.0.3`; `baseUrl` removed; `rolldownOptions.output.codeSplitting` replaces deprecated `manualChunks`; Dependabot TS-major ignore lifted |
 | Coverage include scope (#80) | Vitest 4 `coverage.include` (replaces removed `coverage.all`); CSP + `useDomainTranslation` tests; workers excluded (E2E) |
+| CI correction loop (#81) | `ci:local`/`ci:predeploy`; composite `setup-node-pnpm`; `docs/CI.md` + rule `810`; E2E artifact path fix; OODA in `instructions.md` §13 |
 | P2 UX persist | `activeFileId` + `settings.activeTab` whitelisted; LocalFallbackPanel download progress |
 | Docs | README/AGENTS/CLAUDE/copilot/INDEX aligned to `apps/web/` + i18n + 6 providers |
 
@@ -78,6 +79,7 @@ All P2 items complete (persist fields, Transformers UX, privacy versioning).
 - CodeQL hygiene ✓
 - TypeScript 6 + Rolldown codeSplitting ✓
 - Coverage include scope (Vitest 4) ✓
+- CI correction loop (OODA, `docs/CI.md`) ✓
 
 ## Content inventory (source of truth)
 

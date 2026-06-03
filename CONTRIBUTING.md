@@ -61,10 +61,13 @@ pnpm run test:e2e     # optional: Playwright (requires browsers installed)
 Before pushing:
 
 ```bash
-pnpm run lint && pnpm run typecheck && pnpm run test:ci
+pnpm run ci:local    # lint → typecheck → test:coverage → build (mirrors ci-cd.yml job `ci`)
 ```
 
-For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible.
+For UI/routing changes, also run **`pnpm run test:e2e`** when feasible.  
+Full release gate (incl. Lighthouse): **`pnpm run ci:predeploy`** (alias: `pnpm run predeploy`).
+
+See **[`docs/CI.md`](docs/CI.md)** for the persistent **CI correction loop** (OODA) and workflow map.
 
 ---
 
@@ -105,7 +108,7 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 | Layer | Command | Notes |
 | --- | --- | --- |
 | **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
-| **Coverage** | `pnpm run test:coverage` | Artefakt unter `apps/web/coverage/`; CI: `pnpm run test:ci -- --coverage`. |
+| **Coverage** | `pnpm run test:coverage` | Artefakt unter `apps/web/coverage/`; CI und `ci:local` nutzen dasselbe Script. |
 | **E2E** | `pnpm run test:e2e` | Playwright unter `apps/web/e2e/`; Config `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
@@ -131,17 +134,31 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 
 ## 8. CI/CD expectations
 
+**Canonical reference:** [`docs/CI.md`](docs/CI.md) — workflow map, local gate parity, **CI correction loop (OODA)**, agent duties.
+
 Workflows under [`.github/workflows/`](.github/workflows/):
 
 | Workflow | Trigger | Role |
 | --- | --- | --- |
-| **`ci-cd.yml`** | `push`/`pull_request` to `main` | Lint (**0 warnings**), **typecheck**, unit tests + coverage, **production build**, Lighthouse, Docker push + Pages deploy on `main`. |
-| **`e2e.yml`** | same | Playwright E2E. |
-| **`codeql.yml`** | same + weekly | Static analysis. |
-| **`tauri.yml`** | tags `v*` / manual | Desktop builds. |
-| **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact — see Graphify docs. |
+| **`ci-cd.yml`** | `push`/`pull_request` to `main` | Lint (**0 warnings**), **typecheck**, **`test:coverage`**, **production build**, **blocking Lighthouse**, Docker push + Pages deploy on `main`; PR docker-smoke |
+| **`e2e.yml`** | same | Playwright E2E (Chromium); report under `apps/web/playwright-report/` |
+| **`codeql.yml`** | same + weekly Mon 04:00 UTC | Static analysis (`security-extended,security-and-quality`) |
+| **`tauri-smoke.yml`** | same | Linux Tauri `cargo check` + `cargo test` |
+| **`tauri.yml`** | tags `v*` / manual | Desktop release builds |
+| **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact |
 
-Typecheck in **`ci-cd.yml`** is **blocking** (exit code must be 0).
+**Local parity scripts** (root `package.json`):
+
+| Script | Mirrors |
+| --- | --- |
+| `pnpm run ci:local` | `ci-cd.yml` job `ci` (without Lighthouse upload) |
+| `pnpm run ci:predeploy` / `predeploy` | `ci:local` + `lighthouse:ci` |
+
+Shared setup: [`.github/actions/setup-node-pnpm`](.github/actions/setup-node-pnpm/action.yml) — `pnpm install --frozen-lockfile`.
+
+Typecheck and coverage thresholds in **`ci-cd.yml`** are **blocking** (exit code must be 0).
+
+**Correction loop:** Observe → Orient → Decide → Act → Persist. Never weaken gates to go green. See [`instructions.md`](instructions.md) §13 and [`.cursor/rules/810-ci-correction-loop.mdc`](.cursor/rules/810-ci-correction-loop.mdc).
 
 ---
 
@@ -191,7 +208,8 @@ Kurzfassung der gleichen Regeln:
 
 - **Leitdokumente:** [`docs/INDEX.md`](docs/INDEX.md) → dort alle zentralen Links; operativ [`instructions.md`](instructions.md), strategisch [`PRD.md`](PRD.md).
 - **Toolchain:** Node **≥ 22.11**, **pnpm 11**, Installation mit `pnpm install --frozen-lockfile`.
-- **Qualität vor PR:** `pnpm run lint && pnpm run typecheck && pnpm run test:ci`; bei UI-Änderungen möglichst auch `pnpm run test:e2e`.
+- **Qualität vor PR:** `pnpm run ci:local`; bei UI-Änderungen möglichst auch `pnpm run test:e2e`; Release: `pnpm run ci:predeploy`.
+- **CI-Korrekturschleife:** [`docs/CI.md`](docs/CI.md), [`instructions.md`](instructions.md) §13.
 - **TypeScript:** strikt (`strict: true`); Test- und Vitest-Konfigurationsdateien sind aus `tsc` ausgeschlossen — siehe §4.
 - **ESLint:** **null Warnungen** (`--max-warnings 0`).
 - **Lighthouse:** [`lighthouserc.json`](lighthouserc.json) und [`budget.json`](budget.json) zusammen pflegen (§7).

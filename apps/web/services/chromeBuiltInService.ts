@@ -234,7 +234,7 @@ export async function* streamChromeBuiltInChat(
       yield sanitizeAIOutput(text);
     }
   } finally {
-    trackCost('chrome', modelId, message, fullResponse, 'chrome-chat');
+    trackCost({ provider: 'chrome', model: modelId, input: message, output: fullResponse, endpoint: 'chrome-chat' });
   }
 }
 
@@ -246,6 +246,6 @@ export async function generateChromeBuiltInText(
   const guarded = guardPromptInput(prompt, 8000);
   const session = await createChromeSession(language, modelId);
   const text = await session.prompt(guarded.sanitized, { signal: AbortSignal.timeout(120000) });
-  trackCost('chrome', modelId, prompt, text, 'chrome-generate');
+  trackCost({ provider: 'chrome', model: modelId, input: prompt, output: text, endpoint: 'chrome-generate' });
   return sanitizeAIOutput(text);
 }

@@ -14,8 +14,7 @@ import type {
 import { dbService } from './dbService';
 import { wrapUserContent, sanitizeAIOutput } from './aiGuardService';
 import { callProvider } from './aiProviderService';
-import { checkRateLimit, trackCost } from './aiCostService';
-import { analyzeTheoryLocally, generateSatireLocally } from './localFallbackService';
+import { checkRateLimit } from './aiCostService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
   validateTheoryAnalysis,
@@ -24,9 +23,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
-import { mustBeReported } from '../utils/providerErrors';
-import { noticeSources, normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
-import { DEFAULT_MODELS } from '../config/aiModels';
+import { normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
 import { promptLangLabel, translate } from '../i18n/translate';
 
 /** The SDK is large and needed only for a request, so it is not part of the start of the app. */
@@ -146,19 +143,6 @@ async function analyzeTheoryViaProviders(
     return parseTheoryJson(theory, text);
   }
 
-  if (config.provider === 'local') {
-    const local = await analyzeTheoryLocally(theory.title, theory.shortDescription, language);
-    trackCost('local', DEFAULT_MODELS.local, theory.title, local.fullDescription, 'analyzeTheory');
-    return {
-      ...theory,
-      fullDescription: sanitizeAIOutput(local.fullDescription),
-      originStory: sanitizeAIOutput(local.originStory),
-      debunking: sanitizeAIOutput(local.debunking),
-      scientificConsensus: sanitizeAIOutput(local.scientificConsensus),
-      sources: noticeSources(local.sources),
-    };
-  }
-
   const result = await callProvider(
     config.provider,
     [{ role: 'user', content: prompt }],
@@ -194,41 +178,17 @@ export async function analyzeTheoryRouted(
     }
   }
 
-  try {
-    if (config.provider === 'gemini') {
-      const result = await (await gemini()).analyzeTheoryWithGemini(theory, language, {
-        model: config.model,
-        thinkingBudget: config.thinkingBudget,
-        forceRefresh: config.forceRefresh,
-      });
-      return result;
-    }
-
-    const result = await analyzeTheoryViaProviders(theory, language, config);
-    await persistAnalysis(theory, language, result);
-    return result;
-  } catch (error) {
-    if (mustBeReported(error)) throw error;
-
-    if (config.provider !== 'local') {
-      try {
-        const local = await analyzeTheoryLocally(theory.title, theory.shortDescription, language);
-        const fallback: TheoryDetail = {
-          ...theory,
-          fullDescription: sanitizeAIOutput(local.fullDescription),
-          originStory: sanitizeAIOutput(local.originStory),
-          debunking: sanitizeAIOutput(local.debunking),
-          scientificConsensus: sanitizeAIOutput(local.scientificConsensus),
-          sources: noticeSources(local.sources),
-        };
-        await persistAnalysis(theory, language, fallback);
-        return fallback;
-      } catch {
-        /* fall through */
-      }
-    }
-    throw error;
+  if (config.provider === 'gemini') {
+    return (await gemini()).analyzeTheoryWithGemini(theory, language, {
+      model: config.model,
+      thinkingBudget: config.thinkingBudget,
+      forceRefresh: config.forceRefresh,
+    });
   }
+
+  const result = await analyzeTheoryViaProviders(theory, language, config);
+  await persistAnalysis(theory, language, result);
+  return result;
 }
 
 export async function generateSatireRouted(
@@ -240,39 +200,28 @@ export async function generateSatireRouted(
     return await (await gemini()).generateSatireTheory(language, options);
   }
 
-  try {
-    checkRateLimit(config.provider);
-    const prompt = buildSatirePrompt(language, options);
+  checkRateLimit(config.provider);
+  const prompt = buildSatirePrompt(language, options);
 
-    if (config.provider === 'chrome') {
-      const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-      const text = await generateChromeBuiltInText(prompt, language, modelId);
-      return validateSatireResponse(JSON.parse(cleanJsonOutput(text)));
-    }
-
-    if (config.provider === 'local') {
-      const local = await generateSatireLocally(options?.topic || 'Office Supplies', language);
-      return { title: local.title, content: local.content };
-    }
-
-    const result = await callProvider(
-      config.provider,
-      [{ role: 'user', content: prompt }],
-      {
-        model: config.model,
-        temperature: 0.85,
-        maxTokens: 2048,
-        responseFormat: 'json',
-        thinkingBudget: config.thinkingBudget,
-        ollamaEndpoint: config.ollamaEndpoint,
-      }
-    );
-    return validateSatireResponse(JSON.parse(cleanJsonOutput(result.text)));
-  } catch (error) {
-    if (mustBeReported(error)) throw error;
-    const local = await generateSatireLocally(options?.topic || 'Office Supplies', language);
-    return { title: local.title, content: local.content };
+  if (config.provider === 'chrome') {
+    const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
+    const text = await generateChromeBuiltInText(prompt, language, modelId);
+    return validateSatireResponse(JSON.parse(cleanJsonOutput(text)));
   }
+
+  const result = await callProvider(
+    config.provider,
+    [{ role: 'user', content: prompt }],
+    {
+      model: config.model,
+      temperature: 0.85,
+      maxTokens: 2048,
+      responseFormat: 'json',
+      thinkingBudget: config.thinkingBudget,
+      ollamaEndpoint: config.ollamaEndpoint,
+    }
+  );
+  return validateSatireResponse(JSON.parse(cleanJsonOutput(result.text)));
 }
 
 export async function enhanceTheoryContentRouted(
@@ -287,25 +236,17 @@ export async function enhanceTheoryContentRouted(
   }
 
   const langLabel = promptLangLabel(language);
-  let prompt = '';
-
-  if (mode === 'EXPAND') {
-    prompt = translate('services.prompts.enhanceExpandRouted', {
+  const theory = wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200);
+  const prompts = {
+    EXPAND: () => translate('services.prompts.enhanceExpandRouted', {
       title: wrapUserContent('TITLE', currentTitle, 200),
       draft: wrapUserContent('DRAFT', currentDesc, 2000),
       langLabel,
-    }, language);
-  } else if (mode === 'RED_TEAM') {
-    prompt = translate('services.prompts.enhanceRedTeamRouted', {
-      theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
-      langLabel,
-    }, language);
-  } else {
-    prompt = translate('services.prompts.enhanceTagsRouted', {
-      theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
-      langLabel,
-    }, language);
-  }
+    }, language),
+    RED_TEAM: () => translate('services.prompts.enhanceRedTeamRouted', { theory, langLabel }, language),
+    TAGS: () => translate('services.prompts.enhanceTagsRouted', { theory, langLabel }, language),
+  };
+  const prompt = prompts[mode]();
 
   checkRateLimit(config.provider);
 
@@ -321,20 +262,6 @@ export async function enhanceTheoryContentRouted(
       }
     }
     return sanitizeAIOutput(text);
-  }
-
-  if (config.provider === 'local') {
-    const local = await import('./localFallbackService').then((m) =>
-      m.generateTextLocally(prompt, 512)
-    );
-    if (mode === 'TAGS') {
-      try {
-        return validateEnhanceTags(JSON.parse(cleanJsonOutput(local.text)));
-      } catch {
-        return [];
-      }
-    }
-    return sanitizeAIOutput(local.text);
   }
 
   const result = await callProvider(

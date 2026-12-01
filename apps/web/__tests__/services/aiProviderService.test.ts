@@ -9,10 +9,6 @@ vi.mock('../../services/secureApiKeyService', () => ({
   },
 }));
 
-vi.mock('../../services/localFallbackService', () => ({
-  generateTextLocally: vi.fn().mockResolvedValue({ text: 'local answer', model: 'local-fallback' }),
-  getLocalFallbackStatus: vi.fn().mockReturnValue({ available: true, modelsLoaded: [], loading: false }),
-}));
 
 vi.mock('../../services/chromeBuiltInService', () => ({
   generateChromeBuiltInText: vi.fn().mockResolvedValue('chrome answer'),
@@ -25,7 +21,6 @@ vi.mock('../../services/aiCostService', () => ({
 }));
 
 import { secureApiKeyService } from '../../services/secureApiKeyService';
-import { generateTextLocally } from '../../services/localFallbackService';
 
 describe('aiProviderService', () => {
   beforeEach(() => {
@@ -41,13 +36,6 @@ describe('aiProviderService', () => {
       await expect(
         callProvider('gemini', [{ role: 'user', content: 'hi' }])
       ).rejects.toThrow(/GEMINI_USE_NATIVE_SDK/);
-    });
-
-    it('routes local provider through generateTextLocally', async () => {
-      const result = await callProvider('local', [{ role: 'user', content: 'hello' }]);
-      expect(generateTextLocally).toHaveBeenCalled();
-      expect(result.provider).toBe('local');
-      expect(result.text).toContain('local answer');
     });
 
     it('throws when xai key is missing', async () => {
@@ -208,11 +196,6 @@ describe('aiProviderService', () => {
       expect(result.error).toBe('INVALID_KEY');
     });
 
-    it('checks local fallback availability', async () => {
-      const result = await testProviderConnection('local');
-      expect(result.ok).toBe(true);
-    });
-
     it('validates gemini key via secureApiKeyService', async () => {
       const result = await testProviderConnection('gemini', 'AIza-test-key');
       expect(result.ok).toBe(true);
@@ -247,7 +230,7 @@ describe('aiProviderService', () => {
     it('does not list models without a key, or for on-device providers', async () => {
       vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue(null);
       const fetchSpy = vi.spyOn(globalThis, 'fetch');
-      for (const provider of ['anthropic', 'xai', 'local', 'chrome'] as const) {
+      for (const provider of ['anthropic', 'xai', 'chrome'] as const) {
         await expect(listAvailableModels(provider)).resolves.toBeNull();
       }
       expect(fetchSpy).not.toHaveBeenCalled();

@@ -19,7 +19,6 @@ const CHUNKS: Record<string, (string | RegExp)[]> = {
     'jspdf', 'html2canvas', 'canvg', 'core-js', 'pako', 'fast-png', 'iobuffer', 'fflate', 'svg-pathdata', 'rgbcolor',
     'stackblur-canvas', 'css-line-break', 'raf', 'performance-now', '@babel/runtime',
   ],
-  'vendor-transformers': ['@xenova/transformers', '@huggingface/jinja', /^onnxruntime/],
 };
 
 /** Helpers of the compiler that modules of any chunk can need. */

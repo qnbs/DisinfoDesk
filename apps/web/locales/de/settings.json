@@ -168,9 +168,6 @@
     "notConfigured": "Nicht konfiguriert",
     "encryptedInKeyVault": "🔐 Verschlüsselt im KeyVault",
     "keyVaultBadge": "🔐 KeyVault",
-    "noApiKeyBannerTitle": "Kein API-Key? Kein Problem!",
-    "noApiKeyBannerDesc": "Nutze die Browser-KI kostenlos und ohne Registrierung — direkt lokal auf deinem Gerät.",
-    "activate": "Aktivieren",
     "securityNotice": "🔒 Sicherheitshinweis: Der API-Key wird ausschließlich lokal in einem dedizierten IndexedDB-KeyVault gespeichert und mit AES-256-GCM verschlüsselt. Niemals im Quellcode, in .env oder in localStorage.",
     "geminiRecommendation": "💡 Empfehlung: Erstelle einen dedizierten API-Key in Google AI Studio, beschränke ihn auf deine Domain (*.github.io) und aktiviere Rate-Limits.",
     "showApiKey": "API-Key anzeigen",
@@ -205,17 +202,6 @@
   },
   "neural": {
     "noApiKey": "Kein API-Key",
-    "localTitle": "Browser-KI — Kein API-Key erforderlich",
-    "localDesc": "KI-Modelle laufen direkt im Browser via WebAssembly (Transformers.js). Keine Daten verlassen dein Gerät. Modelle werden beim ersten Aufruf heruntergeladen und im Browser gecacht.",
-    "statPrivate": "Privat",
-    "statCost": "Kosten",
-    "statCapable": "Fähig",
-    "localNote": "⚠️ Hinweis: Lokale Modelle sind kleiner als Cloud-KI und liefern einfachere Ergebnisse. Für beste Qualität, nutze einen Cloud-Provider mit API-Key.",
-    "modelDownload": "Modell-Download",
-    "preloadModels": "Modelle vorladen",
-    "modelsReady": "{{count}} Modell(e) lokal gecacht",
-    "localAvailable": "WebAssembly-Laufzeit bereit — Modelle werden beim ersten Aufruf geladen (~200 MB).",
-    "localUnavailable": "Lokale Inferenz nicht verfügbar (WebAssembly oder Worker fehlt).",
     "advancedParams": "Erweiterte KI-Parameter",
     "modelReplaced": "Das Modell {{from}} wird vom Anbieter nicht mehr angeboten und wurde durch {{to}} ersetzt.",
     "price": "{{input}} $ Eingabe, {{output}} $ Ausgabe je Million Token (Stand {{date}})",
@@ -226,7 +212,8 @@
       "low": "niedrig",
       "medium": "mittel",
       "high": "hoch"
-    }
+    },
+    "onDeviceRemoved": "Die KI auf dem Gerät (Transformers.js) wurde entfernt, weil sie nicht funktionierte. Als Anbieter ist jetzt „Chrome Built-in“ ausgewählt, das ebenfalls nichts überträgt. Cloud-Anbieter werden nie von selbst ausgewählt."
   },
   "backup": {
     "never": "Nie",

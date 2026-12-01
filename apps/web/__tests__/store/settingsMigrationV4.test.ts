@@ -38,6 +38,14 @@ describe('settings migration v3 to v4', () => {
     expect(logs).toEqual([]);
   });
 
+  // Somebody who chose a provider that transmits nothing must not end up with one that does.
+  it.each(['local-phi3', 'local-distilbart', '', 'gemini-3.8-flash'])('replaces the on-device provider by another one on the device (%s)', (aiModelVersion) => {
+    const { config, logs } = migrate({ aiProvider: 'local', aiModelVersion });
+    expect(config).toMatchObject({ aiProvider: 'chrome', aiModelVersion: 'chrome-gemini-nano' });
+    expect(logs).toHaveLength(1);
+    expect(logs[0].message).toMatch(/Transformers\.js/);
+  });
+
   it('keeps at most 50 log entries', () => {
     const logs = Array.from({ length: 50 }, (_, i) => ({ id: String(i), message: '', timestamp: '', type: 'info' }));
     expect(migrate({ aiModelVersion: 'gemini-3.1-pro' }, { logs }).logs).toHaveLength(50);

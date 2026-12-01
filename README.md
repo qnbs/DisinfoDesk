@@ -67,7 +67,7 @@ A **Progressive Web App** for analyzing disinformation, conspiracy theories, and
 | Category | Highlights |
 | --- | --- |
 | **Analysis** | 76 hand-curated conspiracy theories across 5 categories, dual-language (EN/DE), custom theory editor, fact-check wizard with PDF export |
-| **AI Providers** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (local LLMs), Transformers.js (on-device fallback), Chrome Built-in AI (Gemini Nano) |
+| **AI Providers** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (local LLMs), Chrome Built-in AI (Gemini Nano) |
 | **Chat** | Context-aware debunk chat with Dr. Veritas AI, streaming responses, conversation history, live sessions |
 | **Simulation** | Real-time virality simulation via Web Workers, force-directed network graph (D3.js), undo/redo timeline (50 frames) |
 | **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; 28 author profiles (deceased people only; profiles of living people are hidden until reviewed) with network visualization |
@@ -103,7 +103,6 @@ React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Too
 | **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-4.3, grok-4.7 |
 | **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
 | **Ollama (Local)** | No key needed | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
-| **Local (Transformers.js)** | No key needed | Built-in fallback | On-device text (no API key) |
 | **Chrome Built-in AI** | No key needed | Chrome 138+ with flags | Gemini Nano (on-device) |
 
 All keys are stored encrypted (AES-256-GCM) in a separate IndexedDB database, never in source code, `.env` or localStorage. What this does not protect against is described in [SECURITY.md](SECURITY.md).
@@ -182,7 +181,7 @@ DisinfoDesk/
 
 | Topic | Detail |
 | --- | --- |
-| **Vendor code splitting** | Rolldown `codeSplitting.groups` from `config/vendorChunks.ts` — vendor-react, vendor-i18n, vendor-validation, vendor-base, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
+| **Vendor code splitting** | Rolldown `codeSplitting.groups` from `config/vendorChunks.ts` — vendor-react, vendor-i18n, vendor-validation, vendor-base, vendor-ai, vendor-charts, vendor-pdf |
 | **Lazy routes** | 20+ routes via `React.lazy()` + `Suspense` |
 | **Tree shaking** | Vite + SWC dead-code elimination |
 | **Assets** | Gzip/Brotli compression; image caching (Cache-First, 120 entries, 60-day TTL) |
@@ -236,7 +235,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | Kategorie | Highlights |
 | --- | --- |
 | **Analyse** | 76 hand-kuratierte Verschwörungstheorien in 5 Kategorien, zweisprachig (EN/DE), eigener Theorie-Editor, Faktencheck-Assistent mit PDF-Export |
-| **KI-Anbieter** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokale LLMs), Transformers.js (On-Device-Fallback), Chrome Built-in AI (Gemini Nano) |
+| **KI-Anbieter** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokale LLMs), Chrome Built-in AI (Gemini Nano) |
 | **Chat** | Kontextbezogener Debunk-Chat mit Dr. Veritas KI, Streaming-Antworten, Konversationsverlauf, Live-Sessions |
 | **Simulation** | Echtzeit-Viralitätssimulation über Web Workers, Force-Directed-Graph (D3.js), Undo/Redo (50 Frames) |
 | **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; 28 Autorenprofile (nur Verstorbene; Profile lebender Personen sind bis zur Prüfung ausgeblendet) mit Netzwerk-Visualisierung |
@@ -270,7 +269,6 @@ React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Too
 | **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-4.3, grok-4.7 |
 | **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
 | **Ollama (Lokal)** | Kein Key nötig | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
-| **Lokal (Transformers.js)** | Kein Key nötig | Eingebauter Fallback | On-Device-Text (ohne API-Key) |
 | **Chrome Built-in AI** | Kein Key nötig | Chrome 138+ mit Flags | Gemini Nano (On-Device) |
 
 Alle Keys werden verschlüsselt (AES-256-GCM) in einer eigenen IndexedDB-Datenbank gespeichert. Wovor das nicht schützt, steht in [SECURITY.md](SECURITY.md).
@@ -327,7 +325,7 @@ pnpm run graphify:update   # graphify-out/ aktualisieren (CLI graphify)
 
 | Thema | Detail |
 | --- | --- |
-| **Vendor-Code-Splitting** | Rolldown `codeSplitting` — vendor-react, vendor-i18n, vendor-validation, vendor-base, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
+| **Vendor-Code-Splitting** | Rolldown `codeSplitting` — vendor-react, vendor-i18n, vendor-validation, vendor-base, vendor-ai, vendor-charts, vendor-pdf |
 | **Lazy Routes** | 20+ Routen mit `React.lazy()` + `Suspense` |
 | **CSS** | Tailwind CSS v4 (`@tailwindcss/vite`) |
 | **CI/CD** | Lint → Typecheck → Tests → Build → Lighthouse → Deploy auf GitHub Pages (`main`); Docker-Push auf `main` — siehe [`.github/workflows/`](.github/workflows/) |

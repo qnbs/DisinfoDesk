@@ -14,7 +14,7 @@ Offline-first **PWA** (React 19, TypeScript strict, Vite 6 + SWC): Verschwörung
 | UI | React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Hash-Router (`createHashRouter`) |
 | State | Redux Toolkit, RTK Query, redux-persist, redux-undo |
 | Daten | IndexedDB über `apps/web/services/dbService.ts` (Gzip, AES-GCM), KeyVault `secureApiKeyService.ts` |
-| KI | `@google/genai`, `aiProviderService.ts`, lokaler Fallback (`@xenova/transformers`), Zod-Validierung |
+| KI | `@google/genai`, `aiProviderService.ts`, Zod-Validierung |
 | Build | Root-Skripte → `apps/web/vite.config.ts`, Ausgabe `apps/web/dist`, `base` für GitHub Pages |
 | Tests | Vitest (`apps/web/__tests__`), Playwright (`apps/web/e2e`) |
 | Desktop | optional `src-tauri/` (Tauri v2) |

@@ -66,7 +66,6 @@
         "Anthropic Claude API (api.anthropic.com) — wenn konfiguriert",
         "Ollama (lokaler Endpunkt) — wenn konfiguriert",
         "Chrome Built-in AI (lokal im Browser) — keine externe Verbindung",
-        "Hugging Face (huggingface.co) — wenn die KI auf dem Gerät ihr Modell lädt: wenn du sie als Anbieter wählst, sie vorlädst oder wenn ein anderer Anbieter ausfällt und die App auf sie ausweicht",
         "GitHub Pages (Hosting der Web-App) — GitHub erhält deine IP-Adresse und führt Webserver-Logs"
       ]
     },

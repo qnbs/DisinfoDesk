@@ -48,14 +48,14 @@ describe('aiCostService', () => {
 
     it('does not invent a price for an unknown model', () => {
       expect(calculateCost('anthropic', 'claude-future-9', 1_000_000, 1_000_000)).toBeNull();
-      expect(trackCost('anthropic', 'claude-future-9', 'in', 'out').costUSD).toBeNull();
+      expect(trackCost({ provider: 'anthropic', model: 'claude-future-9', input: 'in', output: 'out' }).costUSD).toBeNull();
       expect(getCostSummary()).toMatchObject({ sessionCostUSD: 0, totalCalls: 1, callsWithoutPrice: 1 });
     });
   });
 
   describe('trackCost and getCostSummary', () => {
     it('records session and lifetime costs', () => {
-      trackCost('xai', 'grok-4.3', 'input text', 'output text', 'test');
+      trackCost({ provider: 'xai', model: 'grok-4.3', input: 'input text', output: 'output text', endpoint: 'test' });
       const summary = getCostSummary();
       expect(summary.totalCalls).toBe(1);
       expect(summary.byProvider.xai?.calls).toBe(1);
@@ -71,7 +71,7 @@ describe('aiCostService', () => {
     it('warns at 80% of budget', () => {
       // A model whose price does not change with the date: 1000 + 1000 tokens cost $0.012.
       for (let i = 0; i < 10; i++) {
-        trackCost('anthropic', 'claude-sonnet-5-5', 'x'.repeat(3500), 'y'.repeat(3500));
+        trackCost({ provider: 'anthropic', model: 'claude-sonnet-5-5', input: 'x'.repeat(3500), output: 'y'.repeat(3500) });
       }
       const result = checkBudget(0.14);
       expect(result.ok).toBe(true);
@@ -81,7 +81,7 @@ describe('aiCostService', () => {
 
   describe('resetSessionCosts', () => {
     it('clears session entries', () => {
-      trackCost('gemini', 'gemini-3.8-flash', 'a', 'b');
+      trackCost({ provider: 'gemini', model: 'gemini-3.8-flash', input: 'a', output: 'b' });
       resetSessionCosts();
       expect(getCostSummary().totalCalls).toBe(0);
     });

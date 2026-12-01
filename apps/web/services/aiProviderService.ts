@@ -13,7 +13,6 @@ import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateProviderResponse } from './aiValidationSchemas';
-import { generateTextLocally, getLocalFallbackStatus } from './localFallbackService';
 import { generateChromeBuiltInText, testChromeBuiltInConnection, type ChromeModelId } from './chromeBuiltInService';
 
 export type { ProviderChatMessage, ProviderConfig };
@@ -82,7 +81,7 @@ async function requestText(provider: HttpProvider, messages: ProviderChatMessage
 async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
   const model = resolveModel(provider, config.model);
   const text = await requestText(provider, messages, config, model);
-  trackCost(provider, model, messages.map(({ content }) => content).join('\n'), text, 'callProvider');
+  trackCost({ provider, model, input: messages.map(({ content }) => content).join('\n'), output: text, endpoint: 'callProvider' });
   const response: ProviderResponse = { text: sanitizeAIOutput(text), provider, model };
   return validateProviderResponse(response) || response;
 }
@@ -95,11 +94,6 @@ async function callChrome(messages: ProviderChatMessage[], config: CallConfig): 
   const model = resolveModel('chrome', config.model);
   const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId);
   return { text: sanitizeAIOutput(text), provider: 'chrome', model };
-}
-
-async function callLocal(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
-  const { text, model } = await generateTextLocally(asPrompt(messages), config.maxTokens ?? 512);
-  return { text: sanitizeAIOutput(text), provider: 'local', model };
 }
 
 // --- Unified provider call ---
@@ -118,7 +112,6 @@ export async function callProvider(
   switch (provider) {
     case 'gemini': throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
     case 'chrome': return callChrome(guarded, config);
-    case 'local': return callLocal(guarded, config);
     default: return callHttp(provider, guarded, config);
   }
 }
@@ -154,10 +147,6 @@ async function testHttpProvider(provider: HttpProvider, credentials: Credentials
   return { ok: false, error: resp.status === 401 ? 'INVALID_KEY' : `HTTP_${resp.status}` };
 }
 
-function testLocalProvider(): ConnectionResult {
-  return getLocalFallbackStatus().available ? { ok: true } : { ok: false, error: 'WEBASSEMBLY_NOT_SUPPORTED' };
-}
-
 export async function testProviderConnection(
   provider: AIProvider,
   apiKey?: string,
@@ -166,7 +155,6 @@ export async function testProviderConnection(
   try {
     switch (provider) {
       case 'gemini': return apiKey ? await secureApiKeyService.testApiKey(apiKey) : { ok: false, error: 'NO_KEY' };
-      case 'local': return testLocalProvider();
       case 'chrome': return await testChromeBuiltInConnection('en');
       default: return await testHttpProvider(provider, { apiKey, ollamaEndpoint });
     }
@@ -188,7 +176,7 @@ async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Cred
 
 /** The models available to the user right now, or null if that is not known. */
 export async function listAvailableModels(provider: AIProvider, ollamaEndpoint?: string): Promise<string[] | null> {
-  if (provider === 'local' || provider === 'chrome') return null;
+  if (provider === 'chrome') return null;
   if (provider === 'ollama') return listModels(provider, { ollamaEndpoint });
   const apiKey = await storedKey[provider]();
   return apiKey ? listModels(provider, { apiKey }) : null;

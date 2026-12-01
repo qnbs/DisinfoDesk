@@ -246,7 +246,7 @@ export function validateTheoryEnrichment(data: unknown): ValidatedTheoryEnrichme
 
 export const ProviderResponseSchema = z.object({
   text: z.string(),
-  provider: z.enum(['gemini', 'xai', 'anthropic', 'ollama', 'local', 'chrome']),
+  provider: z.enum(['gemini', 'xai', 'anthropic', 'ollama', 'chrome']),
   model: z.string(),
 });
 

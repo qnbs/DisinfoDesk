@@ -8,15 +8,13 @@ import {
 import {
   DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, acceptsEffort, effortFor, resolveModel,
 } from '../config/aiModels';
-import { mustBeReported } from '../utils/providerErrors';
 import { assertComplete, type GeminiEnd } from './providerMessages';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateTheoryAnalysis, validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
-import { analyzeTheoryLocally, generateSatireLocally, chatLocally } from './localFallbackService';
-import { noticeSources, normalizeSources, retrievedSources, suggestedSources } from '@/utils/sourceAttribution';
+import { normalizeSources, retrievedSources, suggestedSources } from '@/utils/sourceAttribution';
 import {
   buildDrVeritasLiveInstruction,
   buildDrVeritasSystemInstruction,
@@ -121,7 +119,6 @@ const rateLimiter = {
 
 /**
  * Analyzes a theory using Google Search Grounding & Thinking Models.
- * Falls back to local Transformers.js if API is unavailable.
  */
 export const analyzeTheoryWithGemini = async (theory: Theory, language: Language, configOverride?: AIConfig): Promise<TheoryDetail> => {
   if (!configOverride?.forceRefresh) {
@@ -162,7 +159,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     const responseText = response.text || "{}";
 
     // Track cost
-    trackCost('gemini', model, prompt, responseText, 'analyzeTheory');
+    trackCost({ provider: 'gemini', model, input: prompt, output: responseText, endpoint: 'analyzeTheory' });
 
     const text = cleanJsonOutput(responseText);
     let rawData: RawTheoryAnalysisJSON;
@@ -211,31 +208,8 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     return result;
 
   } catch (error) {
-    // Local fallback when API fails
-    const err = withModelCause(error);
-    if (mustBeReported(err)) {
-      throw err; // Don't fallback for config errors
-    }
-    
-    if (import.meta.env.DEV) {
-        console.error("Gemini Analysis Error, trying local fallback:", error);
-    }
-    
-    try {
-      const localResult = await analyzeTheoryLocally(theory.title, theory.shortDescription, language);
-      trackCost('local', 'local-fallback', theory.title, localResult.fullDescription, 'analyzeTheory-fallback');
-      return {
-        ...theory,
-        fullDescription: sanitizeAIOutput(localResult.fullDescription),
-        originStory: sanitizeAIOutput(localResult.originStory),
-        debunking: sanitizeAIOutput(localResult.debunking),
-        scientificConsensus: sanitizeAIOutput(localResult.scientificConsensus),
-        sources: noticeSources(localResult.sources),
-      };
-    } catch {
-      // If even local fallback fails, throw original error
-      throw error;
-    }
+    if (import.meta.env.DEV) console.error("Gemini Analysis Error:", error);
+    throw withModelCause(error);
   }
 };
 
@@ -291,7 +265,7 @@ export const enhanceTheoryContent = async (
 
     assertComplete(response);
     const responseText = response.text || "";
-    trackCost('gemini', DEFAULT_MODELS.gemini, prompt, responseText, `enhance-${mode}`);
+    trackCost({ provider: 'gemini', model: DEFAULT_MODELS.gemini, input: prompt, output: responseText, endpoint: `enhance-${mode}` });
 
     if (mode === 'TAGS') {
         try {
@@ -347,7 +321,7 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
 
     assertComplete(response);
     const responseText = response.text || '{}';
-    trackCost('gemini', model, prompt, responseText, 'analyzeMedia');
+    trackCost({ provider: 'gemini', model, input: prompt, output: responseText, endpoint: 'analyzeMedia' });
 
     // Validate with Zod + sanitize with DOMPurify
     const rawData = validateMediaAnalysis(JSON.parse(responseText));
@@ -409,24 +383,11 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
     
     assertComplete(response);
     const responseText = response.text || '{}';
-    trackCost('gemini', DEFAULT_MODELS.gemini, prompt, responseText, 'generateSatire');
+    trackCost({ provider: 'gemini', model: DEFAULT_MODELS.gemini, input: prompt, output: responseText, endpoint: 'generateSatire' });
     return validateSatireResponse(JSON.parse(responseText));
   } catch (error) {
-    const err = withModelCause(error);
-    if (mustBeReported(err)) {
-      throw err;
-    }
-    if (import.meta.env.DEV) {
-        console.error("Satire Gen Error, trying local fallback:", error);
-    }
-    // Local fallback for satire
-    try {
-      const local = await generateSatireLocally(options?.topic || 'Office Supplies', language);
-      trackCost('local', 'local-fallback', options?.topic || '', local.content, 'generateSatire-fallback');
-      return { title: local.title, content: local.content };
-    } catch {
-      throw error;
-    }
+    if (import.meta.env.DEV) console.error("Satire Gen Error:", error);
+    throw withModelCause(error);
   }
 };
 
@@ -446,7 +407,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
       config: { safetySettings: SAFETY_SETTINGS }
     });
 
-    trackCost('gemini', GEMINI_IMAGE_MODEL, prompt, '(image)', 'generateImage');
+    trackCost({ provider: 'gemini', model: GEMINI_IMAGE_MODEL, input: prompt, output: '(image)', endpoint: 'generateImage' });
     assertComplete(response);
 
     for (const part of response.candidates?.[0]?.content?.parts || []) {
@@ -542,7 +503,6 @@ let chatSessionKey: string | null = null;
 
 /**
  * Streams chat response. Handles session reset if model changes.
- * Falls back to local Transformers.js if API is unavailable.
  */
 export const streamChatWithSkeptic = async function* (
   history: string[],
@@ -598,24 +558,11 @@ export const streamChatWithSkeptic = async function* (
         fullResponse += chunk.text;
         yield validateChatResponse(chunk.text);
     }
-    trackCost('gemini', modelName, message, fullResponse, 'chat');
+    trackCost({ provider: 'gemini', model: modelName, input: message, output: fullResponse, endpoint: 'chat' });
     assertComplete(end);
   } catch (error) {
-    const err = withModelCause(error);
-    if (mustBeReported(err)) {
-      throw err;
-    }
-    if (import.meta.env.DEV) {
-        console.error("Stream Error, trying local fallback:", error);
-    }
-    // Local fallback for chat
-    try {
-      const local = await chatLocally(guardedMessage.sanitized, language);
-      trackCost('local', 'local-fallback', message, local.text, 'chat-fallback');
-      yield validateChatResponse(local.text);
-    } catch {
-      throw error;
-    }
+    if (import.meta.env.DEV) console.error("Stream Error:", error);
+    throw withModelCause(error);
   }
 };
 

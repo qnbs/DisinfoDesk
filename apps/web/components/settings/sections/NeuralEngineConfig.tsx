@@ -1,9 +1,8 @@
 import React from 'react';
 import {
-  Zap, Brain, Shield, Server, Globe, Sparkles, Cpu, Activity,
+  Zap, Brain, Shield, Server, Globe, Cpu, Activity,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
-import { LocalFallbackPanel } from '../LocalFallbackPanel';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, RangeSlider } from '../SettingsPrimitives';
@@ -54,13 +53,6 @@ export const NeuralEngineConfig: React.FC = () => {
       border: 'border-sky-400/60',
       bg: 'bg-sky-400/5',
     },
-    local: {
-      icon: <Sparkles size={18} />,
-      color: 'text-violet-400',
-      label: 'Transformers.js',
-      border: 'border-violet-400/60',
-      bg: 'bg-violet-400/5',
-    },
   };
 
   const currentProvider = settings.aiProvider || 'gemini';
@@ -91,7 +83,7 @@ export const NeuralEngineConfig: React.FC = () => {
                 )}
               </div>
               <div className="text-xs font-bold text-white">{pm.label}</div>
-              {(p === 'local' || p === 'chrome') && (
+              {p === 'chrome' && (
                 <div className="mt-1 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[8px] font-bold text-slate-300 uppercase w-fit">
                   {t('settings.neural.noApiKey')}
                 </div>
@@ -133,8 +125,6 @@ export const NeuralEngineConfig: React.FC = () => {
       {currentProvider === 'chrome' && (
         <ChromeBuiltInPanel modelId={settings.aiModelVersion} />
       )}
-
-      {currentProvider === 'local' && <LocalFallbackPanel />}
 
       <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">

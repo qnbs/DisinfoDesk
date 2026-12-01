@@ -9,10 +9,6 @@ export function buildContentSecurityPolicy(
     'https://generativelanguage.googleapis.com',
     'https://api.x.ai',
     'https://api.anthropic.com',
-    'https://api.openai.com',
-    'https://huggingface.co',
-    'https://cdn-lfs.huggingface.co',
-    'https://cdn-lfs-us-1.huggingface.co',
     // Ollama (local LLM) — user-configured endpoint, typically localhost
     'http://127.0.0.1:*',
     'http://localhost:*',

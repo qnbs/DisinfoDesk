@@ -22,11 +22,6 @@ vi.mock('@/services/secureApiKeyService', () => ({
 }));
 vi.mock('@/services/aiProviderService', () => ({ callProvider: vi.fn() }));
 vi.mock('@/services/chromeBuiltInService', () => ({ generateChromeBuiltInText: vi.fn() }));
-vi.mock('@/services/localFallbackService', () => ({
-  analyzeTheoryLocally: vi.fn(),
-  generateSatireLocally: vi.fn(),
-  chatLocally: vi.fn(),
-}));
 vi.mock('@/services/aiCostService', () => ({ checkRateLimit: vi.fn(), trackCost: vi.fn() }));
 vi.mock('@/services/dbService', () => ({
   dbService: { getAnalysis: vi.fn(), saveAnalysis: vi.fn() },
@@ -36,7 +31,6 @@ import { analyzeTheoryRouted } from '@/services/aiOrchestrationService';
 import { analyzeTheoryWithGemini } from '@/services/geminiService';
 import { callProvider } from '@/services/aiProviderService';
 import { generateChromeBuiltInText } from '@/services/chromeBuiltInService';
-import { analyzeTheoryLocally } from '@/services/localFallbackService';
 import { dbService } from '@/services/dbService';
 
 const theory = {
@@ -139,24 +133,4 @@ describe('Gemini grounding', () => {
     const result = await analyzeTheoryWithGemini(theory, 'en');
     expect(result.sources[0]?.provenance).toBe('SUGGESTED');
   });
-});
-
-describe('local fallback', () => {
-  const local = {
-    fullDescription: 'L', originStory: 'O', debunking: 'D', scientificConsensus: 'S',
-    sources: ['[Generated locally]'], fromFallback: true as const,
-  };
-
-  it.each<[string, AIProvider]>([['direct', 'local'], ['after failure', 'xai'], ['after Gemini failure', 'gemini']])(
-    'labels the app notice as a notice, not a source (%s)',
-    async (_label, provider) => {
-      vi.mocked(analyzeTheoryLocally).mockResolvedValue(local);
-      vi.mocked(callProvider).mockRejectedValue(new Error('offline'));
-      generateContent.mockRejectedValue(new Error('offline'));
-      const result = await analyzeTheoryRouted(theory, 'en', { provider });
-      expect(result.sources).toEqual([
-        { title: '[Generated locally]', sourceType: 'LOCAL', provenance: 'NOTICE' },
-      ]);
-    },
-  );
 });

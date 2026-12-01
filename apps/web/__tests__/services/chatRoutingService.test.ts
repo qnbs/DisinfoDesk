@@ -19,9 +19,6 @@ vi.mock('../../services/chromeBuiltInService', () => ({
   resetChromeSession: vi.fn(),
 }));
 
-vi.mock('../../services/localFallbackService', () => ({
-  chatLocally: vi.fn().mockResolvedValue({ text: 'local answer' }),
-}));
 
 vi.mock('../../services/aiProviderService', () => ({
   callProvider: vi.fn().mockResolvedValue({ text: 'provider answer' }),
@@ -29,7 +26,6 @@ vi.mock('../../services/aiProviderService', () => ({
 
 import { resetChatSession } from '../../services/geminiService';
 import { resetChromeSession } from '../../services/chromeBuiltInService';
-import { chatLocally } from '../../services/localFallbackService';
 import { callProvider } from '../../services/aiProviderService';
 
 describe('chatRoutingService', () => {
@@ -100,14 +96,6 @@ describe('chatRoutingService', () => {
       for await (const chunk of gen) out += chunk;
       return out;
     }
-
-    it('routes local provider through chatLocally', async () => {
-      const result = await collect(
-        streamRoutedChat([], 'hello', 'en', { provider: 'local' })
-      );
-      expect(chatLocally).toHaveBeenCalled();
-      expect(result).toContain('local answer');
-    });
 
     it('routes xai through callProvider with chunked output', async () => {
       const result = await collect(

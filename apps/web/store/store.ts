@@ -39,6 +39,7 @@ const settingsMigrations: MigrationManifest = {
   2: (state: PersistedState) => state,
   3: (state: PersistedState) => state,
   4: migrateSettingsV3ToV4,
+  5: migrateSettingsV3ToV4,
 };
 
 const theoriesMigrations: MigrationManifest = {
@@ -62,7 +63,7 @@ const migrateOpts = { debug: false } as const;
 
 const rootPersistConfig = {
   key: 'root_settings',
-  version: 4,
+  version: 5,
   storage: dbService.reduxStorage,
   whitelist: ['config', 'language', 'logs', 'activeTab'],
   migrate: createMigrate(settingsMigrations, migrateOpts),

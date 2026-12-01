@@ -56,7 +56,6 @@ export default defineConfig({
         'services/aiCostService.ts': { lines: 90, functions: 90, branches: 65, statements: 90 },
         'services/aiProviderService.ts': { lines: 90, functions: 85, branches: 75, statements: 90 },
         'services/aiOrchestrationService.ts': { lines: 90, functions: 85, branches: 70, statements: 90 },
-        'services/localFallbackService.ts': { lines: 55, functions: 50, branches: 30, statements: 55 },
         'services/pdfExportService.ts': { lines: 70, functions: 65, branches: 40, statements: 70 },
         'services/db/compression.ts': { lines: 90, functions: 90, branches: 80, statements: 90 },
         'services/db/cryptoGuard.ts': { lines: 70, functions: 75, branches: 55, statements: 70 },

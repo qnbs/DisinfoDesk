@@ -13,8 +13,7 @@ vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { ge
 vi.mock('../../services/dbService', () => ({
   dbService: new Proxy({}, { get: (_, name) => (String(name).startsWith('save') ? saved : vi.fn().mockResolvedValue(null)) }),
 }));
-const { local, saved } = vi.hoisted(() => ({ local: vi.fn(), saved: vi.fn() }));
-vi.mock('../../services/localFallbackService', () => ({ analyzeTheoryLocally: local, generateSatireLocally: local, chatLocally: local }));
+const saved = vi.hoisted(() => vi.fn());
 
 import {
   analyzeMediaWithGemini, analyzeTheoryWithGemini, connectLiveSession, enhanceTheoryContent, generateSatireTheory,
@@ -104,19 +103,17 @@ describe('requests to Gemini', () => {
 describe('a model that does not exist', () => {
   const missing = Object.assign(new Error('not found'), { status: 404 });
 
-  it.each(['analysis', 'media', 'satire', 'image', 'tags'])('%s names the cause and does not fall back', async (name) => {
+  it.each(['analysis', 'media', 'satire', 'image', 'tags'])('%s names the cause', async (name) => {
     generateContent.mockRejectedValue(missing);
     await expect(calls[name]()).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
-    expect(local).not.toHaveBeenCalled();
   });
 
-  it('chat names the cause and does not fall back', async () => {
+  it('chat names the cause', async () => {
     resetChatSession();
     createChat.mockReturnValue({ sendMessageStream: () => Promise.reject(missing) });
     await expect(async () => {
       for await (const _ of streamChatWithSkeptic([], 'hello', 'en')) void _;
     }).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
-    expect(local).not.toHaveBeenCalled();
   });
 });
 
@@ -133,10 +130,9 @@ describe('answers that are not complete', () => {
       ['RECITATION', undefined, 'PROVIDER_REFUSED'],
       ['PROHIBITED_CONTENT', undefined, 'PROVIDER_REFUSED'],
       [undefined, 'SAFETY', 'PROVIDER_REFUSED'],
-    ])('is not accepted after %s / %s, not stored and not replaced', async (finish, block, error) => {
+    ])('is not accepted after %s / %s and not stored', async (finish, block, error) => {
       generateContent.mockResolvedValue(answer(finish, block));
       await expect(calls[name]()).rejects.toThrow(error);
-      expect(local).not.toHaveBeenCalled();
       expect(saved).not.toHaveBeenCalled();
     });
 
@@ -154,7 +150,6 @@ describe('answers that are not complete', () => {
       for await (const chunk of streamChatWithSkeptic([], 'hello', 'en')) text += chunk;
     }).rejects.toThrow(error);
     expect(text).toBe('Part');
-    expect(local).not.toHaveBeenCalled();
   });
 });
 

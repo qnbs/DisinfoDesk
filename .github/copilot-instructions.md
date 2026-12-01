@@ -13,10 +13,9 @@
 ## Critical Boundaries (Non-Negotiable)
 
 - **No `@google/genai` outside** `apps/web/services/geminiService.ts`
-- **Multi-provider AI:** `AIProvider` = `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'local' | 'chrome'` (`apps/web/types/state.ts`)
+- **Multi-provider AI:** `AIProvider` = `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome'` (`apps/web/types/state.ts`)
   - Gemini → `geminiService.ts`
   - xAI / Anthropic / Ollama → `aiProviderService.ts`
-  - Local Transformers.js → `localFallbackService.ts` + `packages/ai-core`
   - Chrome Built-in AI → `chromeBuiltInService.ts`
   - Orchestration (analyze/satire/enhance routing) → `aiOrchestrationService.ts`
   - Chat streaming → `chatRoutingService.ts`
@@ -61,7 +60,7 @@ pnpm run build       # output: apps/web/dist/
 pnpm run test:e2e    # Playwright — config: apps/web/playwright.config.ts
 ```
 
-**Vendor code splitting** (`vite.config.ts` → `build.rolldownOptions.output.codeSplitting`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`
+**Vendor code splitting** (`vite.config.ts` → `build.rolldownOptions.output.codeSplitting`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`
 
 **PWA:** `vite-plugin-pwa` + Workbox — AI API routes **NetworkOnly** (never cache responses)
 

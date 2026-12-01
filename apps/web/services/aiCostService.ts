@@ -19,12 +19,11 @@ interface RateBucket {
 }
 
 /** Per-provider rate limits (calls per window) */
-const RATE_LIMITS: Record<AIProvider | 'local', { maxCalls: number; windowMs: number }> = {
+const RATE_LIMITS: Record<AIProvider, { maxCalls: number; windowMs: number }> = {
   gemini: { maxCalls: 60, windowMs: 3600000 },    // 60/hour
   xai: { maxCalls: 40, windowMs: 3600000 },        // 40/hour
   anthropic: { maxCalls: 40, windowMs: 3600000 },  // 40/hour
   ollama: { maxCalls: 200, windowMs: 3600000 },    // 200/hour (local, generous)
-  local: { maxCalls: 300, windowMs: 3600000 },     // 300/hour (transformers.js, very generous)
   chrome: { maxCalls: 120, windowMs: 3600000 },   // 120/hour (on-device, generous)
 };
 
@@ -33,7 +32,7 @@ const buckets: Record<string, RateBucket> = {};
 /**
  * Check rate limit for a provider. Throws if exceeded.
  */
-export function checkRateLimit(provider: AIProvider | 'local'): void {
+export function checkRateLimit(provider: AIProvider): void {
   const limit = RATE_LIMITS[provider];
   if (!limit) return;
 
@@ -64,7 +63,7 @@ export function checkRateLimit(provider: AIProvider | 'local'): void {
 /**
  * Get remaining calls for a provider in the current window
  */
-export function getRemainingCalls(provider: AIProvider | 'local'): number {
+export function getRemainingCalls(provider: AIProvider): number {
   const limit = RATE_LIMITS[provider];
   if (!limit) return Infinity;
   const bucket = buckets[provider];
@@ -78,7 +77,7 @@ export function getRemainingCalls(provider: AIProvider | 'local'): number {
 
 export interface CostEntry {
   timestamp: number;
-  provider: AIProvider | 'local';
+  provider: AIProvider;
   model: string;
   inputTokens: number;
   outputTokens: number;
@@ -104,7 +103,7 @@ export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 3.5);
 }
 
-const FREE_PROVIDERS: readonly string[] = ['ollama', 'local', 'chrome'];
+const FREE_PROVIDERS: readonly string[] = ['ollama', 'chrome'];
 
 /**
  * Estimated cost of a call in USD, or null if the price of the model is not known.
@@ -120,18 +119,20 @@ export function calculateCost(
   return price && (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
 }
 
+interface TrackedCall {
+  provider: AIProvider;
+  model: string;
+  input: string;
+  output: string;
+  endpoint?: string;
+}
+
 /**
  * Record a completed API call's cost
  */
-export function trackCost(
-  provider: AIProvider | 'local',
-  model: string,
-  inputText: string,
-  outputText: string,
-  endpoint = ''
-): CostEntry {
-  const inputTokens = estimateTokens(inputText);
-  const outputTokens = estimateTokens(outputText);
+export function trackCost({ provider, model, input, output, endpoint = '' }: TrackedCall): CostEntry {
+  const inputTokens = estimateTokens(input);
+  const outputTokens = estimateTokens(output);
   const costUSD = calculateCost(provider, model, inputTokens, outputTokens);
 
   const entry: CostEntry = {

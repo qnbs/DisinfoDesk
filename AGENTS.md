@@ -16,7 +16,7 @@ Single primary runnable product: **DisinfoDesk PWA** (`apps/web/`). No in-repo b
 | **Vite preview** | Production smoke / Playwright | `http://localhost:4173/DisinfoDesk/` — `pnpm run build` then `pnpm run preview` |
 | **Playwright `webServer`** | E2E only | Starts preview automatically when running `pnpm run test:e2e` |
 
-`packages/ui` and `packages/ai-core` are bundled by Vite — no separate dev processes.
+`packages/ui` is bundled by Vite — no separate dev process.
 
 ### Toolchain
 
@@ -53,7 +53,7 @@ E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 - **No API keys in env:** Keys go through `apps/web/services/secureApiKeyService.ts` (IndexedDB KeyVault). Do not add `.env` secrets for SPA runtime.
 - **Lint:** ESLint `--max-warnings 0` — do not introduce new warnings.
 - **i18n:** UI strings live in `apps/web/locales/{de,en}/*.json` — see `docs/I18N_MIGRATION.md`; run parity tests after string changes.
-- **AI providers:** six values — `gemini`, `xai`, `anthropic`, `ollama`, `local`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
+- **AI providers:** five values — `gemini`, `xai`, `anthropic`, `ollama`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
 - **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `pnpm run dev` binds `0.0.0.0:3000`.
 - **Playwright browsers** are not installed by `pnpm install`; run `pnpm exec playwright install chromium` before E2E.
 

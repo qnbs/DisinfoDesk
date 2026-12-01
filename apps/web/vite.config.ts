@@ -87,17 +87,6 @@ export default defineConfig(({ mode }) => {
                 handler: 'NetworkOnly',
                 options: { cacheName: 'ai-api' },
               },
-              // Hugging Face model files for Transformers.js local fallback — cache for offline use
-              {
-                urlPattern: /^https:\/\/(huggingface\.co|cdn-lfs\.huggingface\.co|cdn-lfs-us-1\.huggingface\.co)\/.*/i,
-                handler: 'CacheFirst',
-                options: {
-                  cacheName: 'transformers-models',
-                  expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 30 },
-                  cacheableResponse: { statuses: [0, 200] },
-                  matchOptions: { ignoreSearch: true },
-                },
-              },
             ],
           },
           manifest: {

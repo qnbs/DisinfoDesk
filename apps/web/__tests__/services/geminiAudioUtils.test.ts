@@ -28,12 +28,6 @@ vi.mock('../../services/aiCostService', () => ({
   trackCost: vi.fn(),
 }));
 
-vi.mock('../../services/localFallbackService', () => ({
-  analyzeTheoryLocally: vi.fn(),
-  generateSatireLocally: vi.fn(),
-  chatLocally: vi.fn(),
-}));
-
 import { blobToB64, base64ToUint8Array, resetChatSession } from '../../services/geminiService';
 
 describe('geminiService audio utilities', () => {

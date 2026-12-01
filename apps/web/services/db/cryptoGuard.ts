@@ -1,13 +1,14 @@
 import { CRYPTO_ALGO } from './constants';
 import { KeyDatabase } from '../keyVault/keyDatabase';
 import { ProtectedKey, type KeySlot } from '../keyVault/protectedKey';
+import { readItem, removeItem } from '../../utils/safeStorage';
 import { compressData, decompressData } from './compression';
 import type { StoredEncryptedData } from './types';
 
 const LEGACY_KEY_ITEM = 'disinfoDesk_masterKey';
 
 function readLegacyKey(): JsonWebKey | null {
-  const encoded = localStorage.getItem(LEGACY_KEY_ITEM);
+  const encoded = readItem(LEGACY_KEY_ITEM);
   if (!encoded) return null;
   try {
     return JSON.parse(atob(encoded)) as JsonWebKey;
@@ -23,7 +24,7 @@ const masterKeySlot: KeySlot = {
   write(store, key) {
     store.put(key, this.id);
   },
-  legacy: { read: readLegacyKey, remove: () => localStorage.removeItem(LEGACY_KEY_ITEM) },
+  legacy: { read: readLegacyKey, remove: () => removeItem(LEGACY_KEY_ITEM) },
 };
 
 export class CryptoGuard {
@@ -37,6 +38,7 @@ export class CryptoGuard {
   /** Deletes the key. Records that were encrypted with it can no longer be read. */
   async destroyKey(): Promise<void> {
     await this.protectedKey.destroy();
+    removeItem(LEGACY_KEY_ITEM);
     this.key = null;
   }
 

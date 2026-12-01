@@ -37,7 +37,7 @@ export function renameStoredItems(storage: () => Storage = () => localStorage): 
 }
 
 function clearItems(storage: Storage) {
-  const ours = Object.keys(storage).filter((name) => name.startsWith(STORAGE_PREFIX) || name in RENAMED_ITEMS);
+  const ours = Object.keys(storage).filter((name) => name.startsWith(STORAGE_PREFIX) || Object.hasOwn(RENAMED_ITEMS, name));
   for (const name of ours) storage.removeItem(name);
 }
 

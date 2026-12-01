@@ -7,6 +7,14 @@ export function readItem(name: string): string | null {
   }
 }
 
+export function removeItem(name: string): void {
+  try {
+    localStorage.removeItem(name);
+  } catch {
+    // What cannot be read cannot be removed either.
+  }
+}
+
 export function writeItem(name: string, value: string): void {
   try {
     localStorage.setItem(name, value);

@@ -94,6 +94,20 @@ describe('CryptoGuard', () => {
     expect(await storedKey()).toBeInstanceOf(CryptoKey);
   });
 
+  it('deletes a key in localStorage as well, so that it cannot come back', async () => {
+    items.set('disinfoDesk_masterKey', btoa(JSON.stringify(await material())));
+    await new CryptoGuard().destroyKey();
+    expect(items.has('disinfoDesk_masterKey')).toBe(false);
+  });
+
+  it.each([['refused', () => { throw new DOMException('blocked', 'SecurityError'); }]])('works if localStorage is %s', async (_label, refuse) => {
+    vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, removeItem: refuse });
+    const guard = new CryptoGuard();
+    const record = await guard.encrypt({ a: 1 });
+    await expect(reads(new CryptoGuard(), record)).resolves.toEqual({ a: 1 });
+    await expect(guard.destroyKey()).resolves.toBeUndefined();
+  });
+
   it('cannot read records after the key was deleted', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const guard = new CryptoGuard();

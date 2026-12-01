@@ -76,6 +76,8 @@ describe('deleting everything', () => {
       storage.setItem('disinfodesk:x', '1');
       storage.setItem('dd_cost_lifetime', '1');
       storage.setItem('other-project', 'keep');
+      // Names that every object inherits must not count as ours.
+      for (const name of ['constructor', 'toString', 'hasOwnProperty']) storage.setItem(name, 'keep');
     }
     localStorage.setItem('error_logs', JSON.stringify([ownError, foreignError]));
     const remaining = fakeCaches({
@@ -87,8 +89,9 @@ describe('deleting everything', () => {
 
     await expect(deleteAllData()).resolves.toEqual([]);
     for (const step of [clearAll, destroyKey, destroyKeys]) expect(step).toHaveBeenCalledTimes(1);
-    expect(stored(localStorage)).toEqual({ 'other-project': 'keep', error_logs: JSON.stringify([foreignError]) });
-    expect(stored(sessionStorage)).toEqual({ 'other-project': 'keep' });
+    const inherited = { constructor: 'keep', toString: 'keep', hasOwnProperty: 'keep' };
+    expect(stored(localStorage)).toEqual({ ...inherited, 'other-project': 'keep', error_logs: JSON.stringify([foreignError]) });
+    expect(stored(sessionStorage)).toEqual({ ...inherited, 'other-project': 'keep' });
     expect(remaining()).toEqual({
       'workbox-precache-v2-https://example.org/other-project/': ['https://example.org/other-project/index.html'],
       'images-cache': ['https://example.org/other-project/b.png'],

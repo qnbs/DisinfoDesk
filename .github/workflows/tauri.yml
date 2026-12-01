@@ -43,6 +43,7 @@ jobs:
           if [ "$REF_TYPE" = tag ]; then
             test "v$version" = "$REF_NAME"
             test -s "docs/releases/$version.md" # the draft's notes
+            grep -qF "## [$version] - " CHANGELOG.md
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

@@ -96,6 +96,7 @@ Jeder Punkt muss explizit mit `[x]`, `[ ]` oder `N/A` markiert werden.
 
 ## Gate 6 - Dokumentation und Nachvollziehbarkeit
 
+- [ ] `CHANGELOG.md`: Eintraege aus `[Unreleased]` in den Abschnitt der Version verschoben (Datum des Tags), Vergleichslinks angepasst, verbleibende Eintraege behalten; `docs/releases/<version>.md` daraus abgeleitet.
 - [ ] Relevante Architektur-/Workflowaenderungen sind dokumentiert.
 - [ ] `.notes/meeting_notes.md` wurde bei strategischen Entscheidungen aktualisiert.
 - [ ] `PRD.md` wurde angepasst, falls sich Scope oder Produktannahmen geaendert haben.

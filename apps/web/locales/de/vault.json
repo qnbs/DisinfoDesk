@@ -1,6 +1,6 @@
 {
-  "title": "Tresor Manager",
-  "subtitle": "Sicherer Speicherzugriff",
+  "title": "Datenbank",
+  "subtitle": "Gespeicherte Analysen, Chats und Texte",
   "directory": "Verzeichnis",
   "usedSpace": "Belegter Speicher",
   "totalFiles": "Dateien Gesamt",
@@ -19,5 +19,8 @@
     "media": "Medien",
     "chats": "Chats",
     "satires": "Satire"
-  }
+  },
+  "status": "LOKAL",
+  "storedLocally": "Verschlüsselt in diesem Browser gespeichert. Wer diesen Browser benutzen kann, kann die Daten lesen.",
+  "openFailed": "Die Datenbank konnte nicht geöffnet werden."
 }

@@ -364,7 +364,7 @@ const EditorHeader: React.FC = () => {
     return (
         <PageHeader 
             title={existingTheory ? t('editor.titleEdit') : t('editor.titleNew')}
-            subtitle="THEORY LABORATORY // SECURE ENVIRONMENT"
+            subtitle={t('editor.subtitle')}
             icon={Edit3}
             status={touched ? "UNCOMMITTED CHANGES" : "READY"}
             statusColor={touched ? "bg-yellow-500" : "bg-green-500"}

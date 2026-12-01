@@ -15,12 +15,12 @@
     },
     {
       "title": "2. Data Processing & Storage",
-      "content": "All user data is stored exclusively locally in the browser. No server-side data collection or storage takes place.",
+      "content": "DisinfoDesk runs no server. What you save in the app stays in your browser. What you send to an AI provider is received and processed by that provider (section 3); when the web app is loaded, GitHub receives your IP address (section 6).",
       "details": [
         "IndexedDB for analyses, chats, satire content, and app state",
         "Gzip compression + AES-256-GCM encryption for stored data",
-        "API keys encrypted via Web Crypto API (AES-256-GCM) in a separate KeyVault",
-        "SHA-256 integrity verification to protect against encryption key tampering",
+        "API keys are stored in a separate database in the browser, encrypted with AES-256-GCM",
+        "Limits: whoever can use your browser can read the data. On GitHub Pages, DisinfoDesk shares its storage with other projects of the same account; their scripts could access it",
         "No cookies, no localStorage for sensitive data, no trackers"
       ]
     },
@@ -30,7 +30,7 @@
       "details": [
         "Direct browser-to-API communication (no proxy, no backend)",
         "Supported providers: Google Gemini, xAI Grok, Anthropic Claude, Ollama (local), Chrome Built-in AI",
-        "API keys are never transmitted to third parties — only directly to the selected provider",
+        "Requests to an AI provider contain your API key, the text of the theory or media item and your chat messages, in voice chat also your voice. The terms of the provider apply",
         "AI responses are automatically generated and do not constitute factual advice",
         "Every AI response includes a disclaimer"
       ]
@@ -39,7 +39,7 @@
       "title": "4. Security Measures",
       "content": "The application implements multi-layered security measures to protect user data.",
       "details": [
-        "Content Security Policy (CSP) in production with strict directives",
+        "Content Security Policy (CSP) in the published builds",
         "Permissions-Policy (container deployment): camera, geolocation, and payments disabled; microphone only for voice chat and only with your browser permission",
         "X-Frame-Options: DENY (container deployment) — protection against clickjacking; GitHub Pages cannot send this header",
         "X-Content-Type-Options: nosniff (container deployment) — protection against MIME sniffing",
@@ -54,8 +54,7 @@
       "details": [
         "No Google Analytics, no Meta Pixel, no ad networks",
         "No fingerprinting techniques",
-        "DNS Prefetch disabled (X-DNS-Prefetch-Control: off)",
-        "No Cross-Domain Policies (X-Permitted-Cross-Domain-Policies: none)"
+        "DNS Prefetch disabled (X-DNS-Prefetch-Control: off)"
       ]
     },
     {
@@ -85,10 +84,10 @@
       "title": "8. Data Deletion & Control",
       "content": "Users have full control over their locally stored data.",
       "details": [
-        "All data can be deleted at any time via the Database Manager",
+        "All data can be deleted in the settings under Privacy, single entries in the database",
         "Browser cache and IndexedDB can be cleared manually",
         "No server-side backup — deleted data is permanently removed",
-        "Export/Import function for personal data backup"
+        "Export as a readable JSON file. An import is not possible yet"
       ]
     },
     {
@@ -97,7 +96,7 @@
       "details": [
         "Source code: GitHub Repository (MIT License)",
         "Issues and Pull Requests via GitHub",
-        "No personal data collection — no GDPR data access requests necessary"
+        "The project receives no data from you through the app. For information about data held by GitHub or an AI provider, contact them"
       ]
     }
   ]

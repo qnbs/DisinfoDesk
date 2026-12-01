@@ -8,63 +8,7 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { buildContentSecurityPolicy } from './config/csp';
 import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
 import { IMAGE_CACHE } from './config/storageNames';
-
-/** Stable vendor chunk names for Rolldown `codeSplitting` (replaces deprecated manualChunks). */
-function resolveVendorChunkName(id: string): string | null {
-  if (!id.includes('node_modules')) return null;
-
-  if (
-    id.includes('react') ||
-    id.includes('react-dom') ||
-    id.includes('react-router') ||
-    id.includes('react-redux') ||
-    id.includes('@reduxjs') ||
-    id.includes('redux-persist') ||
-    id.includes('redux-undo') ||
-    id.includes('react-error-boundary') ||
-    id.includes('/redux/') ||
-    id.includes('redux-thunk') ||
-    id.includes('/scheduler/') ||
-    id.includes('/immer/') ||
-    id.includes('/reselect/') ||
-    id.includes('use-sync-external-store') ||
-    id.includes('es-toolkit')
-  ) {
-    return 'vendor-react';
-  }
-
-  if (id.includes('@google/genai') || id.includes('dompurify') || id.includes('zod')) {
-    return 'vendor-ai';
-  }
-
-  if (
-    id.includes('recharts') ||
-    id.includes('d3-') ||
-    id.includes('victory-vendor') ||
-    id.includes('decimal.js-light') ||
-    id.includes('eventemitter3') ||
-    id.includes('tiny-invariant') ||
-    id.includes('clsx')
-  ) {
-    return 'vendor-charts';
-  }
-
-  if (
-    id.includes('jspdf') ||
-    id.includes('html2canvas') ||
-    id.includes('fflate') ||
-    id.includes('canvg') ||
-    id.includes('css-line-break')
-  ) {
-    return 'vendor-pdf';
-  }
-
-  if (id.includes('@xenova/transformers') || id.includes('onnxruntime')) {
-    return 'vendor-transformers';
-  }
-
-  return null;
-}
+import { vendorGroups } from './config/vendorChunks';
 
 /** Inject Content-Security-Policy meta tag in production builds only */
 function cspPlugin(target: BuildTarget): Plugin {
@@ -87,8 +31,8 @@ function copyStaticAssetsPlugin(target: BuildTarget): Plugin {
     name: 'copy-static-assets',
     closeBundle() {
       target.staticFiles.forEach(([src, dest]) => {
-        const srcPath = path.resolve(__dirname, src);
-        const destPath = path.resolve(__dirname, target.outDir, dest);
+        const srcPath = path.resolve(import.meta.dirname, src);
+        const destPath = path.resolve(import.meta.dirname, target.outDir, dest);
         const destDir = path.dirname(destPath);
         if (fs.existsSync(srcPath)) {
           if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
@@ -103,7 +47,7 @@ function copyStaticAssetsPlugin(target: BuildTarget): Plugin {
 export default defineConfig(({ mode }) => {
     const target = resolveBuildTarget(mode);
     return {
-      root: path.resolve(__dirname),
+      root: path.resolve(import.meta.dirname),
       base: target.base,
       server: {
         port: 3000,
@@ -114,12 +58,7 @@ export default defineConfig(({ mode }) => {
         copyStaticAssetsPlugin(target),
         tailwindcss(),
         react(),
-        visualizer({
-          filename: 'dist/bundle-stats.html',
-          gzipSize: true,
-          brotliSize: true,
-          open: false,
-        }),
+        process.env.npm_lifecycle_event === 'build:analyze' && visualizer({ filename: 'dist/bundle-stats.html', gzipSize: true, brotliSize: true }),
         VitePWA({
           disable: !target.pwa,
           registerType: 'autoUpdate',
@@ -204,10 +143,6 @@ export default defineConfig(({ mode }) => {
             related_applications: [],
             scope_extensions: [{ origin: 'https://qnbs.github.io' }],
           },
-          devOptions: {
-            enabled: true,
-            type: 'module',
-          },
         }),
       ] as PluginOption[],
       build: {
@@ -226,21 +161,16 @@ export default defineConfig(({ mode }) => {
             chunkFileNames: 'assets/[name]-[hash].js',
             assetFileNames: 'assets/[name]-[hash][extname]',
             codeSplitting: {
-              groups: [
-                {
-                  name: (id) => resolveVendorChunkName(id),
-                  test: (id) => id.includes('node_modules'),
-                },
-              ],
+              groups: vendorGroups,
             },
           },
         },
       },
       resolve: {
         alias: {
-          '@': path.resolve(__dirname, '.'),
+          '@': path.resolve(import.meta.dirname, '.'),
           /** Workspace package stub (siehe packages/ui) — CSS @import @domain/ui/theme.css */
-          '@domain/ui': path.resolve(__dirname, '../../packages/ui/src'),
+          '@domain/ui': path.resolve(import.meta.dirname, '../../packages/ui/src'),
         },
       },
     };

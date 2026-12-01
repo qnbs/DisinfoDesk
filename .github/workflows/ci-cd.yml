@@ -74,6 +74,9 @@ jobs:
       - name: Build production bundle
         run: pnpm run build
 
+      - name: Check what a first visit downloads
+        run: pnpm run check:bundle
+
       - name: Build web-root bundle (container)
         run: pnpm run build:root
 

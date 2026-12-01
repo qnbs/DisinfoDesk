@@ -45,6 +45,8 @@ never stored (see Fixed).
 
 ### Changed
 
+- The app loads 58 % less JavaScript at the start, measured before compression: 1.04 instead of 2.48 MB. Charts, PDF
+  export and the Gemini SDK are loaded when they are needed ([#301]).
 - The privacy notice states what providers and GitHub receive, what the encryption does not protect against, and that
   there is no import. It asks for consent again ([#297]).
 - AI models: the retired defaults are replaced by models that the providers list. Stored settings are migrated, and the
@@ -191,3 +193,4 @@ commits is open ([#293]).
 [#297]: https://github.com/qnbs/DisinfoDesk/pull/297
 [#299]: https://github.com/qnbs/DisinfoDesk/pull/299
 [#300]: https://github.com/qnbs/DisinfoDesk/pull/300
+[#301]: https://github.com/qnbs/DisinfoDesk/pull/301

@@ -182,7 +182,7 @@ DisinfoDesk/
 
 | Topic | Detail |
 | --- | --- |
-| **Vendor code splitting** | Rolldown `codeSplitting.groups` via `resolveVendorChunkName()` — vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
+| **Vendor code splitting** | Rolldown `codeSplitting.groups` from `config/vendorChunks.ts` — vendor-react, vendor-ai, vendor-charts, vendor-pdf, vendor-transformers |
 | **Lazy routes** | 20+ routes via `React.lazy()` + `Suspense` |
 | **Tree shaking** | Vite + SWC dead-code elimination |
 | **Assets** | Gzip/Brotli compression; image caching (Cache-First, 120 entries, 60-day TTL) |

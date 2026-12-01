@@ -15,12 +15,6 @@ import { dbService } from './dbService';
 import { wrapUserContent, sanitizeAIOutput } from './aiGuardService';
 import { callProvider } from './aiProviderService';
 import { checkRateLimit, trackCost } from './aiCostService';
-import {
-  analyzeTheoryWithGemini,
-  enhanceTheoryContent,
-  generateSatireTheory,
-  generateTheoryImage,
-} from './geminiService';
 import { analyzeTheoryLocally, generateSatireLocally } from './localFallbackService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
@@ -34,6 +28,9 @@ import { mustBeReported } from '../utils/providerErrors';
 import { noticeSources, normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
 import { DEFAULT_MODELS } from '../config/aiModels';
 import { promptLangLabel, translate } from '../i18n/translate';
+
+/** The SDK is large and needed only for a request, so it is not part of the start of the app. */
+const gemini = () => import('./geminiService');
 
 export interface AIRequestConfig {
   provider: AIProvider;
@@ -199,7 +196,7 @@ export async function analyzeTheoryRouted(
 
   try {
     if (config.provider === 'gemini') {
-      const result = await analyzeTheoryWithGemini(theory, language, {
+      const result = await (await gemini()).analyzeTheoryWithGemini(theory, language, {
         model: config.model,
         thinkingBudget: config.thinkingBudget,
         forceRefresh: config.forceRefresh,
@@ -240,7 +237,7 @@ export async function generateSatireRouted(
   config: AIRequestConfig
 ): Promise<SatireResponse> {
   if (config.provider === 'gemini') {
-    return generateSatireTheory(language, options);
+    return await (await gemini()).generateSatireTheory(language, options);
   }
 
   try {
@@ -286,7 +283,7 @@ export async function enhanceTheoryContentRouted(
   config: AIRequestConfig
 ): Promise<string | string[]> {
   if (config.provider === 'gemini') {
-    return enhanceTheoryContent(currentTitle, currentDesc, mode, language);
+    return await (await gemini()).enhanceTheoryContent(currentTitle, currentDesc, mode, language);
   }
 
   const langLabel = promptLangLabel(language);
@@ -377,5 +374,5 @@ export async function generateTheoryImageRouted(
       'IMAGE_GEMINI_ONLY: Theory image generation requires Google Gemini. Switch provider in Settings or use art engine.'
     );
   }
-  return generateTheoryImage(theory, language, customPrompt);
+  return await (await gemini()).generateTheoryImage(theory, language, customPrompt);
 }

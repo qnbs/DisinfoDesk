@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@domain/ui/theme.css";
+@import "./fonts.css";
 
 /*
  * DisinfoDesk — app-specific styles (utilities beyond @domain/ui tokens)
@@ -767,4 +768,11 @@ button, a {
     page-break-inside: avoid;
     margin-bottom: 1cm;
   }
+}
+
+/* ── Decorative weave: drawn here, so it needs no image, request or license ── */
+.texture-weave {
+  background-image:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 4px);
 }

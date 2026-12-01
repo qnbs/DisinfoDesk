@@ -151,7 +151,7 @@ const LogTerminal: React.FC = () => {
 
   return (
     <div className="mt-8 bg-black rounded-xl border border-slate-800/80 overflow-hidden font-mono text-[10px] shadow-2xl relative max-w-5xl mx-auto">
-      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none" />
+      <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none" />
       <div className="flex items-center justify-between bg-slate-900/90 px-4 py-2 border-b border-slate-800">
         <div className="flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest">
           <Terminal size={12} /> {t('settings.labels.systemOutputStream')}
@@ -203,7 +203,7 @@ export const Settings: React.FC = () => {
         />
 
         <Card className="min-h-[600px] flex flex-col md:flex-row p-0 overflow-hidden bg-slate-950/80 backdrop-blur-xl border-slate-800 shadow-2xl relative mt-6">
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-5 pointer-events-none" />
+          <div className="absolute inset-0 texture-weave opacity-5 pointer-events-none" />
 
           <div className="border-b md:border-b-0 md:border-r border-slate-800 p-6 bg-slate-900/30 w-full md:w-64 shrink-0 relative z-10">
             <SettingsSidebar />

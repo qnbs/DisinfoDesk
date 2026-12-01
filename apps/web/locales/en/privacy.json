@@ -2,7 +2,7 @@
   "title": "Privacy Policy & Terms of Use",
   "subtitle": "PROTOCOL :: PRIVACY MATRIX",
   "lastUpdated": "Last updated",
-  "updatedDate": "2025-07-18",
+  "updatedDate": "2026-12-01",
   "sections": [
     {
       "title": "1. Controller & Purpose",
@@ -60,14 +60,15 @@
     },
     {
       "title": "6. Third-Party Services",
-      "content": "The only external connections are made through the AI providers configured by the user.",
+      "content": "The app connects to external services only in the cases listed here. Fonts and images are part of the app and are not loaded from third parties.",
       "details": [
         "Google Gemini API (ai.google.dev) — when configured",
         "xAI Grok API (api.x.ai) — when configured",
         "Anthropic Claude API (api.anthropic.com) — when configured",
         "Ollama (local endpoint) — when configured",
         "Chrome Built-in AI (local in browser) — no external connection",
-        "GitHub Pages (hosting) — standard web server logs by GitHub"
+        "Hugging Face (huggingface.co) — when the on-device AI downloads its model: if you choose it as provider, preload it, or if another provider fails and the app falls back to it",
+        "GitHub Pages (hosting of the web app) — GitHub receives your IP address and keeps web server logs"
       ]
     },
     {

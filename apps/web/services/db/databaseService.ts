@@ -4,6 +4,7 @@ import {
 import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
+import { requestResult } from './records';
 
 export class DatabaseService extends DatabaseServiceCore {
   constructor() {
@@ -284,12 +285,24 @@ export class DatabaseService extends DatabaseServiceCore {
     return this.put('satires', item);
   }
 
-  /** Deletes every record in every store. The caller must stop writers first. */
+  /**
+   * Deletes every record in one transaction: everything or nothing. Earlier writes finish
+   * first, later ones are rejected until the page reloads, here and in other tabs.
+   */
   async clearAll(): Promise<void> {
     const db = await this.ensureDBOpen();
-    for (const storeName of Array.from(db.objectStoreNames) as StoreName[]) {
-      await this.clear(storeName);
+    const storeNames = Array.from(db.objectStoreNames) as StoreName[];
+    try {
+      await this.executeTransaction(storeNames, 'readwrite', (stores) => {
+        this.writesBlocked = true; // this transaction exists, so every later one is refused
+        return Promise.all(stores.map((store) => requestResult(store.clear())));
+      });
+    } catch (error) {
+      this.writesBlocked = false;
+      throw error;
     }
+    this.invalidateCache();
+    this.broadcastChannel.postMessage({ op: 'clear_all' });
   }
 
   // === CLEAR STORE ===

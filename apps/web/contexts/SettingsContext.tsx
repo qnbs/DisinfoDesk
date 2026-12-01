@@ -40,6 +40,13 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [settings]);
 
   useEffect(() => {
+    dbService.onClearedElsewhere(() => {
+      persistor.pause();
+      window.location.reload();
+    });
+  }, []);
+
+  useEffect(() => {
     dbService.setAutoCleanup(settings.autoClearCache);
   }, [settings.autoClearCache]);
 
@@ -81,7 +88,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     a.download = `disinfodesk_vault_export_${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    addLog('Vault encrypted export generated successfully.', 'success');
+    addLog('Vault exported as unencrypted JSON.', 'success');
   }, [addLog]);
 
   const value = {

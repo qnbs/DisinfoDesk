@@ -7,7 +7,9 @@ const keyPath = (storeName: StoreName): 'id' | 'key' => (storeName === 'app_stat
 const INDEXED_FIELDS = ['timestamp', 'expiresAt', 'refCount'] as const;
 
 export function keyOf(storeName: StoreName, data: unknown): string {
-  return String((data as Record<string, unknown>)[keyPath(storeName)] ?? '');
+  const key = String((data as Record<string, unknown>)[keyPath(storeName)] ?? '');
+  if (!key) throw new Error(`Cannot store a record without "${keyPath(storeName)}" in ${storeName}`);
+  return key;
 }
 
 /**
@@ -20,8 +22,6 @@ export function toStoredRecord(
   encrypted: StoredEncryptedData,
 ): Record<string, unknown> {
   const key = keyOf(storeName, data);
-  if (!key) throw new Error(`Cannot store a record without "${keyPath(storeName)}" in ${storeName}`);
-
   const plain = INDEXED_FIELDS.filter((field) => data[field] !== undefined).map((field) => [field, data[field]]);
   return { ...encrypted, ...Object.fromEntries(plain), [keyPath(storeName)]: key };
 }

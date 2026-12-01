@@ -38,10 +38,31 @@ export class DatabaseServiceCore {
   };
 
   constructor() {
-    this.broadcastChannel.onmessage = () => {
+    this.broadcastChannel.onmessage = (event: MessageEvent) => {
+      if (event?.data?.op === 'clear_all') this.handleRemoteClear();
       this.invalidateCache();
       this.notifySubscribers();
     };
+  }
+
+  // === VAULT DELETION ===
+
+  /** Set once the vault was cleared: a late save must not bring records back. */
+  protected writesBlocked = false;
+  private clearedListener: (() => void) | null = null;
+
+  /** Called when another tab has cleared the vault; this tab should stop and reload. */
+  onClearedElsewhere(listener: () => void): void {
+    this.clearedListener = listener;
+  }
+
+  private handleRemoteClear(): void {
+    this.writesBlocked = true;
+    this.clearedListener?.();
+  }
+
+  private assertWritable(): void {
+    if (this.writesBlocked) throw new Error('VAULT_CLEARED: the vault was deleted; reload to continue.');
   }
 
   // === CONNECTION MANAGEMENT ===
@@ -120,6 +141,8 @@ export class DatabaseServiceCore {
     callback: (stores: IDBObjectStore[]) => Promise<T>
   ): Promise<T> {
     const db = await this.ensureDBOpen();
+    // From its creation on, IndexedDB orders this transaction against a clear.
+    if (mode === 'readwrite') this.assertWritable();
     const tx = db.transaction(storeNames, mode);
     const stores = storeNames.map(name => tx.objectStore(name));
 
@@ -151,7 +174,7 @@ export class DatabaseServiceCore {
       try {
         return await fn();
       } catch (error) {
-        if (attempt === maxRetries - 1) throw error;
+        if (attempt === maxRetries - 1 || this.writesBlocked) throw error;
         
         const delay = baseDelay * Math.pow(2, attempt);
         console.warn(`Transaction retry ${attempt + 1}/${maxRetries} in ${delay}ms`, error);
@@ -235,7 +258,11 @@ export class DatabaseServiceCore {
     this.cacheSize += size;
   }
 
+  /** Changes with every invalidation, so that a slow read cannot cache an outdated record. */
+  private cacheGeneration = 0;
+
   protected invalidateCache(store?: StoreName, id?: string): void {
+    this.cacheGeneration += 1;
     if (store && id) {
       const key = this.getCacheKey(store, id);
       const entry = this.cache.get(key);
@@ -264,13 +291,14 @@ export class DatabaseServiceCore {
     const cached = this.getFromCache<T>(cacheKey);
     if (cached) return cached;
     
+    const generation = this.cacheGeneration;
     return this.measureTransaction(`get_${storeName}`, async () => {
       const data = await this.executeTransaction([storeName], 'readonly', ([store]) =>
         requestResult<Record<string, unknown> | undefined>(store.get(id)));
       if (!data) return undefined;
 
       const decrypted = await this.cryptoGuard.decrypt(data) as T;
-      this.setInCache(cacheKey, decrypted);
+      if (generation === this.cacheGeneration) this.setInCache(cacheKey, decrypted);
       return decrypted;
     });
   }
@@ -287,13 +315,14 @@ export class DatabaseServiceCore {
   }
 
   async put<T>(storeName: StoreName, data: T): Promise<void> {
+    const key = keyOf(storeName, data); // fails at once; retrying cannot add a key
     await this.retryTransaction(async () => {
       const stored = await this.seal(storeName, data);
       await this.measureTransaction(`put_${storeName}`, () =>
         this.executeTransaction([storeName], 'readwrite', ([store]) => requestResult(store.put(stored))));
     });
 
-    this.invalidateCache(storeName, keyOf(storeName, data));
+    this.invalidateCache(storeName, key);
 
     // Notify other tabs
     this.broadcastChannel.postMessage({ storeName, op: 'put' });

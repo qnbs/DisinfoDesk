@@ -4,7 +4,7 @@
  * The mocked suites accept records without a key and transactions that never finish,
  * so they cannot detect that nothing was stored.
  */
-import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import { IDBFactory, IDBKeyRange, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatabaseService } from '@/services/db/databaseService';
 import { DB_NAME } from '@/services/db/constants';
@@ -202,6 +202,60 @@ describe('lists, batches and deletion', () => {
     for (const store of ['analyses', 'app_state', 'blob_storage'] as const) {
       expect(await rawRecords(store)).toEqual([]);
     }
+  });
+});
+
+describe('deleting the vault', () => {
+  it('rejects saves that arrive afterwards, so nothing comes back', async () => {
+    const service = newSession();
+    await service.put('chats', { id: 'early', text: 'x' });
+    const inFlight = service.put('chats', { id: 'inflight', text: 'x' }).catch((error: Error) => error.message);
+    await service.clearAll();
+    await expect(service.put('chats', { id: 'late', text: 'x' })).rejects.toThrow('VAULT_CLEARED');
+    await inFlight;
+    expect(await rawRecords('chats')).toEqual([]);
+  });
+
+  it('stops other tabs as well', async () => {
+    const [here, other] = [newSession(), newSession()];
+    const stopped = new Promise<void>((resolve) => other.onClearedElsewhere(resolve));
+    await other.put('chats', { id: 'a', text: 'A' });
+    await here.clearAll();
+    await stopped;
+    await expect(other.put('chats', { id: 'b', text: 'B' })).rejects.toThrow('VAULT_CLEARED');
+    expect(await rawRecords('chats')).toEqual([]);
+  });
+
+  it('changes nothing and stays usable when the deletion fails', async () => {
+    const service = newSession();
+    await service.put('chats', { id: 'a', text: 'A' });
+    vi.spyOn(IDBObjectStore.prototype, 'clear').mockImplementationOnce(() => {
+      throw new Error('quota');
+    });
+    await expect(service.clearAll()).rejects.toThrow('quota');
+    await service.put('chats', { id: 'b', text: 'B' });
+    expect(await rawRecords('chats')).toHaveLength(2);
+  });
+});
+
+describe('races', () => {
+  it('does not cache a record that was replaced while it was being decrypted', async () => {
+    const service = newSession();
+    await service.put('chats', { id: 'a', text: 'old' });
+    const decrypt = service['cryptoGuard'].decrypt.bind(service['cryptoGuard']);
+    vi.spyOn(service['cryptoGuard'], 'decrypt').mockImplementationOnce(async (record) => {
+      await service.put('chats', { id: 'a', text: 'new' });
+      return decrypt(record);
+    });
+    await service.get('chats', 'a');
+    await expect(service.get('chats', 'a')).resolves.toMatchObject({ text: 'new' });
+  });
+
+  it('rejects a record without a key at once, without retrying', async () => {
+    const service = newSession();
+    const encrypt = vi.spyOn(service['cryptoGuard'], 'encrypt');
+    await expect(service.put('chats', { text: 'no id' })).rejects.toThrow('without "id"');
+    expect(encrypt).not.toHaveBeenCalled();
   });
 });
 

@@ -59,7 +59,7 @@ For context, the following defenses are already shipped:
 
 - AES-256-GCM with per-encryption fresh IV + SHA-256 integrity HMAC for API-key storage.
 - Strict CSP injected at build time via `vite.config.ts` `cspPlugin`.
-- Permissions-Policy disabling camera, microphone, geolocation, payment APIs.
+- Container image: response headers including Permissions-Policy (camera, geolocation and payment disabled, microphone limited to voice chat). GitHub Pages cannot send custom headers.
 - DOMPurify-based sanitization in `services/aiGuardService.ts` for all AI-returned HTML.
 - Per-provider API-key format validation (Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`).
 - Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.

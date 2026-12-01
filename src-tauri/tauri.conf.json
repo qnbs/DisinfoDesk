@@ -1,13 +1,13 @@
 {
-  "$schema": "https://raw.githubusercontent.com/nicehash/tauri/dev/tooling/cli/schema.json",
+  "$schema": "https://schema.tauri.app/config/2",
   "productName": "DisinfoDesk",
   "version": "2.0.2",
   "identifier": "io.github.qnbs.disinfodesk",
   "build": {
-    "frontendDist": "../apps/web/dist",
-    "devUrl": "http://localhost:3000/DisinfoDesk/",
-    "beforeBuildCommand": "pnpm run build",
-    "beforeDevCommand": "pnpm run dev"
+    "frontendDist": "../apps/web/dist-desktop",
+    "devUrl": "http://localhost:3000/",
+    "beforeBuildCommand": "pnpm run build:desktop",
+    "beforeDevCommand": "pnpm run dev:desktop"
   },
   "app": {
     "windows": [
@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.githubusercontent.com; connect-src 'self' https://generativelanguage.googleapis.com https://api.x.ai https://api.anthropic.com https://api.openai.com https://huggingface.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.githubusercontent.com; connect-src 'self' https://generativelanguage.googleapis.com https://api.x.ai https://api.anthropic.com https://api.openai.com https://huggingface.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
     }
   },
   "bundle": {

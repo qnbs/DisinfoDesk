@@ -5,7 +5,8 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { buildContentSecurityPolicy, PERMISSIONS_POLICY } from './config/csp';
+import { buildContentSecurityPolicy } from './config/csp';
+import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
 
 /** Stable vendor chunk names for Rolldown `codeSplitting` (replaces deprecated manualChunks). */
 function resolveVendorChunkName(id: string): string | null {
@@ -64,59 +65,52 @@ function resolveVendorChunkName(id: string): string | null {
   return null;
 }
 
-/** GitHub Pages project path (repo name), unabhängig vom Shell-CWD. */
-const ghPagesBase = '/DisinfoDesk/';
-
 /** Inject Content-Security-Policy meta tag in production builds only */
-function cspPlugin(): Plugin {
+function cspPlugin(target: BuildTarget): Plugin {
   return {
     name: 'html-csp',
     transformIndexHtml(html, ctx) {
-      if (ctx.server) return html; // skip in dev
-      const csp = buildContentSecurityPolicy();
+      if (ctx.server || !target.metaCsp) return html; // skip in dev and on desktop
+      const csp = buildContentSecurityPolicy({ delivery: 'meta', upgradeInsecure: target.httpsOnly });
       return html.replace(
         '<!-- Security Headers -->',
-        `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n    <meta http-equiv="Permissions-Policy" content="${PERMISSIONS_POLICY}" />\n    <meta http-equiv="X-Permitted-Cross-Domain-Policies" content="none" />\n\n    <!-- Security Headers -->`
+        `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n\n    <!-- Security Headers -->`
       );
     },
   };
 }
 
 /** Copy extra static assets to dist/ */
-function copyStaticAssetsPlugin(): Plugin {
+function copyStaticAssetsPlugin(target: BuildTarget): Plugin {
   return {
     name: 'copy-static-assets',
     closeBundle() {
-      const filesToCopy = [
-        { src: '404.html', dest: '404.html' },
-        { src: 'robots.txt', dest: 'robots.txt' },
-        { src: 'sitemap.xml', dest: 'sitemap.xml' },
-      ];
-      filesToCopy.forEach(({ src, dest }) => {
+      target.staticFiles.forEach((src) => {
         const srcPath = path.resolve(__dirname, src);
-        const destPath = path.resolve(__dirname, 'dist', dest);
+        const destPath = path.resolve(__dirname, target.outDir, src);
         const destDir = path.dirname(destPath);
         if (fs.existsSync(srcPath)) {
           if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
           fs.copyFileSync(srcPath, destPath);
-          console.log(`✓ ${src} copied to dist/`);
+          console.log(`✓ ${src} copied to ${target.outDir}/`);
         }
       });
     },
   };
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+    const target = resolveBuildTarget(mode);
     return {
       root: path.resolve(__dirname),
-      base: ghPagesBase,
+      base: target.base,
       server: {
         port: 3000,
         host: '0.0.0.0',
       },
       plugins: [
-        cspPlugin(),
-        copyStaticAssetsPlugin(),
+        cspPlugin(target),
+        copyStaticAssetsPlugin(target),
         tailwindcss(),
         react(),
         visualizer({
@@ -126,6 +120,7 @@ export default defineConfig(() => {
           open: false,
         }),
         VitePWA({
+          disable: !target.pwa,
           registerType: 'autoUpdate',
           injectRegister: 'auto',
           workbox: {
@@ -204,29 +199,17 @@ export default defineConfig(() => {
             prefer_related_applications: false,
             launch_handler: { client_mode: 'navigate-existing' },
             icons: [
-              { src: 'public/icons/icon.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'any' },
-              { src: 'public/icons/icon-maskable.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'maskable' },
-              { src: 'public/icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
-              { src: 'public/icons/icon-512.png', type: 'image/png', sizes: '512x512', purpose: 'any' },
-              { src: 'public/icons/icon-maskable-512.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
-            ],
-            screenshots: [
-              {
-                src: 'public/icons/icon.svg',
-                sizes: '1280x720', type: 'image/svg+xml', form_factor: 'wide',
-                label: 'Desktop Dashboard — Tactical Command Overview',
-              },
-              {
-                src: 'public/icons/icon.svg',
-                sizes: '720x1280', type: 'image/svg+xml', form_factor: 'narrow',
-                label: 'Mobile Feed — On-the-Go Research',
-              },
+              { src: 'icons/icon.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'any' },
+              { src: 'icons/icon-maskable.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'maskable' },
+              { src: 'icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
+              { src: 'icons/icon-512.png', type: 'image/png', sizes: '512x512', purpose: 'any' },
+              { src: 'icons/icon-maskable-512.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
             ],
             shortcuts: [
-              { name: 'Das Archiv', short_name: 'Archiv', description: 'Öffne die Theorien-Datenbank', url: './#/archive', icons: [{ src: 'public/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-              { name: 'KI Chat — Dr. Veritas', short_name: 'Dr. Veritas', description: 'Skeptischer KI-Debunk-Chat', url: './#/chat', icons: [{ src: 'public/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-              { name: 'Satire Generator', short_name: 'Satire', description: 'Didaktischer Kontrastmodus', url: './#/satire', icons: [{ src: 'public/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-              { name: 'Dashboard', short_name: 'Dashboard', description: 'Tactical Command Overview', url: './', icons: [{ src: 'public/icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
+              { name: 'Das Archiv', short_name: 'Archiv', description: 'Öffne die Theorien-Datenbank', url: './#/archive', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
+              { name: 'KI Chat — Dr. Veritas', short_name: 'Dr. Veritas', description: 'Skeptischer KI-Debunk-Chat', url: './#/chat', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
+              { name: 'Satire Generator', short_name: 'Satire', description: 'Didaktischer Kontrastmodus', url: './#/satire', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
+              { name: 'Dashboard', short_name: 'Dashboard', description: 'Tactical Command Overview', url: './', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
             ],
             protocol_handlers: [{ protocol: 'web+disinfo', url: './#/archive/%s' }],
             share_target: {
@@ -247,6 +230,8 @@ export default defineConfig(() => {
         }),
       ] as PluginOption[],
       build: {
+        outDir: target.outDir,
+        emptyOutDir: true,
         target: 'es2020',
         minify: true,
         sourcemap: false,

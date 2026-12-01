@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-root
+dist-desktop
 dev-dist
 *.local
 
@@ -54,3 +56,4 @@ graphify-out/cache/
 
 # Claude Code local state (per-developer permission allowlists, scheduled tasks)
 .claude/
+desktop-smoke/

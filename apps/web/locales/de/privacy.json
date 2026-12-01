@@ -40,11 +40,11 @@
       "content": "Die Anwendung implementiert mehrschichtige Sicherheitsmaßnahmen zum Schutz der Nutzerdaten.",
       "details": [
         "Content Security Policy (CSP) in Produktion mit strikten Direktiven",
-        "Permissions-Policy: Kamera, Mikrofon, Geolocation und Zahlungen deaktiviert",
-        "X-Frame-Options: DENY — Schutz vor Clickjacking",
-        "X-Content-Type-Options: nosniff — Schutz vor MIME-Sniffing",
+        "Permissions-Policy (Container-Betrieb): Kamera, Geolocation und Zahlungen deaktiviert; Mikrofon nur für den Sprach-Chat und nur mit deiner Browser-Freigabe",
+        "X-Frame-Options: DENY (Container-Betrieb) — Schutz vor Clickjacking; GitHub Pages kann diesen Header nicht senden",
+        "X-Content-Type-Options: nosniff (Container-Betrieb) — Schutz vor MIME-Sniffing",
         "Strict Referrer Policy: strict-origin-when-cross-origin",
-        "Upgrade-Insecure-Requests: Automatische HTTPS-Umleitung",
+        "Upgrade-Insecure-Requests (GitHub Pages): Der Browser lädt alle Ressourcen über HTTPS",
         "Service Worker mit differenzierten Caching-Strategien"
       ]
     },

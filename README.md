@@ -82,7 +82,7 @@ DisinfoDesk implements defense-in-depth security:
 | **API Key Encryption** | AES-256-GCM via Web Crypto API in dedicated IndexedDB KeyVault |
 | **Key Integrity** | SHA-256 digest verification on wrapping key — tamper detection |
 | **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
-| **Permissions Policy** | Camera, microphone, geolocation, payment APIs all disabled |
+| **Permissions Policy** | Container image only: camera, geolocation and payment APIs disabled, microphone limited to voice chat |
 | **HTTP Headers** | X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer, upgrade-insecure-requests |
 | **DNS Security** | X-DNS-Prefetch-Control off, X-Permitted-Cross-Domain-Policies none |
 | **Age Verification** | Mandatory age-gate (16+) during onboarding — cannot be skipped |
@@ -249,7 +249,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | **API-Key-Verschlüsselung** | AES-256-GCM via Web Crypto API in dediziertem IndexedDB-KeyVault |
 | **Key-Integrität** | SHA-256-Digest-Verifikation des Wrapping-Keys — Manipulationserkennung |
 | **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
-| **Permissions Policy** | Kamera, Mikrofon, Geolocation, Payment APIs deaktiviert |
+| **Permissions Policy** | Nur Container-Image: Kamera, Geolocation und Payment-APIs deaktiviert, Mikrofon nur für den Sprach-Chat |
 | **HTTP-Headers** | X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer, upgrade-insecure-requests |
 | **DNS-Sicherheit** | X-DNS-Prefetch-Control aus, X-Permitted-Cross-Domain-Policies none |
 | **Altersverifikation** | Obligatorisches Age-Gate (16+) im Onboarding — nicht überspringbar |

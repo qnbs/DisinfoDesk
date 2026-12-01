@@ -3,7 +3,7 @@ import { Author } from '../../types';
 import { AUTHORS_FULL } from '../../data/enriched';
 
 const authorsAdapter = createEntityAdapter<Author>({
-  sortComparer: (a, b) => b.influenceLevel - a.influenceLevel,
+  sortComparer: (a, b) => a.name.localeCompare(b.name),
 });
 
 interface AuthorsState {

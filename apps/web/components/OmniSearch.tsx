@@ -164,8 +164,6 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
         a.nationality,
         ...(a.focusAreas || []),
         ...(a.keyWorks || []),
-        ...(a.keyClaims || []),
-        ...(a.affiliations || []),
         pickLocalized(language, a.bioDe, a.bioEn)
       ].join(' ').toLowerCase();
 
@@ -229,10 +227,9 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
 
     // Auto-link related authors for matched media/theory tags
     AUTHORS_FULL.forEach((a) => {
-      const linkedByMedia = (a.relatedMediaIds || []).some((mediaId) => matchedMediaIds.has(mediaId));
       const linkedByTheory = (a.focusAreas || []).some((focus) => matchedTheoryTags.has(focus.toLowerCase()));
 
-      if (linkedByMedia || linkedByTheory) {
+      if (linkedByTheory) {
         pushUnique({
           id: a.id,
           type: 'AUTHOR',

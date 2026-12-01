@@ -81,7 +81,7 @@ describe('Data structures', () => {
     for (const a of AUTHORS_FULL) {
       expect(a.id).toBeTruthy();
       expect(a.name).toBeTruthy();
-      expect(typeof a.influenceLevel).toBe('number');
+      expect(a).not.toHaveProperty('influenceLevel');
     }
   });
 });

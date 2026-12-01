@@ -62,26 +62,6 @@ export interface RelatedTheoryLink {
   weight: number;
 }
 
-export interface DebunkingEvent {
-  year: string;
-  eventDe: string;
-  eventEn: string;
-  source?: string;
-}
-
-export interface AuthorTimelineEntry {
-  year: string;
-  event: string;
-  significance: string;
-}
-
-export interface InfluenceMetrics {
-  mainPlatforms: string[];
-  peakReach: string;
-  estimatedAudience: string;
-  peakYear?: number;
-}
-
 // --- Entities ---
 
 export interface Theory {
@@ -122,41 +102,15 @@ export interface Author {
   id: string;
   name: string;
   lifespan: string;
-  birthYear?: number;
   nationality: string;
   imagePlaceholder: string;
   bioDe: string;
   bioEn: string;
-  fullBio: string;
-  fullBioDe?: string;
-  fullBioEn?: string;
   focusAreas: string[];
-  occupation: string[];
   keyWorks: string[];
-  notableWorks: string[];
-  influenceLevel: number; // 1-100
-  influenceScore?: number;
-  keyClaims: string[];
-  affiliations?: string[];
-  affiliatedMedia: string[];
-  relatedMediaIds: string[];
-  timeline: AuthorTimelineEntry[];
-  influenceMetrics: InfluenceMetrics;
-  rhetoricalStyle: string;
-  controversiesAndDebunkings: string[];
-  educationalInsights: string;
-  sources: string[];
-  debunkingTimeline?: DebunkingEvent[];
-  factCheckNoteDe?: string;
-  factCheckNoteEn?: string;
-  whyItSpreadsDe?: string;
-  whyItSpreadsEn?: string;
-  learningPromptDe?: string;
-  learningPromptEn?: string;
   disclaimerDe?: string;
   disclaimerEn?: string;
-  website?: string;
-  imageUrl?: string; // Generated art URL
+  imageUrl?: string; // Generated art, not a portrait
 }
 
 // Bias-classification scale used for media sources. Schema landed in v2.0;

@@ -10,7 +10,6 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
     popularity: 70,
     originYear: '1974',
     tags: ['NASA', 'Kalter Krieg', 'Filmstudio', 'Stanley Kubrick', 'Bill Kaysing', 'Apollo 11', 'Mondgestein', 'Van-Allen-Gürtel'],
-    videoUrl: 'https://www.youtube.com/watch?v=KpuKuqc_DNc',
     relatedIds: ['t1', 't16', 'm7']
   },
   {
@@ -22,7 +21,6 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
     popularity: 95,
     originYear: '1963',
     tags: ['CIA', 'Deep State', 'Kalter Krieg', 'Grassy Knoll', 'Warren Commission', 'Zapruder', 'Magic Bullet', 'Oliver Stone'],
-    videoUrl: 'https://www.youtube.com/watch?v=hZ0XJ_V-gDw',
     relatedIds: ['t5', 't7', 't18', 'm6']
   },
   {
@@ -158,7 +156,6 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
     popularity: 70,
     originYear: '1974',
     tags: ['NASA', 'Cold War', 'Studio', 'Stanley Kubrick', 'Bill Kaysing', 'Apollo 11', 'Moon Rocks', 'Van Allen Belt'],
-    videoUrl: 'https://www.youtube.com/watch?v=KpuKuqc_DNc',
     relatedIds: ['t1', 't16', 'm7']
   },
   {
@@ -170,7 +167,6 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
     popularity: 95,
     originYear: '1963',
     tags: ['CIA', 'Deep State', 'Cold War', 'Grassy Knoll', 'Warren Commission', 'Zapruder', 'Magic Bullet', 'Oliver Stone'],
-    videoUrl: 'https://www.youtube.com/watch?v=hZ0XJ_V-gDw',
     relatedIds: ['t5', 't7', 't18', 'm6']
   },
   {

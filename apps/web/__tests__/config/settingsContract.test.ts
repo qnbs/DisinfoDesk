@@ -10,7 +10,7 @@ const FOLDERS = ['components', 'contexts', 'services', 'utils', 'store'];
 const NO_EFFECT = /^(components\/settings\/|store\/(slices\/settingsSlice|migrations\/))/;
 
 const files = FOLDERS.flatMap((folder) =>
-  (readdirSync(resolve(web, folder), { recursive: true }) as string[]).filter((file) => /\.tsx?$/.test(file)).map((file) => `${folder}/${file}`));
+  (readdirSync(resolve(web, folder), { recursive: true }) as string[]).filter((file) => /\.tsx?$/.test(file)).map((file) => `${folder}/${file.replaceAll('\\', '/')}`));
 const consumers = [...files.filter((file) => !NO_EFFECT.test(file)), 'App.tsx'].map((file) => readFileSync(resolve(web, file), 'utf-8'));
 
 describe('settings', () => {

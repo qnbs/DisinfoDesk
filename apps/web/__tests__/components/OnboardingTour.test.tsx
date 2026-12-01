@@ -117,4 +117,15 @@ describe('a changed notice', () => {
     render(<Provider store={store}><LanguageProvider><OnboardingTour /></LanguageProvider></Provider>);
     expect(screen.getByRole('dialog', { name: enOnboarding.privacy.title })).toBeInTheDocument();
   });
+
+  it('receives the focus when it opens after the app has started', async () => {
+    await i18n.changeLanguage('en');
+    store = makeStore();
+    store.dispatch(setLanguage('en'));
+    for (const key of ['hasAgeConsent', 'hasSeenOnboarding']) store.dispatch({ type: 'settings/updateSetting', payload: { key, value: true } });
+    render(<Provider store={store}><LanguageProvider><OnboardingTour /></LanguageProvider></Provider>);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => void store.dispatch({ type: 'settings/updateSetting', payload: { key: 'hasSeenOnboarding', value: false } }));
+    expect(screen.getByRole('heading', { name: enOnboarding.privacy.title })).toHaveFocus();
+  });
 });

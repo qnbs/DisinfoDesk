@@ -1,0 +1,12 @@
+{
+  "invalidTitle": "This link is invalid or damaged",
+  "invalidText": "It does not contain anything that can be shown. Ask the sender for a new link.",
+  "home": "Open DisinfoDesk",
+  "catalogSubtitle": "Entry of the bundled archive",
+  "unreviewed": "This entry has not been reviewed independently and names no sources.",
+  "openInArchive": "Open in the archive",
+  "userTitle": "Text from a shared link",
+  "userSubtitle": "Not part of DisinfoDesk",
+  "notice": "The text below comes from the link itself. DisinfoDesk has not written, reviewed or verified it. Anyone can create such a link with any content.",
+  "noticeEnd": "End of the text from the link."
+}

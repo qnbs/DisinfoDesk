@@ -1,105 +1,61 @@
 /**
- * Shareable Links Service
- * 
- * Encodes/decodes theory data into URL-safe, anonymized, read-only share links.
- * No API key or user data is ever included in shared URLs.
- * Uses URL hash params for GitHub Pages compatibility.
+ * Share links. Everything is in the URL hash; nothing is sent to a server.
+ * What a link may contain and how it is shown: see shareSchema.ts.
  */
+import type { Language } from '../types';
+import { MAX_ENCODED_LENGTH, MAX_SUMMARY, MAX_TITLE, validateSharePayload, type SharePayload } from './shareSchema';
 
-import { FactCheckReport } from '../utils/factCheckReport';
-import { exportFactCheckPDF } from './pdfExportService';
-import { suggestedSources } from '@/utils/sourceAttribution';
+function toBase64Url(text: string): string {
+  // One character at a time: spreading a long array exceeds the argument limit.
+  let binary = '';
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 
-// ── Share payload (anonymized — no user data, no API keys) ──
-export interface SharePayload {
-  type: 'theory' | 'report';
+function fromBase64Url(encoded: string): string {
+  const base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+  const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='));
+  return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+}
+
+interface ShareSource {
   id: string;
+  lang: Language;
   title: string;
-  lang: 'de' | 'en';
   summary?: string;
-  findings?: string[];
-  references?: Array<{ title: string; url?: string }>;
-  sharedAt: string;
-  version: number;
+  isUserCreated?: boolean;
 }
 
-const SHARE_VERSION = 1;
-
-// ── Encode to URL-safe base64 ──
-function encodePayload(payload: SharePayload): string {
-  const json = JSON.stringify(payload);
-  const bytes = new TextEncoder().encode(json);
-  // Compress with simple base64
-  const base64 = btoa(String.fromCharCode(...bytes));
-  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** Catalog entries are shared by id; only user theories carry their text. */
+export function generateShareLink({ id, lang, title, summary, isUserCreated }: ShareSource): string {
+  const payload: SharePayload = { version: 2, id, lang };
+  if (isUserCreated) {
+    payload.title = title.trim().slice(0, MAX_TITLE);
+    payload.summary = (summary ?? '').trim().slice(0, MAX_SUMMARY);
+  }
+  let encoded = toBase64Url(JSON.stringify(payload));
+  // Characters take up to six bytes; a link that is too long would be refused when opened.
+  while (encoded.length > MAX_ENCODED_LENGTH && payload.summary) {
+    payload.summary = payload.summary.slice(0, Math.floor(payload.summary.length * 0.8));
+    encoded = toBase64Url(JSON.stringify(payload));
+  }
+  return `${window.location.origin}${window.location.pathname}#/shared?data=${encoded}`;
 }
 
-// ── Decode from URL-safe base64 ──
-function decodePayload(encoded: string): SharePayload | null {
+/** The validated payload of the current URL, or null if there is none or it is invalid. */
+export function parseShareLink(): SharePayload | null {
+  const encoded = /[?&]data=([A-Za-z0-9_-]+)$/.exec(window.location.hash)?.[1];
+  if (!encoded || encoded.length > MAX_ENCODED_LENGTH) return null;
   try {
-    const base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
-    const binary = atob(padded);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    const json = new TextDecoder().decode(bytes);
-    return JSON.parse(json) as SharePayload;
+    return validateSharePayload(JSON.parse(fromBase64Url(encoded)));
   } catch {
     return null;
   }
 }
 
-// ── Generate a shareable URL ──
-export function generateShareLink(payload: Omit<SharePayload, 'sharedAt' | 'version'>): string {
-  const full: SharePayload = {
-    ...payload,
-    sharedAt: new Date().toISOString(),
-    version: SHARE_VERSION,
-  };
-  const encoded = encodePayload(full);
-  const base = window.location.origin + window.location.pathname;
-  return `${base}#/shared?data=${encoded}`;
-}
-
-// ── Parse a share link from current URL ──
-export function parseShareLink(): SharePayload | null {
-  const hash = window.location.hash;
-  const match = hash.match(/[?&]data=([^&]+)/);
-  if (!match) return null;
-  return decodePayload(match[1]);
-}
-
-// ── Check if current URL is a read-only shared view ──
+/** True for URLs of the shared view. */
 export function isSharedView(): boolean {
   return window.location.hash.includes('/shared?data=');
-}
-
-// ── Export share payload as JSON download ──
-export function exportShareJSON(payload: SharePayload): void {
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `DisinfoDesk_shared_${payload.id}_${Date.now()}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-// ── Export share payload as PDF ──
-export async function exportSharePDF(payload: SharePayload): Promise<void> {
-  const report: FactCheckReport = {
-    generatedAt: payload.sharedAt,
-    reportType: payload.type === 'theory' ? 'THEORY' : 'MEDIA',
-    id: payload.id,
-    title: payload.title,
-    language: payload.lang,
-    summary: payload.summary,
-    findings: payload.findings || [],
-    // A share link is untrusted input, so it cannot vouch for where a reference came from.
-    references: suggestedSources(payload.references),
-    disclaimer: 'This is an automatically generated, anonymized export from DisinfoDesk. For educational purposes only.',
-  };
-  await exportFactCheckPDF(report);
 }
 
 // ── Copy share link to clipboard ──

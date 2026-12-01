@@ -19,6 +19,23 @@ describe('Licenses', () => {
     expect(fetched.mock.calls[0][0]).toMatch(/^\/.*licenses\/THIRD-PARTY-JAVASCRIPT\.txt$/);
   });
 
+  it('announces loading and ignores an answer that arrives too late', async () => {
+    const answers = new Map<string, (value: unknown) => void>();
+    vi.stubGlobal('fetch', vi.fn((url: string) => new Promise((resolve) => {
+      answers.set(url.replace(/^.*\//, ''), (text) => resolve({ ok: true, text: async () => text }));
+    })));
+    render(<Licenses />);
+    fireEvent.click(screen.getByRole('button', { name: 'inter-OFL.txt' }));
+    expect(screen.getByRole('status').textContent).not.toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'workbox-MIT.txt' }));
+    answers.get('workbox-MIT.txt')!('second');
+    expect(await screen.findByText('second')).toBeTruthy();
+    answers.get('inter-OFL.txt')!('first, too late');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(screen.queryByText('first, too late')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
   it('says so when a file is missing', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     render(<Licenses />);

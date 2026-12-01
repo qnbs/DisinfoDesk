@@ -38,11 +38,14 @@ function linkedCrates({ packages, resolve }) {
     .sort((a, b) => `${a.name} ${a.version}`.localeCompare(`${b.name} ${b.version}`, 'en'));
 }
 
-function licenseTexts(manifestPath) {
+/** License files next to the manifest, and the one the manifest names, if any. */
+function licenseTexts({ manifest_path: manifestPath, license_file: named }) {
   const directory = dirname(manifestPath);
-  return readdirSync(directory, { withFileTypes: true })
+  const found = readdirSync(directory, { withFileTypes: true })
     .filter((entry) => entry.isFile() && LICENSE_FILE.test(entry.name))
-    .map(({ name }) => readFileSync(join(directory, name), 'utf8').replace(/\r\n?/g, '\n').trim())
+    .map(({ name }) => name);
+  return [...new Set(named ? [...found, named] : found)]
+    .map((name) => readFileSync(join(directory, name), 'utf8').replace(/\r\n?/g, '\n').trim())
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b, 'en'));
 }
@@ -51,13 +54,13 @@ function licenseTexts(manifestPath) {
 function standardText({ name, license, authors }) {
   const id = ['MIT', 'BSD-3-Clause', 'MPL-2.0'].find((candidate) => license?.includes(candidate));
   if (!id) throw new Error(`${name} has no license file, and there is no standard text for "${license}"`);
-  const holders = authors.map((author) => author.replace(/\s*<[^>]*>/, '')).filter(Boolean).join(', ');
+  const holders = authors.map((author) => author.split('<')[0].trim()).filter(Boolean).join(', ');
   const text = readFileSync(join(root, `scripts/licenses/texts/${id}.txt`), 'utf8').trim();
   return `Copyright (c) ${holders || `the authors of ${name}`}\n(no license file in the crate; standard text of ${id})\n\n${text}`;
 }
 
 function textsOf(crate) {
-  const texts = licenseTexts(crate.manifest_path);
+  const texts = licenseTexts(crate);
   return texts.length > 0 ? texts : [standardText(crate)];
 }
 

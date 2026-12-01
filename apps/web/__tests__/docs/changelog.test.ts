@@ -40,7 +40,9 @@ describe('CHANGELOG.md', () => {
   });
 
   it('contains no e-mail address and no mention that would notify somebody', () => {
-    expect(changelog).not.toMatch(/(^|[\s(])@[a-z0-9-]+/im);
+    // GitHub does not notify for mentions inside code.
+    const prose = changelog.replace(/`[^`]*`/g, '');
+    expect(prose).not.toMatch(/(?<![\w/])@[a-z0-9]/i);
     expect(changelog).not.toMatch(/\S+@\S+\.\w+/);
   });
 });

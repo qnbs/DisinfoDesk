@@ -59,6 +59,11 @@ jobs:
       - name: Build frontend bundle (Tauri beforeBuildCommand)
         run: pnpm run build:desktop
 
+      - name: License notices are up to date
+        run: |
+          cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+          node scripts/licenses/rust-notices.mjs --check
+
       - name: Cargo check (Tauri crate)
         run: cargo check --manifest-path src-tauri/Cargo.toml --all-targets --locked
 

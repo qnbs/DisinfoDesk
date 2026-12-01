@@ -1,4 +1,9 @@
 {
+  "licenses": {
+    "title": "Open-source licenses",
+    "intro": "DisinfoDesk contains the work of others. These are the license texts of all libraries and fonts that are part of it.",
+    "unavailable": "The file could not be loaded."
+  },
   "title": "System Configuration",
   "headerTitle": "SYSTEM CONFIG",
   "headerSubtitle": "CENTRAL CONTROL DECK // LEVEL 5",

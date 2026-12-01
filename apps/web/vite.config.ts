@@ -231,6 +231,8 @@ export default defineConfig(({ mode }) => {
       ] as PluginOption[],
       build: {
         outDir: target.outDir,
+        // License texts of every bundled package; shown in the settings.
+        license: { fileName: 'licenses/THIRD-PARTY-JAVASCRIPT.txt' },
         emptyOutDir: true,
         target: 'es2020',
         minify: true,

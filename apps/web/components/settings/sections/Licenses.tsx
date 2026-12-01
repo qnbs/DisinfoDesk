@@ -1,0 +1,49 @@
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+/** Every build ships these files; JavaScript notices are written by the build itself. */
+const FILES = ['THIRD-PARTY-JAVASCRIPT.txt', 'THIRD-PARTY-RUST.txt', 'workbox-MIT.txt'] as const;
+
+type Content = { file: string; text: string } | null;
+
+/** License texts of everything that is part of the app, readable offline and on desktop. */
+export const Licenses: React.FC = () => {
+  const { t } = useTranslation();
+  const [content, setContent] = useState<Content>(null);
+
+  const show = async (file: string) => {
+    const text = await fetch(`${import.meta.env.BASE_URL}licenses/${file}`)
+      .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))
+      .catch(() => t('settings.licenses.unavailable'));
+    setContent({ file, text });
+  };
+
+  return (
+    <section className="mt-6 space-y-3" aria-labelledby="licenses-heading">
+      <h4 id="licenses-heading" className="text-xs font-bold text-slate-300">{t('settings.licenses.title')}</h4>
+      <p className="text-xs text-slate-400">{t('settings.licenses.intro')}</p>
+      <div className="flex flex-wrap gap-2">
+        {FILES.map((file) => (
+          <button
+            key={file}
+            type="button"
+            aria-pressed={content?.file === file}
+            onClick={() => void show(file)}
+            className="min-h-[44px] px-3 py-2 rounded border border-slate-700 text-xs text-slate-200 hover:border-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"
+          >
+            {file}
+          </button>
+        ))}
+      </div>
+      {content && (
+        <pre
+          tabIndex={0}
+          aria-label={content.file}
+          className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded border border-slate-800 bg-black/40 p-3 text-[11px] text-slate-300"
+        >
+          {content.text}
+        </pre>
+      )}
+    </section>
+  );
+};

@@ -20,3 +20,4 @@ pnpm-lock.yaml    text eol=lf
 * text=auto eol=lf
 *.sh text eol=lf
 *.{cmd,bat} text eol=crlf
+apps/web/public/licenses/*.txt linguist-generated=true -text

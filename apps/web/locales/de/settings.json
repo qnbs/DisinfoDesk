@@ -1,4 +1,9 @@
 {
+  "licenses": {
+    "title": "Open-Source-Lizenzen",
+    "intro": "DisinfoDesk enthält die Arbeit anderer. Hier stehen die Lizenztexte aller enthaltenen Bibliotheken und Schriften.",
+    "unavailable": "Die Datei konnte nicht geladen werden."
+  },
   "title": "Systemkonfiguration",
   "headerTitle": "SYSTEMKONFIG",
   "headerSubtitle": "ZENTRALE KONTROLLDECK // STUFE 5",

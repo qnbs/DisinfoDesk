@@ -145,11 +145,21 @@ describe('copyShareLink', () => {
     expect(writeText).toHaveBeenCalledWith('https://example.org/x');
   });
 
-  it('falls back when the clipboard is not available', async () => {
+  it.each<[string, unknown, boolean]>([
+    ['works', () => true, true],
+    ['is refused', () => false, false],
+    ['throws', () => { throw new Error('blocked'); }, false],
+    ['does not exist', undefined, false],
+  ])('reports the result of the fallback and leaves nothing behind if it %s', async (_label, execCommand, expected) => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
-    const execCommand = vi.fn().mockReturnValue(true);
     Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true, writable: true });
+    await expect(copyShareLink('https://example.org/x')).resolves.toBe(expected);
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
+  it('falls back if there is no clipboard API', async () => {
+    Object.assign(navigator, { clipboard: undefined });
+    Object.defineProperty(document, 'execCommand', { value: () => true, configurable: true, writable: true });
     await expect(copyShareLink('https://example.org/x')).resolves.toBe(true);
-    expect(execCommand).toHaveBeenCalledWith('copy');
   });
 });

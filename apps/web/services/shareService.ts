@@ -57,21 +57,29 @@ export function parseShareLink(source = window.location.hash): SharePayload | nu
   }
 }
 
-// ── Copy share link to clipboard ──
+/** For browsers and contexts without the clipboard API. */
+function copyWithSelection(text: string): boolean {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  try {
+    textarea.select();
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+  }
+}
+
+/** Copies a link and says whether that worked. Never rejects. */
 export async function copyShareLink(link: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(link);
     return true;
   } catch {
-    // Fallback for insecure contexts
-    const textarea = document.createElement('textarea');
-    textarea.value = link;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
+    return copyWithSelection(link);
   }
 }

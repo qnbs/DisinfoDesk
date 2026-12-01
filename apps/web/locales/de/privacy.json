@@ -44,7 +44,7 @@
         "X-Frame-Options: DENY (Container-Betrieb) — Schutz vor Clickjacking; GitHub Pages kann diesen Header nicht senden",
         "X-Content-Type-Options: nosniff (Container-Betrieb) — Schutz vor MIME-Sniffing",
         "Strict Referrer Policy: strict-origin-when-cross-origin",
-        "Upgrade-Insecure-Requests: Automatische HTTPS-Umleitung",
+        "Upgrade-Insecure-Requests (GitHub Pages): Der Browser lädt alle Ressourcen über HTTPS",
         "Service Worker mit differenzierten Caching-Strategien"
       ]
     },

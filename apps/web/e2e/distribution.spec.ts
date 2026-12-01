@@ -40,12 +40,16 @@ test.describe('distribution', () => {
     await expect(page.locator('#root')).not.toBeEmpty();
     await dismissOnboarding(page);
     const heading = page.locator('#main-content h1').first();
-    let previous = '';
+    const seen: string[] = [];
     for (const route of ['archive', 'media', 'authors', 'virality', 'settings', 'help']) {
       await page.goto(`${baseURL}#/${route}`);
       // Each route has its own heading, so a stale or empty page cannot pass.
-      await expect(heading).not.toHaveText(previous || /^$/);
-      previous = await heading.innerText();
+      await expect(async () => {
+        const text = (await heading.innerText()).trim();
+        expect(text).not.toBe('');
+        expect(seen).not.toContain(text);
+      }).toPass();
+      seen.push((await heading.innerText()).trim());
     }
     expect(problems).toEqual({ pageErrors: [], badResponses: [] });
   });
@@ -70,13 +74,18 @@ test.describe('distribution', () => {
 
   test('service worker controls the base scope and serves the app offline', async ({ page, baseURL, context }) => {
     await page.goto(baseURL!);
+    await dismissOnboarding(page);
+    const heading = page.locator('#main-content h1').first();
+    const startHeading = await heading.innerText();
     const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
     expect(scope).toBe(baseURL);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
     await context.setOffline(true);
     await page.reload();
-    await expect(page.locator('#root')).not.toBeEmpty();
+    await dismissOnboarding(page);
+    // An error screen would also fill #root; only the start page has this heading.
+    await expect(heading).toHaveText(startHeading);
     await context.setOffline(false);
   });
 });

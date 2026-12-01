@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /** Set to test an already running deployment (e.g. the container) instead of the preview. */
-const externalBaseURL = process.env.E2E_BASE_URL;
+const externalBaseURL = process.env.E2E_BASE_URL?.replace(/\/*$/, '/');
 
 export default defineConfig({
   testDir: './e2e',

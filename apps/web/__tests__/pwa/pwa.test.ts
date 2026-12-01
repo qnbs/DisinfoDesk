@@ -75,9 +75,9 @@ describe('Service Worker configuration (vite-plugin-pwa)', () => {
     expect(viteConfig).toContain('cleanupOutdatedCaches: true');
   });
 
-  it('has runtime caching for Google Fonts', () => {
-    expect(viteConfig).toContain('google-fonts-stylesheets');
-    expect(viteConfig).toContain('google-fonts-webfonts');
+  // Fonts are part of the bundle; caching them from a third party would mean requesting them (#166).
+  it('does not load or cache fonts from a third party', () => {
+    expect(viteConfig).not.toMatch(/google-fonts|fonts\.(googleapis|gstatic)/);
   });
 
   it('has runtime caching for images', () => {

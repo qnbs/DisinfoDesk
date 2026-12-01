@@ -363,7 +363,7 @@ const TourCard: React.FC = () => {
 
                 <div className="p-8 relative">
                     {/* Decorative Background */}
-                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none"></div>
+                    <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none"></div>
                     
                     <div className="relative z-10 flex flex-col items-center text-center gap-6">
                         {/* Icon Hexagon */}

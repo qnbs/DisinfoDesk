@@ -15,6 +15,32 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).toContain('upgrade-insecure-requests');
   });
 
+  it('loads styles, fonts and images from the app only', () => {
+    const csp = buildContentSecurityPolicy();
+    expect(csp).toContain("style-src 'self';");
+    expect(csp).toContain("font-src 'self';");
+    expect(csp).toContain("img-src 'self' data: blob:;");
+  });
+
+  // Anything here would be requested before the user has agreed to anything (#166).
+  it('references no third-party assets in markup, styles or components', () => {
+    const files = import.meta.glob(['../../index.html', '../../*.css', '../../components/**/*.tsx', '../../../../packages/ui/src/*.css'], {
+      query: '?raw', import: 'default', eager: true,
+    }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(30);
+    const remote = /(?:url\(\s*['"]?|@import\s+['"]|<(?:link|img|script)\b[^>]*(?:src|href)=["'])https?:\/\/(?!qnbs\.github\.io)/;
+    expect(Object.entries(files).filter(([, text]) => remote.test(text)).map(([path]) => path)).toEqual([]);
+  });
+
+  it('ships the license of every bundled font', () => {
+    const shipped = import.meta.glob('../../public/licenses/*-OFL.txt', { query: '?raw', import: 'default', eager: true });
+    const original = import.meta.glob('../../../../node_modules/@fontsource-variable/*/LICENSE', {
+      query: '?raw', import: 'default', eager: true,
+    });
+    expect(Object.values(shipped).sort()).toEqual(Object.values(original).sort());
+    expect(Object.keys(shipped)).toHaveLength(3);
+  });
+
   it('adds dev connect hosts when includeDevConnect is true', () => {
     const csp = buildContentSecurityPolicy({ includeDevConnect: true });
 

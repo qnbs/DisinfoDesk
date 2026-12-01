@@ -432,7 +432,7 @@ const DarkNetArtifact: React.FC<{ title: string, content: string }> = ({ title, 
 
 const TabloidArtifact: React.FC<{ title: string, content: string }> = ({ title, content }) => (
     <div className="relative bg-white text-black p-4 shadow-2xl min-h-[600px] font-serif overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/aged-paper.png')] opacity-50 mix-blend-multiply pointer-events-none"></div>
+        <div className="absolute inset-0 texture-weave opacity-50 mix-blend-multiply pointer-events-none"></div>
         
         <div className="border-b-4 border-black mb-4 pb-2 text-center relative z-10">
             <h1 className="text-5xl font-black uppercase italic tracking-tighter text-red-600" style={{ textShadow: '2px 2px 0px black' }}>THE DAILY TRUTH</h1>

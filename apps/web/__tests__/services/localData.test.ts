@@ -6,7 +6,7 @@ vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { de
 import { deleteAllData, renameStoredItems } from '../../services/localData';
 
 const own = new URL(import.meta.env.BASE_URL, window.location.href).href;
-const ownError = { message: 'x', url: `${own}#/archive` };
+const ownError = { message: 'x', url: `${own}?x=1#/archive` };
 const foreignError = { message: 'y', url: 'https://example.org/other-project/' };
 /** Object.keys does not list items with such names, so `stored` does not show them. */
 const INHERITED = ['constructor', 'toString', 'hasOwnProperty'];
@@ -85,7 +85,7 @@ describe('deleting everything', () => {
       'disinfodesk-images': [`${own}a.png`],
       [`workbox-precache-v2-${own}`]: [`${own}index.html`],
       'workbox-precache-v2-https://example.org/other-project/': ['https://example.org/other-project/index.html'],
-      'images-cache': [`${own}old.png`, 'https://example.org/other-project/b.png'],
+      'images-cache': [`${own}icons/old.png`, `${own}assets/x.png`, 'https://example.org/other-project/b.png'],
     });
 
     await expect(deleteAllData()).resolves.toEqual([]);
@@ -102,31 +102,32 @@ describe('deleting everything', () => {
   });
 
   // Several projects of one account share an origin on GitHub Pages.
-  it('leaves a sibling project on the same origin alone', async () => {
-    vi.stubEnv('BASE_URL', '/DisinfoDesk/');
+  it.each([
+    ['below the root', '/DisinfoDesk/', ['/Sibling/', '/DisinfoDeskOther/']],
+    ['at the root of the origin', '/', ['/Sibling/', '/DisinfoDesk/']],
+  ])('%s, leaves other projects on the same origin alone', async (_where, base, others) => {
+    vi.stubEnv('BASE_URL', base);
     const at = (path: string) => new URL(path, window.location.href).href;
-    localStorage.setItem('error_logs', JSON.stringify([{ url: at('/DisinfoDesk/#/x') }, { url: at('/Sibling/#/x') }, { url: at('/DisinfoDeskOther/') }]));
+    const errors = (folder: string) => [{ url: at(`${folder}#/x`) }, { url: at(`${folder}index.html?y=1#/x`) }];
+    const images = (folder: string) => [at(`${folder}icons/a.png`), at(`${folder}assets/b.png`)];
+    const precache = (folder: string) => [`workbox-precache-v2-${at(folder)}`, [at(`${folder}index.html`)]] as const;
+
+    localStorage.setItem('error_logs', JSON.stringify([base, ...others].flatMap(errors)));
     const remaining = fakeCaches({
-      'images-cache': [at('/DisinfoDesk/a.png'), at('/Sibling/b.png'), at('/DisinfoDeskOther/c.png')],
-      [`workbox-precache-v2-${at('/DisinfoDesk/')}`]: [at('/DisinfoDesk/index.html')],
-      [`workbox-precache-v2-${at('/Sibling/')}`]: [at('/Sibling/index.html')],
+      'images-cache': [base, ...others].flatMap(images),
+      ...Object.fromEntries([base, ...others].map(precache)),
     });
     await expect(deleteAllData()).resolves.toEqual([]);
-    expect(JSON.parse(localStorage.getItem('error_logs')!)).toEqual([{ url: at('/Sibling/#/x') }, { url: at('/DisinfoDeskOther/') }]);
-    expect(remaining()).toEqual({
-      'images-cache': [at('/Sibling/b.png'), at('/DisinfoDeskOther/c.png')],
-      [`workbox-precache-v2-${at('/Sibling/')}`]: [at('/Sibling/index.html')],
-    });
+    expect(JSON.parse(localStorage.getItem('error_logs')!)).toEqual(others.flatMap(errors));
+    expect(remaining()).toEqual({ 'images-cache': others.flatMap(images), ...Object.fromEntries(others.map(precache)) });
     vi.unstubAllEnvs();
   });
 
-  it('at the root of an origin, leaves the precache of a project below it alone', async () => {
-    vi.stubEnv('BASE_URL', '/');
-    const at = (path: string) => new URL(path, window.location.href).href;
-    const remaining = fakeCaches({ [`workbox-precache-v2-${at('/')}`]: [at('/a')], [`workbox-precache-v2-${at('/Sibling/')}`]: [at('/Sibling/a')] });
-    await expect(deleteAllData()).resolves.toEqual([]);
-    expect(Object.keys(remaining())).toEqual([`workbox-precache-v2-${at('/Sibling/')}`]);
-    vi.unstubAllEnvs();
+  it('removes our entries even if others have no address, or none that is a text', async () => {
+    const others = [null, {}, { url: 7 }, { url: null }, foreignError];
+    localStorage.setItem('error_logs', JSON.stringify([ownError, ...others]));
+    renameStoredItems();
+    expect(JSON.parse(localStorage.getItem('error_logs')!)).toEqual(others);
   });
 
   it('deletes nothing else if the vault cannot be cleared', async () => {

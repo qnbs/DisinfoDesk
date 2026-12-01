@@ -1,5 +1,5 @@
 import React, {
-  createContext, useContext, useEffect, useCallback
+  createContext, useContext, useEffect, useCallback, useRef
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppSettings, SystemLog } from '../types';
@@ -66,8 +66,12 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     dispatch(reduxSetActiveTab(tab));
   }, [dispatch]);
 
+  const clearing = useRef(false);
+
   const clearData = useCallback(async () => {
-    if (!window.confirm(t('settings.wipe.confirm'))) return false;
+    // A second deletion must not start while the first one is running.
+    if (clearing.current || !window.confirm(t('settings.wipe.confirm'))) return false;
+    clearing.current = true;
 
     // Stop redux-persist first, or it would write the current state back after the deletion.
     persistor.pause();
@@ -78,6 +82,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         window.alert(t('settings.wipe.incomplete', { parts }));
       }
     } catch (error) {
+      clearing.current = false;
       persistor.persist();
       addLog(`Vault could not be cleared: ${(error as Error).message}`, 'error');
       return false;

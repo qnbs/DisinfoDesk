@@ -108,6 +108,29 @@ describe('CryptoGuard', () => {
     await expect(guard.destroyKey()).resolves.toBeUndefined();
   });
 
+  it('reports a key in localStorage that cannot be removed, and deletes the other one nevertheless', async () => {
+    await new CryptoGuard().init();
+    items.set('disinfoDesk_masterKey', btoa('{}'));
+    vi.stubGlobal('localStorage', { getItem: (name: string) => items.get(name) ?? null, removeItem: () => { throw new Error('refused'); } });
+    await expect(new CryptoGuard().destroyKey()).rejects.toThrow('refused');
+    expect(await storedKey()).toBeUndefined();
+  });
+
+  it.each([
+    ['deleted', async (other: CryptoGuard) => other.destroyKey()],
+    ['deleted and replaced', async (other: CryptoGuard) => { await other.destroyKey(); await other.encrypt({ b: 1 }); }],
+  ])('does not encrypt with a key that another tab has %s in the meantime', async (_what, event) => {
+    const guard = new CryptoGuard();
+    await guard.encrypt({ a: 1 });
+    const original = crypto.subtle.encrypt.bind(crypto.subtle);
+    vi.spyOn(crypto.subtle, 'encrypt').mockImplementationOnce(async (...args) => {
+      const data = await original(...args);
+      await event(new CryptoGuard());
+      return data;
+    });
+    await expect(guard.encrypt({ a: 2 })).rejects.toThrow('VAULT_CLEARED');
+  });
+
   it('cannot read records after the key was deleted', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const guard = new CryptoGuard();

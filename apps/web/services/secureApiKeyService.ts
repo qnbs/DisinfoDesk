@@ -60,6 +60,16 @@ async function decryptSecret(payload: string): Promise<string> {
   return new TextDecoder().decode(text);
 }
 
+/** Another tab can have replaced the key since it was read. */
+async function readSecret(payload: string): Promise<string> {
+  try {
+    return await decryptSecret(payload);
+  } catch {
+    wrappingKey.forget();
+    return decryptSecret(payload);
+  }
+}
+
 const recordOf = (provider: string): string | undefined => (Object.hasOwn(KEY_RECORDS, provider) ? KEY_RECORDS[provider] : undefined);
 
 export const secureApiKeyService = {
@@ -119,6 +129,7 @@ export const secureApiKeyService = {
       const value = await encryptSecret(trimmed);
       await vault.transact<void>('readwrite', (store) => void store.put({ id, value }));
       // Another tab can have deleted the encryption key in between; then nothing could read this again.
+      wrappingKey.forget();
       if ((await this.getProviderKey(provider)) === trimmed) return;
     }
     throw new Error('KEY_VAULT_UNAVAILABLE');
@@ -130,7 +141,7 @@ export const secureApiKeyService = {
     const record = id && ((await vault.get(id)) as SecretRecord | undefined);
     if (!record) return null;
     try {
-      return await decryptSecret(String(record.value));
+      return await readSecret(String(record.value));
     } catch {
       return null;
     }

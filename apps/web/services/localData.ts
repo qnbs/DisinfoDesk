@@ -8,11 +8,17 @@ import { secureApiKeyService } from './secureApiKeyService';
 
 const appUrl = () => new URL(import.meta.env.BASE_URL, window.location.href).href;
 
+/** The app has one page with hash routes. Anything else below its address can belong to another project. */
+const isOwnPage = (url: unknown): boolean =>
+  typeof url === 'string' && [appUrl(), `${appUrl()}index.html`].includes(url.split(/[?#]/)[0]);
+
+const isOwnAsset = (url: string): boolean => ['icons/', 'assets/'].some((folder) => url.startsWith(appUrl() + folder));
+
 /** Removes our entries from an error log that earlier versions wrote under a general name. */
 function removeErrorLog(storage: Storage) {
   try {
-    const entries = JSON.parse(storage.getItem(SHARED_ERROR_LOG) ?? '[]') as { url?: string }[];
-    const foreign = entries.filter(({ url }) => !url?.startsWith(appUrl()));
+    const entries = JSON.parse(storage.getItem(SHARED_ERROR_LOG) ?? '[]') as ({ url?: unknown } | null)[];
+    const foreign = entries.filter((entry) => !isOwnPage(entry?.url));
     if (foreign.length === entries.length) return;
     if (foreign.length > 0) storage.setItem(SHARED_ERROR_LOG, JSON.stringify(foreign));
     else storage.removeItem(SHARED_ERROR_LOG);
@@ -44,7 +50,7 @@ function clearItems(storage: Storage) {
 async function clearSharedCache(name: string) {
   const cache = await caches.open(name);
   const requests = await cache.keys();
-  const ours = requests.filter(({ url }) => url.startsWith(appUrl()));
+  const ours = requests.filter(({ url }) => isOwnAsset(url));
   await Promise.all(ours.map((request) => cache.delete(request)));
 }
 

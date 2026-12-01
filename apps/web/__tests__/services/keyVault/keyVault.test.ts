@@ -150,7 +150,7 @@ describe('concurrency', () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
-  it('gives way to another tab that deletes the database, and reconnects afterwards', async () => {
+  it('gives way to another tab that upgrades or deletes the database, and reconnects afterwards', async () => {
     const vault = await openTab();
     await vault.setApiKey('secret');
     await new Promise<void>((resolve, reject) => {
@@ -159,8 +159,17 @@ describe('concurrency', () => {
       request.onblocked = () => reject(new Error('blocked'));
     });
     await expect(vault.getApiKey()).resolves.toBeNull();
-    // Saved with the key of the deleted database, it could never be read again.
     await vault.setProviderKey('xai', 'after');
+    await expect((await openTab()).getProviderKey('xai')).resolves.toBe('after');
+  });
+
+  it('can save after another tab has deleted everything', async () => {
+    const [first, second] = [await openTab(), await openTab()];
+    await first.setApiKey('before');
+    await second.destroy();
+    await expect(first.getApiKey()).resolves.toBeNull();
+    // Saved with the deleted key, it could never be read again.
+    await first.setProviderKey('xai', 'after');
     await expect((await openTab()).getProviderKey('xai')).resolves.toBe('after');
   });
 
@@ -231,41 +240,26 @@ describe('failures', () => {
 });
 
 describe('deletion', () => {
-  it('removes the database and allows a new start', async () => {
+  it('removes every key and secret, and allows a new start', async () => {
     const vault = await openTab();
     await vault.setApiKey('secret');
+    await vault.setProviderKey('xai', 'other');
     await vault.destroy();
-    expect((await indexedDB.databases()).map(({ name }) => name)).not.toContain('DisinfoDesk_KeyVault');
+    expect(await inStore('readonly', (store) => store.count() as never)).toBe(0);
     await expect(vault.getApiKey()).resolves.toBeNull();
     await vault.setApiKey('again');
     await expect(vault.getApiKey()).resolves.toBe('again');
   });
 
-  it('empties the database, but reports no success, if a tab with an old version blocks its removal', async () => {
+  it('does not wait for a tab that keeps the database open, and can be repeated', async () => {
     const vault = await openTab();
     await vault.setApiKey('secret');
-    // Never closed, and deaf to versionchange.
-    const oldTab = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open('DisinfoDesk_KeyVault', 1);
-      request.onsuccess = () => resolve(request.result);
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.open('DisinfoDesk_KeyVault', 1); // never closed and deaf to versionchange
+      request.onsuccess = () => resolve();
     });
-    await expect(vault.destroy()).rejects.toThrow('KEY_DATABASE_IN_USE');
-    const left = await new Promise((resolve) => {
-      const request = oldTab.transaction('secure_secrets').objectStore('secure_secrets').count();
-      request.onsuccess = () => resolve(request.result);
-    });
-    expect(left).toBe(0);
-  });
-
-  it('succeeds if the old tab gives way a moment later', async () => {
-    const vault = await openTab();
-    await vault.setApiKey('secret');
-    const oldTab = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open('DisinfoDesk_KeyVault', 1);
-      request.onsuccess = () => resolve(request.result);
-    });
-    setTimeout(() => oldTab.close(), 300);
-    await expect(vault.destroy()).resolves.toBeUndefined();
-    expect((await indexedDB.databases()).map(({ name }) => name)).not.toContain('DisinfoDesk_KeyVault');
+    await vault.destroy();
+    await vault.destroy();
+    expect(await inStore('readonly', (store) => store.count() as never)).toBe(0);
   });
 });

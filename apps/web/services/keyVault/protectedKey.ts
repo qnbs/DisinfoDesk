@@ -23,6 +23,17 @@ function isMaterial(key: StoredKey | null): key is JsonWebKey {
   return kty === 'oct' && typeof k === 'string' && /^[\w-]{43}$/.test(k);
 }
 
+/** Scripts cannot export the key from then on. */
+const importKey = (jwk: JsonWebKey): Promise<CryptoKey> =>
+  crypto.subtle.importKey('jwk', jwk, { name: ALGORITHM }, false, USAGES);
+
+/** Neither can be exported, so one has to read what the other has written. */
+async function isSameKey(one: CryptoKey, other: CryptoKey): Promise<boolean> {
+  const params = { name: ALGORITHM, iv: crypto.getRandomValues(new Uint8Array(12)) };
+  const probe = await crypto.subtle.encrypt(params, one, new Uint8Array(1));
+  return crypto.subtle.decrypt(params, other, probe).then(() => true, () => false);
+}
+
 async function newKeyMaterial(): Promise<JsonWebKey> {
   const key = await crypto.subtle.generateKey({ name: ALGORITHM, length: 256 }, true, USAGES);
   return crypto.subtle.exportKey('jwk', key);
@@ -38,16 +49,31 @@ function writeProtected(slot: KeySlot, store: IDBObjectStore, key: CryptoKey, ma
   }
 }
 
-/** Stores the key. Null: another tab was faster, so start again with the key that it stored. */
-function commit(db: KeyDatabase, slot: KeySlot, key: CryptoKey, material: JsonWebKey): Promise<CryptoKey | null> {
+interface Material {
+  jwk: JsonWebKey;
+  /** False if it was deleted after it had been read; storing it would undo the deletion. */
+  stillExists(current: StoredKey | null): boolean;
+}
+
+async function findMaterial(slot: KeySlot, stored: StoredKey | null): Promise<Material> {
+  if (isMaterial(stored)) return { jwk: stored, stillExists: isMaterial };
+  const legacy = slot.legacy?.read() ?? null;
+  if (isMaterial(legacy)) return { jwk: legacy, stillExists: () => slot.legacy?.read()?.k === legacy.k };
+  return { jwk: await newKeyMaterial(), stillExists: () => true };
+}
+
+/** Another tab has stored a key, or it has deleted the one that was read. */
+const isStale = (current: StoredKey | null, { jwk, stillExists }: Material): boolean =>
+  isCryptoKey(current) || (isMaterial(current) && current.k !== jwk.k) || !stillExists(current);
+
+/** Stores the key. False: the stored state has changed since it was read, so start again. */
+function commit(db: KeyDatabase, slot: KeySlot, key: CryptoKey, material: Material): Promise<boolean> {
   return db.transact('readwrite', (store, finish) => {
     const request = store.get(slot.id);
     request.onsuccess = () => {
-      const current = slot.read(request.result);
-      const otherTabWasFaster = isCryptoKey(current) || (isMaterial(current) && current.k !== material.k);
-      if (otherTabWasFaster) return finish(null);
-      writeProtected(slot, store, key, material);
-      finish(key);
+      const stale = isStale(slot.read(request.result), material);
+      if (!stale) writeProtected(slot, store, key, material.jwk);
+      finish(!stale);
     };
   });
 }
@@ -64,15 +90,14 @@ export async function loadOrCreateKey(db: KeyDatabase, slot: KeySlot): Promise<C
     return stored;
   }
 
-  const material = [stored, slot.legacy?.read() ?? null].find(isMaterial) ?? (await newKeyMaterial());
-  const key = await crypto.subtle.importKey('jwk', material, { name: ALGORITHM }, false, USAGES);
-  const committed = await commit(db, slot, key, material);
-  if (!committed) return loadOrCreateKey(db, slot);
+  const material = await findMaterial(slot, stored);
+  const key = await importKey(material.jwk);
+  if (!(await commit(db, slot, key, material))) return loadOrCreateKey(db, slot);
   slot.legacy?.remove();
-  return committed;
+  return key;
 }
 
-/** Concurrent callers share one attempt. A failed attempt is not kept, nor a key whose database is gone. */
+/** Concurrent callers share one attempt. A failed attempt is not kept. */
 export class ProtectedKey {
   private loading: Promise<CryptoKey> | null = null;
 
@@ -93,8 +118,16 @@ export class ProtectedKey {
     return this.loading;
   }
 
+  /** False if another tab has deleted or replaced it. What is encrypted with it then could never be read again. */
+  async isStored(key: CryptoKey): Promise<boolean> {
+    const stored = this.slot.read(await this.db.get(this.slot.id));
+    if (isCryptoKey(stored)) return isSameKey(key, stored);
+    return isMaterial(stored) && isSameKey(key, await importKey(stored));
+  }
+
+  /** Deletes the key, and everything else in its database. */
   async destroy(): Promise<void> {
-    await this.db.destroy();
+    await this.db.clear();
     this.forget();
   }
 }

@@ -9,7 +9,9 @@ const FAVORITE_REMOVE = /favoriten entf|remove from favorites/i;
 const countRecords = (page: Page, database: string, store: string) =>
   page.evaluate(
     ([name, storeName]) =>
-      new Promise<number>((resolve, reject) => {
+      new Promise<number>(async (resolve, reject) => {
+        // Opening a database that does not exist would create it, without its store.
+        if (!(await indexedDB.databases()).some((database) => database.name === name)) return resolve(0);
         const open = indexedDB.open(name);
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {

@@ -18,6 +18,11 @@ function readLegacyKey(): JsonWebKey | null {
   }
 }
 
+/** Fails if the key is there and cannot be removed, so that the deletion is not reported as complete. */
+function deleteLegacyKey(): void {
+  if (readItem(LEGACY_KEY_ITEM) !== null) localStorage.removeItem(LEGACY_KEY_ITEM);
+}
+
 const masterKeySlot: KeySlot = {
   id: 'master_encryption_key',
   read: (record) => (record as CryptoKey | JsonWebKey | undefined) ?? null,
@@ -35,21 +40,33 @@ export class CryptoGuard {
     this.key = await this.protectedKey.load();
   }
 
-  /** Deletes the key. Records that were encrypted with it can no longer be read. */
+  /**
+   * Deletes the key. Records that were encrypted with it can no longer be read. The old key comes first:
+   * a tab that is replacing it looks for it once more before it stores anything.
+   */
   async destroyKey(): Promise<void> {
-    await this.protectedKey.destroy();
-    removeItem(LEGACY_KEY_ITEM);
-    this.key = null;
+    try {
+      deleteLegacyKey();
+    } finally {
+      await this.protectedKey.destroy();
+      this.key = null;
+    }
   }
 
   async encrypt(data: unknown): Promise<StoredEncryptedData> {
     await this.init();
-    if (!this.key) throw new Error('Encryption key not initialized');
+    // Held on to: a deletion can change it while this waits.
+    const { key } = this;
+    if (!key) throw new Error('Encryption key not initialized');
 
     const compressed = await compressData(data);
     const iv = window.crypto.getRandomValues(new Uint8Array(12));
-    const cipher = await window.crypto.subtle.encrypt({ name: CRYPTO_ALGO, iv }, this.key, compressed);
+    const cipher = await window.crypto.subtle.encrypt({ name: CRYPTO_ALGO, iv }, key, compressed);
 
+    if (!(await this.protectedKey.isStored(key))) {
+      this.protectedKey.forget();
+      throw new Error('VAULT_CLEARED: the vault was deleted; reload to continue.');
+    }
     return { iv: iv.buffer, cipher, isEncrypted: true };
   }
 

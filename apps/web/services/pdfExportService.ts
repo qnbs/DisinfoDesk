@@ -11,6 +11,8 @@
 
 import type jsPDF from 'jspdf';
 import { FactCheckReport } from '../utils/factCheckReport';
+import { isCheckableReference } from '@/utils/sourceAttribution';
+import { translate } from '@/i18n/translate';
 
 async function loadJsPDF() {
   const { default: jsPDF } = await import('jspdf');
@@ -150,23 +152,39 @@ export async function exportFactCheckPDF(report: FactCheckReport): Promise<void>
     }
   }
 
-  // References
-  if (report.references.length > 0) {
+  // References: unverified model suggestions are never listed under the references heading.
+  const referenceGroups = [
+    { heading: 'REFERENCES', color: COLORS.accent, items: report.references.filter(isCheckableReference), linked: true },
+    {
+      heading: translate('detail.provenance.suggestedHeading', {}, report.language).toUpperCase(),
+      color: COLORS.warning,
+      items: report.references.filter((ref) => !isCheckableReference(ref) && ref.provenance !== 'NOTICE'),
+      linked: false,
+    },
+    {
+      heading: translate('detail.provenance.NOTICE', {}, report.language).toUpperCase(),
+      color: COLORS.muted,
+      items: report.references.filter((ref) => ref.provenance === 'NOTICE'),
+      linked: false,
+    },
+  ];
+  for (const { heading, color, items, linked } of referenceGroups) {
+    if (items.length === 0) continue;
     y = ensureSpace(doc, y, 15, pageNum);
     doc.setFont(FONT.bold, 'bold');
     doc.setFontSize(9);
-    doc.setTextColor(COLORS.accent);
-    doc.text('REFERENCES', PAGE.margin, y);
+    doc.setTextColor(color);
+    doc.text(heading, PAGE.margin, y);
     y += 6;
 
     doc.setFontSize(7);
     doc.setFont(FONT.normal, 'normal');
 
-    for (const ref of report.references) {
+    for (const ref of items) {
       y = ensureSpace(doc, y, 8, pageNum);
       doc.setTextColor(COLORS.text);
       doc.text(`• ${ref.title}`, PAGE.margin + 3, y);
-      if (ref.url) {
+      if (linked && ref.url) {
         y += 3.5;
         doc.setTextColor(COLORS.accent);
         doc.textWithLink(ref.url, PAGE.margin + 6, y, { url: ref.url });

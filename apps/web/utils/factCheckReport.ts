@@ -1,3 +1,5 @@
+import type { ReportReference } from './sourceAttribution';
+
 export interface FactCheckReport {
   generatedAt: string;
   reportType: 'THEORY' | 'MEDIA';
@@ -6,11 +8,7 @@ export interface FactCheckReport {
   language: 'de' | 'en';
   summary?: string;
   findings: string[];
-  references: Array<{
-    title: string;
-    url?: string;
-    sourceType?: string;
-  }>;
+  references: ReportReference[];
   disclaimer?: string;
   metadata?: Record<string, unknown>;
 }

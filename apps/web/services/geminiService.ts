@@ -3,7 +3,7 @@ import {
   GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, Type, Chat, type LiveServerMessage, Modality
 } from "@google/genai";
 import {
-  Theory, TheoryDetail, Language, SatireResponse, SourceItem, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions, RawTheoryAnalysisJSON
+  Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions, RawTheoryAnalysisJSON
 } from '../types';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
@@ -11,6 +11,7 @@ import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardSe
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateTheoryAnalysis, validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
 import { analyzeTheoryLocally, generateSatireLocally, chatLocally } from './localFallbackService';
+import { noticeSources, normalizeSources, retrievedSources, suggestedSources } from '@/utils/sourceAttribution';
 import {
   buildDrVeritasLiveInstruction,
   buildDrVeritasSystemInstruction,
@@ -110,7 +111,9 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
   if (!configOverride?.forceRefresh) {
     try {
       const cached = await dbService.getAnalysis(theory.id);
-      if (cached && cached.language === language) return cached.data;
+      if (cached && cached.language === language) {
+        return { ...cached.data, sources: normalizeSources(cached.data.sources) };
+      }
     } catch { /* ignore cache errors */ }
   }
 
@@ -172,22 +175,8 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     }
 
     const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks as unknown as GroundingChunk[]) || [];
-    const groundedSources: SourceItem[] = groundingChunks
-      .filter(chunk => chunk.web?.uri && chunk.web?.title)
-      .map(chunk => ({
-        title: chunk.web!.title!,
-        url: chunk.web!.uri!,
-        sourceType: 'WEB'
-      }));
-
-    if (rawData.sources && Array.isArray(rawData.sources)) {
-        rawData.sources.forEach((s) => {
-            const title = typeof s === 'string' ? s : s.title;
-            if (title && !groundedSources.some(gs => gs.title === title)) {
-               groundedSources.push({ title: title, sourceType: 'ACADEMIC' });
-            }
-        });
-    }
+    const retrieved = retrievedSources(groundingChunks.map(chunk => chunk.web ?? {}));
+    const suggested = suggestedSources(rawData.sources, retrieved.map(s => s.title));
 
     const result: TheoryDetail = {
       ...theory,
@@ -195,7 +184,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
       originStory: flattenToString(rawData.originStory) || "-",
       debunking: flattenToString(rawData.debunking) || "-",
       scientificConsensus: flattenToString(rawData.scientificConsensus) || "-",
-      sources: groundedSources
+      sources: [...retrieved, ...suggested]
     };
 
     dbService.saveAnalysis({
@@ -230,7 +219,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
         originStory: sanitizeAIOutput(localResult.originStory),
         debunking: sanitizeAIOutput(localResult.debunking),
         scientificConsensus: sanitizeAIOutput(localResult.scientificConsensus),
-        sources: localResult.sources.map(s => ({ title: s, sourceType: 'LOCAL' as const })),
+        sources: noticeSources(localResult.sources),
       };
     } catch {
       // If even local fallback fails, throw original error

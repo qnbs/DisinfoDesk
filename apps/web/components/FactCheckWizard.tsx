@@ -17,6 +17,7 @@ import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
 import { dbService } from '../services/dbService';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
+import { toReportReferences } from '@/utils/sourceAttribution';
 
 // --- Types ---
 type WizardStep = 'INPUT' | 'ANALYSIS' | 'VERDICT' | 'EXPORT';
@@ -135,7 +136,7 @@ const useWizardLogic = () => {
       language,
       summary: analysis.debunking || analysis.fullDescription,
       findings,
-      references: (analysis.sources || []).map(s => ({ title: s.title, url: s.url })),
+      references: toReportReferences(analysis.sources),
       disclaimer: t('factCheck.reportDisclaimer'),
     };
     downloadFactCheckReport(report);
@@ -428,13 +429,14 @@ const VerdictStep: React.FC = () => {
           </h3>
           <div className="space-y-2">
             {analysis.sources.slice(0, 5).map((src, idx) => (
-              <div key={idx} className="flex items-start gap-2 text-xs">
+              <div key={idx} className="flex flex-wrap items-start gap-x-2 text-xs">
                 <span className="text-slate-600 font-mono">[{idx + 1}]</span>
                 {src.url ? (
                   <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-accent-cyan hover:underline truncate">{src.title}</a>
                 ) : (
                   <span className="text-slate-400">{src.title}</span>
                 )}
+                <span className="basis-full pl-6 text-slate-400 font-mono break-words">({t(`detail.provenance.${src.provenance ?? 'SUGGESTED'}`)})</span>
               </div>
             ))}
           </div>

@@ -206,9 +206,21 @@ export interface TheoryDetail extends Theory {
   lastUpdated?: number;
 }
 
+/**
+ * How a reference reached the app. There is deliberately no "verified" value:
+ * nothing in the app checks that a source exists or supports a claim.
+ * - RETRIEVED: returned by a search/grounding tool, with a web URL
+ * - SUGGESTED: named by a model; existence unchecked
+ * - CURATED: part of the bundled dataset
+ * - NOTICE: app-generated message, not a source
+ */
+export type SourceProvenance = 'RETRIEVED' | 'SUGGESTED' | 'CURATED' | 'NOTICE';
+
 export interface SourceItem {
   title: string;
   url?: string;
   snippet?: string;
+  /** 'ACADEMIC' only survives in legacy stored records; see utils/sourceAttribution. */
   sourceType?: 'WEB' | 'ACADEMIC' | 'NEWS' | 'UNKNOWN' | 'LOCAL';
+  provenance?: SourceProvenance;
 }

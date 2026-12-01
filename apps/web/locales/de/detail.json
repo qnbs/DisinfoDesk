@@ -54,6 +54,13 @@
       "desc": "Laufender Viralitäts-Index."
     }
   },
+  "provenance": {
+    "RETRIEVED": "Per Websuche abgerufen – Inhalt nicht bewertet",
+    "SUGGESTED": "Von KI vorgeschlagen – Existenz nicht geprüft",
+    "CURATED": "Aus dem DisinfoDesk-Archiv",
+    "NOTICE": "App-Hinweis – keine Quelle",
+    "suggestedHeading": "Ungeprüfte KI-Vorschläge (keine Referenzen)"
+  },
   "reportExported": "Fact-Check-Report exportiert.",
   "interrogatePrompt": "Analysiere die Akte \"{{title}}\" auf logische Widersprüche.",
   "reportDisclaimer": "Educational simulation tool only – not medical, legal or psychological advice. Always verify independently."

@@ -101,6 +101,43 @@ describe('confidentiality', () => {
   });
 });
 
+describe('keys', () => {
+  it('adopts a key from the old localStorage location and removes it there', async () => {
+    const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    const legacy = new Map([['disinfoDesk_masterKey', btoa(JSON.stringify(await crypto.subtle.exportKey('jwk', key)))]]);
+    vi.stubGlobal('localStorage', {
+      getItem: (name: string) => legacy.get(name) ?? null,
+      removeItem: (name: string) => legacy.delete(name),
+    });
+    await newSession().put('chats', { id: 'a', text: 'A' });
+    expect(legacy.size).toBe(0);
+
+    const [stored] = await rawRecords('chats');
+    await expect(
+      crypto.subtle.decrypt({ name: 'AES-GCM', iv: stored.iv as ArrayBuffer }, key, stored.cipher as ArrayBuffer),
+    ).resolves.toBeTruthy();
+    await expect(newSession().get('chats', 'a')).resolves.toMatchObject({ text: 'A' });
+  });
+
+  it('creates a new key when the old one is unreadable', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal('localStorage', { getItem: () => 'not base64 json', removeItem: () => undefined });
+    await newSession().put('chats', { id: 'a', text: 'A' });
+    await expect(newSession().get('chats', 'a')).resolves.toMatchObject({ text: 'A' });
+  });
+
+  it('reports a manipulated record instead of returning it', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const service = newSession();
+    await service.put('chats', { id: 'a', text: 'A' });
+    const [stored] = await rawRecords('chats');
+    new Uint8Array(stored.cipher as ArrayBuffer)[0] ^= 1;
+    const db = await service['ensureDBOpen']();
+    db.transaction(['chats'], 'readwrite').objectStore('chats').put(stored);
+    await expect(newSession().get('chats', 'a')).rejects.toThrow('Decryption Failed');
+  });
+});
+
 describe('concurrency', () => {
   it('uses a single key when several writes start at once', async () => {
     const service = newSession();

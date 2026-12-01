@@ -1,8 +1,8 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./apps/web/dist",
-      "url": ["http://localhost/"],
+      "staticDistDir": "./apps/web/.lighthouse",
+      "url": ["http://localhost/DisinfoDesk/"],
       "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile",

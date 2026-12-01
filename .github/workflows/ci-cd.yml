@@ -91,6 +91,14 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      # The app expects its base path. Served from the root, nothing of it loads, and Lighthouse measured an empty page.
+      - name: Put the Pages build under its base path for Lighthouse
+        run: |
+          mkdir -p apps/web/.lighthouse
+          cp -r apps/web/dist apps/web/.lighthouse/DisinfoDesk
+          base="$(grep -oE '(src|href)="/[^"]+\.js"' apps/web/dist/index.html | head -1)"
+          case "$base" in *'"/DisinfoDesk/'*) ;; *) echo "unexpected base: $base"; exit 1 ;; esac
+
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
         with:

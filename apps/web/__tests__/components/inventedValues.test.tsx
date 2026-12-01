@@ -13,11 +13,20 @@ import rootPackage from '../../../../package.json';
 const sources = import.meta.glob('../../components/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as
   Record<string, string>;
 
-/** Decoration, animation, simulation or identifiers: the value is never shown as a fact. */
-const RANDOM_ALLOWED = [
-  'AuthorLibrary', 'Dashboard', 'DangerousNarratives', 'DatabaseManager', 'DebunkChat',
-  'SatireGenerator', 'TheoryEditor', 'ViralAnalysis',
-];
+/**
+ * Number of calls per file that are decoration, animation, simulation or identifiers. A new
+ * call anywhere fails the test and needs a decision: the value must never be shown as a fact.
+ */
+const RANDOM_CALLS: Record<string, number> = {
+  AuthorLibrary: 4,
+  DangerousNarratives: 5,
+  Dashboard: 4,
+  DatabaseManager: 1,
+  DebunkChat: 1,
+  SatireGenerator: 3,
+  TheoryEditor: 1,
+  ViralAnalysis: 9,
+};
 
 afterEach(() => {
   cleanup();
@@ -26,11 +35,10 @@ afterEach(() => {
 
 describe('invented values', () => {
   it('uses randomness only where it is decoration, simulation or an identifier', () => {
-    const offenders = Object.entries(sources)
-      .filter(([, code]) => code.includes('Math.random'))
-      .map(([path]) => path.replace(/^.*\/|\.tsx$/g, ''))
-      .filter((name) => !RANDOM_ALLOWED.includes(name));
-    expect(offenders).toEqual([]);
+    const calls = Object.entries(sources)
+      .map(([path, code]) => [path.replace(/^.*\/|\.tsx$/g, ''), code.split('Math.random').length - 1] as const)
+      .filter(([, count]) => count > 0);
+    expect(Object.fromEntries(calls)).toEqual(RANDOM_CALLS);
   });
 
   it.each([

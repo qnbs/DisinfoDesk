@@ -2,6 +2,7 @@
   Template for v2.x release notes. Copy into the GitHub Release UI when
   cutting a tag. Keep tone factual; no marketing phrases. Drop sections
   that don't apply to the release.
+  The facts come from the section of this version in CHANGELOG.md; do not add others.
 -->
 
 ## Highlights

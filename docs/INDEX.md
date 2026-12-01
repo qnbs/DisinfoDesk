@@ -23,6 +23,7 @@ Zentrale Einstiege für Menschen und Agenten (ergänzend zu `README.md`, `PRD.md
 
 | Dokument | Thema |
 | --- | --- |
+| [CHANGELOG.md](../CHANGELOG.md) | Notable changes per version; source of the release notes |
 | [SYSTEM_AUDIT_2026-12-01.md](./SYSTEM_AUDIT_2026-12-01.md) | Current verified findings, baseline and work packages |
 | [SYSTEM_AUDIT_2026-06-02.md](./SYSTEM_AUDIT_2026-06-02.md) | Historisch, überholt: Die Bewertung war falsch |
 | [SYSTEM_AUDIT_2026-05-07.md](./SYSTEM_AUDIT_2026-05-07.md) | Historischer Master-Plan (P2-Härtung) |

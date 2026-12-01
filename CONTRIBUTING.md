@@ -177,6 +177,7 @@ pnpm run graphify:update   # requires `graphify` CLI on PATH
 3. PR description should cover: **problem**, **solution**, **risk**, **test plan**.
 4. Link related issues if any.
 5. Ensure **green CI** (or explain why not, with maintainer agreement).
+6. Add notable changes to [`CHANGELOG.md`](CHANGELOG.md) under `[Unreleased]`, or write "No changelog entry" and the reason in the description.
 
 ---
 

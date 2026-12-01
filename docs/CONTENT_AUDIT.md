@@ -14,7 +14,7 @@
 ## Auto-generierte Inventar-Tabellen
 
 <!-- AUTO-GENERATED:START -->
-_Generiert: 2026-05-07T03:07:50.016Z via `node scripts/audit-content.mjs`. Diese Sektion ist Maschinen-überschrieben — keine manuellen Änderungen._
+_Generiert: 2026-12-01T09:14:33.065Z via `node scripts/audit-content.mjs`. Diese Sektion ist Maschinen-überschrieben — keine manuellen Änderungen._
 
 ### Top-Line Inventar
 
@@ -25,7 +25,7 @@ _Generiert: 2026-05-07T03:07:50.016Z via `node scripts/audit-content.mjs`. Diese
 | Theorien mit `references` | 0 |
 | Theorien mit `factCheckNoteDe/En` | 0 |
 | Theorien mit `counterArgumentsDe/En` | 0 |
-| Authors | 70 |
+| Authors | 28 |
 | Media-Items | 21 |
 
 ### Coverage je Kategorie

@@ -18,6 +18,7 @@ import { dbService } from '../services/dbService';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
 import { toReportReferences } from '@/utils/sourceAttribution';
+import { namedProviderError } from '@/utils/providerErrors';
 
 // --- Types ---
 type WizardStep = 'INPUT' | 'ANALYSIS' | 'VERDICT' | 'EXPORT';
@@ -308,7 +309,7 @@ const InputStep: React.FC = () => {
 };
 
 const AnalysisStep: React.FC = () => {
-  const { analysis, analysisLoading, analysisError, selectedTheory } = useWizard();
+  const { analysis, analysisLoading, analysisError, selectedTheory, language } = useWizard();
   const { t } = useTranslation();
 
   if (analysisLoading) {
@@ -345,7 +346,7 @@ const AnalysisStep: React.FC = () => {
           {t('factCheck.analysis.failed')}
         </div>
         <p className="text-xs text-slate-500 font-mono max-w-sm">
-          {t('factCheck.analysis.apiKeyHint')}
+          {namedProviderError((analysisError as { message?: string }).message, language) ?? t('factCheck.analysis.apiKeyHint')}
         </p>
       </div>
     );

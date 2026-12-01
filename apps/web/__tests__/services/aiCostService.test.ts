@@ -39,18 +39,23 @@ describe('aiCostService', () => {
 
   describe('calculateCost', () => {
     it('returns 0 for local models', () => {
-      expect(calculateCost('llama3.2', 1000, 1000)).toBe(0);
+      expect(calculateCost('ollama', 'any-installed-model', 1000, 1000)).toBe(0);
     });
 
     it('calculates positive cost for paid models', () => {
-      const cost = calculateCost('gemini-3.1-flash', 1_000_000, 1_000_000);
-      expect(cost).toBeGreaterThan(0);
+      expect(calculateCost('anthropic', 'claude-sonnet-5-5', 1_000_000, 1_000_000)).toBe(12);
+    });
+
+    it('does not invent a price for an unknown model', () => {
+      expect(calculateCost('anthropic', 'claude-future-9', 1_000_000, 1_000_000)).toBeNull();
+      expect(trackCost('anthropic', 'claude-future-9', 'in', 'out').costUSD).toBeNull();
+      expect(getCostSummary()).toMatchObject({ sessionCostUSD: 0, totalCalls: 1, callsWithoutPrice: 1 });
     });
   });
 
   describe('trackCost and getCostSummary', () => {
     it('records session and lifetime costs', () => {
-      trackCost('xai', 'grok-3-mini', 'input text', 'output text', 'test');
+      trackCost('xai', 'grok-4.3', 'input text', 'output text', 'test');
       const summary = getCostSummary();
       expect(summary.totalCalls).toBe(1);
       expect(summary.byProvider.xai?.calls).toBe(1);
@@ -64,10 +69,11 @@ describe('aiCostService', () => {
     });
 
     it('warns at 80% of budget', () => {
-      for (let i = 0; i < 18; i++) {
-        trackCost('gemini', 'gemini-3.1-flash', 'x'.repeat(3500), 'y'.repeat(3500));
+      // A model whose price does not change with the date: 1000 + 1000 tokens cost $0.012.
+      for (let i = 0; i < 10; i++) {
+        trackCost('anthropic', 'claude-sonnet-5-5', 'x'.repeat(3500), 'y'.repeat(3500));
       }
-      const result = checkBudget(0.01);
+      const result = checkBudget(0.14);
       expect(result.ok).toBe(true);
       expect(result.warning).toMatch(/BUDGET_WARNING/);
     });
@@ -75,7 +81,7 @@ describe('aiCostService', () => {
 
   describe('resetSessionCosts', () => {
     it('clears session entries', () => {
-      trackCost('gemini', 'gemini-3.1-flash', 'a', 'b');
+      trackCost('gemini', 'gemini-3.8-flash', 'a', 'b');
       resetSessionCosts();
       expect(getCostSummary().totalCalls).toBe(0);
     });

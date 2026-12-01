@@ -1,4 +1,4 @@
-import { createApi, fakeBaseQuery, retry } from '@reduxjs/toolkit/query/react';
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 import { Theory, Language, AppError, SatireOptions, AIProvider } from '../../types';
 import { sanitizeAIOutput } from '../../services/aiGuardService';
 import {
@@ -7,8 +7,6 @@ import {
   generateTheoryImageRouted,
   type AIRequestConfig,
 } from '../../services/aiOrchestrationService';
-
-const retryingBaseQuery = retry(fakeBaseQuery<AppError>(), { maxRetries: 2 });
 
 export const TAGS = {
   ANALYSIS: 'Analysis' as const,
@@ -50,15 +48,13 @@ function toOrchestrationConfig(args: AnalyzeTheoryArgs): AIRequestConfig {
 
 function mapAiError(error: unknown) {
   const err = error as Error;
-  if (err.message?.includes('API key') || err.message?.includes('permission')) {
-    retry.fail({ message: err.message, stack: err.stack, code: err.name });
-  }
   return { error: { message: err.message, stack: err.stack, code: err.name } };
 }
 
 export const aiApi = createApi({
   reducerPath: 'aiApi',
-  baseQuery: retryingBaseQuery,
+  // Every endpoint has a queryFn, which a retry around the base query would not reach.
+  baseQuery: fakeBaseQuery<AppError>(),
   tagTypes: [TAGS.ANALYSIS, TAGS.IMAGE, TAGS.SATIRE],
   refetchOnMountOrArgChange: 300,
 

@@ -8,47 +8,7 @@
  * - Budget alerts when thresholds are exceeded
  */
 import { AIProvider } from '../types';
-
-// --- Cost Tables (USD per 1M tokens, approximate as of 2025) ---
-
-const COST_PER_MILLION_INPUT: Record<string, number> = {
-  // Gemini
-  'gemini-3.1-flash': 0.10,
-  'gemini-3.1-pro': 1.25,
-  'gemini-3.1-flash-image': 0.04,
-  // xAI
-  'grok-3-mini': 0.30,
-  'grok-3': 3.00,
-  // Anthropic
-  'claude-sonnet-4-20250514': 3.00,
-  'claude-opus-4-20250514': 15.00,
-  // Ollama (local, free)
-  'llama3.2': 0,
-  'mistral': 0,
-  'gemma2': 0,
-  'phi3': 0,
-  // Fallback (local)
-  'local-fallback': 0,
-  'chrome-gemini-nano': 0,
-  'chrome-gemini-nano-multilingual': 0,
-};
-
-const COST_PER_MILLION_OUTPUT: Record<string, number> = {
-  'gemini-3.1-flash': 0.40,
-  'gemini-3.1-pro': 5.00,
-  'gemini-3.1-flash-image': 0.04,
-  'grok-3-mini': 0.50,
-  'grok-3': 15.00,
-  'claude-sonnet-4-20250514': 15.00,
-  'claude-opus-4-20250514': 75.00,
-  'llama3.2': 0,
-  'mistral': 0,
-  'gemma2': 0,
-  'phi3': 0,
-  'local-fallback': 0,
-  'chrome-gemini-nano': 0,
-  'chrome-gemini-nano-multilingual': 0,
-};
+import { priceOf } from '../config/aiModels';
 
 // --- Rate Limiter ---
 
@@ -121,7 +81,8 @@ export interface CostEntry {
   model: string;
   inputTokens: number;
   outputTokens: number;
-  costUSD: number;
+  /** null: the price of the model is not known. */
+  costUSD: number | null;
   endpoint: string;
 }
 
@@ -129,6 +90,8 @@ export interface CostSummary {
   sessionCostUSD: number;
   lifetimeCostUSD: number;
   totalCalls: number;
+  /** Calls whose cost is not known and not part of the sums. */
+  callsWithoutPrice: number;
   byProvider: Record<string, { calls: number; costUSD: number }>;
   recentEntries: CostEntry[];
 }
@@ -142,13 +105,20 @@ export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 3.5);
 }
 
+const FREE_PROVIDERS: readonly string[] = ['ollama', 'local', 'chrome'];
+
 /**
- * Calculate cost for a single API call
+ * Estimated cost of a call in USD, or null if the price of the model is not known.
  */
-export function calculateCost(model: string, inputTokens: number, outputTokens: number): number {
-  const inputRate = COST_PER_MILLION_INPUT[model] ?? COST_PER_MILLION_INPUT['gemini-3.1-flash'];
-  const outputRate = COST_PER_MILLION_OUTPUT[model] ?? COST_PER_MILLION_OUTPUT['gemini-3.1-flash'];
-  return (inputTokens * inputRate + outputTokens * outputRate) / 1_000_000;
+export function calculateCost(
+  provider: AIProvider,
+  model: string,
+  inputTokens: number,
+  outputTokens: number
+): number | null {
+  if (FREE_PROVIDERS.includes(provider)) return 0;
+  const price = priceOf(model);
+  return price && (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
 }
 
 /**
@@ -163,7 +133,7 @@ export function trackCost(
 ): CostEntry {
   const inputTokens = estimateTokens(inputText);
   const outputTokens = estimateTokens(outputText);
-  const costUSD = calculateCost(model, inputTokens, outputTokens);
+  const costUSD = calculateCost(provider, model, inputTokens, outputTokens);
 
   const entry: CostEntry = {
     timestamp: Date.now(),
@@ -188,7 +158,7 @@ export function trackCost(
   try {
     const lifetime = getLifetimeCost();
     localStorage.setItem(LIFETIME_KEY, JSON.stringify({
-      totalCostUSD: lifetime + costUSD,
+      totalCostUSD: lifetime + (costUSD ?? 0),
       lastUpdated: Date.now(),
     }));
   } catch { /* localStorage may be unavailable */ }
@@ -217,7 +187,7 @@ function getLifetimeCost(): number {
  */
 export function getCostSummary(): CostSummary {
   const session = getSessionCosts();
-  const sessionCost = session.reduce((sum, e) => sum + e.costUSD, 0);
+  const sessionCost = session.reduce((sum, e) => sum + (e.costUSD ?? 0), 0);
   const lifetimeCost = getLifetimeCost();
 
   const byProvider: Record<string, { calls: number; costUSD: number }> = {};
@@ -225,13 +195,14 @@ export function getCostSummary(): CostSummary {
     const key = entry.provider;
     if (!byProvider[key]) byProvider[key] = { calls: 0, costUSD: 0 };
     byProvider[key].calls++;
-    byProvider[key].costUSD += entry.costUSD;
+    byProvider[key].costUSD += entry.costUSD ?? 0;
   }
 
   return {
     sessionCostUSD: sessionCost,
     lifetimeCostUSD: lifetimeCost,
     totalCalls: session.length,
+    callsWithoutPrice: session.filter((entry) => entry.costUSD === null).length,
     byProvider,
     recentEntries: session.slice(-20),
   };
@@ -242,7 +213,7 @@ export function getCostSummary(): CostSummary {
  */
 export function checkBudget(budgetUSD: number): { ok: boolean; warning?: string; spent: number } {
   const session = getSessionCosts();
-  const spent = session.reduce((sum, e) => sum + e.costUSD, 0);
+  const spent = session.reduce((sum, e) => sum + (e.costUSD ?? 0), 0);
   
   if (spent >= budgetUSD) {
     return { ok: false, warning: `BUDGET_EXCEEDED: Session cost $${spent.toFixed(4)} exceeds budget $${budgetUSD.toFixed(2)}`, spent };

@@ -1,0 +1,160 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { generateContent, createChat, connect } = vi.hoisted(() => ({ generateContent: vi.fn(), createChat: vi.fn(), connect: vi.fn() }));
+vi.mock('@google/genai', async (original) => ({
+  ...(await original<typeof import('@google/genai')>()),
+  GoogleGenAI: class {
+    models = { generateContent };
+    chats = { create: createChat };
+    live = { connect };
+  },
+}));
+vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { getApiKey: vi.fn().mockResolvedValue('test-key') } }));
+vi.mock('../../services/dbService', () => ({
+  dbService: new Proxy({}, { get: (_, name) => (String(name).startsWith('save') ? saved : vi.fn().mockResolvedValue(null)) }),
+}));
+const { local, saved } = vi.hoisted(() => ({ local: vi.fn(), saved: vi.fn() }));
+vi.mock('../../services/localFallbackService', () => ({ analyzeTheoryLocally: local, generateSatireLocally: local, chatLocally: local }));
+
+import {
+  analyzeMediaWithGemini, analyzeTheoryWithGemini, connectLiveSession, enhanceTheoryContent, generateSatireTheory,
+  generateTheoryImage, resetChatSession, streamChatWithSkeptic,
+} from '../../services/geminiService';
+import { MEDIA_ITEMS } from '../../data/media';
+import { getStaticTheories } from '../../utils/theoryCatalog';
+import { RETIRED_MODEL_IDS } from '../../config/aiModels';
+
+const theory = getStaticTheories('en')[0];
+const reply = (value: unknown) => ({ text: typeof value === 'string' ? value : JSON.stringify(value), candidates: [] });
+const chat = async (model?: string) => {
+  resetChatSession();
+  createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Hi' }] });
+  let text = '';
+  for await (const chunk of streamChatWithSkeptic([], 'hello', 'en', { model })) text += chunk;
+  return text;
+};
+const calls: Record<string, () => Promise<unknown>> = {
+  analysis: () => analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-3.1-flash', forceRefresh: true }),
+  media: () => analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { model: 'claude-opus-5-5', forceRefresh: true }),
+  satire: () => generateSatireTheory('en', { topic: 'x' }),
+  tags: () => enhanceTheoryContent(theory.title, theory.shortDescription, 'TAGS', 'en'),
+  image: () => generateTheoryImage(theory, 'en'),
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  saved.mockResolvedValue(undefined);
+  generateContent.mockResolvedValue(reply({ title: 'T', content: 'C', tags: ['a'] }));
+});
+
+describe('requests to Gemini', () => {
+  it.each(Object.keys(calls))('%s uses a current model and no ignored parameter', async (name) => {
+    await calls[name]();
+    const [{ model, config }] = generateContent.mock.calls[0];
+    expect(model).toMatch(/^gemini-/);
+    expect(Object.keys(RETIRED_MODEL_IDS)).not.toContain(model);
+    for (const key of ['temperature', 'topP', 'topK']) expect(config).not.toHaveProperty(key);
+    expect(config.thinkingConfig ?? {}).not.toHaveProperty('thinkingBudget');
+  });
+
+  it('turns the stored budget into a documented level', async () => {
+    await analyzeTheoryWithGemini(theory, 'en', { thinkingBudget: 8192, forceRefresh: true });
+    expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
+  });
+
+  it('uses the effort for media as well', async () => {
+    await analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { thinkingBudget: 8192, forceRefresh: true });
+    expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
+  });
+
+  it('sends no level to a model that the catalog does not know', async () => {
+    await analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-future', forceRefresh: true });
+    expect(generateContent.mock.calls[0][0]).toMatchObject({ model: 'gemini-future' });
+    expect(generateContent.mock.calls[0][0].config).not.toHaveProperty('thinkingConfig');
+  });
+
+  it('chats with a current model', async () => {
+    await expect(chat('gemini-3.1-pro')).resolves.toBe('Hi');
+    const { model, config } = createChat.mock.calls[0][0];
+    expect(model).toBe('gemini-3.8-flash');
+    expect(config).not.toHaveProperty('temperature');
+  });
+
+  it('returns the generated tags', async () => {
+    await expect(calls.tags()).resolves.toEqual(['a']);
+  });
+
+  it('starts a new session when the effort changes, and keeps it otherwise', async () => {
+    resetChatSession();
+    createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Hi' }] });
+    for (const thinkingBudget of [1024, 1024, 8192, 8192, 4096]) {
+      for await (const _ of streamChatWithSkeptic([], 'hello', 'en', { thinkingBudget })) void _;
+    }
+    const levels = createChat.mock.calls.map(([{ config }]) => config.thinkingConfig.thinkingLevel);
+    expect(levels).toEqual(['LOW', 'HIGH', 'MEDIUM']);
+  });
+
+  it('opens a live session with a current model', async () => {
+    connect.mockResolvedValue({});
+    await connectLiveSession(vi.fn(), vi.fn(), 'en');
+    expect(connect.mock.calls[0][0].model).toBe('gemini-3.8-live');
+  });
+});
+
+describe('a model that does not exist', () => {
+  const missing = Object.assign(new Error('not found'), { status: 404 });
+
+  it.each(['analysis', 'media', 'satire', 'image', 'tags'])('%s names the cause and does not fall back', async (name) => {
+    generateContent.mockRejectedValue(missing);
+    await expect(calls[name]()).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
+    expect(local).not.toHaveBeenCalled();
+  });
+
+  it('chat names the cause and does not fall back', async () => {
+    resetChatSession();
+    createChat.mockReturnValue({ sendMessageStream: () => Promise.reject(missing) });
+    await expect(async () => {
+      for await (const _ of streamChatWithSkeptic([], 'hello', 'en')) void _;
+    }).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
+    expect(local).not.toHaveBeenCalled();
+  });
+});
+
+describe('answers that are not complete', () => {
+  const part = JSON.stringify({ title: 'T', content: 'C', tags: ['a'], fullDescription: 'Part' });
+  const answer = (finishReason?: string, blockReason?: string) => ({
+    text: part, candidates: [{ finishReason }], promptFeedback: blockReason ? { blockReason } : undefined,
+  });
+
+  describe.each(Object.keys(calls))('%s', (name) => {
+    it.each([
+      ['MAX_TOKENS', undefined, 'PROVIDER_TRUNCATED'],
+      ['SAFETY', undefined, 'PROVIDER_REFUSED'],
+      ['RECITATION', undefined, 'PROVIDER_REFUSED'],
+      ['PROHIBITED_CONTENT', undefined, 'PROVIDER_REFUSED'],
+      [undefined, 'SAFETY', 'PROVIDER_REFUSED'],
+    ])('is not accepted after %s / %s, not stored and not replaced', async (finish, block, error) => {
+      generateContent.mockResolvedValue(answer(finish, block));
+      await expect(calls[name]()).rejects.toThrow(error);
+      expect(local).not.toHaveBeenCalled();
+      expect(saved).not.toHaveBeenCalled();
+    });
+
+    it.each(['STOP', 'FINISH_REASON_UNSPECIFIED', undefined])('is accepted after %s', async (finish) => {
+      generateContent.mockResolvedValue(answer(finish));
+      await expect(calls[name]()).resolves.not.toThrow();
+    });
+  });
+
+  it.each([['MAX_TOKENS', 'PROVIDER_TRUNCATED'], ['SAFETY', 'PROVIDER_REFUSED']])('chat reports %s after the text', async (finishReason, error) => {
+    resetChatSession();
+    createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Part' }, { text: '', candidates: [{ finishReason }] }] });
+    let text = '';
+    await expect(async () => {
+      for await (const chunk of streamChatWithSkeptic([], 'hello', 'en')) text += chunk;
+    }).rejects.toThrow(error);
+    expect(text).toBe('Part');
+    expect(local).not.toHaveBeenCalled();
+  });
+});
+

@@ -11,6 +11,7 @@ import {
   ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Video, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download
 } from 'lucide-react';
 import { ShareButton } from './ShareButton';
+import { namedProviderError } from '../utils/providerErrors';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
@@ -312,7 +313,7 @@ const useTheoryDetailLogic = () => {
         setDetails(result);
         if (force) showToast('Analysis refreshed successfully', 'success');
       } catch (error) {
-        showToast('Failed to analyze theory. AI service may be busy.', 'error');
+        showToast(namedProviderError((error as Error).message, language) ?? 'Failed to analyze theory. AI service may be busy.', 'error');
         dispatch(addLog({ message: `Analysis Error: ${(error as Error).message}`, type: 'error' }));
         setDetails({
             ...theory,

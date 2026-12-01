@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { callProvider, testProviderConnection } from '../../services/aiProviderService';
+import { callProvider, listAvailableModels, testProviderConnection } from '../../services/aiProviderService';
 import { testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
 
 vi.mock('../../services/secureApiKeyService', () => ({
@@ -71,6 +71,8 @@ describe('aiProviderService', () => {
       });
 
       expect(result.provider).toBe('xai');
+      // The answer names the model that was really called.
+      expect(result.model).toBe('grok-4.3');
       expect(result.text).toBe('grok says hi');
       expect(globalThis.fetch).toHaveBeenCalledWith(
         'https://api.x.ai/v1/chat/completions',
@@ -133,6 +135,9 @@ describe('aiProviderService', () => {
         ],
         { model: 'claude-sonnet-4-20250514', temperature: 0.5 }
       );
+      const body = JSON.parse(String(vi.mocked(globalThis.fetch).mock.calls[0][1]?.body));
+      expect(body).toMatchObject({ model: 'claude-sonnet-5-5', system: 'You are helpful' });
+      expect(body).not.toHaveProperty('temperature');
 
       expect(result.provider).toBe('anthropic');
       expect(result.text).toBe('claude says hi');
@@ -151,6 +156,18 @@ describe('aiProviderService', () => {
       await expect(
         callProvider('xai', [{ role: 'user', content: 'hello' }])
       ).rejects.toThrow(/Provider API error 429/);
+    });
+
+    it.each(['xai', 'anthropic', 'ollama'] as const)('%s: names a model that does not exist as the cause', async (provider) => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('no such model', { status: 404 }));
+      await expect(callProvider(provider, [{ role: 'user', content: 'x' }])).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
+    });
+
+    it('does not pass off a refusal as an answer', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ stop_reason: 'refusal', content: [] }));
+      await expect(callProvider('anthropic', [{ role: 'user', content: 'x' }])).rejects.toThrow('PROVIDER_REFUSED');
     });
 
     it('requests json response format when configured', async () => {
@@ -201,10 +218,17 @@ describe('aiProviderService', () => {
       expect(result.ok).toBe(true);
     });
 
-    it('probes anthropic with minimal message', async () => {
-      vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 200 }));
-      const result = await testProviderConnection('anthropic', 'sk-ant-test');
-      expect(result.ok).toBe(true);
+    it.each([
+      ['anthropic', 'https://api.anthropic.com/v1/models?limit=1000', 'x-api-key'],
+      ['xai', 'https://api.x.ai/v1/models', 'Authorization'],
+    ] as const)('%s: lists the models, without naming one and without costs', async (provider, url, header) => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: [{ id: 'a' }, { id: 'b' }] }));
+      await expect(testProviderConnection(provider, 'test-key')).resolves.toEqual({ ok: true, models: ['a', 'b'] });
+      const [calledUrl, init] = fetchSpy.mock.calls[0];
+      expect(calledUrl).toBe(url);
+      expect(init).toMatchObject({ method: 'GET' });
+      expect(init?.headers).toHaveProperty(header);
+      expect(String(calledUrl)).not.toContain('test-key');
     });
 
     it('returns INVALID_KEY for anthropic 401', async () => {
@@ -218,6 +242,26 @@ describe('aiProviderService', () => {
       vi.mocked(testChromeBuiltInConnection).mockResolvedValue({ ok: true });
       const result = await testProviderConnection('chrome');
       expect(result.ok).toBe(true);
+    });
+
+    it('does not list models without a key, or for on-device providers', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue(null);
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      for (const provider of ['anthropic', 'xai', 'local', 'chrome'] as const) {
+        await expect(listAvailableModels(provider)).resolves.toBeNull();
+      }
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('lists the models of the stored key', async () => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: [{ id: 'grok-4.3' }] }));
+      await expect(listAvailableModels('xai')).resolves.toEqual(['grok-4.3']);
+    });
+
+    it.each([Response.json({}), new Response('', { status: 500 })])('treats an unusable list as unknown', async (response) => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+      await expect(listAvailableModels('ollama')).resolves.toBeNull();
     });
 
     it('returns NETWORK_ERROR when fetch throws', async () => {

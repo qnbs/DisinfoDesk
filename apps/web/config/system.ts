@@ -1,5 +1,6 @@
 
 import { AppSettings } from '../types';
+import { DEFAULT_MODELS } from './aiModels';
 
 export const APP_CONFIG = {
     NAME: "DisinfoDesk",
@@ -8,9 +9,7 @@ export const APP_CONFIG = {
     BUILD: "2024.11.10",
     API: {
         TIMEOUT_MS: 15000,
-        RETRY_ATTEMPTS: 3,
-        DEFAULT_MODEL: 'gemini-3.1-flash',
-        VISION_MODEL: 'gemini-3.1-flash-image'
+        RETRY_ATTEMPTS: 3
     },
     UI: {
         ANIMATION_DURATION: 300,
@@ -26,7 +25,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     // Core Neural Config
     aiProvider: 'gemini',
     aiTemperature: 0.7,
-    aiModelVersion: 'gemini-3.1-flash',
+    aiModelVersion: DEFAULT_MODELS.gemini,
     ollamaEndpoint: 'http://localhost:11434',
     thinkingBudget: 1024,
     safetyLevel: 'standard',

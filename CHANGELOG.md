@@ -24,6 +24,7 @@ never stored (see Fixed).
 - The container sends all security headers ([#256]).
 - A shared link can no longer show any text as a statement of DisinfoDesk. Catalog entries are shown from the bundled
   data; free text exists only for own theories, behind a notice, and can no longer be exported as a report ([#292]).
+- The Gemini key is sent in a header instead of the URL when it is tested ([#295]).
 - Four CodeQL alerts are resolved ([#78]).
 
 ### Added
@@ -40,6 +41,10 @@ never stored (see Fixed).
 
 - The privacy notice states what providers and GitHub receive, what the encryption does not protect against, and that
   there is no import. It asks for consent again ([#297]).
+- AI models: the retired defaults are replaced by models that the providers list. Stored settings are migrated, and the
+  settings show the replacement, the price with its date, and the models that the key may use ([#295]).
+- Temperature is sent to Ollama only, because current cloud models refuse or ignore it. The reasoning budget became an
+  effort with three levels ([#295]).
 - Fonts are part of the app. Nothing is requested from third parties before consent ([#280]).
 - Texts that were not reviewed independently say so ([#281]).
 - *Internal:* all interface texts use i18next ([#58], [#59], [#60]).
@@ -66,6 +71,10 @@ never stored (see Fixed).
 
 ### Fixed
 
+- Requests to Claude, Gemini and Grok work again: they used models that no longer exist ([#295]).
+- Refused and cut-off answers are named instead of being shown as answers, and a missing model is named as the cause
+  ([#295]).
+- Costs of models without a known price are no longer invented ([#295]).
 - Data is stored. Until this change, nothing written to the local database survived a reload, in any version and on
   any platform: analyses, chats, settings, favorites and custom theories ([#257]).
 - Deleting the vault is complete, reaches other open tabs, and does nothing if it is cancelled ([#257]).
@@ -166,5 +175,6 @@ commits is open ([#293]).
 [#285]: https://github.com/qnbs/DisinfoDesk/pull/285
 [#292]: https://github.com/qnbs/DisinfoDesk/pull/292
 [#293]: https://github.com/qnbs/DisinfoDesk/issues/293
+[#295]: https://github.com/qnbs/DisinfoDesk/pull/295
 [#296]: https://github.com/qnbs/DisinfoDesk/pull/296
 [#297]: https://github.com/qnbs/DisinfoDesk/pull/297

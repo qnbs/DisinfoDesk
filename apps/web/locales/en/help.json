@@ -81,7 +81,7 @@
         "id": "INTELLIGENCE",
         "title": "Neural Modules",
         "content": [
-          { "subtitle": "Gemini 2.5 Pipeline", "text": "Direct integration via @google/genai SDK. The \"Thinking Budget\" config allows for deeper logic chains.", "details": ["Model: gemini-2.5-flash (Speed)", "Model: gemini-3-pro (Reasoning)", "Safety: BLOCK_ONLY_HIGH"] },
+          { "subtitle": "Gemini", "text": "Requests go through the @google/genai SDK. The models are listed in the settings, with the price where it is known; the reasoning effort has three levels.", "details": ["Safety: BLOCK_ONLY_HIGH"] },
           { "subtitle": "Dr. Veritas Persona", "text": "System prompt injection forces the model into the role of a scientific skeptic. Responses are streamed in real-time." }
         ]
       },

@@ -1,9 +1,9 @@
 
-import React, { useEffect, useState, createContext, useContext, useMemo } from 'react';
-import { MediaItem, MediaAnalysisResponse, MediaType } from '../types';
-import { analyzeMediaWithGemini } from '../services/geminiService';
+import React, { useState, createContext, useContext, useMemo } from 'react';
+import { MediaItem, MediaType } from '../types';
+import { useMediaAnalysis } from './useMediaAnalysis';
 import { MEDIA_ITEMS } from '../constants';
-import { AUTHORS_FULL } from '../data/enriched';
+import { LinkedAuthors } from './LinkedAuthors';
 import { 
   ArrowLeft, Film, Book, Gamepad2, Tv, LayoutGrid, 
   Clapperboard, Eye, Calendar, User, Zap, Brain, 
@@ -17,6 +17,7 @@ import { GenerationHUD } from './ui/GenerationHUD';
 import { ReferencesModal } from './ui/ReferencesModal';
 import { useNavigate, useParams } from 'react-router-dom';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
+import { buildMediaReport } from '../utils/mediaReport';
 import { pickLocalized } from '../utils/localizedContent';
 
 // --- 1. Logic Hook ---
@@ -29,80 +30,16 @@ const useMediaDetailLogic = () => {
     const { settings } = useSettings();
     
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
-    const [analysis, setAnalysis] = useState<MediaAnalysisResponse | null>(null);
-    const [loading, setLoading] = useState(true);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
 
-    useEffect(() => {
-        if (item) {
-            // Start Analysis
-            const loadAnalysis = async () => {
-                setLoading(true);
-                try {
-                    const res = await analyzeMediaWithGemini(item, language, { 
-                        model: settings.aiModelVersion,
-                        temperature: 0.7 
-                    });
-                    setAnalysis(res);
-                } catch {
-                    setAnalysis(null);
-                } finally {
-                    setLoading(false);
-                }
-            };
-            loadAnalysis();
-        } else {
-            const timer = window.setTimeout(() => setLoading(false), 0);
-            return () => window.clearTimeout(timer);
-        }
-    }, [item, language, settings.aiModelVersion]);
+    const { analysis, loading } = useMediaAnalysis(item, language, settings);
 
     const onBack = () => navigate('/media');
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToAuthor = (authorId: string) => navigate(`/authors/${authorId}`);
 
     const onExportReport = () => {
-        if (!item) return;
-
-        const findings = [
-            analysis?.predictiveProgramming,
-            pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn),
-            pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn),
-        ].filter((entry): entry is string => Boolean(entry));
-
-        const references = [
-            item.sourceUrl
-                ? {
-                    title: `${item.title} ${t('mediaPage.detail.sourceLabel')}`,
-                    url: item.sourceUrl,
-                    sourceType: 'WEB',
-                    provenance: 'CURATED' as const,
-                }
-                : null,
-            ...item.relatedTheoryTags.map((tag) => ({
-                title: `${t('mediaPage.detail.archiveTag')}: ${tag}`,
-                sourceType: 'INTERNAL',
-                provenance: 'CURATED' as const,
-            })),
-        ].filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
-
-        downloadFactCheckReport({
-            generatedAt: new Date().toISOString(),
-            reportType: 'MEDIA',
-            id: item.id,
-            title: item.title,
-            language,
-            summary: pickLocalized(language, item.descriptionDe, item.descriptionEn),
-            findings,
-            references,
-            disclaimer: pickLocalized(language, item.disclaimerDe, item.disclaimerEn),
-            metadata: {
-                mediaType: item.type,
-                year: item.year,
-                creator: item.creator,
-                verdict: item.factCheckVerdict,
-            },
-        });
+        if (item) downloadFactCheckReport(buildMediaReport(item, analysis, language, t));
     };
 
     return {
@@ -133,27 +70,26 @@ const useMediaDetail = () => {
 
 // --- 3. Sub-Components ---
 
-const MediaTypeIcon: React.FC<{ type: MediaType, size?: number }> = ({ type, size=24 }) => {
-    switch(type) {
-        case 'MOVIE': return <Film size={size} />;
-        case 'BOOK': return <Book size={size} />;
-        case 'GAME': return <Gamepad2 size={size} />;
-        case 'SERIES': return <Tv size={size} />;
-        case 'VIDEO': return <Film size={size} />;
-        case 'ARTICLE': return <Book size={size} />;
-        case 'IMAGE': return <Eye size={size} />;
-        case 'COMIC': return <LayoutGrid size={size} />;
-        default: return <LayoutGrid size={size} />;
-    }
+const TYPE_ICONS: Partial<Record<MediaType, React.ElementType>> = {
+    MOVIE: Film,
+    VIDEO: Film,
+    BOOK: Book,
+    ARTICLE: Book,
+    GAME: Gamepad2,
+    SERIES: Tv,
+    IMAGE: Eye,
 };
 
-const getComplexityColor = (c: MediaItem['complexity']) => {
-    switch(c) {
-        case 'LOW': return 'bg-green-500/20 text-green-400 border-green-500/50';
-        case 'MEDIUM': return 'bg-cyan-500/20 text-cyan-400 border-cyan-500/50';
-        case 'HIGH': return 'bg-orange-500/20 text-orange-400 border-orange-500/50';
-        case 'MINDBENDING': return 'bg-purple-500/20 text-purple-400 border-purple-500/50';
-    }
+const MediaTypeIcon: React.FC<{ type: MediaType, size?: number }> = ({ type, size=24 }) => {
+    const Icon = TYPE_ICONS[type] ?? LayoutGrid;
+    return <Icon size={size} />;
+};
+
+const COMPLEXITY_COLORS: Record<MediaItem['complexity'], string> = {
+    LOW: 'bg-green-500/20 text-green-400 border-green-500/50',
+    MEDIUM: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/50',
+    HIGH: 'bg-orange-500/20 text-orange-400 border-orange-500/50',
+    MINDBENDING: 'bg-purple-500/20 text-purple-400 border-purple-500/50',
 };
 
 const MediaDetailHeader: React.FC = () => {
@@ -178,6 +114,31 @@ const MediaDetailHeader: React.FC = () => {
                 </div>
             }
         />
+    );
+};
+
+const SatiricalCounterpart: React.FC<{ item: MediaItem }> = ({ item }) => {
+    const { language, t } = useMediaDetail();
+    const preview = pickLocalized(language, item.satiricalPreviewDe, item.satiricalPreviewEn);
+    const texts = [item.satiricalCounterpartTitle, preview].filter(Boolean);
+    if (texts.length === 0) return null;
+    return (
+        <div className="mb-5 p-3 rounded border border-accent-purple/30 bg-accent-purple/5 max-w-2xl">
+            <div className="text-[10px] uppercase font-bold tracking-widest text-accent-purple mb-1">{t('mediaPage.detail.satiricalCounterpart')}</div>
+            {texts.map((text) => <div key={text} className="text-sm text-slate-200 mb-1">{text}</div>)}
+        </div>
+    );
+};
+
+const FactCheckNotes: React.FC<{ item: MediaItem }> = ({ item }) => {
+    const { language } = useMediaDetail();
+    return (
+        <>
+            <p className="text-xs text-slate-300 mt-3">{pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn)}</p>
+            <p className="text-xs text-slate-400 mt-2">{pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn)}</p>
+            <p className="text-xs text-accent-cyan mt-2">{pickLocalized(language, item.learningPromptDe, item.learningPromptEn)}</p>
+            <p className="text-[11px] text-yellow-300/90 mt-3">{pickLocalized(language, item.disclaimerDe, item.disclaimerEn)}</p>
+        </>
     );
 };
 
@@ -227,15 +188,7 @@ const MediaDetailHero: React.FC = () => {
                     {pickLocalized(language, item.descriptionDe, item.descriptionEn)}
                 </p>
 
-                {(item.satiricalCounterpartTitle || item.satiricalPreviewDe || item.satiricalPreviewEn) && (
-                    <div className="mb-5 p-3 rounded border border-accent-purple/30 bg-accent-purple/5 max-w-2xl">
-                        <div className="text-[10px] uppercase font-bold tracking-widest text-accent-purple mb-1">{t('mediaPage.detail.satiricalCounterpart')}</div>
-                        {item.satiricalCounterpartTitle && <div className="text-sm text-white mb-1">{item.satiricalCounterpartTitle}</div>}
-                        <div className="text-xs text-slate-300">
-                            {pickLocalized(language, item.satiricalPreviewDe, item.satiricalPreviewEn)}
-                        </div>
-                    </div>
-                )}
+                <SatiricalCounterpart item={item} />
 
                 {/* Metrics */}
                 <div className="flex flex-col sm:flex-row gap-6 mt-4 border-t border-slate-800/50 pt-6">
@@ -250,7 +203,7 @@ const MediaDetailHero: React.FC = () => {
                     </div>
                     <div>
                         <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.complexity')}</div>
-                        <div className={`px-2 py-0.5 rounded border text-[10px] font-bold inline-block ${getComplexityColor(item.complexity)}`}>
+                        <div className={`px-2 py-0.5 rounded border text-[10px] font-bold inline-block ${COMPLEXITY_COLORS[item.complexity]}`}>
                             {item.complexity} {t('mediaPage.detail.levelSuffix')}
                         </div>
                     </div>
@@ -312,7 +265,7 @@ const MediaDetailAnalysis: React.FC = () => {
 };
 
 const MediaDetailConnections: React.FC = () => {
-    const { analysis, loading, item, onNavigateToArchive, onNavigateToAuthor, language, setIsReferencesOpen, t } = useMediaDetail();
+    const { analysis, loading, item, onNavigateToArchive, onNavigateToAuthor, setIsReferencesOpen, t } = useMediaDetail();
     if (!item) return null;
 
     if (loading) return null; // Let the HUD take space
@@ -348,27 +301,7 @@ const MediaDetailConnections: React.FC = () => {
                 </div>
             </Card>
 
-            {item.linkedAuthorIds && item.linkedAuthorIds.length > 0 && (
-                <Card className="p-6">
-                    <h3 className="text-xs font-bold text-slate-500 mb-4 uppercase tracking-wider flex items-center gap-2">
-                        <User size={14} /> {t('mediaPage.detail.linkedAuthors')}
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                        {item.linkedAuthorIds.map((authorId) => {
-                            const author = AUTHORS_FULL.find((a) => a.id === authorId);
-                            return (
-                                <button
-                                    key={authorId}
-                                    onClick={() => onNavigateToAuthor(authorId)}
-                                    className="px-3 py-2 rounded bg-slate-900 hover:bg-accent-cyan/10 border border-slate-800 hover:border-accent-cyan text-xs text-slate-400 hover:text-accent-cyan transition-all"
-                                >
-                                    {author?.name || authorId}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </Card>
-            )}
+            <LinkedAuthors ids={item.linkedAuthorIds} onOpen={onNavigateToAuthor} />
 
             <Card className="p-6 bg-slate-950 border-slate-800">
                 <div className="flex items-center justify-between mb-4">
@@ -384,10 +317,7 @@ const MediaDetailConnections: React.FC = () => {
                         {item.sourceUrl}
                     </a>
                 )}
-                <p className="text-xs text-slate-300 mt-3">{pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn)}</p>
-                <p className="text-xs text-slate-400 mt-2">{pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn)}</p>
-                <p className="text-xs text-accent-cyan mt-2">{pickLocalized(language, item.learningPromptDe, item.learningPromptEn)}</p>
-                <p className="text-[11px] text-yellow-300/90 mt-3">{pickLocalized(language, item.disclaimerDe, item.disclaimerEn)}</p>
+                <FactCheckNotes item={item} />
             </Card>
         </div>
     );

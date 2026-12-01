@@ -5,9 +5,9 @@ set -euo pipefail
 base="${1:?base URL required}"
 fail=0
 
-check() { # path expected-status expected-type expected-cache
+check() { # path expected-status expected-type expected-cache [curl arguments…]
   local path="$1" status="$2" type="$3" cache="$4" headers
-  headers="$(curl -sS -o /dev/null -D - "$base$path" | tr -d '\r')"
+  headers="$(curl -sS -o /dev/null -D - "${@:5}" "$base$path" | tr -d '\r')"
   expect() { # description regex
     if ! grep -qiE "$2" <<<"$headers"; then echo "FAIL $path: $1"; fail=1; fi
   }
@@ -44,8 +44,6 @@ check /.git/config 404 '' ''
 
 # A conditional request must keep the headers as well.
 etag="$(curl -sS -o /dev/null -D - "$base$js" | tr -d '\r' | sed -n 's/^[Ee][Tt]ag: //p')"
-not_modified="$(curl -sS -o /dev/null -D - -H "If-None-Match: $etag" "$base$js" | tr -d '\r')"
-grep -qE '^HTTP/[0-9.]+ 304' <<<"$not_modified" || { echo 'FAIL expected 304'; fail=1; }
-grep -qi '^x-content-type-options: nosniff$' <<<"$not_modified" || { echo 'FAIL 304 without nosniff'; fail=1; }
+check "$js" 304 '' immutable -H "If-None-Match: $etag"
 
 exit "$fail"

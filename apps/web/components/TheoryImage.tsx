@@ -7,7 +7,7 @@ import { useToast } from '../contexts/ToastContext';
 import { aiConfigFromSettings, generateTheoryImageRouted } from '../services/aiOrchestrationService';
 import type { Theory } from '../types';
 import { Destination } from './TheoryAnalysis';
-import { Button } from './ui/Common';
+import { AIDisclaimer, Button } from './ui/Common';
 
 /** A picture on request. It is an illustration and says so, because it could be taken for a record. */
 export const TheoryImage: React.FC<{ theory: Theory }> = ({ theory }) => {
@@ -39,6 +39,7 @@ export const TheoryImage: React.FC<{ theory: Theory }> = ({ theory }) => {
         <figure>
           <img src={image} alt={t('detail.image.alt', { title: theory.title })} className="w-full rounded-lg" />
           <figcaption className="mt-2 text-sm font-medium text-amber-200">{t('detail.image.mark')}</figcaption>
+          <AIDisclaimer />
         </figure>
       )}
       <Destination provider={settings.aiProvider} />

@@ -8,12 +8,21 @@ import { namedProviderError } from '../utils/providerErrors';
 
 const THINKING_BUDGET = 2048;
 
+/** Requests that are running, by entry. They outlive the page: leaving it and coming back must not cost twice. */
+const running = new Map<string, Promise<StoredResult>>();
+
+function runOnce(id: string, request: () => Promise<StoredResult>): Promise<StoredResult> {
+  const current = running.get(id) ?? request().finally(() => running.delete(id));
+  running.set(id, current);
+  return current;
+}
+
 export interface TheoryAnalysis {
   result: StoredResult | null;
   isRunning: boolean;
   /** Why the last attempt failed. An earlier analysis stays visible. */
   error: string | null;
-  create: () => Promise<void>;
+  create: () => void;
 }
 
 /** The stored analysis, if there is one. A new one costs money and sends text, so only a person starts it. */
@@ -22,7 +31,7 @@ export function useTheoryAnalysis(theory: Theory): TheoryAnalysis {
   const { language } = useLanguage();
   const { settings, addLog } = useSettings();
   const [result, setResult] = useState<StoredResult | null>(null);
-  const [isRunning, setIsRunning] = useState(false);
+  const [request, setRequest] = useState(() => running.get(theory.id) ?? null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,20 +41,22 @@ export function useTheoryAnalysis(theory: Theory): TheoryAnalysis {
     return () => void (current = false);
   }, [theory.id]);
 
-  const create = async () => {
-    setIsRunning(true);
-    setError(null);
-    try {
-      const config = aiConfigFromSettings(settings, { thinkingBudget: THINKING_BUDGET, forceRefresh: true });
-      setResult({ detail: await analyzeTheoryRouted(theory, language, config), language });
-    } catch (cause) {
-      const { message } = cause as Error;
-      setError(namedProviderError(message, language) ?? t('detail.analysis.failed'));
+  useEffect(() => {
+    if (!request) return undefined;
+    let current = true;
+    const fail = ({ message }: Error) => {
       addLog(`Analysis: ${message}`, 'error');
-    } finally {
-      setIsRunning(false);
-    }
+      if (current) setError(namedProviderError(message, language) ?? t('detail.analysis.failed'));
+    };
+    request.then((created) => current && setResult(created)).catch(fail).finally(() => current && setRequest(null));
+    return () => void (current = false);
+  }, [request, language, addLog, t]);
+
+  const create = () => {
+    setError(null);
+    const config = aiConfigFromSettings(settings, { thinkingBudget: THINKING_BUDGET, forceRefresh: true });
+    setRequest(runOnce(theory.id, async () => ({ detail: await analyzeTheoryRouted(theory, language, config), language })));
   };
 
-  return { result, isRunning, error, create };
+  return { result, isRunning: request !== null, error, create };
 }

@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { MessageSquare, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
-import { injectChatContext } from '../store/slices/uiSlice';
 import { DangerLevel, DangerLevelEn, type Language, type Theory } from '../types';
 import { PageFrame, PageHeader } from './ui/Common';
+import { useAskInChat } from './useAskInChat';
 
 /** The two highest levels, by the names that the data of each language uses. */
 const LEVELS: Record<Language, readonly string[]> = {
@@ -17,12 +17,7 @@ const LEVELS: Record<Language, readonly string[]> = {
 
 const Entry: React.FC<{ theory: Theory }> = ({ theory: { id, title, shortDescription, category, dangerLevel } }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const ask = () => {
-    dispatch(injectChatContext({ contextId: id, initialMessage: t('dangerPage.question', { title }) }));
-    navigate('/chat');
-  };
+  const askInChat = useAskInChat();
 
   return (
     <li className="py-5">
@@ -31,7 +26,7 @@ const Entry: React.FC<{ theory: Theory }> = ({ theory: { id, title, shortDescrip
       <p className="mt-2 max-w-prose leading-relaxed text-slate-300">{shortDescription}</p>
       <button
         type="button"
-        onClick={ask}
+        onClick={() => askInChat(id, t('dangerPage.question', { title }))}
         aria-label={`${t('dangerPage.ask')}: ${title}`}
         className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-accent-cyan hover:underline"
       >

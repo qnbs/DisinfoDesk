@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { BeforeInstallPromptEvent } from '../../types';
 
 function subscribeToConnection(listener: () => void) {
@@ -60,19 +60,26 @@ interface Menu {
   button: RefObject<HTMLButtonElement | null>;
 }
 
-/** A menu that Escape closes. The focus returns to the button, because the menu is hidden then. */
-export function useMenu(): Menu {
+/**
+ * A menu that Escape, or any other page, closes. After Escape the focus returns to the button, because the
+ * menu is hidden then.
+ */
+export function useMenu(pathname: string): Menu {
   const button = useRef<HTMLButtonElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const isOpen = openAt === pathname;
+  const close = useCallback(() => setOpenAt(null), []);
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = ({ key }: KeyboardEvent) => {
       if (key !== 'Escape') return;
-      setIsOpen(false);
+      close();
       button.current?.focus();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]);
-  return { isOpen, toggle: () => setIsOpen((open) => !open), close: () => setIsOpen(false), button };
+  }, [isOpen, close]);
+
+  return { isOpen, toggle: () => setOpenAt(isOpen ? null : pathname), close, button };
 }

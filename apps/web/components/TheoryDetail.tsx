@@ -5,12 +5,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
-import { injectChatContext, setActiveFile } from '../store/slices/uiSlice';
+import { setActiveFile } from '../store/slices/uiSlice';
 import type { Theory } from '../types';
 import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
 import { Button, PageFrame, PageHeader } from './ui/Common';
+import { useAskInChat } from './useAskInChat';
 
 const BackLink: React.FC = () => {
   const { t } = useTranslation();
@@ -53,12 +54,8 @@ const Related: React.FC<{ theory: Theory }> = ({ theory: { relatedIds = [] } }) 
 
 const Discuss: React.FC<{ theory: Theory }> = ({ theory: { id, title } }) => {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const discuss = () => {
-    dispatch(injectChatContext({ contextId: id, initialMessage: t('detail.question', { title }) }));
-    navigate('/chat');
-  };
+  const askInChat = useAskInChat();
+  const discuss = () => askInChat(id, t('detail.question', { title }));
   return <Button variant="secondary" className="w-full" onClick={discuss} icon={<MessageSquare size={16} />}>{t('detail.discuss')}</Button>;
 };
 

@@ -24,7 +24,8 @@
     "create": "Create analysis",
     "refresh": "Create anew",
     "failed": "The analysis could not be created.",
-    "otherLanguage": "This analysis was created in another language. A new one replaces it."
+    "otherLanguage": "This analysis was created in another language. A new one replaces it.",
+    "running": "Analysis is running …"
   },
   "image": {
     "title": "Illustration",

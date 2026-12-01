@@ -68,11 +68,21 @@ export const Layout: React.FC = () => {
   const { pathname } = useLocation();
   const page = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
-  const menu = useMenu();
+  const menu = useMenu(pathname);
+  const { close: closeMenu } = menu;
   const install = useInstallPrompt();
   const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
   const reducedMotion = useAppSelector((state) => state.settings.config.reducedMotion);
-  const openSearch = useCallback(() => void dispatch(setSearchOpen(true)), [dispatch]);
+  // The search lies above the menu; two things that Escape closes must not be open at once.
+  const openSearch = useCallback(() => {
+    closeMenu();
+    dispatch(setSearchOpen(true));
+  }, [closeMenu, dispatch]);
+  // On small screens the menu disappears together with the link that had the focus.
+  const afterNavigation = () => {
+    if (menu.isOpen) main.current?.focus();
+    closeMenu();
+  };
 
   useSearchShortcut(openSearch);
   useEffect(() => void dispatch(syncStaticData()), [dispatch]);
@@ -85,7 +95,7 @@ export const Layout: React.FC = () => {
       <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />
       <News />
       <MobileHeader isMenuOpen={menu.isOpen} onToggleMenu={menu.toggle} onSearch={openSearch} menuButton={menu.button} />
-      <Sidebar isOpen={menu.isOpen} onNavigate={menu.close} onInstall={install} />
+      <Sidebar isOpen={menu.isOpen} onNavigate={afterNavigation} onInstall={install} />
       <main ref={main} id="main-content" tabIndex={-1} className="flex min-h-0 w-full flex-1 flex-col pt-14 outline-none md:pt-0">
         <OfflineNotice />
         <div ref={page} className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain pb-20 md:pb-0">

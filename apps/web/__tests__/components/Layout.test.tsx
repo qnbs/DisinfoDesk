@@ -1,10 +1,11 @@
 /** Navigation: everything is reachable, nothing is invented, nothing is recorded (#306). */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { useEffect } from 'react';
 import { configureStore } from '@reduxjs/toolkit';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { Layout } from '@/components/Layout';
@@ -26,6 +27,13 @@ vi.mock('@/components/ui/WhatsNewModal', () => ({ WhatsNewModal: ({ isOpen }: { 
 vi.mock('@/utils/safeStorage', () => ({ readItem: () => APP_VERSION, writeItem: vi.fn() }));
 
 const TEXTS = { de: { nav: deNav, layout: deLayout }, en: { nav: enNav, layout: enLayout } };
+let go: (path: string) => void;
+const Page = () => {
+  const navigate = useNavigate();
+  useEffect(() => void (go = (path) => void navigate(path)), [navigate]);
+  return <p>page content</p>;
+};
+
 const PAGES = NAV_GROUPS.flatMap(({ pages }) => pages);
 const makeStore = () => configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
 let store: ReturnType<typeof makeStore>;
@@ -41,7 +49,7 @@ async function open(language: Language, consent = true) {
   }
   await act(async () => void render(
     <Provider store={store}><LanguageProvider>
-      <MemoryRouter><Routes><Route element={<Layout />}><Route path="*" element={<p>page content</p>} /></Route></Routes></MemoryRouter>
+      <MemoryRouter><Routes><Route element={<Layout />}><Route path="*" element={<Page />} /></Route></Routes></MemoryRouter>
     </LanguageProvider></Provider>,
   ));
 }
@@ -121,6 +129,31 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     expect(screen.getByRole('button', { name: layout.closeMenu })).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.getByRole('button', { name: layout.openMenu })).toHaveFocus();
+  });
+
+  describe('the menu of small screens', () => {
+    beforeEach(async () => {
+      await open(language);
+      fireEvent.click(screen.getByRole('button', { name: layout.openMenu }));
+    });
+    const isClosed = () => expect(screen.getByRole('button', { name: layout.openMenu })).toHaveAttribute('aria-expanded', 'false');
+
+    it('closes after a choice, and the focus moves to the page', async () => {
+      await act(async () => void fireEvent.click(main(language).getByRole('link', { name: nav.archive })));
+      isClosed();
+      expect(screen.getByRole('main')).toHaveFocus();
+    });
+
+    it('closes when the page changes in another way', async () => {
+      await act(async () => void go('/help'));
+      isClosed();
+    });
+
+    it('gives way to the search', () => {
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+      isClosed();
+      expect(store.getState().ui.isSearchOpen).toBe(true);
+    });
   });
 
   it('opens the search with the keyboard', async () => {

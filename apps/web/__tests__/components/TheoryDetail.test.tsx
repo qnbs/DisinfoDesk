@@ -9,12 +9,14 @@ import { TheoryDetail } from '@/components/TheoryDetail';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ToastProvider } from '@/contexts/ToastContext';
+import deCommon from '@/locales/de/common.json';
 import de from '@/locales/de/detail.json';
+import enCommon from '@/locales/en/common.json';
 import en from '@/locales/en/detail.json';
-import { analyzeTheoryRouted, generateTheoryImageRouted, storedAnalysis } from '@/services/aiOrchestrationService';
+import { analyzeTheoryRouted, generateTheoryImageRouted, storedAnalysis, type StoredResult } from '@/services/aiOrchestrationService';
 import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
-import uiReducer from '@/store/slices/uiSlice';
+import uiReducer, { addChatMessage } from '@/store/slices/uiSlice';
 import type { AIProvider, Language, TheoryDetail as Detail } from '@/types';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
@@ -26,6 +28,7 @@ vi.mock('@/services/aiOrchestrationService', async (original) => ({
 }));
 
 const TEXTS = { de, en };
+const common = { de: deCommon, en: enCommon };
 const makeStore = () => configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
 let store: ReturnType<typeof makeStore>;
 const theoryOf = (language: Language) => getStaticTheories(language).find(({ relatedIds }) => relatedIds?.length)!;
@@ -127,17 +130,55 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language: other });
     await open(language);
     expect(screen.getByText(texts.analysis.otherLanguage)).toBeInTheDocument();
-    expect(screen.getByText('FULL TEXT')).toHaveAttribute('lang', other);
+    for (const text of ['FULL TEXT', 'ORIGIN TEXT', 'FOR', 'AGAINST', 'EXPERTS', 'UNKNOWN', 'CLAIM']) expect(screen.getByText(text).closest('[lang]')).toHaveAttribute('lang', other);
   });
 
   it('does not let a slow storage replace a new analysis', async () => {
-    let finish!: (stored: null) => void;
+    let finish!: (stored: StoredResult) => void;
     vi.mocked(storedAnalysis).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
     await open(language);
     await act(async () => void fireEvent.click(button(texts.analysis.create)));
-    await act(async () => finish(null));
+    await act(async () => finish({ detail: { ...detailOf(language), fullDescription: 'OLD TEXT' }, language }));
     expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    expect(screen.queryByText('OLD TEXT')).toBeNull();
+  });
+
+  describe('while a request is running', () => {
+    let finish!: (detail: Detail) => void;
+    let fail!: (error: Error) => void;
+    beforeEach(async () => {
+      vi.mocked(analyzeTheoryRouted).mockReturnValue(new Promise((resolve, reject) => { finish = resolve; fail = reject; }));
+      await open(language);
+      button(texts.analysis.create).focus();
+      await act(async () => void fireEvent.click(button(texts.analysis.create)));
+    });
+    afterEach(async () => act(async () => finish(detailOf(language))));
+
+    it('keeps the focus on the button, which is busy', async () => {
+      expect(button(texts.analysis.running)).toHaveFocus();
+      expect(button(texts.analysis.running)).toHaveAttribute('aria-busy', 'true');
+      await act(async () => finish(detailOf(language)));
+      expect(button(texts.analysis.refresh)).toHaveFocus();
+    });
+
+    it('does not start another one, not even after leaving the page and coming back', async () => {
+      fireEvent.click(button(texts.analysis.running));
+      cleanup();
+      await open(language);
+      fireEvent.click(button(texts.analysis.running));
+      expect(analyzeTheoryRouted).toHaveBeenCalledOnce();
+      await act(async () => finish(detailOf(language)));
+      expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    });
+
+    it('can be started again after it has failed', async () => {
+      await act(async () => fail(new Error('NETWORK')));
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+      await act(async () => void fireEvent.click(button(texts.analysis.create)));
+      expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    });
   });
 
   it('works without storage', async () => {
@@ -161,6 +202,20 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     expect(screen.getByText('elsewhere')).toBeInTheDocument();
   });
 
+  it('asks before it replaces a conversation on another subject', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await open(language);
+    act(() => void store.dispatch(addChatMessage({ id: '1', role: 'user', text: 'Mine', timestamp: 1 })));
+    fireEvent.click(button(texts.discuss));
+    expect(store.getState().ui.chat.messages).toHaveLength(1);
+    expect(screen.queryByText('elsewhere')).toBeNull();
+    confirm.mockReturnValue(true);
+    fireEvent.click(button(texts.discuss));
+    expect(store.getState().ui.chat).toMatchObject({ activeContextId: theory.id, messages: [] });
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
+  });
+
   it('marks a picture as made by an AI', async () => {
     vi.mocked(generateTheoryImageRouted).mockResolvedValue('data:image/png;base64,AA==');
     await open(language);
@@ -170,6 +225,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     await act(async () => void fireEvent.click(button(texts.image.create)));
     expect(screen.getByRole('img', { name: texts.image.alt.replace('{{title}}', theory.title) })).toBeInTheDocument();
     expect(screen.getByText(texts.image.mark)).toBeInTheDocument();
+    expect(section.getByText(common[language].aiDisclaimerText)).toBeInTheDocument();
   });
 
   it('offers pictures only with the provider that can make them', async () => {

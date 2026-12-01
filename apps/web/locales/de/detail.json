@@ -24,7 +24,8 @@
     "create": "Analyse erstellen",
     "refresh": "Neu erstellen",
     "failed": "Die Analyse konnte nicht erstellt werden.",
-    "otherLanguage": "Diese Analyse wurde in einer anderen Sprache erstellt. Eine neue ersetzt sie."
+    "otherLanguage": "Diese Analyse wurde in einer anderen Sprache erstellt. Eine neue ersetzt sie.",
+    "running": "Analyse läuft …"
   },
   "image": {
     "title": "Illustration",

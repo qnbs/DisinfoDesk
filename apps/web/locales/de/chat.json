@@ -42,5 +42,6 @@
     "MISLEADING": "IRREFÜHREND",
     "UNVERIFIED": "UNBELEGT",
     "DOCUMENTED": "DOKUMENTIERT"
-  }
+  },
+  "replaceConfirm": "Im Chat ist ein Gespräch zu einem anderen Thema. Es geht verloren, wenn du es nicht vorher speicherst. Trotzdem fortfahren?"
 }

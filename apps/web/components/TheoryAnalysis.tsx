@@ -72,15 +72,20 @@ const Result: React.FC<{ theory: Theory; result: StoredResult }> = ({ theory, re
   return (
     <div className="space-y-6">
       {isForeign && <p className="text-sm text-amber-200">{t('detail.analysis.otherLanguage')}</p>}
-      <EvidenceSummary detail={detail} />
+      <EvidenceSummary detail={detail} language={language} />
       <Text title={t('detail.description')} text={detail.fullDescription} language={language} />
       <Text title={t('detail.origin')} text={detail.originStory} language={language} />
-      <EvidenceParts detail={detail} />
+      <EvidenceParts detail={detail} language={language} />
       <Sources detail={detail} />
       <Button variant="ghost" size="sm" onClick={() => report(theory, detail, language, t)} icon={<Download size={16} />}>{t('detail.report')}</Button>
       <AIDisclaimer />
     </div>
   );
+};
+
+const actionLabel = (isRunning: boolean, hasResult: boolean): string => {
+  if (isRunning) return 'detail.analysis.running';
+  return hasResult ? 'detail.analysis.refresh' : 'detail.analysis.create';
 };
 
 /** The analysis of an AI model: an offer, a running request, a failure or a result. */
@@ -94,15 +99,15 @@ export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
       <h2 id="analysis" className="text-lg font-semibold text-white">{t('detail.analysis.title')}</h2>
       {error && <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">{error}</p>}
       {result && <Result theory={theory} result={result} />}
-      {isRunning ? <GenerationHUD mode="ANALYSIS" isVisible className="w-full" /> : (
-        <div className="space-y-3">
-          {!result && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}
-          <Destination provider={settings.aiProvider} />
-          <Button variant={result ? 'secondary' : 'primary'} onClick={() => void create()} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
-            {t(result ? 'detail.analysis.refresh' : 'detail.analysis.create')}
-          </Button>
-        </div>
-      )}
+      {isRunning && <GenerationHUD mode="ANALYSIS" isVisible className="w-full" />}
+      <div className="space-y-3">
+        {!result && !isRunning && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}
+        <Destination provider={settings.aiProvider} />
+        {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
+        <Button variant={result ? 'secondary' : 'primary'} onClick={create} aria-disabled={isRunning} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
+          {t(actionLabel(isRunning, result !== null))}
+        </Button>
+      </div>
     </section>
   );
 };

@@ -42,5 +42,6 @@
     "MISLEADING": "MISLEADING",
     "UNVERIFIED": "UNVERIFIED",
     "DOCUMENTED": "DOCUMENTED"
-  }
+  },
+  "replaceConfirm": "The chat contains a conversation on another subject. It is lost unless you save it first. Continue anyway?"
 }

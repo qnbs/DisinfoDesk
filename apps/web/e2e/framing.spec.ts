@@ -17,7 +17,7 @@ test('inside a foreign page there is nothing to click but the way out', async ({
   await expect(app.getByRole('alert')).toContainText(/fremde Seite|another page/);
   await expect(app.locator('#main-content')).toHaveCount(0);
   await expect(app.locator('button, input')).toHaveCount(0);
-  await expect(app.getByRole('link')).toHaveAttribute('href', `${baseURL}#/settings`);
+  await expect(app.getByRole('link', { name: /eigenem Tab|its own tab/ })).toHaveAttribute('href', `${baseURL}#/settings`);
 });
 
 test('in its own tab the app runs', async ({ page, baseURL }) => {

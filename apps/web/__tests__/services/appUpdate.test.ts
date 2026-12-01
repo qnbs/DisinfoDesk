@@ -149,6 +149,14 @@ describe('a new version', () => {
     expect(reload).toHaveBeenCalledOnce();
   });
 
+  it('does not hide that another tab has applied one when the next one arrives', async () => {
+    await start();
+    offerVersion();
+    container.takeOver();
+    offerVersion();
+    expect(update.getState()).toBe('active');
+  });
+
   it('can be loaded if it is no longer waiting', async () => {
     await start();
     offerVersion();

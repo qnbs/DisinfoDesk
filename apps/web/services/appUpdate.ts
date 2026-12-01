@@ -68,7 +68,8 @@ export class AppUpdate {
 
   private followVersions(registration: ServiceWorkerRegistration) {
     const offer = () => {
-      if (registration.waiting && this.container?.controller) this.set('available');
+      // Once another tab has applied a version, this one has to be reloaded, whatever waits.
+      if (registration.waiting && this.container?.controller && this.state !== 'active') this.set('available');
     };
     const follow = (worker: ServiceWorker | null) => worker?.addEventListener('statechange', offer);
     registration.addEventListener('updatefound', () => follow(registration.installing));

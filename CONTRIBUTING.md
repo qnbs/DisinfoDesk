@@ -139,6 +139,7 @@ Workflows under [`.github/workflows/`](.github/workflows/):
 | **`e2e.yml`** | same | Playwright E2E. |
 | **CodeQL default setup** | same + weekly | Static analysis for Actions, JS/TS and Rust (extended suite). Configured in repository settings; there is no workflow file. |
 | **`tauri.yml`** | tags `v*` / manual | Desktop builds. |
+| **`pages-retention.yml`** | after each Pages deployment / manual (dry run by default) | Keeps the newest three `github-pages` deployment records. |
 | **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact — see Graphify docs. |
 
 Typecheck in **`ci-cd.yml`** is **blocking** (exit code must be 0).

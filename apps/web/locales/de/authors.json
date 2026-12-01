@@ -19,6 +19,8 @@
   "loadMoreProfiles": "Mehr Profile laden",
   "standardNode": "STANDARDKNOTEN",
   "unreviewedList": "Keines dieser Profile wurde unabhängig geprüft; sie können Fehler enthalten. Die Bilder sind generiert und zeigen keine realen Personen.",
+  "graphLabel": "Graph der Personen im Archiv. Eine Linie bedeutet, dass zwei Profile ein Thema teilen; sie belegt keine Beziehung, Zustimmung oder Zusammenarbeit.",
+  "graphLine": "Linie: gemeinsames Thema, kein Beleg für eine Beziehung",
   "viewDossier": "Dossier ansehen",
   "detail": {
     "unreviewed": "Dieses Profil wurde nicht unabhängig geprüft und kann Fehler enthalten. Das Bild ist generiert und zeigt keine reale Person.",

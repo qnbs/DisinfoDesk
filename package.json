@@ -42,6 +42,7 @@
     "deps:outdated": "pnpm outdated",
     "lighthouse:ci": "pnpm dlx @lhci/cli@0.15.1 autorun --config=./lighthouserc.json",
     "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: apps/web/dist/bundle-stats.html'",
+    "licenses:rust": "node scripts/licenses/rust-notices.mjs",
     "graphify:update": "graphify update .",
     "locales:extract": "node scripts/extract-locales.mjs"
   },

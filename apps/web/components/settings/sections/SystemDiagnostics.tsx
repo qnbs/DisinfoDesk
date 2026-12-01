@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '@/config/appInfo';
 import { dbService } from '@/services/dbService';
+import { Licenses } from './Licenses';
 
 const Fact: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between gap-4">
@@ -28,11 +29,14 @@ export const SystemDiagnostics: React.FC = () => {
   }, []);
 
   return (
+    <>
     <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono animate-fade-in">
       <Fact label={t('settings.labels.appVersion')} value={APP_VERSION} />
       <Fact label={t('settings.labels.react')} value={React.version} />
       <Fact label={t('settings.labels.storedRecords')} value={storage.records} />
       <Fact label={t('settings.labels.storageUsage')} value={storage.usage} />
     </dl>
+    <Licenses />
+    </>
   );
 };

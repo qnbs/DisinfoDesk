@@ -24,14 +24,14 @@ export interface BuildTarget {
    * container speaks plain HTTP, and Tauri uses http://tauri.localhost on Windows.
    */
   readonly httpsOnly: boolean;
-  /** Files that only make sense at the GitHub Pages URL. */
-  readonly staticFiles: readonly string[];
+  /** Files copied into the output for this target only: path in apps/web, path in the output. */
+  readonly staticFiles: ReadonlyArray<readonly [source: string, destination: string]>;
 }
 
 const TARGETS: Record<BuildTargetName, BuildTarget> = {
   pages: {
     name: 'pages', base: '/DisinfoDesk/', outDir: 'dist', pwa: true, metaCsp: true, httpsOnly: true,
-    staticFiles: ['404.html', 'robots.txt', 'sitemap.xml'],
+    staticFiles: [['404.html', '404.html'], ['robots.txt', 'robots.txt'], ['sitemap.xml', 'sitemap.xml']],
   },
   root: {
     name: 'root', base: '/', outDir: 'dist-root', pwa: true, metaCsp: true, httpsOnly: false,
@@ -39,7 +39,8 @@ const TARGETS: Record<BuildTargetName, BuildTarget> = {
   },
   desktop: {
     name: 'desktop', base: '/', outDir: 'dist-desktop', pwa: false, metaCsp: false, httpsOnly: false,
-    staticFiles: [],
+    // Only the desktop app contains Rust code.
+    staticFiles: [['licenses-desktop/THIRD-PARTY-RUST.txt', 'licenses/THIRD-PARTY-RUST.txt']],
   },
 };
 

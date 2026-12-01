@@ -8,7 +8,7 @@ import {
   PageFrame, PageHeader, Card, Badge, EmptyState, Button
 } from './ui/Common';
 import {
-  Feather, Search, Users, LayoutGrid, List, Rocket, GlobeLock, Landmark, Ghost, Hash, ArrowRight, Star, Zap, X, ArrowDownCircle, Network, Activity
+  Feather, Search, Users, LayoutGrid, List, Rocket, GlobeLock, Landmark, Ghost, Hash, ArrowRight, Star, X, ArrowDownCircle, Network
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
@@ -27,7 +27,6 @@ type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
     const cardRef = useRef<HTMLDivElement>(null);
     const { language } = useLanguage();
-  const { t } = useTranslation();
     const rafRef = useRef<number | null>(null);
 
     const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -96,17 +95,12 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
             <div className="relative z-10 p-6 h-full flex flex-col transform translate-z-10">
                 <div className="flex justify-between items-start mb-4">
                     <div className="w-16 h-16 rounded-full p-0.5 bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-600 shadow-xl overflow-hidden group-hover:border-accent-cyan transition-colors">
-                        <img src={author.imageUrl} alt={author.name} className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all" loading="lazy" />
+                        <img src={author.imageUrl} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all" loading="lazy" />
                     </div>
                     <div className="flex flex-col items-end gap-1">
                         <div className="text-[9px] font-mono text-slate-500 border border-slate-800 px-1.5 rounded bg-black/40 backdrop-blur">
                             ID: {author.id.toUpperCase()}
                         </div>
-                        {author.influenceLevel >= 85 && (
-                            <div className="text-[9px] font-bold text-red-400 border border-red-500/30 px-2 py-0.5 rounded bg-red-950/20 animate-pulse">
-                                {t('authors.highImpact')}
-                            </div>
-                        )}
                     </div>
                 </div>
 
@@ -131,22 +125,6 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                                 {area}
                             </span>
                         ))}
-                    </div>
-                    
-                    <div className="pt-3 border-t border-slate-800/50 flex justify-between items-center text-[10px] font-mono text-slate-500">
-                        <span className="flex items-center gap-1">
-                            <Activity size={10} className="text-accent-purple" />
-                            {t('authors.influenceIndexShort')}
-                        </span>
-                        <div className="flex items-center gap-2">
-                            <div className="w-16 h-1 bg-slate-800 rounded-full overflow-hidden">
-                                <div 
-                                    className="h-full bg-gradient-to-r from-accent-purple to-accent-cyan" 
-                                    style={{ width: `${author.influenceLevel}%` }} 
-                                />
-                            </div>
-                            <span className="text-white font-bold">{author.influenceLevel}</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -195,8 +173,8 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
             y: Math.random() * height,
             vx: (Math.random() - 0.5) * 0.5,
             vy: (Math.random() - 0.5) * 0.5,
-            radius: Math.max(3, (a.influenceLevel / 100) * 8),
-            color: a.influenceLevel > 80 ? '#ef4444' : '#06b6d4',
+            radius: 5,
+            color: '#06b6d4',
             data: a
         }));
 
@@ -266,12 +244,6 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
                 ctx.fill();
                 ctx.shadowBlur = 0;
 
-                // Label (if high influence or hovered - simple distance check for mouse could be added)
-                if (node.data.influenceLevel > 80) {
-                    ctx.fillStyle = '#fff';
-                    ctx.font = '10px monospace';
-                    ctx.fillText(node.data.name.split(' ')[1], node.x + 10, node.y + 3);
-                }
             });
 
             animationFrame = requestAnimationFrame(render);
@@ -375,8 +347,7 @@ const useAuthorLibraryLogic = () => {
     const displayAuthors = useMemo(() => filteredAuthors.slice(0, visibleCount), [filteredAuthors, visibleCount]);
 
     const featuredAuthor = useMemo(() => {
-        const elite = authors.filter(a => a.influenceLevel >= 85);
-        return elite.length > 0 ? elite[new Date().getHours() % elite.length] : authors[0];
+        return authors[new Date().getHours() % Math.max(1, authors.length)];
     }, [authors]);
 
     return {
@@ -478,11 +449,11 @@ const LibraryContent: React.FC = () => {
                     tabIndex={0}
                     onKeyDown={(e) => e.key === 'Enter' && onNavigateToDetail(featuredAuthor.id)}
                 >
-                    <div className="absolute inset-0 bg-slate-900 opacity-50"><img src={featuredAuthor.imageUrl} alt={`Feature-Porträt von ${featuredAuthor.name}`} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" /></div>
+                    <div className="absolute inset-0 bg-slate-900 opacity-50"><img src={featuredAuthor.imageUrl} alt="" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" /></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-transparent" />
                     <div className="absolute top-4 right-4 bg-black/60 backdrop-blur border border-accent-purple/30 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-purple flex items-center gap-2"><Star size={12} className="fill-accent-purple" /> {t('authors.featuredChoice')}</div>
                     <div className="relative z-10 p-8 md:p-12 max-w-3xl">
-                        <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /><span className="text-slate-400 font-mono text-xs flex items-center gap-1"><Zap size={12} className="text-yellow-500" /> {t('authors.influenceShort')}: {featuredAuthor.influenceLevel}%</span></div>
+                        <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /></div>
                         <h2 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter drop-shadow-md">{featuredAuthor.name}</h2>
                         <Button variant="secondary" icon={<ArrowRight size={16} />}>{t('authors.viewDossier')}</Button>
                     </div>
@@ -505,9 +476,8 @@ const LibraryContent: React.FC = () => {
                                     tabIndex={0}
                                     onKeyDown={(e) => e.key === 'Enter' && onNavigateToDetail(author.id)}
                                 >
-                                    <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt={`Avatar von ${author.name}`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
+                                    <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
                                     <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-500 font-mono">{author.lifespan} • {author.nationality}</div></div>
-                                    <div className="text-[9px] font-mono text-slate-600 group-hover:text-accent-purple">{author.influenceLevel}% {t('authors.influenceShort')}</div>
                                 </div>
                             )
                     ))}

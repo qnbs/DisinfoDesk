@@ -32,7 +32,6 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     popularity: 98,
     originYear: '1947',
     tags: ['UFO', 'Aliens', 'Area 51', 'Militär', 'Jesse Marcel', 'Project Mogul', 'Alien Autopsy', 'David Grusch'],
-    videoUrl: 'https://www.youtube.com/watch?v=P210Y0d4JXM',
     relatedIds: ['t13', 't3', 't19', 't37', 't42']
   },
   {
@@ -55,7 +54,6 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     popularity: 60,
     originYear: '1994',
     tags: ['Flughafen', 'Freimaurer', 'NWO', 'Bunker', 'Blucifer', 'Leo Tanguma', 'Tunnelsystem', 'Gargoylen'],
-    videoUrl: 'https://www.youtube.com/watch?v=833Yi0yvOJI',
     relatedIds: ['t5', 't3', 't34']
   },
   {
@@ -246,7 +244,6 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     popularity: 98,
     originYear: '1947',
     tags: ['UFO', 'Aliens', 'Area 51', 'Military', 'Jesse Marcel', 'Project Mogul', 'Alien Autopsy', 'David Grusch'],
-    videoUrl: 'https://www.youtube.com/watch?v=P210Y0d4JXM',
     relatedIds: ['t13', 't3', 't19', 't37', 't42']
   },
   {
@@ -269,7 +266,6 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     popularity: 60,
     originYear: '1994',
     tags: ['Airport', 'Freemasons', 'NWO', 'Bunkers', 'Blucifer', 'Leo Tanguma', 'Tunnels', 'Gargoyles'],
-    videoUrl: 'https://www.youtube.com/watch?v=833Yi0yvOJI',
     relatedIds: ['t5', 't3', 't34']
   },
   {

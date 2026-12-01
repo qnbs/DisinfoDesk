@@ -49,10 +49,8 @@ const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
         item.tags.some((tag) => theoryTagSet.has(tag.toLowerCase()))
     ).slice(0, 8);
 
-    const mediaIdSet = new Set(relatedMedia.map((item) => item.id));
     const relatedAuthors = AUTHORS_FULL.filter((author) =>
-        (author.relatedMediaIds || []).some((id) => mediaIdSet.has(id)) ||
-        (author.focusAreas || []).some((focus) => theoryTagSet.has(focus.toLowerCase()))
+        author.focusAreas.some((focus) => theoryTagSet.has(focus.toLowerCase()))
     ).slice(0, 8);
 
     const mediaLines = relatedMedia.map((item) => `- ${item.title} (${item.type}, ${item.year})`).join('\n');
@@ -63,7 +61,9 @@ const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
         `Short description: ${theory.shortDescription}`,
         `Tags: ${theory.tags.join(', ')}`,
         mediaLines ? `Related media:\n${mediaLines}` : '',
-        authorLines ? `Related authors:\n${authorLines}` : '',
+        authorLines
+            ? `Authors in the archive with the same topic. This is no evidence of a relationship, agreement or endorsement:\n${authorLines}`
+            : '',
     ].filter(Boolean).join('\n\n');
 };
 

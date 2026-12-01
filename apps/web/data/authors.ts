@@ -10,8 +10,7 @@ type SeedAuthor = Pick<Author,
   'bioDe' |
   'bioEn' |
   'focusAreas' |
-  'keyWorks' |
-  'influenceLevel'
+  'keyWorks'
 >;
 
 const RAW_AUTHORS_DATA: SeedAuthor[] = [
@@ -28,8 +27,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
       'Wall Street and the Bolshevik Revolution (1974)',
       'Wall Street and the Rise of Hitler (1976)',
       'America\'s Secret Establishment: An Introduction to the Order of Skull & Bones (1983)'
-    ],
-    influenceLevel: 85
+    ]
   },
   {
     id: 'a2',
@@ -43,8 +41,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'None Dare Call It Conspiracy (1971)',
       'The Rockefeller File (1976)'
-    ],
-    influenceLevel: 80
+    ]
   },
   {
     id: 'a3',
@@ -58,8 +55,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'Tragedy and Hope: A History of the World in Our Time (1966)',
       'The Anglo-American Establishment (1981)'
-    ],
-    influenceLevel: 90
+    ]
   },
   {
     id: 'a4',
@@ -72,8 +68,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['UFOs', 'NWO', 'Secret Government', 'Milab'],
     keyWorks: [
       'Behold a Pale Horse (1991)'
-    ],
-    influenceLevel: 95
+    ]
   },
   {
     id: 'a5',
@@ -88,8 +83,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
       'The Biggest Secret (1999)',
       'Children of the Matrix (2001)',
       'Human Race Get Off Your Knees (2010)'
-    ],
-    influenceLevel: 98
+    ]
   },
   {
     id: 'a6',
@@ -104,8 +98,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
       'Crossfire: The Plot That Killed Kennedy (1989)',
       'Rule by Secrecy (2000)',
       'Alien Agenda (1997)'
-    ],
-    influenceLevel: 88
+    ]
   },
   {
     id: 'a7',
@@ -119,8 +112,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'The Creature from Jekyll Island (1994)',
       'World Without Cancer (1974)'
-    ],
-    influenceLevel: 85
+    ]
   },
   {
     id: 'a8',
@@ -134,8 +126,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'A Century of War: Anglo-American Oil Politics (1992)',
       'Seeds of Destruction (2007)'
-    ],
-    influenceLevel: 75
+    ]
   },
   {
     id: 'a9',
@@ -148,8 +139,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['Committee of 300', 'Music Industry', 'Social Engineering'],
     keyWorks: [
       'Conspirators\' Hierarchy: The Story of the Committee of 300 (1992)'
-    ],
-    influenceLevel: 70
+    ]
   },
   {
     id: 'a10',
@@ -163,8 +153,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'The Secrets of the Federal Reserve (1952)',
       'Murder by Injection (1988)'
-    ],
-    influenceLevel: 75
+    ]
   },
   {
     id: 'a11',
@@ -179,8 +168,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
       'The Giza Death Star (2001)',
       'Reich of the Black Sun (2004)',
       'Babylon\'s Banksters (2010)'
-    ],
-    influenceLevel: 82
+    ]
   },
   {
     id: 'a12',
@@ -194,8 +182,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'Genesis 6 Giants (2002)',
       'Xenogenesis (2014)'
-    ],
-    influenceLevel: 65
+    ]
   },
   {
     id: 'a13',
@@ -208,8 +195,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['Aliens', 'War', 'History'],
     keyWorks: [
       'The Gods of Eden (1989)'
-    ],
-    influenceLevel: 70
+    ]
   },
   {
     id: 'a14',
@@ -223,8 +209,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'The 12th Planet (1976)',
       'The Stairway to Heaven (1980)'
-    ],
-    influenceLevel: 95
+    ]
   },
   {
     id: 'a15',
@@ -238,8 +223,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'Passport to Magonia (1969)',
       'Messengers of Deception (1979)'
-    ],
-    influenceLevel: 90
+    ]
   },
   {
     id: 'a16',
@@ -253,8 +237,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'The Mothman Prophecies (1975)',
       'Operation Trojan Horse (1970)'
-    ],
-    influenceLevel: 85
+    ]
   },
   {
     id: 'a17',
@@ -267,8 +250,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['Abductions', 'Psychiatry', 'Spirituality'],
     keyWorks: [
       'Abduction: Human Encounters with Aliens (1994)'
-    ],
-    influenceLevel: 80
+    ]
   },
   {
     id: 'a18',
@@ -282,8 +264,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'Chariots of the Gods? (1968)',
       'The Gold of the Gods (1972)'
-    ],
-    influenceLevel: 99
+    ]
   },
   {
     id: 'a19',
@@ -297,8 +278,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'Fingerprints of the Gods (1995)',
       'Supernatural (2005)'
-    ],
-    influenceLevel: 95
+    ]
   },
   {
     id: 'a20',
@@ -311,8 +291,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['Egyptology', 'Astronomy', 'Giza'],
     keyWorks: [
       'The Orion Mystery (1994)'
-    ],
-    influenceLevel: 80
+    ]
   },
   {
     id: 'a21',
@@ -326,8 +305,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'From the Ashes of Angels (1996)',
       'Gobekli Tepe: Genesis of the Gods (2014)'
-    ],
-    influenceLevel: 70
+    ]
   },
   {
     id: 'a22',
@@ -340,8 +318,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['Ancient Aliens', 'TV', 'Pop Culture'],
     keyWorks: [
       'Legendary Times Magazine (Publisher)'
-    ],
-    influenceLevel: 88
+    ]
   },
   {
     id: 'a23',
@@ -355,8 +332,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'A Strange Harvest (Documentary, 1980)',
       'Glimpses of Other Realities (1993)'
-    ],
-    influenceLevel: 78
+    ]
   },
   {
     id: 'a24',
@@ -369,8 +345,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['China', 'Pyramids', 'Artifacts'],
     keyWorks: [
       'Die Weisse Pyramide (1994)'
-    ],
-    influenceLevel: 60
+    ]
   },
   {
     id: 'a25',
@@ -384,8 +359,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     keyWorks: [
       'Deep Politics and the Death of JFK (1993)',
       'American War Machine (2010)'
-    ],
-    influenceLevel: 85
+    ]
   },
   {
     id: 'a26',
@@ -398,8 +372,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     focusAreas: ['9/11', 'Geopolitics', 'Middle East'],
     keyWorks: [
       '9/11: The Big Lie (2002)'
-    ],
-    influenceLevel: 75
+    ]
   },
   {
     id: 'a27',
@@ -410,8 +383,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Der Gründer von InfoWars ist bekannt für seinen aggressiven Stil und kontroverse Theorien über die "Globalisten", die das Wasser vergiften ("Gay Frogs") und False-Flag-Operationen durchführen.',
     bioEn: 'The founder of InfoWars is known for his aggressive style and controversial theories about "Globalists" poisoning the water ("Gay Frogs") and conducting false flag operations.',
     focusAreas: ['Globalism', 'NWO', 'Health/Supplements', 'Media'],
-    keyWorks: ['Endgame (2007)', 'The Obama Deception (2009)'],
-    influenceLevel: 92
+    keyWorks: ['Endgame (2007)', 'The Obama Deception (2009)']
   },
   {
     id: 'a28',
@@ -422,8 +394,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Behauptete 1989, in einer geheimen Anlage (S-4) nahe Area 51 an außerirdischen Raumschiffen gearbeitet zu haben, die mit Element 115 betrieben wurden. Seine Aussagen prägten das moderne UFO-Bild.',
     bioEn: 'Claimed in 1989 to have worked at a secret facility (S-4) near Area 51 on alien spacecraft powered by Element 115. His statements shaped the modern image of UFOs.',
     focusAreas: ['Area 51', 'Element 115', 'Reverse Engineering'],
-    keyWorks: ['Dreamland (Autobiography)', 'Joe Rogan Experience #1315'],
-    influenceLevel: 95
+    keyWorks: ['Dreamland (Autobiography)', 'Joe Rogan Experience #1315']
   },
   {
     id: 'a29',
@@ -434,8 +405,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Ein ehemaliger Polizist, der mysteriöse Verschwindensfälle in Nationalparks dokumentiert (Missing 411). Er deutet oft paranormale Ursachen an, ohne sich festzulegen.',
     bioEn: 'A former police officer who documents mysterious disappearances in national parks (Missing 411). He often implies paranormal causes without committing to one.',
     focusAreas: ['Missing 411', 'National Parks', 'Cryptozoology'],
-    keyWorks: ['Missing 411 Series', 'Missing 411: The Hunted (2019)'],
-    influenceLevel: 80
+    keyWorks: ['Missing 411 Series', 'Missing 411: The Hunted (2019)']
   },
   {
     id: 'a30',
@@ -446,8 +416,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Ein Pionier der Verschwörungsforschung, spezialisiert auf geheime Symbole, Wortursprünge (Etymologie) und das "Maritime Recht". Mentor vieler moderner Autoren.',
     bioEn: 'A pioneer of conspiracy research specializing in secret symbols, etymology, and "Maritime Law". Mentor to many modern authors.',
     focusAreas: ['Occult Symbols', 'Maritime Law', 'Religion'],
-    keyWorks: ['Matrix of Power (2000)', 'Zeitgeist (Consultant)'],
-    influenceLevel: 85
+    keyWorks: ['Matrix of Power (2000)', 'Zeitgeist (Consultant)']
   },
   {
     id: 'a31',
@@ -458,8 +427,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Der Urvater der Anomalistik. Fort sammelte Berichte über wissenschaftlich nicht erklärbare Phänomene (Froschregen, Poltergeister) und kritisierte den Dogmatismus der Wissenschaft. Seine Arbeit begründete die "Forteana".',
     bioEn: 'The founding father of anomalistics. Fort compiled records of scientifically unexplained phenomena (rains of frogs, poltergeists) and criticized scientific dogmatism. His work laid the foundation for "Forteana".',
     focusAreas: ['Anomalistics', 'Paranormal', 'Science Critique'],
-    keyWorks: ['The Book of the Damned (1919)', 'New Lands (1923)'],
-    influenceLevel: 90
+    keyWorks: ['The Book of the Damned (1919)', 'New Lands (1923)']
   },
   {
     id: 'a32',
@@ -470,8 +438,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Visionärer Sci-Fi-Autor, dessen Werke (Blade Runner, Minority Report) oft die Realität als Simulation oder Täuschung in Frage stellten. Seine "Exegesis" beschreibt persönliche mystische Erfahrungen einer höheren Intelligenz (VALIS).',
     bioEn: 'Visionary sci-fi author whose works (Blade Runner, Minority Report) often questioned reality as a simulation or deception. His "Exegesis" details personal mystical experiences with a higher intelligence (VALIS).',
     focusAreas: ['Simulation Theory', 'Gnosticism', 'Paranoia', 'AI'],
-    keyWorks: ['VALIS (1981)', 'A Scanner Darkly (1977)', 'The Exegesis'],
-    influenceLevel: 96
+    keyWorks: ['VALIS (1981)', 'A Scanner Darkly (1977)', 'The Exegesis']
   },
   {
     id: 'a33',
@@ -482,8 +449,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Autor, Futurist und Agnostiker. Mitautor der Illuminatus!-Trilogie. Er propagierte den "Modell-Agnostizismus" – die Idee, dass das Gehirn seine eigene Realität konstruiert (Realitätstunnel) und Verschwörungen oft Projektionen sind.',
     bioEn: 'Author, futurist, and agnostic. Co-author of the Illuminatus! Trilogy. He promoted "model agnosticism" – the idea that the brain constructs its own reality (reality tunnels) and that conspiracies are often projections.',
     focusAreas: ['Discordianism', 'Consciousness', 'Quantum Psychology', 'Illuminati'],
-    keyWorks: ['The Illuminatus! Trilogy (1975)', 'Cosmic Trigger (1977)', 'Prometheus Rising (1983)'],
-    influenceLevel: 94
+    keyWorks: ['The Illuminatus! Trilogy (1975)', 'Cosmic Trigger (1977)', 'Prometheus Rising (1983)']
   },
   {
     id: 'a34',
@@ -494,8 +460,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Okkultist und Gründer der Religion Thelema. Er bezeichnete sich selbst als "Das Große Tier 666". Seine Lehren beeinflussten moderne Geheimbünde und die Popkultur massiv, oft fälschlicherweise mit Satanismus gleichgesetzt.',
     bioEn: 'Occultist and founder of the religion Thelema. He referred to himself as "The Great Beast 666". His teachings heavily influenced modern secret societies and pop culture, often mistakenly equated with Satanism.',
     focusAreas: ['Occult', 'Magick', 'Secret Societies', 'Thelema'],
-    keyWorks: ['The Book of the Law (1904)', 'Magick in Theory and Practice (1929)'],
-    influenceLevel: 93
+    keyWorks: ['The Book of the Law (1904)', 'Magick in Theory and Practice (1929)']
   },
   {
     id: 'a35',
@@ -506,8 +471,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Mitbegründerin der Theosophischen Gesellschaft. Ihre Lehren über "Wurzelrassen", Atlantis und aufgestiegene Meister (Mahatmas) bildeten die Basis für spätere New-Age-Bewegungen und Ariosophie-Theorien.',
     bioEn: 'Co-founder of the Theosophical Society. Her teachings on "root races", Atlantis, and ascended masters (Mahatmas) formed the basis for later New Age movements and Ariosophy theories.',
     focusAreas: ['Theosophy', 'Esoteric History', 'Atlantis', 'Root Races'],
-    keyWorks: ['The Secret Doctrine (1888)', 'Isis Unveiled (1877)'],
-    influenceLevel: 89
+    keyWorks: ['The Secret Doctrine (1888)', 'Isis Unveiled (1877)']
   },
   {
     id: 'a36',
@@ -518,8 +482,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Nuklearphysiker und der erste zivile Forscher, der sich ernsthaft mit dem Roswell-Zwischenfall befasste. Er argumentierte wissenschaftlich für die extraterrestrische Herkunft von UFOs und kritisierte das "Lacher-Curtain" der Regierung.',
     bioEn: 'Nuclear physicist and the first civilian researcher to seriously investigate the Roswell incident. He argued scientifically for the extraterrestrial origin of UFOs and criticized the government\'s "laughter curtain".',
     focusAreas: ['UFOs', 'Roswell', 'MJ-12', 'Physics'],
-    keyWorks: ['Crash at Corona (1992)', 'Top Secret/Majic (1996)'],
-    influenceLevel: 87
+    keyWorks: ['Crash at Corona (1992)', 'Top Secret/Majic (1996)']
   },
   {
     id: 'a37',
@@ -530,8 +493,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Horror-Autor, der 1987 behauptete, von "Besuchern" (nicht zwingend Aliens) entführt worden zu sein. Sein Buch "Communion" definierte das moderne Bild der "Greys" und brachte das Abduktions-Phänomen in den Mainstream.',
     bioEn: 'Horror author who claimed in 1987 to have been abducted by "Visitors" (not necessarily aliens). His book "Communion" defined the modern image of the "Greys" and brought the abduction phenomenon into the mainstream.',
     focusAreas: ['Abductions', 'The Visitors', 'Consciousness', 'High Strangeness'],
-    keyWorks: ['Communion (1987)', 'The Grays (2006)'],
-    influenceLevel: 84
+    keyWorks: ['Communion (1987)', 'The Grays (2006)']
   },
   {
     id: 'a38',
@@ -542,8 +504,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Autor, der sich auf die "Blutlinien der Illuminaten" und Mind-Control-Techniken (Monarch-Programmierung) spezialisiert hat. Er behauptet, satanische Rituale würden zur Erzeugung von gespaltenen Persönlichkeiten genutzt.',
     bioEn: 'Author specializing in the "Bloodlines of the Illuminati" and mind control techniques (Monarch programming). He claims satanic rituals are used to create split personalities.',
     focusAreas: ['Illuminati Bloodlines', 'Mind Control', 'MK-Ultra', 'Satanic Ritual Abuse'],
-    keyWorks: ['Bloodlines of the Illuminati (1995)', 'The Illuminati Formula Used to Create an Undetectable Total Mind Controlled Slave (1996)'],
-    influenceLevel: 72
+    keyWorks: ['Bloodlines of the Illuminati (1995)', 'The Illuminati Formula Used to Create an Undetectable Total Mind Controlled Slave (1996)']
   },
   {
     id: 'a39',
@@ -554,8 +515,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Journalist aus Québec, der die Details des "Project Blue Beam" enthüllte. Er behauptete, die NASA plane eine gefälschte Wiederkunft Christi mittels Hologrammen. Er starb unter mysteriösen Umständen.',
     bioEn: 'Québec journalist who exposed the details of "Project Blue Beam". He claimed NASA plans a faked Second Coming of Christ using holograms. He died under mysterious circumstances.',
     focusAreas: ['Project Blue Beam', 'NWO', 'Masonic Conspiracies'],
-    keyWorks: ['Project Blue Beam (NASA) (1994)'],
-    influenceLevel: 68
+    keyWorks: ['Project Blue Beam (NASA) (1994)']
   },
   {
     id: 'a40',
@@ -566,8 +526,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Ehemaliger CIA/NSA-Mitarbeiter, der 2013 das Ausmaß der globalen Massenüberwachung (PRISM, XKeyscore) enthüllte. Er lieferte den Beweis, dass viele "Verschwörungstheorien" über staatliche Überwachung wahr waren.',
     bioEn: 'Former CIA/NSA employee who exposed the extent of global mass surveillance (PRISM, XKeyscore) in 2013. He provided proof that many "conspiracy theories" about state surveillance were true.',
     focusAreas: ['Surveillance', 'Privacy', 'Intelligence Agencies', 'Whistleblowing'],
-    keyWorks: ['Permanent Record (2019)'],
-    influenceLevel: 98
+    keyWorks: ['Permanent Record (2019)']
   },
   {
     id: 'a41',
@@ -578,8 +537,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Gründer von WikiLeaks. Durch die Veröffentlichung geheimer Dokumente (Collateral Murder, Podesta-Mails) deckte er Kriegsverbrechen und Korruption auf und wurde zur Zielscheibe globaler Geheimdienste.',
     bioEn: 'Founder of WikiLeaks. By publishing classified documents (Collateral Murder, Podesta Emails), he exposed war crimes and corruption, becoming a target of global intelligence agencies.',
     focusAreas: ['Transparency', 'War Crimes', 'Cryptography', 'Journalism'],
-    keyWorks: ['Cypherpunks (2012)', 'WikiLeaks Files'],
-    influenceLevel: 97
+    keyWorks: ['Cypherpunks (2012)', 'WikiLeaks Files']
   },
   {
     id: 'a42',
@@ -590,8 +548,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Schriftsteller und Philosoph. Sein Roman "Schöne neue Welt" und seine Essays über Psychedelika (Pforten der Wahrnehmung) und Propaganda (Brave New World Revisited) sind Standardwerke der Systemkritik.',
     bioEn: 'Writer and philosopher. His novel "Brave New World" and his essays on psychedelics (The Doors of Perception) and propaganda (Brave New World Revisited) are standard works of system criticism.',
     focusAreas: ['Dystopia', 'Social Engineering', 'Psychedelics', 'Consciousness'],
-    keyWorks: ['Brave New World (1932)', 'The Doors of Perception (1954)'],
-    influenceLevel: 96
+    keyWorks: ['Brave New World (1932)', 'The Doors of Perception (1954)']
   },
   {
     id: 'a43',
@@ -602,8 +559,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Eigentlich Eric Arthur Blair. Sein Werk "1984" prägte Begriffe wie "Big Brother" und "Gedankenverbrechen". Er warnte vor totalitärer Überwachung und der Manipulation von Sprache und Wahrheit.',
     bioEn: 'Born Eric Arthur Blair. His work "1984" coined terms like "Big Brother" and "Thoughtcrime". He warned of totalitarian surveillance and the manipulation of language and truth.',
     focusAreas: ['Totalitarianism', 'Surveillance', 'Propaganda', 'Language Control'],
-    keyWorks: ['1984 (1949)', 'Animal Farm (1945)'],
-    influenceLevel: 100
+    keyWorks: ['1984 (1949)', 'Animal Farm (1945)']
   },
   {
     id: 'a44',
@@ -614,8 +570,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Begründer des Gonzo-Journalismus. Seine extremen Reportagen über die amerikanische Politik und Kultur deuteten oft auf tiefere, dunklere Korruption hin (z.B. Andeutungen über Elite-Pädophilie in Washington).',
     bioEn: 'Founder of Gonzo journalism. His extreme reporting on American politics and culture often hinted at deeper, darker corruption (e.g., allusions to elite pedophilia in Washington).',
     focusAreas: ['Politics', 'Drugs', 'Counterculture', 'Corruption'],
-    keyWorks: ['Fear and Loathing in Las Vegas (1971)', 'Hell\'s Angels (1966)'],
-    influenceLevel: 83
+    keyWorks: ['Fear and Loathing in Las Vegas (1971)', 'Hell\'s Angels (1966)']
   },
   {
     id: 'a45',
@@ -626,8 +581,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Ethnobotaniker und Mystiker. Er entwickelte die "Timewave Zero"-Theorie (Ende der Zeit 2012) und sprach über den Kontakt mit Maschinen-Elfen durch DMT. Eine Ikone der psychedelischen Gegenkultur.',
     bioEn: 'Ethnobotanist and mystic. He developed the "Timewave Zero" theory (end of time in 2012) and spoke of contact with machine elves via DMT. An icon of the psychedelic counterculture.',
     focusAreas: ['Psychedelics', 'Timewave Zero', 'Consciousness', 'Evolution'],
-    keyWorks: ['Food of the Gods (1992)', 'The Archaic Revival (1991)'],
-    influenceLevel: 86
+    keyWorks: ['Food of the Gods (1992)', 'The Archaic Revival (1991)']
   },
   {
     id: 'a46',
@@ -638,8 +592,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Erfinder des Wechselstroms. Um ihn ranken sich Mythen über "Freie Energie", Todesstrahlen und die Beschlagnahmung seiner Unterlagen durch das FBI nach seinem Tod (Trump-Verbindung).',
     bioEn: 'Inventor of alternating current. Myths surround him regarding "Free Energy", death rays, and the seizure of his papers by the FBI after his death (Trump connection).',
     focusAreas: ['Free Energy', 'Physics', 'Suppressed Tech', 'Wireless Power'],
-    keyWorks: ['My Inventions (Autobiography)'],
-    influenceLevel: 94
+    keyWorks: ['My Inventions (Autobiography)']
   },
   {
     id: 'a47',
@@ -650,8 +603,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Regisseur, dem nachgesagt wird, er habe die Mondlandung inszeniert. Sein letzter Film "Eyes Wide Shut" gilt vielen als Enthüllung echter Elite-Rituale, wofür er angeblich ermordet wurde.',
     bioEn: 'Director rumored to have staged the moon landing. His final film "Eyes Wide Shut" is considered by many as an exposure of real elite rituals, for which he was allegedly murdered.',
     focusAreas: ['Film', 'Symbolism', 'Moon Landing', 'Elite Rituals'],
-    keyWorks: ['2001: A Space Odyssey (1968)', 'Eyes Wide Shut (1999)'],
-    influenceLevel: 88
+    keyWorks: ['2001: A Space Odyssey (1968)', 'Eyes Wide Shut (1999)']
   },
   {
     id: 'a48',
@@ -662,8 +614,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Autor von Horror-Fiction. Sein Cthulhu-Mythos über "Große Alte", die vor den Menschen die Erde beherrschten, beeinflusste moderne Theorien über antike Astronauten und okkulte Dimensionen massiv.',
     bioEn: 'Horror fiction author. His Cthulhu Mythos about "Great Old Ones" ruling Earth before humans heavily influenced modern theories about ancient astronauts and occult dimensions.',
     focusAreas: ['Cosmic Horror', 'Ancient Gods', 'Occult', 'Forbidden Knowledge'],
-    keyWorks: ['The Call of Cthulhu (1928)', 'The Shadow over Innsmouth (1936)'],
-    influenceLevel: 81
+    keyWorks: ['The Call of Cthulhu (1928)', 'The Shadow over Innsmouth (1936)']
   },
   {
     id: 'a49',
@@ -674,8 +625,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Science-Fiction-Autor und Gründer von Scientology. Seine Verbindungen zum Okkultisten Jack Parsons (Babalon Working) und seine Lehren über außerirdische Zivilisationen (Xenu) sind zentral für viele Verschwörungsnarrative.',
     bioEn: 'Science fiction author and founder of Scientology. His connections to occultist Jack Parsons (Babalon Working) and teachings on extraterrestrial civilizations (Xenu) are central to many conspiracy narratives.',
     focusAreas: ['Scientology', 'Occult', 'Mind Control', 'Aliens'],
-    keyWorks: ['Dianetics (1950)'],
-    influenceLevel: 79
+    keyWorks: ['Dianetics (1950)']
   },
   {
     id: 'a50',
@@ -686,8 +636,7 @@ const RAW_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Pseudonym eines ehemaligen Militärgeheimdienstlers (John Grace). Autor der "Matrix"-Buchreihe (lange vor dem Film), die technologische Gedankenkontrolle, Aliens und Realitätssimulation detailliert beschrieb.',
     bioEn: 'Pseudonym of a former military intelligence officer (John Grace). Author of the "Matrix" book series (long before the movie), detailing technological mind control, aliens, and reality simulation.',
     focusAreas: ['Matrix', 'Mind Control', 'Greys', 'Consciousness'],
-    keyWorks: ['The Matrix I-IV (1988-1990s)'],
-    influenceLevel: 65
+    keyWorks: ['The Matrix I-IV (1988-1990s)']
   }
 ];
 
@@ -701,8 +650,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Autor und Herausgeber, der in den 1990ern über Technokratie, Überwachung und soziale Kontrolle publizierte. Seine Arbeiten werden häufig in Debatten über „Silent Weapons“-Narrative zitiert.',
     bioEn: 'Author and editor who published on technocracy, surveillance, and social control in the 1990s. His work is often cited in debates around “Silent Weapons” narratives.',
     focusAreas: ['Technocracy', 'Surveillance', 'Social Engineering'],
-    keyWorks: ['Mind Control, World Control (1997)', 'Mass Control: Engineering Human Consciousness (1999)'],
-    influenceLevel: 77
+    keyWorks: ['Mind Control, World Control (1997)', 'Mass Control: Engineering Human Consciousness (1999)']
   },
   {
     id: 'a52',
@@ -713,8 +661,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Medienkommentator, der Popkultur, Werbung und Elitenarrative mit satirischem Stil kritisiert. Seine Inhalte zirkulieren stark in Online-Ökosystemen der Gegenöffentlichkeit.',
     bioEn: 'Media commentator who critiques pop culture, advertising, and elite narratives with a satirical style. His content circulates widely in alternative online ecosystems.',
     focusAreas: ['Media Critique', 'Pop Culture', 'Elite Narratives'],
-    keyWorks: ['The New World Order: Facts & Fiction (2009)', 'The Resistance Manifesto (2019)'],
-    influenceLevel: 73
+    keyWorks: ['The New World Order: Facts & Fiction (2009)', 'The Resistance Manifesto (2019)']
   },
   {
     id: 'a53',
@@ -725,8 +672,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Unabhängiger Podcaster und Produzent des „Corbett Report“. Er kuratiert geopolitische und medienkritische Narrativcluster mit Fokus auf Quellenarchivierung.',
     bioEn: 'Independent podcaster and producer of “The Corbett Report”. He curates geopolitical and media-critique narrative clusters with strong source archiving focus.',
     focusAreas: ['Geopolitics', 'Media Literacy', 'OSINT Curation'],
-    keyWorks: ['The Corbett Report (Series)', 'How Big Oil Conquered the World (Documentary)'],
-    influenceLevel: 79
+    keyWorks: ['The Corbett Report (Series)', 'How Big Oil Conquered the World (Documentary)']
   },
   {
     id: 'a54',
@@ -737,8 +683,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Aktivistin, die „Agenda 21“-Interpretationen in lokale Politikdebatten einbrachte. Ihre Vorträge beeinflussten kommunale Netzwerke und Anti-Planungs-Narrative.',
     bioEn: 'Activist who introduced “Agenda 21” interpretations into local policy debates. Her talks influenced municipal networks and anti-planning narratives.',
     focusAreas: ['Agenda 21', 'Urban Planning', 'Governance Narratives'],
-    keyWorks: ['Behind the Green Mask (2011)'],
-    influenceLevel: 68
+    keyWorks: ['Behind the Green Mask (2011)']
   },
   {
     id: 'a55',
@@ -749,8 +694,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Biomedizinische Akteurin, deren Aussagen in Pandemie- und Impfdebatten stark polarisierten. Ihre Narrative wurden in vielen Plattform-Fact-Checks als problematisch markiert.',
     bioEn: 'Biomedical figure whose statements became highly polarizing in pandemic and vaccine debates. Her narratives were flagged as problematic across many platform fact-checks.',
     focusAreas: ['Health Claims', 'Pandemic Narratives', 'Vaccine Discourse'],
-    keyWorks: ['Plague of Corruption (2020)'],
-    influenceLevel: 81
+    keyWorks: ['Plague of Corruption (2020)']
   },
   {
     id: 'a56',
@@ -761,8 +705,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Ehemaliger Mediziner, zentral in modernen Impf-Fehlinformationsnetzwerken. Sein Fall ist ein Kernbeispiel für wissenschaftsethische Kontroversen und langfristige Narrativwirkung.',
     bioEn: 'Former physician central to modern vaccine misinformation networks. His case is a core example of research ethics controversy and long-term narrative impact.',
     focusAreas: ['Vaccine Narratives', 'Public Health', 'Scientific Controversy'],
-    keyWorks: ['Callous Disregard (2010)', 'Vaxxed (2016)'],
-    influenceLevel: 90
+    keyWorks: ['Callous Disregard (2010)', 'Vaxxed (2016)']
   },
   {
     id: 'a57',
@@ -773,8 +716,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Produzent und Moderator, der Gesundheitsnarrative über Livestream-Formate verbreitet. Hohe Reichweite über Event- und Campaign-Infrastruktur.',
     bioEn: 'Producer and host who amplifies health narratives via livestream formats. High reach through event and campaign infrastructure.',
     focusAreas: ['Health Media', 'Livestream Activism', 'Campaign Networks'],
-    keyWorks: ['The HighWire (Series)', 'Vaxxed (Producer)'],
-    influenceLevel: 78
+    keyWorks: ['The HighWire (Series)', 'Vaxxed (Producer)']
   },
   {
     id: 'a58',
@@ -785,8 +727,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Unternehmer und Publizist im Health-Wellness-Sektor, häufig in Desinformationsanalysen zu Medizin- und Ernährungsclaims erwähnt.',
     bioEn: 'Entrepreneur and publisher in the health-wellness sector, frequently cited in misinformation analyses around medical and nutrition claims.',
     focusAreas: ['Alternative Health', 'Nutrition Claims', 'Medical Misinformation'],
-    keyWorks: ['Mercola.com (Platform)'],
-    influenceLevel: 82
+    keyWorks: ['Mercola.com (Platform)']
   },
   {
     id: 'a59',
@@ -797,8 +738,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Betreiber eines alternativen Mediennetzwerks mit Fokus auf Krisen-, Gesundheits- und Systemkollaps-Narrative.',
     bioEn: 'Operator of an alternative media network focused on crisis, health, and system-collapse narratives.',
     focusAreas: ['Alternative Media', 'Crisis Narratives', 'Prepper Culture'],
-    keyWorks: ['NaturalNews (Platform)'],
-    influenceLevel: 76
+    keyWorks: ['NaturalNews (Platform)']
   },
   {
     id: 'a60',
@@ -809,8 +749,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Akteurin in deutschsprachigen Milieus rund um globale Elitenarrative und alternative Finanzdeutungen. Wirksam vor allem über Eventformate.',
     bioEn: 'Figure in German-speaking milieus around global elite narratives and alternative financial framing. Influence is mainly event-driven.',
     focusAreas: ['German Alt-Media', 'Elite Narratives', 'Finance Frames'],
-    keyWorks: ['Lecture Circuit Archives'],
-    influenceLevel: 63
+    keyWorks: ['Lecture Circuit Archives']
   },
   {
     id: 'a61',
@@ -821,8 +760,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Journalist, dessen Medienkritik-These über Einflussnetzwerke in Nachrichtenredaktionen in vielen alternativen Kanälen verbreitet wurde.',
     bioEn: 'Journalist whose media-critique thesis about influence networks in newsrooms spread widely across alternative channels.',
     focusAreas: ['Media Critique', 'Influence Networks', 'Press Trust'],
-    keyWorks: ['Gekaufte Journalisten (2014)'],
-    influenceLevel: 74
+    keyWorks: ['Gekaufte Journalisten (2014)']
   },
   {
     id: 'a62',
@@ -833,8 +771,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Medienakteur mit starkem Fokus auf geopolitische Meta-Erzählungen. Hohe Viralität über Video- und Interviewformate.',
     bioEn: 'Media figure with strong focus on geopolitical meta-narratives. High virality through video and long-form interview formats.',
     focusAreas: ['Geopolitics', 'Longform Interviews', 'Alternative Video Media'],
-    keyWorks: ['KenFM / Apolut (Platform Archive)'],
-    influenceLevel: 77
+    keyWorks: ['KenFM / Apolut (Platform Archive)']
   },
   {
     id: 'a63',
@@ -845,8 +782,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Historiker und Referent, bekannt für geopolitische Gegenlesarten und 9/11-bezogene Debatten. Starkes Event-Publikum im DACH-Raum.',
     bioEn: 'Historian and speaker known for geopolitical counter-readings and 9/11-related debate framing. Strong event audience in the DACH region.',
     focusAreas: ['9/11 Debate', 'NATO/Geopolitics', 'Public Lectures'],
-    keyWorks: ['NATO’s Secret Armies (2005)', 'Illegale Kriege (2016)'],
-    influenceLevel: 84
+    keyWorks: ['NATO’s Secret Armies (2005)', 'Illegale Kriege (2016)']
   },
   {
     id: 'a64',
@@ -857,8 +793,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Akteur in virologiekritischen Netzwerken, häufig zitiert in Debatten über medizinische Grundlagen und Evidenzstandards.',
     bioEn: 'Figure in virology-skeptic networks, frequently cited in debates over medical fundamentals and evidence standards.',
     focusAreas: ['Virology Skepticism', 'Evidence Debate', 'Health Narratives'],
-    keyWorks: ['Public Debate Archives'],
-    influenceLevel: 69
+    keyWorks: ['Public Debate Archives']
   },
   {
     id: 'a65',
@@ -869,8 +804,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Ärztliche Akteurin in anti-impfbezogenen Communities, mit starker Event- und Social-Media-Präsenz.',
     bioEn: 'Medical figure in anti-vaccine communities with strong event and social media presence.',
     focusAreas: ['Vaccine Narratives', 'Health Events', 'Social Amplification'],
-    keyWorks: ['Public Talks and Webcasts'],
-    influenceLevel: 72
+    keyWorks: ['Public Talks and Webcasts']
   },
   {
     id: 'a66',
@@ -881,8 +815,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Host und Multiplikator in digitalen Ökosystemen mit stark polarisierenden Gesundheits- und Politnarrativen.',
     bioEn: 'Host and amplifier in digital ecosystems with highly polarizing health and political narratives.',
     focusAreas: ['Alt-Video Platforms', 'Political Polarization', 'Health Narratives'],
-    keyWorks: ['Stew Peters Network (Archive)'],
-    influenceLevel: 71
+    keyWorks: ['Stew Peters Network (Archive)']
   },
   {
     id: 'a67',
@@ -893,8 +826,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Akteur in deutschsprachigen Narrativen zu Geoengineering, Nanotechnologie und Biowaffen-Deutungen.',
     bioEn: 'Figure in German-speaking narratives around geoengineering, nanotechnology, and bioweapon framing.',
     focusAreas: ['Geoengineering', 'Nanotech Narratives', 'Biosecurity Claims'],
-    keyWorks: ['Lecture and Interview Archives'],
-    influenceLevel: 67
+    keyWorks: ['Lecture and Interview Archives']
   },
   {
     id: 'a68',
@@ -905,8 +837,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Mathematiker und Urheber der „Neuen Chronologie“, die große Teile der etablierten Weltgeschichte als Fälschung neu datiert.',
     bioEn: 'Mathematician and author of the “New Chronology”, re-dating large parts of established world history as fabricated.',
     focusAreas: ['Historical Revisionism', 'Chronology Theories', 'Alternative Historiography'],
-    keyWorks: ['History: Fiction or Science? (Series)'],
-    influenceLevel: 75
+    keyWorks: ['History: Fiction or Science? (Series)']
   },
   {
     id: 'a69',
@@ -917,8 +848,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Journalistin, deren Bücher über geheime Programme (Area 51, DARPA, MKUltra-Kontexte) häufig als Einstieg in Sicherheitsnarrative genutzt werden.',
     bioEn: 'Journalist whose books on classified programs (Area 51, DARPA, MKUltra contexts) are often used as entry points into security narratives.',
     focusAreas: ['Classified Programs', 'Defense History', 'Intelligence Narratives'],
-    keyWorks: ['Area 51 (2011)', 'The Pentagon’s Brain (2015)'],
-    influenceLevel: 70
+    keyWorks: ['Area 51 (2011)', 'The Pentagon’s Brain (2015)']
   },
   {
     id: 'a70',
@@ -929,8 +859,7 @@ const EXPANDED_AUTHORS_DATA: SeedAuthor[] = [
     bioDe: 'Autorin in esoterisch-politischen Mischmilieus mit narrativen Clustern zu Hyperdimensionen, Geopolitik und Informationskrieg.',
     bioEn: 'Author in esoteric-political hybrid milieus with narrative clusters on hyperdimensions, geopolitics, and information warfare.',
     focusAreas: ['Esoteric Geopolitics', 'Hyperdimensional Narratives', 'Info-Warfare'],
-    keyWorks: ['The Wave (Series)', 'Political Ponerology (Promotion)'],
-    influenceLevel: 66
+    keyWorks: ['The Wave (Series)', 'Political Ponerology (Promotion)']
   }
 ];
 
@@ -939,170 +868,13 @@ const DEFAULT_DISCLAIMER_EN = 'Educational simulation tool only – not medical,
 
 const ALL_AUTHORS = [...RAW_AUTHORS_DATA, ...EXPANDED_AUTHORS_DATA];
 
-const inferBirthYear = (lifespan: string): number | undefined => {
-  const start = lifespan.split('–')[0]?.trim();
-  if (!start) return undefined;
-  const year = Number.parseInt(start, 10);
-  return Number.isFinite(year) ? year : undefined;
-};
-
-const inferOccupations = (focusAreas: string[]): string[] => {
-  const occupationMap: Record<string, string> = {
-    history: 'Historian / Public Commentator',
-    journalism: 'Journalist / Broadcaster',
-    geopolitics: 'Geopolitical Analyst',
-    politics: 'Political Commentator',
-    economics: 'Economic Commentator',
-    spirituality: 'Spiritual Author / Lecturer',
-    ufos: 'Paranormal Research Author',
-    archaeology: 'Popular History Author',
-    media: 'Media Personality',
-    health: 'Health Narrative Commentator'
-  };
-
-  const inferred = focusAreas
-    .map((area) => {
-      const key = area.toLowerCase();
-      return Object.entries(occupationMap).find(([match]) => key.includes(match))?.[1];
-    })
-    .filter((value): value is string => Boolean(value));
-
-  return Array.from(new Set(inferred.length ? inferred : ['Author / Public Speaker']));
-};
-
-const createTimeline = (author: SeedAuthor): Author['timeline'] => {
-  const birth = inferBirthYear(author.lifespan);
-  const firstWorkYear = author.keyWorks
-    .map((work) => Number.parseInt((work.match(/\((\d{4})\)/)?.[1] || ''), 10))
-    .find((year) => Number.isFinite(year));
-  const peakYear = (firstWorkYear || (birth ? birth + 40 : 2005)) + 8;
-
-  return [
-    {
-      year: birth ? `${birth}` : 'Early Career',
-      event: `Early formation phase of ${author.name}`,
-      significance: 'Background context is useful for understanding later framing strategies and audience fit.'
-    },
-    {
-      year: firstWorkYear ? `${firstWorkYear}` : 'Publication Era',
-      event: `Breakthrough publication cycle begins (${author.keyWorks[0] || 'major public work'})`,
-      significance: 'Marks transition from niche commentary to broader narrative circulation and citation.'
-    },
-    {
-      year: `${peakYear}`,
-      event: 'Cross-platform amplification and remixing by adjacent communities',
-      significance: 'Claims become detached from original context and spread through clips, reposts, and derivative commentary.'
-    },
-    {
-      year: 'Recent',
-      event: 'Ongoing fact-checking, contextualization, and archival debate',
-      significance: 'Demonstrates how narratives persist even when specific claims are revised, challenged, or debunked.'
-    }
-  ];
-};
-
-const createRichBio = (author: SeedAuthor, lang: 'de' | 'en'): string => {
-  const baseBio = lang === 'de' ? author.bioDe : author.bioEn;
-  const works = author.keyWorks.slice(0, 3).join('; ');
-  const focus = author.focusAreas.join(', ');
-  const opening = lang === 'de'
-    ? `Frühes Leben: ${author.name} wird in Quellen häufig in Verbindung mit den Themenfeldern ${focus} genannt. Die frühe Karrierephase ist für die Einordnung entscheidend, weil biografische Übergänge (Beruf, Milieu, Publikationszugang) oft direkt mit der späteren Erzählstrategie verknüpft sind. ${baseBio}`
-    : `Early Life: ${author.name} is frequently discussed in relation to ${focus}. The early-career phase matters for analysis because biographical transitions (profession, milieu, publishing access) often shape later narrative strategy. ${baseBio}`;
-
-  const rise = lang === 'de'
-    ? `Aufstieg zur Prominenz: Sichtbarkeit entstand typischerweise über Buchpublikationen, Vortragskreise und später über digitale Distribution. Wiederkehrende Trigger waren Krisenkommunikation, institutionelles Misstrauen und vereinfachende Deutungsrahmen. Relevante Veröffentlichungsphase: ${works}.`
-    : `Rise to Prominence: Visibility typically scaled through books, lecture circuits, and later digital distribution. Recurring triggers were crisis communication cycles, institutional distrust, and simplification frames. Notable release cycle: ${works}.`;
-
-  const claims = lang === 'de'
-    ? `Kern-Claims: Im Diskurs werden Kernthesen häufig als evidenzgestufte Behauptungen bewertet (Strong/Limited/Weak/Debunked). Für didaktische Zwecke ist wichtig, einzelne Claims zu trennen, Primärquellen zu prüfen und zwischen belegten Fakten, plausiblen Hypothesen und spekulativen Schlüssen zu unterscheiden.`
-    : `Core Claims: In public discourse, core propositions are often best handled with evidence tiers (Strong/Limited/Weak/Debunked). For educational use, separate each claim, verify primary sources, and distinguish confirmed facts from plausible hypotheses and speculative inference.`;
-
-  const methods = lang === 'de'
-    ? `Einflussmethoden: Typische Mechanismen sind narrative Verdichtung, selektive Quellenwahl, rhetorische Fragen, moralische Dringlichkeit und die Verknüpfung heterogener Ereignisse zu einem kohärent wirkenden Gesamtbild. Plattformdynamik verstärkt diese Muster durch Wiederholung, visuelle Kurzformate und Community-Bestätigung.`
-    : `Methods of Influence: Typical mechanisms include narrative compression, selective sourcing, rhetorical questioning, moral urgency, and linking heterogeneous events into a coherent master frame. Platform dynamics amplify these patterns through repetition, visual short formats, and community reinforcement.`;
-
-  const impact = lang === 'de'
-    ? `Wirkung & Kontroversen: Wirkung zeigt sich in Reichweite, Wiederverwendung durch Drittakteure und langfristiger Anschlussfähigkeit an neue Ereignisse. Kontroversen entstehen oft dort, wo kausale Behauptungen die verfügbare Evidenz übersteigen. Debunkings adressieren dann Datenlücken, Fehlzitate, Kontextverlust oder methodische Fehlschlüsse.`
-    : `Impact & Controversies: Impact appears in audience reach, downstream reuse by third parties, and long-term adaptability to new events. Controversies often emerge where causal claims exceed available evidence. Debunking work then targets data gaps, quotation errors, context loss, or methodological overreach.`;
-
-  const legacy = lang === 'de'
-    ? `Vermächtnis: Das Profil ist nicht als Bewertung der Person gedacht, sondern als Lernmaterial zur Analyse moderner Informationsökologien. Relevanz entsteht aus der Rolle im Netzwerk: Wer zitiert wen, in welchem Kontext, mit welcher Evidenzqualität und über welche Kanäle?`
-    : `Legacy: This profile is not intended as personal judgment; it is educational material for analyzing modern information ecosystems. Relevance comes from network position: who cites whom, in what context, with what evidence quality, and through which channels?`;
-
-  const insights = lang === 'de'
-    ? `Lern-Insights: Medienkompetenz steigt, wenn Nutzer:innen Behauptungen in überprüfbare Teilfragen zerlegen, Primärquellen vor Sekundärkommentaren priorisieren, Datums-/Kontextbrüche markieren und emotionale Trigger erkennen. Fact-Checking-Hinweis: Einzelne zutreffende Beobachtungen validieren nicht automatisch den gesamten Deutungsrahmen.`
-    : `Educational Insights: Media literacy improves when users decompose claims into verifiable sub-questions, prioritize primary sources over commentary, track date/context shifts, and detect emotional triggers. Fact-checking note: isolated accurate observations do not automatically validate the broader framework.`;
-
-  return [opening, rise, claims, methods, impact, legacy, insights].join('\n\n');
-};
-
-export const AUTHORS_DATA: Author[] = ALL_AUTHORS.map((author, index) => {
-  const relatedMediaIds = [`m${(index % 30) + 1}`, `m${400 + (index % 30)}`];
-  const birthYear = inferBirthYear(author.lifespan);
-  const fullBioDe = createRichBio(author, 'de');
-  const fullBioEn = createRichBio(author, 'en');
-  const peakYear = birthYear ? birthYear + 45 : 2012;
-
-  return {
-    ...author,
-    birthYear,
-    fullBio: fullBioEn,
-    fullBioDe,
-    fullBioEn,
-    occupation: inferOccupations(author.focusAreas),
-    notableWorks: author.keyWorks,
-    influenceScore: author.influenceLevel,
-    affiliations: [
-      `${author.nationality} media ecosystem`,
-      'Lecture circuits / alternative publishing'
-    ],
-    keyClaims: [
-      `${author.name} is frequently cited in narratives around ${author.focusAreas[0] ?? 'system control'}.`,
-      `Recurring claim cluster: ${author.focusAreas.slice(0, 2).join(' + ')}.`
-    ],
-    affiliatedMedia: relatedMediaIds,
-    relatedMediaIds,
-    timeline: createTimeline(author),
-    influenceMetrics: {
-      mainPlatforms: ['Books', 'Long-form Interviews', 'Social Media Clips'],
-      peakReach: `${Math.max(20, Math.round(author.influenceLevel * 0.85))}% cross-platform visibility index`,
-      estimatedAudience: `${Math.max(1, Math.round(author.influenceLevel / 8))}M cumulative exposures (estimated)`,
-      peakYear
-    },
-    rhetoricalStyle: `Analytical-assertive framing with recurring emphasis on ${author.focusAreas.slice(0, 2).join(' and ')}; relies on pattern linkage, source reinterpretation, and high-certainty language in controversial domains.`,
-    controversiesAndDebunkings: [
-      'Core claims have been repeatedly reviewed by fact-checking and academic commentary with mixed to critical assessments depending on claim scope.',
-      'Frequent critique points include selective source use, causality leaps, and low evidentiary thresholds in high-impact claims.',
-      'Educational recommendation: verify timeline consistency, primary documents, and independent corroboration before accepting synthesis claims.'
-    ],
-    educationalInsights: 'Influence typically rises when uncertainty, identity pressure, and platform virality converge. High-engagement narratives often simplify complexity and reward certainty. Media-literacy practice: separate facts from interpretation, compare independent sources, and actively test falsifiable parts of each claim.',
-    sources: [
-      'Primary publications and interviews by the author',
-      'Independent fact-check organizations (methodology + verdict archives)',
-      'Peer-reviewed or institutional background references where available',
-      'Media-literacy frameworks on misinformation spread and cognitive bias'
-    ],
-    debunkingTimeline: [
-      {
-        year: '1990s',
-        eventDe: 'Frühe Gegenanalysen in Fachmedien markieren zentrale Behauptungen als unbelegt oder verkürzt.',
-        eventEn: 'Early counter-analysis in specialist media marks key claims as unverified or oversimplified.',
-        source: 'Media literacy archives'
-      },
-      {
-        year: '2010s',
-        eventDe: 'Fact-Checking-Plattformen ordnen Kernthesen in Kategorien wie „unbelegt“, „irreführend“ oder „Satire“ ein.',
-        eventEn: 'Fact-check platforms classify core claims as unverified, misleading, or satire.',
-        source: 'Public fact-check portals'
-      }
-    ],
-    factCheckNoteDe: 'Hinweis: Dieses Profil dokumentiert Erzählmuster, nicht deren Wahrheitsgehalt.',
-    factCheckNoteEn: 'Note: This profile documents narrative patterns, not factual validity.',
-    whyItSpreadsDe: 'Die Erzählung kombiniert Identität, Kontrollverlust und einfache Erklärungen für komplexe Ereignisse.',
-    whyItSpreadsEn: 'The narrative combines identity, loss-of-control framing, and simple explanations for complex events.',
-    learningPromptDe: 'Welche Primärquelle würdest du zuerst prüfen, und warum?',
-    learningPromptEn: 'Which primary source would you verify first, and why?',
-    disclaimerDe: DEFAULT_DISCLAIMER_DE,
-    disclaimerEn: DEFAULT_DISCLAIMER_EN,
-  };
-});
+/**
+ * The profiles contain only what was entered above. Nothing is derived from it: timelines,
+ * reach, affiliations, rhetoric, debunkings and links to media used to be generated from
+ * templates and stated things about real people that nobody had researched (#162).
+ */
+export const AUTHORS_DATA: Author[] = ALL_AUTHORS.map((author) => ({
+  ...author,
+  disclaimerDe: DEFAULT_DISCLAIMER_DE,
+  disclaimerEn: DEFAULT_DISCLAIMER_EN,
+}));

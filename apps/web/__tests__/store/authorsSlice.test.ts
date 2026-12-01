@@ -19,16 +19,22 @@ describe('authorsSlice', () => {
       const author = state.entities.entities[firstId];
       expect(author).toBeTruthy();
       expect(author!.id).toBeTruthy();
-      expect(typeof author!.influenceLevel).toBe('number');
+      expect(author!.name).toBeTruthy();
     });
 
-    it('sorts by influence level descending', () => {
-      const state = getInitialState();
-      const ids = state.entities.ids;
-      if (ids.length >= 2) {
-        const first = state.entities.entities[ids[0]]!;
-        const second = state.entities.entities[ids[1]]!;
-        expect(first.influenceLevel).toBeGreaterThanOrEqual(second.influenceLevel);
+    it('lists people by name, not by a score', () => {
+      const names = selectAllAuthors({ authors: getInitialState() }).map(({ name }) => name);
+      expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    });
+
+    // Anything beyond these fields was once generated from templates (#162).
+    it('contains only entered facts about people', () => {
+      const allowed = [
+        'id', 'name', 'lifespan', 'nationality', 'imagePlaceholder', 'bioDe', 'bioEn', 'focusAreas', 'keyWorks',
+        'disclaimerDe', 'disclaimerEn', 'imageUrl',
+      ];
+      for (const author of selectAllAuthors({ authors: getInitialState() })) {
+        expect(Object.keys(author).filter((key) => !allowed.includes(key)), author.name).toEqual([]);
       }
     });
   });

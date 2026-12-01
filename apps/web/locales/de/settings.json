@@ -72,7 +72,6 @@
     "motionDesc": "Reduziert Animationen.",
     "soundDesc": "Interface Töne.",
     "incognitoDesc": "Kein Verlauf.",
-    "protocolExecuted": "PROTOKOLL AUSGEFÜHRT",
     "confirming": "BESTÄTIGE...",
     "maxOutputTokens": "Max. Ausgabe-Tokens",
     "maxOutputTokensDesc": "Maximale Länge der KI-Antwort (512-8192).",
@@ -245,5 +244,15 @@
     "testConnection": "Verbindung testen",
     "testPassed": "Test erfolgreich.",
     "testFailed": "Test fehlgeschlagen — Flag/Browser prüfen."
+  },
+  "wipe": {
+    "confirm": "Damit wird alles gelöscht, was DisinfoDesk in diesem Browser gespeichert hat: Analysen, Chats, eigene Theorien, Einstellungen, API-Schlüssel und der Cache. Das lässt sich nicht rückgängig machen. Fortfahren?",
+    "incomplete": "Der Vault wurde gelöscht, diese Teile aber nicht: {{parts}}. Lösche die Websitedaten in den Einstellungen deines Browsers.",
+    "parts": {
+      "apiKeys": "API-Schlüssel",
+      "encryptionKey": "Verschlüsselungsschlüssel",
+      "settings": "Einstellungen und Kosten",
+      "cache": "Cache"
+    }
   }
 }

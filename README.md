@@ -72,7 +72,7 @@ A **Progressive Web App** for analyzing disinformation, conspiracy theories, and
 | **Simulation** | Real-time virality simulation via Web Workers, force-directed network graph (D3.js), undo/redo timeline (50 frames) |
 | **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; 28 author profiles (deceased people only; profiles of living people are hidden until reviewed) with network visualization |
 | **Satire Lab** | AI-powered satirical content generator with classified/darknet/tabloid output formats |
-| **Security** | AES-256-GCM encryption + SHA-256 integrity verification, CSP headers, age-gate, AI disclaimers, privacy policy |
+| **Security** | AES-256-GCM encryption with non-exportable keys ([limits](SECURITY.md)), CSP, age-gate, AI disclaimers, privacy policy |
 | **PWA** | Service Worker with tiered cache strategies, installable, offline-first, responsive mobile-first UI |
 
 ### Security Architecture
@@ -81,8 +81,7 @@ DisinfoDesk implements defense-in-depth security:
 
 | Layer | Implementation |
 | --- | --- |
-| **API Key Encryption** | AES-256-GCM via Web Crypto API in dedicated IndexedDB KeyVault |
-| **Key Integrity** | SHA-256 digest verification on wrapping key — tamper detection |
+| **API Key Encryption** | AES-256-GCM via Web Crypto in a separate IndexedDB database; the encryption key cannot be exported by scripts if the browser can store such keys. Scripts of the same origin could still use it. On GitHub Pages, other projects of the same account share the origin ([details](SECURITY.md)) |
 | **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
 | **Permissions Policy** | Container image only: camera, geolocation and payment APIs disabled, microphone limited to voice chat |
 | **HTTP Headers** | Container image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer. GitHub Pages cannot send custom headers |
@@ -107,7 +106,7 @@ React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Too
 | **Local (Transformers.js)** | No key needed | Built-in fallback | On-device text (no API key) |
 | **Chrome Built-in AI** | No key needed | Chrome 138+ with flags | Gemini Nano (on-device) |
 
-All keys are stored encrypted (AES-256-GCM) in a dedicated IndexedDB KeyVault with SHA-256 integrity verification. Never in source code, `.env`, or localStorage.
+All keys are stored encrypted (AES-256-GCM) in a separate IndexedDB database, never in source code, `.env` or localStorage. What this does not protect against is described in [SECURITY.md](SECURITY.md).
 
 ### Prerequisites
 
@@ -242,15 +241,14 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | **Simulation** | Echtzeit-Viralitätssimulation über Web Workers, Force-Directed-Graph (D3.js), Undo/Redo (50 Frames) |
 | **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; 28 Autorenprofile (nur Verstorbene; Profile lebender Personen sind bis zur Prüfung ausgeblendet) mit Netzwerk-Visualisierung |
 | **Satire-Labor** | KI-gestützter satirischer Content-Generator mit Classified/Darknet/Tabloid-Formaten |
-| **Sicherheit** | AES-256-GCM-Verschlüsselung + SHA-256-Integritätsprüfung, CSP-Headers, Age-Gate, KI-Disclaimer, Datenschutzerklärung |
+| **Sicherheit** | AES-256-GCM-Verschlüsselung mit nicht exportierbaren Schlüsseln ([Grenzen](SECURITY.md)), CSP, Age-Gate, KI-Disclaimer, Datenschutzerklärung |
 | **PWA** | Service Worker mit gestaffelten Cache-Strategien, installierbar, offline-first, responsives Mobile-First-UI |
 
 ### Sicherheitsarchitektur
 
 | Schicht | Implementierung |
 | --- | --- |
-| **API-Key-Verschlüsselung** | AES-256-GCM via Web Crypto API in dediziertem IndexedDB-KeyVault |
-| **Key-Integrität** | SHA-256-Digest-Verifikation des Wrapping-Keys — Manipulationserkennung |
+| **API-Key-Verschlüsselung** | AES-256-GCM mit Web Crypto in einer eigenen IndexedDB-Datenbank; Skripte können den Schlüssel nicht exportieren, sofern der Browser solche Schlüssel speichern kann. Skripte desselben Ursprungs könnten ihn aber benutzen. Auf GitHub Pages teilen sich andere Projekte desselben Kontos den Ursprung ([Details](SECURITY.md)) |
 | **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
 | **Permissions Policy** | Nur Container-Image: Kamera, Geolocation und Payment-APIs deaktiviert, Mikrofon nur für den Sprach-Chat |
 | **HTTP-Header** | Container-Image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer. GitHub Pages kann keine eigenen Header senden |
@@ -275,7 +273,7 @@ React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Too
 | **Lokal (Transformers.js)** | Kein Key nötig | Eingebauter Fallback | On-Device-Text (ohne API-Key) |
 | **Chrome Built-in AI** | Kein Key nötig | Chrome 138+ mit Flags | Gemini Nano (On-Device) |
 
-Alle Keys werden verschlüsselt (AES-256-GCM) mit SHA-256-Integritätsprüfung in einem dedizierten IndexedDB-KeyVault gespeichert.
+Alle Keys werden verschlüsselt (AES-256-GCM) in einer eigenen IndexedDB-Datenbank gespeichert. Wovor das nicht schützt, steht in [SECURITY.md](SECURITY.md).
 
 ### Voraussetzungen
 

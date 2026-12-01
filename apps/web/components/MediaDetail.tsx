@@ -120,12 +120,13 @@ const MediaDetailHeader: React.FC = () => {
 const SatiricalCounterpart: React.FC<{ item: MediaItem }> = ({ item }) => {
     const { language, t } = useMediaDetail();
     const preview = pickLocalized(language, item.satiricalPreviewDe, item.satiricalPreviewEn);
-    const texts = [item.satiricalCounterpartTitle, preview].filter(Boolean);
-    if (texts.length === 0) return null;
+    const title = item.satiricalCounterpartTitle;
+    if (!title && !preview) return null;
     return (
         <div className="mb-5 p-3 rounded border border-accent-purple/30 bg-accent-purple/5 max-w-2xl">
             <div className="text-[10px] uppercase font-bold tracking-widest text-accent-purple mb-1">{t('mediaPage.detail.satiricalCounterpart')}</div>
-            {texts.map((text) => <div key={text} className="text-sm text-slate-200 mb-1">{text}</div>)}
+            {title && <div className="text-sm font-bold text-white mb-1">{title}</div>}
+            <div className="text-xs text-slate-300">{preview}</div>
         </div>
     );
 };

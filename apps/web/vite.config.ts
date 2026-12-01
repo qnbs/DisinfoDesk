@@ -7,6 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { buildContentSecurityPolicy } from './config/csp';
 import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
+import { IMAGE_CACHE } from './config/storageNames';
 
 /** Stable vendor chunk names for Rolldown `codeSplitting` (replaces deprecated manualChunks). */
 function resolveVendorChunkName(id: string): string | null {
@@ -136,7 +137,7 @@ export default defineConfig(({ mode }) => {
                 urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|avif|ico)$/i,
                 handler: 'CacheFirst',
                 options: {
-                  cacheName: 'images-cache',
+                  cacheName: IMAGE_CACHE,
                   expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
                   cacheableResponse: { statuses: [0, 200] },
                 },

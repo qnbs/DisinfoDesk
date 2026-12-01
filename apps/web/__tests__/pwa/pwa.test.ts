@@ -81,7 +81,7 @@ describe('Service Worker configuration (vite-plugin-pwa)', () => {
   });
 
   it('has runtime caching for images', () => {
-    expect(viteConfig).toContain('images-cache');
+    expect(viteConfig).toContain('cacheName: IMAGE_CACHE');
     expect(viteConfig).toContain("handler: 'CacheFirst'");
   });
 

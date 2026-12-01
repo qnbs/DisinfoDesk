@@ -72,7 +72,6 @@
     "motionDesc": "Disables animations.",
     "soundDesc": "Interface cues.",
     "incognitoDesc": "No history.",
-    "protocolExecuted": "PROTOCOL EXECUTED",
     "confirming": "CONFIRMING...",
     "maxOutputTokens": "Max Output Tokens",
     "maxOutputTokensDesc": "Maximum AI response length (512-8192).",
@@ -245,5 +244,15 @@
     "testConnection": "Test connection",
     "testPassed": "Test passed.",
     "testFailed": "Test failed — check flag/browser."
+  },
+  "wipe": {
+    "confirm": "This deletes everything that DisinfoDesk has stored in this browser: analyses, chats, own theories, settings, API keys and the cache. It cannot be undone. Continue?",
+    "incomplete": "The vault was deleted, but these parts could not be deleted: {{parts}}. Delete the website data in your browser settings.",
+    "parts": {
+      "apiKeys": "API keys",
+      "encryptionKey": "encryption key",
+      "settings": "settings and costs",
+      "cache": "cache"
+    }
   }
 }

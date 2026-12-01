@@ -29,39 +29,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // Log to external service in production
-    if (import.meta.env.PROD) {
-      // Send to error tracking service (e.g., Sentry)
-      this.logErrorToService(error, errorInfo);
-    }
-
     if (import.meta.env.DEV) {
       console.error('Error Boundary Caught:', error, errorInfo);
     }
 
     this.props.onError?.(error, errorInfo);
-  }
-
-  private logErrorToService(error: Error, errorInfo: React.ErrorInfo) {
-    // Store in IndexedDB for later analysis
-    try {
-      const errorLog = {
-        timestamp: Date.now(),
-        message: error.message,
-        stack: error.stack,
-        componentStack: errorInfo.componentStack,
-        userAgent: navigator.userAgent,
-        url: window.location.href
-      };
-      
-      // Store in localStorage as fallback (IndexedDB might fail)
-      const existingLogs = JSON.parse(localStorage.getItem('error_logs') || '[]');
-      existingLogs.push(errorLog);
-      // Keep last 50 errors
-      localStorage.setItem('error_logs', JSON.stringify(existingLogs.slice(-50)));
-    } catch {
-      // Fail silently if storage is unavailable
-    }
   }
 
   private handleReset = () => {

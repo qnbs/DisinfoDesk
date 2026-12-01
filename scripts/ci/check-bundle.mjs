@@ -34,6 +34,11 @@ console.log(`${String(bytes).padStart(8)} total of ${start.size} scripts at the 
 
 const forbidden = [...start].filter((file) => NOT_AT_START.some((name) => basename(file).startsWith(`${name}-`)));
 if (forbidden.length > 0) console.error(`FAIL: loaded at the start: ${forbidden.join(', ')}`);
+// A dependency of workbox can break silently: the build succeeds, and the app no longer works offline.
+const precached = new Set([...readFileSync(join(dist, 'sw.js'), 'utf8').matchAll(/url:\s*["'](?:\.\/)?([^"']+)["']/g)].map(([, url]) => url));
+const notPrecached = ['index.html', ...[...start].map((file) => `assets/${file}`)].filter((file) => !precached.has(file));
+if (notPrecached.length > 0) console.error(`FAIL: not available offline: ${notPrecached.join(', ')}`);
+
 const tooLarge = bytes > MAX_START_BYTES;
 if (tooLarge) console.error(`FAIL: ${bytes} bytes exceed the limit of ${MAX_START_BYTES}`);
-process.exitCode = forbidden.length > 0 || tooLarge ? 1 : 0;
+process.exitCode = forbidden.length > 0 || tooLarge || notPrecached.length > 0 ? 1 : 0;

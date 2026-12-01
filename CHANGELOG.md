@@ -18,6 +18,8 @@ never stored (see Fixed).
 
 ### Security
 
+- *Internal:* cross-spawn 7.1.0 fixes a command injection in build tools on Windows; CI fails if the build would not work
+  offline ([#316]).
 - The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
   Hugging Face and OpenAI ([#313]).
 - Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of
@@ -200,3 +202,4 @@ commits is open ([#293]).
 [#300]: https://github.com/qnbs/DisinfoDesk/pull/300
 [#301]: https://github.com/qnbs/DisinfoDesk/pull/301
 [#313]: https://github.com/qnbs/DisinfoDesk/pull/313
+[#316]: https://github.com/qnbs/DisinfoDesk/pull/316

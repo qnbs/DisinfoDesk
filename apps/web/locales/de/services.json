@@ -34,7 +34,7 @@
     "chromeUnavailable": "⚠️ **Chrome Built-in AI** ist in diesem Browser nicht verfügbar. Chrome 138+ Desktop und `chrome://flags/#prompt-api-for-gemini-nano` erforderlich.",
     "ollamaUnreachable": "⚠️ **Ollama nicht erreichbar.** Läuft der Server auf dem konfigurierten Endpoint?",
     "connectionInterrupted": "[SYSTEM ERROR: Verbindung unterbrochen]",
-    "modelNotFound": "⚠️ **Das gewählte Modell ist nicht verfügbar.** Wähle in den Einstellungen unter KI ein anderes.",
+    "modelNotFound": "⚠️ Das gewählte Modell ist nicht verfügbar. Wähle in den Einstellungen unter KI ein anderes.",
     "refused": "⚠️ Der Anbieter hat diese Anfrage abgelehnt. Das sagt nichts darüber aus, ob eine Behauptung stimmt.",
     "truncated": "⚠️ Die Antwort wurde abgeschnitten und wird nicht angezeigt. Versuche einen niedrigeren Denkaufwand oder eine kürzere Frage."
   },

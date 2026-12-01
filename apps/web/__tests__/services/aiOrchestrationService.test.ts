@@ -48,6 +48,8 @@ import {
   generateTheoryImage,
 } from '../../services/geminiService';
 import { callProvider } from '../../services/aiProviderService';
+import { trackCost } from '../../services/aiCostService';
+import { analyzeTheoryLocally, generateSatireLocally } from '../../services/localFallbackService';
 
 const baseSettings: AppSettings = {
   aiProvider: 'gemini',
@@ -483,3 +485,31 @@ describe('aiOrchestrationService', () => {
     });
   });
 });
+
+describe('causes that the user can act on', () => {
+  const theory = { id: 't1', title: 'T', shortDescription: 'D' } as never;
+  const config = { provider: 'anthropic', forceRefresh: true } as const;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each(['PROVIDER_MODEL_NOT_FOUND: x', 'PROVIDER_REFUSED', 'PROVIDER_TRUNCATED', 'MISSING_ANTHROPIC_API_KEY', 'RATE_LIMIT_EXCEEDED'])(
+    '%s is reported and not replaced by a local result',
+    async (message) => {
+      vi.mocked(callProvider).mockRejectedValue(new Error(message));
+      await expect(analyzeTheoryRouted(theory, 'en', config)).rejects.toThrow(message);
+      await expect(generateSatireRouted('en', {}, config)).rejects.toThrow(message);
+      expect(analyzeTheoryLocally).not.toHaveBeenCalled();
+      expect(generateSatireLocally).not.toHaveBeenCalled();
+    },
+  );
+
+  it('counts the cost of a call once: callProvider does it', async () => {
+    vi.mocked(callProvider).mockResolvedValue({ text: '{"title":"T","content":"C"}', provider: 'anthropic', model: 'm' });
+    await analyzeTheoryRouted(theory, 'en', config);
+    await generateSatireRouted('en', {}, config);
+    expect(trackCost).not.toHaveBeenCalled();
+  });
+});
+

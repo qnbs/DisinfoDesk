@@ -155,12 +155,9 @@ async function loadCategoryEntries() {
 }
 
 async function countAuthors() {
-  // authors.ts splits the seed data across RAW_AUTHORS_DATA + EXPANDED_AUTHORS_DATA.
+  // Only profiles that are part of the app; authors.unreviewed.ts is not shipped.
   const src = await readSafe(resolve(dataDir, 'authors.ts'));
-  if (!src) return 0;
-  const a = extractEntryBlocks(src, 'RAW_AUTHORS_DATA').length;
-  const b = extractEntryBlocks(src, 'EXPANDED_AUTHORS_DATA').length;
-  return a + b;
+  return src ? extractEntryBlocks(src, 'DECEASED_AUTHORS').length : 0;
 }
 
 async function countMedia() {

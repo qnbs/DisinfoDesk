@@ -70,7 +70,7 @@ A **Progressive Web App** for analyzing disinformation, conspiracy theories, and
 | **AI Providers** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (local LLMs), Transformers.js (on-device fallback), Chrome Built-in AI (Gemini Nano) |
 | **Chat** | Context-aware debunk chat with Dr. Veritas AI, streaming responses, conversation history, live sessions |
 | **Simulation** | Real-time virality simulation via Web Workers, force-directed network graph (D3.js), undo/redo timeline (50 frames) |
-| **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; 70 author profiles with network visualization |
+| **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; 28 author profiles (deceased people only; profiles of living people are hidden until reviewed) with network visualization |
 | **Satire Lab** | AI-powered satirical content generator with classified/darknet/tabloid output formats |
 | **Security** | AES-256-GCM encryption + SHA-256 integrity verification, CSP headers, age-gate, AI disclaimers, privacy policy |
 | **PWA** | Service Worker with tiered cache strategies, installable, offline-first, responsive mobile-first UI |
@@ -240,7 +240,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | **KI-Anbieter** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokale LLMs), Transformers.js (On-Device-Fallback), Chrome Built-in AI (Gemini Nano) |
 | **Chat** | Kontextbezogener Debunk-Chat mit Dr. Veritas KI, Streaming-Antworten, Konversationsverlauf, Live-Sessions |
 | **Simulation** | Echtzeit-Viralitätssimulation über Web Workers, Force-Directed-Graph (D3.js), Undo/Redo (50 Frames) |
-| **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; 70 Autorenprofile mit Netzwerk-Visualisierung |
+| **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; 28 Autorenprofile (nur Verstorbene; Profile lebender Personen sind bis zur Prüfung ausgeblendet) mit Netzwerk-Visualisierung |
 | **Satire-Labor** | KI-gestützter satirischer Content-Generator mit Classified/Darknet/Tabloid-Formaten |
 | **Sicherheit** | AES-256-GCM-Verschlüsselung + SHA-256-Integritätsprüfung, CSP-Headers, Age-Gate, KI-Disclaimer, Datenschutzerklärung |
 | **PWA** | Service Worker mit gestaffelten Cache-Strategien, installierbar, offline-first, responsives Mobile-First-UI |

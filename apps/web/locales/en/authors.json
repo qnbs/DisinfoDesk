@@ -18,7 +18,7 @@
   "featuredChoice": "Archivist Choice",
   "loadMoreProfiles": "Load More Profiles",
   "standardNode": "STANDARD NODE",
-  "unreviewedList": "None of these profiles has been reviewed independently; they may contain errors. The pictures are generated and show no real people.",
+  "unreviewedList": "None of these profiles has been reviewed independently; they may contain errors. The pictures are generated and show no real people. Profiles of living people are hidden until they have been reviewed.",
   "graphLabel": "Graph of people in the archive. A line means that two profiles share a topic; it is no evidence of a relationship, agreement or cooperation.",
   "graphLine": "Line: shared topic, no evidence of a relationship",
   "viewDossier": "View Dossier",

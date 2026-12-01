@@ -28,9 +28,7 @@ interface AnalysisItem {
   title: string;
   timestamp: number;
   type: 'theory' | 'media';
-  verdict?: string;
   language: 'de' | 'en';
-  score?: number;
   raw: StoredAnalysis | StoredMediaAnalysis;
 }
 
@@ -62,9 +60,7 @@ const useAnalysesLogic = () => {
           title: a.title,
           timestamp: a.timestamp,
           type: 'theory' as const,
-          verdict: undefined,
           language: a.language,
-          score: undefined,
           raw: a,
         })),
         ...mediaAnalyses.map(m => ({
@@ -72,9 +68,7 @@ const useAnalysesLogic = () => {
           title: m.title,
           timestamp: m.timestamp,
           type: 'media' as const,
-          verdict: undefined,
           language: m.language,
-          score: undefined,
           raw: m,
         })),
       ];
@@ -106,8 +100,7 @@ const useAnalysesLogic = () => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       result = result.filter(i =>
-        i.title.toLowerCase().includes(q) ||
-        (i.verdict || '').toLowerCase().includes(q)
+        i.title.toLowerCase().includes(q)
       );
     }
 
@@ -253,11 +246,6 @@ const AnalysisCard: React.FC<{ item: AnalysisItem }> = ({ item }) => {
   const { handleOpen, handleExport, handleDelete } = useAnalyses();
   const { t } = useTranslation();
 
-  const verdictColor = !item.verdict ? 'text-slate-500' :
-    item.verdict === 'DEBUNKED' ? 'text-green-400' :
-    item.verdict === 'PARTLY_TRUE' ? 'text-yellow-400' :
-    item.verdict === 'UNVERIFIED' ? 'text-orange-400' : 'text-red-400';
-
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
@@ -283,23 +271,12 @@ const AnalysisCard: React.FC<{ item: AnalysisItem }> = ({ item }) => {
               label={item.type === 'theory' ? 'THEORY' : 'MEDIA'} 
               className={`text-[8px] py-0 px-1.5 ${item.type === 'theory' ? 'border-accent-cyan/30 text-accent-cyan' : 'border-accent-purple/30 text-accent-purple'}`} 
             />
-            {item.verdict && (
-              <span className={`text-[9px] font-mono font-bold ${verdictColor}`}>{item.verdict}</span>
-            )}
             <span className="text-[9px] font-mono text-slate-600 ml-auto flex items-center gap-1">
               <Clock size={9} /> {timeAgo}
             </span>
           </div>
           <div className="text-sm font-bold text-white truncate group-hover/link:text-accent-cyan transition-colors">{item.title}</div>
           <div className="flex items-center gap-3 mt-2">
-            {item.score !== undefined && (
-              <div className="flex items-center gap-1.5">
-                <div className="h-1 w-12 bg-slate-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-red-500 to-green-500 rounded-full" style={{ width: `${item.score}%` }} />
-                </div>
-                <span className="text-[9px] font-mono text-slate-500">{item.score}</span>
-              </div>
-            )}
             <span className="text-[9px] font-mono text-slate-600 uppercase">{item.language}</span>
           </div>
         </button>
@@ -372,37 +349,12 @@ const AnalysesList: React.FC = () => {
 const StatsBar: React.FC = () => {
   const { items } = useAnalyses();
   const { t } = useTranslation();
-
-  const stats = useMemo(() => {
-    const total = items.length;
-    const debunked = items.filter(i => i.verdict === 'DEBUNKED').length;
-    const avgScore = items.filter(i => i.score !== undefined).reduce((sum, i) => sum + (i.score || 0), 0) / (items.filter(i => i.score !== undefined).length || 1);
-    return { total, debunked, avgScore: Math.round(avgScore) };
-  }, [items]);
-
   if (items.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-      <Card variant="glass" className="p-3 text-center">
-        <div className="text-lg font-black text-white">{stats.total}</div>
-        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-          {t('analyses.stats.total')}
-        </div>
-      </Card>
-      <Card variant="glass" className="p-3 text-center">
-        <div className="text-lg font-black text-green-400">{stats.debunked}</div>
-        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-          {t('analyses.stats.debunked')}
-        </div>
-      </Card>
-      <Card variant="glass" className="p-3 text-center">
-        <div className="text-lg font-black text-accent-cyan">{stats.avgScore}</div>
-        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-          {t('analyses.stats.avgScore')}
-        </div>
-      </Card>
-    </div>
+    <p className="mb-6 text-sm text-slate-300">
+      {t('analyses.stats.total')}: <span className="font-bold text-white">{items.length}</span>
+    </p>
   );
 };
 

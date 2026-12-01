@@ -34,5 +34,6 @@
   "micDenied": "Mikrofonzugriff verweigert.",
   "sessionSaved": "Sitzung verschlüsselt und archiviert.",
   "sessionSaveFailed": "Speichern fehlgeschlagen.",
-  "statusReady": "BEREIT"
+  "statusReady": "BEREIT",
+  "verdictNote": "Einschätzung eines KI-Modells, nicht geprüft"
 }

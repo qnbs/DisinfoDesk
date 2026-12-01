@@ -53,6 +53,10 @@ describe('invented values', () => {
     ['a signal strength', /\bdBm\b/],
     ['an uptime without a measurement', /UPTIME/],
     ['a curve drawn from a formula as if it were data', /val: [^\n]*Math\.(sin|cos)/],
+    ['a confidence that no model has stated', /CONFIDENCE|[Cc]onfidence\s*[:=]/],
+    ['a value computed from the length of something', /\.length\s*(\*\s*\d+\s*\+[^\n]*)?%/],
+    ['a prediction or index from keywords', /Virality Prediction|Threat Index|keywordMatches/],
+    ['a process id', /\bPID\b/],
     ['an assumed storage quota', /\/ 50 MB|50MB quota/],
     ['a claim of complete security', /100\s?% ?SECURE|SECURE (VAULT|ENVIRONMENT|LINE)/i],
   ])('contains no %s', (_label, pattern) => {

@@ -580,6 +580,7 @@ const TypewriterText: React.FC<{ text: string; isStreaming: boolean }> = React.m
 });
 
 const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
+    const { t } = useTranslation();
     const isUser = msg.role === 'user';
     const isSystem = !isUser;
 
@@ -613,9 +614,7 @@ const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
                 {/* Verdict Stamp */}
                 {msg.verdict && (
                     <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                        <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-                            CONFIDENCE: {(89 + (Math.abs(msg.text.length % 11) / 10) * 10).toFixed(1)}%
-                        </div>
+                        <div className="text-xs text-slate-300">{t('chat.verdictNote')}</div>
                         <Badge 
                             label={msg.verdict} 
                             className={`

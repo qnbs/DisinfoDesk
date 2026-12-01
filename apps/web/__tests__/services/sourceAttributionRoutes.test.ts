@@ -15,6 +15,7 @@ vi.mock('@google/genai', () => ({
   HarmBlockThreshold: {},
   Type: {},
   Modality: {},
+  ThinkingLevel: {},
 }));
 vi.mock('@/services/secureApiKeyService', () => ({
   secureApiKeyService: { getApiKey: vi.fn().mockResolvedValue('synthetic-test-value') },

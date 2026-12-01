@@ -39,9 +39,9 @@ const useMediaDetailLogic = () => {
             const loadAnalysis = async () => {
                 setLoading(true);
                 try {
-                    const res = await analyzeMediaWithGemini(item, language, { 
+                    const res = await analyzeMediaWithGemini(item, language, {
                         model: settings.aiModelVersion,
-                        temperature: 0.7 
+                        thinkingBudget: settings.thinkingBudget,
                     });
                     setAnalysis(res);
                 } catch {
@@ -55,7 +55,7 @@ const useMediaDetailLogic = () => {
             const timer = window.setTimeout(() => setLoading(false), 0);
             return () => window.clearTimeout(timer);
         }
-    }, [item, language, settings.aiModelVersion]);
+    }, [item, language, settings.aiModelVersion, settings.thinkingBudget]);
 
     const onBack = () => navigate('/media');
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);

@@ -170,6 +170,7 @@ async function analyzeTheoryViaProviders(
       temperature: config.temperature ?? 0.4,
       maxTokens: 4096,
       responseFormat: 'json',
+      thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
     }
   );
@@ -201,7 +202,6 @@ export async function analyzeTheoryRouted(
     if (config.provider === 'gemini') {
       const result = await analyzeTheoryWithGemini(theory, language, {
         model: config.model,
-        temperature: config.temperature,
         thinkingBudget: config.thinkingBudget,
         forceRefresh: config.forceRefresh,
       });
@@ -275,6 +275,7 @@ export async function generateSatireRouted(
         temperature: 0.85,
         maxTokens: 2048,
         responseFormat: 'json',
+        thinkingBudget: config.thinkingBudget,
         ollamaEndpoint: config.ollamaEndpoint,
       }
     );
@@ -360,6 +361,7 @@ export async function enhanceTheoryContentRouted(
       temperature: config.temperature ?? 0.7,
       maxTokens: 2048,
       responseFormat: mode === 'TAGS' ? 'json' : 'text',
+      thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
     }
   );

@@ -8,15 +8,12 @@ import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, RangeSlider } from '../SettingsPrimitives';
 import { AIProvider } from '../../../types';
-import { PROVIDER_MODEL_OPTIONS, getDefaultModel } from '../../../services/aiProviderService';
+import { acceptsEffort, effortFor, getDefaultModel, resolveModel } from '../../../config/aiModels';
+import { ModelPicker } from '../ModelPicker';
 
 export const NeuralEngineConfig: React.FC = () => {
   const { settings, handleUpdate } = useSettingsPage();
   const { t } = useTranslation();
-  const isPro =
-    settings.aiModelVersion.includes('pro') ||
-    settings.aiModelVersion.includes('opus');
-
   const providerMeta: Record<
     AIProvider,
     { icon: React.ReactNode; color: string; label: string; border: string; bg: string }
@@ -66,7 +63,7 @@ export const NeuralEngineConfig: React.FC = () => {
   };
 
   const currentProvider = settings.aiProvider || 'gemini';
-  const models = PROVIDER_MODEL_OPTIONS[currentProvider] || [];
+  const takesEffort = acceptsEffort(resolveModel(currentProvider, settings.aiModelVersion));
   const meta = providerMeta[currentProvider];
 
   return (
@@ -108,40 +105,14 @@ export const NeuralEngineConfig: React.FC = () => {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {models.map((m) => {
-          const isActive = settings.aiModelVersion === m.id;
-          return (
-            <button
-              key={m.id}
-              onClick={() => handleUpdate('aiModelVersion', m.id)}
-              className={`relative p-5 rounded-xl border text-left overflow-hidden transition-all group ${isActive ? `bg-slate-900 ${meta.border} shadow-[0_0_20px_rgba(255,255,255,0.05)]` : 'bg-slate-950/50 border-slate-800 hover:border-slate-600'}`}
-            >
-              <div className="flex justify-between items-start mb-2 relative z-10">
-                <span className={isActive ? meta.color : 'text-slate-600'}>{meta.icon}</span>
-                {isActive && (
-                  <div
-                    className={`px-2 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-bold uppercase ${meta.color}`}
-                  >
-                    {t('settings.labels.activeCore')}
-                  </div>
-                )}
-              </div>
-              <div className="relative z-10">
-                <div className="font-bold text-white text-sm mb-1">{m.label}</div>
-                <div className="text-[10px] text-slate-400 font-mono leading-relaxed">
-                  {m.desc}
-                </div>
-              </div>
-              {isActive && (
-                <div
-                  className={`absolute inset-0 ${meta.bg} pointer-events-none animate-pulse-slow`}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <ModelPicker
+        key={currentProvider}
+        provider={currentProvider}
+        selected={settings.aiModelVersion}
+        look={meta}
+        ollamaEndpoint={settings.ollamaEndpoint}
+        onSelect={(id) => handleUpdate('aiModelVersion', id)}
+      />
 
       {currentProvider === 'ollama' && (
         <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
@@ -175,30 +146,30 @@ export const NeuralEngineConfig: React.FC = () => {
         </h4>
 
         <div className="space-y-6 relative z-10">
-          <RangeSlider
-            label={t('settings.labels.temp')}
-            value={settings.aiTemperature}
-            min={0}
-            max={1}
-            step={0.1}
-            onChange={(v) => handleUpdate('aiTemperature', v)}
-            format={(v) => t('settings.neural.entropyFormat', { value: (v * 100).toFixed(0) })}
-          />
-
-          <div
-            className={`transition-all duration-500 ${isPro ? 'opacity-100' : 'opacity-40 grayscale pointer-events-none'}`}
-          >
+          {currentProvider === 'ollama' && (
             <RangeSlider
-              label={t('settings.labels.reasoningBudget')}
-              value={settings.thinkingBudget}
+              label={t('settings.labels.temp')}
+              value={settings.aiTemperature}
               min={0}
+              max={1}
+              step={0.1}
+              onChange={(v) => handleUpdate('aiTemperature', v)}
+              format={(v) => v.toFixed(1)}
+            />
+          )}
+
+          {takesEffort && (
+            <RangeSlider
+              label={t('settings.labels.reasoningEffort')}
+              value={settings.thinkingBudget}
+              min={1024}
               max={8192}
-              step={128}
+              step={1024}
               onChange={(v) => handleUpdate('thinkingBudget', v)}
-              format={(v) => `${v} T`}
+              format={(v) => t(`settings.neural.effort.${effortFor(v)}`)}
               color="bg-accent-purple"
             />
-          </div>
+          )}
 
           <div className="grid grid-cols-3 gap-2 pt-2">
             {(['strict', 'standard', 'unrestricted'] as const).map((level) => (

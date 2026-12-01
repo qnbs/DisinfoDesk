@@ -9,6 +9,7 @@ import { chatLocally } from './localFallbackService';
 import { guardPromptInput } from './aiGuardService';
 import { validateChatResponse } from './aiValidationSchemas';
 import { buildDrVeritasSystemInstruction, translate } from '../i18n/translate';
+import { namedProviderError } from '../utils/providerErrors';
 
 export interface ChatRouteConfig {
   provider: AIProvider;
@@ -75,7 +76,6 @@ export async function* streamRoutedChat(
         language,
         {
           model: config.model,
-          temperature: config.temperature,
           thinkingBudget: config.thinkingBudget,
         },
         contextBrief
@@ -110,6 +110,7 @@ export async function* streamRoutedChat(
         model: config.model,
         temperature: config.temperature,
         maxTokens: 2048,
+        thinkingBudget: config.thinkingBudget,
         ollamaEndpoint: config.ollamaEndpoint,
       });
       const validated = validateChatResponse(result.text);
@@ -118,19 +119,17 @@ export async function* streamRoutedChat(
   }
 }
 
+/** The first match counts; an entry with a provider applies to that provider only. */
+const ROUTING_ERRORS: [RegExp, string, AIProvider?][] = [
+  [/MISSING_GEMINI_API_KEY/, 'services.routing.missingGeminiKey'],
+  [/MISSING_XAI|MISSING_ANTHROPIC/, 'services.routing.missingProviderKey'],
+  [/CHROME_AI_UNSUPPORTED|MODEL_UNAVAILABLE/, 'services.routing.chromeUnavailable'],
+  [/fetch|Network/, 'services.routing.ollamaUnreachable', 'ollama'],
+];
+
 export function getChatErrorMessage(err: unknown, language: Language, provider: AIProvider): string {
-  const errMsg = err instanceof Error ? err.message : '';
-  if (errMsg.includes('MISSING_GEMINI_API_KEY')) {
-    return translate('services.routing.missingGeminiKey', {}, language);
-  }
-  if (errMsg.includes('MISSING_XAI') || errMsg.includes('MISSING_ANTHROPIC')) {
-    return translate('services.routing.missingProviderKey', {}, language);
-  }
-  if (errMsg.includes('CHROME_AI_UNSUPPORTED') || errMsg.includes('MODEL_UNAVAILABLE')) {
-    return translate('services.routing.chromeUnavailable', {}, language);
-  }
-  if (provider === 'ollama' && (errMsg.includes('fetch') || errMsg.includes('Network'))) {
-    return translate('services.routing.ollamaUnreachable', {}, language);
-  }
-  return translate('services.routing.connectionInterrupted', {}, language);
+  const message = err instanceof Error ? err.message : '';
+  const known = ROUTING_ERRORS.find(([pattern, , only = provider]) => only === provider && pattern.test(message));
+  return namedProviderError(message, language)
+    ?? translate(known?.[1] ?? 'services.routing.connectionInterrupted', {}, language);
 }

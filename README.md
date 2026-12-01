@@ -100,9 +100,9 @@ React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Too
 
 | Provider | Key Format | Where to get | Models |
 | --- | --- | --- | --- |
-| **Google Gemini** | `AIza...` | [Google AI Studio](https://aistudio.google.com/apikey) | gemini-3.1-flash, gemini-3.1-pro |
-| **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-3-mini, grok-3 |
-| **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-4, claude-opus-4 |
+| **Google Gemini** | `AIza...` | [Google AI Studio](https://aistudio.google.com/apikey) | gemini-3.8-flash, gemini-4-hydrogen, gemini-3.5-flash-lite |
+| **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-4.3, grok-4.7 |
+| **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
 | **Ollama (Local)** | No key needed | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
 | **Local (Transformers.js)** | No key needed | Built-in fallback | On-device text (no API key) |
 | **Chrome Built-in AI** | No key needed | Chrome 138+ with flags | Gemini Nano (on-device) |
@@ -268,9 +268,9 @@ React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Too
 
 | Anbieter | Key-Format | Bezugsquelle | Modelle |
 | --- | --- | --- | --- |
-| **Google Gemini** | `AIza...` | [Google AI Studio](https://aistudio.google.com/apikey) | gemini-3.1-flash, gemini-3.1-pro |
-| **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-3-mini, grok-3 |
-| **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-4, claude-opus-4 |
+| **Google Gemini** | `AIza...` | [Google AI Studio](https://aistudio.google.com/apikey) | gemini-3.8-flash, gemini-4-hydrogen, gemini-3.5-flash-lite |
+| **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-4.3, grok-4.7 |
+| **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
 | **Ollama (Lokal)** | Kein Key nötig | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
 | **Lokal (Transformers.js)** | Kein Key nötig | Eingebauter Fallback | On-Device-Text (ohne API-Key) |
 | **Chrome Built-in AI** | Kein Key nötig | Chrome 138+ mit Flags | Gemini Nano (On-Device) |

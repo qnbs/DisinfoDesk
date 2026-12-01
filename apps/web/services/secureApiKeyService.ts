@@ -1,3 +1,5 @@
+import { modelIds } from './providerMessages';
+
 const KEY_DB = 'DisinfoDesk_KeyVault';
 const KEY_DB_VERSION = 1;
 const KEY_STORE = 'secure_secrets';
@@ -127,14 +129,15 @@ export const secureApiKeyService = {
     return { valid: true };
   },
 
-  async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string }> {
+  async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: string[] }> {
     try {
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey.trim())}`,
-        { method: 'GET', signal: AbortSignal.timeout(10000) }
+        'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
+        // A header, because URLs end up in logs.
+        { method: 'GET', headers: { 'x-goog-api-key': apiKey.trim() }, signal: AbortSignal.timeout(10000) }
       );
-      if (resp.ok) return { ok: true };
-      if (resp.status === 400 || resp.status === 403) return { ok: false, error: 'INVALID_KEY' };
+      if (resp.ok) return { ok: true, models: modelIds('gemini', await resp.json()) };
+      if ([400, 401, 403].includes(resp.status)) return { ok: false, error: 'INVALID_KEY' };
       return { ok: false, error: `HTTP_${resp.status}` };
     } catch {
       return { ok: false, error: 'NETWORK_ERROR' };

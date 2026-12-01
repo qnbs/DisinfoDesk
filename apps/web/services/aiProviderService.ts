@@ -4,26 +4,19 @@
  * Hardened with prompt injection guard, rate limiting, cost tracking, Zod validation, and DOMPurify.
  */
 import { AIProvider } from '../types';
-import { DEFAULT_MODELS, PROVIDER_MODEL_OPTIONS, getDefaultModel } from '../config/aiModels';
+import { resolveModel } from '../config/aiModels';
+import {
+  anthropicBody, anthropicText, modelIds, openAIBody, openAIText,
+  type ProviderChatMessage, type ProviderConfig,
+} from './providerMessages';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateProviderResponse } from './aiValidationSchemas';
 import { generateTextLocally, getLocalFallbackStatus } from './localFallbackService';
-import { generateChromeBuiltInText, testChromeBuiltInConnection } from './chromeBuiltInService';
+import { generateChromeBuiltInText, testChromeBuiltInConnection, type ChromeModelId } from './chromeBuiltInService';
 
-export interface ProviderChatMessage {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
-}
-
-export interface ProviderConfig {
-  model?: string;
-  temperature?: number;
-  maxTokens?: number;
-  systemPrompt?: string;
-  responseFormat?: 'text' | 'json';
-}
+export type { ProviderChatMessage, ProviderConfig };
 
 export interface ProviderResponse {
   text: string;
@@ -31,260 +24,172 @@ export interface ProviderResponse {
   model: string;
 }
 
-// --- Provider Endpoint Configs ---
+// --- HTTP providers ---
 
-const PROVIDER_ENDPOINTS: Record<Exclude<AIProvider, 'gemini' | 'local' | 'chrome'>, string> = {
-  xai: 'https://api.x.ai/v1/chat/completions',
-  anthropic: 'https://api.anthropic.com/v1/messages',
-  ollama: '' // Set dynamically from settings
-};
+type HttpProvider = 'xai' | 'anthropic' | 'ollama';
+type CallConfig = ProviderConfig & { ollamaEndpoint?: string };
 
-export { PROVIDER_MODEL_OPTIONS, getDefaultModel };
+const DEFAULT_OLLAMA = 'http://localhost:11434';
+const TIMEOUT_MS = 120_000;
+const KEY_OWNER = { xai: 'xAI', anthropic: 'Anthropic' } as const;
 
-// --- OpenAI-Compatible API Call (xAI & Ollama) ---
+const anthropicHeaders = (apiKey: string) => ({
+  'x-api-key': apiKey,
+  'anthropic-version': '2023-06-01',
+  'anthropic-dangerous-direct-browser-access': 'true',
+});
 
-async function callOpenAICompatible(
-  endpoint: string,
-  apiKey: string | null,
-  messages: ProviderChatMessage[],
-  config: ProviderConfig,
-  model: string
-): Promise<string> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (apiKey) {
-    headers['Authorization'] = `Bearer ${apiKey}`;
-  }
-
-  const body: Record<string, unknown> = {
-    model,
-    messages,
-    temperature: config.temperature ?? 0.7,
-    max_tokens: config.maxTokens ?? 2048,
-  };
-
-  if (config.responseFormat === 'json') {
-    body.response_format = { type: 'json_object' };
-  }
-
-  const resp = await fetch(endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60000),
-  });
-
-  if (!resp.ok) {
-    const errText = await resp.text().catch(() => '');
-    throw new Error(`Provider API error ${resp.status}: ${errText.substring(0, 200)}`);
-  }
-
-  const data = await resp.json();
-  return data.choices?.[0]?.message?.content ?? '';
+interface Target {
+  url: string;
+  headers: Record<string, string>;
 }
 
-// --- Anthropic Messages API ---
-
-async function callAnthropic(
-  apiKey: string,
-  messages: ProviderChatMessage[],
-  config: ProviderConfig,
-  model: string
-): Promise<string> {
-  const systemMsg = messages.find(m => m.role === 'system');
-  const chatMessages = messages.filter(m => m.role !== 'system').map(m => ({
-    role: m.role as 'user' | 'assistant',
-    content: m.content,
-  }));
-
-  const body: Record<string, unknown> = {
-    model,
-    max_tokens: config.maxTokens ?? 2048,
-    messages: chatMessages,
-  };
-
-  if (systemMsg) {
-    body.system = systemMsg.content;
-  }
-
-  if (config.temperature !== undefined) {
-    body.temperature = config.temperature;
-  }
-
-  const resp = await fetch(PROVIDER_ENDPOINTS.anthropic, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60000),
-  });
-
-  if (!resp.ok) {
-    const errText = await resp.text().catch(() => '');
-    throw new Error(`Anthropic API error ${resp.status}: ${errText.substring(0, 200)}`);
-  }
-
-  const data = await resp.json();
-  const textBlocks = data.content?.filter((b: { type: string }) => b.type === 'text') ?? [];
-  return textBlocks.map((b: { text: string }) => b.text).join('');
+async function requireKey(provider: keyof typeof KEY_OWNER): Promise<string> {
+  const key = await secureApiKeyService.getProviderKey(provider);
+  if (key) return key;
+  throw new Error(`MISSING_${provider.toUpperCase()}_API_KEY: Please add your ${KEY_OWNER[provider]} API key in Settings.`);
 }
 
-// --- Unified Provider Call ---
+async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig): Promise<Target> {
+  switch (provider) {
+    case 'ollama':
+      return { url: `${ollamaEndpoint || DEFAULT_OLLAMA}/v1/chat/completions`, headers: {} };
+    case 'anthropic':
+      return { url: 'https://api.anthropic.com/v1/messages', headers: anthropicHeaders(await requireKey('anthropic')) };
+    case 'xai':
+      return { url: 'https://api.x.ai/v1/chat/completions', headers: { Authorization: `Bearer ${await requireKey('xai')}` } };
+  }
+}
+
+async function postJson({ url, headers }: Target, body: unknown) {
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (resp.ok) return resp.json();
+  const detail = (await resp.text().catch(() => '')).substring(0, 200);
+  throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
+}
+
+async function requestText(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig, model: string) {
+  const target = await targetOf(provider, config);
+  if (provider === 'anthropic') return anthropicText(await postJson(target, anthropicBody(messages, config, model)));
+  return openAIText(await postJson(target, openAIBody(provider, messages, config, model)));
+}
+
+async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
+  const model = resolveModel(provider, config.model);
+  const text = await requestText(provider, messages, config, model);
+  trackCost(provider, model, messages.map(({ content }) => content).join('\n'), text, 'callProvider');
+  const response: ProviderResponse = { text: sanitizeAIOutput(text), provider, model };
+  return validateProviderResponse(response) || response;
+}
+
+// --- On-device providers ---
+
+const asPrompt = (messages: ProviderChatMessage[]) => messages.map(({ role, content }) => `${role}: ${content}`).join('\n');
+
+async function callChrome(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
+  const model = resolveModel('chrome', config.model);
+  const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId);
+  return { text: sanitizeAIOutput(text), provider: 'chrome', model };
+}
+
+async function callLocal(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
+  const { text, model } = await generateTextLocally(asPrompt(messages), config.maxTokens ?? 512);
+  return { text: sanitizeAIOutput(text), provider: 'local', model };
+}
+
+// --- Unified provider call ---
+
+/** User messages pass the prompt guard before they reach any provider. */
+const guardMessage = (message: ProviderChatMessage): ProviderChatMessage =>
+  message.role === 'user' ? { ...message, content: guardPromptInput(message.content, 8000).sanitized } : message;
 
 export async function callProvider(
   provider: AIProvider,
   messages: ProviderChatMessage[],
-  config: ProviderConfig & { ollamaEndpoint?: string } = {}
+  config: CallConfig = {}
 ): Promise<ProviderResponse> {
-  // Rate limit check
   checkRateLimit(provider);
-
-  // Guard all user messages against prompt injection
-  const guardedMessages = messages.map(m => {
-    if (m.role === 'user') {
-      const guarded = guardPromptInput(m.content, 8000);
-      return { ...m, content: guarded.sanitized };
-    }
-    return m;
-  });
-
-  const model = config.model || DEFAULT_MODELS[provider];
-  const inputText = guardedMessages.map(m => m.content).join('\n');
-
-  if (provider === 'gemini') {
-    throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
+  const guarded = messages.map(guardMessage);
+  switch (provider) {
+    case 'gemini': throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
+    case 'chrome': return callChrome(guarded, config);
+    case 'local': return callLocal(guarded, config);
+    default: return callHttp(provider, guarded, config);
   }
-
-  if (provider === 'chrome') {
-    const prompt = guardedMessages.map((m) => `${m.role}: ${m.content}`).join('\n');
-    const text = await generateChromeBuiltInText(prompt, 'en', (config.model as 'chrome-gemini-nano') || 'chrome-gemini-nano');
-    return {
-      text: sanitizeAIOutput(text),
-      provider: 'chrome',
-      model: config.model || DEFAULT_MODELS.chrome,
-    };
-  }
-
-  if (provider === 'local') {
-    const result = await generateTextLocally(
-      guardedMessages.map(m => `${m.role}: ${m.content}`).join('\n'),
-      config.maxTokens ?? 512
-    );
-    return {
-      text: sanitizeAIOutput(result.text),
-      provider: 'local',
-      model: result.model,
-    };
-  }
-
-  let text: string;
-
-  if (provider === 'ollama') {
-    const baseUrl = config.ollamaEndpoint || 'http://localhost:11434';
-    const endpoint = `${baseUrl}/v1/chat/completions`;
-    text = await callOpenAICompatible(endpoint, null, guardedMessages, config, model);
-  } else {
-    // xAI and Anthropic need API keys
-    const keyId = provider === 'xai' ? 'xai' : 'anthropic';
-    const apiKey = await secureApiKeyService.getProviderKey(keyId);
-    if (!apiKey) {
-      const name = provider === 'xai' ? 'xAI' : 'Anthropic';
-      throw new Error(`MISSING_${provider.toUpperCase()}_API_KEY: Please add your ${name} API key in Settings.`);
-    }
-
-    if (provider === 'anthropic') {
-      text = await callAnthropic(apiKey, guardedMessages, config, model);
-    } else {
-      text = await callOpenAICompatible(PROVIDER_ENDPOINTS.xai, apiKey, guardedMessages, config, model);
-    }
-  }
-
-  // Track cost
-  trackCost(provider, model, inputText, text, 'callProvider');
-
-  // Sanitize output with DOMPurify
-  const sanitizedText = sanitizeAIOutput(text);
-
-  // Validate response structure with Zod
-  const response: ProviderResponse = { text: sanitizedText, provider, model };
-  const validated = validateProviderResponse(response);
-
-  return validated || response;
 }
 
-// --- Provider Test Endpoints ---
+// --- Available models and connection test ---
+
+interface ConnectionResult {
+  ok: boolean;
+  error?: string;
+  /** Models that the key may use. Kept in memory only. */
+  models?: string[];
+}
+
+interface Credentials {
+  apiKey?: string;
+  ollamaEndpoint?: string;
+}
+
+function modelListOf(provider: HttpProvider, { apiKey = '', ollamaEndpoint }: Credentials): Target {
+  switch (provider) {
+    case 'ollama': return { url: `${ollamaEndpoint || DEFAULT_OLLAMA}/api/tags`, headers: {} };
+    case 'xai': return { url: 'https://api.x.ai/v1/models', headers: { Authorization: `Bearer ${apiKey}` } };
+    case 'anthropic': return { url: 'https://api.anthropic.com/v1/models?limit=1000', headers: anthropicHeaders(apiKey) };
+  }
+}
+
+/** Listing the models proves that a key works, without naming a model and without costs. */
+async function testHttpProvider(provider: HttpProvider, credentials: Credentials): Promise<ConnectionResult> {
+  if (provider !== 'ollama' && !credentials.apiKey) return { ok: false, error: 'NO_KEY' };
+  const { url, headers } = modelListOf(provider, credentials);
+  const resp = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(10000) });
+  if (resp.ok) return { ok: true, models: modelIds(provider, await resp.json()) };
+  return { ok: false, error: resp.status === 401 ? 'INVALID_KEY' : `HTTP_${resp.status}` };
+}
+
+function testLocalProvider(): ConnectionResult {
+  return getLocalFallbackStatus().available ? { ok: true } : { ok: false, error: 'WEBASSEMBLY_NOT_SUPPORTED' };
+}
 
 export async function testProviderConnection(
   provider: AIProvider,
   apiKey?: string,
   ollamaEndpoint?: string
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<ConnectionResult> {
   try {
-    if (provider === 'gemini') {
-      if (!apiKey) return { ok: false, error: 'NO_KEY' };
-      return secureApiKeyService.testApiKey(apiKey);
+    switch (provider) {
+      case 'gemini': return apiKey ? await secureApiKeyService.testApiKey(apiKey) : { ok: false, error: 'NO_KEY' };
+      case 'local': return testLocalProvider();
+      case 'chrome': return await testChromeBuiltInConnection('en');
+      default: return await testHttpProvider(provider, { apiKey, ollamaEndpoint });
     }
-
-    if (provider === 'ollama') {
-      const baseUrl = ollamaEndpoint || 'http://localhost:11434';
-      const resp = await fetch(`${baseUrl}/api/tags`, {
-        method: 'GET',
-        signal: AbortSignal.timeout(5000),
-      });
-      return resp.ok ? { ok: true } : { ok: false, error: `HTTP_${resp.status}` };
-    }
-
-    if (provider === 'xai') {
-      if (!apiKey) return { ok: false, error: 'NO_KEY' };
-      const resp = await fetch('https://api.x.ai/v1/models', {
-        method: 'GET',
-        headers: { 'Authorization': `Bearer ${apiKey}` },
-        signal: AbortSignal.timeout(10000),
-      });
-      return resp.ok ? { ok: true } : { ok: false, error: resp.status === 401 ? 'INVALID_KEY' : `HTTP_${resp.status}` };
-    }
-
-    if (provider === 'anthropic') {
-      if (!apiKey) return { ok: false, error: 'NO_KEY' };
-      // Anthropic doesn't have a pure /models endpoint that works with just an API key easily,
-      // so we send a minimal request to validate the key
-      const resp = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true',
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 1,
-          messages: [{ role: 'user', content: 'Hi' }],
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (resp.ok || resp.status === 200) return { ok: true };
-      if (resp.status === 401) return { ok: false, error: 'INVALID_KEY' };
-      return { ok: false, error: `HTTP_${resp.status}` };
-    }
-
-    if (provider === 'local') {
-      const status = getLocalFallbackStatus();
-      return status.available ? { ok: true } : { ok: false, error: 'WEBASSEMBLY_NOT_SUPPORTED' };
-    }
-
-    if (provider === 'chrome') {
-      return testChromeBuiltInConnection('en');
-    }
-
-    return { ok: false, error: 'UNKNOWN_PROVIDER' };
   } catch {
     return { ok: false, error: 'NETWORK_ERROR' };
   }
 }
 
+const storedKey = {
+  gemini: () => secureApiKeyService.getApiKey(),
+  xai: () => secureApiKeyService.getProviderKey('xai'),
+  anthropic: () => secureApiKeyService.getProviderKey('anthropic'),
+};
+
+async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Credentials): Promise<string[] | null> {
+  const { models = [] } = await testProviderConnection(provider, apiKey, ollamaEndpoint);
+  return models.length > 0 ? models : null;
+}
+
+/** The models available to the user right now, or null if that is not known. */
+export async function listAvailableModels(provider: AIProvider, ollamaEndpoint?: string): Promise<string[] | null> {
+  if (provider === 'local' || provider === 'chrome') return null;
+  if (provider === 'ollama') return listModels(provider, { ollamaEndpoint });
+  const apiKey = await storedKey[provider]();
+  return apiKey ? listModels(provider, { apiKey }) : null;
+}

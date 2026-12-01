@@ -50,7 +50,7 @@ function toOrchestrationConfig(args: AnalyzeTheoryArgs): AIRequestConfig {
 
 function mapAiError(error: unknown) {
   const err = error as Error;
-  if (err.message?.includes('API key') || err.message?.includes('permission')) {
+  if (/API key|permission|PROVIDER_(MODEL_NOT_FOUND|REFUSED|TRUNCATED)/.test(err.message ?? '')) {
     retry.fail({ message: err.message, stack: err.stack, code: err.name });
   }
   return { error: { message: err.message, stack: err.stack, code: err.name } };

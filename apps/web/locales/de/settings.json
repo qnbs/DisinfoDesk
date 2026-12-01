@@ -42,7 +42,6 @@
   "labels": {
     "modelSelect": "Modell",
     "temp": "Temperatur",
-    "reasoningBudget": "Reasoning-Budget (Tokens)",
     "currentSafetyProtocol": "Aktuelles Sicherheitsprotokoll",
     "activeCore": "Aktiver Kern",
     "synapticConfiguration": "Synaptische Konfiguration",
@@ -136,7 +135,8 @@
     "appVersion": "VERSION",
     "storedRecords": "GESPEICHERTE EINTRÄGE",
     "storageUsage": "BELEGTER SPEICHER",
-    "notAvailable": "nicht verfügbar"
+    "notAvailable": "nicht verfügbar",
+    "reasoningEffort": "Denkaufwand"
   },
   "models": {
     "flash": {
@@ -218,7 +218,16 @@
     "localAvailable": "WebAssembly-Laufzeit bereit — Modelle werden beim ersten Aufruf geladen (~200 MB).",
     "localUnavailable": "Lokale Inferenz nicht verfügbar (WebAssembly oder Worker fehlt).",
     "advancedParams": "Erweiterte KI-Parameter",
-    "entropyFormat": "{{value}}% Entropy"
+    "modelReplaced": "Das Modell {{from}} wird vom Anbieter nicht mehr angeboten und wurde durch {{to}} ersetzt.",
+    "price": "{{input}} $ Eingabe, {{output}} $ Ausgabe je Million Token (Stand {{date}})",
+    "notAvailable": "Für deinen Schlüssel oder deine Installation nicht verfügbar",
+    "otherModels": "Weitere Modelle, die dein Schlüssel oder deine Installation anbietet",
+    "otherModelsNone": "Keines ausgewählt",
+    "effort": {
+      "low": "niedrig",
+      "medium": "mittel",
+      "high": "hoch"
+    }
   },
   "backup": {
     "never": "Nie",

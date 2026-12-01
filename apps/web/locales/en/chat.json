@@ -35,5 +35,12 @@
   "sessionSaved": "Session encrypted and archived.",
   "sessionSaveFailed": "Save failed.",
   "statusReady": "READY",
-  "verdictNote": "Assessment by an AI model, not verified"
+  "verdictNote": "Assessment by an AI model, not verified",
+  "verdicts": {
+    "TRUE": "TRUE",
+    "FALSE": "FALSE",
+    "MISLEADING": "MISLEADING",
+    "UNVERIFIED": "UNVERIFIED",
+    "DOCUMENTED": "DOCUMENTED"
+  }
 }

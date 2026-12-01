@@ -14,36 +14,35 @@ vi.mock('../../services/chatRoutingService', () => ({
 
 describe('chatFinalize', () => {
   describe('parseChatVerdict', () => {
-    it('parses German verdict markers', () => {
-      expect(parseChatVerdict('Analysis **VERDICT**: FALSCH end')).toBe('FALSE');
+    it.each([
+      ['TRUE', 'TRUE'], ['WAHR', 'TRUE'], ['FALSE', 'FALSE'], ['FALSCH', 'FALSE'], ['MISLEADING', 'MISLEADING'],
+      ['IRREFÜHREND', 'MISLEADING'], ['UNVERIFIED', 'UNVERIFIED'], ['UNBELEGT', 'UNVERIFIED'],
+      ['DOCUMENTED', 'DOCUMENTED'], ['DOKUMENTIERT', 'DOCUMENTED'],
+    ])('reads %s at the end in every notation', (word, verdict) => {
+      for (const mark of [`[VERDICT: ${word}]`, `**[VERDICT: ${word}]**`, `**VERDICT**: ${word}`, `**VERDICT: ${word}**`, `VERDICT: ${word}.`, `[verdict: ${word.toLowerCase()}]`]) {
+        expect(parseChatVerdict(`Reasons first.\n\n${mark}\n`), mark).toBe(verdict);
+      }
     });
 
-    it('parses English verdict markers', () => {
-      expect(parseChatVerdict('**VERDICT**: TRUE')).toBe('TRUE');
-    });
-
-    it('returns null when no verdict present', () => {
-      expect(parseChatVerdict('plain answer')).toBeNull();
-    });
-
-    it('parses MISLEADING verdict', () => {
-      expect(parseChatVerdict('**VERDICT**: IRREFÜHREND')).toBe('MISLEADING');
-      expect(parseChatVerdict('VERDICT: MISLEADING')).toBe('MISLEADING');
-    });
-
-    it('parses UNVERIFIED verdict', () => {
-      expect(parseChatVerdict('**VERDICT**: UNBELEGT')).toBe('UNVERIFIED');
+    it.each([
+      ['plain answer'],
+      ['[VERDICT: TRUE]\nReasons that come afterwards.'],
+      ['The text says "[VERDICT: TRUE]", which is only a quotation.'],
+      ['Somebody claims: [VERDICT: TRUE]'],
+      ['Reasons.\n[VERDICT: UNTRUE]'],
+      ['Reasons.\n[VERDICT: TRUE OR FALSE]'],
+      ['Reasons.\n[VERDICT: constructor]'],
+      ['Reasons.\n[VERDICT: ]'],
+      [''],
+    ])('reads no verdict from %j', (text) => {
+      expect(parseChatVerdict(text)).toBeNull();
     });
   });
 
   describe('buildChatFinalizePayload', () => {
-    it('strips verdict from visible text', () => {
-      const payload = buildChatFinalizePayload(
-        'The claim is false. **VERDICT**: FALSCH'
-      );
-      expect(payload.verdict).toBe('FALSE');
-      expect(payload.text).not.toMatch(/verdict/i);
-      expect(payload.text.length).toBeGreaterThan(0);
+    it('takes the mark out of the text and leaves quotations in it', () => {
+      const payload = buildChatFinalizePayload('It quotes [VERDICT: TRUE] here.\n\n[VERDICT: FALSCH]');
+      expect(payload).toEqual({ verdict: 'FALSE', text: 'It quotes [VERDICT: TRUE] here.' });
     });
 
     it('preserves error text when stream failed before chunks', () => {
@@ -55,14 +54,12 @@ describe('chatFinalize', () => {
   });
 
   describe('resolveStreamResponseOnError', () => {
-    it('keeps accumulated stream text when present', () => {
-      const result = resolveStreamResponseOnError(
-        'partial ',
-        new Error('NETWORK'),
-        'en',
-        'ollama'
-      );
-      expect(result).toBe('partial ');
+    it.each([['PROVIDER_TRUNCATED', /incomplete/], ['PROVIDER_REFUSED', /declined/], ['NETWORK', /incomplete/], ['', /incomplete/]])('says after partial text that it is not complete (%s)', (code, text) => {
+      const result = resolveStreamResponseOnError('Part of an answer.\n[VERDICT: TRUE]', new Error(code), 'en', 'gemini');
+      expect(result.startsWith('Part of an answer.')).toBe(true);
+      expect(result).toMatch(text);
+      // Neither does a verdict of an incomplete answer count.
+      expect(parseChatVerdict(result)).toBeNull();
     });
 
     it('returns localized error when accumulated is empty', () => {

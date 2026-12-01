@@ -10,7 +10,8 @@ import type {
 } from '../types/chrome-ai';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
-import { buildDrVeritasSystemInstruction, translate } from '../i18n/translate';
+import { translate } from '../i18n/translate';
+import { chatInstruction, chatMessage } from './prompts';
 
 export type ChromeModelId = 'chrome-gemini-nano' | 'chrome-gemini-nano-multilingual';
 
@@ -186,14 +187,14 @@ function buildConversationPrompt(
   language: Language,
   contextBrief?: string
 ): string {
-  const lines: string[] = [buildDrVeritasSystemInstruction(language, contextBrief), ''];
+  const lines: string[] = [chatInstruction(language, contextBrief), ''];
   const roleUser = translate('services.prompts.roleUser', {}, language);
   const roleDr = translate('services.prompts.roleDrVeritas', {}, language);
   history.forEach((msg, i) => {
     const role = i % 2 === 0 ? roleUser : roleDr;
-    lines.push(`${role}: ${msg}`);
+    lines.push(`${role}: ${i % 2 === 0 ? chatMessage(msg) : msg}`);
   });
-  lines.push(`${roleUser}: ${userMessage}`);
+  lines.push(`${roleUser}: ${chatMessage(userMessage)}`);
   lines.push(`${roleDr}:`);
   return lines.join('\n');
 }

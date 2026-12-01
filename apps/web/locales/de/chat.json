@@ -35,5 +35,12 @@
   "sessionSaved": "Sitzung verschlüsselt und archiviert.",
   "sessionSaveFailed": "Speichern fehlgeschlagen.",
   "statusReady": "BEREIT",
-  "verdictNote": "Einschätzung eines KI-Modells, nicht geprüft"
+  "verdictNote": "Einschätzung eines KI-Modells, nicht geprüft",
+  "verdicts": {
+    "TRUE": "WAHR",
+    "FALSE": "FALSCH",
+    "MISLEADING": "IRREFÜHREND",
+    "UNVERIFIED": "UNBELEGT",
+    "DOCUMENTED": "DOKUMENTIERT"
+  }
 }

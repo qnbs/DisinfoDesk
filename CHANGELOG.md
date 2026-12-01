@@ -18,6 +18,7 @@ never stored (see Fixed).
 
 ### Security
 
+- Text of users is delimited in every prompt and cannot imitate the delimiters ([#314]).
 - The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
   Hugging Face and OpenAI ([#313]).
 - Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of
@@ -47,6 +48,12 @@ never stored (see Fixed).
 
 ### Changed
 
+- Analyses no longer presuppose a result. They list the claims, what speaks for and against them, what experts say and what
+  is unknown, with a strength of the evidence that is marked as the estimate of a model. Analyses of the earlier method say
+  so ([#314]).
+- The chat gives reasons before a verdict, knows "documented" as a verdict, and says when an answer was cut off ([#314]).
+- Sources are listed only if a search returned them ([#314]).
+- Satire carries the mark "SATIRE · AI-GENERATED" in its text; pictures are asked not to look like photographs ([#314]).
 - The app loads 58 % less JavaScript at the start, measured before compression: 1.04 instead of 2.48 MB. Charts, PDF
   export and the Gemini SDK are loaded when they are needed ([#301]).
 - The privacy notice states what providers and GitHub receive, what the encryption does not protect against, and that
@@ -200,3 +207,4 @@ commits is open ([#293]).
 [#300]: https://github.com/qnbs/DisinfoDesk/pull/300
 [#301]: https://github.com/qnbs/DisinfoDesk/pull/301
 [#313]: https://github.com/qnbs/DisinfoDesk/pull/313
+[#314]: https://github.com/qnbs/DisinfoDesk/pull/314

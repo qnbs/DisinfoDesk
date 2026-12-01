@@ -8,8 +8,11 @@ import {
   aiConfigFromSettings,
 } from '../services/aiOrchestrationService';
 import {
-  ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Video, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download
+  ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Video, FileKey, GitBranch, Edit3, BookOpen, Quote, Clock, RefreshCw, MessageSquare, Download
 } from 'lucide-react';
+import { analysisFindings } from '../utils/analysisFindings';
+import { EvidenceParts } from './EvidenceParts';
+import { EvidenceSummary } from './EvidenceSummary';
 import { ShareButton } from './ShareButton';
 import { namedProviderError } from '../utils/providerErrors';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -255,6 +258,7 @@ const useTheoryDetailLogic = () => {
   );
 
   const [details, setDetails] = useState<ITheoryDetail | null>(null);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [imageLoading, setImageLoading] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -298,6 +302,7 @@ const useTheoryDetailLogic = () => {
   const fetchDetails = useCallback(async (force = false) => {
       if (!theory) return;
       setLoading(true);
+      setFailed(false);
       if (force) setDetails(null); 
       
       try {
@@ -313,20 +318,14 @@ const useTheoryDetailLogic = () => {
         setDetails(result);
         if (force) showToast('Analysis refreshed successfully', 'success');
       } catch (error) {
-        showToast(namedProviderError((error as Error).message, language) ?? 'Failed to analyze theory. AI service may be busy.', 'error');
+        showToast(namedProviderError((error as Error).message, language) ?? t('evidence.failed'), 'error');
         dispatch(addLog({ message: `Analysis Error: ${(error as Error).message}`, type: 'error' }));
-        setDetails({
-            ...theory,
-            fullDescription: "Analysis unavailable due to network or service error.",
-            originStory: "-",
-            debunking: "-",
-            scientificConsensus: "-",
-            sources: []
-        });
+        setDetails(null);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
-  }, [theory, language, settings, showToast, dispatch]);
+  }, [theory, language, settings, showToast, dispatch, t]);
 
   useEffect(() => {
     if (theory) {
@@ -385,7 +384,7 @@ const useTheoryDetailLogic = () => {
     const handleExportReport = () => {
         if (!theory || !details) return;
 
-        const findings = [details.scientificConsensus, details.debunking].filter(Boolean);
+        const findings = analysisFindings(details, t);
         const disclaimer = t('detail.reportDisclaimer');
 
         downloadFactCheckReport({
@@ -412,6 +411,7 @@ const useTheoryDetailLogic = () => {
   return {
     theory,
     details,
+    failed,
     loading,
     imageLoading,
     generatedImage,
@@ -488,12 +488,24 @@ const TabNavigation: React.FC = () => {
     );
 };
 
+/** A failure is no analysis, so nothing that could be taken for one is shown. */
+const AnalysisFailed: React.FC = () => {
+    const { t, handleRefreshAnalysis } = useTheoryDetail();
+    return (
+        <Card className="lg:col-span-2 p-6 space-y-4">
+            <p role="alert" className="text-slate-200">{t('evidence.failed')}</p>
+            <Button variant="secondary" onClick={handleRefreshAnalysis}>{t('evidence.retry')}</Button>
+        </Card>
+    );
+};
+
 const AnalysisContent: React.FC = () => {
-    const { details, t, loading } = useTheoryDetail();
+    const { details, failed, t, loading } = useTheoryDetail();
     if (loading) return <div className="lg:col-span-2 min-h-[600px] flex items-center justify-center"><GenerationHUD mode="ANALYSIS" isVisible={true} className="w-full h-96" /></div>;
-    if (!details) return null;
+    if (!details) return failed ? <AnalysisFailed /> : null;
     return (
         <div className="lg:col-span-2 space-y-8 animate-fade-in">
+            <EvidenceSummary detail={details} />
             <Card variant="glass" className="p-6 md:p-8 relative border-t-4 border-t-accent-cyan bg-slate-900/40">
                 <div className="absolute top-6 right-6 opacity-10 text-accent-cyan pointer-events-none"><Quote size={80} /></div>
                 <h3 className="flex items-center text-white text-lg font-bold mb-6 uppercase tracking-widest font-display"><BookOpen className="mr-3 text-accent-cyan" size={20} /> {t('detail.theory')}</h3>
@@ -507,16 +519,7 @@ const AnalysisContent: React.FC = () => {
                     <p className="text-slate-400 text-sm md:text-base leading-relaxed whitespace-pre-wrap">{details.originStory}</p>
                 </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card variant="solid" className="p-6 bg-emerald-950/20 border-emerald-500/20 hover:border-emerald-500/40 transition-colors">
-                    <h3 className="flex items-center text-emerald-400 font-bold mb-4 text-xs uppercase tracking-widest"><CheckCircle2 size={16} className="mr-2" /> {t('detail.consensus')}</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{details.scientificConsensus}</p>
-                </Card>
-                <Card variant="solid" className="p-6 bg-red-950/20 border-red-500/20 hover:border-red-500/40 transition-colors">
-                    <h3 className="flex items-center text-red-400 font-bold mb-4 text-xs uppercase tracking-widest"><AlertTriangle size={16} className="mr-2" /> {t('detail.refutation')}</h3>
-                    <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{details.debunking}</p>
-                </Card>
-            </div>
+            <EvidenceParts detail={details} />
             <AIDisclaimer />
         </div>
     );

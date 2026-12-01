@@ -1,0 +1,41 @@
+{
+  "claims": "Was behauptet wird",
+  "tierLabel": "Stärke der Belege nach Angabe des Modells",
+  "origin": "Einschätzung eines KI-Modells ({{model}}, {{provider}}). Niemand hat sie geprüft.",
+  "retrieved": "Das Modell hat eine Suche benutzt. Die gefundenen Seiten stehen unter den Quellen; ob sie den Text stützen, wurde nicht geprüft.",
+  "notRetrieved": "Das Modell hat nichts nachgeschlagen. Es antwortet aus dem, was es gespeichert hat, und das kann veraltet oder falsch sein.",
+  "retrievalUnknown": "Ob das Modell etwas nachgeschlagen hat, ist nicht bekannt.",
+  "failed": "Die Analyse konnte nicht erstellt werden.",
+  "retry": "Erneut versuchen",
+  "outdated": "Mit einer früheren Methode erstellt, die ein Ergebnis voraussetzte. Aktualisiere die Analyse, um sie zu wiederholen.",
+  "evidenceFor": "Was dafür spricht",
+  "evidenceAgainst": "Was dagegen spricht",
+  "experts": "Was Fachleute sagen",
+  "uncertainty": "Was unbekannt ist",
+  "tiers": {
+    "STRONG": {
+      "label": "Stark",
+      "text": "Unabhängige, verlässliche Belege stützen die Behauptungen."
+    },
+    "LIMITED": {
+      "label": "Begrenzt",
+      "text": "Einige verlässliche Belege stützen die Behauptungen; wichtige Lücken bleiben."
+    },
+    "WEAK": {
+      "label": "Schwach",
+      "text": "Es gibt wenige oder unzuverlässige Belege."
+    },
+    "CONTRADICTED": {
+      "label": "Widersprochen",
+      "text": "Verlässliche Belege sprechen gegen die Behauptungen."
+    },
+    "DOCUMENTED": {
+      "label": "Dokumentiert",
+      "text": "Dokumente, Gerichte, Untersuchungen oder Eingeständnisse belegen die Behauptungen."
+    },
+    "INSUFFICIENT": {
+      "label": "Keine Einschätzung",
+      "text": "Die Behauptungen lassen sich nicht einschätzen, oder ihre Teile unterscheiden sich zu sehr für einen Wert."
+    }
+  }
+}

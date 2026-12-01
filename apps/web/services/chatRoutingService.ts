@@ -7,7 +7,8 @@ import { callProvider, type ProviderChatMessage } from './aiProviderService';
 import { streamChromeBuiltInChat, resetChromeSession, type ChromeModelId } from './chromeBuiltInService';
 import { guardPromptInput } from './aiGuardService';
 import { validateChatResponse } from './aiValidationSchemas';
-import { buildDrVeritasSystemInstruction, translate } from '../i18n/translate';
+import { translate } from '../i18n/translate';
+import { chatInstruction, chatMessage } from './prompts';
 import { namedProviderError } from '../utils/providerErrors';
 
 export interface ChatRouteConfig {
@@ -29,15 +30,15 @@ function historyToMessages(
   contextBrief?: string
 ): ProviderChatMessage[] {
   const messages: ProviderChatMessage[] = [
-    { role: 'system', content: buildDrVeritasSystemInstruction(language, contextBrief) },
+    { role: 'system', content: chatInstruction(language, contextBrief) },
   ];
   history.forEach((msg, i) => {
     messages.push({
       role: i % 2 === 0 ? 'user' : 'assistant',
-      content: msg,
+      content: i % 2 === 0 ? chatMessage(msg) : msg,
     });
   });
-  messages.push({ role: 'user', content: userMessage });
+  messages.push({ role: 'user', content: chatMessage(userMessage) });
   return messages;
 }
 

@@ -18,7 +18,7 @@ export interface Message {
   role: 'user' | 'model';
   text: string;
   isStreaming?: boolean;
-  verdict?: 'TRUE' | 'FALSE' | 'MISLEADING' | 'UNVERIFIED' | null;
+  verdict?: 'TRUE' | 'FALSE' | 'MISLEADING' | 'UNVERIFIED' | 'DOCUMENTED' | null;
   timestamp?: number;
 }
 

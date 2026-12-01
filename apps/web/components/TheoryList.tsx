@@ -508,7 +508,6 @@ const HeaderSection: React.FC = React.memo(() => {
                 title={t('list.title')}
                 subtitle={t('list.secureAccessSubtitle')}
                 icon={Cloud}
-                visualizerState="BUSY"
                 actions={
                   <div className="flex gap-2">
                     <input type="file" accept=".json" ref={fileInputRef} onChange={handleImport} className="hidden" />

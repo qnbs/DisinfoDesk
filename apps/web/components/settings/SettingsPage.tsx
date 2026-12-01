@@ -145,8 +145,6 @@ export const Settings: React.FC = () => {
           title={t('settings.headerTitle')}
           subtitle={t('settings.headerSubtitle')}
           icon={SettingsIcon}
-          status={t('settings.headerStatus')}
-          visualizerState="IDLE"
         />
 
         <Card className="min-h-[600px] flex flex-col md:flex-row p-0 overflow-hidden bg-slate-950/80 backdrop-blur-xl border-slate-800 shadow-2xl relative mt-6">

@@ -607,8 +607,6 @@ export const SatireGenerator: React.FC = () => {
                     title={logic.t('satire.pageTitle')}
                     subtitle={logic.t('satire.pageSubtitle')}
                     icon={Globe}
-                    status={logic.t('satire.pageStatus')}
-                    statusColor="bg-red-500"
                 />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative min-h-[600px]">

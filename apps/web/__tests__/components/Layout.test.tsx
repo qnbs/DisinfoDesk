@@ -1,0 +1,141 @@
+/** Navigation: everything is reachable, nothing is invented, nothing is recorded (#306). */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { configureStore } from '@reduxjs/toolkit';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n/init';
+import { Layout } from '@/components/Layout';
+import { MOBILE_PAGES, NAV_GROUPS } from '@/components/layout/navigation';
+import { APP_VERSION } from '@/config/appInfo';
+import { PRIVACY_POLICY_VERSION } from '@/config/system';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import deLayout from '@/locales/de/layout.json';
+import deNav from '@/locales/de/nav.json';
+import enLayout from '@/locales/en/layout.json';
+import enNav from '@/locales/en/nav.json';
+import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
+import theoriesReducer from '@/store/slices/theoriesSlice';
+import uiReducer from '@/store/slices/uiSlice';
+import type { Language } from '@/types';
+
+vi.mock('@/components/OmniSearch', () => ({ OmniSearch: () => null }));
+vi.mock('@/components/ui/WhatsNewModal', () => ({ WhatsNewModal: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <p>news</p> : null) }));
+vi.mock('@/utils/safeStorage', () => ({ readItem: () => APP_VERSION, writeItem: vi.fn() }));
+
+const TEXTS = { de: { nav: deNav, layout: deLayout }, en: { nav: enNav, layout: enLayout } };
+const PAGES = NAV_GROUPS.flatMap(({ pages }) => pages);
+const makeStore = () => configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
+let store: ReturnType<typeof makeStore>;
+
+async function open(language: Language, consent = true) {
+  await i18n.changeLanguage(language);
+  store = makeStore();
+  store.dispatch(setLanguage(language));
+  if (consent) {
+    for (const [key, value] of [['hasSeenOnboarding', true], ['hasAgeConsent', true], ['hasAcceptedPrivacy', true], ['acceptedPrivacyVersion', PRIVACY_POLICY_VERSION]] as const) {
+      store.dispatch(updateSetting({ key, value }));
+    }
+  }
+  await act(async () => void render(
+    <Provider store={store}><LanguageProvider>
+      <MemoryRouter><Routes><Route element={<Layout />}><Route path="*" element={<p>page content</p>} /></Route></Routes></MemoryRouter>
+    </LanguageProvider></Provider>,
+  ));
+}
+const main = (language: Language) => within(screen.getByRole('navigation', { name: TEXTS[language].layout.mainNavigation }));
+
+let isOnline = true;
+const connect = (state: boolean) => act(() => {
+  isOnline = state;
+  window.dispatchEvent(new Event(state ? 'online' : 'offline'));
+});
+
+beforeEach(() => {
+  isOnline = true;
+  vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => isOnline);
+});
+afterEach(cleanup);
+
+describe('navigation', () => {
+  it('contains every page that can be opened without an id or a link', () => {
+    const app = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf-8');
+    const routes = [...app.matchAll(/path: "([\w-]+)"/g)].map(([, path]) => `/${path}`).filter((path) => path !== '/shared');
+    expect(PAGES.map(({ path }) => path).sort()).toEqual(['/', ...routes].sort());
+  });
+
+  it('lists no page twice, and offers known ones in the bar of small screens', () => {
+    expect(new Set(PAGES.map(({ path }) => path)).size).toBe(PAGES.length);
+    for (const id of MOBILE_PAGES) expect(PAGES.map((page) => page.id)).toContain(id);
+  });
+});
+
+describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
+  const { nav, layout } = TEXTS[language];
+
+  it('shows all pages in named groups', async () => {
+    await open(language);
+    for (const { id, pages } of NAV_GROUPS) {
+      const group = main(language).getByRole('group', { name: layout.groups[id] });
+      expect(within(group).getAllByRole('link').map(({ textContent }) => textContent?.trim())).toEqual(pages.map((page) => nav[page.id]));
+    }
+  });
+
+  it('marks the current page for screen readers', async () => {
+    await open(language);
+    const link = main(language).getByRole('link', { name: nav.factcheck });
+    expect(link).not.toHaveAttribute('aria-current');
+    await act(async () => void fireEvent.click(link));
+    expect(link).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('records no visits', async () => {
+    await open(language);
+    await act(async () => void fireEvent.click(main(language).getByRole('link', { name: nav.archive })));
+    expect(store.getState().settings.logs).toEqual([]);
+  });
+
+  it('can be skipped', async () => {
+    await open(language);
+    expect(screen.getByRole('link', { name: layout.skip })).toHaveAttribute('href', '#main-content');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+  });
+
+  it('says in this language that there is no connection', async () => {
+    await open(language);
+    expect(screen.queryByText(layout.offline)).toBeNull();
+    connect(false);
+    expect(screen.getByRole('status')).toHaveTextContent(layout.offline);
+    connect(true);
+    expect(screen.queryByText(layout.offline)).toBeNull();
+  });
+
+  it('hides the menu of small screens from everybody while it is closed', async () => {
+    await open(language);
+    const toggle = screen.getByRole('button', { name: layout.openMenu });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(screen.getByRole('button', { name: layout.closeMenu })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: layout.openMenu })).toBeInTheDocument();
+  });
+
+  it('opens the search with the keyboard', async () => {
+    await open(language);
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(store.getState().ui.isSearchOpen).toBe(true);
+  });
+
+  it('shows no page without consent', async () => {
+    await open(language, false);
+    expect(screen.queryByText('page content')).toBeNull();
+  });
+
+  it('invents no status', async () => {
+    await open(language);
+    expect(JSON.stringify([nav, layout])).not.toMatch(/uplink|protokoll|protocol|system|modul|matrix|bedroh|threat|tresor|vault|debunk|labor\b|lab\b/i);
+    expect(document.body.textContent).not.toMatch(/BYOK|NO_KEY|CACHE_MODE|PHYSICS/);
+  });
+});

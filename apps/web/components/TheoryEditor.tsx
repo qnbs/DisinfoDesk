@@ -325,8 +325,7 @@ const EditorHeader: React.FC = () => {
             title={existingTheory ? t('editor.titleEdit') : t('editor.titleNew')}
             subtitle={t('editor.subtitle')}
             icon={Edit3}
-            status={touched ? "UNCOMMITTED CHANGES" : "READY"}
-            statusColor={touched ? "bg-yellow-500" : "bg-green-500"}
+            status={touched ? t('editor.unsaved') : undefined}
             actions={
                 <div className="flex gap-2">
                     <Button variant="ghost" onClick={handleCancel} icon={<X size={16} />}>

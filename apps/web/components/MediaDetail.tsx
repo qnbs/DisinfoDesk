@@ -93,7 +93,7 @@ const COMPLEXITY_COLORS: Record<MediaItem['complexity'], string> = {
 };
 
 const MediaDetailHeader: React.FC = () => {
-    const { item, loading, onBack, onExportReport, t } = useMediaDetail();
+    const { item, onBack, onExportReport, t } = useMediaDetail();
     if (!item) return null;
 
     return (
@@ -101,8 +101,6 @@ const MediaDetailHeader: React.FC = () => {
             title={t('mediaPage.detail.databaseTitle')}
             subtitle={`${t('mediaPage.detail.filePrefix')}: ${item.id.toUpperCase()}`}
             icon={Clapperboard}
-            status={t('mediaPage.detail.decoding')}
-            statusColor={loading ? "bg-yellow-500" : "bg-green-500"}
             actions={
                 <div className="flex items-center gap-2">
                     <Button variant="secondary" onClick={onExportReport} size="sm" icon={<Download size={14} />}>

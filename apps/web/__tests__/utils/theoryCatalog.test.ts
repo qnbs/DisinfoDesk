@@ -5,7 +5,6 @@ import {
   getDangerLevelsForLanguage,
   getDefaultCategory,
   getDefaultDangerLevel,
-  getCriticalDangerLevels,
 } from '../../utils/theoryCatalog';
 import { Category, CategoryEn, DangerLevel, DangerLevelEn } from '../../types';
 
@@ -30,14 +29,5 @@ describe('theoryCatalog', () => {
     expect(getDefaultCategory('en')).toBe(CategoryEn.MODERN_MYTHS);
     expect(getDefaultDangerLevel('de')).toBe(DangerLevel.LOW);
     expect(getDefaultDangerLevel('en')).toBe(DangerLevelEn.LOW);
-  });
-
-  it('includes critical danger levels from both locales', () => {
-    expect(getCriticalDangerLevels()).toEqual([
-      DangerLevel.HIGH,
-      DangerLevel.EXTREME,
-      DangerLevelEn.HIGH,
-      DangerLevelEn.EXTREME,
-    ]);
   });
 });

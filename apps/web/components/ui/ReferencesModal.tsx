@@ -39,7 +39,6 @@ export const ReferencesModal: React.FC<ReferencesModalProps> = ({ isOpen, onClos
       >
         <div className="p-4 md:p-5 border-b border-slate-800 flex items-center justify-between">
           <div>
-            <div className="text-xs font-mono uppercase tracking-wider text-slate-500">{t('detail.sourceMatrix')}</div>
             <h3 className="text-lg font-bold text-white">{title}</h3>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} icon={<X size={14} />}>

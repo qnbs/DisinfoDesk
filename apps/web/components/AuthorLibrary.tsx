@@ -354,7 +354,7 @@ const useAuthorLibraryLogic = () => {
 
     return {
         t, language, searchTerm, setSearchTerm, viewMode, setViewMode, activeCategory, setActiveCategory,
-        displayAuthors, filteredAuthors, totalCount: filteredAuthors.length, hasMore: visibleCount < filteredAuthors.length,
+        displayAuthors, filteredAuthors, hasMore: visibleCount < filteredAuthors.length,
         handleLoadMore: () => setVisibleCount(p => p + 12),
         allFocusAreas, onNavigateToDetail,
         handleTagClick: (tag: string) => { setSearchTerm(tag); window.scrollTo({top:0, behavior:'smooth'}); },
@@ -378,15 +378,13 @@ const AuthorLibraryProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 // --- 3. Main Sections ---
 
 const LibraryHeader: React.FC = React.memo(() => {
-    const { t, searchTerm, setSearchTerm, viewMode, setViewMode, activeCategory, setActiveCategory, totalCount, categoryConfig } = useAuthorLibrary();
+    const { t, searchTerm, setSearchTerm, viewMode, setViewMode, activeCategory, setActiveCategory, categoryConfig } = useAuthorLibrary();
     
     return (
         <PageHeader 
             title={t('authors.title')}
             subtitle={t('authors.subtitle')}
             icon={Feather}
-            status={`${totalCount} ${t('authors.indexed')}`}
-            visualizerState="IDLE"
             actions={
                 <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
                     <button onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} className={`p-2 rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><LayoutGrid size={16} /></button>

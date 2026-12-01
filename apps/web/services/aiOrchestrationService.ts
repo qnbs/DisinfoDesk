@@ -104,6 +104,13 @@ async function analyzeTheoryViaProviders(
   return toTheoryDetail(theory, result);
 }
 
+/** The stored analysis in this language, or null. Never asks a provider. */
+export async function storedAnalysis(theoryId: string, language: Language): Promise<TheoryDetail | null> {
+  const stored = await dbService.getAnalysis(theoryId);
+  if (stored?.language !== language) return null;
+  return { ...stored.data, sources: normalizeSources(stored.data.sources) };
+}
+
 /**
  * Analyze a theory using the configured AI provider.
  */
@@ -113,14 +120,8 @@ export async function analyzeTheoryRouted(
   config: AIRequestConfig
 ): Promise<TheoryDetail> {
   if (!config.forceRefresh) {
-    try {
-      const cached = await dbService.getAnalysis(theory.id);
-      if (cached && cached.language === language) {
-        return { ...cached.data, sources: normalizeSources(cached.data.sources) };
-      }
-    } catch {
-      /* ignore */
-    }
+    const stored = await storedAnalysis(theory.id, language).catch(() => null);
+    if (stored) return stored;
   }
 
   if (config.provider === 'gemini') {

@@ -558,7 +558,6 @@ export const ViralAnalysis: React.FC = () => {
     }, []);
 
     // Derived Status
-    const status = rValue < 1 ? 'CONTAINED' : rValue < 3 ? 'SPREADING' : 'VIRAL';
     const statusColor = rValue < 1 ? 'text-green-500' : rValue < 3 ? 'text-yellow-500' : 'text-red-500';
 
     return (
@@ -567,9 +566,6 @@ export const ViralAnalysis: React.FC = () => {
                 title={t('viralPage.title')}
                 subtitle={t('viralPage.subtitle')}
                 icon={Network}
-                status={status}
-                statusColor={rValue < 1 ? 'bg-green-500' : rValue < 3 ? 'bg-yellow-500' : 'bg-red-500'}
-                visualizerState="BUSY"
                 actions={
                     <div className="flex gap-2">
                         <Button variant="ghost" onClick={handleUndo} disabled={!canUndo} icon={<Undo size={16}/>} />

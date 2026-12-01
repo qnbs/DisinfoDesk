@@ -5,8 +5,6 @@
   "retrieved": "Das Modell hat eine Suche benutzt. Die gefundenen Seiten stehen unter den Quellen; ob sie den Text stützen, wurde nicht geprüft.",
   "notRetrieved": "Das Modell hat nichts nachgeschlagen. Es antwortet aus dem, was es gespeichert hat, und das kann veraltet oder falsch sein.",
   "retrievalUnknown": "Ob das Modell etwas nachgeschlagen hat, ist nicht bekannt.",
-  "failed": "Die Analyse konnte nicht erstellt werden.",
-  "retry": "Erneut versuchen",
   "outdated": "Mit einer früheren Methode erstellt, die ein Ergebnis voraussetzte. Aktualisiere die Analyse, um sie zu wiederholen.",
   "evidenceFor": "Was dafür spricht",
   "evidenceAgainst": "Was dagegen spricht",

@@ -510,9 +510,7 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
                 title={t('chat.headerTitle')}
                 subtitle={contextId ? `${t('chat.contextPrefix')}: ${contextId.toUpperCase()} // ${t('chat.active')}` : t('chat.subtitleForensic')}
         icon={Cpu} 
-                status={mode === 'LIVE' ? status : t('chat.statusReady')}
-        statusColor={mode === 'LIVE' && status === 'CONNECTED' ? "bg-red-500" : "bg-green-500"}
-        visualizerState={mode === 'LIVE' ? 'LISTENING' : 'IDLE'}
+        status={mode === 'LIVE' ? status : undefined}
         actions={
             <div className="flex items-center gap-2">
                                 <Button variant="ghost" size="sm" onClick={handleExportPDF} icon={<FileDown size={16}/>} className="border-slate-700 hover:border-purple-500">PDF</Button>

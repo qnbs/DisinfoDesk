@@ -52,6 +52,9 @@ never stored (see Fixed).
 ### Changed
 
 - The web app offers a new version instead of switching to it on its own, and does not reload other tabs ([#317]).
+- Opening an entry no longer sends it to an AI provider. An analysis is made on request, after the app has said where the
+  text goes and that it can cost money; a stored one is shown without a request ([#331]).
+- The web app offers a new version instead of switching to it on its own, and does not reload other tabs ([#315]).
 - Analyses no longer presuppose a result. They list the claims, what speaks for and against them, what experts say and what
   is unknown, with a strength of the evidence that is marked as the estimate of a model. Analyses of the earlier method say
   so ([#314]).
@@ -80,6 +83,11 @@ never stored (see Fixed).
 
 ### Removed
 
+- The "spread" of an entry, said to be based on search queries, and a danger bar that was always at 75 %. The network of
+  related entries is a list of links, usable with the keyboard ([#331]).
+- Invented content: a timeline that computed events for every narrative ("+ 5 years: viral threshold"), a globe with fake
+  hot spots, an alarm level from the number of entries, charts and rankings of people from undocumented scores, a staged
+  "deployment", and the status "online" or "classified" in page headers ([#331]).
 - 31 settings without any effect, among them "Incognito", "Safety level", "Telemetry" and "Backup". "Backup now" only stored a
   date, and with "Incognito" everything was stored nevertheless; whoever used them is told ([#319]).
 - Capabilities that the web app announced to the operating system without handling them: receiving shared content, opening
@@ -102,6 +110,10 @@ never stored (see Fixed).
 
 ### Fixed
 
+- "Examine a claim" and "Saved analyses" can be reached through the navigation, which groups all pages by purpose. Visited
+  pages are no longer written to the stored log ([#331]).
+- The start page shows what exists: tasks, saved analyses, and how much of the collection has references. In German, its
+  number of "threats" had always been wrong ([#331]).
 - The privacy notice can be read before it is accepted. Its summary no longer says that everything stays on the device:
   texts for the AI go to the chosen provider. A staged start ("Identity confirmed", "Mem: 64TB OK") and a tour that
   explained nothing are gone ([#319]).
@@ -219,7 +231,9 @@ commits is open ([#293]).
 [#301]: https://github.com/qnbs/DisinfoDesk/pull/301
 [#313]: https://github.com/qnbs/DisinfoDesk/pull/313
 [#314]: https://github.com/qnbs/DisinfoDesk/pull/314
+[#315]: https://github.com/qnbs/DisinfoDesk/pull/315
 [#316]: https://github.com/qnbs/DisinfoDesk/pull/316
 [#317]: https://github.com/qnbs/DisinfoDesk/pull/317
 [#318]: https://github.com/qnbs/DisinfoDesk/pull/318
 [#319]: https://github.com/qnbs/DisinfoDesk/pull/319
+[#331]: https://github.com/qnbs/DisinfoDesk/pull/331

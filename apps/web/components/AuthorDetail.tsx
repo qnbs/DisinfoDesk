@@ -50,11 +50,7 @@ const DetailHeader: React.FC = () => {
     return (
         <PageHeader 
             title={author.name}
-            subtitle={`${t('authors.detail.dossierPrefix')}: ${author.id.toUpperCase()}`}
             icon={User}
-            status={t('authors.detail.classifiedStatus')}
-            statusColor="bg-purple-500"
-            visualizerState="BUSY"
             actions={<Button variant="ghost" onClick={onBack} size="sm" icon={<ArrowLeft size={16} />}>{t('detail.back')}</Button>}
         />
     );

@@ -1,12 +1,8 @@
 /**
  * PDF Export Service
  * 
- * Generates professional PDF reports for fact-check analyses,
- * chat sessions, and threat matrix screenshots using jsPDF + html2canvas.
- * Fully client-side — no server dependencies.
- * 
- * jsPDF and html2canvas are dynamically imported to avoid loading ~320KB
- * on pages that don't use PDF export.
+ * PDF reports of analyses and chats, created on the device with jsPDF.
+ * jsPDF is loaded when the first report is created.
  */
 
 import type jsPDF from 'jspdf';
@@ -17,11 +13,6 @@ import { translate } from '@/i18n/translate';
 async function loadJsPDF() {
   const { default: jsPDF } = await import('jspdf');
   return jsPDF;
-}
-
-async function loadHtml2Canvas() {
-  const { default: html2canvas } = await import('html2canvas');
-  return html2canvas;
 }
 
 // ── Shared Constants ──
@@ -275,36 +266,4 @@ export async function exportChatPDF(
   }
 
   doc.save(`DisinfoDesk_Chat_${Date.now()}.pdf`);
-}
-
-// ── 3. Element Screenshot PDF ──
-export async function exportElementPDF(
-  element: HTMLElement,
-  title: string = 'Threat Matrix Screenshot'
-): Promise<void> {
-  const [JsPDF, html2canvas] = await Promise.all([loadJsPDF(), loadHtml2Canvas()]);
-  const canvas = await html2canvas(element, {
-    backgroundColor: COLORS.bg,
-    scale: 2,
-    useCORS: true,
-    logging: false,
-  });
-
-  const imgData = canvas.toDataURL('image/png');
-  const imgWidth = CONTENT_WIDTH;
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-  const doc = new JsPDF({
-    unit: 'mm',
-    format: 'a4',
-    orientation: imgHeight > PAGE.height - 80 ? 'landscape' : 'portrait',
-  });
-
-  addHeader(doc, 'VISUAL EXPORT', `${title} · ${new Date().toISOString()}`);
-  addFooter(doc, 1);
-
-  doc.addImage(imgData, 'PNG', PAGE.margin, 50, imgWidth, imgHeight);
-
-  const safeName = title.replace(/[^a-z0-9]/gi, '_').substring(0, 40);
-  doc.save(`DisinfoDesk_${safeName}.pdf`);
 }

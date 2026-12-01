@@ -10,7 +10,6 @@ import uiReducer, {
   setChatThinking,
   clearChat,
   injectChatContext,
-  setTheoryTab,
   resetTransientState,
   showUpdateModal,
   hideUpdateModal,
@@ -162,21 +161,6 @@ describe('uiSlice', () => {
 
       state = uiReducer(state, injectChatContext({ contextId: 'ctx-1' }));
       expect(state.chat.messages).toHaveLength(1);
-    });
-  });
-
-  describe('theory detail tabs', () => {
-    it('sets a theory tab', () => {
-      const state = getInitialState();
-      const next = uiReducer(state, setTheoryTab({ id: 't-1', tab: 'NETWORK' }));
-      expect(next.theoryDetails['t-1'].activeTab).toBe('NETWORK');
-    });
-
-    it('overwrites existing tab', () => {
-      let state = getInitialState();
-      state = uiReducer(state, setTheoryTab({ id: 't-1', tab: 'ANALYSIS' }));
-      state = uiReducer(state, setTheoryTab({ id: 't-1', tab: 'TIMELINE' }));
-      expect(state.theoryDetails['t-1'].activeTab).toBe('TIMELINE');
     });
   });
 

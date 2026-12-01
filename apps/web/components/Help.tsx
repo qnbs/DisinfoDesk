@@ -470,8 +470,6 @@ export const Help: React.FC = () => {
             title={t('help.pageTitle')}
             subtitle={t('help.pageSubtitle')}
             icon={Network}
-            status={t('help.pageStatus')}
-            visualizerState="IDLE"
         />
         
         <HelpNavigation />

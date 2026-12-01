@@ -505,8 +505,6 @@ const VaultTelemetry: React.FC = () => {
             title={t('vault.title')}
             subtitle={t('vault.subtitle')}
             icon={Database}
-            status={t('vault.status')}
-            visualizerState="IDLE"
             actions={
                 <div className="flex gap-2">
                     <Button variant="danger" size="sm" onClick={handleBatchDelete} icon={<Trash2 size={14} />} className="border-red-900/50 bg-red-950/20 hover:bg-red-900/40">

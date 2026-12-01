@@ -32,6 +32,15 @@ describe('buildContentSecurityPolicy', () => {
     expect(Object.entries(files).filter(([, text]) => remote.test(text)).map(([path]) => path)).toEqual([]);
   });
 
+  it('ships the license of every bundled font', () => {
+    const shipped = import.meta.glob('../../public/licenses/*-OFL.txt', { query: '?raw', import: 'default', eager: true });
+    const original = import.meta.glob('../../../../node_modules/@fontsource-variable/*/LICENSE', {
+      query: '?raw', import: 'default', eager: true,
+    });
+    expect(Object.values(shipped).sort()).toEqual(Object.values(original).sort());
+    expect(Object.keys(shipped)).toHaveLength(3);
+  });
+
   it('adds dev connect hosts when includeDevConnect is true', () => {
     const csp = buildContentSecurityPolicy({ includeDevConnect: true });
 

@@ -71,7 +71,8 @@ test.describe('distribution', () => {
     }
     expect(foreign, 'after consent, without a configured provider').toEqual([]);
     // The bundled font is really used.
-    expect(await page.evaluate(() => document.fonts.check("500 16px Inter"))).toBe(true);
+    const faces = await page.evaluate(async () => (await document.fonts.load('500 16px Inter', 'Aä')).length);
+    expect(faces).toBeGreaterThan(0);
   });
 
   test('manifest, icons and start URL resolve inside the base path', async ({ page, baseURL, request }) => {

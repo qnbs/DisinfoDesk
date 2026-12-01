@@ -8,22 +8,45 @@ export class CryptoGuard {
   private readonly keyStore = 'keys';
   private readonly masterKeyId = 'master_encryption_key';
 
-  async init() {
+  private pendingInit: Promise<void> | null = null;
+
+  /** Concurrent callers share one initialization; otherwise each would create its own key. */
+  async init(): Promise<void> {
     if (this.key) return;
+    this.pendingInit ??= this.loadOrCreateKey().finally(() => {
+      this.pendingInit = null;
+    });
+    return this.pendingInit;
+  }
 
+  private async loadOrCreateKey(): Promise<void> {
     const db = await this.openKeyDB();
-    const existingKey = await this.loadKey(db);
+    this.key = (await this.loadKey(db)) ?? (await this.createKey(db));
+  }
 
-    if (existingKey) {
-      this.key = existingKey;
-    } else {
-      this.key = await window.crypto.subtle.generateKey(
-        { name: CRYPTO_ALGO, length: 256 },
-        true,
-        ['encrypt', 'decrypt']
-      );
-      await this.saveKey(db, this.key);
-    }
+  /** Get-or-put in a single transaction, so that concurrent tabs agree on one key. */
+  private async createKey(db: IDBDatabase): Promise<CryptoKey> {
+    const candidate = await window.crypto.subtle.generateKey(
+      { name: CRYPTO_ALGO, length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+    const jwk = await window.crypto.subtle.exportKey('jwk', candidate);
+    // Resolve on commit: a key that is used but never stored makes its records unreadable.
+    const stored = await new Promise<JsonWebKey | null>((resolve, reject) => {
+      let found: JsonWebKey | null = null;
+      const tx = db.transaction([this.keyStore], 'readwrite');
+      tx.oncomplete = () => resolve(found);
+      tx.onabort = () => reject(tx.error);
+      const store = tx.objectStore(this.keyStore);
+      const existing = store.get(this.masterKeyId);
+      existing.onsuccess = () => {
+        found = (existing.result as JsonWebKey | undefined) ?? null;
+        if (!found) store.put(jwk, this.masterKeyId);
+      };
+    });
+    if (!stored) return candidate;
+    return window.crypto.subtle.importKey('jwk', stored, { name: CRYPTO_ALGO }, true, ['encrypt', 'decrypt']);
   }
 
   private async openKeyDB(): Promise<IDBDatabase> {
@@ -88,10 +111,9 @@ export class CryptoGuard {
     const jwk = await window.crypto.subtle.exportKey('jwk', key);
     return new Promise((resolve, reject) => {
       const tx = db.transaction([this.keyStore], 'readwrite');
-      const store = tx.objectStore(this.keyStore);
-      const request = store.put(jwk, this.masterKeyId);
-      request.onsuccess = () => resolve();
-      request.onerror = () => reject(request.error);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.objectStore(this.keyStore).put(jwk, this.masterKeyId);
     });
   }
 

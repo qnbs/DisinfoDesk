@@ -41,6 +41,9 @@ function createIndexedDBMock() {
         objectStoreNames: { contains: (n: string) => n === 'keys' },
         createObjectStore: vi.fn(),
         transaction: () => ({
+          set oncomplete(handler: () => void) {
+            setTimeout(handler);
+          },
           objectStore: () => ({
             get: (key: string) => {
               const req = {

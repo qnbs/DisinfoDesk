@@ -73,9 +73,9 @@ const useSettingsPageLogic = () => {
   );
 
   const handleSystemPurge = useCallback(async () => {
+    // Reloads the page on success and changes nothing when the user cancels.
     await clearData();
-    dispatch({ type: 'settings/systemPurge' });
-  }, [dispatch, clearData]);
+  }, [clearData]);
 
   const handleApiKeyInputChange = useCallback(
     (value: string) => {

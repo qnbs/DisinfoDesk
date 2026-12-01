@@ -4,6 +4,7 @@ import {
 import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
+import { requestResult } from './records';
 
 export class DatabaseService extends DatabaseServiceCore {
   constructor() {
@@ -16,9 +17,17 @@ export class DatabaseService extends DatabaseServiceCore {
 
   // === TTL CLEANUP ===
 
+  private autoCleanup = false;
+
+  /** Expired records are only deleted while the user has enabled it in the settings. */
+  setAutoCleanup(enabled: boolean): void {
+    this.autoCleanup = enabled;
+  }
+
   private scheduleCleanup(): void {
-    setInterval(async () => {
-      await this.cleanupExpiredRecords();
+    setInterval(() => {
+      if (!this.autoCleanup) return;
+      this.cleanupExpiredRecords().catch((error) => console.error('TTL cleanup failed', error));
     }, 60 * 60 * 1000); // Every hour
   }
 
@@ -240,29 +249,14 @@ export class DatabaseService extends DatabaseServiceCore {
   // === BLOB STORAGE ===
 
   async saveImageBlob(id: string, base64: string): Promise<void> {
-    // Convert base64 to Blob (33% space savings)
-    const byteString = atob(base64.split(',')[1]);
-    const mimeString = base64.split(',')[0].split(':')[1].split(';')[0];
-    const ab = new ArrayBuffer(byteString.length);
-    const ia = new Uint8Array(ab);
-    for (let i = 0; i < byteString.length; i++) {
-      ia[i] = byteString.charCodeAt(i);
-    }
-    const blob = new Blob([ab], { type: mimeString });
-
-    await this.put('blob_storage', { id, data: blob, mimeType: mimeString, refCount: 1 });
+    const mimeType = base64.split(',')[0].split(':')[1].split(';')[0];
+    // Records are serialized as JSON before encryption, which would turn a Blob into {}.
+    await this.put('blob_storage', { id, data: base64, mimeType, refCount: 1 });
   }
 
   async getImageBlob(id: string): Promise<string | null> {
-    const record = await this.get<{ data: Blob; mimeType: string }>('blob_storage', id);
-    if (!record) return null;
-
-    // Convert Blob back to base64
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.readAsDataURL(record.data);
-    });
+    const record = await this.get<{ data: string; mimeType: string }>('blob_storage', id);
+    return record?.data ?? null;
   }
 
   // === CONVENIENCE METHODS ===
@@ -289,6 +283,26 @@ export class DatabaseService extends DatabaseServiceCore {
 
   async saveSatire(item: StoredSatire): Promise<void> {
     return this.put('satires', item);
+  }
+
+  /**
+   * Deletes every record in one transaction: everything or nothing. Earlier writes finish
+   * first, later ones are rejected until the page reloads, here and in other tabs.
+   */
+  async clearAll(): Promise<void> {
+    const db = await this.ensureDBOpen();
+    const storeNames = Array.from(db.objectStoreNames) as StoreName[];
+    try {
+      await this.executeTransaction(storeNames, 'readwrite', (stores) => {
+        this.writesBlocked = true; // this transaction exists, so every later one is refused
+        return Promise.all(stores.map((store) => requestResult(store.clear())));
+      });
+    } catch (error) {
+      this.writesBlocked = false;
+      throw error;
+    }
+    this.invalidateCache();
+    this.broadcastChannel.postMessage({ op: 'clear_all' });
   }
 
   // === CLEAR STORE ===

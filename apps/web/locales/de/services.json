@@ -30,6 +30,7 @@
     "connectionInterrupted": "[SYSTEM ERROR: Verbindung unterbrochen]",
     "modelNotFound": "⚠️ Das gewählte Modell ist nicht verfügbar. Wähle in den Einstellungen unter KI ein anderes.",
     "refused": "⚠️ Der Anbieter hat diese Anfrage abgelehnt. Das sagt nichts darüber aus, ob eine Behauptung stimmt.",
+    "incomplete": "⚠️ Die Antwort ist unvollständig: Die Verbindung oder der Anbieter hat sie vorzeitig beendet.",
     "truncated": "⚠️ Die Antwort wurde abgeschnitten und wird nicht angezeigt. Versuche einen niedrigeren Denkaufwand oder eine kürzere Frage."
   },
   "chrome": {

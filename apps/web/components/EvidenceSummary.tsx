@@ -17,6 +17,11 @@ const Claims: React.FC<{ claims: string[] }> = ({ claims }) => {
   );
 };
 
+const retrievalText = (origin: TheoryDetail['origin']): string => {
+  if (!origin) return 'evidence.retrievalUnknown';
+  return origin.retrieved ? 'evidence.retrieved' : 'evidence.notRetrieved';
+};
+
 /** Says what the assessment is and where it comes from, before anybody can take it for a verdict. */
 const Origin: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
   const { t } = useTranslation();
@@ -24,7 +29,7 @@ const Origin: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
   return (
     <div className="text-xs text-slate-300 space-y-1">
       {origin && <p>{t('evidence.origin', { provider: origin.provider, model: origin.model })}</p>}
-      <p>{t(origin?.retrieved ? 'evidence.retrieved' : 'evidence.notRetrieved')}</p>
+      <p>{t(retrievalText(origin))}</p>
       {isOutdated(detail) && <p className="text-yellow-200">{t('evidence.outdated')}</p>}
     </div>
   );

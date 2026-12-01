@@ -48,8 +48,9 @@ export function suggestedSources(raw: unknown, excludeTitles: string[] = []): So
 /** Pages returned by a search/grounding tool. */
 export function retrievedSources(pages: Array<{ title?: string; uri?: string }>): SourceItem[] {
   return pages.flatMap(({ title: rawTitle, uri }) => {
-    const title = readTitle(rawTitle);
     const url = toWebUrl(uri);
+    // A page without a title was retrieved all the same.
+    const title = readTitle(rawTitle) || (url ? new URL(url).hostname : '');
     return title && url
       ? [{ title, url, sourceType: 'WEB' as const, provenance: 'RETRIEVED' as const }]
       : [];

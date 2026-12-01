@@ -258,6 +258,7 @@ const useTheoryDetailLogic = () => {
   );
 
   const [details, setDetails] = useState<ITheoryDetail | null>(null);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [imageLoading, setImageLoading] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
@@ -301,6 +302,7 @@ const useTheoryDetailLogic = () => {
   const fetchDetails = useCallback(async (force = false) => {
       if (!theory) return;
       setLoading(true);
+      setFailed(false);
       if (force) setDetails(null); 
       
       try {
@@ -316,20 +318,14 @@ const useTheoryDetailLogic = () => {
         setDetails(result);
         if (force) showToast('Analysis refreshed successfully', 'success');
       } catch (error) {
-        showToast(namedProviderError((error as Error).message, language) ?? 'Failed to analyze theory. AI service may be busy.', 'error');
+        showToast(namedProviderError((error as Error).message, language) ?? t('evidence.failed'), 'error');
         dispatch(addLog({ message: `Analysis Error: ${(error as Error).message}`, type: 'error' }));
-        setDetails({
-            ...theory,
-            fullDescription: "Analysis unavailable due to network or service error.",
-            originStory: "-",
-            debunking: "-",
-            scientificConsensus: "-",
-            sources: []
-        });
+        setDetails(null);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
-  }, [theory, language, settings, showToast, dispatch]);
+  }, [theory, language, settings, showToast, dispatch, t]);
 
   useEffect(() => {
     if (theory) {
@@ -415,6 +411,7 @@ const useTheoryDetailLogic = () => {
   return {
     theory,
     details,
+    failed,
     loading,
     imageLoading,
     generatedImage,
@@ -491,10 +488,21 @@ const TabNavigation: React.FC = () => {
     );
 };
 
+/** A failure is no analysis, so nothing that could be taken for one is shown. */
+const AnalysisFailed: React.FC = () => {
+    const { t, handleRefreshAnalysis } = useTheoryDetail();
+    return (
+        <Card className="lg:col-span-2 p-6 space-y-4">
+            <p role="alert" className="text-slate-200">{t('evidence.failed')}</p>
+            <Button variant="secondary" onClick={handleRefreshAnalysis}>{t('evidence.retry')}</Button>
+        </Card>
+    );
+};
+
 const AnalysisContent: React.FC = () => {
-    const { details, t, loading } = useTheoryDetail();
+    const { details, failed, t, loading } = useTheoryDetail();
     if (loading) return <div className="lg:col-span-2 min-h-[600px] flex items-center justify-center"><GenerationHUD mode="ANALYSIS" isVisible={true} className="w-full h-96" /></div>;
-    if (!details) return null;
+    if (!details) return failed ? <AnalysisFailed /> : null;
     return (
         <div className="lg:col-span-2 space-y-8 animate-fade-in">
             <EvidenceSummary detail={details} />

@@ -54,17 +54,7 @@ describe('chatFinalize', () => {
   });
 
   describe('resolveStreamResponseOnError', () => {
-    it('keeps accumulated stream text when present', () => {
-      const result = resolveStreamResponseOnError(
-        'partial ',
-        new Error('NETWORK'),
-        'en',
-        'ollama'
-      );
-      expect(result).toBe('partial ');
-    });
-
-    it.each([['PROVIDER_TRUNCATED', /cut off/], ['PROVIDER_REFUSED', /declined/]])('says after partial text that it is not complete (%s)', (code, text) => {
+    it.each([['PROVIDER_TRUNCATED', /incomplete/], ['PROVIDER_REFUSED', /declined/], ['NETWORK', /incomplete/], ['', /incomplete/]])('says after partial text that it is not complete (%s)', (code, text) => {
       const result = resolveStreamResponseOnError('Part of an answer.\n[VERDICT: TRUE]', new Error(code), 'en', 'gemini');
       expect(result.startsWith('Part of an answer.')).toBe(true);
       expect(result).toMatch(text);

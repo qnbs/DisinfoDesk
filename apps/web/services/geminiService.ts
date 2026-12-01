@@ -392,9 +392,9 @@ export const streamChatWithSkeptic = async function* (
 
     const systemInstruction = chatInstruction(language, contextBrief);
 
-    // A session keeps its model, context and effort, so a change of one of them needs a new one.
+    // A session keeps its model, language, context and effort, so a change of one of them needs a new one.
     const thinking = thinkingFor(modelName, configOverride?.thinkingBudget);
-    const sessionKey = JSON.stringify([modelName, contextBrief ?? '', thinking]);
+    const sessionKey = JSON.stringify([modelName, language, contextBrief ?? '', thinking]);
     if (chatSession && chatSessionKey !== sessionKey) {
         chatSession = null;
     }

@@ -1,5 +1,6 @@
 import type { AIProvider, Language } from '../types';
 import { getChatErrorMessage } from '../services/chatRoutingService';
+import { translate } from '../i18n/translate';
 import { namedProviderError } from './providerErrors';
 
 export type ChatVerdict = 'TRUE' | 'FALSE' | 'MISLEADING' | 'UNVERIFIED' | 'DOCUMENTED' | null;
@@ -43,7 +44,8 @@ export function resolveStreamResponseOnError(
   provider: AIProvider
 ): string {
   if (!accumulated.trim()) return getChatErrorMessage(error, language, provider);
-  // An answer that was cut off or stopped must not look complete.
-  const cause = namedProviderError(error instanceof Error ? error.message : '', language);
-  return cause ? `${accumulated}\n\n${cause}` : accumulated;
+  // An answer that ended early must not look complete, whatever the reason. Its verdict does not count either.
+  const message = error instanceof Error ? error.message : '';
+  const cause = message.includes('PROVIDER_TRUNCATED') ? null : namedProviderError(message, language);
+  return `${accumulated}\n\n${cause ?? translate('services.routing.incomplete', {}, language)}`;
 }

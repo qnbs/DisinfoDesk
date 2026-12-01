@@ -10,6 +10,7 @@ import {
   Button, Card, Badge, PageHeader, PageFrame, EmptyState, AIDisclaimer
 } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
+import i18n from '../i18n/init';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../store/hooks';
 import { dbService } from '../services/dbService';
@@ -36,13 +37,15 @@ interface AnalysisItem {
 // --- 1. Logic Hook ---
 
 /** Theories as a report, media analyses as stored. */
-function exportAnalysis(item: AnalysisItem, t: (key: string) => string) {
+function exportAnalysis(item: AnalysisItem) {
   if (item.type === 'theory') {
     const stored = item.raw as StoredAnalysis;
+    // In the language of the analysis, which can differ from that of the app.
+    const t = i18n.getFixedT(item.language);
     const report: FactCheckReport = {
       generatedAt: new Date(item.timestamp).toISOString(),
       reportType: 'THEORY',
-      id: item.id,
+      id: stored.data?.id ?? item.id,
       title: item.title,
       language: item.language,
       summary: stored.data?.fullDescription,
@@ -63,7 +66,6 @@ function exportAnalysis(item: AnalysisItem, t: (key: string) => string) {
 }
 
 const useAnalysesLogic = () => {
-  const { t } = useTranslation();
   const { language } = useLanguage();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
@@ -153,9 +155,9 @@ const useAnalysesLogic = () => {
   }, [settings.soundEnabled]);
 
   const handleExport = useCallback((item: AnalysisItem) => {
-    exportAnalysis(item, t);
+    exportAnalysis(item);
     playSound('success', settings.soundEnabled);
-  }, [settings.soundEnabled, t]);
+  }, [settings.soundEnabled]);
 
   const handleOpen = useCallback((item: AnalysisItem) => {
     if (item.type === 'theory') {

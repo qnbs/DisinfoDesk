@@ -30,6 +30,7 @@
     "connectionInterrupted": "[SYSTEM ERROR: Uplink interrupted]",
     "modelNotFound": "⚠️ The selected model is not available. Choose another one in Settings → AI.",
     "refused": "⚠️ The provider declined to answer this request. This says nothing about whether a claim is true.",
+    "incomplete": "⚠️ The answer is incomplete: the connection or the provider ended it early.",
     "truncated": "⚠️ The answer was cut off and is not shown. Try a lower reasoning effort or a shorter question."
   },
   "chrome": {

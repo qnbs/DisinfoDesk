@@ -46,6 +46,8 @@ describe.each([['de', de], ['en', en]] as const)('EvidenceSummary (%s)', (langua
     expect([claims, evidenceTier, origin].every(Boolean)).toBe(true);
     const text = show(<EvidenceSummary detail={old as TheoryDetail} />);
     expect(text).toContain(strings.outdated);
+    expect(text).toContain(strings.retrievalUnknown);
+    expect(text).not.toContain(strings.notRetrieved);
     expect(text).not.toContain(strings.tierLabel);
   });
 });

@@ -5,6 +5,7 @@ import {
   noticeSources,
   normalizeSources,
   suggestedSources,
+  retrievedSources,
   toReportReferences,
 } from '@/utils/sourceAttribution';
 import de from '@/locales/de/detail.json';
@@ -69,5 +70,12 @@ describe('sourceAttribution', () => {
       expect(en.provenance[key]).toBeTruthy();
       expect(de.provenance[key]).toBeTruthy();
     }
+  });
+
+  it('lists a retrieved page without a title under its host', () => {
+    expect(retrievedSources([{ uri: 'https://example.org/a' }, { title: ' ', uri: 'https://example.org/b' }, { title: 'No address' }])).toEqual([
+      { title: 'example.org', url: 'https://example.org/a', sourceType: 'WEB', provenance: 'RETRIEVED' },
+      { title: 'example.org', url: 'https://example.org/b', sourceType: 'WEB', provenance: 'RETRIEVED' },
+    ]);
   });
 });

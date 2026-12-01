@@ -84,7 +84,7 @@
       "title": "8. Datenlöschung & Kontrolle",
       "content": "Nutzer haben volle Kontrolle über ihre lokal gespeicherten Daten.",
       "details": [
-        "Alle Daten lassen sich in den Einstellungen unter Datenschutz löschen, einzelne Einträge in der Datenbank",
+        "Gespeicherte Analysen, Chats, Texte und Einstellungen lassen sich in den Einstellungen unter Datenschutz löschen, API-Schlüssel dort einzeln und einzelne Einträge in der Datenbank",
         "Browser-Cache und IndexedDB können manuell geleert werden",
         "Kein serverseitiges Backup — gelöschte Daten sind unwiederbringlich entfernt",
         "Export als lesbare JSON-Datei. Ein Import ist noch nicht möglich"

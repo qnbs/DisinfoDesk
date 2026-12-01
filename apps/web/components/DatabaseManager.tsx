@@ -79,17 +79,15 @@ const useVaultLogic = () => {
             }
             setData(result.sort((a, b) => b.timestamp - a.timestamp));
             
-            // Validate selected ID still exists
-            if (selectedId && !result.find(i => i.id === selectedId)) {
-                setSelectedId(null);
-            }
+            // A selection that no longer exists is dropped. Not read here, or every selection would reload.
+            setSelectedId((selected) => (result.some(({ id }) => id === selected) ? selected : null));
         } catch (e) {
             console.error("Vault Access Denied", e);
             showToast(t('vault.openFailed'), 'error');
         } finally {
             setLoading(false);
         }
-    }, [activeTab, selectedId, showToast, t]);
+    }, [activeTab, showToast, t]);
 
     useEffect(() => {
         queueMicrotask(() => {

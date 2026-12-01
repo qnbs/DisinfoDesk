@@ -84,7 +84,7 @@
       "title": "8. Data Deletion & Control",
       "content": "Users have full control over their locally stored data.",
       "details": [
-        "All data can be deleted in the settings under Privacy, single entries in the database",
+        "Saved analyses, chats, texts and settings can be deleted in the settings under Privacy, API keys there one by one, and single entries in the database",
         "Browser cache and IndexedDB can be cleared manually",
         "No server-side backup — deleted data is permanently removed",
         "Export as a readable JSON file. An import is not possible yet"

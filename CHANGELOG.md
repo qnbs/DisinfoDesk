@@ -1,0 +1,173 @@
+# Changelog
+
+All notable changes to DisinfoDesk are recorded here. The format follows
+[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), versions follow
+[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+A version has its own section only if its tag exists. Dates are the dates of the tags. "Prepared" means that the
+version number is in the repository, "released" that a GitHub release was published, "verified" that the published
+packages were checked. Entries describe what a change does for users; purely internal work is marked *Internal*.
+
+## [Unreleased]
+
+*Status:* `2.1.0-rc.1` was prepared on 2026-12-01 ([#279]), but not tagged and not released. The next prerelease
+is planned as `2.1.0-rc.2`. Its open findings are in [the system audit](docs/SYSTEM_AUDIT_2026-12-01.md).
+
+*Upgrading from 2.0.x:* nothing that earlier versions wrote to the local database can be recovered, because it was
+never stored (see Fixed).
+
+### Security
+
+- Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of
+  2026-12-01 ([#259], [#266]). Node 22.12 or newer is required.
+- Every GitHub Action is pinned to a full commit, and workflow permissions are limited ([#254]).
+- The container sends all security headers ([#256]).
+- A shared link can no longer show any text as a statement of DisinfoDesk. Catalog entries are shown from the bundled
+  data; free text exists only for own theories, behind a notice, and can no longer be exported as a report ([#292]).
+- The Gemini key is sent in a header instead of the URL when it is tested ([#295]).
+- Four CodeQL alerts are resolved ([#78]).
+
+### Added
+
+- The licenses of all bundled packages, fonts and Rust crates are shipped and shown in the settings ([#282]).
+- Sources state where they come from: retrieved by a search, suggested by a model, or curated ([#253]).
+- Desktop packages are built, started and listed with checksums, SBOM and attestations before a draft release can
+  exist; a run without a tag publishes nothing ([#278]).
+- Chrome Built-in AI as a provider ([#52]).
+- The privacy notice has a version; a change asks for consent again ([#67]).
+- *Internal:* a system audit that replaces the assessment of June 2026 ([#284]).
+
+### Changed
+
+- AI models: the retired defaults are replaced by models that the providers list. Stored settings are migrated, and the
+  settings show the replacement, the price with its date, and the models that the key may use ([#295]).
+- Temperature is sent to Ollama only, because current cloud models refuse or ignore it. The reasoning budget became an
+  effort with three levels ([#295]).
+- Fonts are part of the app. Nothing is requested from third parties before consent ([#280]).
+- Texts that were not reviewed independently say so ([#281]).
+- *Internal:* all interface texts use i18next ([#58], [#59], [#60]).
+- *Internal:* the application moved to `apps/web` in a pnpm workspace (2026-05-08, commit `a476175`).
+- *Internal:* build tools: Vite 8, React Router 7, TypeScript 6, Vitest 4 ([#53], [#54], [#77]).
+- *Internal:* the container image only contains nginx and the bundle that CI built ([#71]).
+- *Internal:* only the newest three GitHub Pages deployment records are kept ([#258]).
+- *Internal:* peer dependencies of the service worker build are declared ([#283]).
+- *Internal:* many unit tests were added in June 2026 ([#61], [#62], [#65], [#69], [#70], [#75], [#80]). The coverage
+  gate that those changes describe did not run in CI until [#254].
+
+### Removed
+
+- 42 profiles of people who are alive, or of whom it is not known, until they have been reviewed. 28 profiles of
+  deceased people remain, marked as not reviewed ([#285]).
+- The "psychological profile" of people: random numbers, shown as an AI analysis ([#277]).
+- Displays with random or constant values: latency, load, uptime, AI confidence, "live" feeds, trends and the global
+  alert level ([#277]).
+- Templated facts and influence scores about roughly 70 real people, and 24 video links that did not work ([#281]).
+- The label "academic source" for titles that an AI model had merely named ([#253]).
+
+### Fixed
+
+- Requests to Claude, Gemini and Grok work again: they used models that no longer exist ([#295]).
+- Refused and cut-off answers are named instead of being shown as answers, and a missing model is named as the cause
+  ([#295]).
+- Costs of models without a known price are no longer invented ([#295]).
+- Data is stored. Until this change, nothing written to the local database survived a reload, in any version and on
+  any platform: analyses, chats, settings, favorites and custom theories ([#257]).
+- Deleting the vault is complete, reaches other open tabs, and does nothing if it is cancelled ([#257]).
+- Desktop apps start: 2.0.2 requested its files under a path that the packages do not contain ([#256]); on macOS the
+  icons made it crash ([#278]).
+- The container serves the app under its own path and reports its health ([#256]).
+
+### Known limitations
+
+- The content has not been reviewed independently, and the scores for spread, danger and reliability have no
+  documented method.
+- Desktop packages are not signed. There is no automatic update.
+- Not tested: upgrading from 2.0.2, screen readers, Firefox and Safari.
+
+## [2.0.2] - 2026-05-08
+
+Released on 2026-05-08. **Defective, do not install:** the desktop apps do not start, and no data is stored. The
+release was marked accordingly on 2026-12-01. Contains the changes of 2.0.1, which was never tagged.
+
+### Changed
+
+- The tone of 16 entries on pseudoscience and esotericism was revised (commit `154f48b`).
+
+### Fixed
+
+- The Tauri configuration no longer contains a key that Tauri rejects (2.0.1, commit `f18fdcf`).
+- The Windows icon was regenerated with 8 bits per channel (commit `fdfa6f3`).
+
+## [2.0.0] - 2026-05-08
+
+Tagged on 2026-05-08. No GitHub release was published. The version number had been in the repository since
+2026-03-12. The list follows the tag message and the commits; it was not checked against a running build.
+
+### Added
+
+- Configuration and icons for desktop apps (Windows, macOS, Linux).
+- A check of age and privacy consent before any page is shown.
+- AI disclaimers in fact check, analyses, viral analysis and media views.
+- PNG icons for the installation prompt on Android.
+- Contribution, conduct and security documents, issue and pull request templates.
+
+### Changed
+
+- Imported theories are validated.
+- The build uses pnpm 11 ([#26]).
+
+### Known limitations
+
+Found later, and contrary to the tag message:
+
+- "Satire content now persists across reloads": no version before [#257] stored anything.
+- "150+ theories": the data contained 76 entries in two languages, 152 records.
+
+## Before 2.0.0
+
+There are no tags and no releases, so there are no version sections. The repository starts on 2025-12-03. The
+version number in `package.json` was 0.0.0 from then, 1.0.0 from 2026-03-02 and 2.0.0 from 2026-03-12. Commit messages
+of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri and CI setup, more AI providers, and an
+on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
+commits is open ([#293]).
+
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...HEAD
+[2.0.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.0...v2.0.2
+[2.0.0]: https://github.com/qnbs/DisinfoDesk/tree/v2.0.0
+[#26]: https://github.com/qnbs/DisinfoDesk/pull/26
+[#52]: https://github.com/qnbs/DisinfoDesk/pull/52
+[#53]: https://github.com/qnbs/DisinfoDesk/pull/53
+[#54]: https://github.com/qnbs/DisinfoDesk/pull/54
+[#58]: https://github.com/qnbs/DisinfoDesk/pull/58
+[#59]: https://github.com/qnbs/DisinfoDesk/pull/59
+[#60]: https://github.com/qnbs/DisinfoDesk/pull/60
+[#61]: https://github.com/qnbs/DisinfoDesk/pull/61
+[#62]: https://github.com/qnbs/DisinfoDesk/pull/62
+[#65]: https://github.com/qnbs/DisinfoDesk/pull/65
+[#67]: https://github.com/qnbs/DisinfoDesk/pull/67
+[#69]: https://github.com/qnbs/DisinfoDesk/pull/69
+[#70]: https://github.com/qnbs/DisinfoDesk/pull/70
+[#71]: https://github.com/qnbs/DisinfoDesk/pull/71
+[#75]: https://github.com/qnbs/DisinfoDesk/pull/75
+[#77]: https://github.com/qnbs/DisinfoDesk/pull/77
+[#78]: https://github.com/qnbs/DisinfoDesk/pull/78
+[#80]: https://github.com/qnbs/DisinfoDesk/pull/80
+[#253]: https://github.com/qnbs/DisinfoDesk/pull/253
+[#254]: https://github.com/qnbs/DisinfoDesk/pull/254
+[#256]: https://github.com/qnbs/DisinfoDesk/pull/256
+[#257]: https://github.com/qnbs/DisinfoDesk/pull/257
+[#258]: https://github.com/qnbs/DisinfoDesk/pull/258
+[#259]: https://github.com/qnbs/DisinfoDesk/pull/259
+[#266]: https://github.com/qnbs/DisinfoDesk/pull/266
+[#277]: https://github.com/qnbs/DisinfoDesk/pull/277
+[#278]: https://github.com/qnbs/DisinfoDesk/pull/278
+[#279]: https://github.com/qnbs/DisinfoDesk/pull/279
+[#280]: https://github.com/qnbs/DisinfoDesk/pull/280
+[#281]: https://github.com/qnbs/DisinfoDesk/pull/281
+[#282]: https://github.com/qnbs/DisinfoDesk/pull/282
+[#283]: https://github.com/qnbs/DisinfoDesk/pull/283
+[#284]: https://github.com/qnbs/DisinfoDesk/pull/284
+[#285]: https://github.com/qnbs/DisinfoDesk/pull/285
+[#292]: https://github.com/qnbs/DisinfoDesk/pull/292
+[#293]: https://github.com/qnbs/DisinfoDesk/issues/293
+[#295]: https://github.com/qnbs/DisinfoDesk/pull/295

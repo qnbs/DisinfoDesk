@@ -1,14 +1,13 @@
-# Dependabot configuration for automated dependency updates
-# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+# Dependabot: version updates for every ecosystem of the repository.
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 #
-# Python (graphifyy / mcp) wird hier nicht verwaltet — siehe docs/GRAPHIFY_MCP.md
+# The cooldown matches pnpm's minimumReleaseAge of 72 hours (pnpm-workspace.yaml): a version that pnpm would
+# refuse to install is not proposed either. Security updates are not delayed by it.
+# Python (graphify) is not managed here; see docs/GRAPHIFY_MCP.md.
 
 version: 2
 
-registries: {}
-
 updates:
-  # ── npm ecosystem (package.json) ──
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -16,40 +15,39 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
-    reviewers:
-      - "qnbs"
-    labels:
-      - "dependencies"
-      - "npm"
+    labels: ["dependencies", "npm"]
     commit-message:
       prefix: "chore(deps)"
-      include: "scope"
-    # Group minor/patch updates to reduce PR noise
+      prefix-development: "chore(deps-dev)"
+    # Majors get a pull request of their own, because each needs its own qualification.
     groups:
-      react-ecosystem:
-        patterns:
-          - "react*"
-          - "@types/react*"
-          - "react-dom"
-          - "react-router*"
-          - "react-redux"
-          - "@remix-run/*"
-      redux-toolkit:
-        patterns:
-          - "@reduxjs/*"
-          - "redux*"
-      dev-dependencies:
-        dependency-type: "development"
-        update-types:
-          - "minor"
-          - "patch"
-      production-patches:
+      production:
         dependency-type: "production"
-        update-types:
-          - "patch"
+        update-types: ["minor", "patch"]
+      development:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
 
-  # ── GitHub Actions ──
+  - package-ecosystem: "cargo"
+    directory: "/src-tauri"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "rust"]
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      rust:
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -57,14 +55,17 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
-      - "github-actions"
+    labels: ["dependencies", "github-actions"]
     commit-message:
       prefix: "chore(ci)"
+    # Actions are pinned to full commits; one pull request updates them all, so that upload and download stay together.
+    groups:
+      actions:
+        patterns: ["*"]
 
-  # ── Container base image (tag and digest) ──
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -72,8 +73,9 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Berlin"
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 2
-    labels:
-      - "dependencies"
+    labels: ["dependencies", "docker"]
     commit-message:
       prefix: "chore(docker)"

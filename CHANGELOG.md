@@ -51,6 +51,9 @@ never stored (see Fixed).
 
 ### Changed
 
+- *Internal:* GitHub Actions on their current versions (Node 24); artifacts are checked against their digest when
+  they are downloaded. Dependabot also updates Rust crates, waits three days like pnpm, and groups minor updates
+  ([#333]).
 - The web app offers a new version instead of switching to it on its own, and does not reload other tabs ([#317]).
 - Opening an entry no longer sends it to an AI provider. An analysis is made on request, after the app has said where the
   text goes and that it can cost money; a stored one is shown without a request ([#331]).
@@ -237,3 +240,4 @@ commits is open ([#293]).
 [#318]: https://github.com/qnbs/DisinfoDesk/pull/318
 [#319]: https://github.com/qnbs/DisinfoDesk/pull/319
 [#331]: https://github.com/qnbs/DisinfoDesk/pull/331
+[#333]: https://github.com/qnbs/DisinfoDesk/pull/333

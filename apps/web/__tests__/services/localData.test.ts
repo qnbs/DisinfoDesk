@@ -8,6 +8,8 @@ import { deleteAllData, renameStoredItems } from '../../services/localData';
 const own = new URL(import.meta.env.BASE_URL, window.location.href).href;
 const ownError = { message: 'x', url: `${own}#/archive` };
 const foreignError = { message: 'y', url: 'https://example.org/other-project/' };
+/** Object.keys does not list items with such names, so `stored` does not show them. */
+const INHERITED = ['constructor', 'toString', 'hasOwnProperty'];
 const stored = (storage: Storage) => Object.fromEntries(Object.keys(storage).map((name) => [name, storage.getItem(name)]));
 
 /** Cache API with the entries of two projects on one origin. */
@@ -76,8 +78,7 @@ describe('deleting everything', () => {
       storage.setItem('disinfodesk:x', '1');
       storage.setItem('dd_cost_lifetime', '1');
       storage.setItem('other-project', 'keep');
-      // Names that every object inherits must not count as ours.
-      for (const name of ['constructor', 'toString', 'hasOwnProperty']) storage.setItem(name, 'keep');
+      for (const name of INHERITED) storage.setItem(name, 'keep');
     }
     localStorage.setItem('error_logs', JSON.stringify([ownError, foreignError]));
     const remaining = fakeCaches({
@@ -89,9 +90,11 @@ describe('deleting everything', () => {
 
     await expect(deleteAllData()).resolves.toEqual([]);
     for (const step of [clearAll, destroyKey, destroyKeys]) expect(step).toHaveBeenCalledTimes(1);
-    const inherited = { constructor: 'keep', toString: 'keep', hasOwnProperty: 'keep' };
-    expect(stored(localStorage)).toEqual({ ...inherited, 'other-project': 'keep', error_logs: JSON.stringify([foreignError]) });
-    expect(stored(sessionStorage)).toEqual({ ...inherited, 'other-project': 'keep' });
+    expect(stored(localStorage)).toEqual({ 'other-project': 'keep', error_logs: JSON.stringify([foreignError]) });
+    expect(stored(sessionStorage)).toEqual({ 'other-project': 'keep' });
+    for (const storage of [localStorage, sessionStorage]) {
+      expect(INHERITED.map((name) => storage.getItem(name))).toEqual(INHERITED.map(() => 'keep'));
+    }
     expect(remaining()).toEqual({
       'workbox-precache-v2-https://example.org/other-project/': ['https://example.org/other-project/index.html'],
       'images-cache': ['https://example.org/other-project/b.png'],

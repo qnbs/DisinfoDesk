@@ -19,7 +19,7 @@
       "details": [
         "IndexedDB für Analysen, Chats, Satire-Inhalte und App-Status",
         "Gzip-Komprimierung + AES-256-GCM-Verschlüsselung für gespeicherte Daten",
-        "API-Schlüssel werden mit AES-256-GCM verschlüsselt in einer eigenen Datenbank im Browser gespeichert",
+        "API-Schlüssel werden mit AES-256-GCM verschlüsselt in einer eigenen Datenbank im Browser gespeichert. Den Schlüssel dafür kann kein Skript auslesen, aber Skripte derselben Adresse könnten ihn benutzen",
         "Grenzen: Wer deinen Browser benutzen kann, kann die Daten lesen. Auf GitHub Pages teilt sich DisinfoDesk den Speicher mit anderen Projekten desselben Kontos; deren Skripte könnten darauf zugreifen",
         "Keine Cookies, kein localStorage für sensible Daten, keine Tracker"
       ]
@@ -84,7 +84,7 @@
       "title": "8. Datenlöschung & Kontrolle",
       "content": "Nutzer haben volle Kontrolle über ihre lokal gespeicherten Daten.",
       "details": [
-        "Gespeicherte Analysen, Chats, Texte und Einstellungen lassen sich in den Einstellungen unter Datenschutz löschen, API-Schlüssel dort einzeln und einzelne Einträge in der Datenbank",
+        "Alles, was die App in diesem Browser gespeichert hat, lässt sich in den Einstellungen unter Datenschutz löschen: Analysen, Chats, Texte, Einstellungen, API-Schlüssel, Verschlüsselungsschlüssel und Cache; einzelne Einträge in der Datenbank",
         "Browser-Cache und IndexedDB können manuell geleert werden",
         "Kein serverseitiges Backup — gelöschte Daten sind unwiederbringlich entfernt",
         "Export als lesbare JSON-Datei. Ein Import ist noch nicht möglich"

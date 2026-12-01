@@ -19,7 +19,7 @@
       "details": [
         "IndexedDB for analyses, chats, satire content, and app state",
         "Gzip compression + AES-256-GCM encryption for stored data",
-        "API keys are stored in a separate database in the browser, encrypted with AES-256-GCM",
+        "API keys are stored in a separate database in the browser, encrypted with AES-256-GCM. No script can read the key for that, but scripts of the same address could use it",
         "Limits: whoever can use your browser can read the data. On GitHub Pages, DisinfoDesk shares its storage with other projects of the same account; their scripts could access it",
         "No cookies, no localStorage for sensitive data, no trackers"
       ]
@@ -84,7 +84,7 @@
       "title": "8. Data Deletion & Control",
       "content": "Users have full control over their locally stored data.",
       "details": [
-        "Saved analyses, chats, texts and settings can be deleted in the settings under Privacy, API keys there one by one, and single entries in the database",
+        "Everything that the app has stored in this browser can be deleted in the settings under Privacy: analyses, chats, texts, settings, API keys, encryption keys and cache; single entries in the database",
         "Browser cache and IndexedDB can be cleared manually",
         "No server-side backup — deleted data is permanently removed",
         "Export as a readable JSON file. An import is not possible yet"

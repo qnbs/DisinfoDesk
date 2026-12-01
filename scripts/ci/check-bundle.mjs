@@ -1,12 +1,13 @@
 // Checks what a first visit downloads. Usage: node scripts/ci/check-bundle.mjs [dist]
 /* global console */
+import { Buffer } from 'node:buffer';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import process from 'node:process';
 
 /** Needed for single functions only; the start of the app must not load them. */
 const NOT_AT_START = ['vendor-ai', 'vendor-charts', 'vendor-pdf', 'vendor-transformers'];
-/** Bytes of JavaScript at the start, before compression: 1,043,469 measured on 2026-12-01, plus 10 %. */
+/** Bytes of JavaScript at the start, before compression: 1,045,778 measured on 2026-12-01, plus 10 %. */
 const MAX_START_BYTES = 1_150_000;
 
 const dist = process.argv[2] ?? 'apps/web/dist';

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** Set to test an already running deployment (e.g. the container) instead of the preview. */
+const externalBaseURL = process.env.E2E_BASE_URL;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -16,7 +19,7 @@ export default defineConfig({
   timeout: 30_000,
 
   use: {
-    baseURL: 'http://localhost:4173/DisinfoDesk/',
+    baseURL: externalBaseURL ?? 'http://localhost:4173/DisinfoDesk/',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -28,10 +31,12 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: 'pnpm run preview',
-    url: 'http://localhost:4173/DisinfoDesk/',
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: externalBaseURL
+    ? undefined
+    : {
+        command: 'pnpm run preview',
+        url: 'http://localhost:4173/DisinfoDesk/',
+        reuseExistingServer: !process.env.CI,
+        timeout: 30_000,
+      },
 });

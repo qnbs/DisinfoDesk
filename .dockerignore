@@ -1,5 +1,8 @@
-# Docker build context (apps/web/dist must be present — from pnpm build or CI artifact)
+# Docker build context (apps/web/dist-root must be present — from pnpm run build:root or CI artifact)
 node_modules/
+src-tauri/
+apps/web/dist/
+apps/web/dist-desktop/
 .git/
 .github/
 .devcontainer/

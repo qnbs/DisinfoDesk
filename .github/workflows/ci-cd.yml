@@ -79,6 +79,17 @@ jobs:
           path: ./apps/web/dist
           retention-days: 3
 
+      - name: Build web-root bundle (container)
+        run: pnpm run build:root
+
+      - name: Upload web-root artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-root
+          path: ./apps/web/dist-root
+          if-no-files-found: error
+          retention-days: 3
+
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
         with:
@@ -109,8 +120,8 @@ jobs:
       - name: Download production bundle
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: dist
-          path: ./apps/web/dist
+          name: dist-root
+          path: ./apps/web/dist-root
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -150,7 +161,7 @@ jobs:
     needs: ci
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -161,8 +172,8 @@ jobs:
       - name: Download production bundle
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: dist
-          path: ./apps/web/dist
+          name: dist-root
+          path: ./apps/web/dist-root
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -175,6 +186,40 @@ jobs:
           load: true
           tags: disinfodesk:ci-smoke
           platforms: linux/amd64
+
+      - name: Start container
+        run: |
+          docker run -d --name smoke --read-only --tmpfs /tmp --tmpfs /var/cache/nginx:uid=1001,gid=1001 --tmpfs /run:uid=1001,gid=1001 --cap-drop ALL -p 8080:8080 disinfodesk:ci-smoke
+          test "$(docker exec smoke id -u)" = 1001
+          for _ in $(seq 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify statuses, MIME types and security headers
+        run: scripts/smoke/container-headers.sh http://localhost:8080
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies and browser
+        run: pnpm install --frozen-lockfile && pnpm exec playwright install chromium --with-deps
+
+      - name: Run the app from the container in a browser
+        env:
+          E2E_BASE_URL: http://localhost:8080/
+        run: pnpm run test:e2e distribution.spec.ts
+
+      - name: Container log
+        if: failure()
+        run: docker logs smoke
 
   # ════════════════════════════════════════════════════════════════════════════
   # DEPLOY JOB: GitHub Pages (main only)

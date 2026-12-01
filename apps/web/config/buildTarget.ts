@@ -1,0 +1,42 @@
+/**
+ * Build-target contract. Every distribution channel is built for exactly one target:
+ *
+ * | Target  | Command                  | Base           | Output         | Served by                  |
+ * | ------- | ------------------------ | -------------- | -------------- | -------------------------- |
+ * | pages   | `pnpm run build`         | `/DisinfoDesk/`| `dist`         | GitHub Pages, dev, preview |
+ * | root    | `pnpm run build:root`    | `/`            | `dist-root`    | Docker/nginx, any web root |
+ * | desktop | `pnpm run build:desktop` | `/`            | `dist-desktop` | Tauri asset protocol       |
+ *
+ * The target is selected with Vite's `--mode`, which works the same on all platforms.
+ */
+export type BuildTargetName = 'pages' | 'root' | 'desktop';
+
+export interface BuildTarget {
+  readonly name: BuildTargetName;
+  readonly base: string;
+  readonly outDir: string;
+  /** Service worker and web manifest. The desktop app ships its assets in the binary. */
+  readonly pwa: boolean;
+  /** Inject the CSP as a meta tag. Desktop gets its CSP from tauri.conf.json instead. */
+  readonly metaCsp: boolean;
+  /** Files that only make sense at the GitHub Pages URL. */
+  readonly staticFiles: readonly string[];
+}
+
+const TARGETS: Record<BuildTargetName, BuildTarget> = {
+  pages: {
+    name: 'pages', base: '/DisinfoDesk/', outDir: 'dist', pwa: true, metaCsp: true,
+    staticFiles: ['404.html', 'robots.txt', 'sitemap.xml'],
+  },
+  root: { name: 'root', base: '/', outDir: 'dist-root', pwa: true, metaCsp: true, staticFiles: [] },
+  desktop: { name: 'desktop', base: '/', outDir: 'dist-desktop', pwa: false, metaCsp: false, staticFiles: [] },
+};
+
+/** Vite's own modes keep building the Pages target. */
+const PAGES_MODES: ReadonlySet<string> = new Set(['pages', 'production', 'development', 'test']);
+
+export function resolveBuildTarget(mode: string): BuildTarget {
+  if (PAGES_MODES.has(mode)) return TARGETS.pages;
+  if (mode === 'root' || mode === 'desktop') return TARGETS[mode];
+  throw new Error(`Unknown build target "${mode}". Use pages, root or desktop.`);
+}

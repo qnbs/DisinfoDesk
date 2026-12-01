@@ -1,13 +1,13 @@
 {
-  "$schema": "https://raw.githubusercontent.com/nicehash/tauri/dev/tooling/cli/schema.json",
+  "$schema": "https://schema.tauri.app/config/2",
   "productName": "DisinfoDesk",
   "version": "2.0.2",
   "identifier": "io.github.qnbs.disinfodesk",
   "build": {
-    "frontendDist": "../apps/web/dist",
-    "devUrl": "http://localhost:3000/DisinfoDesk/",
-    "beforeBuildCommand": "pnpm run build",
-    "beforeDevCommand": "pnpm run dev"
+    "frontendDist": "../apps/web/dist-desktop",
+    "devUrl": "http://localhost:3000/",
+    "beforeBuildCommand": "pnpm run build:desktop",
+    "beforeDevCommand": "pnpm run dev:desktop"
   },
   "app": {
     "windows": [

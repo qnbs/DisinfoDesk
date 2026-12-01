@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', 'apps/web/e2e/**', 'apps/web/coverage/**'] },
+  { ignores: ['**/dist/**', '**/dist-*/**', '**/node_modules/**', 'apps/web/e2e/**', 'apps/web/coverage/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

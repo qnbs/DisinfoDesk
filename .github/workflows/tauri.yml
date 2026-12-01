@@ -1,7 +1,10 @@
 # ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  DisinfoDesk — Tauri Desktop Builds (Windows, macOS, Linux)                 ║
+# ║  DisinfoDesk — Desktop builds and release drafts                            ║
 # ╚══════════════════════════════════════════════════════════════════════════════╝
-# Graphify/MCP: dev-only — docs/GRAPHIFY_MCP.md
+# Manual run: build and smoke-test every platform, publish nothing.
+# Tag v*:     the same, then create a DRAFT release with checksums, SBOMs and attestations.
+#             A person publishes the draft. Releases are immutable after that.
+# The builds are unsigned: no signing credentials are configured (#214).
 
 name: Tauri Desktop Build
 
@@ -13,26 +16,65 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  # ── One version everywhere, and the tag must be that version ──
+  version:
+    name: Version check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: read
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version="$(jq -r .version package.json)"
+          test "$version" = "$(jq -r .version src-tauri/tauri.conf.json)"
+          grep -qx "version = \"$version\"" src-tauri/Cargo.toml
+          if [ "$REF_TYPE" = tag ]; then
+            test "v$version" = "$REF_NAME"
+            test -s "docs/releases/$version.md" # the draft's notes
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   build:
-    permissions:
-      contents: write # tauri-action creates the draft release
+    name: Build (${{ matrix.name }})
+    needs: version
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: ubuntu-22.04
+          # MSI and RPM do not accept prerelease versions such as 2.1.0-rc.1.
+          - name: linux-x64
+            runner: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-          - platform: macos-latest
-            target: aarch64-apple-darwin
-          - platform: macos-latest
-            target: x86_64-apple-darwin
-          - platform: windows-latest
+            bundles: deb,appimage
+          - name: windows-x64
+            runner: windows-2025
             target: x86_64-pc-windows-msvc
-
-    runs-on: ${{ matrix.platform }}
-    timeout-minutes: 30
-
+            bundles: nsis
+          - name: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - name: macos-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            bundles: dmg
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -42,11 +84,11 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
+      # No caches: release builds must not restore content that other jobs could have written.
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-          # no cache: release builds must not restore shared caches
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
@@ -58,20 +100,193 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf libayatana-appindicator3-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf libayatana-appindicator3-dev webkit2gtk-driver xvfb imagemagick libfuse2
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Tauri app
-        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
+      - name: Install the Tauri CLI
+        run: cargo install tauri-cli --version 2.12.6 --locked
+
+      - name: Build installers
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET: ${{ matrix.target }}
+          BUNDLES: ${{ matrix.bundles }}
+        run: cargo tauri build --ci --target "$TARGET" --bundles "$BUNDLES" -- --locked
+
+      - name: Collect installers
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p installers
+          find "src-tauri/target/$TARGET/release/bundle" -maxdepth 2 -type f \
+            \( -name '*.deb' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.dmg' \) -exec cp {} installers/ \;
+          ls -l installers
+          test -n "$(ls installers)"
+
+      # ── Every installer is installed or mounted and started before it can be released ──
+      - name: Smoke test (Linux, installed .deb)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./installers/*.deb
+          cargo install tauri-driver --version 2.1.0 --locked
+          xvfb-run -a node scripts/smoke/desktop-webdriver.mjs "$(command -v disinfodesk)"
+          sudo apt-get remove -y "$(dpkg-deb -f installers/*.deb Package)"
+          ! command -v disinfodesk
+
+      - name: Smoke test (Linux, AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          chmod +x installers/*.AppImage
+          cp installers/*.AppImage "$RUNNER_TEMP/app.AppImage"
+          xvfb-run -a node scripts/smoke/desktop-launch.mjs "$RUNNER_TEMP/app.AppImage"
+
+      - name: Smoke test (Windows, installed)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem installers/*-setup.exe
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
+          $app = Join-Path $env:LOCALAPPDATA 'DisinfoDesk/disinfodesk.exe'
+          if (-not (Test-Path $app)) { Get-ChildItem "$env:LOCALAPPDATA/DisinfoDesk"; throw 'not installed' }
+          # WebView2 ignores its environment variables in elevated processes; a policy applies.
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $policy -Force | Out-Null
+          New-ItemProperty -Path $policy -Name 'disinfodesk.exe' -Value '--remote-debugging-port=9222' | Out-Null
+          node scripts/smoke/desktop-cdp.mjs $app
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -Path $policy
+          Start-Process -Wait -FilePath (Join-Path $env:LOCALAPPDATA 'DisinfoDesk/uninstall.exe') -ArgumentList '/S'
+
+      # WKWebView has no WebDriver, so macOS proves only that the app starts and stays up.
+      - name: Smoke test (macOS, mounted image)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" installers/*.dmg
+          cp -R "$RUNNER_TEMP/dmg/DisinfoDesk.app" "$RUNNER_TEMP/"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          node scripts/smoke/desktop-launch.mjs "$RUNNER_TEMP/DisinfoDesk.app/Contents/MacOS/disinfodesk"
+
+      - name: Upload installers
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          # Only a v* tag creates a (draft) release. Manual runs build without publishing.
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('DisinfoDesk {0}', github.ref_name) || '' }}
-          releaseBody: 'Desktop release for DisinfoDesk.'
-          releaseDraft: true
-          prerelease: false
-          args: --target ${{ matrix.target }}
+          name: installers-${{ matrix.name }}
+          path: installers/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screenshots-${{ matrix.name }}
+          path: desktop-smoke/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  web:
+    name: Web bundle and SBOMs
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Build the web-root bundle
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build:root
+          mkdir -p web
+          tar --sort=name --owner=0 --group=0 --numeric-owner --mtime='UTC 2020-01-01' \
+            -czf "web/DisinfoDesk_${VERSION}_web-root.tar.gz" -C apps/web/dist-root .
+      - name: SBOM of the JavaScript dependencies
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: pnpm-lock.yaml
+          format: spdx-json
+          output-file: web/sbom-javascript.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: SBOM of the Rust dependencies
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: src-tauri/Cargo.lock
+          format: spdx-json
+          output-file: web/sbom-rust.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Check that the SBOMs are not empty
+        run: for f in web/*.spdx.json; do test "$(jq '.packages | length' "$f")" -gt 50; done
+      - name: Upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installers-web
+          path: web/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: Draft release
+    # A manual run never publishes, not even for a tag.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [version, build, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the draft release
+      id-token: write # sign the attestations
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Download all installers
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: installers-*
+          path: assets
+          merge-multiple: true
+
+      - name: Check the inventory and write checksums
+        working-directory: assets
+        run: |
+          ls -l
+          for pattern in '*_amd64.deb' '*_amd64.AppImage' '*_x64-setup.exe' '*_aarch64.dmg' '*_x64.dmg' '*_web-root.tar.gz' 'sbom-javascript.spdx.json' 'sbom-rust.spdx.json'; do
+            mapfile -t found < <(compgen -G "$pattern")
+            [ "${#found[@]}" -eq 1 ] || { echo "expected exactly one $pattern, found ${#found[@]}"; exit 1; }
+          done
+          sha256sum -- * > SHA256SUMS
+
+      - name: Attest provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: assets/*
+
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # The packages were built from this commit; the tag must still point to it.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          if state="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            [ "$state" = true ] || { echo "$TAG is already published"; exit 1; }
+            gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" assets/*
+            exit 0
+          fi
+          flags=(--draft --verify-tag --title "DisinfoDesk $VERSION" --notes-file "docs/releases/$VERSION.md")
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" "${flags[@]}" --repo "$GITHUB_REPOSITORY" assets/*

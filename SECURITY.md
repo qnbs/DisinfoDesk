@@ -72,7 +72,7 @@ See `docs/SYSTEM_AUDIT_2026-12-01.md` for the most recent audit.
 - **Shared origin on GitHub Pages.** All Pages projects of one account share one origin, and with it IndexedDB, `localStorage` and caches. A script in another project of this account could use the stored encryption keys, decrypt API keys and vault records, or delete them. Non-extractable keys and prefixed names prevent accidental collisions and copying of the keys; they are not isolation. The owner has accepted this risk (2026-12-01). Desktop app and container have their own origin.
 - **Scripts in the same origin.** A successful XSS attack can use the keys as the app does. There is no passphrase yet.
 - **Device access.** Anyone who can use your browser profile can use the app and its keys.
-- **The vault export is readable JSON.** It contains no API keys, but everything else.
+- **The vault export is readable JSON.** It contains analyses, chats, satires and settings; no API keys and no generated images.
 - **AI providers** receive what you send to them, in readable form.
 
 ## Recognition

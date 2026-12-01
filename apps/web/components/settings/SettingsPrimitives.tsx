@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { AlertOctagon, CheckCircle2 } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { AlertOctagon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export const HoldButton: React.FC<{
@@ -11,34 +11,36 @@ export const HoldButton: React.FC<{
 }> = ({ onComplete, label, icon, color = 'bg-red-600', sub }) => {
   const { t } = useTranslation();
   const [progress, setProgress] = useState(0);
-  const intervalRef = useRef<number | null>(null);
-  const [isComplete, setIsComplete] = useState(false);
+  const timer = useRef<number | null>(null);
 
+  const stop = () => {
+    if (timer.current !== null) clearInterval(timer.current);
+    timer.current = null;
+    setProgress(0);
+  };
+  useEffect(() => stop, []);
+
+  // Runs for one second. The button can be used again afterwards, for example after a cancelled confirmation.
   const start = () => {
-    if (isComplete) return;
-    intervalRef.current = window.setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          if (intervalRef.current) clearInterval(intervalRef.current);
-          setIsComplete(true);
-          onComplete();
-          return 100;
-        }
-        return prev + 2;
-      });
+    if (timer.current !== null) return;
+    let reached = 0;
+    timer.current = window.setInterval(() => {
+      reached += 2;
+      setProgress(reached);
+      if (reached < 100) return;
+      stop();
+      onComplete();
     }, 20);
   };
 
-  const stop = () => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-    if (!isComplete) setProgress(0);
-  };
+  const isActivationKey = ({ key }: React.KeyboardEvent) => key === 'Enter' || key === ' ';
 
   return (
     <button
+      type="button"
+      onKeyDown={(event) => isActivationKey(event) && start()}
+      onKeyUp={(event) => isActivationKey(event) && stop()}
+      onBlur={stop}
       onMouseDown={start}
       onMouseUp={stop}
       onMouseLeave={stop}
@@ -53,16 +55,8 @@ export const HoldButton: React.FC<{
       <div className="relative z-10 flex items-center justify-between">
         <div>
           <div className="text-red-500 font-bold uppercase tracking-widest text-xs flex items-center gap-2">
-            {isComplete ? (
-              <CheckCircle2 size={14} />
-            ) : (
-              icon || <AlertOctagon size={14} />
-            )}
-            {isComplete
-              ? t('settings.labels.protocolExecuted')
-              : progress > 0
-                ? `${t('settings.labels.confirming')} ${progress}%`
-                : label}
+            {icon || <AlertOctagon size={14} />}
+            {progress > 0 ? `${t('settings.labels.confirming')} ${progress}%` : label}
           </div>
           {sub && (
             <div className="text-[10px] text-red-400/60 mt-1 font-mono">{sub}</div>

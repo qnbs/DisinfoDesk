@@ -72,7 +72,6 @@
     "motionDesc": "Disables animations.",
     "soundDesc": "Interface cues.",
     "incognitoDesc": "No history.",
-    "protocolExecuted": "PROTOCOL EXECUTED",
     "confirming": "CONFIRMING...",
     "maxOutputTokens": "Max Output Tokens",
     "maxOutputTokensDesc": "Maximum AI response length (512-8192).",

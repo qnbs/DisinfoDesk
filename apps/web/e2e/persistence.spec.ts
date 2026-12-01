@@ -5,6 +5,24 @@ import { dismissOnboarding } from './onboarding';
 const FAVORITE_ADD = /favoriten hinzuf|add to favorites/i;
 const FAVORITE_REMOVE = /favoriten entf|remove from favorites/i;
 
+/** Number of records in a store, through a connection of its own. */
+const countRecords = (page: Page, database: string, store: string) =>
+  page.evaluate(
+    ([name, storeName]) =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open(name);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const count = open.result.transaction(storeName).objectStore(storeName).count();
+          count.onsuccess = () => {
+            open.result.close();
+            resolve(count.result);
+          };
+        };
+      }),
+    [database, store] as const,
+  );
+
 /** Waits until redux-persist has written the record after the given time. */
 async function waitForStored(page: Page, key: string, since: number): Promise<void> {
   await page.waitForFunction(
@@ -53,5 +71,55 @@ test.describe('persistence', () => {
     await expect(second.getByRole('button', { name: FAVORITE_REMOVE })).toHaveCount(1);
 
     expect(failures).toEqual([]);
+  });
+
+  test('deleting everything leaves nothing of the app and everything of other projects', async ({ page, baseURL }) => {
+    await page.goto(baseURL!);
+    const started = Date.now();
+    await dismissOnboarding(page);
+    await waitForStored(page, 'persist:root_settings', started);
+    await page.evaluate(async () => {
+      localStorage.setItem('other-project', 'keep');
+      localStorage.setItem('disinfodesk:cost-lifetime', '{"totalCostUSD":1}');
+      await (await caches.open('other-project-cache')).put('/other-project/x', new Response('keep'));
+      await (await caches.open('disinfodesk-images')).put(`${location.pathname}x.png`, new Response('x'));
+      await new Promise<void>((resolve) => {
+        const open = indexedDB.open('DisinfoDesk_KeyVault');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('secure_secrets', 'readwrite');
+          tx.objectStore('secure_secrets').put({ id: 'xai_api_key', value: 'synthetic' });
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+        };
+      });
+    });
+    expect(await countRecords(page, 'DisinfoDesk_KeyVault', 'secure_secrets')).toBe(1);
+
+    await page.goto(`${baseURL}#/settings`);
+    await page.getByRole('button', { name: /Privatsphäre|Datenschutz|Privacy/i }).first().click();
+    const questions: string[] = [];
+    page.on('dialog', (dialog) => {
+      questions.push(dialog.message());
+      void dialog.accept();
+    });
+    const purge = page.getByRole('button', { name: /SYSTEM-PURGE|SYSTEM PURGE/ });
+    await purge.focus();
+    await page.keyboard.down('Enter');
+    await expect.poll(() => questions.length, { timeout: 15_000 }).toBe(1);
+    expect(questions[0]).toMatch(/API-Schlüssel|API keys/);
+    await expect(page.locator('[role="dialog"]').first()).toBeVisible({ timeout: 30_000 });
+
+    const left = await page.evaluate(async () => ({
+      foreignItem: localStorage.getItem('other-project'),
+      ownItems: Object.keys(localStorage).filter((name) => name.startsWith('disinfodesk')),
+      foreignCache: await caches.has('other-project-cache'),
+      ownCache: await caches.has('disinfodesk-images'),
+    }));
+    expect(left).toEqual({ foreignItem: 'keep', ownItems: [], foreignCache: true, ownCache: false });
+    expect(await countRecords(page, 'DisinfoDesk_KeyVault', 'secure_secrets')).toBe(0);
+    expect(await countRecords(page, 'DisinfoDesk_Vault', 'analyses')).toBe(0);
+    expect(questions).toHaveLength(1);
   });
 });

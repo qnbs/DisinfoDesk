@@ -72,7 +72,6 @@
     "motionDesc": "Reduziert Animationen.",
     "soundDesc": "Interface Töne.",
     "incognitoDesc": "Kein Verlauf.",
-    "protocolExecuted": "PROTOKOLL AUSGEFÜHRT",
     "confirming": "BESTÄTIGE...",
     "maxOutputTokens": "Max. Ausgabe-Tokens",
     "maxOutputTokensDesc": "Maximale Länge der KI-Antwort (512-8192).",

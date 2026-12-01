@@ -1,5 +1,7 @@
 # DisinfoDesk — System Audit 2026-06-02
 
+> **Historical.** Superseded by [SYSTEM_AUDIT_2026-12-01.md](SYSTEM_AUDIT_2026-12-01.md). The score and the production-readiness claim below were wrong.
+
 **Version:** 2.0.2  
 **Scope:** `apps/web/`, `src-tauri/`, CI/CD, documentation  
 **Last updated:** 2026-06-02 (post #80 coverage.include scope)

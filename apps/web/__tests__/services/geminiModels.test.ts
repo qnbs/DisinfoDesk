@@ -37,7 +37,7 @@ const calls: Record<string, () => Promise<unknown>> = {
   analysis: () => analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-3.1-flash', forceRefresh: true }),
   media: () => analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { model: 'claude-opus-5-5', forceRefresh: true }),
   satire: () => generateSatireTheory('en', { topic: 'x' }),
-  tags: () => enhanceTheoryContent(theory, 'TAGS', 'en'),
+  tags: () => enhanceTheoryContent(theory.title, theory.shortDescription, 'TAGS', 'en'),
   image: () => generateTheoryImage(theory, 'en'),
 };
 
@@ -72,6 +72,20 @@ describe('requests to Gemini', () => {
     const { model, config } = createChat.mock.calls[0][0];
     expect(model).toBe('gemini-3.8-flash');
     expect(config).not.toHaveProperty('temperature');
+  });
+
+  it('returns the generated tags', async () => {
+    await expect(calls.tags()).resolves.toEqual(['a']);
+  });
+
+  it('starts a new session when the effort changes, and keeps it otherwise', async () => {
+    resetChatSession();
+    createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Hi' }] });
+    for (const thinkingBudget of [1024, 1024, 8192, 8192, 4096]) {
+      for await (const _ of streamChatWithSkeptic([], 'hello', 'en', { thinkingBudget })) void _;
+    }
+    const levels = createChat.mock.calls.map(([{ config }]) => config.thinkingConfig.thinkingLevel);
+    expect(levels).toEqual(['LOW', 'HIGH', 'MEDIUM']);
   });
 
   it('opens a live session with a current model', async () => {

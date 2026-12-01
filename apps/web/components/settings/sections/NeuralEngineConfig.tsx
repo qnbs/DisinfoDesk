@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, RangeSlider } from '../SettingsPrimitives';
 import { AIProvider } from '../../../types';
-import { acceptsEffort, effortFor, getDefaultModel, resolveModel } from '../../../config/aiModels';
+import { acceptsEffort, getDefaultModel, resolveModel } from '../../../config/aiModels';
+import { EffortPicker } from '../EffortPicker';
 import { ModelPicker } from '../ModelPicker';
 
 export const NeuralEngineConfig: React.FC = () => {
@@ -159,16 +160,7 @@ export const NeuralEngineConfig: React.FC = () => {
           )}
 
           {takesEffort && (
-            <RangeSlider
-              label={t('settings.labels.reasoningEffort')}
-              value={settings.thinkingBudget}
-              min={1024}
-              max={8192}
-              step={1024}
-              onChange={(v) => handleUpdate('thinkingBudget', v)}
-              format={(v) => t(`settings.neural.effort.${effortFor(v)}`)}
-              color="bg-accent-purple"
-            />
+            <EffortPicker budget={settings.thinkingBudget} onChange={(v) => handleUpdate('thinkingBudget', v)} />
           )}
 
           <div className="grid grid-cols-3 gap-2 pt-2">

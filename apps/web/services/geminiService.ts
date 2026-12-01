@@ -532,8 +532,7 @@ export function base64ToUint8Array(base64: string) {
 // --- STANDARD CHAT ---
 
 let chatSession: Chat | null = null; 
-let currentChatModel: string | null = null;
-let currentChatContext: string | null = null;
+let chatSessionKey: string | null = null;
 
 /**
  * Streams chat response. Handles session reset if model changes.
@@ -558,17 +557,15 @@ export const streamChatWithSkeptic = async function* (
 
     const systemInstruction = buildDrVeritasSystemInstruction(language, contextBrief);
 
-    if (chatSession && currentChatModel !== modelName) {
+    // A session keeps its model, context and effort, so a change of one of them needs a new one.
+    const thinking = thinkingFor(modelName, configOverride?.thinkingBudget);
+    const sessionKey = JSON.stringify([modelName, contextBrief ?? '', thinking]);
+    if (chatSession && chatSessionKey !== sessionKey) {
         chatSession = null;
     }
 
-    if (chatSession && currentChatContext !== (contextBrief || null)) {
-      chatSession = null;
-    }
-
     if (!chatSession) {
-        currentChatModel = modelName;
-      currentChatContext = contextBrief || null;
+        chatSessionKey = sessionKey;
         const historyContent = history.map((msg, i) => ({
             role: i % 2 === 0 ? 'user' : 'model',
             parts: [{ text: msg }],
@@ -579,7 +576,7 @@ export const streamChatWithSkeptic = async function* (
             config: { 
                 systemInstruction: systemInstruction,
                 safetySettings: SAFETY_SETTINGS,
-                ...thinkingFor(modelName, configOverride?.thinkingBudget)
+                ...thinking
             },
             history: historyContent
         });
@@ -614,6 +611,5 @@ export const streamChatWithSkeptic = async function* (
 
 export const resetChatSession = () => {
     chatSession = null;
-    currentChatModel = null;
-  currentChatContext = null;
+    chatSessionKey = null;
 };

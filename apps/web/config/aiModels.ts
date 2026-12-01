@@ -115,8 +115,11 @@ export const acceptsEffort = (id: string): boolean => CATALOG.get(id)?.effort ==
 
 export type Effort = 'low' | 'medium' | 'high';
 
+/** The numbers that are stored for the three levels. */
+export const EFFORT_BUDGETS: Readonly<Record<Effort, number>> = { low: 1024, medium: 4096, high: 8192 };
+
 /** Providers no longer take a number of tokens; the stored setting selects one of three levels. */
-export function effortFor(thinkingBudget = 1024): Effort {
-  if (thinkingBudget <= 1024) return 'low';
-  return thinkingBudget <= 4096 ? 'medium' : 'high';
+export function effortFor(thinkingBudget = EFFORT_BUDGETS.low): Effort {
+  if (thinkingBudget <= EFFORT_BUDGETS.low) return 'low';
+  return thinkingBudget <= EFFORT_BUDGETS.medium ? 'medium' : 'high';
 }

@@ -81,7 +81,7 @@
         "id": "INTELLIGENCE",
         "title": "Neuronale Module",
         "content": [
-          { "subtitle": "Gemini", "text": "Anfragen laufen über das @google/genai-SDK. Die Modelle und ihre Preise stehen in den Einstellungen; der Denkaufwand hat drei Stufen.", "details": ["Safety: BLOCK_ONLY_HIGH"] },
+          { "subtitle": "Gemini", "text": "Anfragen laufen über das @google/genai-SDK. Die Modelle stehen in den Einstellungen, mit dem Preis, soweit er bekannt ist; der Denkaufwand hat drei Stufen.", "details": ["Safety: BLOCK_ONLY_HIGH"] },
           { "subtitle": "Dr. Veritas Persona", "text": "System-Prompt Injektion zwingt das Modell in die Rolle eines wissenschaftlichen Skeptikers. Antworten werden in Echtzeit gestreamt." }
         ]
       },

@@ -30,6 +30,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
+import { mustBeReported } from '../utils/providerErrors';
 import { noticeSources, normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
 import { DEFAULT_MODELS } from '../config/aiModels';
 import { promptLangLabel, translate } from '../i18n/translate';
@@ -145,7 +146,6 @@ async function analyzeTheoryViaProviders(
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
     const text = await generateChromeBuiltInText(prompt, language, modelId);
-    trackCost('chrome', modelId, prompt, text, 'analyzeTheory');
     return parseTheoryJson(theory, text);
   }
 
@@ -175,7 +175,6 @@ async function analyzeTheoryViaProviders(
     }
   );
 
-  trackCost(config.provider, result.model, prompt, result.text, 'analyzeTheory');
   return parseTheoryJson(theory, result.text);
 }
 
@@ -212,14 +211,7 @@ export async function analyzeTheoryRouted(
     await persistAnalysis(theory, language, result);
     return result;
   } catch (error) {
-    const err = error as Error;
-    if (
-      err.message?.includes('MISSING_') ||
-      err.message?.includes('RATE_LIMIT') ||
-      err.message?.includes('CHROME_AI')
-    ) {
-      throw error;
-    }
+    if (mustBeReported(error)) throw error;
 
     if (config.provider !== 'local') {
       try {
@@ -258,7 +250,6 @@ export async function generateSatireRouted(
     if (config.provider === 'chrome') {
       const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
       const text = await generateChromeBuiltInText(prompt, language, modelId);
-      trackCost('chrome', modelId, prompt, text, 'generateSatire');
       return validateSatireResponse(JSON.parse(cleanJsonOutput(text)));
     }
 
@@ -279,13 +270,9 @@ export async function generateSatireRouted(
         ollamaEndpoint: config.ollamaEndpoint,
       }
     );
-    trackCost(config.provider, result.model, prompt, result.text, 'generateSatire');
     return validateSatireResponse(JSON.parse(cleanJsonOutput(result.text)));
   } catch (error) {
-    const err = error as Error;
-    if (err.message?.includes('MISSING_') || err.message?.includes('RATE_LIMIT')) {
-      throw error;
-    }
+    if (mustBeReported(error)) throw error;
     const local = await generateSatireLocally(options?.topic || 'Office Supplies', language);
     return { title: local.title, content: local.content };
   }

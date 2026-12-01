@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PRICES_CHECKED_ON, PROVIDER_MODEL_OPTIONS, priceOf, resolveModel, type ModelOption } from '../../config/aiModels';
 import { listAvailableModels } from '../../services/aiProviderService';
@@ -13,19 +13,30 @@ interface ProviderLook {
   bg: string;
 }
 
+/** The endpoint is typed letter by letter; only the one that stays is asked. */
+const SETTLE_MS = 400;
+
 /** What the provider offers for the stored key; null until known, or if it cannot be known. */
 function useAvailableModels(provider: AIProvider, ollamaEndpoint?: string) {
-  const [available, setAvailable] = useState<string[] | null>(null);
+  const source = `${provider} ${provider === 'ollama' ? ollamaEndpoint : ''}`;
+  const [answer, setAnswer] = useState<{ source: string; models: string[] | null } | null>(null);
+  const settled = useRef(false);
+
   useEffect(() => {
     let current = true;
-    void listAvailableModels(provider, ollamaEndpoint).then((models) => {
-      if (current) setAvailable(models);
-    });
+    const ask = async () => {
+      const models = await listAvailableModels(provider, ollamaEndpoint);
+      if (current) setAnswer({ source, models });
+    };
+    const timer = window.setTimeout(() => void ask(), settled.current ? SETTLE_MS : 0);
+    settled.current = true;
     return () => {
       current = false;
+      clearTimeout(timer);
     };
-  }, [provider, ollamaEndpoint]);
-  return available;
+  }, [provider, ollamaEndpoint, source]);
+
+  return answer?.source === source ? answer.models : null;
 }
 
 const ModelNote: React.FC<{ model: ModelOption; missing: boolean }> = ({ model, missing }) => {
@@ -57,8 +68,9 @@ const ModelCard: React.FC<ModelCardProps> = ({ model, look, active, missing, onS
     <button
       type="button"
       aria-pressed={active}
+      disabled={missing}
       onClick={() => onSelect(model.id)}
-      className={`relative p-5 rounded-xl border text-left overflow-hidden transition-all ${frame}`}
+      className={`relative p-5 rounded-xl border text-left overflow-hidden transition-all disabled:cursor-not-allowed ${frame}`}
     >
       <div className="flex justify-between items-start mb-2">
         <span className={active ? look.color : 'text-slate-600'} aria-hidden="true">{look.icon}</span>

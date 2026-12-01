@@ -18,7 +18,7 @@
   "featuredChoice": "Archivist Choice",
   "loadMoreProfiles": "Load More Profiles",
   "standardNode": "STANDARD NODE",
-  "highInfluenceNode": "HIGH INFLUENCE",
+  "unreviewedList": "None of these profiles has been reviewed independently; they may contain errors. The pictures are generated and show no real people.",
   "viewDossier": "View Dossier",
   "detail": {
     "unreviewed": "This profile has not been reviewed independently and may contain errors. The image is generated and shows no real person.",

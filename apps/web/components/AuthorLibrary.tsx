@@ -87,7 +87,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
 
             {/* Background Image */}
             <div className="absolute inset-0 z-0">
-                <img src={author.imageUrl} alt={`Porträt von ${author.name}`} className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity duration-700 grayscale group-hover:grayscale-0 scale-105" loading="lazy" />
+                <img src={author.imageUrl} alt="" className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity duration-700 grayscale group-hover:grayscale-0 scale-105" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-950/0 via-slate-950/80 to-slate-950" />
             </div>
 
@@ -166,6 +166,8 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
         canvas.style.height = `${height}px`;
         ctx.scale(dpr, dpr);
 
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-cyan').trim() || 'cyan';
+
         // Physics Simulation Data
         const nodes = authors.map(a => ({
             id: a.id,
@@ -174,7 +176,7 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
             vx: (Math.random() - 0.5) * 0.5,
             vy: (Math.random() - 0.5) * 0.5,
             radius: 5,
-            color: '#06b6d4',
+            color: accent,
             data: a
         }));
 
@@ -279,7 +281,6 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
             <canvas ref={canvasRef} className="block w-full h-full cursor-crosshair relative z-10" role="img" aria-label="Network graph showing connections between conspiracy theory authors" />
             <div className="absolute bottom-4 left-4 p-3 bg-slate-900/80 backdrop-blur rounded border border-slate-700 text-[10px] font-mono text-slate-400 pointer-events-none z-20">
                 <div className="flex items-center gap-2 mb-1"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> {t('authors.standardNode')}</div>
-                <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-red-500"></div> {t('authors.highInfluenceNode')}</div>
             </div>
         </div>
     );
@@ -394,6 +395,7 @@ const LibraryHeader: React.FC = React.memo(() => {
             }
         >
             <div className="flex flex-col gap-6">
+                <p className="text-xs text-yellow-200 rounded border border-yellow-700/40 bg-yellow-950/20 p-3">{t('authors.unreviewedList')}</p>
                 <div className="relative w-full max-w-2xl group">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent-cyan transition-colors" size={16} />
                     <input 
@@ -476,7 +478,7 @@ const LibraryContent: React.FC = () => {
                                     tabIndex={0}
                                     onKeyDown={(e) => e.key === 'Enter' && onNavigateToDetail(author.id)}
                                 >
-                                    <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
+                                    <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
                                     <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-500 font-mono">{author.lifespan} • {author.nationality}</div></div>
                                 </div>
                             )

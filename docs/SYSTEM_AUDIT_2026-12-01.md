@@ -47,7 +47,7 @@ On 2026-12-01 the pull requests #253, #254, #256–#259, #266, #277–#282 fixed
 | F-14 Framing | P1 | CONFIRMED | no check for an embedding page | #217 |
 | F-15 Error log | P2 | CONFIRMED | `ErrorBoundary.tsx:45–65` stores URL, user agent and stack in `localStorage` | #228 |
 | F-16 Complete deletion | P2 | CONFIRMED | `clearAll` covers the vault database only: not the key vault, local storage or caches | #208, #166 |
-| F-17 Coverage scope | P2 | CONFIRMED | components, Gemini, key vault, Chrome AI, RTK Query and store wiring are excluded | #229 |
+| F-17 Coverage scope | P2 | CONFIRMED | `tsconfig.json` excludes `__tests__` and `e2e`, so calls with wrong arguments pass (two such tests were found on 2026-12-01). components, Gemini, key vault, Chrome AI, RTK Query and store wiring are excluded | #229 |
 | F-18 Documentation drift | P2 | CONFIRMED | README names D3.js, which is not a dependency of the app code; the committed CLAUDE.md names Node 22.11 and Google Fonts. CLAUDE.md has uncommitted owner edits and is not changed here | #243, #244 |
 | F-19 Build hygiene | P2 | CONFIRMED | visualizer in every build, service worker in development, `__dirname` | #226, #235 |
 | F-20 CSP | P2 | CONFIRMED | `api.openai.com` is allowed without a provider. Ollama from the Pages build: UNKNOWN, needs a manual test | #217, #206 |

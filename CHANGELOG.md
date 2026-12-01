@@ -49,6 +49,7 @@ never stored (see Fixed).
 - *Internal:* the application moved to `apps/web` in a pnpm workspace (2026-05-08, commit `a476175`).
 - *Internal:* build tools: Vite 8, React Router 7, TypeScript 6, Vitest 4 ([#53], [#54], [#77]).
 - *Internal:* the container image only contains nginx and the bundle that CI built ([#71]).
+- *Internal:* a failed Pages deployment can be repeated ([#296]).
 - *Internal:* only the newest three GitHub Pages deployment records are kept ([#258]).
 - *Internal:* peer dependencies of the service worker build are declared ([#283]).
 - *Internal:* many unit tests were added in June 2026 ([#61], [#62], [#65], [#69], [#70], [#75], [#80]). The coverage
@@ -171,3 +172,4 @@ commits is open ([#293]).
 [#292]: https://github.com/qnbs/DisinfoDesk/pull/292
 [#293]: https://github.com/qnbs/DisinfoDesk/issues/293
 [#295]: https://github.com/qnbs/DisinfoDesk/pull/295
+[#296]: https://github.com/qnbs/DisinfoDesk/pull/296

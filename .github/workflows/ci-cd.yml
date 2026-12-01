@@ -31,6 +31,8 @@ jobs:
   ci:
     name: CI (Lint, Test, Build, Lighthouse)
     runs-on: ubuntu-24.04
+    outputs:
+      pages-artifact: ${{ steps.pages.outputs.artifact }}
     timeout-minutes: 35
 
     steps:
@@ -72,13 +74,6 @@ jobs:
       - name: Build production bundle
         run: pnpm run build
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: dist
-          path: ./apps/web/dist
-          retention-days: 3
-
       - name: Build web-root bundle (container)
         run: pnpm run build:root
 
@@ -97,6 +92,20 @@ jobs:
           budgetPath: ./budget.json
           uploadArtifacts: true
           temporaryPublicStorage: false
+
+      # Here and not in the deploy job: there the upload raced with the lookup by deploy-pages, and a
+      # rerun added a second artifact of the same name, which deploy-pages refuses. The attempt is part
+      # of the name, and the name an output, so that every kind of rerun finds exactly one artifact.
+      - name: Name the pages artifact
+        id: pages
+        run: echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: ${{ steps.pages.outputs.artifact }}
+          path: ./apps/web/dist
 
   # ════════════════════════════════════════════════════════════════════════════
   # DOCKER JOB: Build & Push container image
@@ -239,23 +248,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Download build artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: dist
-          path: ./dist
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: ./dist
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.ci.outputs.pages-artifact }}
 
   # ════════════════════════════════════════════════════════════════════════════
   # RETENTION: keep the newest three Pages deployment records

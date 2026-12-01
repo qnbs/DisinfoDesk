@@ -26,6 +26,7 @@ import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { setTheoryTab, injectChatContext, setActiveFile } from '../store/slices/uiSlice';
 import { addLog } from '../store/slices/settingsSlice';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
+import { toReportReferences } from '@/utils/sourceAttribution';
 
 // --- INTERACTIVE FORCE GRAPH (Optimized) ---
 interface ForceNode { id: string; label: string; color?: string; type?: string; x: number; y: number; vx: number; vy: number; }
@@ -394,11 +395,7 @@ const useTheoryDetailLogic = () => {
             language,
             summary: details.fullDescription,
             findings,
-            references: details.sources.map((source) => ({
-                title: source.title,
-                url: source.url,
-                sourceType: source.sourceType,
-            })),
+            references: toReportReferences(details.sources),
             disclaimer,
             metadata: {
                 dangerLevel: theory.dangerLevel,
@@ -594,7 +591,7 @@ const SourcesCard: React.FC = () => {
         {details.sources.map((source, idx) => (
           <div key={idx} className="group flex items-start gap-3 p-3 rounded-lg bg-slate-950/50 border border-slate-800 hover:border-slate-600 transition-all">
             <div className="mt-1 flex-shrink-0 text-blue-500 bg-blue-500/10 p-1.5 rounded"><ExternalLink size={12} /></div>
-            <div className="min-w-0">{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-slate-300 hover:text-white hover:underline truncate block transition-colors">{source.title}</a> : <span className="text-xs font-bold text-slate-400 truncate block">{source.title}</span>}<div className="text-[10px] text-slate-600 font-mono mt-0.5 truncate">SOURCE_ID_{idx + 2490}</div></div>
+            <div className="min-w-0">{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-slate-300 hover:text-white hover:underline truncate block transition-colors">{source.title}</a> : <span className="text-xs font-bold text-slate-400 truncate block">{source.title}</span>}<div className="text-[10px] text-slate-400 font-mono mt-0.5">{t(`detail.provenance.${source.provenance ?? 'SUGGESTED'}`)}</div></div>
           </div>
         ))}
       </div>
@@ -669,6 +666,7 @@ const TheoryDetailLayout: React.FC = () => {
                     title: source.title,
                     url: source.url,
                     sourceType: source.sourceType,
+                    provenance: source.provenance ?? 'SUGGESTED',
                     snippet: source.snippet,
                 }))}
             />

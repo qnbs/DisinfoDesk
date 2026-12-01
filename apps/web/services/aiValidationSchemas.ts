@@ -10,20 +10,21 @@ import { sanitizeAIOutput, sanitizeToPlainText } from './aiGuardService';
 
 // --- Theory Analysis Schema ---
 
+// The URL is intentionally not parsed: model-supplied URLs are never used as links (#147).
+const SourceEntrySchema = z.union([z.string(), z.object({ title: z.string() })]);
+
 export const TheoryAnalysisSchema = z.object({
   fullDescription: z.string().default('No description available.'),
   originStory: z.string().default('Origin unknown.'),
   debunking: z.string().default('No debunking data.'),
   scientificConsensus: z.string().default('No consensus data.'),
-  sources: z.array(
-    z.union([
-      z.string(),
-      z.object({
-        title: z.string(),
-        url: z.string().url().optional(),
-      }),
-    ])
-  ).default([]),
+  // Tolerant per entry: one bad source must not discard the whole analysis.
+  sources: z.array(z.unknown()).catch([]).transform((entries) =>
+    entries.flatMap((entry) => {
+      const parsed = SourceEntrySchema.safeParse(entry);
+      return parsed.success ? [parsed.data] : [];
+    })
+  ),
 });
 
 export type ValidatedTheoryAnalysis = z.infer<typeof TheoryAnalysisSchema>;

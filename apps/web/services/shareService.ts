@@ -8,6 +8,7 @@
 
 import { FactCheckReport } from '../utils/factCheckReport';
 import { exportFactCheckPDF } from './pdfExportService';
+import { suggestedSources } from '@/utils/sourceAttribution';
 
 // ── Share payload (anonymized — no user data, no API keys) ──
 export interface SharePayload {
@@ -94,7 +95,8 @@ export async function exportSharePDF(payload: SharePayload): Promise<void> {
     language: payload.lang,
     summary: payload.summary,
     findings: payload.findings || [],
-    references: (payload.references || []).map(r => ({ title: r.title, url: r.url })),
+    // A share link is untrusted input, so it cannot vouch for where a reference came from.
+    references: suggestedSources(payload.references),
     disclaimer: 'This is an automatically generated, anonymized export from DisinfoDesk. For educational purposes only.',
   };
   await exportFactCheckPDF(report);

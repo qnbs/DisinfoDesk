@@ -16,6 +16,7 @@ import { dbService } from '../services/dbService';
 import { StoredAnalysis, StoredMediaAnalysis } from '../types';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
+import { toReportReferences } from '@/utils/sourceAttribution';
 
 // --- Types ---
 type SortField = 'timestamp' | 'title';
@@ -140,7 +141,7 @@ const useAnalysesLogic = () => {
         language: item.language,
         summary: stored.data?.debunking || stored.data?.fullDescription,
         findings: [stored.data?.originStory, stored.data?.scientificConsensus].filter(Boolean),
-        references: (stored.data?.sources || []).map(s => ({ title: s.title, url: s.url })),
+        references: toReportReferences(stored.data?.sources),
       };
       downloadFactCheckReport(report);
     } else {

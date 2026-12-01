@@ -1,5 +1,0 @@
-name: DisinfoDesk CodeQL
-paths-ignore:
-  - coverage
-  - apps/web/coverage
-  - graphify-out/cache

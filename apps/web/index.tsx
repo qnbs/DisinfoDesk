@@ -4,14 +4,21 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './store/store';
 import App from './App';
+import { FramedNotice } from './components/FramedNotice';
 import './i18n/init';
 import { translate } from './i18n/translate';
 import { startServiceWorker } from './services/appUpdate';
 import { renameStoredItems } from './services/localData';
+import { isFramed } from './utils/framing';
 import './styles.css';
 
-renameStoredItems();
-startServiceWorker();
+// A page that embeds the app must not be able to use it (F-14). Development tools show previews in frames.
+const refused = import.meta.env.PROD && isFramed();
+
+if (!refused) {
+  renameStoredItems();
+  startServiceWorker();
+}
 
 // --- ResizeObserver Loop Error Suppression ---
 // This is a known issue with Recharts/ResizeObserver that is benign but triggers "Uncaught Error" overlays.
@@ -61,7 +68,7 @@ const startupNotice = (
 );
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(
+root.render(refused ? <FramedNotice /> : (
   <React.StrictMode>
     <Provider store={store}>
       {/* Render after rehydration: static data is synced on mount and must not be overwritten
@@ -71,4 +78,4 @@ root.render(
       </PersistGate>
     </Provider>
   </React.StrictMode>
-);
+));

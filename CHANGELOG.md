@@ -21,6 +21,7 @@ never stored (see Fixed).
 - *Internal:* cross-spawn 7.1.0 fixes a command injection in build tools on Windows; CI fails if a file of the
   app is missing in the offline cache of a web build ([#316]).
 - Text of users is delimited in every prompt and cannot imitate the delimiters ([#314]).
+- The web app refuses to run inside other pages, which could lay something over its buttons ([#318]).
 - The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
   Hugging Face and OpenAI ([#313]).
 - Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of
@@ -215,3 +216,4 @@ commits is open ([#293]).
 [#314]: https://github.com/qnbs/DisinfoDesk/pull/314
 [#316]: https://github.com/qnbs/DisinfoDesk/pull/316
 [#317]: https://github.com/qnbs/DisinfoDesk/pull/317
+[#318]: https://github.com/qnbs/DisinfoDesk/pull/318

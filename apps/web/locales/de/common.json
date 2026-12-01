@@ -28,6 +28,11 @@
   "code": "Quellcode",
   "aiDisclaimerAria": "KI-Hinweis",
   "aiDisclaimerText": "KI-generiert — Nur für Bildungszwecke. Keine medizinische, rechtliche oder faktische Beratung. Immer eigenständig verifizieren.",
+  "framed": {
+    "title": "Eingebettet in eine fremde Seite",
+    "text": "DisinfoDesk läuft nicht innerhalb anderer Seiten, weil diese etwas über die Schaltflächen legen könnten. Öffne die App in einem eigenen Tab.",
+    "open": "In eigenem Tab öffnen"
+  },
   "update": {
     "available": "Eine neue Version ist bereit. Sie wird erst aktiv, wenn du neu lädst. Ungespeicherte Eingaben gehen dabei verloren.",
     "active": "Die App wurde in einem anderen Tab aktualisiert. Lade neu, sonst können Teile fehlen. Ungespeicherte Eingaben gehen dabei verloren.",

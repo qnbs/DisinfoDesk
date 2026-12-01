@@ -41,7 +41,7 @@
       "details": [
         "Content Security Policy (CSP) in the published builds",
         "Permissions-Policy (container deployment): camera, geolocation, and payments disabled; microphone only for voice chat and only with your browser permission",
-        "X-Frame-Options: DENY (container deployment) — protection against clickjacking; GitHub Pages cannot send this header",
+        "X-Frame-Options: DENY (container deployment) — protection against clickjacking; GitHub Pages cannot send this header, there the app refuses to run inside other pages",
         "X-Content-Type-Options: nosniff (container deployment) — protection against MIME sniffing",
         "Strict Referrer Policy: strict-origin-when-cross-origin",
         "Upgrade-Insecure-Requests (GitHub Pages): the browser loads all resources over HTTPS",

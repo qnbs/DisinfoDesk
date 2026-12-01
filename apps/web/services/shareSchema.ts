@@ -27,10 +27,19 @@ const text = {
 };
 
 const Version2 = z.strictObject({ version: z.literal(2), ...content, ...text });
-/** Links created before 2.1.0. Only theories could be shared from the user interface. */
+const findInCatalog = (id: string, lang: Language) => getStaticTheories(lang).find((entry) => entry.id === id);
+
+/**
+ * Links created before 2.1.0. Only theories could be shared from the user interface, but those of
+ * a user could have any id after an import. What is not in the catalog is treated as theirs.
+ */
 const Version1 = z
-  .strictObject({ version: z.literal(1), type: z.literal('theory'), sharedAt: z.iso.datetime(), ...content, ...text })
-  .transform(({ id, lang, title, summary }) => ({ version: 2 as const, id, lang, title, summary }));
+  .strictObject({
+    version: z.literal(1), type: z.literal('theory'), sharedAt: z.iso.datetime(), ...content, ...text, id: z.string().min(1).max(200),
+  })
+  .transform(({ id, lang, title, summary }) => ({
+    version: 2 as const, id: findInCatalog(id, lang) ? id : SHARED_USER_THEORY_ID, lang, title, summary,
+  }));
 
 const Payload = z
   .union([Version2, Version1])
@@ -60,7 +69,7 @@ export type SharedContent =
 
 /** What may be shown for a valid link; null if it refers to nothing. */
 export function resolveShared({ id, lang, title, summary }: SharePayload): SharedContent | null {
-  const theory = getStaticTheories(lang).find((entry) => entry.id === id);
+  const theory = findInCatalog(id, lang);
   if (theory) return { kind: 'catalog', theory };
   if (!USER_THEORY_ID.test(id) || !title) return null;
   return { kind: 'user', title, summary: summary ?? '' };

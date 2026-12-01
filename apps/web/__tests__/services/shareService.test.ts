@@ -62,10 +62,19 @@ describe('generating links', () => {
 });
 
 describe('accepting links', () => {
+  const v1 = { type: 'theory', id: 'custom_1a2b3c4d', title: 'T', lang: 'de', summary: 'S', sharedAt: '2026-06-02T12:00:00.000Z', version: 1 };
+
   it('accepts its own links and links of version 1 for theories', () => {
     expect(parse(own)).toEqual(own);
-    const v1 = { type: 'theory', id: own.id, title: 'T', lang: 'de', summary: 'S', sharedAt: '2026-06-02T12:00:00.000Z', version: 1 };
-    expect(parse(v1)).toEqual({ version: 2, id: own.id, lang: 'de', title: 'T', summary: 'S' });
+    expect(parse(v1)).toEqual({ version: 2, id: 'custom_shared', lang: 'de', title: 'T', summary: 'S' });
+  });
+
+  it.each(['imported-42', 'ä ö', 'verdict 1'])('shows a version 1 link of an imported theory (%s) as foreign text', (id) => {
+    expect(resolveShared(parse({ ...v1, id })!)).toEqual({ kind: 'user', title: 'T', summary: 'S' });
+  });
+
+  it('shows a version 1 link of a catalog entry from the bundled data', () => {
+    expect(resolveShared(parse({ ...v1, id: catalog.id, lang: 'en' })!)).toMatchObject({ kind: 'catalog', theory: catalog });
   });
 
   it.each<[string, unknown]>([

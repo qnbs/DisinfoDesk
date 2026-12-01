@@ -24,7 +24,7 @@ async function open(language: 'de' | 'en') {
   await i18n.changeLanguage(language);
   store = makeStore();
   store.dispatch(setLanguage(language));
-  render(<Provider store={store}><LanguageProvider><OnboardingTour /></LanguageProvider></Provider>);
+  render(<Provider store={store}><LanguageProvider><nav>behind</nav><OnboardingTour /></LanguageProvider></Provider>);
 }
 
 beforeEach(() => void vi.useRealTimers());
@@ -53,6 +53,7 @@ describe.each(['de', 'en'] as const)('onboarding (%s)', (language) => {
     expect(config()).toMatchObject({ hasAcceptedPrivacy: true, acceptedPrivacyVersion: PRIVACY_POLICY_VERSION, hasSeenOnboarding: true });
     expect(isConsentGateOpen(config())).toBe(true);
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('behind')).not.toHaveAttribute('inert');
   });
 
   describe('consent', () => {
@@ -80,6 +81,10 @@ describe.each(['de', 'en'] as const)('onboarding (%s)', (language) => {
       fireEvent.click(next(texts.start));
       expect(isConsentGateOpen(config())).toBe(false);
     });
+  });
+
+  it('keeps everything behind it out of reach', () => {
+    expect(screen.getByText('behind')).toHaveAttribute('inert');
   });
 
   it('moves the focus into each step, so that it is read out', () => {

@@ -43,10 +43,13 @@ describe('settings page', () => {
     expect(screen.queryByRole('button', { name: /backup|advanced|performance/i })).toBeNull();
   });
 
-  it.each(SETTINGS_TABS)('shows a content for %s', async (tab) => {
+  it.each([
+    ['GENERAL', en.labels.fontSize], ['INTELLIGENCE', en.neural.noApiKey], ['INTERFACE', en.labels.contrast],
+    ['PRIVACY', en.labels.autoClearCache], ['SYSTEM', en.labels.appVersion],
+  ] as const)('shows the content of %s', (tab, text) => {
     fireEvent.click(screen.getByRole('button', { name: en.tabs[tab] }));
     expect(store.getState().settings.activeTab).toBe(tab);
-    expect((await screen.findAllByText(/.+/)).length).toBeGreaterThan(SETTINGS_TABS.length + 4);
+    expect(screen.getAllByText(text).length).toBeGreaterThan(0);
   });
 
   it('promises nothing that the app does not do', () => {

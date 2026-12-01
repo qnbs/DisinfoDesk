@@ -100,7 +100,7 @@ export const ControlToggle: React.FC<{
           {label}
         </div>
         {description && (
-          <div className="text-[10px] text-slate-500 mt-0.5 font-mono">{description}</div>
+          <div className="text-xs text-slate-300 mt-0.5">{description}</div>
         )}
       </div>
     </div>

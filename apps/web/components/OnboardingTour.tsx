@@ -80,6 +80,15 @@ const StepButtons: React.FC<StepButtonsProps> = ({ step, disabled, onBack, onNex
   );
 };
 
+/** Everything next to the dialog can neither be reached with the keyboard nor be read out while it is open. */
+function useInertSiblings(dialog: React.RefObject<HTMLElement | null>, isOpen: boolean) {
+  useEffect(() => {
+    const siblings = [...(dialog.current?.parentElement?.children ?? [])].filter((element) => element !== dialog.current && !element.hasAttribute('inert'));
+    for (const element of siblings) element.setAttribute('inert', '');
+    return () => siblings.forEach((element) => element.removeAttribute('inert'));
+  }, [dialog, isOpen]);
+}
+
 /** Language, age and privacy. Everything else is hidden by `ConsentGuard` until both are given. */
 export const OnboardingTour: React.FC = () => {
   const { t } = useTranslation();
@@ -89,6 +98,8 @@ export const OnboardingTour: React.FC = () => {
   const [step, setStep] = useState<Step>(hasAgeConsent ? 'privacy' : 'language');
   const [agreed, setAgreed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  useInertSiblings(overlay, !hasSeenOnboarding);
 
   useEffect(() => heading.current?.focus(), [step]);
   if (hasSeenOnboarding) return null;
@@ -112,7 +123,7 @@ export const OnboardingTour: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950 p-4">
+    <div ref={overlay} className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950 p-4">
       <div role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="flex max-h-full w-full max-w-xl flex-col rounded-xl border border-slate-700 bg-slate-900">
         <div className="space-y-5 overflow-y-auto p-6 md:p-8">
           <p className="text-sm text-slate-400">{t('onboarding.progress', { current: STEPS.indexOf(step) + 1, total: STEPS.length })}</p>

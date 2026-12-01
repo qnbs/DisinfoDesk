@@ -20,7 +20,7 @@
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="CodeQL"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=00e5ff&style=flat-square" alt="MIT"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/releases/latest"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/releases"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
   <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">
   <img src="https://img.shields.io/badge/React-19-00d8ff?style=flat-square&logo=react" alt="React 19">
   <img src="https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square&logo=typescript" alt="TypeScript 6.0">
@@ -42,7 +42,9 @@
 
 A **Progressive Web App** for analyzing disinformation, conspiracy theories, and dangerous narratives using multi-provider AI. Built as an offline-first SPA with client-side encryption and zero server-side storage.
 
-**[▶ Live Demo →](https://qnbs.github.io/DisinfoDesk/)** · **[Desktop downloads](https://github.com/qnbs/DisinfoDesk/releases/latest)** (Windows / macOS / Linux)
+**[▶ Live app (development build) →](https://qnbs.github.io/DisinfoDesk/)** · **[Releases](https://github.com/qnbs/DisinfoDesk/releases)**
+
+> **Status: in development, not production-ready.** The source is public and `main` is deployed continuously; neither is a product launch or a statement about the scientific quality of the content, whose independent review has only begun ([#135](https://github.com/qnbs/DisinfoDesk/issues/135)). Do not use release 2.0.2: its desktop builds are defective. Newer desktop packages are unsigned prereleases. AI answers can be wrong and can name sources that do not exist.
 
 ### Table of Contents
 
@@ -83,8 +85,7 @@ DisinfoDesk implements defense-in-depth security:
 | **Key Integrity** | SHA-256 digest verification on wrapping key — tamper detection |
 | **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
 | **Permissions Policy** | Container image only: camera, geolocation and payment APIs disabled, microphone limited to voice chat |
-| **HTTP Headers** | X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer, upgrade-insecure-requests |
-| **DNS Security** | X-DNS-Prefetch-Control off, X-Permitted-Cross-Domain-Policies none |
+| **HTTP Headers** | Container image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer. GitHub Pages cannot send custom headers |
 | **Age Verification** | Mandatory age-gate (16+) during onboarding — cannot be skipped |
 | **Privacy Consent** | Mandatory privacy policy acceptance before first use |
 | **AI Disclaimers** | Every AI-generated response includes a bilingual disclaimer (education-only, verify independently) |
@@ -227,7 +228,9 @@ Project governance: [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](S
 
 Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheorien und gefährlichen Narrativen mithilfe mehrerer KI-Anbieter. Offline-first SPA mit clientseitiger Verschlüsselung und ohne serverseitige Datenspeicherung.
 
-**[▶ Live-Demo →](https://qnbs.github.io/DisinfoDesk/)** · **[Desktop-Downloads](https://github.com/qnbs/DisinfoDesk/releases/latest)** (Windows / macOS / Linux)
+**[▶ App (Entwicklungsstand) →](https://qnbs.github.io/DisinfoDesk/)** · **[Veröffentlichungen](https://github.com/qnbs/DisinfoDesk/releases)**
+
+> **Status: in Entwicklung, nicht produktionsreif.** Der Quelltext ist öffentlich und `main` wird laufend ausgeliefert; beides ist weder ein Produktstart noch eine Aussage über die wissenschaftliche Qualität der Inhalte, deren unabhängige Prüfung erst begonnen hat ([#135](https://github.com/qnbs/DisinfoDesk/issues/135)). Version 2.0.2 bitte nicht verwenden: Ihre Desktop-Pakete sind fehlerhaft. Neuere Desktop-Pakete sind nicht signierte Vorabversionen. KI-Antworten können falsch sein und Quellen nennen, die es nicht gibt.
 
 ### Funktionen
 
@@ -250,8 +253,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | **Key-Integrität** | SHA-256-Digest-Verifikation des Wrapping-Keys — Manipulationserkennung |
 | **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
 | **Permissions Policy** | Nur Container-Image: Kamera, Geolocation und Payment-APIs deaktiviert, Mikrofon nur für den Sprach-Chat |
-| **HTTP-Headers** | X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer, upgrade-insecure-requests |
-| **DNS-Sicherheit** | X-DNS-Prefetch-Control aus, X-Permitted-Cross-Domain-Policies none |
+| **HTTP-Header** | Container-Image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer. GitHub Pages kann keine eigenen Header senden |
 | **Altersverifikation** | Obligatorisches Age-Gate (16+) im Onboarding — nicht überspringbar |
 | **Datenschutz-Zustimmung** | Obligatorische Akzeptanz der Datenschutzerklärung vor erster Nutzung |
 | **KI-Disclaimer** | Jede KI-generierte Antwort enthält einen zweisprachigen Haftungsausschluss |

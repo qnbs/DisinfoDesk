@@ -28,8 +28,9 @@ const ActiveHUD: React.FC<Omit<GenerationHUDProps, 'isVisible'>> = ({ mode, clas
   const { icon: Icon, text, border } = APPEARANCE[mode];
 
   useEffect(() => {
-    const started = Date.now();
-    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    // Monotonic: unaffected by changes of the system clock.
+    const started = performance.now();
+    const timer = setInterval(() => setSeconds(Math.floor((performance.now() - started) / 1000)), 1000);
     return () => clearInterval(timer);
   }, []);
 

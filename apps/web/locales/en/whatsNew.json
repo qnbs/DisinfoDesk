@@ -12,6 +12,20 @@
   },
   "entries": [
     {
+      "version": "2.1.0-rc.1",
+      "date": "2026-12-01",
+      "title": "Prerelease: data is stored, desktop apps start",
+      "badge": "fixed",
+      "items": [
+        "Analyses, chats, settings, favorites and your own theories survive a reload; until now nothing was stored",
+        "The desktop apps start on Linux, Windows and macOS; the packages are unsigned",
+        "Removed: random \"psychological\" scores about real people and invented live measurements",
+        "Sources show where they come from; titles named by an AI are no longer called academic",
+        "Vault deletion is complete, and the export says that it is not encrypted",
+        "The scientific review of the content has only begun"
+      ]
+    },
+    {
       "version": "2.0.0",
       "date": "2026-05-08",
       "title": "Security, Tauri Desktop & Honest Counts",

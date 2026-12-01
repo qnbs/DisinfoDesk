@@ -22,6 +22,8 @@ never stored (see Fixed).
   2026-12-01 ([#259], [#266]). Node 22.12 or newer is required.
 - Every GitHub Action is pinned to a full commit, and workflow permissions are limited ([#254]).
 - The container sends all security headers ([#256]).
+- A shared link can no longer show any text as a statement of DisinfoDesk. Catalog entries are shown from the bundled
+  data; free text exists only for own theories, behind a notice, and can no longer be exported as a report ([#292]).
 - Four CodeQL alerts are resolved ([#78]).
 
 ### Added
@@ -49,6 +51,8 @@ never stored (see Fixed).
 
 ### Removed
 
+- 42 profiles of people who are alive, or of whom it is not known, until they have been reviewed. 28 profiles of
+  deceased people remain, marked as not reviewed ([#285]).
 - The "psychological profile" of people: random numbers, shown as an AI analysis ([#277]).
 - Displays with random or constant values: latency, load, uptime, AI confidence, "live" feeds, trends and the global
   alert level ([#277]).
@@ -154,4 +158,6 @@ commits is open ([#293]).
 [#282]: https://github.com/qnbs/DisinfoDesk/pull/282
 [#283]: https://github.com/qnbs/DisinfoDesk/pull/283
 [#284]: https://github.com/qnbs/DisinfoDesk/pull/284
+[#285]: https://github.com/qnbs/DisinfoDesk/pull/285
+[#292]: https://github.com/qnbs/DisinfoDesk/pull/292
 [#293]: https://github.com/qnbs/DisinfoDesk/issues/293

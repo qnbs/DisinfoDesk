@@ -10,6 +10,16 @@ interface Problems {
   badResponses: string[];
 }
 
+const EXPECTED_TYPES: ReadonlyArray<readonly [extension: string, type: string]> = [
+  ['.js', 'javascript'],
+  ['.css', 'text/css'],
+];
+
+function hasWrongType(pathname: string, type: string): boolean {
+  const expected = EXPECTED_TYPES.find(([extension]) => pathname.endsWith(extension));
+  return expected !== undefined && !type.includes(expected[1]);
+}
+
 function watch(page: Page, origin: string): Problems {
   const problems: Problems = { pageErrors: [], badResponses: [] };
   page.on('pageerror', (error) => problems.pageErrors.push(error.message));
@@ -17,11 +27,8 @@ function watch(page: Page, origin: string): Problems {
     const url = new URL(response.url());
     if (url.origin !== origin) return;
     const type = response.headers()['content-type'] ?? '';
-    const wrongScript = url.pathname.endsWith('.js') && !type.includes('javascript');
-    const wrongStyle = url.pathname.endsWith('.css') && !type.includes('text/css');
-    if (response.status() >= 400 || wrongScript || wrongStyle) {
-      problems.badResponses.push(`${response.status()} ${type} ${url.pathname}`);
-    }
+    const failed = [response.status() >= 400, hasWrongType(url.pathname, type)].includes(true);
+    if (failed) problems.badResponses.push(`${response.status()} ${type} ${url.pathname}`);
   });
   return problems;
 }
@@ -32,10 +39,13 @@ test.describe('distribution', () => {
     await page.goto(baseURL!);
     await expect(page.locator('#root')).not.toBeEmpty();
     await dismissOnboarding(page);
+    const heading = page.locator('#main-content h1').first();
+    let previous = '';
     for (const route of ['archive', 'media', 'authors', 'virality', 'settings', 'help']) {
       await page.goto(`${baseURL}#/${route}`);
-      await expect(page.locator('#main-content')).toBeVisible();
-      await page.waitForLoadState('networkidle');
+      // Each route has its own heading, so a stale or empty page cannot pass.
+      await expect(heading).not.toHaveText(previous || /^$/);
+      previous = await heading.innerText();
     }
     expect(problems).toEqual({ pageErrors: [], badResponses: [] });
   });

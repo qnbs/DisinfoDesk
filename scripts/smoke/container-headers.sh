@@ -34,7 +34,7 @@ check "$js" 200 '(application|text)/javascript' immutable
 check "$css" 200 text/css immutable
 check /sw.js 200 '(application|text)/javascript' no-cache
 check /registerSW.js 200 '(application|text)/javascript' no-cache
-check /manifest.webmanifest 200 application/manifest\\+json no-cache
+check /manifest.webmanifest 200 'application/manifest\+json' no-cache
 check /icons/icon-192.png 200 image/png ''
 check /some/app/route 200 text/html no-cache
 check /assets/missing-00000000.js 404 '' ''

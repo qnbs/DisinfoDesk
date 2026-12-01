@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { buildContentSecurityPolicy, PERMISSIONS_POLICY } from '../../config/csp';
+import { buildContentSecurityPolicy } from '../../config/csp';
+import nginxHeaders from '../../../../nginx/security-headers.conf?raw';
 
 describe('buildContentSecurityPolicy', () => {
   it('includes core directives and AI provider hosts', () => {
@@ -21,8 +22,10 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).toContain('http://0.0.0.0:*');
   });
 
-  it('exports a restrictive permissions policy', () => {
-    expect(PERMISSIONS_POLICY).toContain('camera=()');
-    expect(PERMISSIONS_POLICY).toContain('microphone=()');
+  // Only a response header works; browsers ignore Permissions-Policy in a meta tag.
+  it('limits browser features in the container header and leaves voice chat usable', () => {
+    for (const directive of ['camera=()', 'geolocation=()', 'payment=()', 'microphone=(self)']) {
+      expect(nginxHeaders).toContain(directive);
+    }
   });
 });

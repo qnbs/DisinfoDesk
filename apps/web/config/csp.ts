@@ -40,6 +40,3 @@ export function buildContentSecurityPolicy(
     'upgrade-insecure-requests',
   ].join('; ');
 }
-
-export const PERMISSIONS_POLICY =
-  'camera=(), microphone=(), geolocation=(), payment=()';

@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { buildContentSecurityPolicy, PERMISSIONS_POLICY } from './config/csp';
+import { buildContentSecurityPolicy } from './config/csp';
 import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
 
 /** Stable vendor chunk names for Rolldown `codeSplitting` (replaces deprecated manualChunks). */
@@ -74,7 +74,7 @@ function cspPlugin(target: BuildTarget): Plugin {
       const csp = buildContentSecurityPolicy({ delivery: 'meta' });
       return html.replace(
         '<!-- Security Headers -->',
-        `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n    <meta http-equiv="Permissions-Policy" content="${PERMISSIONS_POLICY}" />\n    <meta http-equiv="X-Permitted-Cross-Domain-Policies" content="none" />\n\n    <!-- Security Headers -->`
+        `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n\n    <!-- Security Headers -->`
       );
     },
   };

@@ -1,16 +1,17 @@
 // Starts the built desktop binary through tauri-driver and checks that the app really runs.
-// Usage: node scripts/smoke/desktop-webdriver.mjs <path-to-binary>   (tauri-driver on :4444)
-import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Usage: xvfb-run -a node scripts/smoke/desktop-webdriver.mjs <path-to-binary>
+/* global console, fetch */
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import process from 'node:process';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 const application = resolve(process.argv[2] ?? '');
-const driverUrl = 'http://127.0.0.1:4444';
 const driver = spawn('tauri-driver', [], { stdio: 'inherit' });
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function call(method, path, body) {
-  const response = await fetch(`${driverUrl}${path}`, {
+  const response = await fetch(`http://127.0.0.1:4444${path}`, {
     method,
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -24,12 +25,8 @@ async function until(label, probe, timeoutMs = 45_000) {
   const deadline = Date.now() + timeoutMs;
   let last;
   while (Date.now() < deadline) {
-    try {
-      last = await probe();
-      if (last) return last;
-    } catch (error) {
-      last = error.message;
-    }
+    last = await probe().catch((error) => ({ failed: error.message }));
+    if (last && !last.failed) return last;
     await sleep(500);
   }
   throw new Error(`Timed out: ${label} (last: ${JSON.stringify(last)})`);
@@ -40,54 +37,82 @@ function assert(condition, message) {
   console.log(`ok: ${message}`);
 }
 
-async function withSession(run) {
+function screenshot(name) {
+  mkdirSync('desktop-smoke', { recursive: true });
+  spawnSync('import', ['-window', 'root', `desktop-smoke/${name}.png`]);
+}
+
+async function withSession(name, run) {
   const { sessionId } = await until('session', () =>
-    call('POST', '/session', {
-      capabilities: { alwaysMatch: { 'tauri:options': { application } } },
-    }));
+    call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }));
   const script = (code) => call('POST', `/session/${sessionId}/execute/sync`, { script: code, args: [] });
   try {
     await run(script);
   } finally {
-    const screenshot = await call('GET', `/session/${sessionId}/screenshot`).catch(() => null);
-    if (screenshot) {
-      mkdirSync('desktop-smoke', { recursive: true });
-      writeFileSync(`desktop-smoke/${Date.now()}.png`, Buffer.from(screenshot, 'base64'));
-    }
+    screenshot(name);
     await call('DELETE', `/session/${sessionId}`);
   }
 }
 
+// One onboarding interaction. The routes stay empty until age and privacy are accepted.
+const ONBOARDING_STEP = `
+  const dialog = document.querySelector('[role="dialog"], dialog[open]');
+  if (!dialog) return 'none';
+  const box = dialog.querySelector('input[type="checkbox"]');
+  if (box && !box.checked) { box.click(); return 'checkbox'; }
+  const label = /weiter|next|start|los|begin|init|verstanden|got it/i;
+  const button = [...dialog.querySelectorAll('button')].find((el) => !el.disabled && label.test(el.textContent));
+  if (button) button.click();
+  return button ? 'button' : 'waiting';`;
+const HEADING = "return document.querySelector('#main-content h1')?.textContent ?? ''";
+
+async function completeOnboarding(script) {
+  let sawDialog = false;
+  await until('onboarding completed', async () => {
+    const step = await script(ONBOARDING_STEP);
+    sawDialog ||= step !== 'none';
+    return sawDialog && step === 'none' && (await script(HEADING));
+  }, 90_000);
+}
+
+async function checkFirstStart(script) {
+  await until('app renders', () => script("return document.querySelector('#root')?.childElementCount > 0"));
+  assert(true, 'the app renders into #root');
+
+  const assets = await script(
+    "return [...document.querySelectorAll('script[src],link[rel=stylesheet]')]" +
+    ".map((el) => new URL(el.src || el.href)).filter((url) => url.origin === location.origin).map((url) => url.pathname)",
+  );
+  assert(assets.length > 1, `entry assets are referenced (${assets.length})`);
+  assert(assets.every((path) => path.startsWith('/assets/')), 'assets use the root base path');
+  assert(await script("return getComputedStyle(document.body).margin === '0px'"), 'the stylesheet is applied');
+
+  await completeOnboarding(script);
+  assert(true, 'onboarding can be completed and the guarded content appears');
+
+  const headings = [];
+  for (const route of ['archive', 'media', 'authors', 'settings', 'help']) {
+    const previous = headings.at(-1) ?? '';
+    await script(`location.hash = '#/${route}'`);
+    headings.push(await until(`route ${route}`, async () => {
+      const heading = await script(HEADING);
+      return heading !== previous && heading;
+    }));
+    assert(true, `route ${route} renders "${headings.at(-1)}"`);
+  }
+  assert(new Set(headings).size === headings.length, 'every route has its own heading');
+  await sleep(3_000); // redux-persist writes are debounced
+}
+
+async function checkRestart(script) {
+  await until('content after restart', () => script(HEADING));
+  assert((await script("return !!document.querySelector('[role=\"dialog\"] input[type=\"checkbox\"]')")) === false,
+    'the second start keeps the stored consent and shows content');
+}
+
 try {
-  await withSession(async (script) => {
-    await until('app renders', () => script("return document.querySelector('#root')?.childElementCount > 0"));
-    assert(true, 'the app renders into #root');
-
-    const assets = await script(
-      "return [...document.querySelectorAll('script[src],link[rel=stylesheet],link[rel=modulepreload]')]" +
-      '.map((el) => el.src || el.href).filter((url) => url.startsWith(location.origin))',
-    );
-    assert(assets.length > 0, `entry assets are referenced (${assets.length})`);
-    assert(assets.every((url) => new URL(url).pathname.startsWith('/assets/')), 'assets use the root base path');
-    assert(await script("return document.styleSheets.length > 0 && getComputedStyle(document.body).margin === '0px'"),
-      'the stylesheet is applied');
-
-    for (const route of ['archive', 'settings', 'privacy']) {
-      await script(`location.hash = '#/${route}'`);
-      await until(`route ${route}`, () =>
-        script(`return location.hash.startsWith('#/${route}') && document.querySelector('#root').childElementCount > 0`));
-      assert(!(await script("return document.body.innerText.includes('Route Error')")), `route ${route} loads without a route error`);
-    }
-
-    await script("localStorage.setItem('desktop-smoke', 'kept')");
-    assert((await script('return !!window.indexedDB')) === true, 'IndexedDB is available');
-  });
-
-  await withSession(async (script) => {
-    await until('app renders after restart', () => script("return document.querySelector('#root')?.childElementCount > 0"));
-    assert(true, 'the app starts a second time');
-    assert((await script("return localStorage.getItem('desktop-smoke')")) === 'kept', 'web storage survives a restart');
-  });
+  await withSession('first-start', checkFirstStart);
+  await withSession('restart', checkRestart);
 } catch (error) {
   console.error(`FAIL: ${error.message}`);
   process.exitCode = 1;

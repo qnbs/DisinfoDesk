@@ -103,7 +103,8 @@ describe('deleting everything', () => {
 
   // Several projects of one account share an origin on GitHub Pages.
   // They were stored under the addresses of Hugging Face, so the address of the app says nothing about them.
-  it('removes the AI models of earlier versions, and no others', async () => {
+  // The second name is the default of the library and shared by every project that uses it.
+  it.each(['transformers-models', 'transformers-cache'])('removes the AI models of earlier versions from %s, and no others', async (name) => {
     const hub = 'https://huggingface.co/';
     const ours = ['Xenova/Phi-3-mini-4k-instruct', 'Xenova/distilbart-cnn-6-6', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english'];
     const foreign = [
@@ -112,9 +113,9 @@ describe('deleting everything', () => {
       `${hub}someone/Xenova/distilbart-cnn-6-6/resolve/main/config.json`,
       'https://example.org/Xenova/distilbart-cnn-6-6/resolve/main/config.json',
     ];
-    const remaining = fakeCaches({ 'transformers-models': [...ours.map((id) => `${hub}${id}/resolve/main/onnx/model.onnx`), ...foreign] });
+    const remaining = fakeCaches({ [name]: [...ours.map((id) => `${hub}${id}/resolve/main/onnx/model.onnx`), ...foreign] });
     await expect(deleteAllData()).resolves.toEqual([]);
-    expect(remaining()).toEqual({ 'transformers-models': foreign });
+    expect(remaining()).toEqual({ [name]: foreign });
   });
 
   it.each([

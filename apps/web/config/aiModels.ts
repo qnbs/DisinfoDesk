@@ -52,10 +52,6 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
     { id: 'gemma2', label: 'Gemma 2', desc: 'Google' },
     { id: 'phi3', label: 'Phi-3', desc: 'Microsoft' },
   ],
-  local: [
-    { id: 'local-phi3', label: 'Phi-3 Mini (Browser)', desc: 'Transformers.js — no API key' },
-    { id: 'local-distilbart', label: 'DistilBART (Browser)', desc: 'Summaries — no API key' },
-  ],
   chrome: [
     { id: 'chrome-gemini-nano', label: 'Gemini Nano (Chrome)', desc: 'On-device via Prompt API — Chrome 138+ desktop' },
     {

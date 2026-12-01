@@ -168,9 +168,6 @@
     "notConfigured": "Not configured",
     "encryptedInKeyVault": "🔐 Encrypted in KeyVault",
     "keyVaultBadge": "🔐 KeyVault",
-    "noApiKeyBannerTitle": "No API Key? No Problem!",
-    "noApiKeyBannerDesc": "Use Browser AI for free, no registration — runs locally on your device.",
-    "activate": "Activate",
     "securityNotice": "🔒 Security notice: The API key is stored exclusively in a dedicated IndexedDB KeyVault, encrypted with AES-256-GCM. Never in source code, .env, or localStorage.",
     "geminiRecommendation": "💡 Recommendation: Create a dedicated API key in Google AI Studio, restrict it to your domain (*.github.io) and enable rate limits.",
     "showApiKey": "Show API key",
@@ -205,17 +202,6 @@
   },
   "neural": {
     "noApiKey": "No API Key",
-    "localTitle": "Browser AI — No API Key Required",
-    "localDesc": "AI models run directly in your browser via WebAssembly (Transformers.js). No data leaves your device. Models are downloaded on first use and cached in the browser.",
-    "statPrivate": "Private",
-    "statCost": "Cost",
-    "statCapable": "Capable",
-    "localNote": "⚠️ Note: Local models are smaller than cloud AI and produce simpler results. For best quality, use a cloud provider with an API key.",
-    "modelDownload": "Model download",
-    "preloadModels": "Preload models",
-    "modelsReady": "{{count}} model(s) cached locally",
-    "localAvailable": "WebAssembly runtime ready — models download on first use (~200 MB).",
-    "localUnavailable": "Local inference unavailable (WebAssembly or Worker missing).",
     "advancedParams": "Advanced AI Parameters",
     "modelReplaced": "The model {{from}} is no longer offered by its provider and was replaced by {{to}}.",
     "price": "${{input}} input, ${{output}} output per million tokens (as of {{date}})",
@@ -226,7 +212,8 @@
       "low": "low",
       "medium": "medium",
       "high": "high"
-    }
+    },
+    "onDeviceRemoved": "The on-device AI (Transformers.js) was removed because it did not work. The provider is now \"Chrome Built-in\", which does not transmit anything either. Cloud providers are never chosen by themselves."
   },
   "backup": {
     "never": "Never",

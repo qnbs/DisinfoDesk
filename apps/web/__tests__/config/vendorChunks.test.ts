@@ -13,7 +13,6 @@ describe('vendor chunks', () => {
     [pnpm('zod@4.0.0', 'zod'), 'zod', 'vendor-validation'],
     [pnpm('@google+genai@2.7.0', '@google/genai'), '@google/genai', 'vendor-ai'],
     [pnpm('d3-scale@4.0.2', 'd3-scale'), 'd3-scale', 'vendor-charts'],
-    [pnpm('onnxruntime-web@1.14.0', 'onnxruntime-web'), 'onnxruntime-web', 'vendor-transformers'],
     [pnpm('left-pad@1.0.0', 'left-pad'), 'left-pad', null],
     ['C:\\repo\\node_modules\\jspdf\\dist\\jspdf.js', 'jspdf', 'vendor-pdf'],
     ['/repo/apps/web/components/reactThings.tsx', null, null],
@@ -26,7 +25,7 @@ describe('vendor chunks', () => {
     const order = [...vendorGroups].sort((a, b) => b.priority - a.priority).map(({ name }) => name);
     expect(new Set(vendorGroups.map(({ priority }) => priority)).size).toBe(vendorGroups.length);
     expect(order.slice(0, 4)).toEqual(['vendor-base', 'vendor-react', 'vendor-i18n', 'vendor-validation']);
-    for (const late of ['vendor-ai', 'vendor-charts', 'vendor-pdf', 'vendor-transformers']) {
+    for (const late of ['vendor-ai', 'vendor-charts', 'vendor-pdf']) {
       expect(order.indexOf(late), late).toBeGreaterThan(3);
     }
   });

@@ -6,7 +6,6 @@ globs:
   - apps/web/services/aiProviderService.ts
   - apps/web/services/aiValidationSchemas.ts
   - apps/web/services/geminiService.ts
-  - apps/web/services/localFallbackService.ts
   - apps/web/store/api/**/*.ts
 alwaysApply: false
 ---

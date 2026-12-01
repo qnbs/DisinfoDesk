@@ -18,7 +18,7 @@ export const RENAMED_ITEMS: Readonly<Record<string, string>> = {
 
 /** Names of earlier versions that other projects may use as well. */
 export const SHARED_ERROR_LOG = 'error_logs';
-export const SHARED_CACHES: readonly string[] = ['images-cache', 'transformers-models'];
+export const SHARED_CACHES: readonly string[] = ['images-cache', 'transformers-models', 'transformers-cache'];
 
 /** Addresses of the AI models that earlier versions stored in a shared cache. */
 export const CACHED_MODELS: readonly string[] = [

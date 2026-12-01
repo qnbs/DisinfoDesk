@@ -18,6 +18,8 @@ never stored (see Fixed).
 
 ### Security
 
+- The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
+  Hugging Face and OpenAI ([#313]).
 - Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of
   2026-12-01 ([#259], [#266]). Node 22.12 or newer is required.
 - Every GitHub Action is pinned to a full commit, and workflow permissions are limited ([#254]).
@@ -67,6 +69,9 @@ never stored (see Fixed).
 
 ### Removed
 
+- The on-device AI based on Transformers.js, which the content security policy prevented from working. Whoever had chosen
+  it now has Chrome Built-in AI; a cloud provider is never chosen automatically. Failed requests are reported and no
+  longer answered by a small model ([#313]).
 - The "confidence" of 89 to 99 % next to every verdict in the chat. It was computed from the length of the text ([#300]).
 - "Virality prediction" and "threat index" in the editor, a process id in the search, and statistics that were always
   zero ([#300]).
@@ -194,3 +199,4 @@ commits is open ([#293]).
 [#299]: https://github.com/qnbs/DisinfoDesk/pull/299
 [#300]: https://github.com/qnbs/DisinfoDesk/pull/300
 [#301]: https://github.com/qnbs/DisinfoDesk/pull/301
+[#313]: https://github.com/qnbs/DisinfoDesk/pull/313

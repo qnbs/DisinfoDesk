@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { DEFAULT_MODELS, PROVIDER_MODEL_OPTIONS, getDefaultModel } from '../../config/aiModels';
 import type { AIProvider } from '../../types';
 
-const providers: AIProvider[] = ['gemini', 'xai', 'anthropic', 'ollama', 'local', 'chrome'];
+const providers: AIProvider[] = ['gemini', 'xai', 'anthropic', 'ollama', 'chrome'];
 
 describe('aiModels', () => {
   it('getDefaultModel returns configured default per provider', () => {

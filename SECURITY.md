@@ -70,6 +70,7 @@ See `docs/SYSTEM_AUDIT_2026-12-01.md` for the most recent audit.
 ## Known and Accepted Limits
 
 - **Shared origin on GitHub Pages.** All Pages projects of one account share one origin, and with it IndexedDB, `localStorage` and caches. A script in another project of this account could use the stored encryption keys, decrypt API keys and vault records, or delete them. Prefixed names prevent accidental collisions, and non-extractable keys prevent copying them where the browser supports such keys; neither is isolation. The owner has accepted this risk (2026-12-01). Desktop app and container have their own origin.
+- **Shared caches.** "Delete everything" also removes the three AI models of earlier versions from caches that other projects on the origin can use. Their address does not tell who stored them; another project that uses the same model has to download it again.
 - **Scripts in the same origin.** A successful XSS attack can use the keys as the app does. There is no passphrase yet.
 - **Device access.** Anyone who can use your browser profile can use the app and its keys.
 - **The vault export is readable JSON.** It contains analyses, chats, satires and settings; no API keys and no generated images.

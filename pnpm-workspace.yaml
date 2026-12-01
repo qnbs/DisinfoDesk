@@ -26,7 +26,6 @@ onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - "@swc/core"
   - esbuild
-  - onnxruntime-node
   - sharp
 
 # ─── Peer-dependency resolution (no shamefully-hoist) ────────────────────────
@@ -50,12 +49,9 @@ overrides:
   "brace-expansion@5": "^5.0.12"
   "browserslist@4": "^4.28.7"
   "fflate@0.8": "^0.8.3"
-  "protobufjs@6": "^6.11.6"
   "protobufjs@7": "^7.6.5"
   "source-map-js@1": "^1.2.2"
   "undici@7": "^7.30.1"
   "ws@8": "^8.21.0"
   # Build time only: workbox's terser plugin serializes its own options.
   "serialize-javascript@6": "^7.1.3"
-  # Never loaded in the browser; @xenova/transformers imports it only in Node.
-  "sharp@0.32": "^0.35.5"

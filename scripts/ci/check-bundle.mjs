@@ -6,7 +6,7 @@ import { basename, join } from 'node:path';
 import process from 'node:process';
 
 /** Needed for single functions only; the start of the app must not load them. */
-const NOT_AT_START = ['vendor-ai', 'vendor-charts', 'vendor-pdf', 'vendor-transformers'];
+const NOT_AT_START = ['vendor-ai', 'vendor-charts', 'vendor-pdf'];
 /** Bytes of JavaScript at the start, before compression: 1,045,778 measured on 2026-12-01, plus 10 %. */
 const MAX_START_BYTES = 1_150_000;
 

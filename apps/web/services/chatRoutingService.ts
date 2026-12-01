@@ -5,7 +5,6 @@ import type { AIProvider, Language } from '../types';
 import { streamChatWithSkeptic, resetChatSession } from './geminiService';
 import { callProvider, type ProviderChatMessage } from './aiProviderService';
 import { streamChromeBuiltInChat, resetChromeSession, type ChromeModelId } from './chromeBuiltInService';
-import { chatLocally } from './localFallbackService';
 import { guardPromptInput } from './aiGuardService';
 import { validateChatResponse } from './aiValidationSchemas';
 import { buildDrVeritasSystemInstruction, translate } from '../i18n/translate';
@@ -92,13 +91,6 @@ export async function* streamRoutedChat(
         contextBrief,
         signal
       );
-      return;
-    }
-
-    case 'local': {
-      const local = await chatLocally(guarded.sanitized, language);
-      const validated = validateChatResponse(local.text);
-      yield* yieldChunked(validated);
       return;
     }
 

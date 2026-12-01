@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Shield, Sparkles, HardDrive, Smartphone, Server, Activity, Eye, EyeOff,
+  Shield, HardDrive, Smartphone, Server, Activity, Eye, EyeOff,
   Trash2, Download, AlertOctagon, Lock, Wifi, Info, ExternalLink,
 } from 'lucide-react';
 import { Button, Badge } from '../../ui/Common';
@@ -229,38 +229,6 @@ export const DataSovereignty: React.FC = () => {
 
   return (
     <div className="space-y-8 animate-fade-in">
-      {!apiKeySaved &&
-        !xaiKeySaved &&
-        !anthropicKeySaved &&
-        settings.aiProvider !== 'local' &&
-        settings.aiProvider !== 'chrome' && (
-          <div className="bg-gradient-to-r from-violet-950/40 to-slate-950/40 border border-violet-500/30 rounded-xl p-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Sparkles size={20} className="text-violet-400 shrink-0" />
-              <div>
-                <p className="text-xs font-bold text-violet-300">
-                  {t('settings.apiKeys.noApiKeyBannerTitle')}
-                </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">
-                  {t('settings.apiKeys.noApiKeyBannerDesc')}
-                </p>
-              </div>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                handleUpdate('aiProvider', 'local');
-                handleUpdate('aiModelVersion', 'local-phi3');
-              }}
-              icon={<Sparkles size={14} />}
-              className="shrink-0 border-violet-500/50 text-violet-300 hover:bg-violet-500/10"
-            >
-              {t('settings.apiKeys.activate')}
-            </Button>
-          </div>
-        )}
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6 flex flex-col justify-center items-center relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-900/10 to-transparent pointer-events-none" />

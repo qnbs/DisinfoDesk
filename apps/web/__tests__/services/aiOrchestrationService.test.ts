@@ -23,11 +23,6 @@ vi.mock('../../services/chromeBuiltInService', () => ({
   generateChromeBuiltInText: vi.fn(),
 }));
 
-vi.mock('../../services/localFallbackService', () => ({
-  analyzeTheoryLocally: vi.fn(),
-  generateSatireLocally: vi.fn(),
-  generateTextLocally: vi.fn().mockResolvedValue({ text: '{"tags":["tag-a","tag-b"]}' }),
-}));
 
 vi.mock('../../services/dbService', () => ({
   dbService: {
@@ -49,7 +44,6 @@ import {
 } from '../../services/geminiService';
 import { callProvider } from '../../services/aiProviderService';
 import { trackCost } from '../../services/aiCostService';
-import { analyzeTheoryLocally, generateSatireLocally } from '../../services/localFallbackService';
 
 const baseSettings: AppSettings = {
   aiProvider: 'gemini',
@@ -262,22 +256,6 @@ describe('aiOrchestrationService', () => {
       expect(result.title).toBe('Chrome Satire');
     });
 
-    it('uses local fallback for local provider', async () => {
-      const { generateSatireLocally } = await import('../../services/localFallbackService');
-      vi.mocked(generateSatireLocally).mockResolvedValue({
-        title: 'Local Satire',
-        content: 'Offline body',
-      });
-
-      const result = await generateSatireRouted(
-        'de',
-        { topic: 'Cats' },
-        aiConfigFromSettings({ ...baseSettings, aiProvider: 'local' })
-      );
-
-      expect(generateSatireLocally).toHaveBeenCalled();
-      expect(result.title).toBe('Local Satire');
-    });
   });
 
   describe('analyzeTheoryRouted — cache and fallback', () => {
@@ -306,26 +284,6 @@ describe('aiOrchestrationService', () => {
       expect(analyzeTheoryWithGemini).not.toHaveBeenCalled();
     });
 
-    it('uses local provider path for analyzeTheoryRouted', async () => {
-      const { analyzeTheoryLocally } = await import('../../services/localFallbackService');
-      vi.mocked(analyzeTheoryLocally).mockResolvedValue({
-        fullDescription: 'Local analysis',
-        originStory: 'Local origin',
-        debunking: 'Local debunk',
-        scientificConsensus: 'Local consensus',
-        sources: ['Local source'],
-      });
-
-      const result = await analyzeTheoryRouted(
-        mockTheory,
-        'en',
-        aiConfigFromSettings({ ...baseSettings, aiProvider: 'local' })
-      );
-
-      expect(analyzeTheoryLocally).toHaveBeenCalled();
-      expect(result.fullDescription).toBe('Local analysis');
-      expect(result.sources[0]?.sourceType).toBe('LOCAL');
-    });
 
     it('uses chrome built-in for chrome provider', async () => {
       const { generateChromeBuiltInText } = await import('../../services/chromeBuiltInService');
@@ -347,26 +305,6 @@ describe('aiOrchestrationService', () => {
 
       expect(generateChromeBuiltInText).toHaveBeenCalled();
       expect(result.fullDescription).toBe('Chrome analysis');
-    });
-
-    it('falls back to local when xai provider fails', async () => {
-      const { analyzeTheoryLocally } = await import('../../services/localFallbackService');
-      vi.mocked(callProvider).mockRejectedValue(new Error('Network down'));
-      vi.mocked(analyzeTheoryLocally).mockResolvedValue({
-        fullDescription: 'Fallback analysis',
-        originStory: 'F',
-        debunking: 'D',
-        scientificConsensus: 'S',
-        sources: [],
-      });
-
-      const result = await analyzeTheoryRouted(
-        mockTheory,
-        'en',
-        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
-      );
-
-      expect(result.fullDescription).toBe('Fallback analysis');
     });
 
     it('handles invalid JSON from provider with graceful parse fallback', async () => {
@@ -420,22 +358,6 @@ describe('aiOrchestrationService', () => {
       expect(result).toEqual([]);
     });
 
-    it('uses local provider for EXPAND mode', async () => {
-      const { generateTextLocally } = await import('../../services/localFallbackService');
-      vi.mocked(generateTextLocally).mockResolvedValue({ text: 'Locally expanded' });
-
-      const result = await enhanceTheoryContentRouted(
-        'Title',
-        'Draft',
-        'EXPAND',
-        'de',
-        aiConfigFromSettings({ ...baseSettings, aiProvider: 'local' })
-      );
-
-      expect(generateTextLocally).toHaveBeenCalled();
-      expect(result).toBe('Locally expanded');
-    });
-
     it('returns empty tags when ollama returns invalid TAGS JSON', async () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: 'broken',
@@ -455,23 +377,6 @@ describe('aiOrchestrationService', () => {
   });
 
   describe('generateSatireRouted — error fallback', () => {
-    it('falls back to local satire when callProvider fails', async () => {
-      const { generateSatireLocally } = await import('../../services/localFallbackService');
-      vi.mocked(callProvider).mockRejectedValue(new Error('Provider offline'));
-      vi.mocked(generateSatireLocally).mockResolvedValue({
-        title: 'Fallback Satire',
-        content: 'Offline content',
-      });
-
-      const result = await generateSatireRouted(
-        'en',
-        { topic: 'Pizza' },
-        aiConfigFromSettings({ ...baseSettings, aiProvider: 'xai' })
-      );
-
-      expect(result.title).toBe('Fallback Satire');
-    });
-
     it('re-throws RATE_LIMIT errors without local fallback', async () => {
       vi.mocked(callProvider).mockRejectedValue(new Error('RATE_LIMIT exceeded'));
 
@@ -486,7 +391,7 @@ describe('aiOrchestrationService', () => {
   });
 });
 
-describe('causes that the user can act on', () => {
+describe('errors', () => {
   const theory = { id: 't1', title: 'T', shortDescription: 'D' } as never;
   const config = { provider: 'anthropic', forceRefresh: true } as const;
 
@@ -494,14 +399,12 @@ describe('causes that the user can act on', () => {
     vi.clearAllMocks();
   });
 
-  it.each(['PROVIDER_MODEL_NOT_FOUND: x', 'PROVIDER_REFUSED', 'PROVIDER_TRUNCATED', 'MISSING_ANTHROPIC_API_KEY', 'RATE_LIMIT_EXCEEDED'])(
-    '%s is reported and not replaced by a local result',
+  it.each(['PROVIDER_MODEL_NOT_FOUND: x', 'PROVIDER_REFUSED', 'PROVIDER_TRUNCATED', 'MISSING_ANTHROPIC_API_KEY', 'RATE_LIMIT_EXCEEDED', 'Network down'])(
+    '%s is reported and not replaced by another result',
     async (message) => {
       vi.mocked(callProvider).mockRejectedValue(new Error(message));
       await expect(analyzeTheoryRouted(theory, 'en', config)).rejects.toThrow(message);
       await expect(generateSatireRouted('en', {}, config)).rejects.toThrow(message);
-      expect(analyzeTheoryLocally).not.toHaveBeenCalled();
-      expect(generateSatireLocally).not.toHaveBeenCalled();
     },
   );
 

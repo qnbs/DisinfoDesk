@@ -54,6 +54,26 @@ test.describe('distribution', () => {
     expect(problems).toEqual({ pageErrors: [], badResponses: [] });
   });
 
+  test('contacts no third party, neither before nor after consent', async ({ page, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    const foreign: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.protocol.startsWith('http') && url.origin !== origin) foreign.push(request.url());
+    });
+    await page.goto(baseURL!, { waitUntil: 'networkidle' });
+    expect(foreign, 'before consent').toEqual([]);
+
+    await dismissOnboarding(page);
+    for (const route of ['archive', 'media', 'authors', 'settings']) {
+      await page.goto(`${baseURL}#/${route}`);
+      await page.waitForLoadState('networkidle');
+    }
+    expect(foreign, 'after consent, without a configured provider').toEqual([]);
+    // The bundled font is really used.
+    expect(await page.evaluate(() => document.fonts.check("500 16px Inter"))).toBe(true);
+  });
+
   test('manifest, icons and start URL resolve inside the base path', async ({ page, baseURL, request }) => {
     await page.goto(baseURL!);
     const manifestUrl = await page.locator('link[rel="manifest"]').evaluate((el) => (el as HTMLLinkElement).href);

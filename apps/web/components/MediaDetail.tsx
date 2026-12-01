@@ -200,7 +200,7 @@ const MediaDetailHero: React.FC = () => {
                     </div>
                  )}
                  {/* Scanline Overlay */}
-                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-30 mix-blend-overlay pointer-events-none"></div>
+                 <div className="absolute inset-0 opacity-30 mix-blend-overlay pointer-events-none"></div>
                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent md:bg-gradient-to-r pointer-events-none"></div>
             </div>
 

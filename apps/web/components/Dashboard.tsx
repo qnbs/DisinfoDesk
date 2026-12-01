@@ -317,7 +317,7 @@ export const Dashboard: React.FC = () => {
                 <Card className="col-span-1 md:col-span-4 lg:col-span-6 row-span-2 relative bg-slate-950 border-slate-800 p-0 overflow-hidden shadow-elevation-2 group animate-fade-in-up opacity-0" style={{ animationDelay: '0ms', animationFillMode: 'forwards' }}>
                     <HoloGlobe active={true} markers={markers} />
                     {/* Overlay Grid */}
-                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none mix-blend-overlay"></div>
+                    <div className="absolute inset-0 opacity-20 pointer-events-none mix-blend-overlay"></div>
                     <div className="absolute bottom-4 left-4 z-10 text-[10px] font-mono text-slate-500">
                         <div>{t('dashboard.situation.activeNodes')}: {totalFiles}</div>
                     </div>

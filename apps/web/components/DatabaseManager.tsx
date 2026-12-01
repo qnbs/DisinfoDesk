@@ -309,7 +309,7 @@ const HoloGrid: React.FC = () => {
     return (
         <div className="flex-1 flex flex-col h-full bg-[#050b14] relative overflow-hidden">
             {/* Grid Background */}
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none"></div>
+            <div className="absolute inset-0 opacity-10 pointer-events-none"></div>
             
             {/* Toolbar */}
             <div className="p-4 border-b border-slate-800 flex gap-4 items-center bg-slate-900/80 backdrop-blur-sm z-10">
@@ -577,7 +577,7 @@ export const DatabaseManager: React.FC = () => {
                 <VaultTelemetry />
                 <Card className="flex flex-col md:flex-row h-auto md:h-[calc(100vh-280px)] min-h-[600px] p-0 overflow-hidden bg-slate-950 border-slate-800 shadow-2xl mt-6 relative">
                     {/* Background Noise */}
-                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-5 pointer-events-none"></div>
+                    <div className="absolute inset-0 opacity-5 pointer-events-none"></div>
                     
                     <DataBankSelector />
                     <HoloGrid />

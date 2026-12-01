@@ -327,7 +327,7 @@ const DangerMatrixView: React.FC = () => {
 
         {/* Dynamic Protocol Monitor */}
         <Card className="min-h-[140px] flex items-center justify-center p-8 border-t-4 transition-all duration-300 relative overflow-hidden bg-slate-950" style={{ borderColor: hoveredThreat ? '#3b82f6' : '#1e293b' }}>
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-5"></div>
+            <div className="absolute inset-0 opacity-5"></div>
             {activeProtocol ? (
                 <div className="relative z-10 text-center animate-fade-in max-w-2xl">
                     <div className={`text-xs font-mono uppercase tracking-[0.2em] mb-3 ${activeProtocol.color} border border-current px-2 py-1 inline-block rounded`}>

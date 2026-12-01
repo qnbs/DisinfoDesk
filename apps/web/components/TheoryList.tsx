@@ -40,7 +40,7 @@ const TheoryImage: React.FC<{ src: string; alt: string; className?: string }> = 
                 className={`w-full h-full object-cover transition-all duration-700 ${isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
             />
             {/* Holographic Scanline Overlay */}
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 mix-blend-overlay pointer-events-none"></div>
+            <div className="absolute inset-0 opacity-10 mix-blend-overlay pointer-events-none"></div>
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60"></div>
         </div>
     );
@@ -343,7 +343,7 @@ const FilterHUD: React.FC = React.memo(() => {
   return (
     <div className="bg-[#0B0F19] border-y border-slate-800 mb-6 animate-fade-in relative overflow-hidden shadow-2xl">
       {/* Tech Grid Background */}
-      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')] opacity-5 pointer-events-none"></div>
+      <div className="absolute inset-0 opacity-5 pointer-events-none"></div>
       
       <div className="p-6 md:p-8 relative z-10">
           <div className="flex justify-between items-center mb-6 pb-2 border-b border-slate-800">

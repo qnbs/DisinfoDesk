@@ -15,6 +15,23 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).toContain('upgrade-insecure-requests');
   });
 
+  it('loads styles, fonts and images from the app only', () => {
+    const csp = buildContentSecurityPolicy();
+    expect(csp).toContain("style-src 'self';");
+    expect(csp).toContain("font-src 'self';");
+    expect(csp).toContain("img-src 'self' data: blob:;");
+  });
+
+  // Anything here would be requested before the user has agreed to anything (#166).
+  it('references no third-party assets in markup, styles or components', () => {
+    const files = import.meta.glob(['../../index.html', '../../*.css', '../../components/**/*.tsx', '../../../../packages/ui/src/*.css'], {
+      query: '?raw', import: 'default', eager: true,
+    }) as Record<string, string>;
+    expect(Object.keys(files).length).toBeGreaterThan(30);
+    const remote = /(?:url\(\s*['"]?|<(?:link|img|script)\b[^>]*(?:src|href)=["'])https?:\/\/(?!qnbs\.github\.io)/;
+    expect(Object.entries(files).filter(([, text]) => remote.test(text)).map(([path]) => path)).toEqual([]);
+  });
+
   it('adds dev connect hosts when includeDevConnect is true', () => {
     const csp = buildContentSecurityPolicy({ includeDevConnect: true });
 

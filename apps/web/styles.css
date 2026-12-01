@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@domain/ui/theme.css";
+@import "./fonts.css";
 
 /*
  * DisinfoDesk — app-specific styles (utilities beyond @domain/ui tokens)

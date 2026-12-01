@@ -652,7 +652,7 @@ export const DebunkChat: React.FC = () => {
                 {mode === 'LIVE' && (
                     <div className="absolute inset-0 z-30 bg-slate-950 flex flex-col items-center justify-center p-8 overflow-hidden">
                         {/* Background Grid */}
-                        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none"></div>
+                        <div className="absolute inset-0 opacity-20 pointer-events-none"></div>
                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-red-900/5 to-transparent animate-pulse pointer-events-none"></div>
 
                         {/* Top HUD */}
@@ -694,7 +694,7 @@ export const DebunkChat: React.FC = () => {
                 )}
 
                 {/* --- TEXT MODE UI --- */}
-                <div className="flex-1 flex flex-col relative z-10 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')]">
+                <div className="flex-1 flex flex-col relative z-10">
                     {/* Message Stream */}
                     <div 
                         ref={chatContainerRef}

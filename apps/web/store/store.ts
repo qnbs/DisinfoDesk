@@ -10,6 +10,7 @@ import {
 } from 'redux-persist';
 import undoable, { excludeAction } from 'redux-undo';
 import { migrateSettingsV3ToV4 } from './migrations/settingsV4';
+import { migrateSettingsV5ToV6 } from './migrations/settingsV6';
 import { migrateV4ToV5 } from './migrations/v5';
 
 // Slices
@@ -40,6 +41,7 @@ const settingsMigrations: MigrationManifest = {
   3: (state: PersistedState) => state,
   4: migrateSettingsV3ToV4,
   5: migrateSettingsV3ToV4,
+  6: migrateSettingsV5ToV6,
 };
 
 const theoriesMigrations: MigrationManifest = {
@@ -63,7 +65,7 @@ const migrateOpts = { debug: false } as const;
 
 const rootPersistConfig = {
   key: 'root_settings',
-  version: 5,
+  version: 6,
   storage: dbService.reduxStorage,
   whitelist: ['config', 'language', 'logs', 'activeTab'],
   migrate: createMigrate(settingsMigrations, migrateOpts),

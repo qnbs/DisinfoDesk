@@ -679,15 +679,7 @@ if (quota.percentage > 0.8) {
 
 ### Debug Mode
 
-**Enable Developer Mode:**
-Settings → Advanced → Developer Mode → ON
-
-**Verbose Logging:**
-- Transaction timings
-- Cache hit/miss
-- Index usage
-- Quota warnings
-- Error stack traces
+The app has no debug mode. Use the tools of the browser.
 
 **Chrome DevTools:**
 1. F12 → Application → IndexedDB → DisinfoDesk_Vault
@@ -859,7 +851,7 @@ Vault Access Denied: Decryption Failed
 **Causes:**
 - Corrupted key database
 - Browser profile change
-- Incognito mode (ephemeral storage)
+- Private window of the browser (ephemeral storage)
 
 **Recovery:**
 ```typescript

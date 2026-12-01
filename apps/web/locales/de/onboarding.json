@@ -1,67 +1,29 @@
 {
-  "step0": {
-    "title": "SPRACHE",
-    "msg": "Wählen Sie Ihre Sprache."
-  },
-  "consentAge": {
-    "title": "ALTERSVERIFIKATION",
-    "msg": "Diese App enthält Inhalte über Verschwörungstheorien und Desinformation zu Bildungszwecken. Du musst mindestens 16 Jahre alt sein, um fortzufahren."
-  },
-  "consentPrivacy": {
-    "title": "DATENSCHUTZ",
-    "msg": "Deine Daten bleiben auf deinem Gerät. API-Keys werden mit AES-256-GCM verschlüsselt. KI-Antworten sind maschinell generiert und keine Fakten. Bitte lies unsere Datenschutzerklärung."
-  },
-  "step1": {
-    "title": "ORIENTIERUNG",
-    "msg": "Willkommen beim DisinfoDesk."
-  },
-  "step2": {
-    "title": "NAVIGATION",
-    "msg": "Nutzen Sie die Seitenleiste."
-  },
-  "step3": {
-    "title": "SUCHE",
-    "msg": "Nutzen Sie OmniSearch (CMD+K)."
-  },
-  "step4": {
-    "title": "KI UPLINK",
-    "msg": "Dr. Veritas steht bereit."
-  },
-  "skip": "ÜBERSPRINGEN",
-  "next": "WEITER",
-  "init": "INITIALISIEREN",
-  "briefing": "Briefing {{current}}/{{total}}",
-  "languageLabels": {
+  "progress": "Schritt {{current}} von {{total}}",
+  "next": "Weiter",
+  "back": "Zurück",
+  "start": "Los geht’s",
+  "language": {
+    "title": "Sprache",
+    "text": "In welcher Sprache möchtest du DisinfoDesk nutzen?",
     "de": "Deutsch",
     "en": "English"
   },
-  "ageGate": {
-    "rating": "Altersfreigabe: 16+",
-    "description": "Inhalte über Verschwörungstheorien, Desinformation und gefährliche Narrative dienen ausschließlich der Medienkompetenz und kritischen Analyse.",
+  "age": {
+    "title": "Ab 16 Jahren",
+    "text": "DisinfoDesk behandelt Verschwörungserzählungen und Desinformation, darunter belastende Themen. Es soll helfen, Behauptungen kritisch zu prüfen.",
     "confirm": "Ich bestätige, dass ich mindestens 16 Jahre alt bin."
   },
-  "privacyGate": {
-    "heading": "Datenverarbeitung:",
+  "privacy": {
+    "title": "Datenschutz",
+    "text": "Das Wichtigste vorab:",
+    "read": "Vollständige Hinweise lesen",
     "points": {
-      "local": "100% lokal — keine Daten auf Servern gespeichert",
-      "keys": "API-Keys mit AES-256-GCM verschlüsselt",
-      "aiDirect": "KI-Anfragen gehen direkt an den gewählten Anbieter",
-      "aiGenerated": "KI-Antworten sind maschinell generiert — keine Fakten"
+      "local": "Was du speicherst, bleibt in diesem Browser. Es gibt kein Konto und keinen eigenen Server.",
+      "aiDirect": "Nutzt du die KI, geht dein Text an den Anbieter, den du einrichtest, zum Beispiel Google, xAI oder Anthropic. Dort gelten dessen Regeln.",
+      "keys": "Gespeicherte Daten und API-Schlüssel werden verschlüsselt. Das schützt nicht vor Personen oder Programmen mit Zugriff auf diesen Browser.",
+      "aiGenerated": "Antworten der KI können falsch sein. Niemand prüft sie, bevor du sie siehst."
     },
-    "accept": "Ich akzeptiere die Datenschutzerklärung und Nutzungsbedingungen."
-  },
-  "boot": {
-    "header": "DisinfoDesk OS // Boot",
-    "footerMem": "Mem: 64TB OK",
-    "footerUplink": "Uplink: Secure",
-    "targetLock": "TARGET_LOCK",
-    "lines": [
-      "Initialisiere DisinfoDesk Kernel v2.7...",
-      "Lade Neuronale Module...",
-      "Verbinde mit Gemini 2.5 Node...",
-      "Verschlüssele lokalen Tresor...",
-      "Identität bestätigt.",
-      "Willkommen, Agent."
-    ]
+    "accept": "Ich habe die Datenschutz- und Nutzungshinweise zur Kenntnis genommen und stimme ihnen zu."
   }
 }

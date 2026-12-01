@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /** Every build ships these files; JavaScript notices are written by the build itself. */
-const FILES = ['THIRD-PARTY-JAVASCRIPT.txt', 'THIRD-PARTY-RUST.txt', 'workbox-MIT.txt'] as const;
+const FILES = [
+  'THIRD-PARTY-JAVASCRIPT.txt', 'THIRD-PARTY-RUST.txt', 'workbox-MIT.txt',
+  'inter-OFL.txt', 'space-grotesk-OFL.txt', 'fira-code-OFL.txt',
+] as const;
 
 type Content = { file: string; text: string } | null;
 

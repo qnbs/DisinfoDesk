@@ -77,33 +77,34 @@ Counted on `c53f8fa`. "Core" matches COVID, corona, pandemic, plandemic, lockdow
 
 Issue numbers in several receipts and in the release notes of 2026-12-01 were wrong: concurrent tabs belong to #208, vault import to #209, licenses to #237, framing and response headers to #217, on-device AI to #206. #282 says "#235" and means #237. The release notes are corrected together with this document.
 
-## Decisions required from the owner
+## Decisions of the owner, 2026-12-01
 
-| ID | Question | Recommendation |
-| --- | --- | --- |
-| D-1 | Isolate the app from the shared origin: own domain, own organization, or accept and document | own domain |
-| D-1b | Passphrase for key vault and exports | later |
-| D-2 | On-device Transformers.js provider: migrate or remove | remove for rc.2 |
-| D-3 | Shared links with free text: keep with notice, or catalog ids plus notice for user theories | catalog ids plus notice |
-| D-4 | Ollama from the Pages build | after a manual test by the owner |
-| D-5 | Runtime majors (`@google/genai` 3, i18next 27) | after rc.2 unless F-01 needs them |
-| D-6 | Content review ownership; profiles of living people | hide living people until reviewed |
-| D-7 | Service worker updates: automatic or prompt | prompt |
+| ID | Decision |
+| --- | --- |
+| D-1 | Accept the shared origin and document it. Keys become non-extractable, storage names get a prefix |
+| D-1b | Passphrase for key vault and exports: after rc.2 |
+| D-2 | Remove the on-device Transformers.js provider for rc.2 |
+| D-3 | Shared links: catalog ids show bundled data; free text only for user theories, with a notice that cannot be dismissed |
+| D-4 | Ollama from the Pages build: keep until the owner has tested it; documented as not verified |
+| D-5 | Runtime majors after rc.2, unless F-01 needs them |
+| D-6 | Hide profiles of living people until they are reviewed; data and ids stay. The expert review is planned and prepared in full (WP-14) and starts as soon as the critical software work is done |
+| D-7 | Service worker updates become active only after the user agrees |
 
 ## Work packages
 
 | WP | Findings | Depends on |
 | --- | --- | --- |
-| 1 | F-02, F-22 (SharedView) | D-3 for free text only |
+| 1 | F-02, F-22 (SharedView) | — |
 | 2 | F-01 | — |
 | 3 | F-05, F-04, F-15, F-16 | — |
 | 4 | F-06, F-19 | — |
-| 5 | F-07, F-20 | D-2, D-4 |
+| 5 | F-07, F-20 | — |
 | 6 | F-08 | — |
-| 7 | F-11 | — |
-| 8 | F-12 | release-age gate, D-5 |
+| 7 | F-11, D-7 | — |
+| 8 | F-12 | release-age gate |
 | 9 | F-13 | — |
 | 10 | F-14 | — |
-| 11 | F-09, F-24, F-22 (file splits) | D-6 for people |
+| 11 | F-09, F-24, F-22 (file splits), hiding of living people (first, on its own) | — |
 | 12 | F-17, F-18, F-21 | all others |
 | 13 | F-10, release 2.1.0-rc.2 | all P0 and P1 |
+| 14 | Expert review: method, work list per item, source and correction workflow, reviewer roles, acceptance. The agent prepares; qualified people review (#135, #157–#165, #179) | 1–10 |

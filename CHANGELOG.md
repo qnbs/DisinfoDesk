@@ -24,6 +24,12 @@ never stored (see Fixed).
 - The container sends all security headers ([#256]).
 - A shared link can no longer show any text as a statement of DisinfoDesk. Catalog entries are shown from the bundled
   data; free text exists only for own theories, behind a notice, and can no longer be exported as a report ([#292]).
+- The keys that encrypt API keys and saved data can no longer be exported by scripts. Existing data stays readable. The
+  hash that claimed to detect tampering protected nothing and is gone ([#296]).
+- "Delete everything" also deletes API keys, encryption keys, settings, costs and caches, and nothing of other projects
+  on the same origin ([#296]).
+- Errors are no longer written to storage, where they contained addresses with shared content ([#296]).
+- The README and the security policy state what the encryption does not protect against ([#296]).
 - The Gemini key is sent in a header instead of the URL when it is tested ([#295]).
 - Four CodeQL alerts are resolved ([#78]).
 
@@ -66,6 +72,8 @@ never stored (see Fixed).
 
 ### Fixed
 
+- Two tabs that start at the same time no longer create different encryption keys for the API keys ([#296]).
+- The delete button works with the keyboard, and again after a cancelled confirmation ([#296]).
 - Requests to Claude, Gemini and Grok work again: they used models that no longer exist ([#295]).
 - Refused and cut-off answers are named instead of being shown as answers, and a missing model is named as the cause
   ([#295]).
@@ -171,3 +179,4 @@ commits is open ([#293]).
 [#292]: https://github.com/qnbs/DisinfoDesk/pull/292
 [#293]: https://github.com/qnbs/DisinfoDesk/issues/293
 [#295]: https://github.com/qnbs/DisinfoDesk/pull/295
+[#296]: https://github.com/qnbs/DisinfoDesk/pull/296

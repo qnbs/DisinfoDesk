@@ -8,9 +8,9 @@ import {
   aiConfigFromSettings,
 } from '../services/aiOrchestrationService';
 import {
-  ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Video, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download, Share2
+  ArrowLeft, ShieldCheck, History, FileText, ExternalLink, Link, Video, FileKey, GitBranch, Edit3, BookOpen, Quote, AlertTriangle, CheckCircle2, Clock, RefreshCw, MessageSquare, Download
 } from 'lucide-react';
-import { generateShareLink, copyShareLink } from '../services/shareService';
+import { ShareButton } from './ShareButton';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
@@ -622,8 +622,6 @@ const TheoryDetailLayout: React.FC = () => {
         theory,
         onBack,
         t,
-        language,
-        showToast,
         activeTab,
         handleRefreshAnalysis,
         loading,
@@ -640,7 +638,7 @@ const TheoryDetailLayout: React.FC = () => {
 
     return (
         <PageFrame>
-            <PageHeader title={t('detail.caseFile') as string || "CASE FILE"} subtitle={`ID: ${theory.id.toUpperCase()}`} icon={FileKey} actions={<div className="flex gap-2"><Button variant="ghost" size="sm" onClick={async () => { const link = generateShareLink({ id: theory.id, title: theory.title, lang: language, summary: theory.shortDescription, isUserCreated: theory.isUserCreated }); const ok = await copyShareLink(link); if (ok) showToast('Share link copied!', 'success'); }} icon={<Share2 size={14} />} className="text-xs">Share</Button><Button variant="secondary" onClick={handleRefreshAnalysis} icon={<RefreshCw size={14} />} disabled={loading} className="text-xs font-bold border-white/10 hover:border-white">{t('detail.refresh')}</Button><Button variant="secondary" onClick={handleExportReport} icon={<Download size={14} />} disabled={!details} className="text-xs font-bold border-white/10 hover:border-white">{t('detail.report')}</Button><Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={16} />} className="text-slate-400 hover:text-white text-xs uppercase font-bold">{t('detail.back')}</Button>{theory.isUserCreated && <Button variant="primary" size="sm" onClick={handleEdit} icon={<Edit3 size={14} />} className="text-xs">{t('detail.edit')}</Button>}</div>} />
+            <PageHeader title={t('detail.caseFile') as string || "CASE FILE"} subtitle={`ID: ${theory.id.toUpperCase()}`} icon={FileKey} actions={<div className="flex gap-2"><ShareButton theory={theory} /><Button variant="secondary" onClick={handleRefreshAnalysis} icon={<RefreshCw size={14} />} disabled={loading} className="text-xs font-bold border-white/10 hover:border-white">{t('detail.refresh')}</Button><Button variant="secondary" onClick={handleExportReport} icon={<Download size={14} />} disabled={!details} className="text-xs font-bold border-white/10 hover:border-white">{t('detail.report')}</Button><Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={16} />} className="text-slate-400 hover:text-white text-xs uppercase font-bold">{t('detail.back')}</Button>{theory.isUserCreated && <Button variant="primary" size="sm" onClick={handleEdit} icon={<Edit3 size={14} />} className="text-xs">{t('detail.edit')}</Button>}</div>} />
             <HeroSection />
             <TabNavigation />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

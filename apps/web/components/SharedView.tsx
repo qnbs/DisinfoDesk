@@ -37,7 +37,7 @@ const CatalogEntry: React.FC<{ content: Extract<SharedContent, { kind: 'catalog'
   return (
     <>
       <Heading title={theory.title} subtitle={t('shared.catalogSubtitle')} />
-      <Card>
+      <Card className="p-4">
         <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{theory.shortDescription}</p>
         <p className="mt-4 text-xs text-yellow-200">{t('shared.unreviewed')}</p>
         <a href={`#/archive/${theory.id}`} className="mt-4 inline-block text-sm text-accent-cyan underline">{t('shared.openInArchive')}</a>
@@ -76,10 +76,12 @@ export const SharedView: React.FC = () => {
 
   return (
     <PageFrame>
-      {content === null && <InvalidLink />}
-      {content?.kind === 'catalog' && <CatalogEntry content={content} />}
-      {content?.kind === 'user' && <ForeignText content={content} />}
-      {content && <div className="mt-8"><HomeLink /></div>}
+      <div className="max-w-3xl mx-auto space-y-4">
+        {content === null && <InvalidLink />}
+        {content?.kind === 'catalog' && <CatalogEntry content={content} />}
+        {content?.kind === 'user' && <ForeignText content={content} />}
+        {content && <div className="mt-8"><HomeLink /></div>}
+      </div>
     </PageFrame>
   );
 };

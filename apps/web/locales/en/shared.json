@@ -8,5 +8,8 @@
   "userTitle": "Text from a shared link",
   "userSubtitle": "Not part of DisinfoDesk",
   "notice": "The text below comes from the link itself. DisinfoDesk has not written, reviewed or verified it. Anyone can create such a link with any content.",
-  "noticeEnd": "End of the text from the link."
+  "noticeEnd": "End of the text from the link.",
+  "action": "Share",
+  "copied": "Link copied",
+  "copyFailed": "The link could not be copied"
 }

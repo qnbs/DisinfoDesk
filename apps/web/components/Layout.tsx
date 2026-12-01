@@ -80,7 +80,7 @@ const SystemIntegrityFooter: React.FC<{ isOnline: boolean; hasApiKey: boolean; i
                         </div>
                         <div className="min-w-0">
                             <div className="text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">
-                                {isOnline ? 'ONLINE' : 'OFFLINE'}
+                                {t(isOnline ? 'common.online' : 'common.offline')}
                             </div>
                             {!isOnline && (
                                 <div className="text-[9px] text-slate-400 font-mono leading-none mt-1">CACHE_MODE</div>

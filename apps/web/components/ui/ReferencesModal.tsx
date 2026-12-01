@@ -2,7 +2,7 @@ import React from 'react';
 import { X, ExternalLink, Link2 } from 'lucide-react';
 import { Card, Button } from './Common';
 import { useTranslation } from 'react-i18next';
-import type { SourceProvenance } from '../../types';
+import type { SourceProvenance } from '@/types';
 
 export interface ReferenceItem {
   title: string;

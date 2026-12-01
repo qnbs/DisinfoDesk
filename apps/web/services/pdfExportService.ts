@@ -11,8 +11,8 @@
 
 import type jsPDF from 'jspdf';
 import { FactCheckReport } from '../utils/factCheckReport';
-import { isCheckableReference } from '../utils/sourceAttribution';
-import { translate } from '../i18n/translate';
+import { isCheckableReference } from '@/utils/sourceAttribution';
+import { translate } from '@/i18n/translate';
 
 async function loadJsPDF() {
   const { default: jsPDF } = await import('jspdf');
@@ -158,7 +158,13 @@ export async function exportFactCheckPDF(report: FactCheckReport): Promise<void>
     {
       heading: translate('detail.provenance.suggestedHeading', {}, report.language).toUpperCase(),
       color: COLORS.warning,
-      items: report.references.filter((ref) => !isCheckableReference(ref)),
+      items: report.references.filter((ref) => !isCheckableReference(ref) && ref.provenance !== 'NOTICE'),
+      linked: false,
+    },
+    {
+      heading: translate('detail.provenance.NOTICE', {}, report.language).toUpperCase(),
+      color: COLORS.muted,
+      items: report.references.filter((ref) => ref.provenance === 'NOTICE'),
       linked: false,
     },
   ];

@@ -11,7 +11,7 @@ import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardSe
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateTheoryAnalysis, validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
 import { analyzeTheoryLocally, generateSatireLocally, chatLocally } from './localFallbackService';
-import { noticeSources, normalizeSources, retrievedSources, suggestedSources } from '../utils/sourceAttribution';
+import { noticeSources, normalizeSources, retrievedSources, suggestedSources } from '@/utils/sourceAttribution';
 import {
   buildDrVeritasLiveInstruction,
   buildDrVeritasSystemInstruction,

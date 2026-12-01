@@ -16,7 +16,7 @@ import { dbService } from '../services/dbService';
 import { StoredAnalysis, StoredMediaAnalysis } from '../types';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
-import { toReportReferences } from '../utils/sourceAttribution';
+import { toReportReferences } from '@/utils/sourceAttribution';
 
 // --- Types ---
 type SortField = 'timestamp' | 'title';

@@ -30,7 +30,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
-import { noticeSources, normalizeSources, suggestedSources } from '../utils/sourceAttribution';
+import { noticeSources, normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
 import { DEFAULT_MODELS } from '../config/aiModels';
 import { promptLangLabel, translate } from '../i18n/translate';
 

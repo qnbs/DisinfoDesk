@@ -3,37 +3,40 @@
  * Exercises the real producers (orchestration + Gemini) with mocked transports.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AIProvider, Theory, TheoryDetail } from '../../types';
+import type { AIProvider, Theory, TheoryDetail } from '@/types';
 
 const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
 
-vi.mock('@google/genai', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@google/genai')>()),
+vi.mock('@google/genai', () => ({
   GoogleGenAI: class {
     models = { generateContent };
   },
+  HarmCategory: {},
+  HarmBlockThreshold: {},
+  Type: {},
+  Modality: {},
 }));
-vi.mock('../../services/secureApiKeyService', () => ({
+vi.mock('@/services/secureApiKeyService', () => ({
   secureApiKeyService: { getApiKey: vi.fn().mockResolvedValue('synthetic-test-value') },
 }));
-vi.mock('../../services/aiProviderService', () => ({ callProvider: vi.fn() }));
-vi.mock('../../services/chromeBuiltInService', () => ({ generateChromeBuiltInText: vi.fn() }));
-vi.mock('../../services/localFallbackService', () => ({
+vi.mock('@/services/aiProviderService', () => ({ callProvider: vi.fn() }));
+vi.mock('@/services/chromeBuiltInService', () => ({ generateChromeBuiltInText: vi.fn() }));
+vi.mock('@/services/localFallbackService', () => ({
   analyzeTheoryLocally: vi.fn(),
   generateSatireLocally: vi.fn(),
   chatLocally: vi.fn(),
 }));
-vi.mock('../../services/aiCostService', () => ({ checkRateLimit: vi.fn(), trackCost: vi.fn() }));
-vi.mock('../../services/dbService', () => ({
+vi.mock('@/services/aiCostService', () => ({ checkRateLimit: vi.fn(), trackCost: vi.fn() }));
+vi.mock('@/services/dbService', () => ({
   dbService: { getAnalysis: vi.fn(), saveAnalysis: vi.fn() },
 }));
 
-import { analyzeTheoryRouted } from '../../services/aiOrchestrationService';
-import { analyzeTheoryWithGemini } from '../../services/geminiService';
-import { callProvider } from '../../services/aiProviderService';
-import { generateChromeBuiltInText } from '../../services/chromeBuiltInService';
-import { analyzeTheoryLocally } from '../../services/localFallbackService';
-import { dbService } from '../../services/dbService';
+import { analyzeTheoryRouted } from '@/services/aiOrchestrationService';
+import { analyzeTheoryWithGemini } from '@/services/geminiService';
+import { callProvider } from '@/services/aiProviderService';
+import { generateChromeBuiltInText } from '@/services/chromeBuiltInService';
+import { analyzeTheoryLocally } from '@/services/localFallbackService';
+import { dbService } from '@/services/dbService';
 
 const theory = {
   id: 't-147', title: 'Synthetic claim', shortDescription: 'Fixture', tags: [],

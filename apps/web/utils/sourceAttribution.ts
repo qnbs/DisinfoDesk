@@ -1,4 +1,4 @@
-import type { SourceItem, SourceProvenance } from '../types';
+import type { SourceItem, SourceProvenance } from '@/types';
 
 /**
  * Attribution rules for references attached to AI output (#147).
@@ -62,26 +62,34 @@ export function noticeSources(notices: string[]): SourceItem[] {
 }
 
 /**
- * Read-time classification of stored analyses, which may predate provenance or come
- * from an imported backup. Stored records are left untouched; anything that cannot be
- * shown to have been retrieved is presented as an unverified suggestion.
+ * Provenance values a stored WEB entry may carry and still count as retrieved. Before
+ * the field existed, only search grounding ever produced WEB entries.
+ */
+const RETRIEVED_OR_LEGACY: ReadonlySet<SourceProvenance | undefined> = new Set([undefined, 'RETRIEVED']);
+
+function retrievedFromStore(title: string, source: Partial<SourceItem>): SourceItem | null {
+  if (source.sourceType !== 'WEB' || !RETRIEVED_OR_LEGACY.has(source.provenance)) return null;
+  const url = toWebUrl(source.url);
+  if (!url) return null;
+  const snippet = typeof source.snippet === 'string' ? { snippet: source.snippet } : {};
+  return { title, url, ...snippet, sourceType: 'WEB', provenance: 'RETRIEVED' };
+}
+
+function normalizeEntry(entry: unknown): SourceItem[] {
+  const title = readTitle(entry);
+  if (!title) return [];
+  const source = typeof entry === 'string' ? {} : (entry as Partial<SourceItem>);
+  if (source.sourceType === 'LOCAL') return noticeSources([title]);
+  return [retrievedFromStore(title, source) ?? suggestion(title)];
+}
+
+/**
+ * Read-time classification of stored analyses, which may predate provenance. Stored
+ * records are left untouched; anything that cannot be shown to have been retrieved is
+ * presented as an unverified suggestion.
  */
 export function normalizeSources(stored: unknown): SourceItem[] {
-  return asList(stored).flatMap((entry): SourceItem[] => {
-    const title = readTitle(entry);
-    if (!title) return [];
-    const source: Partial<SourceItem> = typeof entry === 'string' ? {} : (entry as SourceItem);
-
-    if (source.sourceType === 'LOCAL') return noticeSources([title]);
-
-    const url = toWebUrl(source.url);
-    const claimsRetrieval = source.provenance === undefined || source.provenance === 'RETRIEVED';
-    if (url && source.sourceType === 'WEB' && claimsRetrieval) {
-      const snippet = typeof source.snippet === 'string' ? { snippet: source.snippet } : {};
-      return [{ title, url, ...snippet, sourceType: 'WEB', provenance: 'RETRIEVED' }];
-    }
-    return [suggestion(title)];
-  });
+  return asList(stored).flatMap(normalizeEntry);
 }
 
 export interface ReportReference {

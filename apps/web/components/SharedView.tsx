@@ -7,7 +7,7 @@
 
 import React, { useMemo } from 'react';
 import { parseShareLink, exportShareJSON, exportSharePDF, SharePayload } from '../services/shareService';
-import { translate } from '../i18n/translate';
+import { translate } from '@/i18n/translate';
 import { PageFrame, PageHeader, Card, Button, Badge } from './ui/Common';
 import { Share2, Download, FileDown, Shield, ExternalLink, AlertTriangle } from 'lucide-react';
 
@@ -113,9 +113,7 @@ export const SharedView: React.FC = () => {
                     <div>
                       <span>{ref.title}</span>
                       {safeUrl && (
-                        <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="block text-xs text-accent-cyan hover:underline mt-0.5">
-                          {safeUrl}
-                        </a>
+                        <span className="block text-xs text-slate-400 break-all mt-0.5">{safeUrl}</span>
                       )}
                     </div>
                   </li>

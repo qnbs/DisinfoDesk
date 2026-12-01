@@ -26,7 +26,7 @@ import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { setTheoryTab, injectChatContext, setActiveFile } from '../store/slices/uiSlice';
 import { addLog } from '../store/slices/settingsSlice';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
-import { toReportReferences } from '../utils/sourceAttribution';
+import { toReportReferences } from '@/utils/sourceAttribution';
 
 // --- INTERACTIVE FORCE GRAPH (Optimized) ---
 interface ForceNode { id: string; label: string; color?: string; type?: string; x: number; y: number; vx: number; vy: number; }

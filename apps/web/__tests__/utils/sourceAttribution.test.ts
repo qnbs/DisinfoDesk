@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { SourceItem } from '../../types';
+import type { SourceItem } from '@/types';
 import {
   isCheckableReference,
   noticeSources,
   normalizeSources,
   suggestedSources,
   toReportReferences,
-} from '../../utils/sourceAttribution';
-import de from '../../locales/de/detail.json';
-import en from '../../locales/en/detail.json';
+} from '@/utils/sourceAttribution';
+import de from '@/locales/de/detail.json';
+import en from '@/locales/en/detail.json';
 
 describe('sourceAttribution', () => {
   it('trims, bounds and de-duplicates suggested titles', () => {

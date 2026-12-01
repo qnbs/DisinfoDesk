@@ -8,7 +8,7 @@
 
 import { FactCheckReport } from '../utils/factCheckReport';
 import { exportFactCheckPDF } from './pdfExportService';
-import { suggestedSources } from '../utils/sourceAttribution';
+import { suggestedSources } from '@/utils/sourceAttribution';
 
 // ── Share payload (anonymized — no user data, no API keys) ──
 export interface SharePayload {

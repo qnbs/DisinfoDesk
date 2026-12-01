@@ -1,3 +1,4 @@
+import type { AIProvider } from './state';
 
 
 // --- Enums ---
@@ -151,13 +152,31 @@ export interface MediaItem {
   biasSourceUrl?: string;
 }
 
+export const EVIDENCE_TIERS = ['STRONG', 'LIMITED', 'WEAK', 'CONTRADICTED', 'DOCUMENTED', 'INSUFFICIENT'] as const;
+export type EvidenceTier = (typeof EVIDENCE_TIERS)[number];
+
+/** How an analysis came about. Analyses from before 2.1.0 have none. */
+export interface AnalysisOrigin {
+  provider: AIProvider;
+  model: string;
+  promptVersion: number;
+  /** A search returned pages. Without it, the model answered from what it has stored. */
+  retrieved: boolean;
+}
+
 export interface TheoryDetail extends Theory {
   fullDescription: string;
   originStory: string;
+  /** What speaks against the claims. The name is older than the outcome-open prompts. */
   debunking: string;
   scientificConsensus: string;
   sources: SourceItem[];
   lastUpdated?: number;
+  claims?: string[];
+  evidenceFor?: string;
+  uncertainty?: string;
+  evidenceTier?: EvidenceTier;
+  origin?: AnalysisOrigin;
 }
 
 /**

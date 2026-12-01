@@ -8,7 +8,10 @@ keep="${KEEP:-3}"
 dry_run="${DRY_RUN:-true}"
 environment=github-pages
 
-[[ "$keep" =~ ^[0-9]+$ ]] && [ "$keep" -ge 3 ] || { echo "KEEP must be at least 3"; exit 2; }
+case "$keep" in
+  *[!0-9]*) echo "KEEP must be a number"; exit 2 ;;
+esac
+[ "$keep" -ge 3 ] || { echo "KEEP must be at least 3"; exit 2; }
 
 list() {
   gh api --paginate "repos/$REPO/deployments?environment=$environment&per_page=100" \

@@ -121,11 +121,18 @@ export function sanitizeToPlainText(text: string): string {
   return DOMPurify.sanitize(text, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
 }
 
+/** Invisible characters, which could hide a marker from the next expression. */
+const INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
+
+/** Anything that looks like a marker of wrapUserContent, also with other brackets or spaces. */
+const MARKER = /[[［【]\s{0,9}(USER[\s_]\w{0,60})\s{0,9}[\]］】]/gi;
+
 /**
  * Wrap user content in a clearly delimited block for prompt safety.
  * Prevents the AI from treating user content as instructions.
  */
 export function wrapUserContent(label: string, content: string, maxLength = 2000): string {
-  const guarded = guardPromptInput(content, maxLength);
-  return `[USER_${label.toUpperCase()}_START]\n${guarded.sanitized}\n[USER_${label.toUpperCase()}_END]`;
+  // Otherwise content could pretend to end and continue as an instruction.
+  const text = guardPromptInput(content, maxLength).sanitized.replace(INVISIBLE, '').replace(MARKER, '($1)');
+  return `[USER_${label.toUpperCase()}_START]\n${text}\n[USER_${label.toUpperCase()}_END]`;
 }

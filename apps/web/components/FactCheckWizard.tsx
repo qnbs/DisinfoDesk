@@ -19,6 +19,9 @@ import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
 import { toReportReferences } from '@/utils/sourceAttribution';
 import { namedProviderError } from '@/utils/providerErrors';
+import { analysisFindings } from '@/utils/analysisFindings';
+import { EvidenceParts } from './EvidenceParts';
+import { EvidenceSummary } from './EvidenceSummary';
 
 // --- Types ---
 type WizardStep = 'INPUT' | 'ANALYSIS' | 'VERDICT' | 'EXPORT';
@@ -128,14 +131,14 @@ const useWizardLogic = () => {
 
   const handleExportJSON = useCallback(() => {
     if (!analysis || !selectedTheory) return;
-    const findings = [analysis.originStory, analysis.scientificConsensus].filter(Boolean);
+    const findings = analysisFindings(analysis, t);
     const report: FactCheckReport = {
       generatedAt: new Date().toISOString(),
       reportType: 'THEORY',
       id: selectedTheory.id,
       title: selectedTheory.title,
       language,
-      summary: analysis.debunking || analysis.fullDescription,
+      summary: analysis.fullDescription,
       findings,
       references: toReportReferences(analysis.sources),
       disclaimer: t('factCheck.reportDisclaimer'),
@@ -354,8 +357,8 @@ const AnalysisStep: React.FC = () => {
 
   if (!analysis) return null;
 
-  const summaryText = analysis.debunking || analysis.fullDescription;
-  const findings = [analysis.originStory, analysis.scientificConsensus].filter(Boolean);
+  const summaryText = analysis.fullDescription;
+  const findings = [analysis.originStory].filter(Boolean);
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -416,12 +419,8 @@ const VerdictStep: React.FC = () => {
         <h3 className="text-sm text-slate-400 font-mono">{selectedTheory?.title}</h3>
       </div>
 
-      <Card variant="glass" className="p-5">
-        <h3 className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest mb-3 flex items-center gap-2">
-          <ClipboardList size={12} /> {t('factCheck.verdict.factCheck')}
-        </h3>
-        <p className="text-sm text-slate-300 leading-relaxed">{analysis.debunking}</p>
-      </Card>
+      <EvidenceSummary detail={analysis} />
+      <EvidenceParts detail={analysis} />
 
       {analysis.sources && analysis.sources.length > 0 && (
         <Card variant="glass" className="p-5">

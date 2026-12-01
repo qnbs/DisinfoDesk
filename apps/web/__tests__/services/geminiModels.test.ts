@@ -93,6 +93,18 @@ describe('requests to Gemini', () => {
     expect(levels).toEqual(['LOW', 'HIGH', 'MEDIUM']);
   });
 
+  it('starts a new session when the language changes, or it would go on in the previous one', async () => {
+    resetChatSession();
+    createChat.mockClear();
+    createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Hi' }] });
+    for (const language of ['en', 'en', 'de'] as const) {
+      for await (const _ of streamChatWithSkeptic([], 'hello', language)) void _;
+    }
+    const instructions = createChat.mock.calls.map(([{ config }]) => config.systemInstruction);
+    expect(new Set(instructions).size).toBe(2);
+    expect(instructions).toHaveLength(2);
+  });
+
   it('opens a live session with a current model', async () => {
     connect.mockResolvedValue({});
     await connectLiveSession(vi.fn(), vi.fn(), 'en');

@@ -12,24 +12,6 @@ export function translate(
   return i18n.t(key, { ...options, lng: language }) as string;
 }
 
-export function buildDrVeritasSystemInstruction(
-  language: Language,
-  contextBrief?: string,
-): string {
-  const base = translate('services.prompts.drVeritasSystem', {}, language);
-  if (!contextBrief) return base;
-  return `${base}\n\n${translate('services.prompts.contextPackage', { contextBrief }, language)}`;
-}
-
-export function buildDrVeritasLiveInstruction(
-  language: Language,
-  contextBrief?: string,
-): string {
-  const base = translate('services.prompts.drVeritasLive', {}, language);
-  if (!contextBrief) return base;
-  return `${base}\n\n${translate('services.prompts.contextPackage', { contextBrief }, language)}`;
-}
-
 /** LLM-facing language label (always English: "German" / "English"). */
 export function promptLangLabel(language: Language): string {
   return translate(

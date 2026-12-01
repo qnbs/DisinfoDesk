@@ -616,7 +616,7 @@ const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
                     <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
                         <div className="text-xs text-slate-300">{t('chat.verdictNote')}</div>
                         <Badge 
-                            label={msg.verdict} 
+                            label={t(`chat.verdicts.${msg.verdict}`)}
                             className={`
                                 text-xs font-black tracking-widest border-2 
                                 ${msg.verdict === 'TRUE' ? 'border-green-500 text-green-500 bg-green-950/30' : 

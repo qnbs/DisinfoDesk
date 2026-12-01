@@ -22,9 +22,9 @@
     "findings": "FINDINGS"
   },
   "verdict": {
-    "label": "VERDICT",
-    "complete": "ANALYSIS COMPLETE",
-    "factCheck": "FACT CHECK",
+    "label": "RESULT OF THE AI ANALYSIS",
+    "complete": "NOT VERIFIED",
+    "factCheck": "WHAT SPEAKS AGAINST IT",
     "sources": "SOURCES"
   },
   "export": {

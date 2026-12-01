@@ -1,0 +1,86 @@
+/**
+ * All prompts of the app. User content only enters through wrapUserContent, so that a model can tell it
+ * from instructions. Raise PROMPT_VERSION with every change that can change results.
+ */
+import { promptLangLabel, translate } from '../i18n/translate';
+import type { Language, MediaItem, SatireOptions, Theory } from '../types';
+import { wrapUserContent } from './aiGuardService';
+
+export const PROMPT_VERSION = 2;
+
+const part = (key: string, language: Language, values: Record<string, string> = {}) =>
+  translate(`services.prompts.${key}`, values, language);
+
+/** What the model is told about looking things up. */
+type Retrieval = 'retrievalOn' | 'retrievalOff';
+
+const method = (language: Language, retrieval: Retrieval) => ({ rules: part('rules', language), retrieval: part(retrieval, language) });
+
+export const theoryPrompt = (theory: Theory, language: Language, retrieval: Retrieval): string =>
+  part('analyzeTheory', language, {
+    title: wrapUserContent('TITLE', theory.title, 200),
+    desc: wrapUserContent('DESC', theory.shortDescription, 500),
+    langLabel: promptLangLabel(language),
+    ...method(language, retrieval),
+    tiers: part('tiers', language),
+  });
+
+export const mediaPrompt = ({ title, type, year }: MediaItem, language: Language): string =>
+  part('mediaAnalyze', language, {
+    title,
+    type,
+    year: String(year),
+    langLabel: promptLangLabel(language),
+    ...method(language, 'retrievalOff'),
+  });
+
+export function satirePrompt(language: Language, options: SatireOptions | undefined): string {
+  const satire = part('satire', language, {
+    topic: wrapUserContent('TOPIC', options?.topic || 'Office Supplies', 200),
+    archetype: options?.archetype || 'General',
+    level: String(options?.paranoiaLevel ?? 50),
+    langLabel: promptLangLabel(language),
+  });
+  return `${satire}\n\n${part('satireFormat', language)}`;
+}
+
+export type EnhanceMode = 'EXPAND' | 'RED_TEAM' | 'TAGS';
+
+interface Draft {
+  title: string;
+  draft: string;
+}
+
+export function enhancePrompt(mode: EnhanceMode, { title, draft }: Draft, language: Language): string {
+  const langLabel = promptLangLabel(language);
+  const theory = wrapUserContent('THEORY', `${title} - ${draft}`, 2200);
+  if (mode === 'RED_TEAM') return part('enhanceRedTeam', language, { theory, langLabel });
+  if (mode === 'TAGS') return `${part('enhanceTags', language, { theory, langLabel })}\n\n${part('enhanceTagsFormat', language)}`;
+  const texts = { title: wrapUserContent('TITLE', title, 200), draft: wrapUserContent('DRAFT', draft, 2000) };
+  return part('enhanceExpand', language, { ...texts, langLabel });
+}
+
+/** The style is added to own prompts as well: a picture must never look like evidence. */
+export function imagePrompt(theory: Theory, language: Language, custom?: string): string {
+  const topic = custom
+    ? wrapUserContent('IMAGE', custom, 1000)
+    : part('theoryImage', language, { title: wrapUserContent('TITLE', theory.title, 200) });
+  return `${topic}\n\n${part('imageStyle', language)}`;
+}
+
+const withContext = (instruction: string, language: Language, contextBrief?: string) =>
+  contextBrief
+    ? `${instruction}\n\n${part('contextPackage', language, { contextBrief: wrapUserContent('CONTEXT', contextBrief, 6000) })}`
+    : instruction;
+
+export const chatInstruction = (language: Language, contextBrief?: string): string =>
+  withContext(
+    part('drVeritasSystem', language, method(language, 'retrievalOff')),
+    language,
+    contextBrief,
+  );
+
+export const liveInstruction = (language: Language, contextBrief?: string): string =>
+  withContext(part('drVeritasLive', language), language, contextBrief);
+
+export const chatMessage = (text: string): string => wrapUserContent('MESSAGE', text, 4000);

@@ -1,0 +1,41 @@
+{
+  "claims": "What is claimed",
+  "tierLabel": "Strength of the evidence, according to the model",
+  "origin": "Assessment by an AI model ({{model}}, {{provider}}). Nobody has verified it.",
+  "retrieved": "The model has used a search. The pages that it returned are listed as sources; whether they support the text has not been checked.",
+  "notRetrieved": "The model has not looked anything up. It answers from what it has stored, which can be outdated or wrong.",
+  "retrievalUnknown": "Whether the model has looked anything up is not known.",
+  "failed": "The analysis could not be created.",
+  "retry": "Try again",
+  "outdated": "Created with an earlier method that presupposed a result. Refresh the analysis to repeat it.",
+  "evidenceFor": "What speaks for it",
+  "evidenceAgainst": "What speaks against it",
+  "experts": "What people with expertise say",
+  "uncertainty": "What is unknown",
+  "tiers": {
+    "STRONG": {
+      "label": "Strong",
+      "text": "Independent, reliable evidence supports the claims."
+    },
+    "LIMITED": {
+      "label": "Limited",
+      "text": "Some reliable evidence supports the claims; important gaps remain."
+    },
+    "WEAK": {
+      "label": "Weak",
+      "text": "There is little evidence, or it is unreliable."
+    },
+    "CONTRADICTED": {
+      "label": "Contradicted",
+      "text": "Reliable evidence speaks against the claims."
+    },
+    "DOCUMENTED": {
+      "label": "Documented",
+      "text": "Documents, courts, inquiries or admissions establish the claims."
+    },
+    "INSUFFICIENT": {
+      "label": "No assessment",
+      "text": "The claims cannot be assessed, or their parts differ too much for one value."
+    }
+  }
+}

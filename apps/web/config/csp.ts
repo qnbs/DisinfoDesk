@@ -1,7 +1,9 @@
 /**
  * Shared Content-Security-Policy directives (Web PWA + Tauri).
  */
-export function buildContentSecurityPolicy(options?: { includeDevConnect?: boolean }): string {
+export function buildContentSecurityPolicy(
+  options?: { includeDevConnect?: boolean; delivery?: 'header' | 'meta'; upgradeInsecure?: boolean },
+): string {
   const connectSrc = [
     "'self'",
     'https://generativelanguage.googleapis.com',
@@ -30,13 +32,11 @@ export function buildContentSecurityPolicy(options?: { includeDevConnect?: boole
     "img-src 'self' data: blob: https://*.githubusercontent.com",
     `connect-src ${connectSrc.join(' ')}`,
     "worker-src 'self' blob:",
-    "frame-ancestors 'none'",
+    // Browsers ignore frame-ancestors in a meta tag and report it as an error.
+    ...(options?.delivery === 'meta' ? [] : ["frame-ancestors 'none'"]),
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    'upgrade-insecure-requests',
+    ...(options?.upgradeInsecure === false ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
 }
-
-export const PERMISSIONS_POLICY =
-  'camera=(), microphone=(), geolocation=(), payment=()';

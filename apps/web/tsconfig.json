@@ -25,5 +25,5 @@
     "noUnusedParameters": true
   },
   "include": ["./**/*.ts", "./**/*.tsx"],
-  "exclude": ["node_modules", "dist", "vitest.config.ts", "vitest.setup.ts", "__tests__", "e2e"]
+  "exclude": ["node_modules", "dist", "dist-root", "dist-desktop", "vitest.config.ts", "vitest.setup.ts", "__tests__", "e2e"]
 }

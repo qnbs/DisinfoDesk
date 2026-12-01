@@ -19,3 +19,10 @@ export const RENAMED_ITEMS: Readonly<Record<string, string>> = {
 /** Names of earlier versions that other projects may use as well. */
 export const SHARED_ERROR_LOG = 'error_logs';
 export const SHARED_CACHES: readonly string[] = ['images-cache', 'transformers-models'];
+
+/** Addresses of the AI models that earlier versions stored in a shared cache. */
+export const CACHED_MODELS: readonly string[] = [
+  'Xenova/Phi-3-mini-4k-instruct',
+  'Xenova/distilbart-cnn-6-6',
+  'Xenova/distilbert-base-uncased-finetuned-sst-2-english',
+].map((id) => `https://huggingface.co/${id}/`);

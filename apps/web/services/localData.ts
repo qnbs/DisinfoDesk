@@ -2,7 +2,7 @@
  * Everything the app stores outside the vault database: renaming after an update, and deletion.
  * The origin can be shared with other projects, so only entries that are certainly ours are touched.
  */
-import { RENAMED_ITEMS, SHARED_CACHES, SHARED_ERROR_LOG, STORAGE_PREFIX } from '../config/storageNames';
+import { CACHED_MODELS, RENAMED_ITEMS, SHARED_CACHES, SHARED_ERROR_LOG, STORAGE_PREFIX } from '../config/storageNames';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
 
@@ -12,7 +12,8 @@ const appUrl = () => new URL(import.meta.env.BASE_URL, window.location.href).hre
 const isOwnPage = (url: unknown): boolean =>
   typeof url === 'string' && [appUrl(), `${appUrl()}index.html`].includes(url.split(/[?#]/)[0]);
 
-const isOwnAsset = (url: string): boolean => ['icons/', 'assets/'].some((folder) => url.startsWith(appUrl() + folder));
+const isOwnAsset = (url: string): boolean =>
+  [`${appUrl()}icons/`, `${appUrl()}assets/`, ...CACHED_MODELS].some((address) => url.startsWith(address));
 
 /** Removes our entries from an error log that earlier versions wrote under a general name. */
 function removeErrorLog(storage: Storage) {

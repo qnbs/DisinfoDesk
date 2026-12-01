@@ -102,6 +102,21 @@ describe('deleting everything', () => {
   });
 
   // Several projects of one account share an origin on GitHub Pages.
+  // They were stored under the addresses of Hugging Face, so the address of the app says nothing about them.
+  it('removes the AI models of earlier versions, and no others', async () => {
+    const hub = 'https://huggingface.co/';
+    const ours = ['Xenova/Phi-3-mini-4k-instruct', 'Xenova/distilbart-cnn-6-6', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english'];
+    const foreign = [
+      `${hub}Xenova/distilbart-cnn-12-6/resolve/main/config.json`,
+      `${hub}Xenova/distilbart-cnn-6-6-other/resolve/main/config.json`,
+      `${hub}someone/Xenova/distilbart-cnn-6-6/resolve/main/config.json`,
+      'https://example.org/Xenova/distilbart-cnn-6-6/resolve/main/config.json',
+    ];
+    const remaining = fakeCaches({ 'transformers-models': [...ours.map((id) => `${hub}${id}/resolve/main/onnx/model.onnx`), ...foreign] });
+    await expect(deleteAllData()).resolves.toEqual([]);
+    expect(remaining()).toEqual({ 'transformers-models': foreign });
+  });
+
   it.each([
     ['below the root', '/DisinfoDesk/', ['/Sibling/', '/DisinfoDeskOther/']],
     ['at the root of the origin', '/', ['/Sibling/', '/DisinfoDesk/']],

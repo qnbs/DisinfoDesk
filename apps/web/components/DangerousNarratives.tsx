@@ -586,7 +586,7 @@ export const DangerousNarratives: React.FC = () => {
                     </div>
                     <TacticalGlobe activeNodes={logic.dangerousTheories.length} />
                     {/* Decorative Grid Overlay */}
-                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none mix-blend-overlay"></div>
+                    <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none mix-blend-overlay"></div>
                 </Card>
              </div>
 

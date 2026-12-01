@@ -2,7 +2,7 @@
   "title": "Datenschutz & Nutzungsbedingungen",
   "subtitle": "PROTOKOLL :: DATENSCHUTZ-MATRIX",
   "lastUpdated": "Letzte Aktualisierung",
-  "updatedDate": "2025-07-18",
+  "updatedDate": "2026-12-01",
   "sections": [
     {
       "title": "1. Verantwortlicher & Zweck",
@@ -60,14 +60,15 @@
     },
     {
       "title": "6. Drittanbieter-Dienste",
-      "content": "Die einzigen externen Verbindungen entstehen durch die vom Nutzer konfigurierten KI-Anbieter.",
+      "content": "Die App verbindet sich nur in den hier genannten Fällen mit externen Diensten. Schriften und Bilder sind Teil der App und werden nicht von Dritten geladen.",
       "details": [
         "Google Gemini API (ai.google.dev) — wenn konfiguriert",
         "xAI Grok API (api.x.ai) — wenn konfiguriert",
         "Anthropic Claude API (api.anthropic.com) — wenn konfiguriert",
         "Ollama (lokaler Endpunkt) — wenn konfiguriert",
         "Chrome Built-in AI (lokal im Browser) — keine externe Verbindung",
-        "GitHub Pages (Hosting) — Standard-Webserver-Logs durch GitHub"
+        "Hugging Face (huggingface.co) — wenn die KI auf dem Gerät ihr Modell lädt: wenn du sie als Anbieter wählst, sie vorlädst oder wenn ein anderer Anbieter ausfällt und die App auf sie ausweicht",
+        "GitHub Pages (Hosting der Web-App) — GitHub erhält deine IP-Adresse und führt Webserver-Logs"
       ]
     },
     {

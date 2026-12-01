@@ -27,9 +27,9 @@ export function buildContentSecurityPolicy(
   return [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://*.githubusercontent.com",
+    "style-src 'self'",
+    "font-src 'self'",
+    "img-src 'self' data: blob:",
     `connect-src ${connectSrc.join(' ')}`,
     "worker-src 'self' blob:",
     // Browsers ignore frame-ancestors in a meta tag and report it as an error.

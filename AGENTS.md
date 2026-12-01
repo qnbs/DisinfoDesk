@@ -20,7 +20,7 @@ Single primary runnable product: **DisinfoDesk PWA** (`apps/web/`). No in-repo b
 
 ### Toolchain
 
-- **Node** ≥ 22.11 (`package.json` → `devEngines.runtime`)
+- **Node** ≥ 22.12 (`package.json` → `devEngines.runtime`)
 - **pnpm** 11.x via Corepack: `corepack enable` (once per VM if needed)
 - Install: `pnpm install --frozen-lockfile` from repo root (all scripts live in root `package.json`)
 

@@ -43,6 +43,11 @@ jobs:
           if [ "$REF_TYPE" = tag ]; then
             test "v$version" = "$REF_NAME"
             test -s "docs/releases/$version.md" # the draft's notes
+            grep -qxE "## \[${version//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}" CHANGELOG.md
+            # A warning, because a tag that was made on the next day must not block a release.
+            git fetch --quiet --depth=1 origin "+refs/tags/$REF_NAME:refs/tags/$REF_NAME"
+            date="$(git for-each-ref --format='%(creatordate:short)' "refs/tags/$REF_NAME")"
+            grep -qxF "## [$version] - $date" CHANGELOG.md || echo "::warning::CHANGELOG.md dates $version differently than its tag ($date)"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

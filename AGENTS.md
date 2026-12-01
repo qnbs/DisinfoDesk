@@ -37,6 +37,15 @@ pnpm run build
 
 E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 
+### Changelog
+
+`CHANGELOG.md` is the single source for release notes ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
+
+- A pull request with a notable change adds an entry under `[Unreleased]` with its number. Otherwise it states
+  "No changelog entry" and the reason in its description.
+- Write what changes for users. Never add dates, versions or verification claims without evidence.
+- A version gets a section only when its tag is about to be created; `docs/releases/<version>.md` is derived from it.
+
 ### Non-obvious gotchas
 
 - **Base path:** Vite `base` is `/DisinfoDesk/` (GitHub Pages). Always include that prefix in URLs and Playwright `baseURL`.

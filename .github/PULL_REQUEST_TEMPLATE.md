@@ -46,6 +46,7 @@
 - [ ] No `.env`, secrets, or API keys included
 - [ ] No build artifacts (`apps/web/dist/`, `apps/web/coverage/`, `playwright-report/`) committed
 - [ ] Documentation updated where relevant (README, CONTRIBUTING, code comments)
+- [ ] `CHANGELOG.md` updated under `[Unreleased]`, or no entry needed because: <!-- reason -->
 - [ ] Self-reviewed the diff one last time
 
 ## Notes for Reviewers

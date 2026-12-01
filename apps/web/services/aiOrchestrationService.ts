@@ -30,6 +30,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
+import { mustBeReported } from '../utils/providerErrors';
 import { noticeSources, normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
 import { DEFAULT_MODELS } from '../config/aiModels';
 import { promptLangLabel, translate } from '../i18n/translate';
@@ -145,7 +146,6 @@ async function analyzeTheoryViaProviders(
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
     const text = await generateChromeBuiltInText(prompt, language, modelId);
-    trackCost('chrome', modelId, prompt, text, 'analyzeTheory');
     return parseTheoryJson(theory, text);
   }
 
@@ -170,11 +170,11 @@ async function analyzeTheoryViaProviders(
       temperature: config.temperature ?? 0.4,
       maxTokens: 4096,
       responseFormat: 'json',
+      thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
     }
   );
 
-  trackCost(config.provider, result.model, prompt, result.text, 'analyzeTheory');
   return parseTheoryJson(theory, result.text);
 }
 
@@ -201,7 +201,6 @@ export async function analyzeTheoryRouted(
     if (config.provider === 'gemini') {
       const result = await analyzeTheoryWithGemini(theory, language, {
         model: config.model,
-        temperature: config.temperature,
         thinkingBudget: config.thinkingBudget,
         forceRefresh: config.forceRefresh,
       });
@@ -212,14 +211,7 @@ export async function analyzeTheoryRouted(
     await persistAnalysis(theory, language, result);
     return result;
   } catch (error) {
-    const err = error as Error;
-    if (
-      err.message?.includes('MISSING_') ||
-      err.message?.includes('RATE_LIMIT') ||
-      err.message?.includes('CHROME_AI')
-    ) {
-      throw error;
-    }
+    if (mustBeReported(error)) throw error;
 
     if (config.provider !== 'local') {
       try {
@@ -258,7 +250,6 @@ export async function generateSatireRouted(
     if (config.provider === 'chrome') {
       const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
       const text = await generateChromeBuiltInText(prompt, language, modelId);
-      trackCost('chrome', modelId, prompt, text, 'generateSatire');
       return validateSatireResponse(JSON.parse(cleanJsonOutput(text)));
     }
 
@@ -275,16 +266,13 @@ export async function generateSatireRouted(
         temperature: 0.85,
         maxTokens: 2048,
         responseFormat: 'json',
+        thinkingBudget: config.thinkingBudget,
         ollamaEndpoint: config.ollamaEndpoint,
       }
     );
-    trackCost(config.provider, result.model, prompt, result.text, 'generateSatire');
     return validateSatireResponse(JSON.parse(cleanJsonOutput(result.text)));
   } catch (error) {
-    const err = error as Error;
-    if (err.message?.includes('MISSING_') || err.message?.includes('RATE_LIMIT')) {
-      throw error;
-    }
+    if (mustBeReported(error)) throw error;
     const local = await generateSatireLocally(options?.topic || 'Office Supplies', language);
     return { title: local.title, content: local.content };
   }
@@ -360,6 +348,7 @@ export async function enhanceTheoryContentRouted(
       temperature: config.temperature ?? 0.7,
       maxTokens: 2048,
       responseFormat: mode === 'TAGS' ? 'json' : 'text',
+      thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
     }
   );

@@ -33,7 +33,10 @@
     "missingProviderKey": "⚠️ **API key missing** for the selected provider in Settings.",
     "chromeUnavailable": "⚠️ **Chrome Built-in AI** is unavailable. Requires Chrome 138+ desktop and the Gemini Nano flag enabled.",
     "ollamaUnreachable": "⚠️ **Ollama unreachable.** Is the server running at your configured endpoint?",
-    "connectionInterrupted": "[SYSTEM ERROR: Uplink interrupted]"
+    "connectionInterrupted": "[SYSTEM ERROR: Uplink interrupted]",
+    "modelNotFound": "⚠️ The selected model is not available. Choose another one in Settings → AI.",
+    "refused": "⚠️ The provider declined to answer this request. This says nothing about whether a claim is true.",
+    "truncated": "⚠️ The answer was cut off and is not shown. Try a lower reasoning effort or a shorter question."
   },
   "chrome": {
     "noApi": "LanguageModel API not found. Use Chrome 138+ on desktop with Prompt API enabled (chrome://flags/#prompt-api-for-gemini-nano).",

@@ -9,6 +9,7 @@ import {
   FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER
 } from 'redux-persist';
 import undoable, { excludeAction } from 'redux-undo';
+import { migrateSettingsV3ToV4 } from './migrations/settingsV4';
 import { migrateV4ToV5 } from './migrations/v5';
 
 // Slices
@@ -37,6 +38,7 @@ import { rtkQueryErrorLogger } from './middleware/errorLogger';
 const settingsMigrations: MigrationManifest = {
   2: (state: PersistedState) => state,
   3: (state: PersistedState) => state,
+  4: migrateSettingsV3ToV4,
 };
 
 const theoriesMigrations: MigrationManifest = {
@@ -60,7 +62,7 @@ const migrateOpts = { debug: false } as const;
 
 const rootPersistConfig = {
   key: 'root_settings',
-  version: 3,
+  version: 4,
   storage: dbService.reduxStorage,
   whitelist: ['config', 'language', 'logs', 'activeTab'],
   migrate: createMigrate(settingsMigrations, migrateOpts),

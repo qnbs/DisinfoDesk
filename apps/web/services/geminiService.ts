@@ -1,10 +1,15 @@
 
 import {
-  GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, Type, Chat, type LiveServerMessage, Modality
+  GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, Modality
 } from "@google/genai";
 import {
   Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions, RawTheoryAnalysisJSON
 } from '../types';
+import {
+  DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, acceptsEffort, effortFor, resolveModel,
+} from '../config/aiModels';
+import { mustBeReported } from '../utils/providerErrors';
+import { assertComplete, type GeminiEnd } from './providerMessages';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardService';
@@ -21,10 +26,21 @@ import {
 
 interface AIConfig {
     model?: string;
-    temperature?: number;
     thinkingBudget?: number;
     forceRefresh?: boolean;
 }
+
+const THINKING_LEVELS = { low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, high: ThinkingLevel.HIGH };
+
+/**
+ * Current models document levels instead of a token budget, and ignore temperature, topP and topK.
+ * Models that are not in the catalog keep their own default.
+ */
+const thinkingFor = (model: string, budget?: number) =>
+  acceptsEffort(model) ? { thinkingConfig: { thinkingLevel: THINKING_LEVELS[effortFor(budget)] } } : {};
+
+const withModelCause = (error: unknown) =>
+  (error as { status?: number }).status === 404 ? new Error('PROVIDER_MODEL_NOT_FOUND') : (error as Error);
 
 const getAiClient = async () => {
   const apiKey = await secureApiKeyService.getApiKey();
@@ -120,12 +136,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
   try {
     rateLimiter.check();
     const ai = await getAiClient();
-    const model = configOverride?.model || 'gemini-3.1-flash'; 
-    const isThinkingModel = model.includes('3.1') || model.includes('3-pro');
-    
-    const thinkingConfig = isThinkingModel 
-        ? { thinkingConfig: { thinkingBudget: configOverride?.thinkingBudget || 1024 } }
-        : {};
+    const model = resolveModel('gemini', configOverride?.model);
 
     const prompt = translate(
       'services.prompts.analyzeTheoryGemini',
@@ -142,12 +153,12 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
       contents: prompt,
       config: {
         tools: [{ googleSearch: {} }],
-        temperature: configOverride?.temperature ?? 0.4,
         safetySettings: SAFETY_SETTINGS,
-        ...thinkingConfig
+        ...thinkingFor(model, configOverride?.thinkingBudget)
       }
     });
 
+    assertComplete(response);
     const responseText = response.text || "{}";
 
     // Track cost
@@ -201,9 +212,9 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
 
   } catch (error) {
     // Local fallback when API fails
-    const err = error as Error;
-    if (err.message?.includes('MISSING_GEMINI_API_KEY') || err.message?.includes('RATE_LIMIT')) {
-      throw error; // Don't fallback for config errors
+    const err = withModelCause(error);
+    if (mustBeReported(err)) {
+      throw err; // Don't fallback for config errors
     }
     
     if (import.meta.env.DEV) {
@@ -268,17 +279,19 @@ export const enhanceTheoryContent = async (
     }
 
     const response = await ai.models.generateContent({
-        model: 'gemini-3.1-flash',
+        model: DEFAULT_MODELS.gemini,
         contents: prompt,
         config: {
-            temperature: 0.7,
             responseMimeType: schema ? "application/json" : "text/plain",
             responseSchema: schema
         }
+    }).catch((error: unknown) => {
+        throw withModelCause(error);
     });
 
+    assertComplete(response);
     const responseText = response.text || "";
-    trackCost('gemini', 'gemini-3.1-flash', prompt, responseText, `enhance-${mode}`);
+    trackCost('gemini', DEFAULT_MODELS.gemini, prompt, responseText, `enhance-${mode}`);
 
     if (mode === 'TAGS') {
         try {
@@ -301,7 +314,7 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
   try {
     rateLimiter.check();
     const ai = await getAiClient();
-    const model = configOverride?.model || 'gemini-3.1-pro';
+    const model = resolveModel('gemini', configOverride?.model);
 
     const schema: Schema = {
       type: Type.OBJECT,
@@ -325,13 +338,14 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
       model: model,
       contents: prompt,
       config: { 
-        temperature: 0.5,
         safetySettings: SAFETY_SETTINGS,
         responseMimeType: "application/json",
-        responseSchema: schema
+        responseSchema: schema,
+        ...thinkingFor(model, configOverride?.thinkingBudget)
       }
     });
 
+    assertComplete(response);
     const responseText = response.text || '{}';
     trackCost('gemini', model, prompt, responseText, 'analyzeMedia');
 
@@ -355,7 +369,7 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
     if (import.meta.env.DEV) {
         console.error("Media Analysis Error", error);
     }
-    throw error;
+    throw withModelCause(error);
   }
 };
 
@@ -384,23 +398,23 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
     }, language);
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.1-flash',
+      model: DEFAULT_MODELS.gemini,
       contents: prompt,
-      config: { 
-          temperature: 0.8 + (level / 500), 
+      config: {
           safetySettings: SAFETY_SETTINGS,
           responseMimeType: "application/json",
           responseSchema: schema
       }
     });
     
+    assertComplete(response);
     const responseText = response.text || '{}';
-    trackCost('gemini', 'gemini-3.1-flash', prompt, responseText, 'generateSatire');
+    trackCost('gemini', DEFAULT_MODELS.gemini, prompt, responseText, 'generateSatire');
     return validateSatireResponse(JSON.parse(responseText));
   } catch (error) {
-    const err = error as Error;
-    if (err.message?.includes('MISSING_GEMINI_API_KEY') || err.message?.includes('RATE_LIMIT')) {
-      throw error;
+    const err = withModelCause(error);
+    if (mustBeReported(err)) {
+      throw err;
     }
     if (import.meta.env.DEV) {
         console.error("Satire Gen Error, trying local fallback:", error);
@@ -427,12 +441,13 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
         }, language);
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3.1-flash-image',
+      model: GEMINI_IMAGE_MODEL,
       contents: prompt,
       config: { safetySettings: SAFETY_SETTINGS }
     });
 
-    trackCost('gemini', 'gemini-3.1-flash-image', prompt, '(image)', 'generateImage');
+    trackCost('gemini', GEMINI_IMAGE_MODEL, prompt, '(image)', 'generateImage');
+    assertComplete(response);
 
     for (const part of response.candidates?.[0]?.content?.parts || []) {
       if (part.inlineData) {
@@ -444,7 +459,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
     if (import.meta.env.DEV) {
         console.error("Image Gen Error:", error);
     }
-    throw error;
+    throw withModelCause(error);
   }
 };
 
@@ -460,7 +475,7 @@ export const connectLiveSession = async (
     const ai = await getAiClient();
     
     const config = {
-        model: 'gemini-3.1-flash-native-audio-preview',
+        model: GEMINI_LIVE_MODEL,
         config: {
             responseModalities: [Modality.AUDIO],
             speechConfig: {
@@ -523,8 +538,7 @@ export function base64ToUint8Array(base64: string) {
 // --- STANDARD CHAT ---
 
 let chatSession: Chat | null = null; 
-let currentChatModel: string | null = null;
-let currentChatContext: string | null = null;
+let chatSessionKey: string | null = null;
 
 /**
  * Streams chat response. Handles session reset if model changes.
@@ -545,26 +559,19 @@ export const streamChatWithSkeptic = async function* (
 
   try {
     const ai = await getAiClient();
-    const modelName = configOverride?.model || 'gemini-3.1-flash';
-    
-    const isThinkingModel = modelName.includes('3.1') || modelName.includes('3-pro');
-    const thinkingConfig = isThinkingModel 
-        ? { thinkingConfig: { thinkingBudget: configOverride?.thinkingBudget || 1024 } } 
-        : {};
+    const modelName = resolveModel('gemini', configOverride?.model);
 
     const systemInstruction = buildDrVeritasSystemInstruction(language, contextBrief);
 
-    if (chatSession && currentChatModel !== modelName) {
+    // A session keeps its model, context and effort, so a change of one of them needs a new one.
+    const thinking = thinkingFor(modelName, configOverride?.thinkingBudget);
+    const sessionKey = JSON.stringify([modelName, contextBrief ?? '', thinking]);
+    if (chatSession && chatSessionKey !== sessionKey) {
         chatSession = null;
     }
 
-    if (chatSession && currentChatContext !== (contextBrief || null)) {
-      chatSession = null;
-    }
-
     if (!chatSession) {
-        currentChatModel = modelName;
-      currentChatContext = contextBrief || null;
+        chatSessionKey = sessionKey;
         const historyContent = history.map((msg, i) => ({
             role: i % 2 === 0 ? 'user' : 'model',
             parts: [{ text: msg }],
@@ -574,9 +581,8 @@ export const streamChatWithSkeptic = async function* (
             model: modelName,
             config: { 
                 systemInstruction: systemInstruction,
-                temperature: configOverride?.temperature ?? 0.7,
                 safetySettings: SAFETY_SETTINGS,
-                ...thinkingConfig
+                ...thinking
             },
             history: historyContent
         });
@@ -584,16 +590,20 @@ export const streamChatWithSkeptic = async function* (
 
     const result = await chatSession.sendMessageStream({ message: guardedMessage.sanitized });
     let fullResponse = '';
+    let end: GeminiEnd = {};
     for await (const chunk of result) {
-        const sanitizedChunk = validateChatResponse(chunk.text);
-        fullResponse += chunk.text || '';
-        yield sanitizedChunk;
+        end = chunk;
+        // The last chunk often carries only the reason of the end; its missing text is not a missing answer.
+        if (!chunk.text) continue;
+        fullResponse += chunk.text;
+        yield validateChatResponse(chunk.text);
     }
-    trackCost('gemini', configOverride?.model || 'gemini-3.1-flash', message, fullResponse, 'chat');
+    trackCost('gemini', modelName, message, fullResponse, 'chat');
+    assertComplete(end);
   } catch (error) {
-    const err = error as Error;
-    if (err.message?.includes('MISSING_GEMINI_API_KEY') || err.message?.includes('RATE_LIMIT')) {
-      throw error;
+    const err = withModelCause(error);
+    if (mustBeReported(err)) {
+      throw err;
     }
     if (import.meta.env.DEV) {
         console.error("Stream Error, trying local fallback:", error);
@@ -611,6 +621,5 @@ export const streamChatWithSkeptic = async function* (
 
 export const resetChatSession = () => {
     chatSession = null;
-    currentChatModel = null;
-  currentChatContext = null;
+    chatSessionKey = null;
 };

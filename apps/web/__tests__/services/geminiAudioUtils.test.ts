@@ -7,6 +7,7 @@ vi.mock('@google/genai', () => ({
   Schema: {},
   Type: {},
   Modality: {},
+  ThinkingLevel: {},
 }));
 
 vi.mock('../../services/dbService', () => ({

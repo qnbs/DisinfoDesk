@@ -42,7 +42,6 @@
   "labels": {
     "modelSelect": "Model",
     "temp": "Temperature",
-    "reasoningBudget": "Reasoning Budget (Tokens)",
     "currentSafetyProtocol": "Current Safety Protocol",
     "activeCore": "Active Core",
     "synapticConfiguration": "Synaptic Configuration",
@@ -136,7 +135,8 @@
     "appVersion": "VERSION",
     "storedRecords": "STORED RECORDS",
     "storageUsage": "STORAGE IN USE",
-    "notAvailable": "not available"
+    "notAvailable": "not available",
+    "reasoningEffort": "Reasoning effort"
   },
   "models": {
     "flash": {
@@ -218,7 +218,16 @@
     "localAvailable": "WebAssembly runtime ready — models download on first use (~200 MB).",
     "localUnavailable": "Local inference unavailable (WebAssembly or Worker missing).",
     "advancedParams": "Advanced AI Parameters",
-    "entropyFormat": "{{value}}% Entropy"
+    "modelReplaced": "The model {{from}} is no longer offered by its provider and was replaced by {{to}}.",
+    "price": "${{input}} input, ${{output}} output per million tokens (as of {{date}})",
+    "notAvailable": "Not available for your key or installation",
+    "otherModels": "Other models that your key or installation offers",
+    "otherModelsNone": "None selected",
+    "effort": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    }
   },
   "backup": {
     "never": "Never",

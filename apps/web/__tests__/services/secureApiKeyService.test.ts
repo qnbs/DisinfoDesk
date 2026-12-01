@@ -55,6 +55,14 @@ describe('secureApiKeyService', () => {
       expect(result.ok).toBe(true);
     });
 
+    it('sends the key in a header, not in the URL, and returns the models', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ models: [{ name: 'models/a' }] }));
+      await expect(secureApiKeyService.testApiKey(' test-key ')).resolves.toEqual({ ok: true, models: ['a'] });
+      const [url, init] = fetchSpy.mock.calls[0];
+      expect(String(url)).not.toContain('test-key');
+      expect(init?.headers).toEqual({ 'x-goog-api-key': 'test-key' });
+    });
+
     it('returns INVALID_KEY for 403 response', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValue(
         new Response('', { status: 403 })

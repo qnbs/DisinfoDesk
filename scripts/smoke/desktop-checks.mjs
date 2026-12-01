@@ -1,14 +1,21 @@
 // What every desktop build must prove, independent of how it is driven.
-// `script(code)` runs a function body in the page and resolves to what it returns;
-// `script.async(code, args)` does the same with a trailing callback argument.
-/* global console */
+// `inPage(fn, arg)` runs the function inside the app's page and resolves to its result.
+/* global console, document, getComputedStyle, indexedDB, location, URL */
 import { setTimeout as sleep } from 'node:timers/promises';
+
+const PROBE_TIMEOUT_MS = 10_000;
+
+/** A probe that never settles counts as failed, so it cannot outlive the deadline. */
+async function attempt(probe) {
+  const expired = sleep(PROBE_TIMEOUT_MS, { failed: 'no answer' }, { ref: false });
+  return Promise.race([probe(), expired]).catch((error) => ({ failed: error.message }));
+}
 
 export async function until(label, probe, timeoutMs = 45_000) {
   const deadline = Date.now() + timeoutMs;
   let last;
   while (Date.now() < deadline) {
-    last = await probe().catch((error) => ({ failed: error.message }));
+    last = await attempt(async () => probe());
     if (last && !last.failed) return last;
     await sleep(500);
   }
@@ -20,69 +27,87 @@ function assert(condition, message) {
   console.log(`ok: ${message}`);
 }
 
-// One onboarding interaction. The routes stay empty until age and privacy are accepted.
-const ONBOARDING_STEP = `
+const heading = () => document.querySelector('#main-content h1')?.textContent ?? '';
+const isRendered = () => (document.querySelector('#root')?.childElementCount ?? 0) > 0;
+const goTo = (route) => { location.hash = `#/${route}`; };
+const hasConsentDialog = () => document.querySelector('[role="dialog"] input[type="checkbox"]') !== null;
+const hasStyles = () => getComputedStyle(document.body).margin === '0px';
+const entryAssets = () =>
+  [...document.querySelectorAll('script[src],link[rel=stylesheet]')]
+    .map((element) => new URL(element.src || element.href))
+    .filter((url) => url.origin === location.origin)
+    .map((url) => url.pathname);
+
+/** One onboarding interaction. The routes stay empty until age and privacy are accepted. */
+const onboardingStep = () => {
   const dialog = document.querySelector('[role="dialog"], dialog[open]');
   if (!dialog) return 'none';
   const box = dialog.querySelector('input[type="checkbox"]');
-  if (box && !box.checked) { box.click(); return 'checkbox'; }
+  if (box && !box.checked) {
+    box.click();
+    return 'checkbox';
+  }
   const label = /weiter|next|start|los|begin|init|verstanden|got it/i;
   const button = [...dialog.querySelectorAll('button')].find((el) => !el.disabled && label.test(el.textContent));
-  if (button) button.click();
-  return button ? 'button' : 'waiting';`;
-// True once the settings record has been written after the given time.
-const STORED_SINCE = `
-  const [since, done] = arguments;
-  const open = indexedDB.open('DisinfoDesk_Vault');
-  open.onerror = () => done(false);
-  open.onsuccess = () => {
-    const read = open.result.transaction(['app_state']).objectStore('app_state').get('persist:root_settings');
-    read.onerror = () => done(false);
-    read.onsuccess = () => { open.result.close(); done((read.result?.timestamp ?? 0) >= since); };
-  };`;
-const HEADING = "return document.querySelector('#main-content h1')?.textContent ?? ''";
+  button?.click();
+  return button ? 'button' : 'waiting';
+};
 
-async function completeOnboarding(script) {
+/** True once the settings record has been written after the given time. */
+const isStoredSince = (since) =>
+  new Promise((resolve) => {
+    const open = indexedDB.open('DisinfoDesk_Vault');
+    open.onerror = () => resolve(false);
+    open.onsuccess = () => {
+      const read = open.result.transaction(['app_state']).objectStore('app_state').get('persist:root_settings');
+      read.onerror = () => resolve(false);
+      read.onsuccess = () => {
+        open.result.close();
+        resolve((read.result?.timestamp ?? 0) >= since);
+      };
+    };
+  });
+
+async function completeOnboarding(inPage) {
   let sawDialog = false;
   await until('onboarding completed', async () => {
-    const step = await script(ONBOARDING_STEP);
+    const step = await inPage(onboardingStep);
     sawDialog ||= step !== 'none';
-    return sawDialog && step === 'none' && (await script(HEADING));
+    return sawDialog && step === 'none' && inPage(heading);
   }, 90_000);
 }
 
-export async function checkFirstStart(script) {
-  await until('app renders', () => script("return document.querySelector('#root')?.childElementCount > 0"));
-  assert(true, 'the app renders into #root');
-
-  const assets = await script(
-    "return [...document.querySelectorAll('script[src],link[rel=stylesheet]')]" +
-    ".map((el) => new URL(el.src || el.href)).filter((url) => url.origin === location.origin).map((url) => url.pathname)",
-  );
-  assert(assets.length > 1, `entry assets are referenced (${assets.length})`);
-  assert(assets.every((path) => path.startsWith('/assets/')), 'assets use the root base path');
-  assert(await script("return getComputedStyle(document.body).margin === '0px'"), 'the stylesheet is applied');
-
-  const consentGivenAt = Date.now();
-  await completeOnboarding(script);
-  assert(true, 'onboarding can be completed and the guarded content appears');
-
-  const headings = [await script(HEADING)];
+async function checkRoutes(inPage) {
+  const headings = [await inPage(heading)];
   for (const route of ['archive', 'media', 'authors', 'settings', 'help']) {
     const previous = headings.at(-1);
-    await script(`location.hash = '#/${route}'`);
+    await inPage(goTo, route);
     headings.push(await until(`route ${route}`, async () => {
-      const heading = await script(HEADING);
-      return heading !== previous && heading;
+      const current = await inPage(heading);
+      return current !== previous && current;
     }));
     assert(true, `route ${route} renders "${headings.at(-1)}"`);
   }
   assert(new Set(headings).size === headings.length, 'every route has its own heading');
-  await until('settings are stored', () => script.async(STORED_SINCE, [consentGivenAt]));
 }
 
-export async function checkRestart(script) {
-  await until('content after restart', () => script(HEADING));
-  assert((await script("return !!document.querySelector('[role=\"dialog\"] input[type=\"checkbox\"]')")) === false,
-    'the second start keeps the stored consent and shows content');
+export async function checkFirstStart(inPage) {
+  await until('app renders', () => inPage(isRendered));
+  assert(true, 'the app renders into #root');
+
+  const assets = await inPage(entryAssets);
+  assert(assets.length > 1, `entry assets are referenced (${assets.length})`);
+  assert(assets.every((path) => path.startsWith('/assets/')), 'assets use the root base path');
+  assert(await inPage(hasStyles), 'the stylesheet is applied');
+
+  const consentGivenAt = Date.now();
+  await completeOnboarding(inPage);
+  assert(true, 'onboarding can be completed and the guarded content appears');
+  await checkRoutes(inPage);
+  await until('settings are stored', () => inPage(isStoredSince, consentGivenAt));
+}
+
+export async function checkRestart(inPage) {
+  await until('content after restart', () => inPage(heading));
+  assert(!(await inPage(hasConsentDialog)), 'the second start keeps the stored consent and shows content');
 }

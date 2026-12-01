@@ -29,12 +29,13 @@ function screenshot(name) {
 async function withSession(name, run) {
   const { sessionId } = await until('session', () =>
     call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }));
-  const execute = (kind, code, args = []) =>
-    call('POST', `/session/${sessionId}/execute/${kind}`, { script: code, args });
-  const script = (code) => execute('sync', code);
-  script.async = (code, args) => execute('async', code, args);
+  // WebDriver transports source text; the callback is always the last argument.
+  const inPage = (fn, arg = null) => call('POST', `/session/${sessionId}/execute/async`, {
+    script: `const [arg, done] = arguments; Promise.resolve((${fn})(arg)).then(done, (e) => done({ failed: String(e) }));`,
+    args: [arg],
+  });
   try {
-    await run(script);
+    await run(inPage);
   } finally {
     screenshot(name);
     await call('DELETE', `/session/${sessionId}`);

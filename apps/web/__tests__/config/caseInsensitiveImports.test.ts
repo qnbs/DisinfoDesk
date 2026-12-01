@@ -10,7 +10,7 @@ describe('imports on case-insensitive file systems', () => {
   it('no module imports a path that differs from its own name only by case', () => {
     const offenders = Object.entries(modules).flatMap(([path, code]) => {
       const ownName = path.replace(/^.*\/|\.tsx?$/g, '').toLowerCase();
-      const siblings = [...code.matchAll(/from ['"]\.\/([^'"/]+)['"]/g)].map(([, name]) => name.toLowerCase());
+      const siblings = [...code.matchAll(/(?:from|import)\s*\(?\s*['"]\.\/([^'"/]+)['"]/g)].map(([, name]) => name.toLowerCase());
       return siblings.includes(ownName) ? [path] : [];
     });
     expect(Object.keys(modules).length).toBeGreaterThan(50);

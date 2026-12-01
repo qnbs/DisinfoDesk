@@ -40,7 +40,10 @@ jobs:
           version="$(jq -r .version package.json)"
           test "$version" = "$(jq -r .version src-tauri/tauri.conf.json)"
           grep -qx "version = \"$version\"" src-tauri/Cargo.toml
-          if [ "$REF_TYPE" = tag ]; then test "v$version" = "$REF_NAME"; fi
+          if [ "$REF_TYPE" = tag ]; then
+            test "v$version" = "$REF_NAME"
+            test -s "docs/releases/$version.md" # the draft's notes
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   build:
@@ -97,7 +100,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf libayatana-appindicator3-dev webkit2gtk-driver xvfb imagemagick
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev patchelf libayatana-appindicator3-dev webkit2gtk-driver xvfb imagemagick libfuse2
 
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
@@ -136,9 +139,7 @@ jobs:
         run: |
           chmod +x installers/*.AppImage
           cp installers/*.AppImage "$RUNNER_TEMP/app.AppImage"
-          (cd "$RUNNER_TEMP" && ./app.AppImage --appimage-extract > /dev/null)
-          test -x "$RUNNER_TEMP/squashfs-root/AppRun"
-          xvfb-run -a node scripts/smoke/desktop-launch.mjs "$RUNNER_TEMP/squashfs-root/AppRun"
+          xvfb-run -a node scripts/smoke/desktop-launch.mjs "$RUNNER_TEMP/app.AppImage"
 
       - name: Smoke test (Windows, installed)
         if: runner.os == 'Windows'
@@ -148,8 +149,13 @@ jobs:
           Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
           $app = Join-Path $env:LOCALAPPDATA 'DisinfoDesk/disinfodesk.exe'
           if (-not (Test-Path $app)) { Get-ChildItem "$env:LOCALAPPDATA/DisinfoDesk"; throw 'not installed' }
+          # WebView2 ignores its environment variables in elevated processes; a policy applies.
+          $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item -Path $policy -Force | Out-Null
+          New-ItemProperty -Path $policy -Name 'disinfodesk.exe' -Value '--remote-debugging-port=9222' | Out-Null
           node scripts/smoke/desktop-cdp.mjs $app
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -Path $policy
           Start-Process -Wait -FilePath (Join-Path $env:LOCALAPPDATA 'DisinfoDesk/uninstall.exe') -ArgumentList '/S'
 
       # WKWebView has no WebDriver, so macOS proves only that the app starts and stays up.
@@ -231,7 +237,8 @@ jobs:
 
   draft:
     name: Draft release
-    if: github.ref_type == 'tag'
+    # A manual run never publishes, not even for a tag.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [version, build, web]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -265,7 +272,7 @@ jobs:
       - name: Attest provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-checksums: assets/SHA256SUMS
+          subject-path: assets/*
 
       - name: Create the draft
         env:
@@ -273,6 +280,13 @@ jobs:
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
+          # The packages were built from this commit; the tag must still point to it.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          if state="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            [ "$state" = true ] || { echo "$TAG is already published"; exit 1; }
+            gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" assets/*
+            exit 0
+          fi
           flags=(--draft --verify-tag --title "DisinfoDesk $VERSION" --notes-file "docs/releases/$VERSION.md")
           case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
           gh release create "$TAG" "${flags[@]}" --repo "$GITHUB_REPOSITORY" assets/*

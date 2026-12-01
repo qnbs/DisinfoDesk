@@ -39,7 +39,6 @@ export const ReferencesModal: React.FC<ReferencesModalProps> = ({ isOpen, onClos
       >
         <div className="p-4 md:p-5 border-b border-slate-800 flex items-center justify-between">
           <div>
-            <div className="text-xs font-mono uppercase tracking-wider text-slate-500">{t('detail.sourceMatrix')}</div>
             <h3 className="text-lg font-bold text-white">{title}</h3>
           </div>
           <Button variant="ghost" size="sm" onClick={onClose} icon={<X size={14} />}>
@@ -49,7 +48,7 @@ export const ReferencesModal: React.FC<ReferencesModalProps> = ({ isOpen, onClos
 
         <div className="p-4 md:p-5 overflow-y-auto max-h-[calc(80vh-88px)] space-y-3">
           {references.length === 0 ? (
-            <div className="text-sm text-slate-500">{t('detail.noReferences')}</div>
+            <div className="text-sm text-slate-400">{t('detail.noReferences')}</div>
           ) : (
             references.map((ref, idx) => (
               <div key={`${ref.title}-${idx}`} className="p-3 rounded-lg bg-slate-950 border border-slate-800">

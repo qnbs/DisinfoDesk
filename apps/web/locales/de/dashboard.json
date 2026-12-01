@@ -1,77 +1,26 @@
 {
-  "title": "Lagebericht",
-  "subtitle": "Aktueller Status der Desinformation und Mythenbildung.",
-  "total": "Erfasste Theorien",
-  "critical": "Gefährliche Narrative",
-  "virality": "Durchschnittliche Verbreitung",
-  "integrity": "Datenintegrität",
-  "sources": "KI-Analyse Aktiv",
-  "distribution": "Verteilung nach Kategorien",
-  "toplist": "Viralitäts-Topliste (Top 3)",
-  "temporal": "Temporale Bedrohungsmatrix",
-  "map": "Globale Inzidenz-Karte",
-  "mapLabel": "GLOBALE KARTE",
-  "live": "LIVE TRACKING",
-  "signals": "SIGNALE",
-  "load": "LAST",
-  "latency": "LATENZ",
-  "vault": "TRESOR",
-  "secure": "SICHER",
-  "defcon": "DEFCON",
-  "status": "Aktueller Status",
-  "launchpad": {
-    "title": "Mission Control",
-    "sections": {
-      "intel": "Active Intelligence",
-      "archives": "Datenbank & Archiv",
-      "system": "System & Tools"
-    },
-    "desc": {
-      "archive": "Zugriff auf die Hauptdatenbank.",
-      "media": "Analyse popkultureller Einflüsse.",
-      "authors": "Profile bekannter Akteure.",
-      "dangerous": "Hochriskante Narrative überwachen.",
-      "virality": "Verbreitungssimulation starten.",
-      "chat": "Interrogation via KI-Uplink.",
-      "editor": "Neue Akte anlegen.",
-      "satire": "Synthetische Narrative generieren.",
-      "vault": "Lokalen Speicher verwalten.",
-      "settings": "Systemkonfiguration anpassen.",
-      "help": "Benutzerhandbuch öffnen."
-    }
+  "title": "Übersicht",
+  "subtitle": "Behauptungen prüfen, Erzählungen einordnen, Quellen nachvollziehen",
+  "start": {
+    "title": "Womit möchtest du anfangen?",
+    "check": "Behauptung prüfen",
+    "checkText": "Schritt für Schritt zu einem Bericht",
+    "research": "Im Archiv recherchieren",
+    "researchText": "Erzählungen, ihre Herkunft und Belege",
+    "ask": "Eine KI fragen",
+    "askText": "Im Gespräch mit einem Anbieter deiner Wahl"
   },
-  "feed": {
-    "title": "System Protokoll",
-    "intercept": "Verschlüsseltes Paket abgefangen",
-    "sentiment": "Analysiere Sentiment",
-    "ref": "Querverweis geprüft",
-    "node": "Knoten 42 offline",
-    "cluster": "Neuer Cluster entdeckt",
-    "context": "Kontext-Fenster aktualisiert",
-    "heuristic": "Heuristik Update",
-    "botnet": "Botnetz-Spitze erkannt"
+  "recent": {
+    "title": "Zuletzt gespeichert",
+    "empty": "Noch nichts gespeichert. Analysen, die du erstellst, findest du hier wieder.",
+    "unavailable": "Der Speicher dieses Browsers kann nicht gelesen werden."
   },
-  "situation": {
-    "headerTitle": "LAGEBERICHT",
-    "headerSubtitle": "GLOBALES DESINFORMATIONS-ÜBERWACHUNGSNETZ",
-    "exportPdf": "Dashboard als PDF exportieren",
-    "encryption": "VERSCHLÜSSELUNG: AES-256",
-    "activeNodes": "AKTIVE_KNOTEN",
-    "metricFavorites": "Favoriten",
-    "metricStored": "Lokal gespeichert",
-    "metricArchived": "Archiviert",
-    "metricThreats": "Bedrohungen",
-    "commandInterface": "Kommando-Interface",
-    "globeAria": "Interaktiver Hologlobus mit Desinformations-Bedrohungsvektoren weltweit"
-  },
-  "commandDeck": {
-    "scan": { "label": "Bedrohungs-Scan", "sub": "Protokoll Omega" },
-    "sim": { "label": "Simulation", "sub": "Viraler Vektor" },
-    "uplink": { "label": "KI-Uplink", "sub": "Dr. Veritas" },
-    "arch": { "label": "Archive", "sub": "Hauptdatenbank" },
-    "authors": { "label": "Autoren", "sub": "Intel-Profile" },
-    "media": { "label": "Medien-Tresor", "sub": "Popkultur" },
-    "fab": { "label": "Fabrikator", "sub": "Satire-Engine" },
-    "sys": { "label": "System", "sub": "Konfiguration" }
+  "content": {
+    "title": "Stand der Inhalte",
+    "entries": "Einträge im Archiv",
+    "references": "davon mit Literaturangaben",
+    "reviewed": "unabhängig geprüft",
+    "none": "noch keiner",
+    "limits": "Die Texte und Einstufungen stammen von den Autoren der App. Angaben zu Verbreitung und Gefahr haben keine dokumentierte Methode. Eine fachliche Prüfung ist in Vorbereitung."
   }
 }

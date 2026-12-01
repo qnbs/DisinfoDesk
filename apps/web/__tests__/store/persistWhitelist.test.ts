@@ -10,11 +10,18 @@ describe('redux-persist whitelists', () => {
     );
   });
 
-  it('persists ui activeFileId in ui_state v2', () => {
-    expect(uiPersistConfig.version).toBe(2);
+  it('persists ui activeFileId in ui_state v3', () => {
+    expect(uiPersistConfig.version).toBe(3);
     expect(uiPersistConfig.whitelist).toContain('activeFileId');
     expect(uiPersistConfig.whitelist).toEqual(
-      expect.arrayContaining(['chat', 'theoryDetails', 'activeFileId'])
+      expect.arrayContaining(['chat', 'activeFileId'])
     );
+  });
+
+  it('drops the tabs of the old detail page, and keeps the chat', async () => {
+    const stored = { _persist: { version: 2, rehydrated: true }, chat: { input: 'x' }, activeFileId: 't1', theoryDetails: { t1: { activeTab: 'TIMELINE' } } };
+    const migrated = await uiPersistConfig.migrate(stored as never, 3);
+    expect(migrated).toMatchObject({ chat: { input: 'x' }, activeFileId: 't1' });
+    expect(migrated).not.toHaveProperty('theoryDetails');
   });
 });

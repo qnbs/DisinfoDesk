@@ -17,6 +17,7 @@ import { dbService } from '../services/dbService';
 import { StoredAnalysis, StoredMediaAnalysis } from '../types';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
+import { mediaPath, theoryPath } from '../utils/analysisLinks';
 import { analysisFindings } from '@/utils/analysisFindings';
 import { toReportReferences } from '@/utils/sourceAttribution';
 
@@ -162,11 +163,9 @@ const useAnalysesLogic = () => {
   const handleOpen = useCallback((item: AnalysisItem) => {
     if (item.type === 'theory') {
       // Navigate to theory detail; the stored analysis should load from cache
-      const theoryId = item.id.replace(/^fc_/, '').replace(/_\d+$/, '');
-      navigate(`/archive/${theoryId}`);
+      navigate(theoryPath(item.raw as StoredAnalysis));
     } else {
-      const mediaId = item.id.replace(/^ma_/, '').replace(/_\d+$/, '');
-      navigate(`/media/${mediaId}`);
+      navigate(mediaPath(item));
     }
     playSound('navigate', settings.soundEnabled);
     haptic('light');
@@ -203,13 +202,13 @@ const Toolbar: React.FC = () => {
   return (
     <div className="flex flex-col md:flex-row gap-3 mb-6">
       <div className="relative flex-1">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           placeholder={t('analyses.searchPlaceholder')}
-          className="w-full bg-slate-900/70 border border-slate-700 rounded-lg py-2 pl-9 pr-4 text-xs text-white placeholder-slate-500 outline-none focus:border-accent-cyan transition-all font-mono"
+          className="w-full bg-slate-900/70 border border-slate-700 rounded-lg py-2 pl-9 pr-4 text-xs text-white placeholder-slate-400 outline-none focus:border-accent-cyan transition-all font-mono"
         />
       </div>
 
@@ -221,7 +220,7 @@ const Toolbar: React.FC = () => {
               key={ft}
               onClick={() => setFilterType(ft)}
               className={`px-3 py-2 text-[10px] font-mono uppercase tracking-widest transition-all ${
-                filterType === ft ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-slate-500 hover:text-white'
+                filterType === ft ? 'bg-accent-cyan/10 text-accent-cyan' : 'text-slate-400 hover:text-white'
               }`}
             >
               {t(`analyses.filter.${ft}`)}
@@ -280,27 +279,27 @@ const AnalysisCard: React.FC<{ item: AnalysisItem }> = ({ item }) => {
               label={item.type === 'theory' ? 'THEORY' : 'MEDIA'} 
               className={`text-[8px] py-0 px-1.5 ${item.type === 'theory' ? 'border-accent-cyan/30 text-accent-cyan' : 'border-accent-purple/30 text-accent-purple'}`} 
             />
-            <span className="text-[9px] font-mono text-slate-600 ml-auto flex items-center gap-1">
+            <span className="text-[9px] font-mono text-slate-400 ml-auto flex items-center gap-1">
               <Clock size={9} /> {timeAgo}
             </span>
           </div>
           <div className="text-sm font-bold text-white truncate group-hover/link:text-accent-cyan transition-colors">{item.title}</div>
           <div className="flex items-center gap-3 mt-2">
-            <span className="text-[9px] font-mono text-slate-600 uppercase">{item.language}</span>
+            <span className="text-[9px] font-mono text-slate-400 uppercase">{item.language}</span>
           </div>
         </button>
 
         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <button 
             onClick={() => handleExport(item)} 
-            className="p-2 rounded-lg text-slate-500 hover:text-accent-cyan hover:bg-slate-800 transition-all"
+            className="p-2 rounded-lg text-slate-400 hover:text-accent-cyan hover:bg-slate-800 transition-all"
             title={t('analyses.actions.export')}
           >
             <Download size={14} />
           </button>
           <button 
             onClick={() => handleDelete(item)} 
-            className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 transition-all"
+            className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-all"
             title={t('analyses.actions.delete')}
           >
             <Trash2 size={14} />

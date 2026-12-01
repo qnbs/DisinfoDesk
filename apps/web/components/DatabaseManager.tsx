@@ -308,16 +308,16 @@ const HoloGrid: React.FC = () => {
             {/* Toolbar */}
             <div className="p-4 border-b border-slate-800 flex gap-4 items-center bg-slate-900/80 backdrop-blur-sm z-10">
                 <div className="relative flex-1 group">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-accent-cyan transition-colors" size={14} />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={14} />
                     <input 
                         type="text" 
                         placeholder="SEARCH_INDEX..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-xs text-white font-mono focus:border-accent-cyan outline-none transition-all placeholder-slate-700"
+                        className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-xs text-white font-mono focus:border-accent-cyan outline-none transition-all placeholder-slate-400"
                     />
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono text-slate-500">
+                <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
                     <span className="hidden md:inline">INDEX:</span>
                     <span className="text-white">{data.length}</span>
                 </div>
@@ -345,12 +345,12 @@ const HoloGrid: React.FC = () => {
                                     style={{ animationDelay: `${idx * 20}ms` }}
                                 >
                                     <div className="flex justify-between items-start mb-2">
-                                        <div className={`p-1.5 rounded-md ${isSelected ? 'bg-accent-cyan text-slate-900' : 'bg-slate-950 text-slate-500 group-hover:text-white'}`}>
+                                        <div className={`p-1.5 rounded-md ${isSelected ? 'bg-accent-cyan text-slate-900' : 'bg-slate-950 text-slate-400 group-hover:text-white'}`}>
                                             <FileText size={14} />
                                         </div>
                                         <button 
                                             onClick={(e) => { e.stopPropagation(); handleSelect(item.id, true); }}
-                                            className={`hover:text-accent-cyan transition-colors ${isChecked ? 'text-accent-cyan' : 'text-slate-700'}`}
+                                            className={`hover:text-accent-cyan transition-colors ${isChecked ? 'text-accent-cyan' : 'text-slate-400'}`}
                                         >
                                             {isChecked ? <CheckSquare size={16} /> : <Square size={16} />}
                                         </button>
@@ -359,8 +359,8 @@ const HoloGrid: React.FC = () => {
                                         <ScrambleText text={item.title || 'UNTITLED_SHARD'} active={isSelected} />
                                     </h4>
                                     <div className="flex justify-between items-end mt-2 pt-2 border-t border-slate-800/50">
-                                        <span className="text-[9px] text-slate-600 font-mono truncate max-w-[80px]">{item.id}</span>
-                                        <span className="text-[9px] text-slate-500 font-mono flex items-center gap-1">
+                                        <span className="text-[9px] text-slate-400 font-mono truncate max-w-[80px]">{item.id}</span>
+                                        <span className="text-[9px] text-slate-400 font-mono flex items-center gap-1">
                                             <Clock size={8} /> {new Date(item.timestamp).toLocaleDateString(undefined, {month:'short', day:'numeric'})}
                                         </span>
                                     </div>
@@ -386,10 +386,10 @@ const DeepInspector: React.FC = () => {
         return (
             <div className="hidden lg:flex w-96 bg-slate-950 border-l border-slate-800 flex-col items-center justify-center p-8 text-center">
                 <div className="p-4 bg-slate-900/50 rounded-full mb-4 border border-slate-800 animate-pulse">
-                    <Lock size={32} className="text-slate-600" />
+                    <Lock size={32} className="text-slate-400" />
                 </div>
                 <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">Secure Terminal</h3>
-                <p className="text-xs text-slate-600 mt-2 font-mono">Awaiting Shard Selection...</p>
+                <p className="text-xs text-slate-400 mt-2 font-mono">Awaiting Shard Selection...</p>
             </div>
         );
     }
@@ -407,7 +407,7 @@ const DeepInspector: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xs font-bold text-white truncate max-w-[150px]">{selectedRecord.title}</div>
-                        <div className="text-[9px] text-slate-500 font-mono">{selectedRecord.id}</div>
+                        <div className="text-[9px] text-slate-400 font-mono">{selectedRecord.id}</div>
                     </div>
                 </div>
                 <div className="flex gap-1">
@@ -425,13 +425,13 @@ const DeepInspector: React.FC = () => {
             <div className="flex border-b border-slate-800">
                 <button 
                     onClick={() => setInspectorMode('VISUAL')} 
-                    className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${inspectorMode === 'VISUAL' ? 'bg-slate-900 text-accent-cyan border-b-2 border-accent-cyan' : 'text-slate-500 hover:text-white'}`}
+                    className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${inspectorMode === 'VISUAL' ? 'bg-slate-900 text-accent-cyan border-b-2 border-accent-cyan' : 'text-slate-400 hover:text-white'}`}
                 >
                     <Eye size={12} /> Visual Decrypt
                 </button>
                 <button 
                     onClick={() => setInspectorMode('CODE')} 
-                    className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${inspectorMode === 'CODE' ? 'bg-slate-900 text-accent-purple border-b-2 border-accent-purple' : 'text-slate-500 hover:text-white'}`}
+                    className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors ${inspectorMode === 'CODE' ? 'bg-slate-900 text-accent-purple border-b-2 border-accent-purple' : 'text-slate-400 hover:text-white'}`}
                 >
                     <Terminal size={12} /> Source Matrix
                 </button>
@@ -475,10 +475,10 @@ const DeepInspector: React.FC = () => {
                         ) : (
                             <div className="space-y-4">
                                 <div className="bg-slate-950 border border-slate-800 p-4 rounded-lg">
-                                    <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2"><Cpu size={12}/> Metadata</h4>
+                                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><Cpu size={12}/> Metadata</h4>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <div><div className="text-[9px] text-slate-600">ID</div><div className="text-xs font-mono text-slate-300">{selectedRecord.id}</div></div>
-                                        <div><div className="text-[9px] text-slate-600">SIZE</div><div className="text-xs font-mono text-slate-300">{JSON.stringify(selectedRecord).length} B</div></div>
+                                        <div><div className="text-[9px] text-slate-400">ID</div><div className="text-xs font-mono text-slate-300">{selectedRecord.id}</div></div>
+                                        <div><div className="text-[9px] text-slate-400">SIZE</div><div className="text-xs font-mono text-slate-300">{JSON.stringify(selectedRecord).length} B</div></div>
                                     </div>
                                 </div>
                                 {'fullDescription' in selectedRecord && (
@@ -505,8 +505,6 @@ const VaultTelemetry: React.FC = () => {
             title={t('vault.title')}
             subtitle={t('vault.subtitle')}
             icon={Database}
-            status={t('vault.status')}
-            visualizerState="IDLE"
             actions={
                 <div className="flex gap-2">
                     <Button variant="danger" size="sm" onClick={handleBatchDelete} icon={<Trash2 size={14} />} className="border-red-900/50 bg-red-950/20 hover:bg-red-900/40">

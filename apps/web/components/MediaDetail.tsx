@@ -93,7 +93,7 @@ const COMPLEXITY_COLORS: Record<MediaItem['complexity'], string> = {
 };
 
 const MediaDetailHeader: React.FC = () => {
-    const { item, loading, onBack, onExportReport, t } = useMediaDetail();
+    const { item, onBack, onExportReport, t } = useMediaDetail();
     if (!item) return null;
 
     return (
@@ -101,8 +101,6 @@ const MediaDetailHeader: React.FC = () => {
             title={t('mediaPage.detail.databaseTitle')}
             subtitle={`${t('mediaPage.detail.filePrefix')}: ${item.id.toUpperCase()}`}
             icon={Clapperboard}
-            status={t('mediaPage.detail.decoding')}
-            statusColor={loading ? "bg-yellow-500" : "bg-green-500"}
             actions={
                 <div className="flex items-center gap-2">
                     <Button variant="secondary" onClick={onExportReport} size="sm" icon={<Download size={14} />}>
@@ -158,7 +156,7 @@ const MediaDetailHero: React.FC = () => {
                         <div className="opacity-20 transform scale-150 mb-4">
                             <MediaTypeIcon type={item.type} size={80} />
                         </div>
-                        <div className="font-mono text-xs text-slate-600 uppercase tracking-widest border border-slate-700 px-2 py-1 rounded">{t('mediaPage.noSignal')}</div>
+                        <div className="font-mono text-xs text-slate-400 uppercase tracking-widest border border-slate-700 px-2 py-1 rounded">{t('mediaPage.noSignal')}</div>
                     </div>
                  )}
                  {/* Scanline Overlay */}
@@ -194,7 +192,7 @@ const MediaDetailHero: React.FC = () => {
                 {/* Metrics */}
                 <div className="flex flex-col sm:flex-row gap-6 mt-4 border-t border-slate-800/50 pt-6">
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.realityScore')}</div>
+                        <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.realityScore')}</div>
                         <div className="flex items-center gap-2">
                             <div className="h-2 w-24 bg-slate-800 rounded-full overflow-hidden">
                                 <div className="h-full bg-accent-cyan shadow-[0_0_10px_cyan]" style={{ width: `${item.realityScore}%` }}></div>
@@ -203,7 +201,7 @@ const MediaDetailHero: React.FC = () => {
                         </div>
                     </div>
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.complexity')}</div>
+                        <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.complexity')}</div>
                         <div className={`px-2 py-0.5 rounded border text-[10px] font-bold inline-block ${COMPLEXITY_COLORS[item.complexity]}`}>
                             {item.complexity} {t('mediaPage.detail.levelSuffix')}
                         </div>
@@ -275,7 +273,7 @@ const MediaDetailConnections: React.FC = () => {
         <div className="space-y-6 animate-fade-in">
             {/* Real World Parallels */}
             <Card className="p-6 bg-slate-950 border-slate-800">
-                <h3 className="text-xs font-bold text-slate-500 mb-4 uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xs font-bold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
                     <Brain size={14} /> {t('mediaPage.labels.parallels')}
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed font-mono whitespace-pre-wrap">
@@ -285,7 +283,7 @@ const MediaDetailConnections: React.FC = () => {
 
             {/* Tags / Links */}
             <Card className="p-6">
-                <h3 className="text-xs font-bold text-slate-500 mb-4 uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xs font-bold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
                     <ExternalLink size={14} /> {t('mediaPage.labels.related')}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -306,7 +304,7 @@ const MediaDetailConnections: React.FC = () => {
 
             <Card className="p-6 bg-slate-950 border-slate-800">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                         <Search size={14} /> {t('mediaPage.detail.factCheckLearning')}
                     </h3>
                     <Button size="sm" variant="secondary" onClick={() => setIsReferencesOpen(true)}>

@@ -102,14 +102,14 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
                   <h2 className="text-base font-black text-white uppercase tracking-wider">
                     {t('whatsNew.title')}
                   </h2>
-                  <p className="text-[10px] text-slate-500 font-mono uppercase tracking-[0.2em] mt-0.5">
+                  <p className="text-[10px] text-slate-400 font-mono uppercase tracking-[0.2em] mt-0.5">
                     {t('whatsNew.subtitle')}
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-slate-800/80 rounded-lg transition-colors text-slate-500 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none border border-transparent hover:border-slate-700/50"
+                className="p-2 hover:bg-slate-800/80 rounded-lg transition-colors text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none border border-transparent hover:border-slate-700/50"
                 aria-label={t('common.close')}
               >
                 <X size={18} />
@@ -147,7 +147,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">
+                <p className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">
                   {t('whatsNew.released')}{' '}
                   {new Date(changelog.date).toLocaleDateString(dateLocale, {
                     year: 'numeric',
@@ -168,7 +168,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
 
               <div className="my-5 h-px bg-gradient-to-r from-transparent via-slate-700/30 to-transparent" />
 
-              <div className="bg-slate-950/50 border border-slate-800/40 rounded-lg p-4 text-[11px] text-slate-500 font-mono">
+              <div className="bg-slate-950/50 border border-slate-800/40 rounded-lg p-4 text-[11px] text-slate-400 font-mono">
                 <p className="leading-relaxed">{t('whatsNew.releaseNotes')}</p>
               </div>
             </div>

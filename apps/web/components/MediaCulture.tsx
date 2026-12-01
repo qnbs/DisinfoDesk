@@ -313,7 +313,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
             </div>
             
             <div className="flex-1 p-4 flex flex-col relative bg-slate-900">
-                <div className="flex justify-between items-center mb-3 text-[10px] font-mono text-slate-500 border-b border-slate-800 pb-2">
+                <div className="flex justify-between items-center mb-3 text-[10px] font-mono text-slate-400 border-b border-slate-800 pb-2">
                     <span className="flex items-center gap-1"><Activity size={12} className="text-accent-cyan"/> {t('mediaPage.labels.realityScore').toUpperCase()}: {item.realityScore}%</span>
                     <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
                 </div>
@@ -333,7 +333,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                         <button
                             key={tag}
                             onClick={(e) => { e.stopPropagation(); onTagClick(tag); }}
-                            className="text-[9px] flex items-center gap-1 bg-slate-800 hover:bg-accent-cyan/10 text-slate-500 hover:text-accent-cyan border border-slate-700 hover:border-accent-cyan/30 px-2 py-1 rounded transition-colors uppercase font-bold tracking-wider"
+                            className="text-[9px] flex items-center gap-1 bg-slate-800 hover:bg-accent-cyan/10 text-slate-400 hover:text-accent-cyan border border-slate-700 hover:border-accent-cyan/30 px-2 py-1 rounded transition-colors uppercase font-bold tracking-wider"
                         >
                             <ExternalLink size={8} />
                             {tag}
@@ -351,7 +351,7 @@ const StatsCard: React.FC<{ label: string, value: string | number, icon: React.R
             {icon}
         </div>
         <div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">{label}</div>
+            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">{label}</div>
             <div className="text-2xl font-black text-white font-display">{value}</div>
         </div>
     </Card>
@@ -463,7 +463,7 @@ const MediaHeader: React.FC = () => {
             <div className="flex flex-col gap-4">
                 {/* Search Bar */}
                 <div className="relative w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                     <input 
                         type="text" 
                         placeholder={t('mediaPage.searchPlaceholder')}

@@ -1,53 +1,11 @@
 {
-  "title": "PROTOCOL OMEGA",
-  "subtitle": "Analysis of narratives that pose immediate risks to societal stability.",
-  "status": "CRITICAL ALERT",
-  "defcon": "DEFCON",
-  "readiness": {
-    "max": "MAXIMUM READINESS",
-    "elevated": "ELEVATED ALERT",
-    "normal": "NORMAL READINESS"
-  },
-  "stats": {
-    "active": "Active Threats",
-    "avg": "Avg. Virality"
-  },
-  "listHeader": "Identified High-Priority Targets",
-  "priority": "Priority Targets",
-  "impact": "IMPACT SCORE",
-  "vector": "Vector Analysis",
-  "charts": {
-    "scatterTitle": "Severity Scatter",
-    "scatterX": "Virality",
-    "scatterY": "Severity",
-    "scatterZ": "Reach",
-    "radarTitle": "Impact Analysis",
-    "globeLabel": "THREAT MAP",
-    "feedTitle": "DATA STREAM",
-    "encrypted": "ENCRYPTED",
-    "intercepted": "INTERCEPTED"
-  },
-  "vectors": {
-    "destabilization": "Destabilization",
-    "biosecurity": "Bio-Security",
-    "revisionism": "Revisionism",
-    "cognitive": "Cognitive",
-    "social": "Social"
-  },
-  "actions": {
-    "view": "View Dossier",
-    "counter": "Counter",
-    "deploying": "Deploying..."
-  },
-  "advisory": {
-    "title": "Advisory Notice",
-    "text": "High-level memetic pathogens detected. Engagement without activated cognitive shielding is not recommended. Use AI containment protocols."
-  },
-  "heatmap": {
-    "title": "Author-Media Heatmap",
-    "empty": "No active overlaps detected.",
-    "openAuthor": "Open author profile",
-    "openMedia": "Open media entry"
-  },
-  "deployPrompt": "The narrative \"{{title}}\" has been flagged as a threat (Level: {{level}}). Please analyze its rhetorical strategies and debunk its core claims."
+  "title": "Consequential narratives",
+  "subtitle": "Entries that the archive classifies as particularly consequential",
+  "limits": "This classification is by the authors of the app. It has no documented method and has not been reviewed independently. The entries are therefore sorted by title, not by a value.",
+  "filter": "Classification",
+  "all": "All",
+  "count_one": "{{count}} entry",
+  "count_other": "{{count}} entries",
+  "ask": "Discuss with an AI",
+  "question": "I would like to examine the narrative \"{{title}}\". Which claims does it contain, what speaks for them and what against?"
 }

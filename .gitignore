@@ -57,3 +57,4 @@ graphify-out/cache/
 # Claude Code local state (per-developer permission allowlists, scheduled tasks)
 .claude/
 desktop-smoke/
+apps/web/.lighthouse/

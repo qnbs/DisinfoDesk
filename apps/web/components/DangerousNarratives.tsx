@@ -1,625 +1,75 @@
-
-import React, {
-  useMemo, useState, useEffect, useRef, createContext, useContext, lazy
-} from 'react';
-import { ChartSuspense } from './charts/ChartSuspense';
-
-const LazyDangerousThreatScatter = lazy(() => import('./charts/LazyDangerousThreatScatter'));
-const LazyDangerousImpactRadar = lazy(() => import('./charts/LazyDangerousImpactRadar'));
-import { Theory } from '../types';
-import { getCriticalDangerLevels } from '../utils/theoryCatalog';
+import React, { useMemo, useState } from 'react';
+import { MessageSquare, ShieldAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import {
-  ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Globe as GlobeIcon, FileDown
-} from 'lucide-react';
-import { exportElementPDF } from '../services/pdfExportService';
-import {
-  Card, Button, PageFrame, PageHeader
-} from './ui/Common';
-import { useNavigate } from 'react-router-dom';
-import { useAppSelector, useAppDispatch } from '../store/hooks';
+import { Link } from 'react-router-dom';
+import { useLanguage } from '../contexts/LanguageContext';
+import { useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
-import { injectChatContext } from '../store/slices/uiSlice';
-import { MEDIA_ITEMS } from '../constants';
-import { AUTHORS_FULL } from '../data/enriched';
+import { DangerLevel, DangerLevelEn, type Language, type Theory } from '../types';
+import { PageFrame, PageHeader } from './ui/Common';
+import { useAskInChat } from './useAskInChat';
 
-// --- 0. HELPER: 3D MATH & UTILS ---
-
-const getDangerScore = (level: string): number => {
-  if (level.includes('Extreme') || level.includes('Demokratie')) return 4;
-  if (level.includes('High') || level.includes('Gefährlich')) return 3;
-  if (level.includes('Medium') || level.includes('Bedenklich')) return 2;
-  return 1;
+/** The two highest levels, by the names that the data of each language uses. */
+const LEVELS: Record<Language, readonly string[]> = {
+  de: [DangerLevel.EXTREME, DangerLevel.HIGH],
+  en: [DangerLevelEn.EXTREME, DangerLevelEn.HIGH],
 };
 
-// --- 1. VISUALIZATION COMPONENTS ---
-
-// TACTICAL GLOBE: A rotating wireframe globe rendered on Canvas
-const TacticalGlobe: React.FC<{ activeNodes: number }> = ({ activeNodes }) => {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const requestRef = useRef<number>(0);
-    const [isVisible, setIsVisible] = useState(true);
-
-    // Pause animation when off-screen
-    useEffect(() => {
-        const el = containerRef.current;
-        if (!el) return;
-        const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.1 });
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, []);
-    
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container || !isVisible) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let rotation = 0;
-        
-        // Generate random "threat nodes"
-        const dots: {lat: number, lon: number, size: number, color: string}[] = [];
-        for(let i=0; i<activeNodes + 20; i++) {
-            dots.push({
-                lat: (Math.random() - 0.5) * Math.PI,
-                lon: Math.random() * Math.PI * 2,
-                size: Math.random() * 2 + 1,
-                color: Math.random() > 0.8 ? '#ef4444' : '#06b6d4' // Red or Cyan
-            });
-        }
-
-        const render = () => {
-            if (!container || !canvas || !ctx) return;
-
-            // Robust Resize Handling
-            const { width, height } = container.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            
-            // Only update width/height if dimensions changed to avoid excessive reflow
-            if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
-                canvas.width = width * dpr;
-                canvas.height = height * dpr;
-                // Important: CSS size must match display size
-                canvas.style.width = `${width}px`;
-                canvas.style.height = `${height}px`;
-                ctx.scale(dpr, dpr);
-            }
-
-            ctx.clearRect(0, 0, width, height);
-            
-            const cx = width / 2;
-            const cy = height / 2;
-            const radius = Math.min(width, height) * 0.35;
-
-            rotation += 0.005;
-
-            // Draw Wireframe Sphere (Lat/Long lines)
-            ctx.strokeStyle = 'rgba(30, 41, 59, 0.3)';
-            ctx.lineWidth = 1;
-            
-            // Draw Dots
-            dots.forEach(dot => {
-                const x = Math.cos(dot.lat) * Math.cos(dot.lon + rotation) * radius;
-                const z = Math.cos(dot.lat) * Math.sin(dot.lon + rotation) * radius;
-                const y = Math.sin(dot.lat) * radius;
-
-                // Simple 3D projection
-                const scale = 300 / (300 + z);
-                const x2d = x * scale + cx;
-                const y2d = y * scale + cy;
-                const alpha = (z + radius) / (2 * radius); // Fade back points
-
-                if (z > -50) { // Only draw mostly front-facing
-                    ctx.beginPath();
-                    // Guard against negative radius from float precision errors or extreme projection
-                    ctx.arc(x2d, y2d, Math.max(0, dot.size * scale), 0, Math.PI * 2);
-                    ctx.fillStyle = dot.color;
-                    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-                    ctx.fill();
-                    
-                    // Connection lines to center if high threat (red)
-                    if (dot.color === '#ef4444' && Math.random() > 0.95) {
-                        ctx.beginPath();
-                        ctx.moveTo(cx, cy);
-                        ctx.lineTo(x2d, y2d);
-                        ctx.strokeStyle = 'rgba(239, 68, 68, 0.1)';
-                        ctx.stroke();
-                    }
-                }
-            });
-            ctx.globalAlpha = 1;
-
-            // Draw HUD Circle
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius + 20, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(6, 182, 212, 0.1)';
-            ctx.setLineDash([5, 15]);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Draw Scanner
-            const scanAngle = (Date.now() / 1000) % (Math.PI * 2);
-            const sx = Math.cos(scanAngle) * (radius + 30);
-            const sy = Math.sin(scanAngle) * (radius + 30);
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + sx, cy + sy);
-            ctx.strokeStyle = 'rgba(6, 182, 212, 0.3)';
-            ctx.stroke();
-
-            requestRef.current = requestAnimationFrame(render);
-        };
-
-        // Initialize ResizeObserver to keep canvas sharp on layout changes
-        const observer = new ResizeObserver(() => {
-            // Re-trigger is implicit via rAF loop reading dimensions
-        });
-        observer.observe(container);
-
-        requestRef.current = requestAnimationFrame(render);
-
-        return () => {
-            observer.disconnect();
-            cancelAnimationFrame(requestRef.current);
-        };
-    }, [activeNodes, isVisible]);
-
-    return (
-        <div ref={containerRef} className="w-full h-full relative min-h-[300px]">
-            <canvas ref={canvasRef} className="block" role="img" aria-label="Tactical globe visualization showing global narrative threat vectors" />
-        </div>
-    );
-};
-
-// --- 2. LOGIC ---
-
-const useDangerousNarrativesLogic = () => {
+const Entry: React.FC<{ theory: Theory }> = ({ theory: { id, title, shortDescription, category, dangerLevel } }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const theories = useAppSelector(selectAllTheories);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  
-  // Containment Logic
-  const [deploying, setDeploying] = useState<string | null>(null);
+  const askInChat = useAskInChat();
 
-  const dangerousTheories = useMemo(() => {
-    const criticalLevels = getCriticalDangerLevels();
-    return theories.filter(theory => 
-      criticalLevels.includes(theory.dangerLevel)
-    ).sort((a, b) => (b.popularity * getDangerScore(b.dangerLevel)) - (a.popularity * getDangerScore(a.dangerLevel)));
-  }, [theories]);
-
-  // Dynamic Radar Data
-  const radarData = useMemo(() => {
-      const vectors = {
-          [t('dangerPage.vectors.destabilization')]: 0, 
-          [t('dangerPage.vectors.biosecurity')]: 0,    
-          [t('dangerPage.vectors.revisionism')]: 0,     
-          [t('dangerPage.vectors.cognitive')]: 0,       
-          [t('dangerPage.vectors.social')]: 0,          
-      };
-
-      // Map categories to these keys
-      const mapCat = (cat: string): string => {
-          if (cat.includes('Geo') || cat.includes('Polit')) return t('dangerPage.vectors.destabilization');
-          if (cat.includes('Health') || cat.includes('Gesund')) return t('dangerPage.vectors.biosecurity');
-          if (cat.includes('Hist')) return t('dangerPage.vectors.revisionism');
-          if (cat.includes('Pseudo') || cat.includes('Esot')) return t('dangerPage.vectors.cognitive');
-          return t('dangerPage.vectors.social');
-      }
-
-      dangerousTheories.forEach((theory) => {
-          const score = theory.popularity * getDangerScore(theory.dangerLevel);
-          const key = mapCat(theory.category);
-          if (vectors[key] !== undefined) vectors[key] += score;
-      });
-
-      const maxVal = Math.max(...Object.values(vectors), 100); 
-      
-      return Object.entries(vectors).map(([subject, val]) => ({
-          subject,
-          value: Math.min(100, (val / maxVal) * 100),
-          fullMark: 100
-      }));
-  }, [dangerousTheories, t]);
-
-  const chartData = useMemo(() => {
-    return dangerousTheories.map((theory) => ({
-      id: theory.id,
-      title: theory.title,
-      popularity: theory.popularity,
-      severity: getDangerScore(theory.dangerLevel),
-      z: theory.popularity * getDangerScore(theory.dangerLevel),
-      category: theory.category.split(' ')[0]
-    }));
-  }, [dangerousTheories]);
-
-    const authorMediaHeatmap = useMemo(() => {
-        const dangerTagSet = new Set(
-            dangerousTheories.flatMap((theory) => [theory.title, ...theory.tags]).map((entry) => entry.toLowerCase())
-        );
-
-        const authorScores = new Map<string, number>();
-        const authorMediaLinks = new Map<string, Set<string>>();
-
-        MEDIA_ITEMS.forEach((media) => {
-            const overlap = media.relatedTheoryTags.some((tag) => dangerTagSet.has(tag.toLowerCase()));
-            if (!overlap) return;
-
-            (media.linkedAuthorIds || []).forEach((authorId) => {
-                authorScores.set(authorId, (authorScores.get(authorId) || 0) + 1);
-                if (!authorMediaLinks.has(authorId)) {
-                    authorMediaLinks.set(authorId, new Set<string>());
-                }
-                authorMediaLinks.get(authorId)?.add(media.id);
-            });
-        });
-
-        return Array.from(authorScores.entries())
-            .map(([authorId, score]) => {
-                const author = AUTHORS_FULL.find((a) => a.id === authorId);
-                const linkedMediaIds = Array.from(authorMediaLinks.get(authorId) || []).slice(0, 3);
-                const linkedMedia = linkedMediaIds
-                    .map((mediaId) => MEDIA_ITEMS.find((media) => media.id === mediaId))
-                    .filter((media): media is (typeof MEDIA_ITEMS)[number] => Boolean(media))
-                    .map((media) => ({ id: media.id, title: media.title }));
-
-                return {
-                    authorId,
-                    name: author?.name || authorId,
-                    score,
-                    intensity: Math.min(100, score * 12),
-                    linkedMedia
-                };
-            })
-            .sort((a, b) => b.intensity - a.intensity)
-            .slice(0, 8);
-    }, [dangerousTheories]);
-
-  const activeDefcon = useMemo(() => {
-      const count = dangerousTheories.length;
-      if (count > 8) return 1;
-      if (count > 5) return 2;
-      if (count > 3) return 3;
-      if (count > 0) return 4;
-      return 5;
-  }, [dangerousTheories]);
-
-  const onNavigateTo = (id: string) => navigate(`/archive/${id}`);
-    const onNavigateToAuthor = (id: string) => navigate(`/authors/${id}`);
-    const onNavigateToMedia = (id: string) => navigate(`/media/${id}`);
-  
-  const onInitiateContainment = (theory: Theory) => {
-      setDeploying(theory.id);
-      
-      // Simulate "deploying" sequence
-      setTimeout(() => {
-        const prompt = t('dangerPage.deployPrompt', {
-          title: theory.title,
-          level: theory.dangerLevel,
-        });
-            
-        dispatch(injectChatContext({ 
-            contextId: theory.id, 
-            initialMessage: prompt 
-        }));
-        navigate('/chat');
-      }, 1500);
-  };
-
-  const onBack = () => navigate('/');
-
-  return {
-    t,
-    dangerousTheories,
-    chartData,
-    radarData,
-    hoveredId,
-    setHoveredId,
-    activeDefcon,
-    authorMediaHeatmap,
-    onNavigateTo,
-        onNavigateToAuthor,
-        onNavigateToMedia,
-    onInitiateContainment,
-    onBack,
-    deploying
-  };
-};
-
-const DangerousNarrativesContext = createContext<ReturnType<typeof useDangerousNarrativesLogic> | undefined>(undefined);
-const useDangerousNarratives = () => {
-  const ctx = useContext(DangerousNarrativesContext);
-  if (!ctx) throw new Error('useDangerousNarratives must be used within a DangerousNarrativesProvider');
-  return ctx;
-};
-
-// --- 3. SUB-COMPONENTS ---
-
-const ThreatMatrixChart: React.FC = () => {
-  const { chartData, setHoveredId, t } = useDangerousNarratives();
   return (
-    <Card className="h-[300px] w-full bg-slate-900/50 border-red-900/30 p-4 relative overflow-hidden flex flex-col backdrop-blur-md">
-      <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none text-red-500 animate-pulse">
-          <Crosshair size={120} />
-      </div>
-      <div className="flex justify-between items-center mb-2 border-b border-red-900/20 pb-2">
-          <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2">
-              <BarChart2 size={12} /> {t('dangerPage.charts.scatterTitle')}
-          </div>
-      </div>
-      <div className="w-full flex-1">
-        <ChartSuspense minHeight={220}>
-          <LazyDangerousThreatScatter
-            data={chartData}
-            scatterXLabel={t('dangerPage.charts.scatterX')}
-            scatterYLabel={t('dangerPage.charts.scatterY')}
-            onHoverId={setHoveredId}
-          />
-        </ChartSuspense>
-      </div>
-    </Card>
+    <li className="py-5">
+      <Link to={`/archive/${id}`} className="text-lg font-medium text-white hover:text-accent-cyan">{title}</Link>
+      <p className="mt-0.5 text-sm text-slate-400">{category} · {dangerLevel}</p>
+      <p className="mt-2 max-w-prose leading-relaxed text-slate-300">{shortDescription}</p>
+      <button
+        type="button"
+        onClick={() => askInChat(id, t('dangerPage.question', { title }))}
+        aria-label={`${t('dangerPage.ask')}: ${title}`}
+        className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-accent-cyan hover:underline"
+      >
+        <MessageSquare size={16} aria-hidden="true" /> {t('dangerPage.ask')}
+      </button>
+    </li>
   );
 };
 
-const ImpactVectorRadar: React.FC = () => {
-    const { radarData, t } = useDangerousNarratives();
-    return (
-        <Card className="h-full min-h-[300px] w-full bg-slate-900/50 border-red-900/30 p-4 relative overflow-hidden flex flex-col backdrop-blur-md">
-            <div className="flex justify-between items-center mb-2 border-b border-red-900/20 pb-2">
-                <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2">
-                    <Radar size={12} /> {t('dangerPage.charts.radarTitle')}
-                </div>
-            </div>
-            <div className="w-full relative flex-1">
-                <ChartSuspense minHeight={220}>
-                  <LazyDangerousImpactRadar data={radarData} />
-                </ChartSuspense>
-                {/* Decorative scanning circle */}
-                <div className="absolute inset-0 pointer-events-none border border-red-500/10 rounded-full scale-75 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
-            </div>
-        </Card>
-    )
-};
-
-const DefconStatus: React.FC = () => {
-    const { activeDefcon, t } = useDangerousNarratives();
-    
-    const colors = {
-        5: { text: 'text-green-500', bg: 'bg-green-500/10', border: 'border-green-500/30' },
-        4: { text: 'text-green-400', bg: 'bg-green-400/10', border: 'border-green-400/30' },
-        3: { text: 'text-yellow-500', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30' },
-        2: { text: 'text-orange-500', bg: 'bg-orange-500/10', border: 'border-orange-500/30' },
-        1: { text: 'text-red-600', bg: 'bg-red-600/10', border: 'border-red-600/50' }
-    };
-    const style = colors[activeDefcon as keyof typeof colors];
-
-    return (
-        <Card className={`h-full flex flex-col items-center justify-center p-6 border-2 ${style.border} ${style.bg} relative overflow-hidden min-h-[160px]`}>
-            {/* Blinking Background for DEFCON 1 */}
-            {activeDefcon === 1 && <div className="absolute inset-0 bg-red-900/20 animate-pulse pointer-events-none"></div>}
-            
-            <div className={`text-[10px] uppercase font-bold tracking-[0.3em] mb-2 opacity-80 ${style.text}`}>{t('dangerPage.defcon')}</div>
-            <div className={`text-7xl font-black tracking-tighter font-display ${style.text} drop-shadow-2xl`}>
-                {activeDefcon}
-            </div>
-            <div className={`text-xs mt-3 font-mono uppercase tracking-widest font-bold ${style.text}`}>
-                {t(`dangerPage.readiness.${activeDefcon === 1 ? 'max' : activeDefcon <= 3 ? 'elevated' : 'normal'}`)}
-            </div>
-            
-            {/* Decorative Bars */}
-            <div className="absolute bottom-4 left-4 right-4 flex gap-1 h-1">
-                {[1,2,3,4,5].map(i => (
-                    <div key={i} className={`flex-1 rounded-full ${i >= activeDefcon ? style.bg.replace('/10', '/50') : 'bg-slate-800'}`}></div>
-                ))}
-            </div>
-        </Card>
-    );
-};
-
-const TacticalDossierList: React.FC = () => {
-    const { dangerousTheories, t, onNavigateTo, onInitiateContainment, deploying } = useDangerousNarratives();
-
-    return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-4 px-2">
-                <Siren className="text-red-500 animate-pulse" size={18} />
-                <h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('dangerPage.listHeader')}</h3>
-                <div className="h-px flex-1 bg-gradient-to-r from-red-900/50 to-transparent"></div>
-            </div>
-
-            <div className="grid gap-3">
-                {dangerousTheories.map((theory) => {
-                    const isDeploying = deploying === theory.id;
-                    return (
-                        <div 
-                            key={theory.id} 
-                            className="group relative bg-slate-900/80 border border-slate-800 hover:border-red-500/50 rounded-lg overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.1)] flex flex-col md:flex-row"
-                        >
-                            {/* Accent Bar */}
-                            <div className={`absolute left-0 top-0 bottom-0 w-1 ${theory.dangerLevel.includes('Extreme') ? 'bg-red-600' : 'bg-orange-500'} transition-all group-hover:w-1.5`}></div>
-                            
-                            <div className="p-4 pl-6 flex-1 flex flex-col justify-center">
-                                <div className="flex justify-between items-start mb-1">
-                                    <div className="flex items-center gap-2">
-                                        <h4 className="font-bold text-slate-200 group-hover:text-white text-sm uppercase tracking-wide cursor-pointer" onClick={() => onNavigateTo(theory.id)}>
-                                            {theory.title}
-                                        </h4>
-                                        {theory.dangerLevel.includes('Extreme') && <AlertTriangle size={12} className="text-red-500" />}
-                                    </div>
-                                    <span className="text-[9px] font-mono text-slate-500 border border-slate-800 px-1.5 rounded">{theory.id.toUpperCase()}</span>
-                                </div>
-                                <div className="flex items-center gap-4 text-[10px] font-mono text-slate-500">
-                                    <span className="flex items-center gap-1"><Radio size={10} className="text-accent-cyan"/> VIRAL: {theory.popularity}%</span>
-                                    <span className="flex items-center gap-1"><Target size={10} className="text-red-400"/> IMPACT: {getDangerScore(theory.dangerLevel) * 25}</span>
-                                </div>
-                            </div>
-
-                            {/* Action Area */}
-                            <div className="bg-slate-900/50 border-l border-slate-800 p-3 flex items-center gap-2 justify-end min-w-[140px]">
-                                {isDeploying ? (
-                                    <div className="flex items-center gap-2 text-green-400 text-[10px] font-bold font-mono animate-pulse uppercase">
-                                        <Terminal size={12} /> {t('dangerPage.actions.deploying')}
-                                    </div>
-                                ) : (
-                                    <>
-                                        <button 
-                                            onClick={() => onNavigateTo(theory.id)}
-                                            className="p-2 rounded hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
-                                            title={t('dangerPage.actions.view')}
-                                        >
-                                            <Microscope size={16} />
-                                        </button>
-                                        <button 
-                                            onClick={() => onInitiateContainment(theory)}
-                                            className="flex items-center gap-1 px-3 py-1.5 bg-red-900/20 hover:bg-red-600 border border-red-900/50 hover:border-red-500 text-red-400 hover:text-white rounded text-[10px] font-bold uppercase tracking-wider transition-all shadow-lg shadow-red-900/10 hover:shadow-red-600/20"
-                                        >
-                                            <ShieldAlert size={12} /> {t('dangerPage.actions.counter')}
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
-
-const AuthorMediaHeatmapCard: React.FC = () => {
-    const { authorMediaHeatmap, onNavigateToAuthor, onNavigateToMedia, t } = useDangerousNarratives();
-
-    return (
-        <Card className="p-4 bg-slate-900/50 border-red-900/30">
-            <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2 mb-3">
-                <Brain size={12} /> {t('dangerPage.heatmap.title')}
-            </div>
-
-            {authorMediaHeatmap.length === 0 ? (
-                <div className="text-xs text-slate-500">{t('dangerPage.heatmap.empty')}</div>
-            ) : (
-                <div className="space-y-2">
-                    {authorMediaHeatmap.map((row) => (
-                        <div key={row.authorId} className="space-y-1">
-                            <div className="flex items-center justify-between text-[11px]">
-                                <button
-                                    onClick={() => onNavigateToAuthor(row.authorId)}
-                                    className="text-slate-300 truncate pr-2 hover:text-accent-cyan transition-colors text-left"
-                                    title={t('dangerPage.heatmap.openAuthor')}
-                                >
-                                    {row.name}
-                                </button>
-                                <span className="font-mono text-slate-500">{row.intensity}</span>
-                            </div>
-                            <div className="h-1.5 rounded bg-slate-800 overflow-hidden">
-                                <div className="h-full bg-gradient-to-r from-accent-cyan to-red-500" style={{ width: `${row.intensity}%` }} />
-                            </div>
-                            {row.linkedMedia.length > 0 && (
-                                <div className="flex flex-wrap gap-1 pt-1">
-                                    {row.linkedMedia.map((media) => (
-                                        <button
-                                            key={media.id}
-                                            onClick={() => onNavigateToMedia(media.id)}
-                                            className="px-1.5 py-0.5 rounded border border-slate-700 text-[9px] text-slate-400 hover:text-accent-purple hover:border-accent-purple/40 transition-colors"
-                                            title={t('dangerPage.heatmap.openMedia')}
-                                        >
-                                            {media.title}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-            )}
-        </Card>
-    );
-};
-
-// --- 4. MAIN LAYOUT ---
-
+/** Entries that the collection classifies as consequential. Sorted by title: there is no measure to rank them by. */
 export const DangerousNarratives: React.FC = () => {
-  const logic = useDangerousNarrativesLogic();
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const theories = useAppSelector(selectAllTheories);
+  const [level, setLevel] = useState('');
+  const levels = LEVELS[language];
+
+  const entries = useMemo(() => {
+    const shown = levels.includes(level) ? [level] : levels;
+    const { compare } = new Intl.Collator(language);
+    return theories.filter(({ dangerLevel }) => shown.includes(dangerLevel)).sort((a, b) => compare(a.title, b.title));
+  }, [theories, levels, level, language]);
 
   return (
-      <DangerousNarrativesContext.Provider value={logic}>
-        <PageFrame>
-          <PageHeader 
-            title={logic.t('dangerPage.title')}
-            subtitle={logic.t('dangerPage.subtitle')}
-            icon={Siren}
-            status={logic.t('dangerPage.status')}
-            statusColor="bg-red-600"
-            visualizerState="ALERT"
-            actions={
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="sm" icon={<FileDown size={16}/>}
-                        onClick={() => {
-                            const el = document.getElementById('main-content');
-                            if (el) exportElementPDF(el, 'Threat-Matrix-Report');
-                        }}
-                    >PDF</Button>
-                    <Button variant="ghost" onClick={logic.onBack} size="sm" icon={<ArrowLeft size={16} />}>
-                        {logic.t('detail.back')}
-                    </Button>
-                </div>
-            }
-          />
-          
-          {/* Top Row: Visualizations - Robust Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-             {/* Defcon & Feed */}
-             <div className="flex flex-col gap-6 h-full min-h-[340px]">
-                <div className="flex-1 min-h-[160px]"><DefconStatus /></div>
-             </div>
-
-             {/* 3D Globe */}
-             <div className="md:col-span-2 relative min-h-[340px] h-full">
-                <Card className="w-full h-full p-0 bg-slate-950 border-slate-800 relative overflow-hidden group">
-                    <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-2 py-1 rounded border border-slate-700 text-[10px] font-mono text-accent-cyan flex items-center gap-2">
-                        <GlobeIcon size={12} className="animate-spin-slow" /> {logic.t('dangerPage.charts.globeLabel')}
-                    </div>
-                    <TacticalGlobe activeNodes={logic.dangerousTheories.length} />
-                    {/* Decorative Grid Overlay */}
-                    <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none mix-blend-overlay"></div>
-                </Card>
-             </div>
-
-             {/* Radar */}
-             <div className="h-full min-h-[340px]">
-                <ImpactVectorRadar />
-             </div>
-          </div>
-
-          {/* Bottom Row: List & Scatter */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-             <div className="lg:col-span-2">
-                <TacticalDossierList />
-             </div>
-             <div className="lg:col-span-1 space-y-6">
-                <ThreatMatrixChart />
-                     <AuthorMediaHeatmapCard />
-                
-                {/* Alert Box */}
-                <div className="p-4 rounded-lg bg-red-950/20 border border-red-900/50 flex gap-4 items-start">
-                    <AlertOctagon className="text-red-500 shrink-0 mt-1" size={24} />
-                    <div>
-                        <h4 className="text-sm font-bold text-red-400 uppercase tracking-wider mb-1">{logic.t('dangerPage.advisory.title')}</h4>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                            {logic.t('dangerPage.advisory.text')}
-                        </p>
-                    </div>
-                </div>
-             </div>
-          </div>
-
-        </PageFrame>
-      </DangerousNarrativesContext.Provider>
+    <PageFrame>
+      <PageHeader title={t('dangerPage.title')} subtitle={t('dangerPage.subtitle')} icon={ShieldAlert} />
+      <div className="max-w-4xl">
+        <p role="note" className="rounded-lg border border-slate-700 p-4 text-sm leading-relaxed text-slate-300">{t('dangerPage.limits')}</p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="text-sm text-slate-400">{t('dangerPage.count', { count: entries.length })}</p>
+          <label className="flex items-center gap-2 text-sm text-slate-300">
+            {t('dangerPage.filter')}
+            <select value={levels.includes(level) ? level : ''} onChange={(event) => setLevel(event.target.value)} className="min-h-11 rounded-lg border border-slate-700 bg-slate-900 px-3 text-white">
+              <option value="">{t('dangerPage.all')}</option>
+              {levels.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+        </div>
+        <ul className="divide-y divide-slate-800">
+          {entries.map((theory) => <Entry key={theory.id} theory={theory} />)}
+        </ul>
+      </div>
+    </PageFrame>
   );
 };
 

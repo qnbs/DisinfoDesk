@@ -52,9 +52,16 @@ const theoriesMigrations: MigrationManifest = {
   5: (state: PersistedState) => migrateV4ToV5(state as any) as PersistedState,
 };
 
+/** The tabs of the detail page no longer exist. */
+const withoutTheoryTabs = (state: PersistedState): PersistedState => {
+  const { theoryDetails: _removed, ...rest } = (state ?? {}) as NonNullable<PersistedState> & { theoryDetails?: unknown };
+  return state && rest;
+};
+
 const uiMigrations: MigrationManifest = {
   1: (state: PersistedState) => state,
   2: (state: PersistedState) => state,
+  3: withoutTheoryTabs,
 };
 
 const satireMigrations: MigrationManifest = {
@@ -83,9 +90,9 @@ const theoriesPersistConfig = {
 
 const uiPersistConfig = {
   key: 'ui_state',
-  version: 2,
+  version: 3,
   storage: dbService.reduxStorage,
-  whitelist: ['chat', 'theoryDetails', 'activeFileId'],
+  whitelist: ['chat', 'activeFileId'],
   migrate: createMigrate(uiMigrations, migrateOpts),
   timeout: 5000,
 };

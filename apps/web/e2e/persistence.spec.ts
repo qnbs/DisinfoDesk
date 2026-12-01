@@ -92,6 +92,8 @@ test.describe('persistence', () => {
       await (await caches.open('disinfodesk-images')).put(`${location.pathname}x.png`, new Response('x'));
       await new Promise<void>((resolve) => {
         const open = indexedDB.open('DisinfoDesk_KeyVault');
+        // The app creates it with the first key, not at the start.
+        open.onupgradeneeded = () => void open.result.createObjectStore('secure_secrets', { keyPath: 'id' });
         open.onsuccess = () => {
           const tx = open.result.transaction('secure_secrets', 'readwrite');
           tx.objectStore('secure_secrets').put({ id: 'xai_api_key', value: 'synthetic' });

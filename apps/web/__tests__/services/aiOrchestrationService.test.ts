@@ -5,6 +5,7 @@ import {
   generateSatireRouted,
   enhanceTheoryContentRouted,
   generateTheoryImageRouted,
+  storedAnalysis,
 } from '../../services/aiOrchestrationService';
 import type { AppSettings, Theory } from '../../types';
 
@@ -44,6 +45,7 @@ import {
 } from '../../services/geminiService';
 import { callProvider } from '../../services/aiProviderService';
 import { trackCost } from '../../services/aiCostService';
+import { dbService } from '../../services/dbService';
 
 const baseSettings: AppSettings = {
   aiProvider: 'gemini',
@@ -416,3 +418,43 @@ describe('errors', () => {
   });
 });
 
+describe('storedAnalysis', () => {
+  beforeEach(() => void vi.clearAllMocks());
+
+  const detail = { ...mockTheory, fullDescription: 'Stored', sources: ['Title without an address'] };
+  const store = (language: string) =>
+    vi.mocked(dbService.getAnalysis).mockResolvedValue({ id: 'test-theory', title: 'T', timestamp: 1, language, data: detail } as never);
+
+  it.each(['en', 'de'])('returns the analysis with its language (%s), and sources in the current form', async (language) => {
+    store(language);
+    const stored = await storedAnalysis('test-theory');
+    expect(stored).toMatchObject({ language, detail: { fullDescription: 'Stored' } });
+    expect(stored?.detail.sources).toEqual([expect.objectContaining({ title: 'Title without an address', provenance: 'SUGGESTED' })]);
+  });
+
+  it('returns nothing if nothing is stored', async () => {
+    vi.mocked(dbService.getAnalysis).mockResolvedValue(undefined);
+    await expect(storedAnalysis('test-theory')).resolves.toBeNull();
+  });
+
+  it('is reused for a request in the same language only', async () => {
+    vi.mocked(analyzeTheoryWithGemini).mockResolvedValue({ ...detail, fullDescription: 'New' } as never);
+    store('en');
+    await expect(analyzeTheoryRouted(mockTheory, 'en', { provider: 'gemini' })).resolves.toMatchObject({ fullDescription: 'Stored' });
+    store('de');
+    await expect(analyzeTheoryRouted(mockTheory, 'en', { provider: 'gemini' })).resolves.toMatchObject({ fullDescription: 'New' });
+  });
+
+  it('asks no provider, and passes on that the storage cannot be read', async () => {
+    vi.mocked(dbService.getAnalysis).mockRejectedValue(new Error('blocked'));
+    await expect(storedAnalysis('test-theory')).rejects.toThrow('blocked');
+    expect(callProvider).not.toHaveBeenCalled();
+    expect(analyzeTheoryWithGemini).not.toHaveBeenCalled();
+  });
+
+  it('does not prevent a new analysis if the storage cannot be read', async () => {
+    vi.mocked(dbService.getAnalysis).mockRejectedValue(new Error('blocked'));
+    vi.mocked(analyzeTheoryWithGemini).mockResolvedValue(detail as never);
+    await expect(analyzeTheoryRouted(mockTheory, 'en', { provider: 'gemini' })).resolves.toMatchObject({ fullDescription: 'Stored' });
+  });
+});

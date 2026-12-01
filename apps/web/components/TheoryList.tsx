@@ -141,25 +141,25 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
-                <div className="text-[10px] text-slate-500 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.totalRecords')}</div>
+                <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.totalRecords')}</div>
                 <div className="text-xl font-display font-bold text-white flex items-center gap-2">
                     <Database size={14} className="text-accent-cyan" /> {totalCount}
                 </div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
-                <div className="text-[10px] text-slate-500 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.avgVirality')}</div>
+                <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.avgVirality')}</div>
                 <div className="text-xl font-display font-bold text-white flex items-center gap-2">
                     <Activity size={14} className="text-accent-purple" /> {stats.avgViral}%
                 </div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
-                <div className="text-[10px] text-slate-500 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.activeThreats')}</div>
+                <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.activeThreats')}</div>
                 <div className="text-xl font-display font-bold text-white flex items-center gap-2">
                     <ShieldAlert size={14} className={stats.criticalCount > 0 ? "text-red-500 animate-pulse" : "text-green-500"} /> {stats.criticalCount}
                 </div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
-                <div className="text-[10px] text-slate-500 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.systemStatus')}</div>
+                <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.systemStatus')}</div>
                 <div className="text-xs font-mono font-bold text-accent-cyan animate-pulse">
                     {t('list.telemetry.online')}
                 </div>
@@ -278,17 +278,17 @@ const ArchiveListRow: React.FC<{ theory: Theory, index: number }> = React.memo((
          </div>
          
          <div className="md:col-span-2 flex flex-col md:items-start">
-            <span className="text-[9px] text-slate-600 uppercase font-mono font-bold tracking-wider">{t('list.labels.category')}</span>
+            <span className="text-[9px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.labels.category')}</span>
             <span className="text-xs text-slate-300 truncate w-full bg-slate-900 px-2 py-0.5 rounded border border-slate-800">{theory.category.split(' ')[0]}</span>
          </div>
          
          <div className="md:col-span-2 flex flex-col md:items-start">
-            <span className="text-[9px] text-slate-600 uppercase font-mono font-bold tracking-wider">{t('list.labels.origin')}</span>
+            <span className="text-[9px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.labels.origin')}</span>
             <span className="text-xs text-slate-300 font-mono">{theory.originYear}</span>
          </div>
 
          <div className="md:col-span-2 flex flex-col md:items-end">
-            <span className="text-[9px] text-slate-600 uppercase font-mono font-bold tracking-wider">{t('list.labels.virality')}</span>
+            <span className="text-[9px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.labels.virality')}</span>
             <div className="flex items-center gap-2">
                 <div className="w-16 h-1 bg-slate-800 rounded-full overflow-hidden">
                     <div className="h-full bg-accent-purple" style={{ width: `${theory.popularity}%` }}></div>
@@ -314,13 +314,13 @@ const ArchiveTerminalRow: React.FC<{ theory: Theory, index: number }> = React.me
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onSelect(theory)}
     >
-       <div className="hidden md:block md:col-span-1 text-slate-600">#{theory.id.substring(0,6).toUpperCase()}</div>
+       <div className="hidden md:block md:col-span-1 text-slate-400">#{theory.id.substring(0,6).toUpperCase()}</div>
        <div className="col-span-8 md:col-span-5 font-bold text-slate-300 truncate group-hover:text-accent-cyan transition-colors uppercase py-1 leading-normal">{theory.title}</div>
-       <div className="hidden md:block md:col-span-2 text-slate-500 truncate">{theory.category.split(' ')[0]}</div>
+       <div className="hidden md:block md:col-span-2 text-slate-400 truncate">{theory.category.split(' ')[0]}</div>
        <div className="col-span-4 md:col-span-2 text-right md:text-left">
            <span className={`${isDanger ? 'text-red-500' : 'text-green-500'}`}>{isDanger ? t('list.status.critical') : t('list.status.stable')}</span>
        </div>
-       <div className="hidden md:block col-span-2 text-right text-slate-500">
+       <div className="hidden md:block col-span-2 text-right text-slate-400">
           [{Array.from({length: Math.ceil(theory.popularity/10)}).map(() => '|').join('')}]
        </div>
     </div>
@@ -358,7 +358,7 @@ const FilterHUD: React.FC = React.memo(() => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Column 1: Category Vector */}
             <div className="space-y-3">
-                <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 mb-2">
+                <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-2">
                     <Database size={10} /> {t('list.filterHud.sectorAnalysis')}
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -370,7 +370,7 @@ const FilterHUD: React.FC = React.memo(() => {
                                 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide rounded-md border transition-all
                                 ${selectedCategories.includes(cat)
                                     ? 'bg-accent-purple/20 border-accent-purple text-accent-purple shadow-[0_0_10px_rgba(139,92,246,0.2)]'
-                                    : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300'}
+                                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-300'}
                             `}
                         >
                             {cat.split(' ')[0]}
@@ -381,7 +381,7 @@ const FilterHUD: React.FC = React.memo(() => {
 
             {/* Column 2: Threat Matrix */}
             <div className="space-y-3">
-                <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 mb-2">
+                <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-2">
                     <ShieldAlert size={10} /> {t('list.filterHud.threatMatrix')}
                 </h4>
                 <div className="flex flex-col gap-2">
@@ -389,8 +389,8 @@ const FilterHUD: React.FC = React.memo(() => {
                         const isSelected = selectedDanger.includes(lvl);
                         const isHighThreat = lvl.includes('High') || lvl.includes('Extrem');
                         const colorClass = isHighThreat
-                            ? (isSelected ? 'text-red-400 border-red-500 bg-red-950/30' : 'text-slate-500 hover:text-red-400')
-                            : (isSelected ? 'text-green-400 border-green-500 bg-green-950/30' : 'text-slate-500 hover:text-green-400');
+                            ? (isSelected ? 'text-red-400 border-red-500 bg-red-950/30' : 'text-slate-400 hover:text-red-400')
+                            : (isSelected ? 'text-green-400 border-green-500 bg-green-950/30' : 'text-slate-400 hover:text-green-400');
 
                         return (
                             <button
@@ -412,7 +412,7 @@ const FilterHUD: React.FC = React.memo(() => {
 
             {/* Column 3: Semantic Tags */}
             <div className="space-y-3">
-                <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 mb-2">
+                <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-2">
                     <Hash size={10} /> {t('list.filterHud.metadataIndex')}
                 </h4>
                 <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto custom-scrollbar p-2">
@@ -424,7 +424,7 @@ const FilterHUD: React.FC = React.memo(() => {
                                 px-2 py-1 text-[9px] font-mono border rounded transition-all
                                 ${selectedTag === tag
                                     ? 'bg-accent-cyan text-slate-900 border-accent-cyan font-bold'
-                                    : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-white'}
+                                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'}
                             `}
                         >
                             #{tag}
@@ -442,7 +442,7 @@ const FilterHUD: React.FC = React.memo(() => {
         role="button"
                 aria-label={t('list.closeFilter')}
       >
-          <ChevronUp size={12} className="text-slate-500" />
+          <ChevronUp size={12} className="text-slate-400" />
       </div>
     </div>
   );
@@ -508,7 +508,6 @@ const HeaderSection: React.FC = React.memo(() => {
                 title={t('list.title')}
                 subtitle={t('list.secureAccessSubtitle')}
                 icon={Cloud}
-                visualizerState="BUSY"
                 actions={
                   <div className="flex gap-2">
                     <input type="file" accept=".json" ref={fileInputRef} onChange={handleImport} className="hidden" />
@@ -522,7 +521,7 @@ const HeaderSection: React.FC = React.memo(() => {
                         {/* Search Input */}
                         <div className="relative flex-1 group">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <Search className="text-slate-500 group-focus-within:text-accent-cyan transition-colors" size={18} />
+                                <Search className="text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={18} />
                             </div>
                             <input 
                                 type="text"
@@ -531,12 +530,12 @@ const HeaderSection: React.FC = React.memo(() => {
                                 placeholder={t('list.searchPlaceholder')}
                                 value={localSearch}
                                 onChange={(e) => setLocalSearch(e.target.value)}
-                                className="block w-full pl-10 pr-4 py-3 bg-slate-950/50 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-600 focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all font-mono tracking-wide shadow-inner"
+                                className="block w-full pl-10 pr-4 py-3 bg-slate-950/50 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-400 focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all font-mono tracking-wide shadow-inner"
                             />
                             <div className="absolute inset-y-0 right-0 pr-2 flex items-center">
                                 <button 
                                     onClick={() => setIsFilterOpen(!isFilterOpen)}
-                                    className={`p-2 rounded-md transition-all ${isFilterOpen ? 'text-accent-cyan bg-accent-cyan/10' : 'text-slate-500 hover:text-white'}`}
+                                    className={`p-2 rounded-md transition-all ${isFilterOpen ? 'text-accent-cyan bg-accent-cyan/10' : 'text-slate-400 hover:text-white'}`}
                                     aria-label={t('list.toggleFilters')}
                                 >
                                     {isFilterOpen ? <ChevronUp size={18} /> : <SlidersHorizontal size={18} />}
@@ -552,7 +551,7 @@ const HeaderSection: React.FC = React.memo(() => {
                                     <button
                                         key={mode}
                                         onClick={() => setViewMode(mode)}
-                                        className={`p-2 rounded-md transition-all ${viewMode === mode ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}
+                                        className={`p-2 rounded-md transition-all ${viewMode === mode ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}
                                         title={mode === 'GRID' ? t('list.view.grid') : mode === 'LIST' ? t('list.view.list') : t('list.view.compact')}
                                         aria-label={`${t('list.viewModePrefix')}: ${mode === 'GRID' ? t('list.view.grid') : mode === 'LIST' ? t('list.view.list') : t('list.view.compact')}`}
                                     >
@@ -577,7 +576,7 @@ const HeaderSection: React.FC = React.memo(() => {
                                     <option value="YEAR_ASC">{t('list.sort.oldest')}</option>
                                     <option value="TITLE_ASC">{t('list.sort.az')}</option>
                                 </select>
-                                <ArrowUpDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                                <ArrowUpDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                             </div>
                         </div>
                     </div>
@@ -623,7 +622,7 @@ const TheoryListContent: React.FC = () => {
 
             {viewMode === 'COMPACT' && (
                 <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950 shadow-2xl">
-                    <div className="grid grid-cols-12 gap-2 p-3 bg-slate-900 border-b border-slate-800 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">
+                    <div className="grid grid-cols-12 gap-2 p-3 bg-slate-900 border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">
                         <div className="col-span-2 md:col-span-1">{t('list.compact.id')}</div>
                         <div className="col-span-6 md:col-span-5">{t('list.compact.subject')}</div>
                         <div className="col-span-4 md:col-span-2">{t('list.compact.class')}</div>

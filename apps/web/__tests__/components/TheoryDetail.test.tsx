@@ -1,0 +1,248 @@
+/** The bundled text comes first, and nothing is sent to a provider until somebody asks for it (#305, #308). */
+import { configureStore } from '@reduxjs/toolkit';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n/init';
+import { TheoryDetail } from '@/components/TheoryDetail';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import deCommon from '@/locales/de/common.json';
+import de from '@/locales/de/detail.json';
+import enCommon from '@/locales/en/common.json';
+import en from '@/locales/en/detail.json';
+import { analyzeTheoryRouted, generateTheoryImageRouted, storedAnalysis, type StoredResult } from '@/services/aiOrchestrationService';
+import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
+import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
+import uiReducer, { addChatMessage } from '@/store/slices/uiSlice';
+import type { AIProvider, Language, TheoryDetail as Detail } from '@/types';
+import { getStaticTheories } from '@/utils/theoryCatalog';
+
+vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
+vi.mock('@/services/dbService', () => ({ dbService: { onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn() } }));
+vi.mock('@/services/aiOrchestrationService', async (original) => ({
+  ...(await original<typeof import('@/services/aiOrchestrationService')>()),
+  analyzeTheoryRouted: vi.fn(), generateTheoryImageRouted: vi.fn(), storedAnalysis: vi.fn(),
+}));
+
+const TEXTS = { de, en };
+const common = { de: deCommon, en: enCommon };
+const makeStore = () => configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
+let store: ReturnType<typeof makeStore>;
+const theoryOf = (language: Language) => getStaticTheories(language).find(({ relatedIds }) => relatedIds?.length)!;
+const detailOf = (language: Language): Detail => ({
+  ...theoryOf(language), fullDescription: 'FULL TEXT', originStory: 'ORIGIN TEXT', evidenceFor: 'FOR', debunking: 'AGAINST',
+  scientificConsensus: 'EXPERTS', uncertainty: 'UNKNOWN', claims: ['CLAIM'], evidenceTier: 'LIMITED',
+  sources: [{ title: 'Page', url: 'https://example.org/page', sourceType: 'WEB', provenance: 'RETRIEVED' }],
+});
+
+async function open(language: Language, { id = theoryOf(language).id, provider = 'gemini' as AIProvider } = {}) {
+  await i18n.changeLanguage(language);
+  store = makeStore();
+  store.dispatch(setLanguage(language));
+  store.dispatch(updateSetting({ key: 'aiProvider', value: provider }));
+  store.dispatch(syncStaticData());
+  await act(async () => void render(
+    <Provider store={store}>
+      <SettingsProvider><LanguageProvider><ToastProvider>
+        <MemoryRouter initialEntries={[`/archive/${id}`]}>
+          <Routes><Route path="/archive/:theoryId" element={<TheoryDetail />} /><Route path="*" element={<p>elsewhere</p>} /></Routes>
+        </MemoryRouter>
+      </ToastProvider></LanguageProvider></SettingsProvider>
+    </Provider>,
+  ));
+}
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+beforeEach(() => {
+  vi.mocked(analyzeTheoryRouted).mockReset();
+  vi.mocked(generateTheoryImageRouted).mockReset();
+  vi.mocked(storedAnalysis).mockReset().mockResolvedValue(null);
+});
+afterEach(cleanup);
+
+describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
+  const texts = TEXTS[language];
+  const theory = theoryOf(language);
+
+  it('shows the bundled text with its limits', async () => {
+    await open(language);
+    expect(screen.getByRole('heading', { level: 1, name: theory.title })).toBeInTheDocument();
+    expect(screen.getByText(theory.shortDescription)).toBeInTheDocument();
+    expect(screen.getByText(texts.limits)).toBeInTheDocument();
+  });
+
+  it('asks no provider when it is opened', async () => {
+    await open(language);
+    expect(storedAnalysis).toHaveBeenCalledWith(theory.id);
+    expect(analyzeTheoryRouted).not.toHaveBeenCalled();
+  });
+
+  it('says where the text goes before it is sent', async () => {
+    await open(language, { provider: 'anthropic' });
+    expect(screen.getByText(texts.analysis.sends.replace('{{provider}}', 'Anthropic'))).toBeInTheDocument();
+    cleanup();
+    await open(language, { provider: 'chrome' });
+    expect(screen.getByText(texts.analysis.onDevice)).toBeInTheDocument();
+  });
+
+  it('creates an analysis on request and shows it', async () => {
+    vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+    await open(language);
+    await act(async () => void fireEvent.click(button(texts.analysis.create)));
+    expect(analyzeTheoryRouted).toHaveBeenCalledOnce();
+    for (const text of ['FULL TEXT', 'ORIGIN TEXT', 'FOR', 'AGAINST', 'EXPERTS', 'UNKNOWN', 'CLAIM']) expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Page' })).toHaveAttribute('href', 'https://example.org/page');
+  });
+
+  it('shows a stored analysis without a request, and repeats it only on request', async () => {
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language });
+    await open(language);
+    expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    expect(analyzeTheoryRouted).not.toHaveBeenCalled();
+    vi.mocked(analyzeTheoryRouted).mockResolvedValue({ ...detailOf(language), fullDescription: 'NEW TEXT' });
+    await act(async () => void fireEvent.click(button(texts.analysis.refresh)));
+    expect(vi.mocked(analyzeTheoryRouted).mock.calls[0][2]).toMatchObject({ forceRefresh: true });
+    expect(screen.getByText('NEW TEXT')).toBeInTheDocument();
+  });
+
+  it('keeps a stored analysis if repeating it fails', async () => {
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language });
+    vi.mocked(analyzeTheoryRouted).mockRejectedValue(new Error('NETWORK'));
+    await open(language);
+    await act(async () => void fireEvent.click(button(texts.analysis.refresh)));
+    expect(screen.getByRole('alert')).toHaveTextContent(texts.analysis.failed);
+    expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+  });
+
+  it('shows a failure as a failure, and names the cause if it can be acted on', async () => {
+    vi.mocked(analyzeTheoryRouted).mockRejectedValue(new Error('PROVIDER_MODEL_NOT_FOUND'));
+    await open(language);
+    await act(async () => void fireEvent.click(button(texts.analysis.create)));
+    expect(screen.getByRole('alert').textContent).toMatch(/Modell|model/);
+    expect(screen.queryByText('-')).toBeNull();
+  });
+
+  it('shows a stored analysis of the other language, and says so', async () => {
+    const other = language === 'de' ? 'en' : 'de';
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language: other });
+    await open(language);
+    expect(screen.getByText(texts.analysis.otherLanguage)).toBeInTheDocument();
+    for (const text of ['FULL TEXT', 'ORIGIN TEXT', 'FOR', 'AGAINST', 'EXPERTS', 'UNKNOWN', 'CLAIM']) expect(screen.getByText(text).closest('[lang]')).toHaveAttribute('lang', other);
+  });
+
+  it('does not let a slow storage replace a new analysis', async () => {
+    let finish!: (stored: StoredResult) => void;
+    vi.mocked(storedAnalysis).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+    await open(language);
+    await act(async () => void fireEvent.click(button(texts.analysis.create)));
+    await act(async () => finish({ detail: { ...detailOf(language), fullDescription: 'OLD TEXT' }, language }));
+    expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    expect(screen.queryByText('OLD TEXT')).toBeNull();
+  });
+
+  describe('while a request is running', () => {
+    let finish!: (detail: Detail) => void;
+    let fail!: (error: Error) => void;
+    beforeEach(async () => {
+      vi.mocked(analyzeTheoryRouted).mockReturnValue(new Promise((resolve, reject) => { finish = resolve; fail = reject; }));
+      await open(language);
+      button(texts.analysis.create).focus();
+      await act(async () => void fireEvent.click(button(texts.analysis.create)));
+    });
+    afterEach(async () => act(async () => finish(detailOf(language))));
+
+    it('keeps the focus on the button, which is busy', async () => {
+      expect(button(texts.analysis.running)).toHaveFocus();
+      expect(button(texts.analysis.running)).toHaveAttribute('aria-busy', 'true');
+      await act(async () => finish(detailOf(language)));
+      expect(button(texts.analysis.refresh)).toHaveFocus();
+    });
+
+    it('does not start another one, not even after leaving the page and coming back', async () => {
+      fireEvent.click(button(texts.analysis.running));
+      cleanup();
+      await open(language);
+      fireEvent.click(button(texts.analysis.running));
+      expect(analyzeTheoryRouted).toHaveBeenCalledOnce();
+      await act(async () => finish(detailOf(language)));
+      expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    });
+
+    it('can be started again after it has failed', async () => {
+      await act(async () => fail(new Error('NETWORK')));
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+      await act(async () => void fireEvent.click(button(texts.analysis.create)));
+      expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
+    });
+  });
+
+  it('works without storage', async () => {
+    vi.mocked(storedAnalysis).mockRejectedValue(new Error('blocked'));
+    await open(language);
+    expect(button(texts.analysis.create)).toBeEnabled();
+  });
+
+  it('lists related entries as links', async () => {
+    await open(language);
+    const links = within(screen.getByRole('region', { name: texts.related })).getAllByRole('link');
+    const related = getStaticTheories(language).filter(({ id }) => theory.relatedIds!.includes(id));
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(related.map(({ id }) => `/archive/${id}`));
+  });
+
+  it('opens the chat with a question that presupposes no answer', async () => {
+    await open(language);
+    fireEvent.click(button(texts.discuss));
+    expect(store.getState().ui.chat).toMatchObject({ activeContextId: theory.id, input: expect.stringContaining(theory.title) });
+    expect(texts.question).not.toMatch(/widerspr|contradict|debunk|widerleg/i);
+    expect(screen.getByText('elsewhere')).toBeInTheDocument();
+  });
+
+  it('asks before it replaces a conversation on another subject', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await open(language);
+    act(() => void store.dispatch(addChatMessage({ id: '1', role: 'user', text: 'Mine', timestamp: 1 })));
+    fireEvent.click(button(texts.discuss));
+    expect(store.getState().ui.chat.messages).toHaveLength(1);
+    expect(screen.queryByText('elsewhere')).toBeNull();
+    confirm.mockReturnValue(true);
+    fireEvent.click(button(texts.discuss));
+    expect(store.getState().ui.chat).toMatchObject({ activeContextId: theory.id, messages: [] });
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
+  });
+
+  it('marks a picture as made by an AI', async () => {
+    vi.mocked(generateTheoryImageRouted).mockResolvedValue('data:image/png;base64,AA==');
+    await open(language);
+    expect(screen.queryByRole('img')).toBeNull();
+    const section = within(screen.getByRole('region', { name: texts.image.title }));
+    expect(section.getByText(texts.analysis.sends.replace('{{provider}}', 'Google'))).toBeInTheDocument();
+    await act(async () => void fireEvent.click(button(texts.image.create)));
+    expect(screen.getByRole('img', { name: texts.image.alt.replace('{{title}}', theory.title) })).toBeInTheDocument();
+    expect(screen.getByText(texts.image.mark)).toBeInTheDocument();
+    expect(section.getByText(common[language].aiDisclaimerText)).toBeInTheDocument();
+  });
+
+  it('offers pictures only with the provider that can make them', async () => {
+    await open(language, { provider: 'ollama' });
+    expect(screen.queryByRole('button', { name: texts.image.create })).toBeNull();
+  });
+
+  it('shows no value without a method', async () => {
+    await open(language);
+    expect(document.body.textContent).not.toMatch(new RegExp(`\\b${theory.popularity} ?(/ ?100|%)`));
+    expect(JSON.stringify(texts)).not.toMatch(/Suchanfragen|search queries|trends|Gemini 2\.5|matrix|Akte|case ?file|geheim/i);
+    expect(document.querySelector('canvas')).toBeNull();
+  });
+
+  it('says so if there is no such entry', async () => {
+    await open(language, { id: 'none' });
+    expect(screen.getByRole('heading', { name: texts.notFound })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: texts.back })).toHaveAttribute('href', '/archive');
+  });
+});

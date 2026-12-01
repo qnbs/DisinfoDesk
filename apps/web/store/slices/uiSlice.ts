@@ -10,11 +10,6 @@ interface UIState {
     isThinking: boolean; 
     activeContextId: string | null; // ID of the theory currently being discussed
   };
-  theoryDetails: {
-    [id: string]: {
-      activeTab: 'ANALYSIS' | 'NETWORK' | 'TIMELINE';
-    };
-  };
   activeFileId: string | null; // Globally tracks the currently "open" investigation
   isSearchOpen: boolean;
   updateModal: {
@@ -30,7 +25,6 @@ const initialState: UIState = {
     isThinking: false,
     activeContextId: null,
   },
-  theoryDetails: {},
   activeFileId: null,
   isSearchOpen: false,
   updateModal: {
@@ -100,18 +94,6 @@ export const uiSlice = createSlice({
       state.chat.activeContextId = null;
     },
 
-    // --- Tab Persistence ---
-    setTheoryTab: (state, action: PayloadAction<{ id: string; tab: 'ANALYSIS' | 'NETWORK' | 'TIMELINE' }>) => {
-      const { id, tab } = action.payload;
-      // Guard against prototype pollution and property injection:
-      // Only allow safe ID formats (alphanumeric, hyphens, underscores)
-      if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id)) return;
-      if (!Object.prototype.hasOwnProperty.call(state.theoryDetails, id)) {
-        state.theoryDetails[id] = { activeTab: 'ANALYSIS' };
-      }
-      state.theoryDetails[id].activeTab = tab;
-    },
-
     // --- System Repair ---
     // Resets transient states (like loading spinners) that might get stuck in Redux Persist
     resetTransientState: (state) => {
@@ -149,17 +131,11 @@ export const selectChatState = createSelector(
 
 export const selectActiveFile = (state: RootState) => state.ui.activeFileId;
 
-// Returns active tab for a specific theory, defaulting to ANALYSIS if undefined
-export const selectActiveTheoryTab = (id: string) => createSelector(
-  [selectUI],
-  (ui) => ui.theoryDetails[id]?.activeTab || 'ANALYSIS'
-);
-
 export const { 
   setSearchOpen, setActiveFile,
   setChatMessages, addChatMessage, updateLastChatMessage, finalizeLastChatMessage,
   setChatInput, setChatThinking, clearChat, injectChatContext,
-  setTheoryTab, resetTransientState,
+  resetTransientState,
   showUpdateModal, hideUpdateModal, dismissUpdateModal
 } = uiSlice.actions;
 

@@ -1,9 +1,9 @@
 import React, { forwardRef } from 'react';
-import { Terminal } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '../../../store/hooks';
 import { setSearchOpen } from '../../../store/slices/uiSlice';
 import { cn } from './cn';
-import { HeaderVisualizer } from './HeaderVisualizer';
 
 // --- UI Components ---
 
@@ -34,54 +34,38 @@ interface PageHeaderProps {
   icon: React.ElementType;
   actions?: React.ReactNode;
   children?: React.ReactNode;
+  /** A state that the page really has, such as unsaved changes. */
   status?: string;
-  statusColor?: string;
-  visualizerState?: 'IDLE' | 'BUSY' | 'ALERT' | 'LISTENING';
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = React.memo(({ title, subtitle, icon: Icon, actions, children, status = "ONLINE", statusColor = "bg-green-500", visualizerState = "IDLE" }) => {
+export const PageHeader: React.FC<PageHeaderProps> = React.memo(({ title, subtitle, icon: Icon, actions, children, status }) => {
   const dispatch = useAppDispatch();
+  const { t } = useTranslation();
   return (
-    <header className="relative bg-slate-950/80 border border-white/[0.08] rounded-xl mb-6 shadow-elevation-2 overflow-hidden group shrink-0 select-none backdrop-blur-2xl transition-all duration-500 hover:border-white/[0.15] hover:shadow-elevation-3">
-      {/* Visualizer Background */}
-      <div className="absolute inset-0 z-0 h-full w-full" aria-hidden="true">
-          <HeaderVisualizer state={visualizerState} />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 bg-noise opacity-[0.03]" />
-          {/* Subtle top glow line */}
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/30 to-transparent" />
-      </div>
-
-      <div className="relative z-10 p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="flex items-center gap-4 min-w-0 w-full md:w-auto">
-              <TechIconBox icon={Icon} className="w-12 h-12 hidden sm:flex" />
-              <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center flex-wrap gap-2 md:gap-3">
-                      <h1 className="text-xl md:text-2xl font-bold font-display text-white tracking-tight leading-none uppercase truncate max-w-full">{title}</h1>
-                      <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 shrink-0">
-                        <span className={cn("w-1.5 h-1.5 rounded-full animate-pulse shadow-[0_0_8px_currentColor]", statusColor.replace('bg-', 'text-').replace('text-', 'bg-'))} />
-                        <span className={cn("text-[9px] font-mono font-bold tracking-[0.1em] uppercase opacity-90", statusColor.replace('bg-', 'text-'))}>{status}</span>
-                      </div>
-                  </div>
-                  {subtitle && <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500 mt-1 truncate block">{subtitle}</span>}
-              </div>
+    <header className="mb-6 shrink-0 border-b border-slate-800 pb-5">
+      <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex min-w-0 items-center gap-4">
+          <Icon size={28} className="hidden shrink-0 text-accent-cyan sm:block" aria-hidden="true" />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
+            {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
+            {status && <p role="status" className="mt-1 text-sm text-amber-300">{status}</p>}
           </div>
-          
-          {/* Actions - Flex Wrap for Mobile */}
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto mt-2 md:mt-0 justify-between md:justify-end">
-             <button 
-                onClick={() => dispatch(setSearchOpen(true))} 
-                aria-label="Open command terminal"
-                className="group relative flex items-center justify-center w-10 h-10 bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-accent-cyan/50 rounded-lg transition-all hover:shadow-neon-cyan active:scale-95 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"
-             >
-                <Terminal size={18} className="text-slate-400 group-hover:text-accent-cyan transition-colors" />
-             </button>
-             <div className="flex flex-wrap gap-2">
-                {actions}
-             </div>
-          </div>
+        </div>
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 md:w-auto md:justify-end">
+          <button
+            type="button"
+            onClick={() => dispatch(setSearchOpen(true))}
+            aria-label={t('common.openSearch')}
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 text-slate-300 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+          <div className="flex flex-wrap gap-2">{actions}</div>
+        </div>
       </div>
-      {children && <div className="pb-5 pt-1 relative z-10 animate-fade-in px-5 md:pl-[80px] md:pr-5 border-t border-white/5 mt-2">{children}</div>}
+      {children && <div className="mt-4">{children}</div>}
     </header>
   );
 });
+PageHeader.displayName = 'PageHeader';

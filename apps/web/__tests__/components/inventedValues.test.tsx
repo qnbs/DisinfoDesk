@@ -23,8 +23,6 @@ const sources = import.meta.glob('../../components/**/*.tsx', { query: '?raw', i
  */
 const RANDOM_CALLS: Record<string, number> = {
   AuthorLibrary: 4,
-  DangerousNarratives: 5,
-  Dashboard: 4,
   DatabaseManager: 1,
   DebunkChat: 1,
   SatireGenerator: 3,
@@ -57,6 +55,7 @@ describe('invented values', () => {
     ['a value computed from the length of something', /\.length\s*(\*\s*\d+\s*\+[^\n]*)?%/],
     ['a prediction or index from keywords', /Virality Prediction|Threat Index|keywordMatches/],
     ['a process id', /\bPID\b/],
+    ['a year that is computed from another one', /[yY]ear[^\n]{0,60}\)\s*\+\s*\d/],
     ['an assumed storage quota', /\/ 50 MB|50MB quota/],
     ['a claim of complete security', /100\s?% ?SECURE|SECURE (VAULT|ENVIRONMENT|LINE)/i],
   ])('contains no %s', (_label, pattern) => {

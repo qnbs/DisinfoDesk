@@ -327,7 +327,7 @@ const SearchHeader: React.FC = () => {
             <input
                 ref={inputRef}
                 type="text"
-                className="flex-1 bg-transparent text-lg text-white placeholder-slate-600 outline-none font-mono tracking-wide"
+                className="flex-1 bg-transparent text-lg text-white placeholder-slate-400 outline-none font-mono tracking-wide"
                 placeholder={t('search.placeholder')}
                 aria-label={t('search.placeholder')}
                 value={query}
@@ -337,7 +337,7 @@ const SearchHeader: React.FC = () => {
             />
             <div className="flex gap-2 items-center">
                 {!query && (
-                    <div className="hidden md:flex items-center gap-1 text-[10px] text-slate-500 font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded">
+                    <div className="hidden md:flex items-center gap-1 text-[10px] text-slate-400 font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded">
                         <span>{t('search.hints.tryPrefix')}</span>
                         <span className="text-accent-purple font-bold">/</span>
                         <span>{t('search.hints.trySuffix')}</span>
@@ -401,15 +401,15 @@ const SearchResults: React.FC = () => {
                                         {isSelected && <div className="absolute inset-0 bg-accent-cyan/5 pointer-events-none animate-scan"></div>}
                                         
                                         <div className="flex items-center gap-4 relative z-10">
-                                            <div className={`p-1.5 rounded transition-colors ${isSelected ? 'text-accent-cyan bg-accent-cyan/10' : 'text-slate-600 bg-slate-950'}`}>
+                                            <div className={`p-1.5 rounded transition-colors ${isSelected ? 'text-accent-cyan bg-accent-cyan/10' : 'text-slate-400 bg-slate-950'}`}>
                                                 {res.icon}
                                             </div>
                                             <div>
                                                 <div className="font-bold text-xs flex items-center gap-2 tracking-wide">
                                                     {res.title}
-                                                    {res.type === 'ACTION' && <Badge label={t('search.badgeCmd')} className="text-[8px] py-0 px-1 border-slate-700 text-slate-500"/>}
+                                                    {res.type === 'ACTION' && <Badge label={t('search.badgeCmd')} className="text-[8px] py-0 px-1 border-slate-700 text-slate-400"/>}
                                                 </div>
-                                                <div className={`text-[10px] ${isSelected ? 'text-cyan-200/70' : 'text-slate-600'}`}>
+                                                <div className={`text-[10px] ${isSelected ? 'text-cyan-200/70' : 'text-slate-400'}`}>
                                                     {res.subtitle}
                                                 </div>
                                             </div>
@@ -432,7 +432,7 @@ const SearchFooter: React.FC = () => {
     const currentItem = flatResults[selectedIndex];
 
     return (
-        <div className="p-2 border-t border-slate-800 bg-slate-950 text-[10px] text-slate-500 flex justify-between font-mono px-4 h-8 items-center">
+        <div className="p-2 border-t border-slate-800 bg-slate-950 text-[10px] text-slate-400 flex justify-between font-mono px-4 h-8 items-center">
             <div className="flex gap-4">
                 <span className="flex items-center gap-1"><Cpu size={10} className="text-accent-cyan"/> {t('search.footerLeft')}</span>
             </div>

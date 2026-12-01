@@ -1,53 +1,16 @@
 {
-  "loadingModule": "Lade Modul",
-  "openFile": "Datei öffnen",
-  "activeFileAriaPrefix": "Aktive Datei öffnen",
-  "updateAvailable": "SYSTEM-UPDATE VERFÜGBAR",
-  "reload": "NEU LADEN",
-  "searchAria": "Suche",
+  "mainNavigation": "Hauptnavigation",
+  "quickNavigation": "Schnellzugriff",
+  "skip": "Zum Inhalt springen",
   "openMenu": "Menü öffnen",
   "closeMenu": "Menü schließen",
-  "systemMenu": "Systemmenü",
-  "closeSidebar": "Seitenleiste schließen",
-  "operations": "Operationen",
-  "systemSection": "System",
-  "installAppAria": "App installieren",
-  "nativeApp": "NATIVE_APP",
-  "footer": {
-    "stable": "Uplink Stabil",
-    "offline": "Offline Modus",
-    "ping": "PING",
-    "cache": "NUR CACHE",
-    "reboot": "System Neustart",
-    "id": "ID",
-    "integrity": "Systemintegrität"
-  },
-  "mobile": {
-    "uplink": "MOBIL UPLINK",
-    "command": "System Kommando"
-  },
-  "sidebar": {
-    "primary": "Primäre Module",
-    "core": "System Kern",
-    "install": "APP INSTALLIEREN",
-    "installSub": "Chrome App · Android · Desktop",
-    "installed": "APP INSTALLIERT",
-    "local": "Lokales Protokoll",
-    "online": "System Online"
-  },
-  "sub": {
-    "overview": "ÜBERSICHT",
-    "database": "DATENBANK",
-    "culture": "KULTUR",
-    "profiles": "PROFILE",
-    "threats": "BEDROHUNGEN",
-    "analytics": "ANALYTIK",
-    "uplink": "KI UPLINK",
-    "simulation": "SIMULATION",
-    "creator": "EDITOR",
-    "storage": "SPEICHER",
-    "config": "KONFIG",
-    "manual": "HANDBUCH",
-    "privacy": "RECHTLICHES"
+  "install": "App installieren",
+  "version": "Version {{version}}",
+  "offline": "Keine Verbindung. Gespeicherte Inhalte sind verfügbar, KI-Anfragen nicht.",
+  "groups": {
+    "research": "Recherchieren",
+    "examine": "Prüfen",
+    "explore": "Ausprobieren",
+    "app": "App"
   }
 }

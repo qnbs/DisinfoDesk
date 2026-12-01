@@ -71,10 +71,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               
               {import.meta.env.DEV && this.state.error?.stack && (
                 <details className="mt-4">
-                  <summary className="text-slate-500 text-xs cursor-pointer hover:text-slate-300">
+                  <summary className="text-slate-400 text-xs cursor-pointer hover:text-slate-300">
                     Stack Trace (DEV)
                   </summary>
-                  <pre className="text-slate-500 text-[10px] font-mono mt-2 overflow-x-auto">
+                  <pre className="text-slate-400 text-[10px] font-mono mt-2 overflow-x-auto">
                     {this.state.error.stack}
                   </pre>
                 </details>
@@ -100,7 +100,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </Button>
             </div>
 
-            <p className="text-xs text-slate-500 mt-6 text-center">
+            <p className="text-xs text-slate-400 mt-6 text-center">
               If this error persists, please clear your browser cache and reload.
             </p>
           </div>

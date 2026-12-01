@@ -1,77 +1,26 @@
 {
-  "title": "Situation Report",
-  "subtitle": "Current status of disinformation and myth formation.",
-  "total": "Recorded Theories",
-  "critical": "Dangerous Narratives",
-  "virality": "Average Spread",
-  "integrity": "Integrity",
-  "sources": "AI Analysis Active",
-  "distribution": "Distribution by Category",
-  "toplist": "Virality Top List (Top 3)",
-  "temporal": "Temporal Threat Matrix",
-  "map": "Global Incidence Map",
-  "mapLabel": "GLOBAL MAP",
-  "live": "LIVE TRACKING",
-  "signals": "SIGNALS",
-  "load": "LOAD",
-  "latency": "LATENCY",
-  "vault": "VAULT",
-  "secure": "SECURE",
-  "defcon": "DEFCON",
-  "status": "Current Status",
-  "launchpad": {
-    "title": "Mission Control",
-    "sections": {
-      "intel": "Active Intelligence",
-      "archives": "Databases & Archives",
-      "system": "System & Tools"
-    },
-    "desc": {
-      "archive": "Access main database.",
-      "media": "Analyze pop culture influence.",
-      "authors": "Profiles of key actors.",
-      "dangerous": "Monitor high-risk narratives.",
-      "virality": "Launch propagation simulation.",
-      "chat": "Interrogation via AI Uplink.",
-      "editor": "Create new dossier.",
-      "satire": "Generate synthetic narratives.",
-      "vault": "Manage local storage.",
-      "settings": "Adjust system config.",
-      "help": "Open manual."
-    }
+  "title": "Overview",
+  "subtitle": "Examine claims, put narratives into context, trace sources",
+  "start": {
+    "title": "Where would you like to start?",
+    "check": "Examine a claim",
+    "checkText": "Step by step to a report",
+    "research": "Research the archive",
+    "researchText": "Narratives, their origin and evidence",
+    "ask": "Ask an AI",
+    "askText": "In conversation with a provider of your choice"
   },
-  "feed": {
-    "title": "System Log",
-    "intercept": "Intercepted encrypted packet",
-    "sentiment": "Analyzing sentiment",
-    "ref": "Cross-referencing",
-    "node": "Node 42 going dark",
-    "cluster": "New cluster detected",
-    "context": "Context window refreshed",
-    "heuristic": "Updating heuristic",
-    "botnet": "Botnet traffic spike"
+  "recent": {
+    "title": "Saved recently",
+    "empty": "Nothing saved yet. Analyses that you create appear here.",
+    "unavailable": "The storage of this browser cannot be read."
   },
-  "situation": {
-    "headerTitle": "SITUATION REPORT",
-    "headerSubtitle": "GLOBAL DISINFORMATION MONITORING GRID",
-    "exportPdf": "Export dashboard as PDF",
-    "encryption": "ENCRYPTION: AES-256",
-    "activeNodes": "ACTIVE_NODES",
-    "metricFavorites": "Favorites",
-    "metricStored": "Saved locally",
-    "metricArchived": "Archived",
-    "metricThreats": "Threats",
-    "commandInterface": "Command Interface",
-    "globeAria": "Interactive holographic globe showing disinformation threat vectors worldwide"
-  },
-  "commandDeck": {
-    "scan": { "label": "Threat Scan", "sub": "Protocol Omega" },
-    "sim": { "label": "Simulation", "sub": "Viral Vector" },
-    "uplink": { "label": "AI Uplink", "sub": "Dr. Veritas" },
-    "arch": { "label": "Archives", "sub": "Main Database" },
-    "authors": { "label": "Authors", "sub": "Intel Profiles" },
-    "media": { "label": "Media Vault", "sub": "Pop Culture" },
-    "fab": { "label": "Fabricator", "sub": "Satire Engine" },
-    "sys": { "label": "System", "sub": "Configuration" }
+  "content": {
+    "title": "State of the content",
+    "entries": "Entries in the archive",
+    "references": "of these with references",
+    "reviewed": "independently reviewed",
+    "none": "none yet",
+    "limits": "Texts and classifications are by the authors of the app. Values for spread and danger have no documented method. An expert review is being prepared."
   }
 }

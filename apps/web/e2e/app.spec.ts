@@ -55,14 +55,30 @@ test.describe('Navigation & Shell', () => {
     await expect(page.locator('#main-content')).toBeVisible();
   });
 
-  test('sidebar collapses on mobile viewport', async ({ page }) => {
+  test('on small screens the menu opens on request and closes after a choice', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
     await dismissOnboarding(page);
     const sidebar = page.locator('#nav-sidebar');
-    const isVisible = await sidebar.isVisible().catch(() => false);
-    expect(typeof isVisible).toBe('boolean');
+    await expect(sidebar).toBeHidden();
+    await page.locator('button[aria-controls="nav-sidebar"]').click();
+    await expect(sidebar).toBeVisible();
+    await sidebar.locator('a[href$="#/archive"]').click();
+    await expect(sidebar).toBeHidden();
+    await expect(page).toHaveURL(/#\/archive$/);
+    // Nothing may be wider than the screen.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
+
+  for (const path of ['factcheck', 'analyses']) {
+    test(`${path} can be reached through the navigation`, async ({ page }) => {
+      await page.goto('/');
+      await dismissOnboarding(page);
+      await page.locator(`#nav-sidebar a[href$="#/${path}"]`).click();
+      await expect(page.locator('#main-content h1').first()).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`#/${path}$`));
+    });
+  }
 });
 
 // ═══════════════════════════════════════════════════════════
@@ -137,29 +153,26 @@ test.describe('Chat (DebunkChat)', () => {
 });
 
 // ═══════════════════════════════════════════════════════════
-// THREAT MATRIX (DangerousNarratives)
+// CONSEQUENTIAL NARRATIVES (DangerousNarratives)
 // ═══════════════════════════════════════════════════════════
-test.describe('Threat Matrix (DangerousNarratives)', () => {
+test.describe('Consequential narratives (DangerousNarratives)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/#/dangerous');
     await dismissOnboarding(page);
     await page.waitForTimeout(800);
   });
 
-  test('loads the threat matrix page with visualizations', async ({ page }) => {
-    const canvas = page.locator('canvas');
-    await expect(canvas.first()).toBeVisible();
+  test('lists entries with the limits of their classification', async ({ page }) => {
+    await expect(page.getByRole('note')).toContainText(/keine dokumentierte Methode|no documented method/);
+    await expect(page.locator('#main-content').getByRole('listitem').first()).toBeVisible();
+    await expect(page.locator('#main-content canvas')).toHaveCount(0);
   });
 
-  test('displays narrative cards in grid layout', async ({ page }) => {
-    const cards = page.locator('[class*="grid"] > div').first();
-    await expect(cards).toBeVisible();
-  });
-
-  test('has accessible globe visualization', async ({ page }) => {
-    const canvas = page.locator('canvas[role="img"]');
-    await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveAttribute('aria-label', /globe|threat/i);
+  test('can be limited to one level', async ({ page }) => {
+    const items = page.locator('#main-content').getByRole('listitem');
+    const all = await items.count();
+    await page.getByRole('combobox').selectOption({ index: 1 });
+    expect(await items.count()).toBeLessThan(all);
   });
 });
 
@@ -248,12 +261,9 @@ test.describe('Offline Mode', () => {
     await context.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
-    const archiveLink = page.locator('#nav-sidebar a[href*="archive"]');
-    if (await archiveLink.isVisible().catch(() => false)) {
-      await archiveLink.click();
-      await page.waitForTimeout(500);
-      await expect(page.locator('#main-content')).toBeVisible();
-    }
+    await expect(page.locator('#main-content').getByRole('status').first()).toContainText(/Keine Verbindung|No connection/);
+    await page.locator('#nav-sidebar a[href$="#/archive"]').click();
+    await expect(page.locator('#main-content h1').first()).toBeVisible();
 
     await context.setOffline(false);
   });
@@ -281,22 +291,18 @@ test.describe('Accessibility', () => {
   test('skip-to-content link exists and works', async ({ page }) => {
     await page.goto('/');
     await dismissOnboarding(page);
-    const skipLink = page.locator('a[href="#main-content"]').first();
-    await expect(skipLink).toBeAttached();
+    await page.goto('#/archive');
+    await page.locator('#root a[href="#main-content"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(page).toHaveURL(/#\/archive$/);
   });
 
-  test('main content has proper landmark role', async ({ page }) => {
+  test('has one main landmark and a named navigation', async ({ page }) => {
     await page.goto('/');
     await dismissOnboarding(page);
-    const main = page.locator('main[role="main"]');
-    await expect(main).toBeVisible();
-  });
-
-  test('navigation has proper role', async ({ page }) => {
-    await page.goto('/');
-    await dismissOnboarding(page);
-    const nav = page.locator('[role="navigation"]');
-    await expect(nav.first()).toBeVisible();
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: /Hauptnavigation|Main navigation/ })).toBeVisible();
   });
 
   test('focus visible ring is applied', async ({ page }) => {

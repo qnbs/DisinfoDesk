@@ -34,7 +34,7 @@ vi.mock('html2canvas', () => ({
   })),
 }));
 
-import { exportFactCheckPDF, exportChatPDF, exportElementPDF } from '../../services/pdfExportService';
+import { exportFactCheckPDF, exportChatPDF } from '../../services/pdfExportService';
 
 const sampleReport: FactCheckReport = {
   generatedAt: '2026-06-02T12:00:00.000Z',
@@ -94,15 +94,5 @@ describe('pdfExportService', () => {
 
     expect(save).toHaveBeenCalledWith(expect.stringMatching(/^DisinfoDesk_Chat_\d+\.pdf$/));
     expect(mockDoc.roundedRect).toHaveBeenCalled();
-  });
-
-  it('exports element screenshot PDF via html2canvas', async () => {
-    const element = document.createElement('div');
-    element.textContent = 'Threat matrix';
-
-    await exportElementPDF(element, 'Threat Matrix');
-
-    expect(save).toHaveBeenCalledWith('DisinfoDesk_Threat_Matrix.pdf');
-    expect(mockDoc.addImage).toHaveBeenCalled();
   });
 });

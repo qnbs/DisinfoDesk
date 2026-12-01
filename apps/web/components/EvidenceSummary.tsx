@@ -1,16 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { isOutdated } from '../services/analysisResult';
-import type { TheoryDetail } from '../types';
+import type { Language, TheoryDetail } from '../types';
 import { Card } from './ui/Common';
 
-const Claims: React.FC<{ claims: string[] }> = ({ claims }) => {
+const Claims: React.FC<{ claims: string[]; language?: Language }> = ({ claims, language }) => {
   const { t } = useTranslation();
   if (claims.length === 0) return null;
   return (
     <>
       <h3 className="text-sm font-bold text-white">{t('evidence.claims')}</h3>
-      <ol className="list-decimal pl-5 space-y-1 text-sm text-slate-200">
+      <ol lang={language} className="list-decimal pl-5 space-y-1 text-sm text-slate-200">
         {claims.map((claim) => <li key={claim}>{claim}</li>)}
       </ol>
     </>
@@ -36,12 +36,12 @@ const Origin: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
 };
 
 /** The claims of a narrative, how strong the evidence is said to be, and by whom. */
-export const EvidenceSummary: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
+export const EvidenceSummary: React.FC<{ detail: TheoryDetail; language?: Language }> = ({ detail, language }) => {
   const { t } = useTranslation();
   const { claims = [], evidenceTier } = detail;
   return (
     <Card className="p-5 space-y-4">
-      <Claims claims={claims} />
+      <Claims claims={claims} language={language} />
       {evidenceTier && (
         <dl>
           <dt className="text-sm font-bold text-white">{t('evidence.tierLabel')}</dt>

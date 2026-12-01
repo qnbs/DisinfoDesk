@@ -28,8 +28,3 @@ export function getDefaultCategory(language: Language): Category | CategoryEn {
 export function getDefaultDangerLevel(language: Language): DangerLevel | DangerLevelEn {
   return language === 'de' ? DangerLevel.LOW : DangerLevelEn.LOW;
 }
-
-/** Matches critical narratives in either locale (category strings differ by language). */
-export function getCriticalDangerLevels(): string[] {
-  return [DangerLevel.HIGH, DangerLevel.EXTREME, DangerLevelEn.HIGH, DangerLevelEn.EXTREME];
-}

@@ -6,7 +6,6 @@
   "subtitleForensic": "FORENSIC ANALYSIS TERMINAL",
   "contextPrefix": "CONTEXT",
   "active": "ACTIVE",
-  "statusEncrypted": "ENCRYPTED",
   "placeholder": "Ask something...",
   "reset": "Reset Uplink",
   "save": "Archive Session",
@@ -17,14 +16,12 @@
     "sources": "Sources"
   },
   "live": {
-    "signalStrength": "SIGNAL_STRENGTH",
-    "encryptionAes": "ENCRYPTION: AES-256",
     "establishingUplink": "ESTABLISHING UPLINK",
     "neuralBridgeActive": "NEURAL BRIDGE ACTIVE",
     "handshaking": "Handshaking with Gemini Core...",
-    "voiceIntercept": "Voice interception enabled. Speak clearly to analyze narrative vectors.",
+    "voiceIntercept": "The microphone is on. What you say is sent to Google.",
     "terminateConnection": "TERMINATE CONNECTION",
-    "secureLineReady": "Secure Line Ready",
+    "secureLineReady": "Ready",
     "waitingForInput": "Waiting for Input..."
   },
   "verdict": {
@@ -36,5 +33,6 @@
   "error": "Connection interrupted.",
   "micDenied": "Microphone access denied.",
   "sessionSaved": "Session encrypted and archived.",
-  "sessionSaveFailed": "Save failed."
+  "sessionSaveFailed": "Save failed.",
+  "statusReady": "READY"
 }

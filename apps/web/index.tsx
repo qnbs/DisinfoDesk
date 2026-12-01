@@ -1,9 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { store } from './store/store';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './store/store';
 import App from './App';
 import './i18n/init';
+import { translate } from './i18n/translate';
 import './styles.css';
 
 // --- ResizeObserver Loop Error Suppression ---
@@ -47,11 +49,21 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
+const startupNotice = (
+  <div role="status" className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
+    {translate('common.loading')}
+  </div>
+);
+
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <Provider store={store}>
-      <App />
+      {/* Render after rehydration: static data is synced on mount and must not be overwritten
+          by a stored copy, and stored consent must be known before the gate is shown. */}
+      <PersistGate persistor={persistor} loading={startupNotice}>
+        <App />
+      </PersistGate>
     </Provider>
   </React.StrictMode>
 );

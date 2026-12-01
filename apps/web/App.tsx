@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { UpdateNotice } from './components/UpdateNotice';
 import { useAppSelector, useAppDispatch } from './store/hooks';
 import { resetTransientState } from './store/slices/uiSlice';
 import { LanguageProvider } from './contexts/LanguageContext';
@@ -173,6 +174,7 @@ const App: React.FC = () => {
         <LanguageProvider>
           <ToastProvider>
             <RouterProvider router={router} />
+            <UpdateNotice />
           </ToastProvider>
         </LanguageProvider>
       </SettingsProvider>

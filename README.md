@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="CI/CD"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/codeql.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="CodeQL"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=00e5ff&style=flat-square" alt="MIT"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/releases/latest"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
   <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">
@@ -201,7 +201,7 @@ Automated via GitHub Actions CI/CD pipeline:
 | 5. Lighthouse | LHCI on `./apps/web/dist` — **blocking**; mobile budgets in [`lighthouserc.json`](lighthouserc.json) + [`budget.json`](budget.json) |
 | 6. Deploy | GitHub Pages (`main` only); Docker image push on `main` |
 
-Workflow files: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), [`e2e.yml`](.github/workflows/e2e.yml), [`codeql.yml`](.github/workflows/codeql.yml), [`tauri.yml`](.github/workflows/tauri.yml); optional manual graph: [`graphify-graph.yml`](.github/workflows/graphify-graph.yml).
+Workflow files: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), [`e2e.yml`](.github/workflows/e2e.yml), CodeQL default setup (repository settings, extended suite), [`tauri.yml`](.github/workflows/tauri.yml); optional manual graph: [`graphify-graph.yml`](.github/workflows/graphify-graph.yml).
 
 ### Contributing
 

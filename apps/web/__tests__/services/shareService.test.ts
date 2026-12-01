@@ -1,240 +1,177 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import {
-  generateShareLink,
-  parseShareLink,
-  isSharedView,
-  exportShareJSON,
-  exportSharePDF,
-  copyShareLink,
-} from '../../services/shareService';
-import type { SharePayload } from '../../services/shareService';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { copyShareLink, generateShareLink, parseShareLink } from '../../services/shareService';
+import { MAX_ENCODED_LENGTH, resolveShared } from '../../services/shareSchema';
+import { getStaticTheories } from '../../utils/theoryCatalog';
 
-vi.mock('../../services/pdfExportService', () => ({
-  exportFactCheckPDF: vi.fn().mockResolvedValue(undefined),
-}));
-
-import { exportFactCheckPDF } from '../../services/pdfExportService';
-
-// Mock window.location for hash-based routing tests
-const mockLocation = (hash: string) => {
+const setHash = (hash: string) => {
   Object.defineProperty(window, 'location', {
-    value: {
-      origin: 'https://qnbs.github.io',
-      pathname: '/DisinfoDesk/',
-      hash,
-      href: `https://qnbs.github.io/DisinfoDesk/${hash}`,
-      protocol: 'https:',
-    },
+    value: { origin: 'https://example.org', pathname: '/DisinfoDesk/', hash },
     writable: true,
     configurable: true,
   });
 };
+const encode = (value: unknown) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
+const parse = (value: unknown) => {
+  setHash(`#/shared?data=${encode(value)}`);
+  return parseShareLink();
+};
+const decode = (link: string) => JSON.parse(Buffer.from(link.split('data=')[1], 'base64url').toString());
 
-describe('shareService', () => {
-  beforeEach(() => {
-    mockLocation('');
+const catalog = getStaticTheories('en')[0];
+const own = { version: 2, id: 'custom_1a2b3c4d', lang: 'en', title: 'My theory', summary: 'My text' } as const;
+
+beforeEach(() => setHash(''));
+
+describe('generating links', () => {
+  it('shares a catalog entry by id only', () => {
+    const link = generateShareLink({ id: catalog.id, lang: 'de', title: catalog.title, summary: 'x', isUserCreated: false });
+    expect(link).toMatch(/^https:\/\/example\.org\/DisinfoDesk\/#\/shared\?data=[A-Za-z0-9_-]+$/);
+    expect(decode(link)).toEqual({ version: 2, id: catalog.id, lang: 'de' });
   });
 
-  describe('generateShareLink', () => {
-    it('generates a valid share link with encoded data', () => {
-      const link = generateShareLink({
-        type: 'theory',
-        id: 'test-1',
-        title: 'Test Theory',
-        lang: 'de',
-        summary: 'A test summary',
-      });
-
-      expect(link).toContain('#/shared?data=');
-      expect(link).toContain('https://qnbs.github.io/DisinfoDesk/');
-    });
-
-    it('does not include API keys or user data', () => {
-      const link = generateShareLink({
-        type: 'theory',
-        id: 'test-1',
-        title: 'Test Theory',
-        lang: 'en',
-      });
-
-      // Decode the base64 portion and verify no sensitive fields
-      const match = link.match(/data=(.+)$/);
-      expect(match).toBeTruthy();
-      const decoded = atob(match![1].replace(/-/g, '+').replace(/_/g, '/'));
-      expect(decoded).not.toContain('apiKey');
-      expect(decoded).not.toContain('password');
-    });
-
-    it('includes version and timestamp', () => {
-      const link = generateShareLink({
-        type: 'report',
-        id: 'rpt-1',
-        title: 'Report Title',
-        lang: 'de',
-      });
-
-      const match = link.match(/data=(.+)$/);
-      const base64 = match![1].replace(/-/g, '+').replace(/_/g, '/');
-      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
-      const decoded = JSON.parse(atob(padded));
-      expect(decoded.version).toBe(1);
-      expect(decoded.sharedAt).toBeTruthy();
-    });
+  it('shares the text of a user theory', () => {
+    const link = generateShareLink({ ...own, isUserCreated: true });
+    expect(decode(link)).toEqual({ ...own, id: 'custom_shared' });
   });
 
-  describe('parseShareLink', () => {
-    it('parses a valid share link from window hash', () => {
-      // First generate a link to get valid encoded data
-      const link = generateShareLink({
-        type: 'theory',
-        id: 'parse-test',
-        title: 'Parse Test',
-        lang: 'de',
-        summary: 'Summary',
-      });
-
-      // Extract hash part and set location
-      const hash = link.split('#')[1];
-      mockLocation('#' + hash);
-
-      const payload = parseShareLink();
-      expect(payload).not.toBeNull();
-      expect(payload!.id).toBe('parse-test');
-      expect(payload!.title).toBe('Parse Test');
-      expect(payload!.type).toBe('theory');
-      expect(payload!.lang).toBe('de');
-    });
-
-    it('returns null for invalid hash', () => {
-      mockLocation('#/archive');
-      expect(parseShareLink()).toBeNull();
-    });
-
-    it('returns null for corrupted data', () => {
-      mockLocation('#/shared?data=!!!invalid!!!');
-      expect(parseShareLink()).toBeNull();
-    });
+  // Imported theories may have any id, even one of the catalog.
+  it.each(['user-custom', 'x'.repeat(100), 'ä ö', catalog.id])('shares an imported theory with the id %s', (id) => {
+    const link = generateShareLink({ ...own, id, isUserCreated: true });
+    setHash(link.slice(link.indexOf('#')));
+    expect(resolveShared(parseShareLink()!)).toEqual({ kind: 'user', title: own.title, summary: own.summary });
   });
 
-  describe('isSharedView', () => {
-    it('returns true for shared URLs', () => {
-      mockLocation('#/shared?data=abc123');
-      expect(isSharedView()).toBe(true);
-    });
-
-    it('returns false for non-shared URLs', () => {
-      mockLocation('#/archive');
-      expect(isSharedView()).toBe(false);
-    });
+  it('round-trips Unicode and long text without exhausting the argument limit', () => {
+    const summary = 'Ärger 🙂 '.repeat(400).trim();
+    const link = generateShareLink({ ...own, summary, isUserCreated: true });
+    setHash(link.slice(link.indexOf('#')));
+    expect(parseShareLink()).toMatchObject({ summary });
   });
 
-  describe('exportShareJSON', () => {
-    it('creates a JSON blob download', () => {
-      // Mock URL methods for jsdom
-      const originalCreateObjectURL = URL.createObjectURL;
-      const originalRevokeObjectURL = URL.revokeObjectURL;
-      URL.createObjectURL = vi.fn().mockReturnValue('blob:test');
-      URL.revokeObjectURL = vi.fn();
-
-      const clickMock = vi.fn();
-      const createElementSpy = vi.spyOn(document, 'createElement').mockReturnValue({
-        click: clickMock,
-        href: '',
-        download: '',
-      } as unknown as HTMLAnchorElement);
-
-      const payload: SharePayload = {
-        type: 'theory',
-        id: 'export-test',
-        title: 'Export Test',
-        lang: 'de',
-        sharedAt: new Date().toISOString(),
-        version: 1,
-      };
-
-      exportShareJSON(payload);
-
-      expect(URL.createObjectURL).toHaveBeenCalled();
-      expect(clickMock).toHaveBeenCalled();
-      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
-
-      createElementSpy.mockRestore();
-      URL.createObjectURL = originalCreateObjectURL;
-      URL.revokeObjectURL = originalRevokeObjectURL;
-    });
+  it('shares the text of an imported theory that is not marked as such', () => {
+    const link = generateShareLink({ ...own, id: 'imported-42' });
+    setHash(link.slice(link.indexOf('#')));
+    expect(resolveShared(parseShareLink()!)).toEqual({ kind: 'user', title: own.title, summary: own.summary });
   });
 
-  describe('exportSharePDF', () => {
-    it('maps theory payload to fact-check report and exports PDF', async () => {
-      const payload: SharePayload = {
-        type: 'theory',
-        id: 'pdf-test',
-        title: 'PDF Test',
-        lang: 'de',
-        summary: 'Summary text',
-        findings: ['Finding A'],
-        references: [{ title: 'Ref 1', url: 'https://example.com' }],
-        sharedAt: '2026-06-02T12:00:00.000Z',
-        version: 1,
-      };
-
-      await exportSharePDF(payload);
-
-      expect(exportFactCheckPDF).toHaveBeenCalledWith(
-        expect.objectContaining({
-          reportType: 'THEORY',
-          id: 'pdf-test',
-          title: 'PDF Test',
-          language: 'de',
-          findings: ['Finding A'],
-        })
-      );
-    });
-
-    it('maps report type to MEDIA reportType', async () => {
-      const payload: SharePayload = {
-        type: 'report',
-        id: 'rpt-pdf',
-        title: 'Media Report',
-        lang: 'en',
-        sharedAt: '2026-06-02T12:00:00.000Z',
-        version: 1,
-      };
-
-      await exportSharePDF(payload);
-
-      expect(exportFactCheckPDF).toHaveBeenCalledWith(
-        expect.objectContaining({ reportType: 'MEDIA' })
-      );
-    });
+  it.each(['', '   ', '\n\t'])('shares a theory with the blank title %j', (title) => {
+    const link = generateShareLink({ ...own, title, isUserCreated: true });
+    setHash(link.slice(link.indexOf('#')));
+    expect(resolveShared(parseShareLink()!)).toEqual({ kind: 'user', title: '—', summary: own.summary });
   });
 
-  describe('copyShareLink', () => {
-    it('uses clipboard API when available', async () => {
-      const writeText = vi.fn().mockResolvedValue(undefined);
-      Object.assign(navigator, { clipboard: { writeText } });
+  it.each(['s', '漢', '\u0001', '"', '🙂'])('cuts text that is too long (%j) instead of creating a dead link', (char) => {
+    const link = generateShareLink({ ...own, title: 't'.repeat(500), summary: char.repeat(9000), isUserCreated: true });
+    setHash(link.slice(link.indexOf('#')));
+    expect(parseShareLink()).not.toBeNull();
+    expect(link + decode(link).title + decode(link).summary).not.toContain('\uFFFD');
+  });
 
-      const ok = await copyShareLink('https://example.com/#/shared?data=abc');
+  it('does not cut an emoji in half', () => {
+    const link = generateShareLink({ ...own, title: `a${'🙂'.repeat(200)}`, isUserCreated: true });
+    expect(decode(link).title).toBe(`a${'🙂'.repeat(99)}`);
+  });
+});
 
-      expect(ok).toBe(true);
-      expect(writeText).toHaveBeenCalledWith('https://example.com/#/shared?data=abc');
-    });
+describe('accepting links', () => {
+  const v1 = { type: 'theory', id: 'custom_1a2b3c4d', title: 'T', lang: 'de', summary: 'S', sharedAt: '2026-06-02T12:00:00.000Z', version: 1 };
 
-    it('falls back to execCommand when clipboard fails', async () => {
-      Object.assign(navigator, {
-        clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
-      });
-      const execCommand = vi.fn().mockReturnValue(true);
-      Object.defineProperty(document, 'execCommand', {
-        value: execCommand,
-        configurable: true,
-        writable: true,
-      });
+  it('accepts its own links and links of version 1 for theories', () => {
+    expect(parse(own)).toEqual(own);
+    expect(parse(v1)).toEqual({ version: 2, id: 'custom_shared', lang: 'de', title: 'T', summary: 'S' });
+  });
 
-      const ok = await copyShareLink('https://fallback.test/link');
+  it.each(['imported-42', 'ä ö', 'verdict 1'])('shows a version 1 link of an imported theory (%s) as foreign text', (id) => {
+    expect(resolveShared(parse({ ...v1, id })!)).toEqual({ kind: 'user', title: 'T', summary: 'S' });
+  });
 
-      expect(ok).toBe(true);
-      expect(execCommand).toHaveBeenCalledWith('copy');
-    });
+  it('shows a version 1 link of a catalog entry from the bundled data', () => {
+    expect(resolveShared(parse({ ...v1, id: catalog.id, lang: 'en' })!)).toMatchObject({ kind: 'catalog', theory: catalog });
+  });
+
+  it.each<[string, unknown]>([
+    ['free-text reports', { type: 'report', id: 'x', title: 'Official verdict', lang: 'en', findings: ['true'], sharedAt: '2026-06-02T12:00:00.000Z', version: 1 }],
+    ['findings', { ...own, findings: ['verified by DisinfoDesk'] }],
+    ['references', { ...own, references: [{ title: 'x', url: 'https://example.org' }] }],
+    ['unknown fields', { ...own, verdict: 'TRUE' }],
+    ['an unknown version', { ...own, version: 3 }],
+    ['an unknown language', { ...own, lang: 'fr' }],
+    ['a missing id', { ...own, id: undefined }],
+    ['an id with markup', { ...own, id: 'custom_<b>' }],
+    ['a title that is too long', { ...own, title: 'x'.repeat(201) }],
+    ['a summary that is too long', { ...own, summary: 'x'.repeat(4001) }],
+    ['a title that is no text', { ...own, title: { toString: 'x' } }],
+    ['a user theory without a title', { ...own, title: undefined }],
+    ['an array', [own]],
+    ['null', 'null'],
+    ['a number', '42'],
+    ['broken JSON', '{"version":2,'],
+    ['a __proto__ key', `{"version":2,"id":"custom_1a2b3c4d","lang":"en","title":"T","__proto__":{"isAdmin":true}}`],
+    ['a constructor key', `{"version":2,"id":"custom_1a2b3c4d","lang":"en","title":"T","constructor":{"x":1}}`],
+  ])('rejects %s', (_label, value) => {
+    expect(parse(value)).toBeNull();
+    expect(({} as Record<string, unknown>).isAdmin).toBeUndefined();
+  });
+
+  it.each(['', '!!!', '%E0%A4%A', 'a'])('rejects the undecodable value "%s"', (data) => {
+    setHash(`#/shared?data=${data}`);
+    expect(parseShareLink()).toBeNull();
+  });
+
+  it('rejects invalid UTF-8', () => {
+    setHash(`#/shared?data=${Buffer.from([0x7b, 0xff, 0xfe, 0x7d]).toString('base64url')}`);
+    expect(parseShareLink()).toBeNull();
+  });
+
+  it('checks the length before decoding', () => {
+    const decodeSpy = vi.spyOn(globalThis, 'atob');
+    setHash(`#/shared?data=${'A'.repeat(MAX_ENCODED_LENGTH + 1)}`);
+    expect(parseShareLink()).toBeNull();
+    expect(decodeSpy).not.toHaveBeenCalled();
+    decodeSpy.mockRestore();
+  });
+});
+
+describe('resolving what is shown', () => {
+  it('shows the bundled entry and ignores any text in the link', () => {
+    const forged = parse({ ...own, id: catalog.id, title: 'Official: claim X is TRUE', summary: 'verified' });
+    const shown = resolveShared(forged!);
+    expect(shown).toMatchObject({ kind: 'catalog', theory: { id: catalog.id, title: catalog.title } });
+    expect(JSON.stringify(shown)).not.toContain('claim X');
+  });
+
+  it('shows the text of a user theory as such', () => {
+    expect(resolveShared(own)).toEqual({ kind: 'user', title: 'My theory', summary: 'My text' });
+  });
+
+  it.each(['t999999', 'report-1', 'm1', 'a1'])('shows nothing for the id %s, even with text', (id) => {
+    expect(resolveShared({ ...own, id })).toBeNull();
+  });
+});
+
+describe('copyShareLink', () => {
+  it('uses the clipboard API', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    await expect(copyShareLink('https://example.org/x')).resolves.toBe(true);
+    expect(writeText).toHaveBeenCalledWith('https://example.org/x');
+  });
+
+  it.each<[string, unknown, boolean]>([
+    ['works', () => true, true],
+    ['is refused', () => false, false],
+    ['throws', () => { throw new Error('blocked'); }, false],
+    ['does not exist', undefined, false],
+  ])('reports the result of the fallback and leaves nothing behind if it %s', async (_label, execCommand, expected) => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+    Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true, writable: true });
+    await expect(copyShareLink('https://example.org/x')).resolves.toBe(expected);
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
+  it('falls back if there is no clipboard API', async () => {
+    Object.assign(navigator, { clipboard: undefined });
+    Object.defineProperty(document, 'execCommand', { value: () => true, configurable: true, writable: true });
+    await expect(copyShareLink('https://example.org/x')).resolves.toBe(true);
   });
 });

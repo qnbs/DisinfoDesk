@@ -1,137 +1,86 @@
-/**
- * SharedView — Read-Only Anonymized Public View
- * 
- * Renders a shared theory or report from URL params.
- * No API key required. No user data exposed.
- */
-
 import React, { useMemo } from 'react';
-import { parseShareLink, exportShareJSON, exportSharePDF, SharePayload } from '../services/shareService';
-import { translate } from '@/i18n/translate';
-import { PageFrame, PageHeader, Card, Button, Badge } from './ui/Common';
-import { Share2, Download, FileDown, Shield, ExternalLink, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
+import { parseShareLink } from '@/services/shareService';
+import { resolveShared, type SharedContent } from '@/services/shareSchema';
+import { PageFrame, Card } from './ui/Common';
+
+const HomeLink: React.FC = () => {
+  const { t } = useTranslation();
+  return <a href="#/" className="text-sm text-accent-cyan underline">{t('shared.home')}</a>;
+};
+
+const InvalidLink: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4" role="alert">
+      <AlertTriangle size={48} className="text-red-500" aria-hidden="true" />
+      <h1 className="text-xl font-bold text-white">{t('shared.invalidTitle')}</h1>
+      <p className="text-slate-300 text-sm max-w-md">{t('shared.invalidText')}</p>
+      <HomeLink />
+    </div>
+  );
+};
+
+/** Not PageHeader: that one adds a green status badge, which would look like approval, and cuts titles. */
+const Heading: React.FC<{ title: string; subtitle: string }> = ({ title, subtitle }) => (
+  <header className="mb-6">
+    <h1 className="text-xl font-bold text-white break-words">{title}</h1>
+    <p className="mt-1 text-sm text-slate-300">{subtitle}</p>
+  </header>
+);
+
+/** Text of the bundled archive. Nothing here comes from the link. */
+const CatalogEntry: React.FC<{ content: Extract<SharedContent, { kind: 'catalog' }> }> = ({ content: { theory } }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Heading title={theory.title} subtitle={t('shared.catalogSubtitle')} />
+      <Card className="p-4">
+        <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{theory.shortDescription}</p>
+        <p className="mt-4 text-xs text-yellow-200">{t('shared.unreviewed')}</p>
+        <a href={`#/archive/${theory.id}`} className="mt-4 inline-block text-sm text-accent-cyan underline">{t('shared.openInArchive')}</a>
+      </Card>
+    </>
+  );
+};
+
+/**
+ * Text that somebody put into a link. The notice comes first, cannot be dismissed, and the
+ * heading of the page is ours. No badges, verdicts or exports that could look like approval.
+ */
+const ForeignText: React.FC<{ content: Extract<SharedContent, { kind: 'user' }> }> = ({ content: { title, summary } }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Heading title={t('shared.userTitle')} subtitle={t('shared.userSubtitle')} />
+      <div role="note" className="rounded-lg border-2 border-yellow-500 bg-yellow-950/40 p-4 text-sm font-bold text-yellow-100">
+        {t('shared.notice')}
+      </div>
+      <blockquote className="rounded-lg border border-slate-700 bg-slate-950 p-4 text-slate-200 break-words">
+        <p className="font-bold">{title}</p>
+        <p className="mt-2 text-sm whitespace-pre-wrap">{summary}</p>
+      </blockquote>
+      <p className="text-xs text-slate-400">{t('shared.noticeEnd')}</p>
+    </>
+  );
+};
 
 export const SharedView: React.FC = () => {
-  const payload = useMemo<SharePayload | null>(() => parseShareLink(), []);
-  const error = !payload;
-
-  if (error) {
-    return (
-      <PageFrame>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center" role="alert">
-          <AlertTriangle size={48} className="text-red-500 mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Invalid Share Link</h2>
-          <p className="text-slate-400 text-sm max-w-md">
-            This share link is corrupted or expired. Request a new link from the sender.
-          </p>
-          <a href="#/" className="mt-6 text-accent-cyan hover:underline text-sm">← Back to DisinfoDesk</a>
-        </div>
-      </PageFrame>
-    );
-  }
-
-  if (!payload) {
-    return (
-      <PageFrame>
-        <div className="flex items-center justify-center min-h-[40vh]">
-          <div className="animate-pulse text-slate-500 font-mono text-sm">Decoding shared payload...</div>
-        </div>
-      </PageFrame>
-    );
-  }
+  const { search } = useLocation();
+  const content = useMemo(() => {
+    const payload = parseShareLink(search);
+    return payload && resolveShared(payload);
+  }, [search]);
 
   return (
     <PageFrame>
-      <PageHeader
-        title={payload.title}
-        subtitle={`Shared ${payload.type.toUpperCase()} · ${new Date(payload.sharedAt).toLocaleDateString()} · Read-Only`}
-        icon={Share2}
-        status="READ-ONLY"
-        statusColor="bg-yellow-500"
-        actions={
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => exportShareJSON(payload)} icon={<Download size={14} />}>JSON</Button>
-            <Button variant="ghost" size="sm" onClick={() => exportSharePDF(payload)} icon={<FileDown size={14} />}>PDF</Button>
-          </div>
-        }
-      />
-
-      <div className="space-y-6 max-w-3xl mx-auto">
-        {/* Read-Only Banner */}
-        <div className="flex items-center gap-3 p-4 rounded-lg bg-yellow-950/30 border border-yellow-600/30">
-          <Shield size={20} className="text-yellow-500 shrink-0" />
-          <div>
-            <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider">Anonymized Public View</p>
-            <p className="text-xs text-slate-400 mt-0.5">No API key required. This is a read-only snapshot generated by DisinfoDesk.</p>
-          </div>
-        </div>
-
-        {/* Summary */}
-        {payload.summary && (
-          <Card>
-            <h3 className="text-xs font-bold text-accent-cyan uppercase tracking-wider mb-3">Summary</h3>
-            <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{payload.summary}</p>
-          </Card>
-        )}
-
-        {/* Findings */}
-        {payload.findings && payload.findings.length > 0 && (
-          <Card>
-            <h3 className="text-xs font-bold text-accent-cyan uppercase tracking-wider mb-3">Findings</h3>
-            <ol className="space-y-2">
-              {payload.findings.map((f, i) => (
-                <li key={i} className="flex gap-3 text-sm text-slate-300">
-                  <Badge label={String(i + 1)} color="red" className="shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{f}</span>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        )}
-
-        {/* References */}
-        {payload.references && payload.references.length > 0 && (
-          <Card>
-            {/* Share links are untrusted input: their references cannot be presented as checked. */}
-            <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3">
-              {translate('detail.provenance.suggestedHeading', {}, payload.lang)}
-            </h3>
-            <ul className="space-y-2">
-              {payload.references.map((ref, i) => {
-                let safeUrl: string | null = null;
-                if (ref.url) {
-                  try {
-                    const parsed = new URL(ref.url);
-                    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-                      safeUrl = parsed.href;
-                    }
-                  } catch { /* invalid URL, ignore */ }
-                }
-                return (
-                  <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                    <ExternalLink size={12} className="text-slate-500 mt-1 shrink-0" />
-                    <div>
-                      <span>{ref.title}</span>
-                      {safeUrl && (
-                        <span className="block text-xs text-slate-400 break-all mt-0.5">{safeUrl}</span>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-        )}
-
-        {/* Metadata */}
-        <div className="text-center py-6">
-          <p className="text-[10px] text-slate-600 font-mono">
-            SHARE_VERSION: {payload.version} · TYPE: {payload.type} · ID: {payload.id} · LANG: {payload.lang}
-          </p>
-          <a href="#/" className="text-xs text-accent-cyan hover:underline mt-2 inline-block">
-            ← Open DisinfoDesk
-          </a>
-        </div>
+      <div className="max-w-3xl mx-auto space-y-4">
+        {content === null && <InvalidLink />}
+        {content?.kind === 'catalog' && <CatalogEntry content={content} />}
+        {content?.kind === 'user' && <ForeignText content={content} />}
+        {content && <div className="mt-8"><HomeLink /></div>}
       </div>
     </PageFrame>
   );

@@ -1,0 +1,15 @@
+{
+  "invalidTitle": "Dieser Link ist ungültig oder beschädigt",
+  "invalidText": "Er enthält nichts, was angezeigt werden kann. Bitte die sendende Person um einen neuen Link.",
+  "home": "DisinfoDesk öffnen",
+  "catalogSubtitle": "Eintrag aus dem mitgelieferten Archiv",
+  "unreviewed": "Dieser Eintrag wurde nicht unabhängig geprüft und hat kein Quellenverzeichnis.",
+  "openInArchive": "Im Archiv öffnen",
+  "userTitle": "Text aus einem geteilten Link",
+  "userSubtitle": "Kein Bestandteil von DisinfoDesk",
+  "notice": "Der folgende Text stammt aus dem Link selbst. DisinfoDesk hat ihn weder verfasst noch geprüft oder bestätigt. Solche Links kann jeder mit beliebigem Inhalt erstellen.",
+  "noticeEnd": "Ende des Textes aus dem Link.",
+  "action": "Teilen",
+  "copied": "Link kopiert",
+  "copyFailed": "Der Link konnte nicht kopiert werden"
+}

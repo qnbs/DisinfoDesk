@@ -30,7 +30,7 @@ jobs:
   # ════════════════════════════════════════════════════════════════════════════
   ci:
     name: CI (Lint, Test, Build, Lighthouse)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
 
     steps:
@@ -94,7 +94,7 @@ jobs:
     name: Docker Build & Push
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -149,7 +149,7 @@ jobs:
     name: Docker Build (smoke)
     needs: ci
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -183,9 +183,10 @@ jobs:
     name: Deploy to GitHub Pages
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:

@@ -39,6 +39,8 @@ never stored (see Fixed).
 
 ### Changed
 
+- The privacy notice states what providers and GitHub receive, what the encryption does not protect against, and that
+  there is no import. It asks for consent again ([#297]).
 - AI models: the retired defaults are replaced by models that the providers list. Stored settings are migrated, and the
   settings show the replacement, the price with its date, and the models that the key may use ([#295]).
 - Temperature is sent to Ollama only, because current cloud models refuse or ignore it. The reasoning budget became an
@@ -57,6 +59,8 @@ never stored (see Fixed).
 
 ### Removed
 
+- Claims that were not true: signal strength, uptime and "AES-256" in the voice chat, "encrypted" in the chat header, and
+  "100% SECURE", an invented activity curve, an assumed quota and a fixed version in the database ([#297]).
 - 42 profiles of people who are alive, or of whom it is not known, until they have been reviewed. 28 profiles of
   deceased people remain, marked as not reviewed ([#285]).
 - The "psychological profile" of people: random numbers, shown as an AI analysis ([#277]).
@@ -173,3 +177,4 @@ commits is open ([#293]).
 [#293]: https://github.com/qnbs/DisinfoDesk/issues/293
 [#295]: https://github.com/qnbs/DisinfoDesk/pull/295
 [#296]: https://github.com/qnbs/DisinfoDesk/pull/296
+[#297]: https://github.com/qnbs/DisinfoDesk/pull/297

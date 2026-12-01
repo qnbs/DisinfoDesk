@@ -15,12 +15,12 @@
     },
     {
       "title": "2. Datenverarbeitung & Speicherung",
-      "content": "Alle Nutzerdaten werden ausschließlich lokal im Browser gespeichert. Es findet keine serverseitige Datenerfassung oder -speicherung statt.",
+      "content": "DisinfoDesk betreibt keinen Server. Was du in der App speicherst, liegt nur in deinem Browser. Was du an einen KI-Anbieter sendest, erhält und verarbeitet dieser (Abschnitt 3); beim Laden der Web-App erhält GitHub deine IP-Adresse (Abschnitt 6).",
       "details": [
         "IndexedDB für Analysen, Chats, Satire-Inhalte und App-Status",
         "Gzip-Komprimierung + AES-256-GCM-Verschlüsselung für gespeicherte Daten",
-        "API-Schlüssel werden per Web Crypto API (AES-256-GCM) in einem separaten KeyVault verschlüsselt",
-        "SHA-256-Integritätsprüfung zum Schutz vor Manipulation der Verschlüsselungsschlüssel",
+        "API-Schlüssel werden mit AES-256-GCM verschlüsselt in einer eigenen Datenbank im Browser gespeichert",
+        "Grenzen: Wer deinen Browser benutzen kann, kann die Daten lesen. Auf GitHub Pages teilt sich DisinfoDesk den Speicher mit anderen Projekten desselben Kontos; deren Skripte könnten darauf zugreifen",
         "Keine Cookies, kein localStorage für sensible Daten, keine Tracker"
       ]
     },
@@ -30,7 +30,7 @@
       "details": [
         "Direkte Browser-zu-API-Kommunikation (kein Proxy, kein Backend)",
         "Unterstützte Anbieter: Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokal), Chrome Built-in AI",
-        "API-Schlüssel werden nie an Dritte übertragen — nur direkt an den gewählten Anbieter",
+        "Anfragen an einen KI-Anbieter enthalten deinen API-Schlüssel, den Text der Theorie oder des Mediums und deine Chat-Nachrichten, im Sprach-Chat auch deine Stimme. Es gelten die Bedingungen des Anbieters",
         "KI-Antworten sind automatisch generiert und keine faktische Beratung",
         "Jede KI-Antwort wird mit einem Haftungsausschluss versehen"
       ]
@@ -39,7 +39,7 @@
       "title": "4. Sicherheitsmaßnahmen",
       "content": "Die Anwendung implementiert mehrschichtige Sicherheitsmaßnahmen zum Schutz der Nutzerdaten.",
       "details": [
-        "Content Security Policy (CSP) in Produktion mit strikten Direktiven",
+        "Content Security Policy (CSP) in den veröffentlichten Versionen",
         "Permissions-Policy (Container-Betrieb): Kamera, Geolocation und Zahlungen deaktiviert; Mikrofon nur für den Sprach-Chat und nur mit deiner Browser-Freigabe",
         "X-Frame-Options: DENY (Container-Betrieb) — Schutz vor Clickjacking; GitHub Pages kann diesen Header nicht senden",
         "X-Content-Type-Options: nosniff (Container-Betrieb) — Schutz vor MIME-Sniffing",
@@ -54,8 +54,7 @@
       "details": [
         "Kein Google Analytics, kein Meta Pixel, keine Werbenetzwerke",
         "Keine Fingerprinting-Techniken",
-        "DNS-Prefetch deaktiviert (X-DNS-Prefetch-Control: off)",
-        "Keine Cross-Domain-Policies (X-Permitted-Cross-Domain-Policies: none)"
+        "DNS-Prefetch deaktiviert (X-DNS-Prefetch-Control: off)"
       ]
     },
     {
@@ -85,10 +84,10 @@
       "title": "8. Datenlöschung & Kontrolle",
       "content": "Nutzer haben volle Kontrolle über ihre lokal gespeicherten Daten.",
       "details": [
-        "Alle Daten können jederzeit über den Datenbank-Manager gelöscht werden",
+        "Gespeicherte Analysen, Chats, Texte und Einstellungen lassen sich in den Einstellungen unter Datenschutz löschen, API-Schlüssel dort einzeln und einzelne Einträge in der Datenbank",
         "Browser-Cache und IndexedDB können manuell geleert werden",
         "Kein serverseitiges Backup — gelöschte Daten sind unwiederbringlich entfernt",
-        "Export/Import-Funktion für persönliche Datensicherung"
+        "Export als lesbare JSON-Datei. Ein Import ist noch nicht möglich"
       ]
     },
     {
@@ -97,7 +96,7 @@
       "details": [
         "Quellcode: GitHub Repository (MIT-Lizenz)",
         "Issues und Pull Requests über GitHub",
-        "Keine personenbezogene Datenerhebung — keine DSGVO-Auskunftsanfragen notwendig"
+        "Das Projekt erhält über die App keine Daten von dir. Für Auskunft über Daten bei GitHub oder einem KI-Anbieter wende dich an diese"
       ]
     }
   ]

@@ -1,9 +1,8 @@
 
 import React, {
-  useState, useEffect, useCallback, useMemo, createContext, useContext, Suspense, lazy
+  useState, useEffect, useCallback, useMemo, createContext, useContext
 } from 'react';
 
-const LazySparklineChart = lazy(() => import('./LazySparklineChart'));
 import { dbService, StorageStats } from '../services/dbService';
 import {
   StoredAnalysis, StoredChat, StoredSatire, StoredMediaAnalysis
@@ -80,17 +79,15 @@ const useVaultLogic = () => {
             }
             setData(result.sort((a, b) => b.timestamp - a.timestamp));
             
-            // Validate selected ID still exists
-            if (selectedId && !result.find(i => i.id === selectedId)) {
-                setSelectedId(null);
-            }
+            // A selection that no longer exists is dropped. Not read here, or every selection would reload.
+            setSelectedId((selected) => (result.some(({ id }) => id === selected) ? selected : null));
         } catch (e) {
             console.error("Vault Access Denied", e);
-            showToast('Secure Vault Connection Failed.', 'error');
+            showToast(t('vault.openFailed'), 'error');
         } finally {
             setLoading(false);
         }
-    }, [activeTab, selectedId, showToast]);
+    }, [activeTab, showToast, t]);
 
     useEffect(() => {
         queueMicrotask(() => {
@@ -284,11 +281,8 @@ const DataBankSelector: React.FC = () => {
             
             <div className="mt-auto pt-6 border-t border-slate-800 hidden md:block">
                 <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800 flex items-center gap-3">
-                    <ShieldCheck size={16} className="text-green-500" />
-                    <div>
-                        <div className="text-[9px] text-slate-400 uppercase font-bold">Vault Integrity</div>
-                        <div className="text-xs text-green-400 font-mono">100% SECURE</div>
-                    </div>
+                    <ShieldCheck size={16} className="text-slate-400 shrink-0" />
+                    <p className="text-xs text-slate-300">{t('vault.storedLocally')}</p>
                 </div>
             </div>
         </div>
@@ -504,20 +498,14 @@ const DeepInspector: React.FC = () => {
 // Top Bar: Telemetry
 const VaultTelemetry: React.FC = () => {
     const { stats, formatBytes, handleExport, handleBatchDelete } = useVault();
-    const usedPercent = Math.min(100, (stats.usageBytes / (50 * 1024 * 1024)) * 100); // Assume 50MB quota
-    const activitySparkData = useMemo(
-        () => Array.from({ length: 10 }, (_, i) => ({
-            val: Math.abs(Math.sin((stats.totalRecords + i + 1) * 0.8)) * 100,
-        })),
-        [stats.totalRecords]
-    );
+    const { t } = useTranslation();
 
     return (
         <PageHeader 
-            title="SECURE VAULT"
-            subtitle="ENCRYPTED STORAGE MANAGEMENT"
+            title={t('vault.title')}
+            subtitle={t('vault.subtitle')}
             icon={Database}
-            status="LOCKED"
+            status={t('vault.status')}
             visualizerState="IDLE"
             actions={
                 <div className="flex gap-2">
@@ -530,40 +518,16 @@ const VaultTelemetry: React.FC = () => {
                 </div>
             }
         >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                <div className="space-y-1">
-                    <div className="flex justify-between text-[9px] font-mono font-bold text-slate-500 uppercase">
-                        <span>Storage Usage</span>
-                        <span>{formatBytes(stats.usageBytes)} / 50 MB</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-                        <div className="h-full bg-gradient-to-r from-accent-cyan to-accent-purple" style={{ width: `${usedPercent}%` }}></div>
-                    </div>
+            <dl className="flex gap-8 text-sm">
+                <div>
+                    <dt className="text-xs text-slate-300">{t('vault.usedSpace')}</dt>
+                    <dd className="font-mono font-bold text-white">{formatBytes(stats.usageBytes)}</dd>
                 </div>
-                
-                <div className="flex gap-4 border-l border-slate-800 pl-6">
-                    <div>
-                        <div className="text-[9px] font-bold text-slate-500 uppercase">Files</div>
-                        <div className="text-lg font-mono font-bold text-white">{stats.totalRecords}</div>
-                    </div>
-                    <div>
-                        <div className="text-[9px] font-bold text-slate-500 uppercase">Version</div>
-                        <div className="text-lg font-mono font-bold text-slate-400">v3.0</div>
-                    </div>
+                <div>
+                    <dt className="text-xs text-slate-300">{t('vault.totalFiles')}</dt>
+                    <dd className="font-mono font-bold text-white">{stats.totalRecords}</dd>
                 </div>
-
-                <div className="h-8 w-full">
-                    <Suspense fallback={<div className="h-full w-full bg-slate-800/20" aria-hidden />}>
-                        <LazySparklineChart
-                            data={activitySparkData}
-                            dataKey="val"
-                            stroke="#334155"
-                            gradientId="vault-activity-spark"
-                            gradientColor="#1e293b"
-                        />
-                    </Suspense>
-                </div>
-            </div>
+            </dl>
         </PageHeader>
     );
 };

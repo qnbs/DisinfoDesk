@@ -510,7 +510,7 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
                 title={t('chat.headerTitle')}
                 subtitle={contextId ? `${t('chat.contextPrefix')}: ${contextId.toUpperCase()} // ${t('chat.active')}` : t('chat.subtitleForensic')}
         icon={Cpu} 
-                status={mode === 'LIVE' ? status : t('chat.statusEncrypted')}
+                status={mode === 'LIVE' ? status : t('chat.statusReady')}
         statusColor={mode === 'LIVE' && status === 'CONNECTED' ? "bg-red-500" : "bg-green-500"}
         visualizerState={mode === 'LIVE' ? 'LISTENING' : 'IDLE'}
         actions={
@@ -657,12 +657,8 @@ export const DebunkChat: React.FC = () => {
 
                         {/* Top HUD */}
                         <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-start text-xs font-mono text-red-500/70 pointer-events-none">
-                            <div>
-                                <div>{t('chat.live.signalStrength')}: -42dBm</div>
-                                <div>{t('chat.live.encryptionAes')}</div>
-                            </div>
+                            <div />
                             <div className="text-right">
-                                <div>UPTIME: LIVE</div>
                                 <div className="flex items-center justify-end gap-2">
                                     STATUS: <span className="animate-pulse font-bold">{liveState}</span>
                                 </div>

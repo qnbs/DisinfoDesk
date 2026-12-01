@@ -1,6 +1,6 @@
 {
-  "title": "Vault Manager",
-  "subtitle": "Secure Storage Access",
+  "title": "Database",
+  "subtitle": "Stored analyses, chats and texts",
   "directory": "Directory",
   "usedSpace": "Used Space",
   "totalFiles": "Total Files",
@@ -19,5 +19,8 @@
     "media": "Media",
     "chats": "Chats",
     "satires": "Satire"
-  }
+  },
+  "status": "LOCAL",
+  "storedLocally": "Stored encrypted in this browser. Whoever can use this browser can read the data.",
+  "openFailed": "The database could not be opened."
 }

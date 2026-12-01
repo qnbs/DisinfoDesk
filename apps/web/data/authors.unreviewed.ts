@@ -2,7 +2,8 @@ import type { SeedAuthor } from './authorSeed';
 
 /**
  * Unreviewed profiles of people who are alive, or of whom it is not known. Not imported by the
- * app and not shipped (owner decision D-6, 2026-12-01). They return one by one after a review.
+ * app and not shipped (owner decision D-6, 2026-12-01). How a reviewed profile is recorded and
+ * shown again is part of the review process (WP-14, #162); until then nothing here is displayed.
  */
 export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
   {

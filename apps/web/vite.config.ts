@@ -71,7 +71,7 @@ function cspPlugin(target: BuildTarget): Plugin {
     name: 'html-csp',
     transformIndexHtml(html, ctx) {
       if (ctx.server || !target.metaCsp) return html; // skip in dev and on desktop
-      const csp = buildContentSecurityPolicy({ delivery: 'meta' });
+      const csp = buildContentSecurityPolicy({ delivery: 'meta', upgradeInsecure: target.httpsOnly });
       return html.replace(
         '<!-- Security Headers -->',
         `<!-- Content Security Policy -->\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n\n    <!-- Security Headers -->`
@@ -204,18 +204,6 @@ export default defineConfig(({ mode }) => {
               { src: 'icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
               { src: 'icons/icon-512.png', type: 'image/png', sizes: '512x512', purpose: 'any' },
               { src: 'icons/icon-maskable-512.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
-            ],
-            screenshots: [
-              {
-                src: 'icons/icon.svg',
-                sizes: '1280x720', type: 'image/svg+xml', form_factor: 'wide',
-                label: 'Desktop Dashboard — Tactical Command Overview',
-              },
-              {
-                src: 'icons/icon.svg',
-                sizes: '720x1280', type: 'image/svg+xml', form_factor: 'narrow',
-                label: 'Mobile Feed — On-the-Go Research',
-              },
             ],
             shortcuts: [
               { name: 'Das Archiv', short_name: 'Archiv', description: 'Öffne die Theorien-Datenbank', url: './#/archive', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },

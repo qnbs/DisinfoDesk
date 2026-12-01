@@ -26,12 +26,17 @@ describe('build-target contract', () => {
     expect(build.beforeBuildCommand).toContain('build:desktop');
     expect(build.beforeDevCommand).toContain('dev:desktop');
     expect(new URL($schema).host).toBe('schema.tauri.app');
-    expect(app.security.csp).toBe(buildContentSecurityPolicy());
+    expect(app.security.csp).toBe(buildContentSecurityPolicy({ upgradeInsecure: false }));
   });
 
   it('keeps one version across package.json, Cargo.toml and tauri.conf.json', () => {
     expect(tauriConfig.version).toBe(rootPackage.version);
     expect(tauriCargo).toContain(`version = "${rootPackage.version}"`);
+  });
+
+  it('upgrades insecure requests only where HTTPS is guaranteed', () => {
+    expect(['pages', 'root', 'desktop'].filter((mode) => resolveBuildTarget(mode).httpsOnly)).toEqual(['pages']);
+    expect(buildContentSecurityPolicy({ upgradeInsecure: false })).not.toContain('upgrade-insecure-requests');
   });
 
   it('omits frame-ancestors from the meta policy only', () => {

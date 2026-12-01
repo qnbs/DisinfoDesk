@@ -2,7 +2,7 @@
  * Shared Content-Security-Policy directives (Web PWA + Tauri).
  */
 export function buildContentSecurityPolicy(
-  options?: { includeDevConnect?: boolean; delivery?: 'header' | 'meta' },
+  options?: { includeDevConnect?: boolean; delivery?: 'header' | 'meta'; upgradeInsecure?: boolean },
 ): string {
   const connectSrc = [
     "'self'",
@@ -37,6 +37,6 @@ export function buildContentSecurityPolicy(
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    'upgrade-insecure-requests',
+    ...(options?.upgradeInsecure === false ? [] : ['upgrade-insecure-requests']),
   ].join('; ');
 }

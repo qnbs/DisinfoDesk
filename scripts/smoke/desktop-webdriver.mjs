@@ -45,7 +45,10 @@ function screenshot(name) {
 async function withSession(name, run) {
   const { sessionId } = await until('session', () =>
     call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }));
-  const script = (code) => call('POST', `/session/${sessionId}/execute/sync`, { script: code, args: [] });
+  const execute = (kind, code, args = []) =>
+    call('POST', `/session/${sessionId}/execute/${kind}`, { script: code, args });
+  const script = (code) => execute('sync', code);
+  script.async = (code, args) => execute('async', code, args);
   try {
     await run(script);
   } finally {
@@ -64,6 +67,16 @@ const ONBOARDING_STEP = `
   const button = [...dialog.querySelectorAll('button')].find((el) => !el.disabled && label.test(el.textContent));
   if (button) button.click();
   return button ? 'button' : 'waiting';`;
+// True once the settings record has been written after the given time.
+const STORED_SINCE = `
+  const [since, done] = arguments;
+  const open = indexedDB.open('DisinfoDesk_Vault');
+  open.onerror = () => done(false);
+  open.onsuccess = () => {
+    const read = open.result.transaction(['app_state']).objectStore('app_state').get('persist:root_settings');
+    read.onerror = () => done(false);
+    read.onsuccess = () => { open.result.close(); done((read.result?.timestamp ?? 0) >= since); };
+  };`;
 const HEADING = "return document.querySelector('#main-content h1')?.textContent ?? ''";
 
 async function completeOnboarding(script) {
@@ -87,12 +100,13 @@ async function checkFirstStart(script) {
   assert(assets.every((path) => path.startsWith('/assets/')), 'assets use the root base path');
   assert(await script("return getComputedStyle(document.body).margin === '0px'"), 'the stylesheet is applied');
 
+  const consentGivenAt = Date.now();
   await completeOnboarding(script);
   assert(true, 'onboarding can be completed and the guarded content appears');
 
-  const headings = [];
+  const headings = [await script(HEADING)];
   for (const route of ['archive', 'media', 'authors', 'settings', 'help']) {
-    const previous = headings.at(-1) ?? '';
+    const previous = headings.at(-1);
     await script(`location.hash = '#/${route}'`);
     headings.push(await until(`route ${route}`, async () => {
       const heading = await script(HEADING);
@@ -101,7 +115,7 @@ async function checkFirstStart(script) {
     assert(true, `route ${route} renders "${headings.at(-1)}"`);
   }
   assert(new Set(headings).size === headings.length, 'every route has its own heading');
-  await sleep(3_000); // redux-persist writes are debounced
+  await until('settings are stored', () => script.async(STORED_SINCE, [consentGivenAt]));
 }
 
 async function checkRestart(script) {

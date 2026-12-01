@@ -19,17 +19,28 @@ export interface BuildTarget {
   readonly pwa: boolean;
   /** Inject the CSP as a meta tag. Desktop gets its CSP from tauri.conf.json instead. */
   readonly metaCsp: boolean;
+  /**
+   * Always served over HTTPS. Elsewhere upgrade-insecure-requests would break the app: the
+   * container speaks plain HTTP, and Tauri uses http://tauri.localhost on Windows.
+   */
+  readonly httpsOnly: boolean;
   /** Files that only make sense at the GitHub Pages URL. */
   readonly staticFiles: readonly string[];
 }
 
 const TARGETS: Record<BuildTargetName, BuildTarget> = {
   pages: {
-    name: 'pages', base: '/DisinfoDesk/', outDir: 'dist', pwa: true, metaCsp: true,
+    name: 'pages', base: '/DisinfoDesk/', outDir: 'dist', pwa: true, metaCsp: true, httpsOnly: true,
     staticFiles: ['404.html', 'robots.txt', 'sitemap.xml'],
   },
-  root: { name: 'root', base: '/', outDir: 'dist-root', pwa: true, metaCsp: true, staticFiles: [] },
-  desktop: { name: 'desktop', base: '/', outDir: 'dist-desktop', pwa: false, metaCsp: false, staticFiles: [] },
+  root: {
+    name: 'root', base: '/', outDir: 'dist-root', pwa: true, metaCsp: true, httpsOnly: false,
+    staticFiles: [],
+  },
+  desktop: {
+    name: 'desktop', base: '/', outDir: 'dist-desktop', pwa: false, metaCsp: false, httpsOnly: false,
+    staticFiles: [],
+  },
 };
 
 /** Vite's own modes keep building the Pages target. */

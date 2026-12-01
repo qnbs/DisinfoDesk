@@ -35,7 +35,7 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 
 | Requirement | Source of truth |
 | --- | --- |
-| **Node.js** | `>=22.11.0` — enforced via `package.json` → `devEngines.runtime` |
+| **Node.js** | `>=22.12.0` — enforced via `package.json` → `devEngines.runtime` |
 | **Package manager** | **pnpm 11.x** — `packageManager` field in `package.json` (use Corepack: `corepack enable`) |
 | **Install** | `pnpm install --frozen-lockfile` (matches CI) |
 
@@ -191,7 +191,7 @@ For releases, use **[`docs/release_checklist.md`](docs/release_checklist.md)** a
 Kurzfassung der gleichen Regeln:
 
 - **Leitdokumente:** [`docs/INDEX.md`](docs/INDEX.md) → dort alle zentralen Links; operativ [`instructions.md`](instructions.md), strategisch [`PRD.md`](PRD.md).
-- **Toolchain:** Node **≥ 22.11**, **pnpm 11**, Installation mit `pnpm install --frozen-lockfile`.
+- **Toolchain:** Node **≥ 22.12**, **pnpm 11**, Installation mit `pnpm install --frozen-lockfile`.
 - **Qualität vor PR:** `pnpm run lint && pnpm run typecheck && pnpm run test:ci`; bei UI-Änderungen möglichst auch `pnpm run test:e2e`.
 - **TypeScript:** strikt (`strict: true`); Test- und Vitest-Konfigurationsdateien sind aus `tsc` ausgeschlossen — siehe §4.
 - **ESLint:** **null Warnungen** (`--max-warnings 0`).

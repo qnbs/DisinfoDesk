@@ -3,7 +3,9 @@
  * What a link may contain and how it is shown: see shareSchema.ts.
  */
 import type { Language } from '../types';
-import { MAX_ENCODED_LENGTH, MAX_SUMMARY, MAX_TITLE, SHARED_USER_THEORY_ID, validateSharePayload, type SharePayload } from './shareSchema';
+import {
+  MAX_ENCODED_LENGTH, MAX_SUMMARY, MAX_TITLE, SHARED_USER_THEORY_ID, findInCatalog, validateSharePayload, type SharePayload,
+} from './shareSchema';
 
 function toBase64Url(text: string): string {
   // One character at a time: spreading a long array exceeds the argument limit.
@@ -32,9 +34,10 @@ interface ShareSource {
 /** Catalog entries are shared by id; only user theories carry their text. */
 export function generateShareLink({ id, lang, title, summary, isUserCreated }: ShareSource): string {
   const payload: SharePayload = { version: 2, id, lang };
-  if (isUserCreated) {
+  // An import does not have to mark its theories; what is not in the catalog can only be shared as text.
+  if (isUserCreated || !findInCatalog(id, lang)) {
     payload.id = SHARED_USER_THEORY_ID;
-    payload.title = cut(title.trim(), MAX_TITLE);
+    payload.title = cut(title.trim(), MAX_TITLE) || '—';
     payload.summary = cut((summary ?? '').trim(), MAX_SUMMARY);
   }
   let encoded = toBase64Url(JSON.stringify(payload));

@@ -48,6 +48,18 @@ describe('generating links', () => {
     expect(parseShareLink()).toMatchObject({ summary });
   });
 
+  it('shares the text of an imported theory that is not marked as such', () => {
+    const link = generateShareLink({ ...own, id: 'imported-42' });
+    setHash(link.slice(link.indexOf('#')));
+    expect(resolveShared(parseShareLink()!)).toEqual({ kind: 'user', title: own.title, summary: own.summary });
+  });
+
+  it.each(['', '   ', '\n\t'])('shares a theory with the blank title %j', (title) => {
+    const link = generateShareLink({ ...own, title, isUserCreated: true });
+    setHash(link.slice(link.indexOf('#')));
+    expect(resolveShared(parseShareLink()!)).toEqual({ kind: 'user', title: '—', summary: own.summary });
+  });
+
   it.each(['s', '漢', '\u0001', '"', '🙂'])('cuts text that is too long (%j) instead of creating a dead link', (char) => {
     const link = generateShareLink({ ...own, title: 't'.repeat(500), summary: char.repeat(9000), isUserCreated: true });
     setHash(link.slice(link.indexOf('#')));

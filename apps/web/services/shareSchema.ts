@@ -27,7 +27,7 @@ const text = {
 };
 
 const Version2 = z.strictObject({ version: z.literal(2), ...content, ...text });
-const findInCatalog = (id: string, lang: Language) => getStaticTheories(lang).find((entry) => entry.id === id);
+export const findInCatalog = (id: string, lang: Language) => getStaticTheories(lang).find((entry) => entry.id === id);
 
 /**
  * Links created before 2.1.0. Only theories could be shared from the user interface, but those of

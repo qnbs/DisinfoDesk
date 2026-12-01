@@ -17,6 +17,7 @@ import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
 import { dbService } from '../services/dbService';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
+import { toReportReferences } from '../utils/sourceAttribution';
 
 // --- Types ---
 type WizardStep = 'INPUT' | 'ANALYSIS' | 'VERDICT' | 'EXPORT';
@@ -135,7 +136,7 @@ const useWizardLogic = () => {
       language,
       summary: analysis.debunking || analysis.fullDescription,
       findings,
-      references: (analysis.sources || []).map(s => ({ title: s.title, url: s.url })),
+      references: toReportReferences(analysis.sources),
       disclaimer: t('factCheck.reportDisclaimer'),
     };
     downloadFactCheckReport(report);
@@ -435,6 +436,7 @@ const VerdictStep: React.FC = () => {
                 ) : (
                   <span className="text-slate-400">{src.title}</span>
                 )}
+                <span className="text-slate-400 font-mono shrink-0">({t(`detail.provenance.${src.provenance ?? 'SUGGESTED'}`)})</span>
               </div>
             ))}
           </div>

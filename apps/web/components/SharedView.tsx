@@ -7,6 +7,7 @@
 
 import React, { useMemo } from 'react';
 import { parseShareLink, exportShareJSON, exportSharePDF, SharePayload } from '../services/shareService';
+import { translate } from '../i18n/translate';
 import { PageFrame, PageHeader, Card, Button, Badge } from './ui/Common';
 import { Share2, Download, FileDown, Shield, ExternalLink, AlertTriangle } from 'lucide-react';
 
@@ -91,7 +92,10 @@ export const SharedView: React.FC = () => {
         {/* References */}
         {payload.references && payload.references.length > 0 && (
           <Card>
-            <h3 className="text-xs font-bold text-accent-cyan uppercase tracking-wider mb-3">References</h3>
+            {/* Share links are untrusted input: their references cannot be presented as checked. */}
+            <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3">
+              {translate('detail.provenance.suggestedHeading', {}, payload.lang)}
+            </h3>
             <ul className="space-y-2">
               {payload.references.map((ref, i) => {
                 let safeUrl: string | null = null;

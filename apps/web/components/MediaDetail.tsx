@@ -76,13 +76,15 @@ const useMediaDetailLogic = () => {
                     title: `${item.title} ${t('mediaPage.detail.sourceLabel')}`,
                     url: item.sourceUrl,
                     sourceType: 'WEB',
+                    provenance: 'CURATED' as const,
                 }
                 : null,
             ...item.relatedTheoryTags.map((tag) => ({
                 title: `${t('mediaPage.detail.archiveTag')}: ${tag}`,
                 sourceType: 'INTERNAL',
+                provenance: 'CURATED' as const,
             })),
-        ].filter((entry): entry is { title: string; url?: string; sourceType: string } => Boolean(entry));
+        ].filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
         downloadFactCheckReport({
             generatedAt: new Date().toISOString(),
@@ -417,13 +419,15 @@ export const MediaDetail: React.FC = () => {
                             title: `${references.item.title} ${references.t('mediaPage.detail.sourceLabel')}`,
                             url: references.item.sourceUrl,
                             sourceType: 'WEB',
+                    provenance: 'CURATED' as const,
                         }
                         : null,
                     ...(references.item?.relatedTheoryTags || []).map((tag) => ({
                         title: `${references.t('mediaPage.detail.archiveTag')}: ${tag}`,
                         sourceType: 'INTERNAL',
+                provenance: 'CURATED' as const,
                     })),
-                ].filter((entry): entry is { title: string; url?: string; sourceType: string } => Boolean(entry))}
+                ].filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))}
             />
         </PageFrame>
     </MediaDetailContext.Provider>

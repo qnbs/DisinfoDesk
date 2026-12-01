@@ -1,0 +1,103 @@
+import type { SourceItem, SourceProvenance } from '../types';
+
+/**
+ * Attribution rules for references attached to AI output (#147).
+ *
+ * A title or plausible citation produced by a model is a lead, not evidence that
+ * the source exists. Only a page returned by a retrieval tool counts as RETRIEVED,
+ * and even that says nothing about whether the page supports the claim.
+ */
+
+const MAX_TITLE_LENGTH = 300;
+
+/** Accepts only absolute web URLs; everything else is treated as no URL at all. */
+export function toWebUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readTitle(entry: unknown): string {
+  const raw = typeof entry === 'string' ? entry : (entry as { title?: unknown } | null)?.title;
+  return typeof raw === 'string' ? raw.trim().slice(0, MAX_TITLE_LENGTH) : '';
+}
+
+const asList = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+const suggestion = (title: string): SourceItem => ({
+  title,
+  sourceType: 'UNKNOWN',
+  provenance: 'SUGGESTED',
+});
+
+/** Titles named by a model. Any URL the model supplied is dropped, never linked. */
+export function suggestedSources(raw: unknown, excludeTitles: string[] = []): SourceItem[] {
+  const seen = new Set(excludeTitles);
+  return asList(raw).flatMap((entry) => {
+    const title = readTitle(entry);
+    if (!title || seen.has(title)) return [];
+    seen.add(title);
+    return [suggestion(title)];
+  });
+}
+
+/** Pages returned by a search/grounding tool. */
+export function retrievedSources(pages: Array<{ title?: string; uri?: string }>): SourceItem[] {
+  return pages.flatMap(({ title: rawTitle, uri }) => {
+    const title = readTitle(rawTitle);
+    const url = toWebUrl(uri);
+    return title && url
+      ? [{ title, url, sourceType: 'WEB' as const, provenance: 'RETRIEVED' as const }]
+      : [];
+  });
+}
+
+/** App-generated notices (e.g. "generated locally") that share the sources list. */
+export function noticeSources(notices: string[]): SourceItem[] {
+  return notices.map((title) => ({ title, sourceType: 'LOCAL', provenance: 'NOTICE' }));
+}
+
+/**
+ * Read-time classification of stored analyses, which may predate provenance or come
+ * from an imported backup. Stored records are left untouched; anything that cannot be
+ * shown to have been retrieved is presented as an unverified suggestion.
+ */
+export function normalizeSources(stored: unknown): SourceItem[] {
+  return asList(stored).flatMap((entry): SourceItem[] => {
+    const title = readTitle(entry);
+    if (!title) return [];
+    const source: Partial<SourceItem> = typeof entry === 'string' ? {} : (entry as SourceItem);
+
+    if (source.sourceType === 'LOCAL') return noticeSources([title]);
+
+    const url = toWebUrl(source.url);
+    const claimsRetrieval = source.provenance === undefined || source.provenance === 'RETRIEVED';
+    if (url && source.sourceType === 'WEB' && claimsRetrieval) {
+      const snippet = typeof source.snippet === 'string' ? { snippet: source.snippet } : {};
+      return [{ title, url, ...snippet, sourceType: 'WEB', provenance: 'RETRIEVED' }];
+    }
+    return [suggestion(title)];
+  });
+}
+
+export interface ReportReference {
+  title: string;
+  url?: string;
+  sourceType?: string;
+  provenance?: SourceProvenance;
+}
+
+export function toReportReferences(stored: unknown): ReportReference[] {
+  return normalizeSources(stored).map(({ title, url, sourceType, provenance }) => ({
+    title, url, sourceType, provenance,
+  }));
+}
+
+/** True only for entries a reader can follow up; absent provenance counts as unverified. */
+export function isCheckableReference(ref: { provenance?: SourceProvenance }): boolean {
+  return ref.provenance === 'RETRIEVED' || ref.provenance === 'CURATED';
+}

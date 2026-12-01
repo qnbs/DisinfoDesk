@@ -59,6 +59,26 @@ describe('pdfExportService', () => {
     expect(mockDoc.text).toHaveBeenCalled();
   });
 
+  it('never lists unverified suggestions under REFERENCES or links them', async () => {
+    const texts: string[] = [];
+    mockDoc.text.mockImplementation((value: string | string[]) => { texts.push(...[value].flat()); });
+    await exportFactCheckPDF({
+      ...sampleReport,
+      references: [
+        { title: 'Grounded page', url: 'https://example.org/a', sourceType: 'WEB', provenance: 'RETRIEVED' },
+        { title: 'Invented study', url: 'https://example.org/b', provenance: 'SUGGESTED' },
+        { title: 'Legacy entry', url: 'https://example.org/c', sourceType: 'ACADEMIC' },
+      ],
+    });
+    const refs = texts.indexOf('REFERENCES');
+    const leads = texts.findIndex((line) => line.startsWith('UNGEPR'));
+    expect(refs).toBeGreaterThan(-1);
+    expect(leads).toBeGreaterThan(texts.indexOf('• Grounded page'));
+    expect(texts.indexOf('• Invented study')).toBeGreaterThan(leads);
+    expect(texts.indexOf('• Legacy entry')).toBeGreaterThan(leads);
+    expect(mockDoc.textWithLink.mock.calls.map(([url]) => url)).toEqual(['https://example.org/a']);
+  });
+
   it('exports chat session transcript PDF', async () => {
     await exportChatPDF(
       [

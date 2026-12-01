@@ -2,12 +2,14 @@ import React from 'react';
 import { X, ExternalLink, Link2 } from 'lucide-react';
 import { Card, Button } from './Common';
 import { useTranslation } from 'react-i18next';
+import type { SourceProvenance } from '../../types';
 
 export interface ReferenceItem {
   title: string;
   url?: string;
   snippet?: string;
   sourceType?: string;
+  provenance?: SourceProvenance;
 }
 
 interface ReferencesModalProps {
@@ -68,7 +70,7 @@ export const ReferencesModal: React.FC<ReferencesModalProps> = ({ isOpen, onClos
                     ) : (
                       <div className="text-sm text-slate-300 break-words">{ref.title}</div>
                     )}
-                    {ref.sourceType && <div className="text-[10px] text-slate-500 mt-1 font-mono">{ref.sourceType}</div>}
+                    <div className="text-[10px] text-slate-400 mt-1 font-mono">{t(`detail.provenance.${ref.provenance ?? 'SUGGESTED'}`)}</div>
                     {ref.snippet && <div className="text-xs text-slate-400 mt-2">{ref.snippet}</div>}
                   </div>
                 </div>

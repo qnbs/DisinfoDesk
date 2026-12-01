@@ -9,7 +9,6 @@ import type {
   TheoryDetail,
   SatireOptions,
   SatireResponse,
-  SourceItem,
   RawTheoryAnalysisJSON,
 } from '../types';
 import { dbService } from './dbService';
@@ -31,6 +30,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
+import { noticeSources, normalizeSources, suggestedSources } from '../utils/sourceAttribution';
 import { DEFAULT_MODELS } from '../config/aiModels';
 import { promptLangLabel, translate } from '../i18n/translate';
 
@@ -106,21 +106,13 @@ function parseTheoryJson(
     };
   }
 
-  const sources: SourceItem[] = [];
-  if (rawData.sources && Array.isArray(rawData.sources)) {
-    rawData.sources.forEach((s) => {
-      const title = typeof s === 'string' ? s : (s as { title?: string }).title;
-      if (title) sources.push({ title, sourceType: 'ACADEMIC' });
-    });
-  }
-
   return {
     ...theory,
     fullDescription: flattenToString(rawData.fullDescription) || 'No data.',
     originStory: flattenToString(rawData.originStory) || '-',
     debunking: flattenToString(rawData.debunking) || '-',
     scientificConsensus: flattenToString(rawData.scientificConsensus) || '-',
-    sources,
+    sources: suggestedSources(rawData.sources),
   };
 }
 
@@ -166,7 +158,7 @@ async function analyzeTheoryViaProviders(
       originStory: sanitizeAIOutput(local.originStory),
       debunking: sanitizeAIOutput(local.debunking),
       scientificConsensus: sanitizeAIOutput(local.scientificConsensus),
-      sources: local.sources.map((s) => ({ title: s, sourceType: 'LOCAL' as const })),
+      sources: noticeSources(local.sources),
     };
   }
 
@@ -197,7 +189,9 @@ export async function analyzeTheoryRouted(
   if (!config.forceRefresh) {
     try {
       const cached = await dbService.getAnalysis(theory.id);
-      if (cached && cached.language === language) return cached.data;
+      if (cached && cached.language === language) {
+        return { ...cached.data, sources: normalizeSources(cached.data.sources) };
+      }
     } catch {
       /* ignore */
     }
@@ -236,7 +230,7 @@ export async function analyzeTheoryRouted(
           originStory: sanitizeAIOutput(local.originStory),
           debunking: sanitizeAIOutput(local.debunking),
           scientificConsensus: sanitizeAIOutput(local.scientificConsensus),
-          sources: local.sources.map((s) => ({ title: s, sourceType: 'LOCAL' as const })),
+          sources: noticeSources(local.sources),
         };
         await persistAnalysis(theory, language, fallback);
         return fallback;

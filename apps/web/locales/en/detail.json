@@ -54,6 +54,13 @@
       "desc": "Current virality index."
     }
   },
+  "provenance": {
+    "RETRIEVED": "Retrieved via web search – content not assessed",
+    "SUGGESTED": "Suggested by AI – existence not verified",
+    "CURATED": "From the DisinfoDesk archive",
+    "NOTICE": "App notice – not a source",
+    "suggestedHeading": "Unverified AI suggestions (not references)"
+  },
   "reportExported": "Fact-check report exported.",
   "interrogatePrompt": "Analyze file \"{{title}}\" for logical inconsistencies.",
   "reportDisclaimer": "Educational simulation tool only – not medical, legal or psychological advice. Always verify independently."

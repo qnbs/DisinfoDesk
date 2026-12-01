@@ -1,10 +1,12 @@
 import React, {
   createContext, useContext, useEffect, useCallback
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppSettings, SystemLog } from '../types';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, addLog as reduxAddLog, setActiveTab as reduxSetActiveTab } from '../store/slices/settingsSlice';
 import { dbService } from '../services/dbService';
+import { deleteAllData } from '../services/localData';
 import { persistor } from '../store/store';
 
 interface SettingsContextType {
@@ -23,7 +25,8 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const dispatch = useAppDispatch();
-  
+  const { t } = useTranslation();
+
   // Directly access state from Redux (SSOT)
   const settings = useAppSelector(state => state.settings.config);
   const logs = useAppSelector(state => state.settings.logs);
@@ -64,12 +67,16 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [dispatch]);
 
   const clearData = useCallback(async () => {
-    if (!window.confirm('WARNING: This will wipe the ENTIRE Vault (IndexedDB). All saved chats, analyses, and settings will be lost. Proceed?')) return false;
+    if (!window.confirm(t('settings.wipe.confirm'))) return false;
 
     // Stop redux-persist first, or it would write the current state back after the deletion.
     persistor.pause();
     try {
-      await dbService.clearAll();
+      const remaining = await deleteAllData();
+      if (remaining.length > 0) {
+        const parts = remaining.map((part) => t(`settings.wipe.parts.${part}`)).join(', ');
+        window.alert(t('settings.wipe.incomplete', { parts }));
+      }
     } catch (error) {
       persistor.persist();
       addLog(`Vault could not be cleared: ${(error as Error).message}`, 'error');
@@ -78,7 +85,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // Force reload to reset memory state
     window.location.reload();
     return true;
-  }, [addLog]);
+  }, [addLog, t]);
 
   const exportData = useCallback(async () => {
     const blob = await dbService.exportFullDatabase();

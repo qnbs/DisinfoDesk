@@ -1,0 +1,21 @@
+/**
+ * Names in storage that all pages of this origin share. On GitHub Pages these include other
+ * projects, so every name has a prefix, and nothing without it may be deleted blindly.
+ */
+export const STORAGE_PREFIX = 'disinfodesk:';
+
+export const LAST_SEEN_VERSION_KEY = `${STORAGE_PREFIX}last-seen-version`;
+export const LIFETIME_COST_KEY = `${STORAGE_PREFIX}cost-lifetime`;
+export const SESSION_COST_KEY = `${STORAGE_PREFIX}cost-session`;
+
+export const IMAGE_CACHE = 'disinfodesk-images';
+
+/** Names of earlier versions that are specific enough to be ours. */
+export const RENAMED_ITEMS: Readonly<Record<string, string>> = {
+  disinfodesk_last_seen_version: LAST_SEEN_VERSION_KEY,
+  dd_cost_lifetime: LIFETIME_COST_KEY,
+};
+
+/** Names of earlier versions that other projects may use as well. */
+export const SHARED_ERROR_LOG = 'error_logs';
+export const SHARED_CACHES: readonly string[] = ['images-cache', 'transformers-models'];

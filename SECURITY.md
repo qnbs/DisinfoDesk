@@ -37,7 +37,7 @@ DisinfoDesk is a **client-only PWA** (no backend, no server). The threat model c
 
 - **Client-side XSS** in any component that renders user-controlled or AI-returned content.
 - **CSP bypasses** via inline scripts, plugin XSS, or unsafe `dangerouslySetInnerHTML` usage.
-- **Crypto correctness** in `services/secureApiKeyService.ts` (AES-256-GCM, IV randomness, integrity HMAC).
+- **Crypto correctness** in `services/secureApiKeyService.ts` (AES-256-GCM, IV randomness, key handling).
 - **API-key leakage** through error messages, telemetry, console output, IndexedDB exposure, or storage in `localStorage`/`sessionStorage`.
 - **Service Worker poisoning** — cache attacks, SW update bypasses, response tampering.
 - **Prompt-injection escapes** in `services/aiGuardService.ts` that allow AI output to bypass DOMPurify.
@@ -57,15 +57,23 @@ DisinfoDesk is a **client-only PWA** (no backend, no server). The threat model c
 
 For context, the following defenses are already shipped:
 
-- AES-256-GCM with per-encryption fresh IV + SHA-256 integrity HMAC for API-key storage.
-- Strict CSP injected at build time via `vite.config.ts` `cspPlugin`.
+- AES-256-GCM with a fresh IV per encryption for API keys and vault records. The encryption keys are stored as non-extractable `CryptoKey` objects; browser engines that cannot store those keep the key in readable form.
+- CSP injected at build time via `vite.config.ts` `cspPlugin`.
 - Container image: response headers including Permissions-Policy (camera, geolocation and payment disabled, microphone limited to voice chat). GitHub Pages cannot send custom headers.
 - DOMPurify-based sanitization in `services/aiGuardService.ts` for all AI-returned HTML.
 - Per-provider API-key format validation (Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`).
 - Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.
 - No third-party trackers, no analytics, no cookies.
 
-See `docs/SYSTEM_AUDIT_2026-06-02.md` for the most recent security audit.
+See `docs/SYSTEM_AUDIT_2026-12-01.md` for the most recent audit.
+
+## Known and Accepted Limits
+
+- **Shared origin on GitHub Pages.** All Pages projects of one account share one origin, and with it IndexedDB, `localStorage` and caches. A script in another project of this account could use the stored encryption keys, decrypt API keys and vault records, or delete them. Non-extractable keys and prefixed names prevent accidental collisions and copying of the keys; they are not isolation. The owner has accepted this risk (2026-12-01). Desktop app and container have their own origin.
+- **Scripts in the same origin.** A successful XSS attack can use the keys as the app does. There is no passphrase yet.
+- **Device access.** Anyone who can use your browser profile can use the app and its keys.
+- **The vault export is readable JSON.** It contains no API keys, but everything else.
+- **AI providers** receive what you send to them, in readable form.
 
 ## Recognition
 

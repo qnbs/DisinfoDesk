@@ -1,118 +1,97 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { IDBFactory } from 'fake-indexeddb';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CryptoGuard } from '../../../services/db/cryptoGuard';
 
-vi.mock('../../../services/db/compression', () => ({
-  compressData: vi.fn(async (data: unknown) => {
-    const encoded = new TextEncoder().encode(JSON.stringify(data));
-    return encoded.buffer;
-  }),
-  decompressData: vi.fn(async (buffer: ArrayBuffer) => {
-    const text = new TextDecoder().decode(buffer);
-    return JSON.parse(text);
-  }),
-}));
-
-type StoreRecord = Map<string, unknown>;
-
-function createStorageMock() {
-  const data = new Map<string, string>();
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      data.set(key, value);
-    },
-    removeItem: (key: string) => {
-      data.delete(key);
-    },
-    clear: () => data.clear(),
-  };
-}
-
-function createIndexedDBMock() {
-  const databases = new Map<string, StoreRecord>();
-
-  const open = vi.fn((name: string) => {
-    const store = databases.get(name) ?? new Map<string, unknown>();
-    databases.set(name, store);
-
-    const request = {
-      result: {
-        objectStoreNames: { contains: (n: string) => n === 'keys' },
-        createObjectStore: vi.fn(),
-        transaction: () => ({
-          set oncomplete(handler: () => void) {
-            setTimeout(handler);
-          },
-          objectStore: () => ({
-            get: (key: string) => {
-              const req = {
-                result: store.get(key) ?? null,
-                onsuccess: null as (() => void) | null,
-                onerror: null as (() => void) | null,
-              };
-              queueMicrotask(() => req.onsuccess?.());
-              return req;
-            },
-            put: (value: unknown, key: string) => {
-              store.set(key, value);
-              const req = {
-                onsuccess: null as (() => void) | null,
-                onerror: null as (() => void) | null,
-              };
-              queueMicrotask(() => req.onsuccess?.());
-              return req;
-            },
-          }),
-        }),
-      },
-      onsuccess: null as (() => void) | null,
-      onerror: null as (() => void) | null,
-      onupgradeneeded: null as (() => void) | null,
+const items = new Map<string, string>();
+const material = async () => {
+  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  return crypto.subtle.exportKey('jwk', key);
+};
+const withStore = <T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>) =>
+  new Promise<T>((resolve) => {
+    const open = indexedDB.open('DisinfoDesk_CryptoKeys', 1);
+    open.onupgradeneeded = () => void open.result.createObjectStore('keys');
+    open.onsuccess = () => {
+      const tx = open.result.transaction('keys', mode);
+      const request = work(tx.objectStore('keys'));
+      tx.oncomplete = () => {
+        open.result.close();
+        resolve(request.result);
+      };
     };
-
-    queueMicrotask(() => {
-      request.onupgradeneeded?.({ target: request } as unknown as IDBVersionChangeEvent);
-      request.onsuccess?.();
-    });
-
-    return request;
   });
+const storedKey = () => withStore('readonly', (store) => store.get('master_encryption_key'));
+const reads = async (guard: CryptoGuard, record: unknown) => guard.decrypt(record as Record<string, unknown>);
 
-  return { open, databases };
-}
+beforeEach(() => {
+  items.clear();
+  vi.stubGlobal('window', globalThis);
+  vi.stubGlobal('indexedDB', new IDBFactory());
+  vi.stubGlobal('localStorage', {
+    getItem: (name: string) => items.get(name) ?? null,
+    setItem: (name: string, value: string) => items.set(name, value),
+    removeItem: (name: string) => items.delete(name),
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('CryptoGuard', () => {
-  let storage: ReturnType<typeof createStorageMock>;
-
-  beforeEach(() => {
-    storage = createStorageMock();
-    const idb = createIndexedDBMock();
-    vi.stubGlobal('window', { crypto: globalThis.crypto });
-    vi.stubGlobal('localStorage', storage);
-    vi.stubGlobal('indexedDB', { open: idb.open });
+  it('passes through records that are not encrypted', async () => {
+    await expect(reads(new CryptoGuard(), { id: 'test', value: 42 })).resolves.toEqual({ id: 'test', value: 42 });
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('passes through non-encrypted records on decrypt', async () => {
-    const guard = new CryptoGuard();
-    const plain = { id: 'test', value: 42 };
-    await expect(guard.decrypt(plain)).resolves.toEqual(plain);
-  });
-
-  it('encrypts and decrypts payload round-trip', async () => {
-    const guard = new CryptoGuard();
+  it('reads in a new session what an earlier one wrote', async () => {
     const payload = { secret: 'vault-data', nested: { n: 1 } };
+    const record = await new CryptoGuard().encrypt(payload);
+    expect(record.isEncrypted).toBe(true);
+    await expect(reads(new CryptoGuard(), record)).resolves.toEqual(payload);
+  });
 
-    const encrypted = await guard.encrypt(payload);
-    expect(encrypted.isEncrypted).toBe(true);
-    expect(encrypted.cipher).toBeTruthy();
-    expect(encrypted.iv).toBeTruthy();
+  it('stores a key that cannot be exported', async () => {
+    await new CryptoGuard().init();
+    const key = (await storedKey()) as CryptoKey;
+    expect(key).toBeInstanceOf(CryptoKey);
+    expect(key.extractable).toBe(false);
+    await expect(crypto.subtle.exportKey('jwk', key)).rejects.toThrow();
+  });
 
-    const restored = await guard.decrypt(encrypted as unknown as Record<string, unknown>);
-    expect(restored).toEqual(payload);
+  it('replaces the readable key of an earlier version and still reads its records', async () => {
+    const jwk = await material();
+    const old = await crypto.subtle.importKey('jwk', jwk, 'AES-GCM', false, ['encrypt']);
+    const iv = new Uint8Array(12);
+    const plain = new Blob([JSON.stringify({ kept: true })]).stream().pipeThrough(new CompressionStream('gzip'));
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, old, await new Response(plain).arrayBuffer());
+    await withStore('readwrite', (store) => store.put(jwk, 'master_encryption_key'));
+
+    const record = { iv: iv.buffer, cipher, isEncrypted: true };
+    await expect(reads(new CryptoGuard(), record)).resolves.toEqual({ kept: true });
+    expect(await storedKey()).toBeInstanceOf(CryptoKey);
+    await expect(reads(new CryptoGuard(), record)).resolves.toEqual({ kept: true });
+  });
+
+  it('moves a key out of localStorage and removes it there only afterwards', async () => {
+    items.set('disinfoDesk_masterKey', btoa(JSON.stringify(await material())));
+    await new CryptoGuard().init();
+    expect(await storedKey()).toBeInstanceOf(CryptoKey);
+    expect(items.has('disinfoDesk_masterKey')).toBe(false);
+  });
+
+  it('ignores an unreadable key in localStorage', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    items.set('disinfoDesk_masterKey', 'not base64 %');
+    await new CryptoGuard().init();
+    expect(await storedKey()).toBeInstanceOf(CryptoKey);
+  });
+
+  it('cannot read records after the key was deleted', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const guard = new CryptoGuard();
+    const record = await guard.encrypt({ a: 1 });
+    await guard.destroyKey();
+    await expect(reads(guard, record)).rejects.toThrow('Decryption Failed');
   });
 });

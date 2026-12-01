@@ -61,6 +61,11 @@ export class DatabaseServiceCore {
     this.clearedListener?.();
   }
 
+  /** Only after clearAll: what was encrypted with this key can never be read again. */
+  destroyKey(): Promise<void> {
+    return this.cryptoGuard.destroyKey();
+  }
+
   private assertWritable(): void {
     if (this.writesBlocked) throw new Error('VAULT_CLEARED: the vault was deleted; reload to continue.');
   }

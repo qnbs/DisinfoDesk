@@ -9,6 +9,7 @@
  */
 import { AIProvider } from '../types';
 import { priceOf } from '../config/aiModels';
+import { LIFETIME_COST_KEY as LIFETIME_KEY, SESSION_COST_KEY as SESSION_KEY } from '../config/storageNames';
 
 // --- Rate Limiter ---
 
@@ -96,8 +97,6 @@ export interface CostSummary {
   recentEntries: CostEntry[];
 }
 
-const SESSION_KEY = 'dd_cost_session';
-const LIFETIME_KEY = 'dd_cost_lifetime';
 
 /** Rough token estimation: ~4 chars per token for English, ~3 for other */
 export function estimateTokens(text: string): number {

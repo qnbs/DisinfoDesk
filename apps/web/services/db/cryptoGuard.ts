@@ -1,120 +1,43 @@
 import { CRYPTO_ALGO } from './constants';
+import { KeyDatabase } from '../keyVault/keyDatabase';
+import { ProtectedKey, type KeySlot } from '../keyVault/protectedKey';
 import { compressData, decompressData } from './compression';
 import type { StoredEncryptedData } from './types';
 
+const LEGACY_KEY_ITEM = 'disinfoDesk_masterKey';
+
+function readLegacyKey(): JsonWebKey | null {
+  const encoded = localStorage.getItem(LEGACY_KEY_ITEM);
+  if (!encoded) return null;
+  try {
+    return JSON.parse(atob(encoded)) as JsonWebKey;
+  } catch {
+    console.warn('Legacy key migration failed');
+    return null;
+  }
+}
+
+const masterKeySlot: KeySlot = {
+  id: 'master_encryption_key',
+  read: (record) => (record as CryptoKey | JsonWebKey | undefined) ?? null,
+  write(store, key) {
+    store.put(key, this.id);
+  },
+  legacy: { read: readLegacyKey, remove: () => localStorage.removeItem(LEGACY_KEY_ITEM) },
+};
+
 export class CryptoGuard {
   private key: CryptoKey | null = null;
-  private readonly keyDB = 'DisinfoDesk_CryptoKeys';
-  private readonly keyStore = 'keys';
-  private readonly masterKeyId = 'master_encryption_key';
+  private readonly protectedKey = new ProtectedKey(new KeyDatabase('DisinfoDesk_CryptoKeys', 'keys'), masterKeySlot);
 
-  private pendingInit: Promise<void> | null = null;
-
-  /** Concurrent callers share one initialization; otherwise each would create its own key. */
   async init(): Promise<void> {
-    if (this.key) return;
-    this.pendingInit ??= this.loadOrCreateKey().finally(() => {
-      this.pendingInit = null;
-    });
-    return this.pendingInit;
+    this.key = await this.protectedKey.load();
   }
 
-  private async loadOrCreateKey(): Promise<void> {
-    const db = await this.openKeyDB();
-    this.key = (await this.loadKey(db)) ?? (await this.createKey(db));
-  }
-
-  /** Get-or-put in a single transaction, so that concurrent tabs agree on one key. */
-  private async createKey(db: IDBDatabase): Promise<CryptoKey> {
-    const candidate = await window.crypto.subtle.generateKey(
-      { name: CRYPTO_ALGO, length: 256 },
-      true,
-      ['encrypt', 'decrypt']
-    );
-    const jwk = await window.crypto.subtle.exportKey('jwk', candidate);
-    // Resolve on commit: a key that is used but never stored makes its records unreadable.
-    const stored = await new Promise<JsonWebKey | null>((resolve, reject) => {
-      let found: JsonWebKey | null = null;
-      const tx = db.transaction([this.keyStore], 'readwrite');
-      tx.oncomplete = () => resolve(found);
-      tx.onabort = () => reject(tx.error);
-      const store = tx.objectStore(this.keyStore);
-      const existing = store.get(this.masterKeyId);
-      existing.onsuccess = () => {
-        found = (existing.result as JsonWebKey | undefined) ?? null;
-        if (!found) store.put(jwk, this.masterKeyId);
-      };
-    });
-    if (!stored) return candidate;
-    return window.crypto.subtle.importKey('jwk', stored, { name: CRYPTO_ALGO }, true, ['encrypt', 'decrypt']);
-  }
-
-  private async openKeyDB(): Promise<IDBDatabase> {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(this.keyDB, 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains(this.keyStore)) {
-          db.createObjectStore(this.keyStore);
-        }
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  private async loadKey(db: IDBDatabase): Promise<CryptoKey | null> {
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([this.keyStore], 'readonly');
-      const store = tx.objectStore(this.keyStore);
-      const request = store.get(this.masterKeyId);
-
-      request.onsuccess = async () => {
-        if (!request.result) {
-          const legacyKey = localStorage.getItem('disinfoDesk_masterKey');
-          if (legacyKey) {
-            try {
-              const jwk = JSON.parse(atob(legacyKey));
-              const key = await window.crypto.subtle.importKey(
-                'jwk',
-                jwk,
-                { name: CRYPTO_ALGO },
-                true,
-                ['encrypt', 'decrypt']
-              );
-              await this.saveKey(db, key);
-              localStorage.removeItem('disinfoDesk_masterKey');
-              resolve(key);
-              return;
-            } catch (e) {
-              console.warn('Legacy key migration failed', e);
-            }
-          }
-          resolve(null);
-        } else {
-          const jwk = request.result;
-          const key = await window.crypto.subtle.importKey(
-            'jwk',
-            jwk,
-            { name: CRYPTO_ALGO },
-            true,
-            ['encrypt', 'decrypt']
-          );
-          resolve(key);
-        }
-      };
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  private async saveKey(db: IDBDatabase, key: CryptoKey): Promise<void> {
-    const jwk = await window.crypto.subtle.exportKey('jwk', key);
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction([this.keyStore], 'readwrite');
-      tx.oncomplete = () => resolve();
-      tx.onabort = () => reject(tx.error);
-      tx.objectStore(this.keyStore).put(jwk, this.masterKeyId);
-    });
+  /** Deletes the key. Records that were encrypted with it can no longer be read. */
+  async destroyKey(): Promise<void> {
+    await this.protectedKey.destroy();
+    this.key = null;
   }
 
   async encrypt(data: unknown): Promise<StoredEncryptedData> {

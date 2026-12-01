@@ -1,116 +1,64 @@
+import { KeyDatabase } from './keyVault/keyDatabase';
+import { ProtectedKey, type KeySlot } from './keyVault/protectedKey';
 import { modelIds } from './providerMessages';
 
-const KEY_DB = 'DisinfoDesk_KeyVault';
-const KEY_DB_VERSION = 1;
-const KEY_STORE = 'secure_secrets';
-const API_KEY_RECORD = 'gemini_api_key';
-const WRAP_KEY_RECORD = 'gemini_wrap_key_jwk';
-const INTEGRITY_RECORD = 'keyvault_integrity_hash';
+/*
+ * API keys, encrypted with a key that scripts cannot export. This protects against reading the
+ * database files and against accidental disclosure. It does not protect against a script that runs
+ * in this origin: that script can use the key (see SECURITY.md).
+ */
 
-// Multi-provider key record IDs
-const PROVIDER_KEY_RECORDS: Record<string, string> = {
+const KEY_RECORDS: Record<string, string> = {
   gemini: 'gemini_api_key',
   xai: 'xai_api_key',
   anthropic: 'anthropic_api_key',
 };
 
+/** A hash next to the data that it describes protects nothing; earlier versions stored one. */
+const OBSOLETE_HASH_RECORD = 'keyvault_integrity_hash';
+
 interface SecretRecord {
   id: string;
-  value: string;
+  value: unknown;
 }
 
-const openKeyDb = async (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(KEY_DB, KEY_DB_VERSION);
-
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(KEY_STORE)) {
-        db.createObjectStore(KEY_STORE, { keyPath: 'id' });
-      }
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-};
-
-const setSecret = async (id: string, value: string): Promise<void> => {
-  const db = await openKeyDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(KEY_STORE, 'readwrite');
-    tx.objectStore(KEY_STORE).put({ id, value } as SecretRecord);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-};
-
-const getSecret = async (id: string): Promise<string | null> => {
-  const db = await openKeyDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(KEY_STORE, 'readonly');
-    const req = tx.objectStore(KEY_STORE).get(id);
-    req.onsuccess = () => resolve((req.result as SecretRecord | undefined)?.value ?? null);
-    req.onerror = () => reject(req.error);
-  });
-};
-
-const deleteSecret = async (id: string): Promise<void> => {
-  const db = await openKeyDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(KEY_STORE, 'readwrite');
-    tx.objectStore(KEY_STORE).delete(id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
-};
-
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-const getOrCreateWrappingKey = async (): Promise<CryptoKey> => {
-  const existingJwk = await getSecret(WRAP_KEY_RECORD);
-
-  if (existingJwk) {
-    return crypto.subtle.importKey(
-      'jwk',
-      JSON.parse(existingJwk),
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt', 'decrypt']
-    );
+function parseJwk(text: string): JsonWebKey | null {
+  try {
+    return JSON.parse(text) as JsonWebKey;
+  } catch {
+    return null;
   }
+}
 
-  const key = await crypto.subtle.generateKey(
-    { name: 'AES-GCM', length: 256 },
-    true,
-    ['encrypt', 'decrypt']
-  );
-
-  const exported = await crypto.subtle.exportKey('jwk', key);
-  await setSecret(WRAP_KEY_RECORD, JSON.stringify(exported));
-
-  // Store integrity hash to detect tampering
-  const hash = await computeIntegrityHash(JSON.stringify(exported));
-  await setSecret(INTEGRITY_RECORD, hash);
-
-  return key;
+const wrappingKeySlot: KeySlot = {
+  id: 'gemini_wrap_key_jwk',
+  read(record) {
+    const value = (record as SecretRecord | undefined)?.value;
+    if (value instanceof CryptoKey) return value;
+    return typeof value === 'string' ? parseJwk(value) : null;
+  },
+  write(store, key) {
+    store.put({ id: this.id, value: key instanceof CryptoKey ? key : JSON.stringify(key) });
+    store.delete(OBSOLETE_HASH_RECORD);
+  },
 };
 
-/** Compute SHA-256 integrity hash for tamper detection */
-async function computeIntegrityHash(data: string): Promise<string> {
-  const hashBuffer = await crypto.subtle.digest('SHA-256', encoder.encode(data));
-  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+const vault = new KeyDatabase('DisinfoDesk_KeyVault', 'secure_secrets', { keyPath: 'id' });
+const wrappingKey = new ProtectedKey(vault, wrappingKeySlot);
+
+async function encryptSecret(text: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await wrappingKey.load(), new TextEncoder().encode(text));
+  return JSON.stringify({ iv: Array.from(iv), data: Array.from(new Uint8Array(data)) });
 }
 
-/** Verify wrapping key integrity — returns false if tampered */
-async function verifyKeyIntegrity(): Promise<boolean> {
-  const storedJwk = await getSecret(WRAP_KEY_RECORD);
-  const storedHash = await getSecret(INTEGRITY_RECORD);
-  if (!storedJwk || !storedHash) return true; // No key yet = OK
-  const currentHash = await computeIntegrityHash(storedJwk);
-  return currentHash === storedHash;
+async function decryptSecret(payload: string): Promise<string> {
+  const { iv, data } = JSON.parse(payload) as { iv: number[]; data: number[] };
+  const text = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(iv) }, await wrappingKey.load(), new Uint8Array(data));
+  return new TextDecoder().decode(text);
 }
+
+const recordOf = (provider: string): string | undefined => (Object.hasOwn(KEY_RECORDS, provider) ? KEY_RECORDS[provider] : undefined);
 
 export const secureApiKeyService = {
   validateKeyFormat(apiKey: string, provider: string = 'gemini'): { valid: boolean; error?: string } {
@@ -144,114 +92,54 @@ export const secureApiKeyService = {
     }
   },
 
-  async setApiKey(apiKey: string): Promise<void> {
-    const trimmed = apiKey.trim();
-    if (!trimmed) {
-      throw new Error('EMPTY_API_KEY');
-    }
-
-    const wrappingKey = await getOrCreateWrappingKey();
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-
-    const encrypted = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      wrappingKey,
-      encoder.encode(trimmed)
-    );
-
-    const payload = JSON.stringify({
-      iv: Array.from(iv),
-      data: Array.from(new Uint8Array(encrypted)),
-    });
-
-    await setSecret(API_KEY_RECORD, payload);
+  setApiKey(apiKey: string): Promise<void> {
+    return this.setProviderKey('gemini', apiKey);
   },
 
-  async getApiKey(): Promise<string | null> {
-    const payload = await getSecret(API_KEY_RECORD);
-    if (!payload) return null;
-
-    // Integrity check — detect wrapping key tampering
-    const integrityOk = await verifyKeyIntegrity();
-    if (!integrityOk) {
-      console.error('[KeyVault] Integrity check failed — wrapping key may have been tampered with');
-      return null;
-    }
-
-    try {
-      const parsed = JSON.parse(payload) as { iv: number[]; data: number[] };
-      const wrappingKey = await getOrCreateWrappingKey();
-
-      const decrypted = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: new Uint8Array(parsed.iv) },
-        wrappingKey,
-        new Uint8Array(parsed.data)
-      );
-
-      return decoder.decode(decrypted);
-    } catch {
-      return null;
-    }
+  getApiKey(): Promise<string | null> {
+    return this.getProviderKey('gemini');
   },
 
-  async hasApiKey(): Promise<boolean> {
-    const key = await this.getApiKey();
-    return Boolean(key && key.length > 0);
+  hasApiKey(): Promise<boolean> {
+    return this.hasProviderKey('gemini');
   },
 
-  async clearApiKey(): Promise<void> {
-    await deleteSecret(API_KEY_RECORD);
+  clearApiKey(): Promise<void> {
+    return this.clearProviderKey('gemini');
   },
-
-  // --- Multi-provider key management ---
 
   async setProviderKey(provider: string, apiKey: string): Promise<void> {
-    const recordId = PROVIDER_KEY_RECORDS[provider];
-    if (!recordId) throw new Error(`Unknown provider: ${provider}`);
+    const id = recordOf(provider);
+    if (!id) throw new Error(`Unknown provider: ${provider}`);
     const trimmed = apiKey.trim();
     if (!trimmed) throw new Error('EMPTY_API_KEY');
-
-    const wrappingKey = await getOrCreateWrappingKey();
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const encrypted = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      wrappingKey,
-      encoder.encode(trimmed)
-    );
-    const payload = JSON.stringify({
-      iv: Array.from(iv),
-      data: Array.from(new Uint8Array(encrypted)),
-    });
-    await setSecret(recordId, payload);
+    const value = await encryptSecret(trimmed);
+    await vault.transact<void>('readwrite', (store) => void store.put({ id, value }));
   },
 
+  /** Null if there is no key, or if it cannot be decrypted and has to be entered again. */
   async getProviderKey(provider: string): Promise<string | null> {
-    const recordId = PROVIDER_KEY_RECORDS[provider];
-    if (!recordId) return null;
-    const payload = await getSecret(recordId);
-    if (!payload) return null;
-
+    const id = recordOf(provider);
+    const record = id && ((await vault.get(id)) as SecretRecord | undefined);
+    if (!record) return null;
     try {
-      const parsed = JSON.parse(payload) as { iv: number[]; data: number[] };
-      const wrappingKey = await getOrCreateWrappingKey();
-      const decrypted = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: new Uint8Array(parsed.iv) },
-        wrappingKey,
-        new Uint8Array(parsed.data)
-      );
-      return decoder.decode(decrypted);
+      return await decryptSecret(String(record.value));
     } catch {
       return null;
     }
   },
 
   async hasProviderKey(provider: string): Promise<boolean> {
-    const key = await this.getProviderKey(provider);
-    return Boolean(key && key.length > 0);
+    return Boolean(await this.getProviderKey(provider));
   },
 
   async clearProviderKey(provider: string): Promise<void> {
-    const recordId = PROVIDER_KEY_RECORDS[provider];
-    if (recordId) await deleteSecret(recordId);
+    const id = recordOf(provider);
+    if (id) await vault.transact<void>('readwrite', (store) => void store.delete(id));
+  },
+
+  /** Deletes all API keys together with the key that encrypts them. */
+  destroy(): Promise<void> {
+    return wrappingKey.destroy();
   },
 };

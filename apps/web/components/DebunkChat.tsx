@@ -16,7 +16,7 @@ import { MEDIA_ITEMS } from '../constants';
 import { getStaticTheories } from '../utils/theoryCatalog';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
-  Send, Bot, Trash2, Cpu, Save, StopCircle, Radio, Lock, Zap, Fingerprint, RefreshCw, FileDown
+  Send, Bot, Trash2, Cpu, Save, StopCircle, Radio, Zap, Fingerprint, RefreshCw, FileDown
 } from 'lucide-react';
 import { exportChatPDF } from '../services/pdfExportService';
 import { useLanguage } from '../contexts/LanguageContext';

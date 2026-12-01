@@ -97,10 +97,11 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     expect(store.getState().settings.logs).toEqual([]);
   });
 
-  it('can be skipped', async () => {
+  it('can be skipped, without leaving the page', async () => {
     await open(language);
-    expect(screen.getByRole('link', { name: layout.skip })).toHaveAttribute('href', '#main-content');
-    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+    const followed = fireEvent.click(screen.getByRole('link', { name: layout.skip }));
+    expect(followed).toBe(false);
+    expect(screen.getByRole('main')).toHaveFocus();
   });
 
   it('says in this language that there is no connection', async () => {
@@ -119,7 +120,7 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     fireEvent.click(toggle);
     expect(screen.getByRole('button', { name: layout.closeMenu })).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.getByRole('button', { name: layout.openMenu })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: layout.openMenu })).toHaveFocus();
   });
 
   it('opens the search with the keyboard', async () => {

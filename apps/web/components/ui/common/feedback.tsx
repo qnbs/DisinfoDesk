@@ -51,7 +51,7 @@ export const ErrorFallback: React.FC<{ error: unknown, resetErrorBoundary: () =>
       </div>
     </div>
     <h2 className="text-xl font-bold text-white mb-2 font-display tracking-tight uppercase">System Critical Failure</h2>
-    <p className="text-slate-500 text-xs font-mono mb-6 max-w-md leading-relaxed">The application encountered an unrecoverable error. Diagnostic dump: {error instanceof Error ? error.message : String(error)}</p>
+    <p className="text-slate-400 text-xs font-mono mb-6 max-w-md leading-relaxed">The application encountered an unrecoverable error. Diagnostic dump: {error instanceof Error ? error.message : String(error)}</p>
     <Button onClick={resetErrorBoundary} variant="secondary">Initiate Reboot Sequence</Button>
   </div>
 );

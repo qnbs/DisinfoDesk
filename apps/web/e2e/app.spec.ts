@@ -291,22 +291,18 @@ test.describe('Accessibility', () => {
   test('skip-to-content link exists and works', async ({ page }) => {
     await page.goto('/');
     await dismissOnboarding(page);
-    const skipLink = page.locator('a[href="#main-content"]').first();
-    await expect(skipLink).toBeAttached();
+    await page.goto('#/archive');
+    await page.locator('#root a[href="#main-content"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(page).toHaveURL(/#\/archive$/);
   });
 
-  test('main content has proper landmark role', async ({ page }) => {
+  test('has one main landmark and a named navigation', async ({ page }) => {
     await page.goto('/');
     await dismissOnboarding(page);
-    const main = page.locator('main[role="main"]');
-    await expect(main).toBeVisible();
-  });
-
-  test('navigation has proper role', async ({ page }) => {
-    await page.goto('/');
-    await dismissOnboarding(page);
-    const nav = page.locator('[role="navigation"]');
-    await expect(nav.first()).toBeVisible();
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: /Hauptnavigation|Main navigation/ })).toBeVisible();
   });
 
   test('focus visible ring is applied', async ({ page }) => {

@@ -89,7 +89,7 @@ export const ControlToggle: React.FC<{
   >
     <div className="flex items-center gap-4 relative z-10">
       <div
-        className={`p-2.5 rounded-lg transition-all duration-300 ${checked ? 'text-accent-cyan bg-accent-cyan/10 scale-110' : 'text-slate-500 bg-slate-900'}`}
+        className={`p-2.5 rounded-lg transition-all duration-300 ${checked ? 'text-accent-cyan bg-accent-cyan/10 scale-110' : 'text-slate-400 bg-slate-900'}`}
       >
         {icon}
       </div>
@@ -108,7 +108,7 @@ export const ControlToggle: React.FC<{
       className={`w-10 h-5 rounded-full p-0.5 transition-all duration-300 border ${checked ? 'bg-accent-cyan/20 border-accent-cyan' : 'bg-slate-900 border-slate-700'}`}
     >
       <div
-        className={`w-3.5 h-3.5 rounded-full bg-current shadow-sm transition-all duration-300 ${checked ? 'translate-x-5 text-accent-cyan shadow-[0_0_8px_cyan]' : 'translate-x-0 text-slate-500'}`}
+        className={`w-3.5 h-3.5 rounded-full bg-current shadow-sm transition-all duration-300 ${checked ? 'translate-x-5 text-accent-cyan shadow-[0_0_8px_cyan]' : 'translate-x-0 text-slate-400'}`}
       />
     </div>
     {checked && <div className="absolute inset-0 bg-accent-cyan/5 pointer-events-none" />}

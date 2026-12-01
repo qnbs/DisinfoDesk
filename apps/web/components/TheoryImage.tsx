@@ -6,6 +6,7 @@ import { useSettings } from '../contexts/SettingsContext';
 import { useToast } from '../contexts/ToastContext';
 import { aiConfigFromSettings, generateTheoryImageRouted } from '../services/aiOrchestrationService';
 import type { Theory } from '../types';
+import { Destination } from './TheoryAnalysis';
 import { Button } from './ui/Common';
 
 /** A picture on request. It is an illustration and says so, because it could be taken for a record. */
@@ -40,6 +41,7 @@ export const TheoryImage: React.FC<{ theory: Theory }> = ({ theory }) => {
           <figcaption className="mt-2 text-sm font-medium text-amber-200">{t('detail.image.mark')}</figcaption>
         </figure>
       )}
+      <Destination provider={settings.aiProvider} />
       <Button variant="secondary" size="sm" onClick={() => void create()} disabled={isRunning} isLoading={isRunning} icon={<ImageIcon size={16} />}>
         {t('detail.image.create')}
       </Button>

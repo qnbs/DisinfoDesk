@@ -114,7 +114,7 @@ const HelpNavigation: React.FC = () => {
             flex items-center gap-1.5 md:gap-2 px-2.5 sm:px-3 md:px-5 py-2.5 md:py-3 rounded-t-lg text-[10px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan relative group shrink-0
             ${activeTab === tab.id 
               ? 'bg-slate-900/80 text-accent-cyan border-b-2 border-accent-cyan' 
-              : 'text-slate-500 hover:text-white hover:bg-slate-800/30'}
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/30'}
           `}
         >
           <span className={`relative z-10 ${activeTab === tab.id ? 'scale-110' : ''} transition-transform`}>{tab.icon}</span>
@@ -138,7 +138,7 @@ const DocumentationView: React.FC = () => {
     <div className="flex flex-col md:flex-row gap-8 animate-fade-in min-h-[600px]">
       {/* Sidebar / TOC */}
       <div className="w-full md:w-64 shrink-0 space-y-2">
-        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 pl-2 flex items-center gap-2">
+        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 pl-2 flex items-center gap-2">
           <Layers size={12} /> {t('help.moduleIndex')}
         </div>
         {data.docs.map(doc => (
@@ -152,14 +152,14 @@ const DocumentationView: React.FC = () => {
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'}
             `}
           >
-            <span className={activeDocSection === doc.id ? 'text-accent-cyan scale-110' : 'text-slate-600'}>
+            <span className={activeDocSection === doc.id ? 'text-accent-cyan scale-110' : 'text-slate-400'}>
               {doc.icon}
             </span>
             {doc.title}
           </button>
         ))}
         
-        <div className="mt-8 p-4 bg-black/40 rounded-xl border border-slate-800 text-[10px] text-slate-500 font-mono">
+        <div className="mt-8 p-4 bg-black/40 rounded-xl border border-slate-800 text-[10px] text-slate-400 font-mono">
           <div className="font-bold text-slate-400 mb-2 flex justify-between items-center">
               {t('help.buildInfo')}
               <Binary size={10} />
@@ -170,7 +170,7 @@ const DocumentationView: React.FC = () => {
 
       {/* Content */}
       <div className="flex-1 bg-slate-900/40 rounded-xl border border-slate-800 p-6 md:p-8 relative overflow-hidden backdrop-blur-sm">
-        <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none text-slate-500">
+        <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none text-slate-400">
            {currentSection?.icon && React.cloneElement(currentSection.icon as React.ReactElement<Record<string, unknown>>, { size: 200 })}
         </div>
         
@@ -193,14 +193,14 @@ const DocumentationView: React.FC = () => {
                   </p>
                   {block.codeSnippet && (
                       <div className="bg-black/60 rounded-lg p-4 font-mono text-xs text-green-400 border border-slate-800 relative group-hover:border-slate-700 transition-colors">
-                          <div className="absolute top-2 right-2 text-[9px] text-slate-600">TSX</div>
+                          <div className="absolute top-2 right-2 text-[9px] text-slate-400">TSX</div>
                           <code>{block.codeSnippet}</code>
                       </div>
                   )}
                   {block.details && (
                     <ul className="grid gap-2 pl-4 ml-1">
                       {block.details.map((detail, dIdx) => (
-                        <li key={dIdx} className="text-xs text-slate-500 font-mono flex items-start gap-2">
+                        <li key={dIdx} className="text-xs text-slate-400 font-mono flex items-start gap-2">
                           <span className="text-accent-cyan mt-0.5">{'>'}</span>
                           {detail}
                         </li>
@@ -251,7 +251,7 @@ const GuideView: React.FC = () => {
                     w-12 h-12 rounded-full flex items-center justify-center border shrink-0 transition-all
                     ${isComplete 
                         ? 'bg-green-500 text-black border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.5)]' 
-                        : 'bg-slate-950 border-slate-700 text-slate-500 group-hover:text-accent-cyan group-hover:border-accent-cyan'}
+                        : 'bg-slate-950 border-slate-700 text-slate-400 group-hover:text-accent-cyan group-hover:border-accent-cyan'}
                 `}>
                     {isComplete ? <CheckCircle2 size={24} /> : step.icon}
                 </div>
@@ -265,7 +265,7 @@ const GuideView: React.FC = () => {
                     </p>
                 </div>
 
-                <div className={`text-xs font-bold uppercase tracking-widest font-mono ${isComplete ? 'text-green-500' : 'text-slate-600 group-hover:text-slate-400'}`}>
+                <div className={`text-xs font-bold uppercase tracking-widest font-mono ${isComplete ? 'text-green-500' : 'text-slate-400 group-hover:text-slate-400'}`}>
                   {isComplete ? t('help.guide.verified') : `STEP_0${step.id}`}
                 </div>
                 
@@ -336,7 +336,7 @@ const DangerMatrixView: React.FC = () => {
                     <p className="text-lg text-slate-200 font-medium leading-relaxed">{activeProtocol.desc}</p>
                 </div>
             ) : (
-                <div className="relative z-10 text-slate-600 font-mono text-xs uppercase tracking-widest flex items-center gap-2 animate-pulse">
+                <div className="relative z-10 text-slate-400 font-mono text-xs uppercase tracking-widest flex items-center gap-2 animate-pulse">
                   <Activity size={16} /> {t('help.protocol.awaitingInput')}
                 </div>
             )}
@@ -353,13 +353,13 @@ const GlossaryView: React.FC = () => {
       <div className="relative max-w-2xl mx-auto group">
         <div className="absolute -inset-0.5 bg-gradient-to-r from-accent-cyan to-accent-purple rounded-xl opacity-30 group-hover:opacity-70 blur transition duration-500"></div>
         <div className="relative">
-            <Search className="absolute left-4 top-3.5 text-slate-500" size={16} />
+            <Search className="absolute left-4 top-3.5 text-slate-400" size={16} />
             <input 
             type="text" 
             placeholder={t('help.glossary.filterTerminology')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 text-white pl-12 pr-4 py-3 rounded-xl focus:outline-none focus:ring-0 transition-all text-sm font-mono shadow-xl placeholder-slate-600"
+            className="w-full bg-slate-950 border border-slate-800 text-white pl-12 pr-4 py-3 rounded-xl focus:outline-none focus:ring-0 transition-all text-sm font-mono shadow-xl placeholder-slate-400"
             />
         </div>
       </div>
@@ -381,7 +381,7 @@ const GlossaryView: React.FC = () => {
               {item.relatedRoute && (
                   <button 
                     onClick={() => navigateTo(item.relatedRoute!)}
-                    className="mt-auto w-full py-2 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest bg-slate-950 hover:bg-accent-cyan/10 border border-slate-800 hover:border-accent-cyan/30 text-slate-500 hover:text-accent-cyan rounded-lg transition-all"
+                    className="mt-auto w-full py-2 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest bg-slate-950 hover:bg-accent-cyan/10 border border-slate-800 hover:border-accent-cyan/30 text-slate-400 hover:text-accent-cyan rounded-lg transition-all"
                   >
                         {t('help.glossary.jumpToModule')} <ArrowUpRight size={12} />
                   </button>
@@ -389,7 +389,7 @@ const GlossaryView: React.FC = () => {
             </div>
           ))
         ) : (
-          <div className="col-span-full text-center py-12 text-slate-500">
+          <div className="col-span-full text-center py-12 text-slate-400">
              <div className="bg-slate-900/50 inline-block p-4 rounded-full mb-4 border border-slate-800">
                 <Search size={32} className="opacity-50" />
              </div>
@@ -417,10 +417,10 @@ const FAQView: React.FC = () => {
                 <span className={`font-bold text-sm ${expandedFAQ === idx ? 'text-white' : 'text-slate-300 group-hover:text-white'} transition-colors`}>{item.q}</span>
             </div>
             <div className="flex items-center gap-3">
-                <Badge label={item.complexity} className="text-[8px] bg-slate-950 border-slate-800 text-slate-500" />
+                <Badge label={item.complexity} className="text-[8px] bg-slate-950 border-slate-800 text-slate-400" />
                 <ChevronDown 
                 size={16} 
-                className={`text-slate-500 transition-transform duration-300 ${expandedFAQ === idx ? 'rotate-180 text-accent-cyan' : ''}`} 
+                className={`text-slate-400 transition-transform duration-300 ${expandedFAQ === idx ? 'rotate-180 text-accent-cyan' : ''}`} 
                 />
             </div>
           </button>
@@ -479,7 +479,7 @@ export const Help: React.FC = () => {
         </div>
         
         <div className="mt-16 text-center border-t border-slate-800 pt-8 opacity-50 hover:opacity-100 transition-opacity">
-           <p className="text-[10px] text-slate-600 font-mono uppercase tracking-[0.2em]">
+           <p className="text-[10px] text-slate-400 font-mono uppercase tracking-[0.2em]">
              {t('help.quote')}
            </p>
         </div>

@@ -162,7 +162,7 @@ export const DataSovereignty: React.FC = () => {
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
-          className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white placeholder:text-slate-500 font-mono focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-colors"
+          className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white placeholder:text-slate-400 font-mono focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-colors"
         />
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <Button
@@ -268,12 +268,12 @@ export const DataSovereignty: React.FC = () => {
               aria-label="Gemini API Key"
               autoComplete="off"
               spellCheck={false}
-              className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 pr-10 text-sm text-white placeholder:text-slate-500 font-mono focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-colors"
+              className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 pr-10 text-sm text-white placeholder:text-slate-400 font-mono focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-colors"
             />
             <button
               type="button"
               onClick={() => setApiKeyVisible(!apiKeyVisible)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors p-1"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300 transition-colors p-1"
               aria-label={apiKeyVisible ? t('settings.apiKeys.hideApiKey') : t('settings.apiKeys.showApiKey')}
             >
               {apiKeyVisible ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -330,7 +330,7 @@ export const DataSovereignty: React.FC = () => {
             </p>
           )}
           <div className="mt-3 p-2.5 bg-slate-900/50 border border-slate-800/50 rounded-lg">
-            <p className="text-[10px] text-slate-500 leading-relaxed">
+            <p className="text-[10px] text-slate-400 leading-relaxed">
               {t('settings.apiKeys.geminiRecommendation')}
             </p>
           </div>

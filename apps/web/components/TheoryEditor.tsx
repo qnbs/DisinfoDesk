@@ -362,7 +362,7 @@ const MainInfoForm: React.FC = () => {
                     type="text" 
                     value={formState.title}
                     onChange={(e) => handleChange('title', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-white focus:border-accent-cyan outline-none transition-all font-bold text-lg focus:ring-1 focus:ring-accent-cyan placeholder-slate-600"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-white focus:border-accent-cyan outline-none transition-all font-bold text-lg focus:ring-1 focus:ring-accent-cyan placeholder-slate-400"
                     placeholder={t('editor.placeholders.title')}
                 />
             </div>
@@ -396,7 +396,7 @@ const MainInfoForm: React.FC = () => {
                         className="w-full h-full bg-slate-950 border border-slate-700 rounded-lg p-4 text-slate-300 focus:border-accent-cyan outline-none transition-all resize-none leading-relaxed text-sm font-sans focus:ring-1 focus:ring-accent-cyan min-h-[250px]"
                         placeholder={t('editor.placeholders.desc')}
                     />
-                    <div className="absolute bottom-2 right-2 text-[9px] text-slate-600 font-mono bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
+                    <div className="absolute bottom-2 right-2 text-[9px] text-slate-400 font-mono bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
                         {formState.shortDescription.length} chars
                     </div>
                 </div>
@@ -411,9 +411,9 @@ const VulnerabilityAssessment: React.FC = () => {
     if (!redTeamAnalysis) {
         return (
             <div className="bg-slate-900/30 border border-dashed border-slate-700 rounded-xl p-6 text-center">
-                <ShieldAlert size={32} className="mx-auto mb-3 text-slate-600" />
+                <ShieldAlert size={32} className="mx-auto mb-3 text-slate-400" />
                 <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Red Team Module Offline</h3>
-                <p className="text-xs text-slate-500 mb-4">Run AI logic check to identify narrative gaps.</p>
+                <p className="text-xs text-slate-400 mb-4">Run AI logic check to identify narrative gaps.</p>
                 <Button variant="secondary" size="sm" onClick={() => handleAiEnhance('RED_TEAM')} icon={<Play size={12}/>} className="text-[10px]">
                     Run Logic Scan
                 </Button>
@@ -443,15 +443,15 @@ const CrossLinkPanel: React.FC = () => {
         <div className="bg-slate-900/40 border border-slate-800 rounded-xl p-4 space-y-4">
             <div>
                 <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">{t('editor.crossLinks.title')}</h3>
-                <p className="text-[10px] text-slate-500 mt-1">{t('editor.crossLinks.subtitle')}</p>
+                <p className="text-[10px] text-slate-400 mt-1">{t('editor.crossLinks.subtitle')}</p>
             </div>
 
             {relatedAuthors.length === 0 && relatedMedia.length === 0 ? (
-                <div className="text-xs text-slate-500">{t('editor.crossLinks.none')}</div>
+                <div className="text-xs text-slate-400">{t('editor.crossLinks.none')}</div>
             ) : (
                 <>
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 flex items-center gap-2"><User size={12} /> {t('editor.crossLinks.relatedAuthors')}</div>
+                        <div className="text-[10px] text-slate-400 uppercase font-bold mb-2 flex items-center gap-2"><User size={12} /> {t('editor.crossLinks.relatedAuthors')}</div>
                         <div className="flex flex-wrap gap-2">
                             {relatedAuthors.map((author) => (
                                 <button key={author.id} onClick={() => onOpenAuthor(author.id)} className="px-2 py-1 text-[10px] border border-slate-700 rounded bg-slate-950 text-slate-300 hover:border-accent-cyan hover:text-accent-cyan transition-colors">
@@ -462,7 +462,7 @@ const CrossLinkPanel: React.FC = () => {
                     </div>
 
                     <div>
-                        <div className="text-[10px] text-slate-500 uppercase font-bold mb-2 flex items-center gap-2"><Film size={12} /> {t('editor.crossLinks.relatedMedia')}</div>
+                        <div className="text-[10px] text-slate-400 uppercase font-bold mb-2 flex items-center gap-2"><Film size={12} /> {t('editor.crossLinks.relatedMedia')}</div>
                         <div className="flex flex-wrap gap-2">
                             {relatedMedia.map((media) => (
                                 <button key={media.id} onClick={() => onOpenMedia(media.id)} className="px-2 py-1 text-[10px] border border-slate-700 rounded bg-slate-950 text-slate-300 hover:border-accent-purple hover:text-accent-purple transition-colors">
@@ -485,7 +485,7 @@ const MetadataPanel: React.FC = () => {
             {/* Classifiers */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t('editor.labels.category')}</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.category')}</label>
                     <select 
                         value={formState.category}
                         onChange={(e) => handleChange('category', e.target.value)}
@@ -495,7 +495,7 @@ const MetadataPanel: React.FC = () => {
                     </select>
                 </div>
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t('editor.labels.threat')}</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.threat')}</label>
                     <select 
                         value={formState.dangerLevel}
                         onChange={(e) => handleChange('dangerLevel', e.target.value)}
@@ -509,7 +509,7 @@ const MetadataPanel: React.FC = () => {
             {/* Virality Slider */}
             <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex justify-between items-end">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">{t('editor.labels.virality')}</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.virality')}</label>
                     <span className="text-xs font-mono text-accent-cyan font-bold bg-accent-cyan/10 px-2 py-0.5 rounded">{formState.popularity}%</span>
                 </div>
                 <div className="relative h-2 w-full bg-slate-900 rounded-full border border-slate-700">
@@ -529,7 +529,7 @@ const MetadataPanel: React.FC = () => {
 
             {/* Tagging System */}
             <div className="space-y-2 pt-2 border-t border-slate-800">
-                <label className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2">
+                <label className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-2">
                     <Tag size={12} /> {t('editor.labels.tags')}
                 </label>
                 <div className="flex gap-2 mb-2">
@@ -566,7 +566,7 @@ const CoverArtTerminal: React.FC = () => {
                 {formState.imageUrl ? (
                     <img src={formState.imageUrl} alt={formState.title || 'Theory cover image preview'} className="w-full h-full object-cover transition-all duration-700" />
                 ) : (
-                    <div className="absolute inset-0 flex items-center justify-center text-slate-600 flex-col gap-2">
+                    <div className="absolute inset-0 flex items-center justify-center text-slate-400 flex-col gap-2">
                         <Sparkles size={32} opacity={0.5} className="animate-pulse" />
                         <span className="text-[10px] uppercase tracking-widest">No Visuals</span>
                     </div>
@@ -602,7 +602,7 @@ const CoverArtTerminal: React.FC = () => {
                             </div>
                         </div>
                         <div className="flex justify-between items-center border-t border-white/10 pt-2">
-                            <span className="text-[9px] text-slate-500">PROVIDER: GEMINI-2.5-FLASH-IMAGE</span>
+                            <span className="text-[9px] text-slate-400">PROVIDER: GEMINI-2.5-FLASH-IMAGE</span>
                             <button onClick={handleProceduralArt} className="text-[9px] text-accent-cyan hover:underline flex items-center gap-1">
                                 <RefreshCw size={10} /> Reset to Procedural
                             </button>
@@ -645,7 +645,7 @@ export const TheoryEditor: React.FC = () => {
                         </div>
 
                         {/* 2. Live Dossier Preview */}
-                        <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest mb-1 mt-2">
+                        <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 mt-2">
                             <Eye size={14} className="text-accent-cyan" /> Live Dossier Preview
                         </div>
                         <Card variant="cyber" className="flex-1 p-8 border-t-4 border-t-accent-cyan bg-[#0B0F19] relative min-h-[300px]">
@@ -673,18 +673,18 @@ const TheoryEditorPreview: React.FC = () => {
                 <div>
                     <div className="flex items-center gap-3 mb-2">
                         <Badge label={formState.category} className="bg-slate-800 text-slate-300 border-slate-600" />
-                        <span className="text-xs font-mono text-slate-500">ORIGIN: {formState.originYear}</span>
+                        <span className="text-xs font-mono text-slate-400">ORIGIN: {formState.originYear}</span>
                     </div>
                     <h1 className="text-3xl font-black text-white uppercase tracking-tight">{formState.title || "UNTITLED PROJECT"}</h1>
                 </div>
                 <div className="hidden md:block text-right">
-                    <div className="text-[10px] font-mono text-slate-600">ID: {formState.id}</div>
-                    <div className="text-[10px] font-mono text-slate-600">REF: {formState.id.slice(-6).toUpperCase()}</div>
+                    <div className="text-[10px] font-mono text-slate-400">ID: {formState.id}</div>
+                    <div className="text-[10px] font-mono text-slate-400">REF: {formState.id.slice(-6).toUpperCase()}</div>
                 </div>
             </div>
 
             <div className="prose prose-invert prose-sm max-w-none text-slate-300 leading-relaxed font-sans whitespace-pre-wrap">
-                {formState.shortDescription || <span className="text-slate-600 italic">Narrative data pending...</span>}
+                {formState.shortDescription || <span className="text-slate-400 italic">Narrative data pending...</span>}
             </div>
 
             {formState.tags.length > 0 && (

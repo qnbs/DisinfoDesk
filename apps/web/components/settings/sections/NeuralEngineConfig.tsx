@@ -114,7 +114,7 @@ export const NeuralEngineConfig: React.FC = () => {
               className={`relative p-4 rounded-xl border text-left transition-all group ${isActive ? `bg-slate-900 ${pm.border} shadow-[0_0_15px_rgba(255,255,255,0.05)]` : 'bg-slate-950/50 border-slate-800 hover:border-slate-600'}`}
             >
               <div className="flex items-center gap-2 mb-1">
-                <span className={isActive ? pm.color : 'text-slate-600'}>{pm.icon}</span>
+                <span className={isActive ? pm.color : 'text-slate-400'}>{pm.icon}</span>
                 {isActive && (
                   <div className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[8px] font-bold text-white/60 uppercase">
                     {t('settings.labels.activeCore')}
@@ -156,7 +156,7 @@ export const NeuralEngineConfig: React.FC = () => {
             value={settings.ollamaEndpoint || 'http://localhost:11434'}
             onChange={(e) => handleUpdate('ollamaEndpoint', e.target.value)}
             placeholder="http://localhost:11434"
-            className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white placeholder:text-slate-500 font-mono focus:border-green-400 focus:ring-1 focus:ring-green-400/30 transition-colors"
+            className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white placeholder:text-slate-400 font-mono focus:border-green-400 focus:ring-1 focus:ring-green-400/30 transition-colors"
           />
         </div>
       )}

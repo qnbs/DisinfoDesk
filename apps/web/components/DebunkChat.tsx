@@ -675,7 +675,7 @@ export const DebunkChat: React.FC = () => {
                         <h2 className="text-3xl font-black text-white mb-2 tracking-[0.2em] font-display uppercase drop-shadow-glow">
                             {liveStatus === 'CONNECTING' ? t('chat.live.establishingUplink') : t('chat.live.neuralBridgeActive')}
                         </h2>
-                        <p className="text-slate-500 font-mono text-sm mb-12 max-w-md text-center">
+                        <p className="text-slate-400 font-mono text-sm mb-12 max-w-md text-center">
                             {liveStatus === 'CONNECTING' ? t('chat.live.handshaking') : t('chat.live.voiceIntercept')}
                         </p>
 
@@ -707,7 +707,7 @@ export const DebunkChat: React.FC = () => {
                                     </div>
                                 </div>
                                 <h3 className="text-base font-bold text-white/80 mb-2 font-display uppercase tracking-[0.15em]">{t('chat.live.secureLineReady')}</h3>
-                                <p className="text-slate-500 text-xs font-mono uppercase tracking-widest text-center max-w-xs leading-relaxed">{t('chat.live.waitingForInput')}</p>
+                                <p className="text-slate-400 text-xs font-mono uppercase tracking-widest text-center max-w-xs leading-relaxed">{t('chat.live.waitingForInput')}</p>
                             </div>
                         )}
                         {messages.map((msg: Message, index: number) => (
@@ -759,7 +759,7 @@ export const DebunkChat: React.FC = () => {
                                     onKeyDown={handleKeyDown} 
                                     placeholder={t('chat.placeholder')} 
                                     disabled={loading} 
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-4 pr-12 py-3.5 text-sm focus:outline-none focus:border-accent-cyan text-white shadow-inner font-mono transition-all placeholder-slate-600 h-[50px]" 
+                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-4 pr-12 py-3.5 text-sm focus:outline-none focus:border-accent-cyan text-white shadow-inner font-mono transition-all placeholder-slate-400 h-[50px]" 
                                     autoComplete="off"
                                 />
                                 {loading && (

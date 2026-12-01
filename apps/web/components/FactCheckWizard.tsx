@@ -196,7 +196,7 @@ const ProgressBar: React.FC = () => {
           <span className="text-[10px] font-mono text-accent-cyan uppercase tracking-widest">
             {stepLabels[steps[currentStepIndex]]}
           </span>
-          <span className="text-[10px] font-mono text-slate-500">{currentStepIndex + 1}/{steps.length}</span>
+          <span className="text-[10px] font-mono text-slate-400">{currentStepIndex + 1}/{steps.length}</span>
         </div>
         <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
           <div 
@@ -224,7 +224,7 @@ const ProgressBar: React.FC = () => {
                 w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300
                 ${isComplete ? 'bg-accent-cyan/20 border-accent-cyan text-accent-cyan' : 
                   isActive ? 'bg-accent-purple/20 border-accent-purple text-white shadow-[0_0_20px_rgba(139,92,246,0.3)]' : 
-                  'bg-slate-900 border-slate-700 text-slate-600'}
+                  'bg-slate-900 border-slate-700 text-slate-400'}
               `}>
                 {isComplete ? <CheckCircle2 size={18} /> : 
                  idx === 0 ? <Search size={16} /> :
@@ -233,7 +233,7 @@ const ProgressBar: React.FC = () => {
                  <Download size={16} />}
               </div>
               <span className={`text-[10px] font-mono uppercase tracking-widest ${
-                isActive ? 'text-white font-bold' : isComplete ? 'text-accent-cyan' : 'text-slate-600'
+                isActive ? 'text-white font-bold' : isComplete ? 'text-accent-cyan' : 'text-slate-400'
               }`}>{stepLabels[step]}</span>
             </div>
           );
@@ -264,14 +264,14 @@ const InputStep: React.FC = () => {
       </div>
 
       <div className="relative">
-        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           ref={inputRef}
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           placeholder={t('factCheck.input.searchPlaceholder')}
-          className="w-full bg-slate-900/70 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-all font-mono"
+          className="w-full bg-slate-900/70 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder-slate-400 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-all font-mono"
         />
       </div>
 
@@ -288,12 +288,12 @@ const InputStep: React.FC = () => {
             `}
           >
             <div className="flex items-start gap-3">
-              <div className={`p-2 rounded-lg flex-shrink-0 ${state.theoryId === theory.id ? 'bg-accent-cyan/20 text-accent-cyan' : 'bg-slate-800 text-slate-500'}`}>
+              <div className={`p-2 rounded-lg flex-shrink-0 ${state.theoryId === theory.id ? 'bg-accent-cyan/20 text-accent-cyan' : 'bg-slate-800 text-slate-400'}`}>
                 <FileText size={14} />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-white truncate mb-1">{theory.title}</div>
-                <div className="text-[10px] text-slate-500 font-mono line-clamp-2">{theory.shortDescription}</div>
+                <div className="text-[10px] text-slate-400 font-mono line-clamp-2">{theory.shortDescription}</div>
                 <div className="flex gap-1 mt-2 flex-wrap">
                   {theory.tags.slice(0, 3).map(tag => (
                     <Badge key={tag} label={tag} className="text-[8px] py-0 px-1.5" />
@@ -328,7 +328,7 @@ const AnalysisStep: React.FC = () => {
           <div className="text-sm font-bold text-white uppercase tracking-widest mb-2">
             {t('factCheck.analysis.running')}
           </div>
-          <div className="text-[10px] text-slate-500 font-mono">
+          <div className="text-[10px] text-slate-400 font-mono">
             {t('factCheck.analysis.searchingSources')}
           </div>
         </div>
@@ -348,7 +348,7 @@ const AnalysisStep: React.FC = () => {
         <div className="text-sm font-bold text-red-400 uppercase">
           {t('factCheck.analysis.failed')}
         </div>
-        <p className="text-xs text-slate-500 font-mono max-w-sm">
+        <p className="text-xs text-slate-400 font-mono max-w-sm">
           {namedProviderError((analysisError as { message?: string }).message, language) ?? t('factCheck.analysis.apiKeyHint')}
         </p>
       </div>
@@ -430,7 +430,7 @@ const VerdictStep: React.FC = () => {
           <div className="space-y-2">
             {analysis.sources.slice(0, 5).map((src, idx) => (
               <div key={idx} className="flex flex-wrap items-start gap-x-2 text-xs">
-                <span className="text-slate-600 font-mono">[{idx + 1}]</span>
+                <span className="text-slate-400 font-mono">[{idx + 1}]</span>
                 {src.url ? (
                   <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-accent-cyan hover:underline truncate">{src.title}</a>
                 ) : (
@@ -473,7 +473,7 @@ const ExportStep: React.FC = () => {
           <div className="text-sm font-bold text-white mb-1">
             {t('factCheck.export.jsonTitle')}
           </div>
-          <div className="text-[10px] text-slate-500 font-mono">
+          <div className="text-[10px] text-slate-400 font-mono">
             {t('factCheck.export.jsonDescription')}
           </div>
         </button>
@@ -498,7 +498,7 @@ const ExportStep: React.FC = () => {
               : t('factCheck.export.saveToAnalyses')
             }
           </div>
-          <div className="text-[10px] text-slate-500 font-mono">
+          <div className="text-[10px] text-slate-400 font-mono">
             {t('factCheck.export.vaultHint')}
           </div>
         </button>
@@ -533,7 +533,7 @@ const WizardNavigation: React.FC = () => {
       >
         {t('common.back')}
       </Button>
-      <div className="text-[10px] font-mono text-slate-600">
+      <div className="text-[10px] font-mono text-slate-400">
         {currentStepIndex + 1} / {steps.length}
       </div>
       <Button

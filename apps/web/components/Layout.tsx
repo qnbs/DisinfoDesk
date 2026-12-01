@@ -16,10 +16,15 @@ import { OnboardingTour } from './OnboardingTour';
 import { cn } from './ui/Common';
 import { WhatsNewModal } from './ui/WhatsNewModal';
 
-const SkipLink: React.FC = () => {
+/** The address holds the route after the #, so following the link would leave the page. */
+const SkipLink: React.FC<{ target: React.RefObject<HTMLElement | null> }> = ({ target }) => {
   const { t } = useTranslation();
+  const skip = (event: React.MouseEvent) => {
+    event.preventDefault();
+    target.current?.focus();
+  };
   return (
-    <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-9999 focus:rounded-lg focus:bg-accent-cyan focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-950">
+    <a href="#main-content" onClick={skip} className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-9999 focus:rounded-lg focus:bg-accent-cyan focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-950">
       {t('layout.skip')}
     </a>
   );
@@ -62,6 +67,7 @@ export const Layout: React.FC = () => {
   const dispatch = useAppDispatch();
   const { pathname } = useLocation();
   const page = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
   const menu = useMenu();
   const install = useInstallPrompt();
   const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
@@ -74,13 +80,13 @@ export const Layout: React.FC = () => {
 
   return (
     <div className={cn('relative flex h-dvh flex-col overflow-hidden bg-slate-950 font-sans text-slate-200 md:flex-row', reducedMotion && 'motion-reduce')}>
-      <SkipLink />
+      <SkipLink target={main} />
       <OnboardingTour />
       <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />
       <News />
-      <MobileHeader isMenuOpen={menu.isOpen} onToggleMenu={menu.toggle} onSearch={openSearch} />
+      <MobileHeader isMenuOpen={menu.isOpen} onToggleMenu={menu.toggle} onSearch={openSearch} menuButton={menu.button} />
       <Sidebar isOpen={menu.isOpen} onNavigate={menu.close} onInstall={install} />
-      <main id="main-content" tabIndex={-1} className="flex min-h-0 w-full flex-1 flex-col pt-14 outline-none md:pt-0">
+      <main ref={main} id="main-content" tabIndex={-1} className="flex min-h-0 w-full flex-1 flex-col pt-14 outline-none md:pt-0">
         <OfflineNotice />
         <div ref={page} className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain pb-20 md:pb-0">
           <Suspense fallback={<Loading />}>

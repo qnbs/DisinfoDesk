@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useSettings } from '../contexts/SettingsContext';
-import { aiConfigFromSettings, analyzeTheoryRouted, storedAnalysis } from '../services/aiOrchestrationService';
-import type { Theory, TheoryDetail } from '../types';
+import { aiConfigFromSettings, analyzeTheoryRouted, storedAnalysis, type StoredResult } from '../services/aiOrchestrationService';
+import type { Theory } from '../types';
 import { namedProviderError } from '../utils/providerErrors';
 
 const THINKING_BUDGET = 2048;
 
 export interface TheoryAnalysis {
-  detail: TheoryDetail | null;
+  result: StoredResult | null;
   isRunning: boolean;
   /** Why the last attempt failed. An earlier analysis stays visible. */
   error: string | null;
@@ -21,23 +21,23 @@ export function useTheoryAnalysis(theory: Theory): TheoryAnalysis {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { settings, addLog } = useSettings();
-  const [detail, setDetail] = useState<TheoryDetail | null>(null);
+  const [result, setResult] = useState<StoredResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let current = true;
-    // Without storage there is nothing stored, and a new analysis is still possible.
-    storedAnalysis(theory.id, language).then((stored) => current && setDetail(stored)).catch(() => undefined);
+    // A new analysis can be faster than the storage. Without storage, a new one is still possible.
+    storedAnalysis(theory.id).then((stored) => current && setResult((newer) => newer ?? stored)).catch(() => undefined);
     return () => void (current = false);
-  }, [theory.id, language]);
+  }, [theory.id]);
 
   const create = async () => {
     setIsRunning(true);
     setError(null);
     try {
       const config = aiConfigFromSettings(settings, { thinkingBudget: THINKING_BUDGET, forceRefresh: true });
-      setDetail(await analyzeTheoryRouted(theory, language, config));
+      setResult({ detail: await analyzeTheoryRouted(theory, language, config), language });
     } catch (cause) {
       const { message } = cause as Error;
       setError(namedProviderError(message, language) ?? t('detail.analysis.failed'));
@@ -47,5 +47,5 @@ export function useTheoryAnalysis(theory: Theory): TheoryAnalysis {
     }
   };
 
-  return { detail, isRunning, error, create };
+  return { result, isRunning, error, create };
 }

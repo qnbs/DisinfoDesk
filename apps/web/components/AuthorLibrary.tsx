@@ -98,7 +98,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                         <img src={author.imageUrl} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all" loading="lazy" />
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                        <div className="text-[9px] font-mono text-slate-500 border border-slate-800 px-1.5 rounded bg-black/40 backdrop-blur">
+                        <div className="text-[9px] font-mono text-slate-400 border border-slate-800 px-1.5 rounded bg-black/40 backdrop-blur">
                             ID: {author.id.toUpperCase()}
                         </div>
                     </div>
@@ -387,24 +387,24 @@ const LibraryHeader: React.FC = React.memo(() => {
             icon={Feather}
             actions={
                 <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
-                    <button onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} className={`p-2 rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><LayoutGrid size={16} /></button>
-                    <button onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} className={`p-2 rounded transition-colors ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><List size={16} /></button>
-                    <button onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} className={`p-2 rounded transition-colors ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}><Network size={16} /></button>
+                    <button onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} className={`p-2 rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><LayoutGrid size={16} /></button>
+                    <button onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} className={`p-2 rounded transition-colors ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><List size={16} /></button>
+                    <button onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} className={`p-2 rounded transition-colors ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><Network size={16} /></button>
                 </div>
             }
         >
             <div className="flex flex-col gap-6">
                 <p className="text-xs text-yellow-200 rounded border border-yellow-700/40 bg-yellow-950/20 p-3">{t('authors.unreviewedList')}</p>
                 <div className="relative w-full max-w-2xl group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-accent-cyan transition-colors" size={16} />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={16} />
                     <input 
                         type="text" 
                         placeholder={t('authors.searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-600"
+                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
                     />
-                    {searchTerm && <button onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-white rounded-full hover:bg-slate-800"><X size={14} /></button>}
+                    {searchTerm && <button onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-full hover:bg-slate-800"><X size={14} /></button>}
                 </div>
                 
                 <div className="relative">
@@ -418,10 +418,10 @@ const LibraryHeader: React.FC = React.memo(() => {
                                 flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all border whitespace-nowrap outline-none
                                 ${activeCategory === key 
                                     ? `bg-slate-800 text-white border-slate-600 shadow-[0_0_15px_rgba(255,255,255,0.05)]` 
-                                    : 'bg-slate-900/50 text-slate-500 border-slate-800 hover:border-slate-700 hover:text-slate-300'}
+                                    : 'bg-slate-900/50 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-300'}
                             `}
                         >
-                            <span className={activeCategory === key ? config.color : 'text-slate-600'}>{config.icon}</span>
+                            <span className={activeCategory === key ? config.color : 'text-slate-400'}>{config.icon}</span>
                             {config.label}
                         </button>
                     ))}
@@ -478,7 +478,7 @@ const LibraryContent: React.FC = () => {
                                     onKeyDown={(e) => e.key === 'Enter' && onNavigateToDetail(author.id)}
                                 >
                                     <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
-                                    <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-500 font-mono">{author.lifespan} • {author.nationality}</div></div>
+                                    <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono">{author.lifespan} • {author.nationality}</div></div>
                                 </div>
                             )
                     ))}
@@ -497,7 +497,7 @@ const SemanticIndex: React.FC = React.memo(() => {
     return (
         <div className="mt-8 pt-8 border-t border-slate-800 animate-fade-in">
             <div className="flex items-center gap-3 mb-6"><Hash size={16} className="text-accent-cyan" /><h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('authors.semantic')}</h3><div className="h-px flex-1 bg-gradient-to-r from-slate-800 to-transparent"></div></div>
-            <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} onClick={() => handleTagClick(area)} className="px-3 py-1.5 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-500 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5">{area}</button>)}</div></Card>
+            <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} onClick={() => handleTagClick(area)} className="px-3 py-1.5 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-400 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5">{area}</button>)}</div></Card>
         </div>
     );
 });

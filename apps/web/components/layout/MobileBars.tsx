@@ -11,9 +11,10 @@ interface MobileHeaderProps {
   isMenuOpen: boolean;
   onToggleMenu: () => void;
   onSearch: () => void;
+  menuButton: React.Ref<HTMLButtonElement>;
 }
 
-export const MobileHeader: React.FC<MobileHeaderProps> = ({ isMenuOpen, onToggleMenu, onSearch }) => {
+export const MobileHeader: React.FC<MobileHeaderProps> = ({ isMenuOpen, onToggleMenu, onSearch, menuButton }) => {
   const { t } = useTranslation();
   const MenuIcon = isMenuOpen ? X : Menu;
   return (
@@ -22,6 +23,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({ isMenuOpen, onToggle
       <div className="flex">
         <button type="button" onClick={onSearch} aria-label={t('common.openSearch')} className={BUTTON}><Search size={20} aria-hidden="true" /></button>
         <button
+          ref={menuButton}
           type="button"
           onClick={onToggleMenu}
           aria-expanded={isMenuOpen}

@@ -23,7 +23,8 @@
     "onDevice": "Die Analyse entsteht in diesem Browser; der Text verlässt das Gerät nicht.",
     "create": "Analyse erstellen",
     "refresh": "Neu erstellen",
-    "failed": "Die Analyse konnte nicht erstellt werden."
+    "failed": "Die Analyse konnte nicht erstellt werden.",
+    "otherLanguage": "Diese Analyse wurde in einer anderen Sprache erstellt. Eine neue ersetzt sie."
   },
   "image": {
     "title": "Illustration",

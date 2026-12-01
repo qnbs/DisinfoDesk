@@ -73,7 +73,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
 
   it('asks no provider when it is opened', async () => {
     await open(language);
-    expect(storedAnalysis).toHaveBeenCalledWith(theory.id, language);
+    expect(storedAnalysis).toHaveBeenCalledWith(theory.id);
     expect(analyzeTheoryRouted).not.toHaveBeenCalled();
   });
 
@@ -95,7 +95,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   });
 
   it('shows a stored analysis without a request, and repeats it only on request', async () => {
-    vi.mocked(storedAnalysis).mockResolvedValue(detailOf(language));
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language });
     await open(language);
     expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
     expect(analyzeTheoryRouted).not.toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   });
 
   it('keeps a stored analysis if repeating it fails', async () => {
-    vi.mocked(storedAnalysis).mockResolvedValue(detailOf(language));
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language });
     vi.mocked(analyzeTheoryRouted).mockRejectedValue(new Error('NETWORK'));
     await open(language);
     await act(async () => void fireEvent.click(button(texts.analysis.refresh)));
@@ -120,6 +120,24 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     await act(async () => void fireEvent.click(button(texts.analysis.create)));
     expect(screen.getByRole('alert').textContent).toMatch(/Modell|model/);
     expect(screen.queryByText('-')).toBeNull();
+  });
+
+  it('shows a stored analysis of the other language, and says so', async () => {
+    const other = language === 'de' ? 'en' : 'de';
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language: other });
+    await open(language);
+    expect(screen.getByText(texts.analysis.otherLanguage)).toBeInTheDocument();
+    expect(screen.getByText('FULL TEXT')).toHaveAttribute('lang', other);
+  });
+
+  it('does not let a slow storage replace a new analysis', async () => {
+    let finish!: (stored: null) => void;
+    vi.mocked(storedAnalysis).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+    await open(language);
+    await act(async () => void fireEvent.click(button(texts.analysis.create)));
+    await act(async () => finish(null));
+    expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
   });
 
   it('works without storage', async () => {
@@ -147,6 +165,8 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     vi.mocked(generateTheoryImageRouted).mockResolvedValue('data:image/png;base64,AA==');
     await open(language);
     expect(screen.queryByRole('img')).toBeNull();
+    const section = within(screen.getByRole('region', { name: texts.image.title }));
+    expect(section.getByText(texts.analysis.sends.replace('{{provider}}', 'Google'))).toBeInTheDocument();
     await act(async () => void fireEvent.click(button(texts.image.create)));
     expect(screen.getByRole('img', { name: texts.image.alt.replace('{{title}}', theory.title) })).toBeInTheDocument();
     expect(screen.getByText(texts.image.mark)).toBeInTheDocument();

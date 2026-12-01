@@ -55,13 +55,13 @@ export const InterfaceMatrix: React.FC = () => {
       </div>
 
       <div className="pt-4 border-t border-slate-800">
-        <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">
+        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
           {t('settings.labels.localization')}
         </h4>
         <div className="flex gap-4">
           <button
             onClick={() => handleSetLanguage('de')}
-            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all ${language === 'de' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-500'}`}
+            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all ${language === 'de' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
           >
             <div className="flex items-center gap-3">
               <span className="text-2xl">🇩🇪</span>{' '}
@@ -75,7 +75,7 @@ export const InterfaceMatrix: React.FC = () => {
           </button>
           <button
             onClick={() => handleSetLanguage('en')}
-            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all ${language === 'en' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-500'}`}
+            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all ${language === 'en' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
           >
             <div className="flex items-center gap-3">
               <span className="text-2xl">🇺🇸</span>{' '}

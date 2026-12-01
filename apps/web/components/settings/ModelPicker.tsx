@@ -73,7 +73,7 @@ const ModelCard: React.FC<ModelCardProps> = ({ model, look, active, missing, onS
       className={`relative p-5 rounded-xl border text-left overflow-hidden transition-all disabled:cursor-not-allowed ${frame}`}
     >
       <div className="flex justify-between items-start mb-2">
-        <span className={active ? look.color : 'text-slate-600'} aria-hidden="true">{look.icon}</span>
+        <span className={active ? look.color : 'text-slate-400'} aria-hidden="true">{look.icon}</span>
         {active && (
           <span className={`px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs font-bold ${look.color}`}>
             {t('settings.labels.activeCore')}

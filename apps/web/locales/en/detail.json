@@ -23,7 +23,8 @@
     "onDevice": "The analysis is made in this browser; the text does not leave the device.",
     "create": "Create analysis",
     "refresh": "Create anew",
-    "failed": "The analysis could not be created."
+    "failed": "The analysis could not be created.",
+    "otherLanguage": "This analysis was created in another language. A new one replaces it."
   },
   "image": {
     "title": "Illustration",

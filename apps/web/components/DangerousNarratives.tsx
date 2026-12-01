@@ -64,7 +64,7 @@ export const DangerousNarratives: React.FC = () => {
           <p aria-live="polite" className="text-sm text-slate-400">{t('dangerPage.count', { count: entries.length })}</p>
           <label className="flex items-center gap-2 text-sm text-slate-300">
             {t('dangerPage.filter')}
-            <select value={level} onChange={(event) => setLevel(event.target.value)} className="min-h-11 rounded-lg border border-slate-700 bg-slate-900 px-3 text-white">
+            <select value={levels.includes(level) ? level : ''} onChange={(event) => setLevel(event.target.value)} className="min-h-11 rounded-lg border border-slate-700 bg-slate-900 px-3 text-white">
               <option value="">{t('dangerPage.all')}</option>
               {levels.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>

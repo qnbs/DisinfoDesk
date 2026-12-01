@@ -31,7 +31,7 @@ const SettingsSidebar: React.FC = () => {
 
   return (
     <div className="flex md:flex-col overflow-x-auto md:overflow-x-visible gap-2 pb-4 md:pb-0 md:pr-6 md:w-64 flex-shrink-0 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-      <div className="hidden md:block mb-4 pl-2 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+      <div className="hidden md:block mb-4 pl-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
         {t('settings.sidebarConfig')}
       </div>
       {SETTINGS_TABS.map((tab) => (
@@ -43,11 +43,11 @@ const SettingsSidebar: React.FC = () => {
             ${
               activeTab === tab
                 ? 'bg-slate-800 text-white shadow-lg border-l-4 border-accent-cyan'
-                : 'bg-transparent text-slate-500 border-l-4 border-transparent hover:bg-slate-900/50 hover:text-slate-300'
+                : 'bg-transparent text-slate-400 border-l-4 border-transparent hover:bg-slate-900/50 hover:text-slate-300'
             }
           `}
         >
-          <span className={activeTab === tab ? TAB_LOOK[tab].color : 'text-slate-600'}>
+          <span className={activeTab === tab ? TAB_LOOK[tab].color : 'text-slate-400'}>
             {TAB_LOOK[tab].icon}
           </span>
           <span className="block">{t(`settings.tabs.${tab}`)}</span>
@@ -100,7 +100,7 @@ const LogTerminal: React.FC = () => {
     <div className="mt-8 bg-black rounded-xl border border-slate-800/80 overflow-hidden font-mono text-[10px] shadow-2xl relative max-w-5xl mx-auto">
       <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none" />
       <div className="flex items-center justify-between bg-slate-900/90 px-4 py-2 border-b border-slate-800">
-        <div className="flex items-center gap-2 text-slate-500 font-bold uppercase tracking-widest">
+        <div className="flex items-center gap-2 text-slate-400 font-bold uppercase tracking-widest">
           <Terminal size={12} /> {t('settings.labels.systemOutputStream')}
         </div>
         <div className="flex gap-1.5">
@@ -114,7 +114,7 @@ const LogTerminal: React.FC = () => {
       >
         {logs.map((log) => (
           <div key={log.id} className="flex gap-3 hover:bg-white/5 px-1 rounded">
-            <span className="text-slate-600 opacity-60">[{log.timestamp}]</span>
+            <span className="text-slate-400 opacity-60">[{log.timestamp}]</span>
             <span
               className={
                 log.type === 'error'

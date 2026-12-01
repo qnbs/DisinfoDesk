@@ -278,7 +278,7 @@ const ModuleSelector: React.FC<{
     icon: React.ElementType
 }> = ({ options, selected, onChange, title, icon: Icon }) => (
     <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4">
-        <div className="flex items-center gap-2 mb-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+        <div className="flex items-center gap-2 mb-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             <Icon size={12} className="text-accent-cyan" /> {title}
         </div>
         <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
@@ -319,7 +319,7 @@ const ParanoiaSlider: React.FC = () => {
     return (
         <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4">
             <div className="flex justify-between items-center mb-4">
-                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                     <Activity size={12} className={paranoia > 80 ? "text-red-500 animate-pulse" : "text-slate-400"} />
                     {t('satire.params.paranoia')}
                 </div>
@@ -339,7 +339,7 @@ const ParanoiaSlider: React.FC = () => {
                 className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-accent-cyan"
             />
             
-            <div className="flex justify-between mt-2 text-[9px] font-mono text-slate-600 uppercase">
+            <div className="flex justify-between mt-2 text-[9px] font-mono text-slate-400 uppercase">
                 <span>{t('satire.ui.rational')}</span>
                 <span>{t('satire.ui.skeptical')}</span>
                 <span className="text-red-500 font-bold">{t('satire.ui.unhinged')}</span>
@@ -400,7 +400,7 @@ const DarkNetArtifact: React.FC<{ title: string, content: string }> = ({ title, 
                     <span className="font-bold text-white text-sm">TruthSeeker_99</span>
                     <span className="text-xs bg-accent-purple/20 text-accent-purple px-1.5 rounded">OP</span>
                 </div>
-                <div className="text-[10px] text-slate-500">{new Date().toLocaleString()} • ID: X7z99A</div>
+                <div className="text-[10px] text-slate-400">{new Date().toLocaleString()} • ID: X7z99A</div>
             </div>
         </div>
 
@@ -478,8 +478,8 @@ const FabricationTerminal: React.FC = () => {
                     <div className="absolute inset-0 bg-accent-cyan/5 pointer-events-none animate-scan"></div>
                     <div className="space-y-2 text-xs">
                         {LOG_STEPS.map((step, i) => (
-                            <div key={i} className={`flex gap-2 ${i > fabricationStep ? 'opacity-0' : i === fabricationStep ? 'text-white font-bold' : 'text-slate-500'}`}>
-                                <span className="text-slate-700">{`0${i+1}`}</span>
+                            <div key={i} className={`flex gap-2 ${i > fabricationStep ? 'opacity-0' : i === fabricationStep ? 'text-white font-bold' : 'text-slate-400'}`}>
+                                <span className="text-slate-400">{`0${i+1}`}</span>
                                 <span>{step}</span>
                                 {i === fabricationStep && <span className="animate-pulse">_</span>}
                             </div>
@@ -505,7 +505,7 @@ const ConfigDeck: React.FC = () => {
         <div className="space-y-6">
             {/* 1. Entropy */}
             <div className="space-y-2">
-                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
                     <Fingerprint size={12} className={entropyReady ? "text-green-500" : "text-slate-400"} />
                     {t('satire.ui.entropySource')}
                 </div>
@@ -534,7 +534,7 @@ const ConfigDeck: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <ParanoiaSlider />
                 <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 mb-3">
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-3">
                         <Newspaper size={12} /> {t('satire.ui.outputFormat')}
                     </div>
                     <div className="flex gap-2">
@@ -546,7 +546,7 @@ const ConfigDeck: React.FC = () => {
                                     flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded border transition-all
                                     ${format === fmt 
                                         ? 'bg-white text-black border-white shadow-[0_0_10px_rgba(255,255,255,0.3)]' 
-                                        : 'bg-slate-950 border-slate-700 text-slate-500 hover:text-slate-300'}
+                                        : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-slate-300'}
                                 `}
                             >
                                 {fmt === 'LEAK' ? t('satire.formats.leak') : fmt === 'FORUM' ? t('satire.formats.forum') : t('satire.formats.article')}
@@ -621,10 +621,10 @@ export const SatireGenerator: React.FC = () => {
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-700/50 rounded-2xl bg-slate-900/30 backdrop-blur-sm group">
                                 <div className="relative mb-6">
                                     <div className="absolute inset-0 bg-accent-purple/10 blur-2xl rounded-full scale-150 group-hover:bg-accent-purple/20 transition-all duration-700" />
-                                    <ShieldAlert size={56} className="relative text-slate-600 group-hover:text-accent-purple/60 transition-colors duration-500" />
+                                    <ShieldAlert size={56} className="relative text-slate-400 group-hover:text-accent-purple/60 transition-colors duration-500" />
                                 </div>
-                                <h3 className="text-lg font-bold text-slate-500 uppercase tracking-[0.2em] mb-2 font-display">{logic.t('satire.ui.outputBufferEmpty')}</h3>
-                                <p className="text-slate-600 text-xs font-mono max-w-xs">{logic.t('satire.ui.outputBufferHint')}</p>
+                                <h3 className="text-lg font-bold text-slate-400 uppercase tracking-[0.2em] mb-2 font-display">{logic.t('satire.ui.outputBufferEmpty')}</h3>
+                                <p className="text-slate-400 text-xs font-mono max-w-xs">{logic.t('satire.ui.outputBufferHint')}</p>
                                 <div className="mt-6 flex gap-3 opacity-30">
                                     <div className="h-1.5 w-8 rounded-full shimmer-loading" />
                                     <div className="h-1.5 w-12 rounded-full shimmer-loading" style={{ animationDelay: '200ms' }} />

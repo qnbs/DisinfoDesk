@@ -87,7 +87,7 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId 
               style={{ width: `${Math.min(100, downloadPercent)}%` }}
             />
           </div>
-          <p className="text-[10px] text-slate-500">{downloadPercent}%</p>
+          <p className="text-[10px] text-slate-400">{downloadPercent}%</p>
         </div>
       )}
 

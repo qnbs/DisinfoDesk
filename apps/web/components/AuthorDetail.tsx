@@ -77,7 +77,7 @@ const DetailContent: React.FC = () => {
                     </div>
                     <div className="p-6 space-y-6 relative bg-slate-900">
                         <div>
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2"><Book size={12}/> {t('authors.works')}</h4>
+                            <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2"><Book size={12}/> {t('authors.works')}</h4>
                             <ul className="space-y-2">
                                 {author.keyWorks.map((work, i) => (
                                     <li key={i} className="text-sm text-slate-300 pl-3 border-l-2 border-slate-700 hover:border-accent-cyan hover:text-white transition-colors cursor-default py-1">
@@ -106,7 +106,7 @@ const DetailContent: React.FC = () => {
                         </Card>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Card className="p-6 border-slate-800 bg-slate-900/50">
-                                <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.focusAreas')}</h4>
+                                <h4 className="text-[10px] font-bold text-slate-400 uppercase mb-3">{t('authors.detail.focusAreas')}</h4>
                                 <div className="flex flex-wrap gap-2">
                                     {author.focusAreas.map(area => <Badge key={area} label={area} className="bg-slate-800 border-slate-700 text-slate-400" />)}
                                 </div>

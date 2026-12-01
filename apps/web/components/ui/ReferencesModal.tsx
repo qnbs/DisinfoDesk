@@ -48,7 +48,7 @@ export const ReferencesModal: React.FC<ReferencesModalProps> = ({ isOpen, onClos
 
         <div className="p-4 md:p-5 overflow-y-auto max-h-[calc(80vh-88px)] space-y-3">
           {references.length === 0 ? (
-            <div className="text-sm text-slate-500">{t('detail.noReferences')}</div>
+            <div className="text-sm text-slate-400">{t('detail.noReferences')}</div>
           ) : (
             references.map((ref, idx) => (
               <div key={`${ref.title}-${idx}`} className="p-3 rounded-lg bg-slate-950 border border-slate-800">

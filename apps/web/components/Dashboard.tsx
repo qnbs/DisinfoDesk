@@ -6,6 +6,7 @@ import { dbService } from '@/services/dbService';
 import { useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import type { StoredAnalysis, StoredMediaAnalysis } from '../types';
+import { mediaPath, theoryPath } from '../utils/analysisLinks';
 import { toLocaleTag } from '../utils/localizedContent';
 import { PageFrame, PageHeader } from './ui/Common';
 
@@ -59,7 +60,7 @@ function useRecentItems(): RecentItem[] | null | undefined {
   useEffect(() => {
     const load = async () => {
       const [theories, media] = [await dbService.getAll<StoredAnalysis>('analyses'), await dbService.getAll<StoredMediaAnalysis>('media_analyses')];
-      const all = [...theories.map((item) => ({ ...item, to: `/archive/${item.data?.id ?? item.id}` })), ...media.map((item) => ({ ...item, to: `/media/${item.id}` }))];
+      const all = [...theories.map((item) => ({ ...item, to: theoryPath(item) })), ...media.map((item) => ({ ...item, to: mediaPath(item) }))];
       setItems(all.sort((a, b) => b.timestamp - a.timestamp).slice(0, RECENT_LIMIT));
     };
     load().catch(() => setItems(undefined));

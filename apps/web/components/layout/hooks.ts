@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { BeforeInstallPromptEvent } from '../../types';
 
 function subscribeToConnection(listener: () => void) {
@@ -52,14 +52,27 @@ export function useSearchShortcut(open: () => void): void {
   }, [open]);
 }
 
-/** A menu that Escape closes. */
-export function useMenu(): { isOpen: boolean; toggle: () => void; close: () => void } {
+interface Menu {
+  isOpen: boolean;
+  toggle: () => void;
+  close: () => void;
+  /** The button that opens it. */
+  button: RefObject<HTMLButtonElement | null>;
+}
+
+/** A menu that Escape closes. The focus returns to the button, because the menu is hidden then. */
+export function useMenu(): Menu {
+  const button = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
     if (!isOpen) return undefined;
-    const onKeyDown = ({ key }: KeyboardEvent) => key === 'Escape' && setIsOpen(false);
+    const onKeyDown = ({ key }: KeyboardEvent) => {
+      if (key !== 'Escape') return;
+      setIsOpen(false);
+      button.current?.focus();
+    };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
-  return { isOpen, toggle: () => setIsOpen((open) => !open), close: () => setIsOpen(false) };
+  return { isOpen, toggle: () => setIsOpen((open) => !open), close: () => setIsOpen(false), button };
 }

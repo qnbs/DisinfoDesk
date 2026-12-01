@@ -517,7 +517,7 @@ const TacticalPanel: React.FC<{
             ].map((p) => (
                 <div key={p.key} className="bg-slate-900 border border-slate-800 p-3 rounded-lg relative overflow-hidden group">
                     <div className="flex justify-between mb-2 z-10 relative">
-                        <span className="text-slate-500 font-bold truncate max-w-[80%]">{p.label}</span>
+                        <span className="text-slate-400 font-bold truncate max-w-[80%]">{p.label}</span>
                         <span className="text-white">{params[p.key as keyof SimulationParams]}%</span>
                     </div>
                     <input 
@@ -629,7 +629,7 @@ export const ViralAnalysis: React.FC = () => {
                     {/* R-Value Core */}
                     <Card className="p-6 bg-slate-950/80 border-slate-800 shadow-xl relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-10"><Activity size={64} /></div>
-                        <div className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-1">{t('viralPage.sim.rValue')}</div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-1">{t('viralPage.sim.rValue')}</div>
                         <div className={`text-5xl font-black font-display tracking-tighter ${statusColor} drop-shadow-glow`}>
                             {rValue.toFixed(2)}
                         </div>
@@ -660,7 +660,7 @@ export const ViralAnalysis: React.FC = () => {
                     {/* Live Telemetry Chart */}
                     <Card className="h-48 border-slate-800 bg-slate-950/80 p-0 flex flex-col">
                         <div className="p-3 border-b border-slate-800 flex justify-between items-center">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-2"><BarChart3 size={12}/> {t('viralPage.sim.charts.telemetry')}</span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-2"><BarChart3 size={12}/> {t('viralPage.sim.charts.telemetry')}</span>
                             <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-[0_0_8px_red]"></span>
                         </div>
                         <div className="flex-1 w-full min-h-0">

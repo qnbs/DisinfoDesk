@@ -3,6 +3,7 @@ import { Download, RefreshCw, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useSettings } from '../contexts/SettingsContext';
+import type { StoredResult } from '../services/aiOrchestrationService';
 import type { AIProvider, Language, Theory, TheoryDetail } from '../types';
 import { analysisFindings } from '../utils/analysisFindings';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
@@ -16,19 +17,19 @@ import { useTheoryAnalysis } from './useTheoryAnalysis';
 const PROVIDER_NAMES: Partial<Record<AIProvider, string>> = { gemini: 'Google', xai: 'xAI', anthropic: 'Anthropic' };
 
 /** Said before the button, because afterwards it is too late. */
-const Destination: React.FC<{ provider: AIProvider }> = ({ provider }) => {
+export const Destination: React.FC<{ provider: AIProvider }> = ({ provider }) => {
   const { t } = useTranslation();
   const name = PROVIDER_NAMES[provider];
   if (name) return <p className="text-sm text-slate-400">{t('detail.analysis.sends', { provider: name })}</p>;
   return <p className="text-sm text-slate-400">{t(provider === 'ollama' ? 'detail.analysis.ollama' : 'detail.analysis.onDevice')}</p>;
 };
 
-const Text: React.FC<{ title: string; text: string }> = ({ title, text }) => {
+const Text: React.FC<{ title: string; text: string; language: Language }> = ({ title, text, language }) => {
   if (!text || text === '-') return null;
   return (
     <div>
       <h3 className="mb-2 font-semibold text-white">{title}</h3>
-      <p className="max-w-prose whitespace-pre-wrap leading-relaxed text-slate-300">{text}</p>
+      <p lang={language} className="max-w-prose whitespace-pre-wrap leading-relaxed text-slate-300">{text}</p>
     </div>
   );
 };
@@ -65,14 +66,15 @@ const report = (theory: Theory, detail: TheoryDetail, language: Language, t: (ke
     metadata: { category: theory.category },
   });
 
-const Result: React.FC<{ theory: Theory; detail: TheoryDetail }> = ({ theory, detail }) => {
+const Result: React.FC<{ theory: Theory; result: StoredResult }> = ({ theory, result: { detail, language } }) => {
   const { t } = useTranslation();
-  const { language } = useLanguage();
+  const isForeign = useLanguage().language !== language;
   return (
     <div className="space-y-6">
+      {isForeign && <p className="text-sm text-amber-200">{t('detail.analysis.otherLanguage')}</p>}
       <EvidenceSummary detail={detail} />
-      <Text title={t('detail.description')} text={detail.fullDescription} />
-      <Text title={t('detail.origin')} text={detail.originStory} />
+      <Text title={t('detail.description')} text={detail.fullDescription} language={language} />
+      <Text title={t('detail.origin')} text={detail.originStory} language={language} />
       <EvidenceParts detail={detail} />
       <Sources detail={detail} />
       <Button variant="ghost" size="sm" onClick={() => report(theory, detail, language, t)} icon={<Download size={16} />}>{t('detail.report')}</Button>
@@ -85,19 +87,19 @@ const Result: React.FC<{ theory: Theory; detail: TheoryDetail }> = ({ theory, de
 export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
-  const { detail, isRunning, error, create } = useTheoryAnalysis(theory);
+  const { result, isRunning, error, create } = useTheoryAnalysis(theory);
 
   return (
     <section aria-labelledby="analysis" className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
       <h2 id="analysis" className="text-lg font-semibold text-white">{t('detail.analysis.title')}</h2>
       {error && <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">{error}</p>}
-      {detail && <Result theory={theory} detail={detail} />}
+      {result && <Result theory={theory} result={result} />}
       {isRunning ? <GenerationHUD mode="ANALYSIS" isVisible className="w-full" /> : (
         <div className="space-y-3">
-          {!detail && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}
+          {!result && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}
           <Destination provider={settings.aiProvider} />
-          <Button variant={detail ? 'secondary' : 'primary'} onClick={() => void create()} icon={detail ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
-            {t(detail ? 'detail.analysis.refresh' : 'detail.analysis.create')}
+          <Button variant={result ? 'secondary' : 'primary'} onClick={() => void create()} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
+            {t(result ? 'detail.analysis.refresh' : 'detail.analysis.create')}
           </Button>
         </div>
       )}

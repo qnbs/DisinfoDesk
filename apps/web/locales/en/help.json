@@ -10,16 +10,6 @@
   "pageStatus": "ONLINE",
   "moduleIndex": "Module Index",
   "buildInfo": "BUILD INFO",
-  "diagnostics": {
-    "vaultIntegrity": "Vault Integrity",
-    "indexedDbConnected": "INDEXED_DB: CONNECTED",
-    "geminiNeuralLink": "Gemini Neural Link",
-    "apiAuthenticated": "API: AUTHENTICATED",
-    "deepScanProgress": "Deep Scan Progress",
-    "checkingLogicGates": "Checking logic gates...",
-    "latency": "LATENCY",
-    "load": "LOAD"
-  },
   "glossary": {
     "filterTerminology": "Filter terminology...",
     "jumpToModule": "Jump to Module",
@@ -46,8 +36,7 @@
       "DANGER_LEVELS": "Threat Matrix",
       "GLOSSARY": "Neural Index",
       "FAQ": "FAQ / Uplink",
-      "DOCS": "System Manual",
-      "DIAGNOSTICS": "Diagnostics"
+      "DOCS": "System Manual"
     },
     "guide": {
       "intro": "Initializing Agent Protocol. Follow the sequence for full system synchronization.",

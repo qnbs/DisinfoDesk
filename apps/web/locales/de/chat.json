@@ -25,9 +25,7 @@
     "voiceIntercept": "Sprachabgriff aktiv. Für Analyse narrativer Vektoren deutlich sprechen.",
     "terminateConnection": "VERBINDUNG TRENNEN",
     "secureLineReady": "Sichere Leitung bereit",
-    "waitingForInput": "Warte auf Eingabe...",
-    "footerEncryption": "Verschlüsselung",
-    "footerLatency": "Latenz"
+    "waitingForInput": "Warte auf Eingabe..."
   },
   "verdict": {
     "true": "WAHRHEIT",

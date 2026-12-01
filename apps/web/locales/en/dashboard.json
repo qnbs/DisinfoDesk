@@ -55,26 +55,14 @@
     "headerTitle": "SITUATION REPORT",
     "headerSubtitle": "GLOBAL DISINFORMATION MONITORING GRID",
     "exportPdf": "Export dashboard as PDF",
-    "uplinkStable": "UPLINK: STABLE",
     "encryption": "ENCRYPTION: AES-256",
-    "nodeGemini": "NODE: GEMINI-PRO",
     "activeNodes": "ACTIVE_NODES",
-    "latencyValue": "LATENCY: {{ms}}ms",
-    "globalStatus": "Global Status",
-    "defconLevel": "DEFCON 4",
-    "readinessNormal": "Readiness: Normal",
-    "sysLoad": "Sys Load",
+    "metricFavorites": "Favorites",
+    "metricStored": "Saved locally",
     "metricArchived": "Archived",
     "metricThreats": "Threats",
-    "metricViralVel": "Viral Vel.",
-    "metricIntelAi": "Intel AI",
-    "metricActive": "ACTIVE",
     "commandInterface": "Command Interface",
     "globeAria": "Interactive holographic globe showing disinformation threat vectors worldwide"
-  },
-  "liveFeed": {
-    "label": "LIVE FEED",
-    "ticker": "Analyzing node 0x89A... Sector 7 clear... New narrative detected in vector [Q]... Intercepting packet stream... Decrypting [AES-256]... Uplink secure..."
   },
   "commandDeck": {
     "scan": { "label": "Threat Scan", "sub": "Protocol Omega" },

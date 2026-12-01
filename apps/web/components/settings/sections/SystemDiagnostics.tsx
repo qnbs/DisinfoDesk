@@ -1,55 +1,38 @@
-import React, { lazy } from 'react';
-import { Activity } from 'lucide-react';
-import { ChartSuspense } from '../../charts/ChartSuspense';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSettingsPage } from '../useSettingsPage';
+import { APP_VERSION } from '@/config/appInfo';
+import { dbService } from '@/services/dbService';
 
-const LazySettingsTelemetryChart = lazy(
-  () => import('../../charts/LazySettingsTelemetryChart'),
+const Fact: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+  <div className="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between gap-4">
+    <dt className="text-slate-400">{label}</dt>
+    <dd className="text-white">{value}</dd>
+  </div>
 );
 
+/** Shows values the app actually knows; anything unavailable is shown as such. */
 export const SystemDiagnostics: React.FC = () => {
-  const { systemMetrics } = useSettingsPage();
   const { t } = useTranslation();
+  const unknown = t('settings.labels.notAvailable');
+  const [storage, setStorage] = useState({ records: unknown, usage: unknown });
+
+  useEffect(() => {
+    dbService.getStorageStats()
+      .then(({ totalRecords }) => setStorage((prev) => ({ ...prev, records: String(totalRecords) })))
+      .catch(() => undefined);
+    dbService.checkQuota()
+      .then(({ usage, available }) => {
+        if (available > 0) setStorage((prev) => ({ ...prev, usage: `${(usage / 1024 / 1024).toFixed(1)} MB` }));
+      })
+      .catch(() => undefined);
+  }, []);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 h-64 flex flex-col">
-        <div className="flex justify-between items-center mb-4 px-2">
-          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-            <Activity size={14} className="text-green-500 animate-pulse" />{' '}
-            {t('settings.labels.liveTelemetry')}
-          </h4>
-          <div className="flex gap-2">
-            <span className="text-[9px] font-mono text-blue-400">CPU</span>
-            <span className="text-[9px] font-mono text-purple-400">MEM</span>
-          </div>
-        </div>
-        <div className="flex-1 w-full">
-          <ChartSuspense minHeight={200}>
-            <LazySettingsTelemetryChart data={systemMetrics} />
-          </ChartSuspense>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-        <div className="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between">
-          <span className="text-slate-500">{t('settings.labels.kernel')}</span>
-          <span className="text-white">v2.7.0</span>
-        </div>
-        <div className="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between">
-          <span className="text-slate-500">{t('settings.labels.react')}</span>
-          <span className="text-blue-400">v19.2.0</span>
-        </div>
-        <div className="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between">
-          <span className="text-slate-500">{t('settings.labels.geminiSdk')}</span>
-          <span className="text-purple-400">v1.30.0</span>
-        </div>
-        <div className="bg-slate-900/50 p-3 rounded border border-slate-800 flex justify-between">
-          <span className="text-slate-500">{t('settings.labels.uptime')}</span>
-          <span className="text-green-400">99.9%</span>
-        </div>
-      </div>
-    </div>
+    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono animate-fade-in">
+      <Fact label={t('settings.labels.appVersion')} value={APP_VERSION} />
+      <Fact label={t('settings.labels.react')} value={React.version} />
+      <Fact label={t('settings.labels.storedRecords')} value={storage.records} />
+      <Fact label={t('settings.labels.storageUsage')} value={storage.usage} />
+    </dl>
   );
 };

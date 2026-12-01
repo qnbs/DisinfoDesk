@@ -55,26 +55,14 @@
     "headerTitle": "LAGEBERICHT",
     "headerSubtitle": "GLOBALES DESINFORMATIONS-ÜBERWACHUNGSNETZ",
     "exportPdf": "Dashboard als PDF exportieren",
-    "uplinkStable": "UPLINK: STABIL",
     "encryption": "VERSCHLÜSSELUNG: AES-256",
-    "nodeGemini": "KNOTEN: GEMINI-PRO",
     "activeNodes": "AKTIVE_KNOTEN",
-    "latencyValue": "LATENZ: {{ms}}ms",
-    "globalStatus": "Globaler Status",
-    "defconLevel": "DEFCON 4",
-    "readinessNormal": "Bereitschaft: Normal",
-    "sysLoad": "Sys-Last",
+    "metricFavorites": "Favoriten",
+    "metricStored": "Lokal gespeichert",
     "metricArchived": "Archiviert",
     "metricThreats": "Bedrohungen",
-    "metricViralVel": "Virale Geschw.",
-    "metricIntelAi": "Intel KI",
-    "metricActive": "AKTIV",
     "commandInterface": "Kommando-Interface",
     "globeAria": "Interaktiver Hologlobus mit Desinformations-Bedrohungsvektoren weltweit"
-  },
-  "liveFeed": {
-    "label": "LIVE FEED",
-    "ticker": "Analysiere Knoten 0x89A... Sektor 7 frei... Neue Narrative in Vektor [Q] erkannt... Paketstrom abgefangen... Entschlüsselung [AES-256]... Uplink sicher..."
   },
   "commandDeck": {
     "scan": { "label": "Bedrohungs-Scan", "sub": "Protokoll Omega" },

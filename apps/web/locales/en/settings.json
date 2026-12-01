@@ -55,12 +55,8 @@
     "dangerZone": "Danger Zone",
     "initiateSystemPurge": "INITIATE SYSTEM PURGE",
     "purgeIrreversibleSub": "Irreversible. Wipes all local data.",
-    "liveTelemetry": "Live Telemetry",
     "systemOutputStream": "System Output Stream",
-    "kernel": "KERNEL",
     "react": "REACT",
-    "geminiSdk": "GEMINI SDK",
-    "uptime": "UPTIME",
     "contrast": "Contrast",
     "motion": "Motion",
     "sound": "Sounds",
@@ -131,7 +127,11 @@
     "networkMonitor": "Network Monitor",
     "networkMonitorDesc": "Live display of all API requests.",
     "cacheInspector": "Cache Inspector",
-    "cacheInspectorDesc": "Detailed cache management and analysis."
+    "cacheInspectorDesc": "Detailed cache management and analysis.",
+    "appVersion": "VERSION",
+    "storedRecords": "STORED RECORDS",
+    "storageUsage": "STORAGE IN USE",
+    "notAvailable": "not available"
   },
   "models": {
     "flash": {

@@ -25,9 +25,7 @@
     "voiceIntercept": "Voice interception enabled. Speak clearly to analyze narrative vectors.",
     "terminateConnection": "TERMINATE CONNECTION",
     "secureLineReady": "Secure Line Ready",
-    "waitingForInput": "Waiting for Input...",
-    "footerEncryption": "Encryption",
-    "footerLatency": "Latency"
+    "waitingForInput": "Waiting for Input..."
   },
   "verdict": {
     "true": "TRUTH",

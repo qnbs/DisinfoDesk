@@ -1,20 +1,19 @@
 
 import React, {
-  useState, useMemo, createContext, useContext, useEffect, lazy
+  useState, useMemo, createContext, useContext
 } from 'react';
-import { ChartSuspense } from './charts/ChartSuspense';
 import { useHelpContent, type HelpTab } from './help/useHelpContent';
 
-const LazyHelpTelemetryChart = lazy(() => import('./charts/LazyHelpTelemetryChart'));
 import { useTranslation } from 'react-i18next';
 import {
   HelpCircle, Book, ChevronDown, Shield, Activity, Brain, Network, Search,
-  FileText, FileCode, Layers, CheckCircle2, ArrowUpRight, Server, Wifi, Binary,
+  FileText, FileCode, Layers, CheckCircle2, ArrowUpRight, Binary,
 } from 'lucide-react';
 import {
   Card, Button, Badge, PageHeader
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
+import { APP_VERSION } from '@/config/appInfo';
 
 // --- 1. Logic Hook ---
 
@@ -34,24 +33,6 @@ const useHelpLogic = () => {
 
   // Threat Matrix State
   const [hoveredThreat, setHoveredThreat] = useState<string | null>(null);
-
-  // Diagnostics State
-  const [metrics, setMetrics] = useState<{time: number, ping: number, load: number}[]>([]);
-
-  // Simulation loop for metrics
-  useEffect(() => {
-      const interval = setInterval(() => {
-          setMetrics(prev => {
-              const next = [...prev, {
-                  time: Date.now(),
-                  ping: Math.floor(Math.random() * 40) + 10,
-                  load: Math.floor(Math.random() * 30) + 20
-              }];
-              return next.slice(-20);
-          });
-      }, 1000);
-      return () => clearInterval(interval);
-  }, []);
 
   const filteredGlossary = useMemo(() => {
     return data.glossary.filter(item => 
@@ -86,8 +67,7 @@ const useHelpLogic = () => {
     toggleStep,
     hoveredThreat, 
     setHoveredThreat,
-    navigateTo,
-    metrics
+    navigateTo
   };
 };
 
@@ -119,7 +99,6 @@ const HelpNavigation: React.FC = () => {
     { id: 'DANGER_LEVELS', icon: <Shield size={16} /> },
     { id: 'GLOSSARY', icon: <FileText size={16} /> },
     { id: 'DOCS', icon: <FileCode size={16} /> },
-    { id: 'DIAGNOSTICS', icon: <Activity size={16} /> },
     { id: 'FAQ', icon: <HelpCircle size={16} /> },
   ];
 
@@ -146,75 +125,6 @@ const HelpNavigation: React.FC = () => {
     </div>
     </div>
   );
-};
-
-// --- DIAGNOSTICS VIEW ---
-
-const DiagnosticsView: React.FC = () => {
-  const { metrics, t } = useHelp();
-    const [scanProgress, setScanProgress] = useState(0);
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setScanProgress(p => p >= 100 ? 0 : p + 5);
-        }, 100);
-        return () => clearInterval(interval);
-    }, []);
-
-    return (
-        <div className="space-y-6 animate-fade-in">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Live Metrics */}
-                <Card className="bg-slate-950/50 border-slate-800 p-6 flex flex-col h-[300px]">
-                    <div className="flex justify-between items-center mb-4">
-                        <h3 className="text-xs font-bold text-accent-cyan uppercase tracking-widest flex items-center gap-2">
-                            <Activity size={16} /> Real-Time Telemetry
-                        </h3>
-                        <Badge label="LIVE" className="bg-green-500/10 text-green-500 border-green-500/30 animate-pulse" />
-                    </div>
-                    <div className="flex-1 w-full min-h-0">
-                        <ChartSuspense minHeight={200}>
-                            <LazyHelpTelemetryChart data={metrics} />
-                        </ChartSuspense>
-                    </div>
-                    <div className="flex justify-between text-[9px] font-mono text-slate-500 mt-2">
-                      <span>{t('help.diagnostics.latency')}: {metrics[metrics.length-1]?.ping}ms</span>
-                      <span>{t('help.diagnostics.load')}: {metrics[metrics.length-1]?.load}%</span>
-                    </div>
-                </Card>
-
-                {/* System Status */}
-                <Card className="bg-slate-900 border-slate-800 p-6 space-y-6">
-                    <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-                        <div className="p-2 bg-green-500/10 rounded-lg text-green-500 border border-green-500/30"><Server size={20} /></div>
-                        <div>
-                          <div className="text-xs font-bold text-white uppercase">{t('help.diagnostics.vaultIntegrity')}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{t('help.diagnostics.indexedDbConnected')}</div>
-                        </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-                        <div className="p-2 bg-accent-purple/10 rounded-lg text-accent-purple border border-accent-purple/30"><Wifi size={20} /></div>
-                        <div>
-                          <div className="text-xs font-bold text-white uppercase">{t('help.diagnostics.geminiNeuralLink')}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{t('help.diagnostics.apiAuthenticated')}</div>
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 uppercase">
-                          <span>{t('help.diagnostics.deepScanProgress')}</span>
-                            <span>{scanProgress}%</span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                            <div className="h-full bg-accent-cyan shadow-[0_0_10px_cyan]" style={{ width: `${scanProgress}%` }}></div>
-                        </div>
-                        <div className="text-[9px] text-slate-600 font-mono">{t('help.diagnostics.checkingLogicGates')}</div>
-                    </div>
-                </Card>
-            </div>
-        </div>
-    );
 };
 
 // --- DOCS VIEW ---
@@ -254,9 +164,7 @@ const DocumentationView: React.FC = () => {
               {t('help.buildInfo')}
               <Binary size={10} />
           </div>
-          <div>Ver: 2.7.0-modular</div>
-          <div>Rev: 2024.11.10</div>
-          <div>Env: Production</div>
+          <div>v{APP_VERSION}</div>
         </div>
       </div>
 
@@ -590,7 +498,6 @@ const ContentSwitcher: React.FC = () => {
     case 'GLOSSARY': return <GlossaryView />;
     case 'FAQ': return <FAQView />;
     case 'DOCS': return <DocumentationView />;
-    case 'DIAGNOSTICS': return <DiagnosticsView />;
     default: return <GuideView />;
   }
 };

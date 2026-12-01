@@ -27,5 +27,12 @@
   "visual": "Visuell",
   "code": "Quellcode",
   "aiDisclaimerAria": "KI-Hinweis",
-  "aiDisclaimerText": "KI-generiert — Nur für Bildungszwecke. Keine medizinische, rechtliche oder faktische Beratung. Immer eigenständig verifizieren."
+  "aiDisclaimerText": "KI-generiert — Nur für Bildungszwecke. Keine medizinische, rechtliche oder faktische Beratung. Immer eigenständig verifizieren.",
+  "aiWaiting": {
+    "ANALYSIS": "Die KI erstellt die Analyse",
+    "IMAGE": "Die KI erstellt das Bild",
+    "CREATIVE": "Die KI schreibt den Text",
+    "STREAM": "Die KI antwortet",
+    "elapsed": "{{seconds}} s"
+  }
 }

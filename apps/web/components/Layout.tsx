@@ -16,6 +16,7 @@ import { secureApiKeyService } from '../services/secureApiKeyService';
 import {
   setSearchOpen, selectActiveFile, showUpdateModal, hideUpdateModal, dismissUpdateModal
 } from '../store/slices/uiSlice';
+import { APP_VERSION } from '@/config/appInfo';
 import { syncStaticData } from '../store/slices/theoriesSlice';
 import { OmniSearch } from './OmniSearch';
 import { OnboardingTour } from './OnboardingTour';
@@ -41,20 +42,8 @@ const BackgroundGrid = React.memo(() => (
 
 // --- Sidebar Footer (Memoized) ---
 const SystemIntegrityFooter: React.FC<{ isOnline: boolean; hasApiKey: boolean; isStandalone: boolean }> = React.memo(({ isOnline, hasApiKey, isStandalone }) => {
-    const [latency, setLatency] = useState(24);
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const APP_VERSION = '1.0.0';
-
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setLatency(prev => {
-                const noise = Math.floor(Math.random() * 6) - 3;
-                return Math.max(12, Math.min(60, prev + noise));
-            });
-        }, 4000); 
-        return () => clearInterval(interval);
-    }, []);
 
     const handleReboot = useCallback(() => window.location.reload(), []);
 
@@ -91,11 +80,11 @@ const SystemIntegrityFooter: React.FC<{ isOnline: boolean; hasApiKey: boolean; i
                         </div>
                         <div className="min-w-0">
                             <div className="text-[10px] font-bold font-mono text-slate-400 uppercase tracking-widest leading-none">
-                                {isOnline ? 'UPLINK_OK' : 'OFFLINE'}
+                                {isOnline ? 'ONLINE' : 'OFFLINE'}
                             </div>
-                            <div className="text-[9px] text-slate-600 font-mono leading-none mt-1">
-                                {isOnline ? `LATENCY: ${latency}ms` : 'CACHE_MODE'}
-                            </div>
+                            {!isOnline && (
+                                <div className="text-[9px] text-slate-400 font-mono leading-none mt-1">CACHE_MODE</div>
+                            )}
                         </div>
                     </div>
                     
@@ -234,7 +223,6 @@ export const Layout: React.FC = () => {
   // Update State
   const updateModalState = useAppSelector(state => state.ui.updateModal);
   const hasSeenOnboarding = useAppSelector(state => state.settings.config.hasSeenOnboarding);
-  const APP_VERSION = '1.0.0';
 
   // Check API key status on mount and when returning to app
   useEffect(() => {
@@ -446,7 +434,7 @@ export const Layout: React.FC = () => {
               <div className="font-bold font-display text-lg text-white tracking-tight leading-none">DISINFODESK</div>
               <div className="text-[9px] font-mono text-slate-500 mt-1 flex items-center gap-1.5">
                 <span className="inline-block w-1 h-1 rounded-full bg-accent-cyan/60" />
-                v2.8.0 PWA
+                v{APP_VERSION}
               </div>
             </div>
           </div>

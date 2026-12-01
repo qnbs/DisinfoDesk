@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Search, Cpu, Brain, Eye, Cpu as CpuIcon, Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export type HelpTab = 'GUIDE' | 'DANGER_LEVELS' | 'GLOSSARY' | 'FAQ' | 'DOCS' | 'DIAGNOSTICS';
+export type HelpTab = 'GUIDE' | 'DANGER_LEVELS' | 'GLOSSARY' | 'FAQ' | 'DOCS';
 
 export interface GlossaryTerm {
   term: string;

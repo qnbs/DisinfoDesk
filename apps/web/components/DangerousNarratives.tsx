@@ -272,8 +272,7 @@ const useDangerousNarrativesLogic = () => {
                     authorId,
                     name: author?.name || authorId,
                     score,
-                    influence: author?.influenceLevel || 0,
-                    intensity: Math.min(100, score * 12 + Math.round((author?.influenceLevel || 0) * 0.4)),
+                    intensity: Math.min(100, score * 12),
                     linkedMedia
                 };
             })

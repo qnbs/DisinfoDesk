@@ -21,7 +21,6 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     popularity: 34,
     originYear: '17. Jh',
     tags: ['Agartha', 'Pole', 'Expeditionen', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes', 'Shambhala'],
-    videoUrl: 'https://www.youtube.com/watch?v=3sxnZc6qfT0',
     relatedIds: ['t1', 't3', 't11', 't39', 't51', 't56']
   },
   {
@@ -33,7 +32,6 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     popularity: 60,
     originYear: '1970er',
     tags: ['CIA', 'Psi-Kräfte', 'Spionage', 'Ingo Swann', 'Russell Targ', 'Stargate Project', 'Parapsychologie', 'SRI'],
-    videoUrl: 'https://www.youtube.com/watch?v=WkC91tV7oMw',
     relatedIds: ['t13', 't57', 't78', 't22']
   },
   {
@@ -45,7 +43,6 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     popularity: 83,
     originYear: '2003 (Bostrom)',
     tags: ['Matrix', 'Philosophie', 'Technologie', 'KI', 'Nick Bostrom', 'Elon Musk', 'Quantenmechanik', 'Solipsismus'],
-    videoUrl: 'https://www.youtube.com/watch?v=tlBKz9e3jXU',
     relatedIds: ['t6', 't47', 't57', 't77', 't62']
   },
   {
@@ -204,7 +201,6 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     popularity: 34,
     originYear: '17th C',
     tags: ['Agartha', 'Poles', 'Expeditions', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes', 'Shambhala'],
-    videoUrl: 'https://www.youtube.com/watch?v=3sxnZc6qfT0',
     relatedIds: ['t1', 't3', 't11', 't39', 't51', 't56']
   },
   {
@@ -216,7 +212,6 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     popularity: 60,
     originYear: '1970s',
     tags: ['CIA', 'Psi Powers', 'Espionage', 'Ingo Swann', 'Russell Targ', 'Stargate Project', 'Parapsychology', 'SRI'],
-    videoUrl: 'https://www.youtube.com/watch?v=WkC91tV7oMw',
     relatedIds: ['t13', 't57', 't78', 't22']
   },
   {
@@ -228,7 +223,6 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     popularity: 83,
     originYear: '2003 (Bostrom)',
     tags: ['Matrix', 'Philosophy', 'Technology', 'AI', 'Nick Bostrom', 'Elon Musk', 'Quantum Mechanics', 'Solipsism'],
-    videoUrl: 'https://www.youtube.com/watch?v=tlBKz9e3jXU',
     relatedIds: ['t6', 't47', 't57', 't77', 't62']
   },
   {

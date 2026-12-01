@@ -1,9 +1,7 @@
 
 import React, {
-  useMemo, createContext, useContext
+  createContext, useContext
 } from 'react';
-import { MEDIA_ITEMS } from '../constants';
-import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { pickLocalized } from '../utils/localizedContent';
@@ -11,7 +9,7 @@ import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
 import {
-  ArrowLeft, User, Book, Globe, Zap, Search, History
+  ArrowLeft, User, Book, Globe, Search
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
@@ -28,16 +26,11 @@ const useAuthorDetailLogic = () => {
     
     // UI State
     const author = useAppSelector((state: RootState) => selectAuthorById(state, authorId || ''));
-    const relatedMedia = useMemo(() => {
-        const mediaIds = author?.affiliatedMedia?.length ? author.affiliatedMedia : (author?.relatedMediaIds || []);
-        if (!mediaIds.length) return [];
-        return MEDIA_ITEMS.filter(item => mediaIds.includes(item.id));
-    }, [author]);
 
     const onBack = () => navigate('/authors');
     const onSearchRelated = () => navigate('/archive');
 
-    return { t, language, author, relatedMedia, onBack, onSearchRelated };
+    return { t, language, author, onBack, onSearchRelated };
 };
 
 const AuthorDetailContext = createContext<ReturnType<typeof useAuthorDetailLogic> | undefined>(undefined);
@@ -48,59 +41,6 @@ const useAuthorDetail = () => {
 };
 
 // --- 2. Advanced Sub-Components ---
-
-const TimelineVisualizer: React.FC<{ timeline: Author['timeline'] }> = ({ timeline }) => {
-    const { t } = useAuthorDetail();
-    if (!timeline?.length) return null;
-    
-    return (
-        <div className="mt-6 border-t border-slate-800 pt-6">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
-                <History size={12} /> {t('authors.detail.temporalActivity')}
-            </h4>
-            <div className="space-y-2">
-                {timeline.map((entry, index) => (
-                    <div key={`${entry.year}-${index}`} className="rounded-lg border border-slate-800 bg-slate-900/40 p-3">
-                        <div className="text-[10px] font-mono text-accent-cyan mb-1">{entry.year}</div>
-                        <div className="text-sm text-slate-200 mb-1">{entry.event}</div>
-                        <div className="text-xs text-slate-400">{entry.significance}</div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
-
-const RelatedMediaCarousel: React.FC = () => {
-    const { relatedMedia, language, t } = useAuthorDetail();
-    const navigate = useNavigate();
-
-    if (!relatedMedia.length) return null;
-
-    return (
-        <Card className="p-6 border-slate-800 bg-slate-900/50">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-4">{t('authors.detail.relatedMedia')}</h4>
-            <div className="flex gap-3 overflow-x-auto pb-2">
-                {relatedMedia.map((item) => (
-                    <button
-                        key={item.id}
-                        onClick={() => navigate(`/media/${item.id}`)}
-                        className="min-w-[240px] max-w-[240px] rounded-lg border border-slate-800 bg-slate-950 overflow-hidden text-left hover:border-accent-purple/50 transition-colors"
-                    >
-                        <img src={item.imageUrl} alt={`Medienbezug: ${item.title}`} className="h-28 w-full object-cover opacity-80" />
-                        <div className="p-3">
-                            <div className="text-sm font-bold text-white line-clamp-1">{item.title}</div>
-                            <div className="text-[10px] text-slate-500 font-mono mt-1">{item.type} · {item.year}</div>
-                            <p className="text-xs text-slate-400 line-clamp-2 mt-2">
-                                {pickLocalized(language, item.satiricalPreviewDe || item.descriptionDe, item.satiricalPreviewEn || item.descriptionEn)}
-                            </p>
-                        </div>
-                    </button>
-                ))}
-            </div>
-        </Card>
-    );
-};
 
 // --- 3. Main Sections ---
 
@@ -130,7 +70,7 @@ const DetailContent: React.FC = () => {
             <div className="lg:col-span-4 space-y-6">
                 <Card className="p-0 bg-slate-900 border-slate-800 overflow-hidden relative group">
                     <div className="h-64 overflow-hidden relative">
-                        <img src={author.imageUrl} alt={`Porträt von ${author.name}`} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                        <img src={author.imageUrl} alt="" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
                         <div className="absolute bottom-4 left-4 right-4">
                             <div className="flex items-center justify-between">
@@ -140,23 +80,16 @@ const DetailContent: React.FC = () => {
                         </div>
                     </div>
                     <div className="p-6 space-y-6 relative bg-slate-900">
-                        <div className="flex justify-between items-center pb-4 border-b border-slate-800">
-                            <span className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2"><Zap size={14} className="text-yellow-500"/> {t('authors.detail.influence')}</span>
-                            <div className="text-2xl font-black text-white font-display">{author.influenceLevel} <span className="text-sm text-slate-600 font-mono">/100</span></div>
-                        </div>
-                        
                         <div>
                             <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2"><Book size={12}/> {t('authors.works')}</h4>
                             <ul className="space-y-2">
-                                {author.notableWorks.map((work, i) => (
+                                {author.keyWorks.map((work, i) => (
                                     <li key={i} className="text-sm text-slate-300 pl-3 border-l-2 border-slate-700 hover:border-accent-cyan hover:text-white transition-colors cursor-default py-1">
                                         {work}
                                     </li>
                                 ))}
                             </ul>
                         </div>
-                        
-                        <TimelineVisualizer timeline={author.timeline} />
                     </div>
                 </Card>
             </div>
@@ -165,13 +98,14 @@ const DetailContent: React.FC = () => {
             <div className="lg:col-span-8">
                 <div className="space-y-6 animate-fade-in">
                         <Card className="p-4 border-yellow-700/40 bg-yellow-950/20">
+                            <p className="text-xs text-yellow-200 mb-2">{t('authors.detail.unreviewed')}</p>
                             <p className="text-xs text-yellow-200">{pickLocalized(language, author.disclaimerDe, author.disclaimerEn)}</p>
                         </Card>
                         <Card variant="glass" className="p-8">
                             <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none"><Globe size={120} /></div>
                             <h3 className="text-lg font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2"><User size={20} className="text-accent-cyan"/> {t('authors.detail.profileSummary')}</h3>
                             <div className="prose prose-invert max-w-none text-slate-300 leading-loose font-sans text-base">
-                                <p className="whitespace-pre-line">{pickLocalized(language, author.fullBioDe || author.fullBio, author.fullBioEn || author.fullBio)}</p>
+                                <p className="whitespace-pre-line">{pickLocalized(language, author.bioDe, author.bioEn)}</p>
                             </div>
                         </Card>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -185,44 +119,6 @@ const DetailContent: React.FC = () => {
                                 <Button variant="secondary" size="sm" icon={<Search size={14} />} className="text-xs" onClick={onSearchRelated}>{t('authors.detail.searchDatabaseForAuthor')}</Button>
                             </Card>
                         </div>
-                        <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.coreClaims')}</h4>
-                            <ul className="space-y-2 text-sm text-slate-300">
-                                {author.keyClaims.map((claim, index) => <li key={index} className="pl-3 border-l border-slate-700">{claim}</li>)}
-                            </ul>
-                        </Card>
-                        <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.impactControversies')}</h4>
-                            <ul className="space-y-2 text-sm text-slate-300">
-                                {author.controversiesAndDebunkings.map((item, index) => <li key={index} className="pl-3 border-l border-slate-700">{item}</li>)}
-                            </ul>
-                        </Card>
-                        <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.learningInsights')}</h4>
-                            <p className="text-sm text-slate-300 leading-relaxed">{author.educationalInsights}</p>
-                        </Card>
-                        <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.influenceMetrics')}</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-300">
-                                <div><span className="text-slate-500">{t('authors.detail.platforms')}</span> {author.influenceMetrics.mainPlatforms.join(', ')}</div>
-                                <div><span className="text-slate-500">{t('authors.detail.peakReach')}</span> {author.influenceMetrics.peakReach}</div>
-                                <div><span className="text-slate-500">{t('authors.detail.audience')}</span> {author.influenceMetrics.estimatedAudience}</div>
-                                <div><span className="text-slate-500">{t('authors.detail.peakYear')}</span> {author.influenceMetrics.peakYear || t('authors.detail.notAvailable')}</div>
-                            </div>
-                        </Card>
-                        <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.factCheckLearning')}</h4>
-                            <p className="text-sm text-slate-300 mb-3">{pickLocalized(language, author.factCheckNoteDe, author.factCheckNoteEn)}</p>
-                            <p className="text-xs text-slate-400 mb-2">{pickLocalized(language, author.whyItSpreadsDe, author.whyItSpreadsEn)}</p>
-                            <p className="text-xs text-accent-cyan">{pickLocalized(language, author.learningPromptDe, author.learningPromptEn)}</p>
-                        </Card>
-                        <Card className="p-6 border-slate-800 bg-slate-900/50">
-                            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.sources')}</h4>
-                            <ul className="space-y-2 text-sm text-slate-300">
-                                {author.sources.map((source, index) => <li key={index} className="pl-3 border-l border-slate-700">{source}</li>)}
-                            </ul>
-                        </Card>
-                        <RelatedMediaCarousel />
                 </div>
             </div>
         </div>

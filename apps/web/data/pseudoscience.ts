@@ -45,7 +45,6 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     popularity: 79,
     originYear: '2000er (Hancock)',
     tags: ['Archäologie', 'Graham Hancock', 'Atlantis', 'Komet', 'Göbekli Tepe', 'Younger Dryas', 'Randall Carlson', 'Black Mat'],
-    videoUrl: 'https://www.youtube.com/watch?v=l78s2s7xDwU',
     relatedIds: ['t10', 't12', 't19', 't51', 't56', 't50', 't39']
   },
   {
@@ -57,7 +56,6 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     popularity: 38,
     originYear: '1970er',
     tags: ['Physik', 'Velikovsky', 'Plasma', 'Kosmologie', 'Immanuel Velikovsky', 'Thunderbolts Project', 'Z-Pinch'],
-    videoUrl: 'https://www.youtube.com/watch?v=2g3Yc7g7gEw',
     relatedIds: ['t11', 't50', 't56']
   },
   {
@@ -69,7 +67,6 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     popularity: 88,
     originYear: '1968 (Däniken)',
     tags: ['Aliens', 'Pyramiden', 'Erich von Däniken', 'Geschichte', 'Nazca', 'Moai', 'Baalbek', 'Göbekli Tepe', 'Giorgio Tsoukalos'],
-    videoUrl: 'https://www.youtube.com/watch?v=k3t1q6Z7w7o',
     relatedIds: ['t3', 't11', 't17', 't51', 't39', 't50', 't66']
   },
   {
@@ -196,7 +193,6 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     popularity: 79,
     originYear: '2000s (Hancock)',
     tags: ['Archaeology', 'Graham Hancock', 'Atlantis', 'Comet', 'Göbekli Tepe', 'Younger Dryas', 'Randall Carlson', 'Black Mat'],
-    videoUrl: 'https://www.youtube.com/watch?v=l78s2s7xDwU',
     relatedIds: ['t10', 't12', 't19', 't51', 't56', 't50', 't39']
   },
   {
@@ -208,7 +204,6 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     popularity: 38,
     originYear: '1970s',
     tags: ['Physics', 'Velikovsky', 'Plasma', 'Cosmology', 'Immanuel Velikovsky', 'Thunderbolts Project', 'Z-Pinch'],
-    videoUrl: 'https://www.youtube.com/watch?v=2g3Yc7g7gEw',
     relatedIds: ['t11', 't50', 't56']
   },
   {
@@ -220,7 +215,6 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     popularity: 88,
     originYear: '1968 (Däniken)',
     tags: ['Aliens', 'Pyramids', 'Erich von Däniken', ' History', 'Nazca', 'Moai', 'Baalbek', 'Göbekli Tepe', 'Giorgio Tsoukalos'],
-    videoUrl: 'https://www.youtube.com/watch?v=k3t1q6Z7w7o',
     relatedIds: ['t3', 't11', 't17', 't51', 't39', 't50', 't66']
   },
   {

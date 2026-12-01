@@ -44,7 +44,6 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
     popularity: 58,
     originYear: '1994',
     tags: ['Hologramme', 'Religion', 'NWO', 'NASA', 'Serge Monast', 'False Messiah', 'HAARP', 'Alien Invasion'],
-    videoUrl: 'https://www.youtube.com/watch?v=rK0K9X9_Z9M',
     relatedIds: ['t5', 't2', 't6', 't21', 't39', 't13', 't19']
   },
   {
@@ -111,7 +110,6 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
     popularity: 65,
     originYear: '1872',
     tags: ['Elite', 'Okkultismus', 'Rituale', 'Kalifornien', 'Alex Jones', 'Owl', 'Manhattan Project', 'Richard Nixon'],
-    videoUrl: 'https://www.youtube.com/watch?v=F2E_HJ9yljk',
     relatedIds: ['t5', 't30', 't34', 't35', 't43']
   },
   {
@@ -214,7 +212,6 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
     popularity: 58,
     originYear: '1994',
     tags: ['Holograms', 'Religion', 'NWO', 'NASA', 'Serge Monast', 'False Messiah', 'HAARP', 'Alien Invasion'],
-    videoUrl: 'https://www.youtube.com/watch?v=rK0K9X9_Z9M',
     relatedIds: ['t5', 't2', 't6', 't21', 't39', 't13', 't19']
   },
   {
@@ -281,7 +278,6 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
     popularity: 65,
     originYear: '1872',
     tags: ['Elite', 'Occultism', 'Rituals', 'California', 'Alex Jones', 'Owl', 'Manhattan Project', 'Richard Nixon'],
-    videoUrl: 'https://www.youtube.com/watch?v=F2E_HJ9yljk',
     relatedIds: ['t5', 't30', 't34', 't35', 't43']
   },
   {

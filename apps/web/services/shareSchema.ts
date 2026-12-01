@@ -14,6 +14,8 @@ export const MAX_TITLE = 200;
 export const MAX_SUMMARY = 4000;
 
 const USER_THEORY_ID = /^custom_[A-Za-z0-9]{1,32}$/;
+/** Links do not carry the id of a user theory: it has no meaning elsewhere and, after an import, any form. */
+export const SHARED_USER_THEORY_ID = 'custom_shared';
 
 const content = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
@@ -45,10 +47,11 @@ export interface SharePayload {
 const FORBIDDEN_KEYS = ['__proto__', 'constructor', 'prototype'];
 
 export function validateSharePayload(data: unknown): SharePayload | null {
-  // Zod drops some of these keys silently; a link that carries them is not one of ours.
-  if (typeof data !== 'object' || data === null || Object.keys(data).some((key) => FORBIDDEN_KEYS.includes(key))) return null;
   const result = Payload.safeParse(data);
-  return result.success ? result.data : null;
+  if (!result.success) return null;
+  // Zod drops some of these keys silently; a link that carries them is not one of ours.
+  const keys = Object.keys(data as object);
+  return keys.some((key) => FORBIDDEN_KEYS.includes(key)) ? null : result.data;
 }
 
 export type SharedContent =

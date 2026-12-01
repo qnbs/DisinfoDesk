@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { HashRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import settingsReducer from '@/store/slices/settingsSlice';
@@ -10,10 +11,13 @@ import de from '@/locales/de/shared.json';
 import en from '@/locales/en/shared.json';
 
 const store = configureStore({ reducer: { settings: settingsReducer } });
-const open = (payload: unknown) => {
+const goTo = (payload: unknown) => {
   const text = typeof payload === 'string' ? payload : JSON.stringify(payload);
   window.location.hash = `#/shared?data=${Buffer.from(text).toString('base64url')}`;
-  return render(<Provider store={store}><SharedView /></Provider>);
+};
+const open = (payload: unknown) => {
+  goTo(payload);
+  return render(<Provider store={store}><HashRouter><SharedView /></HashRouter></Provider>);
 };
 const forged = {
   version: 2, id: 'custom_1a2b3c4d', lang: 'en',
@@ -38,6 +42,16 @@ describe.each([['de', de], ['en', en]] as const)('SharedView (%s)', (language, s
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(strings.userTitle);
     expect(screen.queryAllByRole('button')).toEqual([]);
     expect(document.body.textContent).not.toMatch(/ONLINE|VERIFIED\b/);
+  });
+
+  it('follows a change of the link instead of keeping the content of the previous one', async () => {
+    open(forged);
+    goTo({ ...forged, title: 'Second link' });
+    await waitFor(() => expect(screen.getByText('Second link')).toBeTruthy());
+    expect(document.body.textContent).not.toContain(forged.title);
+    goTo('{');
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    expect(document.body.textContent).not.toContain('Second link');
   });
 
   it('renders free text as text: no links, no markup', () => {

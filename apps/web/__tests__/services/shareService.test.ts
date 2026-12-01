@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { copyShareLink, generateShareLink, isSharedView, parseShareLink } from '../../services/shareService';
+import { copyShareLink, generateShareLink, parseShareLink } from '../../services/shareService';
 import { MAX_ENCODED_LENGTH, resolveShared } from '../../services/shareSchema';
 import { getStaticTheories } from '../../utils/theoryCatalog';
 
@@ -31,7 +31,14 @@ describe('generating links', () => {
 
   it('shares the text of a user theory', () => {
     const link = generateShareLink({ ...own, isUserCreated: true });
-    expect(decode(link)).toEqual(own);
+    expect(decode(link)).toEqual({ ...own, id: 'custom_shared' });
+  });
+
+  // Imported theories may have any id, even one of the catalog.
+  it.each(['user-custom', 'x'.repeat(100), 'ä ö', catalog.id])('shares an imported theory with the id %s', (id) => {
+    const link = generateShareLink({ ...own, id, isUserCreated: true });
+    setHash(link.slice(link.indexOf('#')));
+    expect(resolveShared(parseShareLink()!)).toEqual({ kind: 'user', title: own.title, summary: own.summary });
   });
 
   it('round-trips Unicode and long text without exhausting the argument limit', () => {
@@ -45,6 +52,12 @@ describe('generating links', () => {
     const link = generateShareLink({ ...own, title: 't'.repeat(500), summary: char.repeat(9000), isUserCreated: true });
     setHash(link.slice(link.indexOf('#')));
     expect(parseShareLink()).not.toBeNull();
+    expect(link + decode(link).title + decode(link).summary).not.toContain('\uFFFD');
+  });
+
+  it('does not cut an emoji in half', () => {
+    const link = generateShareLink({ ...own, title: `a${'🙂'.repeat(200)}`, isUserCreated: true });
+    expect(decode(link).title).toBe(`a${'🙂'.repeat(99)}`);
   });
 });
 
@@ -112,13 +125,6 @@ describe('resolving what is shown', () => {
 
   it.each(['t999999', 'report-1', 'm1', 'a1'])('shows nothing for the id %s, even with text', (id) => {
     expect(resolveShared({ ...own, id })).toBeNull();
-  });
-});
-
-describe('isSharedView', () => {
-  it.each([['#/shared?data=abc', true], ['#/archive', false]])('%s: %s', (hash, expected) => {
-    setHash(hash);
-    expect(isSharedView()).toBe(expected);
   });
 });
 

@@ -3,7 +3,7 @@
  * What a link may contain and how it is shown: see shareSchema.ts.
  */
 import type { Language } from '../types';
-import { MAX_ENCODED_LENGTH, MAX_SUMMARY, MAX_TITLE, validateSharePayload, type SharePayload } from './shareSchema';
+import { MAX_ENCODED_LENGTH, MAX_SUMMARY, MAX_TITLE, SHARED_USER_THEORY_ID, validateSharePayload, type SharePayload } from './shareSchema';
 
 function toBase64Url(text: string): string {
   // One character at a time: spreading a long array exceeds the argument limit.
@@ -18,6 +18,9 @@ function fromBase64Url(encoded: string): string {
   return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
 }
 
+/** Cuts text without leaving half of a surrogate pair, such as half an emoji. */
+const cut = (text: string, length: number) => text.slice(0, length).replace(/[\uD800-\uDBFF]$/, '');
+
 interface ShareSource {
   id: string;
   lang: Language;
@@ -30,32 +33,28 @@ interface ShareSource {
 export function generateShareLink({ id, lang, title, summary, isUserCreated }: ShareSource): string {
   const payload: SharePayload = { version: 2, id, lang };
   if (isUserCreated) {
-    payload.title = title.trim().slice(0, MAX_TITLE);
-    payload.summary = (summary ?? '').trim().slice(0, MAX_SUMMARY);
+    payload.id = SHARED_USER_THEORY_ID;
+    payload.title = cut(title.trim(), MAX_TITLE);
+    payload.summary = cut((summary ?? '').trim(), MAX_SUMMARY);
   }
   let encoded = toBase64Url(JSON.stringify(payload));
   // Characters take up to six bytes; a link that is too long would be refused when opened.
   while (encoded.length > MAX_ENCODED_LENGTH && payload.summary) {
-    payload.summary = payload.summary.slice(0, Math.floor(payload.summary.length * 0.8));
+    payload.summary = cut(payload.summary, Math.floor(payload.summary.length * 0.8));
     encoded = toBase64Url(JSON.stringify(payload));
   }
   return `${window.location.origin}${window.location.pathname}#/shared?data=${encoded}`;
 }
 
-/** The validated payload of the current URL, or null if there is none or it is invalid. */
-export function parseShareLink(): SharePayload | null {
-  const encoded = /[?&]data=([A-Za-z0-9_-]+)$/.exec(window.location.hash)?.[1];
+/** The validated payload of a URL hash or query, or null if there is none or it is invalid. */
+export function parseShareLink(source = window.location.hash): SharePayload | null {
+  const encoded = /[?&]data=([A-Za-z0-9_-]+)$/.exec(source)?.[1];
   if (!encoded || encoded.length > MAX_ENCODED_LENGTH) return null;
   try {
     return validateSharePayload(JSON.parse(fromBase64Url(encoded)));
   } catch {
     return null;
   }
-}
-
-/** True for URLs of the shared view. */
-export function isSharedView(): boolean {
-  return window.location.hash.includes('/shared?data=');
 }
 
 // ── Copy share link to clipboard ──

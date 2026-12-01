@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { parseShareLink } from '@/services/shareService';
 import { resolveShared, type SharedContent } from '@/services/shareSchema';
 import { PageFrame, Card } from './ui/Common';
@@ -67,10 +68,11 @@ const ForeignText: React.FC<{ content: Extract<SharedContent, { kind: 'user' }> 
 };
 
 export const SharedView: React.FC = () => {
+  const { search } = useLocation();
   const content = useMemo(() => {
-    const payload = parseShareLink();
+    const payload = parseShareLink(search);
     return payload && resolveShared(payload);
-  }, []);
+  }, [search]);
 
   return (
     <PageFrame>

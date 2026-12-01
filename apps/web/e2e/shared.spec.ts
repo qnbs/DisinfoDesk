@@ -1,5 +1,6 @@
 /** A forged link must not be able to speak for DisinfoDesk (F-02). */
 import { expect, test } from '@playwright/test';
+import { PSEUDOSCIENCE_THEORIES_EN } from '../data/pseudoscience';
 import { dismissOnboarding } from './onboarding';
 
 const link = (payload: unknown) => `#/shared?data=${Buffer.from(JSON.stringify(payload)).toString('base64url')}`;
@@ -22,8 +23,10 @@ test.describe('shared links', () => {
   });
 
   test('a catalog id shows the bundled entry', async ({ page, baseURL }) => {
-    await page.goto(`${baseURL}${link({ ...forged, id: 't1' })}`);
-    await expect(page.locator('#main-content h1').first()).toBeVisible();
+    const entry = PSEUDOSCIENCE_THEORIES_EN.find(({ id }) => id === 't1')!;
+    await page.goto(`${baseURL}${link({ ...forged, id: entry.id })}`);
+    await expect(page.locator('#main-content h1').first()).toHaveText(entry.title);
+    await expect(page.locator('#main-content')).toContainText(entry.shortDescription);
     await expect(page.locator('body')).not.toContainText('FAKE');
   });
 

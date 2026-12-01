@@ -26,8 +26,16 @@ describe('settings migration v3 to v4', () => {
     expect(migrateSettingsV3ToV4(state)).toBe(state);
   });
 
-  it('repairs an unknown provider', () => {
-    expect(migrate({ aiProvider: 'openai', aiModelVersion: 'x' }).config).toMatchObject({ aiProvider: 'gemini' });
+  it.each(['openai', 'toString', '__proto__', 'constructor', '', null, 7])('repairs the unknown provider %j', (aiProvider) => {
+    for (const aiModelVersion of ['x', '']) {
+      expect(migrate({ aiProvider, aiModelVersion }).config).toMatchObject({ aiProvider: 'gemini' });
+    }
+  });
+
+  it('does not claim a replacement if only the provider was repaired', () => {
+    const { config, logs } = migrate({ aiProvider: 'openai', aiModelVersion: 'gemini-3.8-flash' });
+    expect(config).toMatchObject({ aiProvider: 'gemini', aiModelVersion: 'gemini-3.8-flash' });
+    expect(logs).toEqual([]);
   });
 
   it('keeps at most 50 log entries', () => {

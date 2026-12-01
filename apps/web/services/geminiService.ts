@@ -8,6 +8,8 @@ import {
 import {
   DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, acceptsEffort, effortFor, resolveModel,
 } from '../config/aiModels';
+import { mustBeReported } from '../utils/providerErrors';
+import { assertComplete, type GeminiEnd } from './providerMessages';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardService';
@@ -36,10 +38,6 @@ const THINKING_LEVELS = { low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, 
  */
 const thinkingFor = (model: string, budget?: number) =>
   acceptsEffort(model) ? { thinkingConfig: { thinkingLevel: THINKING_LEVELS[effortFor(budget)] } } : {};
-
-/** A model that does not exist must be named as the cause, not hidden behind a fallback. */
-const isNamedCause = ({ message = '' }: Error) =>
-  ['MISSING_GEMINI_API_KEY', 'RATE_LIMIT', 'PROVIDER_MODEL_NOT_FOUND'].some((code) => message.includes(code));
 
 const withModelCause = (error: unknown) =>
   (error as { status?: number }).status === 404 ? new Error('PROVIDER_MODEL_NOT_FOUND') : (error as Error);
@@ -160,6 +158,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
       }
     });
 
+    assertComplete(response);
     const responseText = response.text || "{}";
 
     // Track cost
@@ -214,7 +213,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
   } catch (error) {
     // Local fallback when API fails
     const err = withModelCause(error);
-    if (isNamedCause(err)) {
+    if (mustBeReported(err)) {
       throw err; // Don't fallback for config errors
     }
     
@@ -286,8 +285,11 @@ export const enhanceTheoryContent = async (
             responseMimeType: schema ? "application/json" : "text/plain",
             responseSchema: schema
         }
+    }).catch((error: unknown) => {
+        throw withModelCause(error);
     });
 
+    assertComplete(response);
     const responseText = response.text || "";
     trackCost('gemini', DEFAULT_MODELS.gemini, prompt, responseText, `enhance-${mode}`);
 
@@ -338,10 +340,12 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
       config: { 
         safetySettings: SAFETY_SETTINGS,
         responseMimeType: "application/json",
-        responseSchema: schema
+        responseSchema: schema,
+        ...thinkingFor(model, configOverride?.thinkingBudget)
       }
     });
 
+    assertComplete(response);
     const responseText = response.text || '{}';
     trackCost('gemini', model, prompt, responseText, 'analyzeMedia');
 
@@ -403,12 +407,13 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
       }
     });
     
+    assertComplete(response);
     const responseText = response.text || '{}';
     trackCost('gemini', DEFAULT_MODELS.gemini, prompt, responseText, 'generateSatire');
     return validateSatireResponse(JSON.parse(responseText));
   } catch (error) {
     const err = withModelCause(error);
-    if (isNamedCause(err)) {
+    if (mustBeReported(err)) {
       throw err;
     }
     if (import.meta.env.DEV) {
@@ -442,6 +447,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
     });
 
     trackCost('gemini', GEMINI_IMAGE_MODEL, prompt, '(image)', 'generateImage');
+    assertComplete(response);
 
     for (const part of response.candidates?.[0]?.content?.parts || []) {
       if (part.inlineData) {
@@ -584,15 +590,19 @@ export const streamChatWithSkeptic = async function* (
 
     const result = await chatSession.sendMessageStream({ message: guardedMessage.sanitized });
     let fullResponse = '';
+    let end: GeminiEnd = {};
     for await (const chunk of result) {
-        const sanitizedChunk = validateChatResponse(chunk.text);
-        fullResponse += chunk.text || '';
-        yield sanitizedChunk;
+        end = chunk;
+        // The last chunk often carries only the reason of the end; its missing text is not a missing answer.
+        if (!chunk.text) continue;
+        fullResponse += chunk.text;
+        yield validateChatResponse(chunk.text);
     }
     trackCost('gemini', modelName, message, fullResponse, 'chat');
+    assertComplete(end);
   } catch (error) {
     const err = withModelCause(error);
-    if (isNamedCause(err)) {
+    if (mustBeReported(err)) {
       throw err;
     }
     if (import.meta.env.DEV) {

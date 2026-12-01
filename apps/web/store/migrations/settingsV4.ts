@@ -9,7 +9,7 @@ interface SettingsV3 {
   logs?: SystemLog[];
 }
 
-const isProvider = (value: unknown): value is AIProvider => typeof value === 'string' && value in DEFAULT_MODELS;
+const isProvider = (value: unknown): value is AIProvider => typeof value === 'string' && Object.hasOwn(DEFAULT_MODELS, value);
 
 /**
  * Settings persist migration: v3 to v4. Replaces a stored model that its provider no longer lists
@@ -26,16 +26,17 @@ export function migrateSettingsV3ToV4(persisted: PersistedState): PersistedState
   const aiModelVersion = resolveModel(aiProvider, config.aiModelVersion);
   if (aiModelVersion === config.aiModelVersion && aiProvider === config.aiProvider) return state;
 
-  const entry: SystemLog = {
+  const replaced: SystemLog = {
     id: MODEL_REPLACED_LOG_ID,
     timestamp: new Date().toLocaleTimeString(),
     message: translate('settings.neural.modelReplaced', { from: config.aiModelVersion, to: aiModelVersion }, language),
     type: 'warning',
   };
+  const notes = aiModelVersion === config.aiModelVersion ? [] : [replaced];
   const migrated: typeof state = {
     ...state,
     config: { ...config, aiProvider, aiModelVersion },
-    logs: [...logs, entry].slice(-50),
+    logs: [...logs, ...notes].slice(-50),
   };
   return migrated;
 }

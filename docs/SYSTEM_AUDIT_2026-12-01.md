@@ -52,7 +52,7 @@ On 2026-12-01 the pull requests #253, #254, #256–#259, #266, #277–#282 fixed
 | F-19 Build hygiene | P2 | CONFIRMED | visualizer in every build, service worker in development, `__dirname` | #226, #235 |
 | F-20 CSP | P2 | CONFIRMED | `api.openai.com` is allowed without a provider. Ollama from the Pages build: UNKNOWN, needs a manual test | #217, #206 |
 | F-21 Branches | P2 | CONFIRMED | 7 merged and 4 older agent branches; automatic deletion is enabled since 2026-12-01. Nothing is deleted without approval | #244 |
-| F-22 i18n, file size | P2 | CONFIRMED | `SharedView.tsx`: FIXED (WP-1); `authors.ts` 880, `DebunkChat.tsx` 796, `TheoryEditor.tsx` 743 lines | #225, #196 |
+| F-22 i18n, file size | P2 | CONFIRMED | `SharedView.tsx`: FIXED (WP-1); `authors.ts`: FIXED (#285, 880 to 358 lines); `DebunkChat.tsx` 796, `TheoryEditor.tsx` 743 lines | #225, #196 |
 | F-23 Strategic backlog | P3 | open | signing, updater, MSI/RPM, screen readers, Firefox and Safari | #214, #222, #230 |
 | F-24 Thematic balance | P1 | PARTIAL | see below | #139, #157, #160, #165, #198, #220 |
 | F-25 Settings without effect | P1 | CONFIRMED (new) | 27 stored settings have no consumer outside the settings page, among them `incognitoMode`, `safetyLevel`, `telemetryEnabled`, `autoBackup`, `enableGrounding`, `topK`, `topP`, both penalties and `maxOutputTokens`. The chat shows "ENCRYPTED" and "AES-256" while it sends text to a provider. Switches that do nothing make false promises, above all about privacy | #202, #174, #166 |

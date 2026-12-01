@@ -61,8 +61,29 @@ export function openAIBody(
   };
 }
 
-export function openAIText(data: { choices?: { message?: { content?: string } }[] }): string {
-  return data.choices?.[0]?.message?.content ?? '';
+interface OpenAIResponse {
+  choices?: { message?: { content?: string | null; refusal?: string | null } }[];
+}
+
+export function openAIText({ choices = [] }: OpenAIResponse): string {
+  const message = choices[0]?.message;
+  if (message?.refusal) throw new Error('PROVIDER_REFUSED');
+  return message?.content ?? '';
+}
+
+/** The parts of a Gemini answer, or of a chunk of it, that say whether it is complete. */
+export interface GeminiEnd {
+  candidates?: { finishReason?: string }[];
+  promptFeedback?: { blockReason?: string };
+}
+
+const COMPLETE = [undefined, 'STOP', 'FINISH_REASON_UNSPECIFIED'];
+
+/** The SDK returns the text of blocked and cut-off answers like any other; it must not count as a result. */
+export function assertComplete({ candidates = [], promptFeedback }: GeminiEnd): void {
+  const reason = candidates[0]?.finishReason;
+  if (reason === 'MAX_TOKENS') throw new Error('PROVIDER_TRUNCATED');
+  if (promptFeedback?.blockReason || !COMPLETE.includes(reason)) throw new Error('PROVIDER_REFUSED');
 }
 
 interface ModelList {

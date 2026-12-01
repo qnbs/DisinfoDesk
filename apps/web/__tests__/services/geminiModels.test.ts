@@ -11,9 +11,9 @@ vi.mock('@google/genai', async (original) => ({
 }));
 vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { getApiKey: vi.fn().mockResolvedValue('test-key') } }));
 vi.mock('../../services/dbService', () => ({
-  dbService: new Proxy({}, { get: () => vi.fn().mockResolvedValue(null) }),
+  dbService: new Proxy({}, { get: (_, name) => (String(name).startsWith('save') ? saved : vi.fn().mockResolvedValue(null)) }),
 }));
-const local = vi.hoisted(() => vi.fn());
+const { local, saved } = vi.hoisted(() => ({ local: vi.fn(), saved: vi.fn() }));
 vi.mock('../../services/localFallbackService', () => ({ analyzeTheoryLocally: local, generateSatireLocally: local, chatLocally: local }));
 
 import {
@@ -43,6 +43,7 @@ const calls: Record<string, () => Promise<unknown>> = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  saved.mockResolvedValue(undefined);
   generateContent.mockResolvedValue(reply({ title: 'T', content: 'C', tags: ['a'] }));
 });
 
@@ -58,6 +59,11 @@ describe('requests to Gemini', () => {
 
   it('turns the stored budget into a documented level', async () => {
     await analyzeTheoryWithGemini(theory, 'en', { thinkingBudget: 8192, forceRefresh: true });
+    expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
+  });
+
+  it('uses the effort for media as well', async () => {
+    await analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { thinkingBudget: 8192, forceRefresh: true });
     expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
   });
 
@@ -98,7 +104,7 @@ describe('requests to Gemini', () => {
 describe('a model that does not exist', () => {
   const missing = Object.assign(new Error('not found'), { status: 404 });
 
-  it.each(['analysis', 'media', 'satire', 'image'])('%s names the cause and does not fall back', async (name) => {
+  it.each(['analysis', 'media', 'satire', 'image', 'tags'])('%s names the cause and does not fall back', async (name) => {
     generateContent.mockRejectedValue(missing);
     await expect(calls[name]()).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
     expect(local).not.toHaveBeenCalled();
@@ -113,3 +119,42 @@ describe('a model that does not exist', () => {
     expect(local).not.toHaveBeenCalled();
   });
 });
+
+describe('answers that are not complete', () => {
+  const part = JSON.stringify({ title: 'T', content: 'C', tags: ['a'], fullDescription: 'Part' });
+  const answer = (finishReason?: string, blockReason?: string) => ({
+    text: part, candidates: [{ finishReason }], promptFeedback: blockReason ? { blockReason } : undefined,
+  });
+
+  describe.each(Object.keys(calls))('%s', (name) => {
+    it.each([
+      ['MAX_TOKENS', undefined, 'PROVIDER_TRUNCATED'],
+      ['SAFETY', undefined, 'PROVIDER_REFUSED'],
+      ['RECITATION', undefined, 'PROVIDER_REFUSED'],
+      ['PROHIBITED_CONTENT', undefined, 'PROVIDER_REFUSED'],
+      [undefined, 'SAFETY', 'PROVIDER_REFUSED'],
+    ])('is not accepted after %s / %s, not stored and not replaced', async (finish, block, error) => {
+      generateContent.mockResolvedValue(answer(finish, block));
+      await expect(calls[name]()).rejects.toThrow(error);
+      expect(local).not.toHaveBeenCalled();
+      expect(saved).not.toHaveBeenCalled();
+    });
+
+    it.each(['STOP', 'FINISH_REASON_UNSPECIFIED', undefined])('is accepted after %s', async (finish) => {
+      generateContent.mockResolvedValue(answer(finish));
+      await expect(calls[name]()).resolves.not.toThrow();
+    });
+  });
+
+  it.each([['MAX_TOKENS', 'PROVIDER_TRUNCATED'], ['SAFETY', 'PROVIDER_REFUSED']])('chat reports %s after the text', async (finishReason, error) => {
+    resetChatSession();
+    createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Part' }, { text: '', candidates: [{ finishReason }] }] });
+    let text = '';
+    await expect(async () => {
+      for await (const chunk of streamChatWithSkeptic([], 'hello', 'en')) text += chunk;
+    }).rejects.toThrow(error);
+    expect(text).toBe('Part');
+    expect(local).not.toHaveBeenCalled();
+  });
+});
+

@@ -39,6 +39,11 @@ describe('OpenAI-compatible providers', () => {
   it('reads the answer', () => {
     expect(openAIText({ choices: [{ message: { content: 'x' } }] })).toBe('x');
     expect(openAIText({})).toBe('');
+    expect(openAIText({ choices: [{ message: { content: 'x', refusal: null } }] })).toBe('x');
+  });
+
+  it('does not pass off a refusal as an answer', () => {
+    expect(() => openAIText({ choices: [{ message: { content: null, refusal: 'I cannot help' } }] })).toThrow('PROVIDER_REFUSED');
   });
 });
 

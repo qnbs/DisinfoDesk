@@ -8,22 +8,46 @@ export class CryptoGuard {
   private readonly keyStore = 'keys';
   private readonly masterKeyId = 'master_encryption_key';
 
-  async init() {
+  private pendingInit: Promise<void> | null = null;
+
+  /** Concurrent callers share one initialization; otherwise each would create its own key. */
+  async init(): Promise<void> {
     if (this.key) return;
+    this.pendingInit ??= this.loadOrCreateKey().finally(() => {
+      this.pendingInit = null;
+    });
+    return this.pendingInit;
+  }
 
+  private async loadOrCreateKey(): Promise<void> {
     const db = await this.openKeyDB();
-    const existingKey = await this.loadKey(db);
+    this.key = (await this.loadKey(db)) ?? (await this.createKey(db));
+  }
 
-    if (existingKey) {
-      this.key = existingKey;
-    } else {
-      this.key = await window.crypto.subtle.generateKey(
-        { name: CRYPTO_ALGO, length: 256 },
-        true,
-        ['encrypt', 'decrypt']
-      );
-      await this.saveKey(db, this.key);
-    }
+  /** Get-or-put in a single transaction, so that concurrent tabs agree on one key. */
+  private async createKey(db: IDBDatabase): Promise<CryptoKey> {
+    const candidate = await window.crypto.subtle.generateKey(
+      { name: CRYPTO_ALGO, length: 256 },
+      true,
+      ['encrypt', 'decrypt']
+    );
+    const jwk = await window.crypto.subtle.exportKey('jwk', candidate);
+    const winner = await new Promise<JsonWebKey>((resolve, reject) => {
+      const store = db.transaction([this.keyStore], 'readwrite').objectStore(this.keyStore);
+      const existing = store.get(this.masterKeyId);
+      existing.onerror = () => reject(existing.error);
+      existing.onsuccess = () => {
+        if (existing.result) {
+          resolve(existing.result as JsonWebKey);
+          return;
+        }
+        const write = store.put(jwk, this.masterKeyId);
+        write.onsuccess = () => resolve(jwk);
+        write.onerror = () => reject(write.error);
+      };
+    });
+    if (winner === jwk) return candidate;
+    return window.crypto.subtle.importKey('jwk', winner, { name: CRYPTO_ALGO }, true, ['encrypt', 'decrypt']);
   }
 
   private async openKeyDB(): Promise<IDBDatabase> {

@@ -5,13 +5,15 @@ import { AppSettings, SystemLog } from '../types';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, addLog as reduxAddLog, setActiveTab as reduxSetActiveTab } from '../store/slices/settingsSlice';
 import { dbService } from '../services/dbService';
+import { persistor } from '../store/store';
 
 interface SettingsContextType {
   settings: AppSettings;
   updateSetting: <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => void;
   logs: SystemLog[];
   addLog: (message: string, type?: SystemLog['type']) => void;
-  clearData: () => Promise<void>;
+  /** Resolves to false when the user cancels; nothing is changed in that case. */
+  clearData: () => Promise<boolean>;
   exportData: () => Promise<void>;
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -37,6 +39,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     else document.documentElement.classList.remove('contrast-more');
   }, [settings]);
 
+  useEffect(() => {
+    dbService.setAutoCleanup(settings.autoClearCache);
+  }, [settings.autoClearCache]);
+
   const addLog = useCallback((message: string, type: SystemLog['type'] = 'info') => {
     dispatch(reduxAddLog({ message, type }));
   }, [dispatch]);
@@ -51,19 +57,21 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [dispatch]);
 
   const clearData = useCallback(async () => {
-    if (window.confirm('WARNING: This will wipe the ENTIRE Vault (IndexedDB). All saved chats, analyses, and settings will be lost. Proceed?')) {
-      // Clear data stores
-      await dbService.clear('analyses');
-      await dbService.clear('chats');
-      await dbService.clear('satires');
-      
-      // Clear Redux Persist store
-      await dbService.clear('app_state');
-      
-      // Force reload to reset memory state
-      window.location.reload();
+    if (!window.confirm('WARNING: This will wipe the ENTIRE Vault (IndexedDB). All saved chats, analyses, and settings will be lost. Proceed?')) return false;
+
+    // Stop redux-persist first, or it would write the current state back after the deletion.
+    persistor.pause();
+    try {
+      await dbService.clearAll();
+    } catch (error) {
+      persistor.persist();
+      addLog(`Vault could not be cleared: ${(error as Error).message}`, 'error');
+      return false;
     }
-  }, []);
+    // Force reload to reset memory state
+    window.location.reload();
+    return true;
+  }, [addLog]);
 
   const exportData = useCallback(async () => {
     const blob = await dbService.exportFullDatabase();

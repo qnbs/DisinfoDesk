@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** Every build ships these files; JavaScript notices are written by the build itself. */
+/** JavaScript notices are written by the build itself; only the desktop app contains Rust code. */
 const FILES = [
-  'THIRD-PARTY-JAVASCRIPT.txt', 'THIRD-PARTY-RUST.txt', 'workbox-MIT.txt',
-  'inter-OFL.txt', 'space-grotesk-OFL.txt', 'fira-code-OFL.txt',
-] as const;
+  'THIRD-PARTY-JAVASCRIPT.txt', 'workbox-MIT.txt', 'inter-OFL.txt', 'space-grotesk-OFL.txt', 'fira-code-OFL.txt',
+  ...(import.meta.env.MODE === 'desktop' ? ['THIRD-PARTY-RUST.txt'] : []),
+];
 
 type Content = { file: string; text: string } | null;
 

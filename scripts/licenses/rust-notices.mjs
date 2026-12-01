@@ -8,7 +8,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const target = join(root, 'apps/web/public/licenses/THIRD-PARTY-RUST.txt');
+const target = join(root, 'apps/web/licenses-desktop/THIRD-PARTY-RUST.txt');
 const LICENSE_FILE = /^(licen[cs]e|copying|notice|unlicense)([-._].*)?$/i;
 
 const metadata = JSON.parse(execFileSync(
@@ -17,14 +17,17 @@ const metadata = JSON.parse(execFileSync(
   { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
 ));
 
-/** Crates reachable through normal dependencies, on any platform. Build tools are not shipped. */
+const isMacro = ({ targets }) => targets.some(({ kind }) => kind.includes('proc-macro'));
+
+/** Crates reachable through normal dependencies, on any platform. Macros and build tools are not shipped. */
 function linkedCrates({ packages, resolve }) {
+  const byId = new Map(packages.map((crate) => [crate.id, crate]));
   const nodes = new Map(resolve.nodes.map((node) => [node.id, node]));
   const seen = new Set();
   const queue = [resolve.root];
   while (queue.length > 0) {
     const id = queue.pop();
-    if (seen.has(id)) continue;
+    if (seen.has(id) || isMacro(byId.get(id))) continue;
     seen.add(id);
     const normal = nodes.get(id).deps.filter(({ dep_kinds: kinds }) => kinds.some(({ kind }) => kind === null));
     queue.push(...normal.map(({ pkg }) => pkg));
@@ -44,10 +47,25 @@ function licenseTexts(manifestPath) {
     .sort((a, b) => a.localeCompare(b, 'en'));
 }
 
+/** Some crates ship no license file. Their stated license then applies with its standard text. */
+function standardText({ name, license, authors }) {
+  const id = ['MIT', 'BSD-3-Clause', 'MPL-2.0'].find((candidate) => license?.includes(candidate));
+  if (!id) throw new Error(`${name} has no license file, and there is no standard text for "${license}"`);
+  const holders = authors.map((author) => author.replace(/\s*<[^>]*>/, '')).filter(Boolean).join(', ');
+  const text = readFileSync(join(root, `scripts/licenses/texts/${id}.txt`), 'utf8').trim();
+  return `Copyright (c) ${holders || `the authors of ${name}`}\n(no license file in the crate; standard text of ${id})\n\n${text}`;
+}
+
+function textsOf(crate) {
+  const texts = licenseTexts(crate.manifest_path);
+  return texts.length > 0 ? texts : [standardText(crate)];
+}
+
 function render(crates) {
   const usedBy = new Map();
-  const lines = crates.map(({ name, version, license, repository, manifest_path: manifest }) => {
-    for (const text of licenseTexts(manifest)) usedBy.set(text, [...(usedBy.get(text) ?? []), `${name} ${version}`]);
+  const lines = crates.map((crate) => {
+    const { name, version, license, repository } = crate;
+    for (const text of textsOf(crate)) usedBy.set(text, [...(usedBy.get(text) ?? []), `${name} ${version}`]);
     return `${name} ${version} | ${license ?? 'see license text'} | ${repository ?? `https://crates.io/crates/${name}`}`;
   });
   const texts = [...usedBy].map(([text, users]) => `${'='.repeat(80)}\nUsed by: ${users.join(', ')}\n\n${text}\n`);

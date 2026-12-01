@@ -85,9 +85,9 @@ function copyStaticAssetsPlugin(target: BuildTarget): Plugin {
   return {
     name: 'copy-static-assets',
     closeBundle() {
-      target.staticFiles.forEach((src) => {
+      target.staticFiles.forEach(([src, dest]) => {
         const srcPath = path.resolve(__dirname, src);
-        const destPath = path.resolve(__dirname, target.outDir, src);
+        const destPath = path.resolve(__dirname, target.outDir, dest);
         const destDir = path.dirname(destPath);
         if (fs.existsSync(srcPath)) {
           if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
@@ -124,7 +124,7 @@ export default defineConfig(({ mode }) => {
           registerType: 'autoUpdate',
           injectRegister: 'auto',
           workbox: {
-            globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+            globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'licenses/*.txt'],
             navigateFallback: 'index.html',
             navigateFallbackDenylist: [/^\/api\//],
             cleanupOutdatedCaches: true,

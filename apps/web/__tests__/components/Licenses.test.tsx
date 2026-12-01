@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Licenses } from '@/components/settings/sections/Licenses';
-import rust from '../../public/licenses/THIRD-PARTY-RUST.txt?raw';
+import rust from '../../licenses-desktop/THIRD-PARTY-RUST.txt?raw';
 import workbox from '../../public/licenses/workbox-MIT.txt?raw';
 
 afterEach(() => {
@@ -22,7 +22,7 @@ describe('Licenses', () => {
   it('says so when a file is missing', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     render(<Licenses />);
-    fireEvent.click(screen.getByRole('button', { name: 'THIRD-PARTY-RUST.txt' }));
+    fireEvent.click(screen.getByRole('button', { name: 'workbox-MIT.txt' }));
     expect(await screen.findByText(/geladen werden|could not be loaded/)).toBeTruthy();
   });
 
@@ -30,6 +30,10 @@ describe('Licenses', () => {
     expect(workbox).toContain('Permission is hereby granted, free of charge');
     const entries = rust.split('\n').filter((line) => / \| .+ \| https?:/.test(line));
     expect(entries.length).toBeGreaterThan(300);
+    // Every crate has a text, not only a line in the list.
+    const texts = rust.slice(rust.indexOf('='.repeat(80)));
+    const named = entries.map((line) => line.split(' | ')[0]);
+    expect(named.filter((crate) => !texts.includes(crate))).toEqual([]);
     const licenses = entries.map((line) => line.split(' | ')[1]);
     // A copyleft license is acceptable only as one alternative among permissive ones.
     expect(licenses.filter((license) => /GPL/.test(license) && !/ OR /.test(license))).toEqual([]);

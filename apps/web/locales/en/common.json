@@ -28,6 +28,11 @@
   "code": "Source Code",
   "aiDisclaimerAria": "AI Disclaimer",
   "aiDisclaimerText": "AI-generated — Educational purposes only. Not medical, legal, or factual advice. Always verify independently.",
+  "framed": {
+    "title": "Embedded in another page",
+    "text": "DisinfoDesk does not run inside other pages, because they could lay something over its buttons. Open the app in a tab of its own.",
+    "open": "Open in its own tab"
+  },
   "update": {
     "available": "A new version is ready. It becomes active only when you reload. Unsaved input is lost in the process.",
     "active": "The app was updated in another tab. Reload it, or parts may be missing. Unsaved input is lost in the process.",

@@ -84,7 +84,7 @@ DisinfoDesk implements defense-in-depth security:
 | **API Key Encryption** | AES-256-GCM via Web Crypto in a separate IndexedDB database; the encryption key cannot be exported by scripts if the browser can store such keys. Scripts of the same origin could still use it. On GitHub Pages, other projects of the same account share the origin ([details](SECURITY.md)) |
 | **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
 | **Permissions Policy** | Container image only: camera, geolocation and payment APIs disabled, microphone limited to voice chat |
-| **HTTP Headers** | Container image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer. GitHub Pages cannot send custom headers |
+| **HTTP Headers** | Container image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer. GitHub Pages cannot send custom headers; there the app refuses to run inside other pages |
 | **Age Verification** | Mandatory age-gate (16+) during onboarding — cannot be skipped |
 | **Privacy Consent** | Mandatory privacy policy acceptance before first use |
 | **AI Disclaimers** | Every AI-generated response includes a bilingual disclaimer (education-only, verify independently) |
@@ -250,7 +250,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 | **API-Key-Verschlüsselung** | AES-256-GCM mit Web Crypto in einer eigenen IndexedDB-Datenbank; Skripte können den Schlüssel nicht exportieren, sofern der Browser solche Schlüssel speichern kann. Skripte desselben Ursprungs könnten ihn aber benutzen. Auf GitHub Pages teilen sich andere Projekte desselben Kontos den Ursprung ([Details](SECURITY.md)) |
 | **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
 | **Permissions Policy** | Nur Container-Image: Kamera, Geolocation und Payment-APIs deaktiviert, Mikrofon nur für den Sprach-Chat |
-| **HTTP-Header** | Container-Image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer. GitHub Pages kann keine eigenen Header senden |
+| **HTTP-Header** | Container-Image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer. GitHub Pages kann keine eigenen Header senden; dort verweigert die App den Betrieb innerhalb anderer Seiten |
 | **Altersverifikation** | Obligatorisches Age-Gate (16+) im Onboarding — nicht überspringbar |
 | **Datenschutz-Zustimmung** | Obligatorische Akzeptanz der Datenschutzerklärung vor erster Nutzung |
 | **KI-Disclaimer** | Jede KI-generierte Antwort enthält einen zweisprachigen Haftungsausschluss |

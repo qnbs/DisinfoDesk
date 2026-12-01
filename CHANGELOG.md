@@ -22,7 +22,6 @@ never stored (see Fixed).
   app is missing in the offline cache of a web build ([#316]).
 - Text of users is delimited in every prompt and cannot imitate the delimiters ([#314]).
 - The web app refuses to run inside other pages, which could lay something over its buttons ([#318]).
-- The web app refuses to run inside other pages, which could lay something over its buttons ([#316]).
 - The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
   Hugging Face and OpenAI ([#313]).
 - Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of

@@ -148,6 +148,9 @@ jobs:
           Start-Process -Wait -FilePath $setup.FullName -ArgumentList '/S'
           $app = Join-Path $env:LOCALAPPDATA 'DisinfoDesk/disinfodesk.exe'
           if (-not (Test-Path $app)) { Get-ChildItem "$env:LOCALAPPDATA/DisinfoDesk"; throw 'not installed' }
+          # Tells a crash on startup apart from a WebDriver problem.
+          node scripts/smoke/desktop-launch.mjs $app
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo install tauri-driver --version 2.1.0 --locked
           $env:PATH = "$env:EDGEWEBDRIVER;$env:PATH" # preinstalled, matches the runner's Edge and WebView2
           node scripts/smoke/desktop-webdriver.mjs $app

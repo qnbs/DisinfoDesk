@@ -46,6 +46,11 @@ export class AppUpdate {
     waiting.postMessage({ type: 'SKIP_WAITING' });
   };
 
+  /** Once another tab has applied a version, this one has to be reloaded, whatever waits. */
+  private offer() {
+    if (this.state !== 'active') this.set('available');
+  }
+
   private set(state: UpdateState) {
     this.state = state;
     for (const listener of this.listeners) listener();
@@ -68,8 +73,7 @@ export class AppUpdate {
 
   private followVersions(registration: ServiceWorkerRegistration) {
     const offer = () => {
-      // Once another tab has applied a version, this one has to be reloaded, whatever waits.
-      if (registration.waiting && this.container?.controller && this.state !== 'active') this.set('available');
+      if (registration.waiting && this.container?.controller) this.offer();
     };
     const follow = (worker: ServiceWorker | null) => worker?.addEventListener('statechange', offer);
     registration.addEventListener('updatefound', () => follow(registration.installing));

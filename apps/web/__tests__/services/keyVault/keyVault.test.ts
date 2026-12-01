@@ -241,7 +241,7 @@ describe('deletion', () => {
     await expect(vault.getApiKey()).resolves.toBe('again');
   });
 
-  it('empties the database even if a tab with an old version blocks its removal', async () => {
+  it('empties the database, but reports no success, if a tab with an old version blocks its removal', async () => {
     const vault = await openTab();
     await vault.setApiKey('secret');
     // Never closed, and deaf to versionchange.
@@ -249,11 +249,23 @@ describe('deletion', () => {
       const request = indexedDB.open('DisinfoDesk_KeyVault', 1);
       request.onsuccess = () => resolve(request.result);
     });
-    await vault.destroy();
+    await expect(vault.destroy()).rejects.toThrow('KEY_DATABASE_IN_USE');
     const left = await new Promise((resolve) => {
       const request = oldTab.transaction('secure_secrets').objectStore('secure_secrets').count();
       request.onsuccess = () => resolve(request.result);
     });
     expect(left).toBe(0);
+  });
+
+  it('succeeds if the old tab gives way a moment later', async () => {
+    const vault = await openTab();
+    await vault.setApiKey('secret');
+    const oldTab = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open('DisinfoDesk_KeyVault', 1);
+      request.onsuccess = () => resolve(request.result);
+    });
+    setTimeout(() => oldTab.close(), 300);
+    await expect(vault.destroy()).resolves.toBeUndefined();
+    expect((await indexedDB.databases()).map(({ name }) => name)).not.toContain('DisinfoDesk_KeyVault');
   });
 });

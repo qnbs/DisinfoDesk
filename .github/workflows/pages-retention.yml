@@ -1,0 +1,44 @@
+# Keeps the newest three github-pages deployment records (owner policy, #242).
+# Called after each successful Pages deployment; manual runs default to a dry run.
+name: Pages Retention
+
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list what would be deleted'
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: pages-retention
+  cancel-in-progress: false
+
+jobs:
+  retention:
+    name: Keep the newest three Pages records
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+
+      - name: Apply retention
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: scripts/ci/pages-retention.sh
+
+      - name: Verify that the site is still served
+        run: curl --fail --silent --show-error --retry 3 --output /dev/null https://qnbs.github.io/DisinfoDesk/

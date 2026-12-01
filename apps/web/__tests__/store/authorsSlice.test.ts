@@ -27,6 +27,25 @@ describe('authorsSlice', () => {
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     });
 
+    // Owner decision D-6: living people stay hidden until their profile has been reviewed.
+    it('shows only people whose year of death is recorded', () => {
+      const shown = selectAllAuthors({ authors: getInitialState() });
+      expect(shown.length).toBeGreaterThan(0);
+      for (const { name, lifespan } of shown) expect(lifespan, name).toMatch(/\d{3,4}\s*[–-]\s*\d{3,4}/);
+    });
+
+    it('keeps the hidden profiles, with stable ids, out of the app', async () => {
+      const { UNREVIEWED_AUTHORS } = await import('../../data/authors.unreviewed');
+      const ids = [...selectAllAuthors({ authors: getInitialState() }), ...UNREVIEWED_AUTHORS].map(({ id }) => id);
+      expect(new Set(ids).size).toBe(70);
+      const modules = import.meta.glob(['../../**/*.{ts,tsx}', '!../../**/{node_modules,dist*,__tests__,e2e}/**'], {
+        query: '?raw', import: 'default', eager: true,
+      }) as Record<string, string>;
+      // Any quoted module path: static and dynamic imports, re-exports, globs.
+      const importers = Object.entries(modules).filter(([, code]) => /['"`][^'"`\n]*authors\.unreviewed(\.ts)?['"`]/.test(code));
+      expect(importers.map(([path]) => path)).toEqual([]);
+    });
+
     // Anything beyond these fields was once generated from templates (#162).
     it('contains only entered facts about people', () => {
       const allowed = [

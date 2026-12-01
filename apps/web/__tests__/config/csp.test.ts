@@ -28,7 +28,7 @@ describe('buildContentSecurityPolicy', () => {
       query: '?raw', import: 'default', eager: true,
     }) as Record<string, string>;
     expect(Object.keys(files).length).toBeGreaterThan(30);
-    const remote = /(?:url\(\s*['"]?|<(?:link|img|script)\b[^>]*(?:src|href)=["'])https?:\/\/(?!qnbs\.github\.io)/;
+    const remote = /(?:url\(\s*['"]?|@import\s+['"]|<(?:link|img|script)\b[^>]*(?:src|href)=["'])https?:\/\/(?!qnbs\.github\.io)/;
     expect(Object.entries(files).filter(([, text]) => remote.test(text)).map(([path]) => path)).toEqual([]);
   });
 

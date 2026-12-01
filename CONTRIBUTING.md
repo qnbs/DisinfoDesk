@@ -105,7 +105,7 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 | Layer | Command | Notes |
 | --- | --- | --- |
 | **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
-| **Coverage** | `pnpm run test:coverage` | Artefakt unter `apps/web/coverage/`; CI: `pnpm run test:ci -- --coverage`. |
+| **Coverage** | `pnpm run test:coverage` | Artefakt unter `apps/web/coverage/`; CI uses the same command. |
 | **E2E** | `pnpm run test:e2e` | Playwright unter `apps/web/e2e/`; Config `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
@@ -137,7 +137,7 @@ Workflows under [`.github/workflows/`](.github/workflows/):
 | --- | --- | --- |
 | **`ci-cd.yml`** | `push`/`pull_request` to `main` | Lint (**0 warnings**), **typecheck**, unit tests + coverage, **production build**, Lighthouse, Docker push + Pages deploy on `main`. |
 | **`e2e.yml`** | same | Playwright E2E. |
-| **`codeql.yml`** | same + weekly | Static analysis. |
+| **CodeQL default setup** | same + weekly | Static analysis for Actions, JS/TS and Rust (extended suite). Configured in repository settings; there is no workflow file. |
 | **`tauri.yml`** | tags `v*` / manual | Desktop builds. |
 | **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact — see Graphify docs. |
 

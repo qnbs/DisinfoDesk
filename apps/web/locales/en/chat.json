@@ -34,5 +34,6 @@
   "micDenied": "Microphone access denied.",
   "sessionSaved": "Session encrypted and archived.",
   "sessionSaveFailed": "Save failed.",
-  "statusReady": "READY"
+  "statusReady": "READY",
+  "verdictNote": "Assessment by an AI model, not verified"
 }

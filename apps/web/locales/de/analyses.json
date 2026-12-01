@@ -19,9 +19,7 @@
     "action": "Faktencheck starten"
   },
   "stats": {
-    "total": "Gesamt",
-    "debunked": "Widerlegt",
-    "avgScore": "Ø Score"
+    "total": "Gesamt"
   },
   "actions": {
     "newCheck": "Neuer Check",

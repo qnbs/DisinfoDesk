@@ -65,6 +65,9 @@ never stored (see Fixed).
 
 ### Removed
 
+- The "confidence" of 89 to 99 % next to every verdict in the chat. It was computed from the length of the text ([#300]).
+- "Virality prediction" and "threat index" in the editor, a process id in the search, and statistics that were always
+  zero ([#300]).
 - Claims that were not true: signal strength, uptime and "AES-256" in the voice chat, "encrypted" in the chat header, and
   "100% SECURE", an invented activity curve, an assumed quota and a fixed version in the database ([#297]).
 - 42 profiles of people who are alive, or of whom it is not known, until they have been reviewed. 28 profiles of
@@ -187,3 +190,4 @@ commits is open ([#293]).
 [#296]: https://github.com/qnbs/DisinfoDesk/pull/296
 [#297]: https://github.com/qnbs/DisinfoDesk/pull/297
 [#299]: https://github.com/qnbs/DisinfoDesk/pull/299
+[#300]: https://github.com/qnbs/DisinfoDesk/pull/300

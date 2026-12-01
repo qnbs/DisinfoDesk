@@ -250,8 +250,6 @@ export const Layout: React.FC = () => {
       dispatch(syncStaticData());
   }, [dispatch]);
 
-  // Service Worker handled by vite-plugin-pwa (autoUpdate mode)
-  // SW auto-registers, auto-updates, and auto-activates via skipWaiting + clientsClaim.
   // No manual registration needed — the plugin injects the registration script.
 
   useLayoutEffect(() => {

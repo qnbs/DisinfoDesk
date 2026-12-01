@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { buildContentSecurityPolicy } from './config/csp';
 import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
-import { IMAGE_CACHE } from './config/storageNames';
+import { manifest, workbox } from './config/pwa';
 import { vendorGroups } from './config/vendorChunks';
 
 /** Inject Content-Security-Policy meta tag in production builds only */
@@ -61,77 +61,10 @@ export default defineConfig(({ mode }) => {
         process.env.npm_lifecycle_event === 'build:analyze' && visualizer({ filename: 'dist/bundle-stats.html', gzipSize: true, brotliSize: true }),
         VitePWA({
           disable: !target.pwa,
-          registerType: 'autoUpdate',
-          injectRegister: 'auto',
-          workbox: {
-            globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'licenses/*.txt'],
-            navigateFallback: 'index.html',
-            navigateFallbackDenylist: [/^\/api\//],
-            cleanupOutdatedCaches: true,
-            clientsClaim: true,
-            skipWaiting: true,
-            runtimeCaching: [
-              // Images
-              {
-                urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|avif|ico)$/i,
-                handler: 'CacheFirst',
-                options: {
-                  cacheName: IMAGE_CACHE,
-                  expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
-                  cacheableResponse: { statuses: [0, 200] },
-                },
-              },
-              // AI API calls — never cache
-              {
-                urlPattern: /^https:\/\/(generativelanguage\.googleapis\.com|api\.x\.ai|api\.anthropic\.com)\/.*/i,
-                handler: 'NetworkOnly',
-                options: { cacheName: 'ai-api' },
-              },
-            ],
-          },
-          manifest: {
-            short_name: 'DisinfoDesk',
-            name: 'DisinfoDesk: Das Lexikon',
-            description: 'Ein interaktives Kompendium moderner Mythen, Verschwörungstheorien und urbaner Legenden mit KI-gestützter Analyse.',
-            start_url: './',
-            scope: './',
-            display: 'standalone',
-            display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
-            theme_color: '#020617',
-            background_color: '#020617',
-            orientation: 'any',
-            id: 'disinfodesk-v3',
-            dir: 'ltr',
-            lang: 'de',
-            categories: ['education', 'reference', 'news'],
-            handle_links: 'preferred',
-            prefer_related_applications: false,
-            launch_handler: { client_mode: 'navigate-existing' },
-            icons: [
-              { src: 'icons/icon.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'any' },
-              { src: 'icons/icon-maskable.svg', type: 'image/svg+xml', sizes: 'any', purpose: 'maskable' },
-              { src: 'icons/icon-192.png', type: 'image/png', sizes: '192x192', purpose: 'any' },
-              { src: 'icons/icon-512.png', type: 'image/png', sizes: '512x512', purpose: 'any' },
-              { src: 'icons/icon-maskable-512.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
-            ],
-            shortcuts: [
-              { name: 'Das Archiv', short_name: 'Archiv', description: 'Öffne die Theorien-Datenbank', url: './#/archive', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-              { name: 'KI Chat — Dr. Veritas', short_name: 'Dr. Veritas', description: 'Skeptischer KI-Debunk-Chat', url: './#/chat', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-              { name: 'Satire Generator', short_name: 'Satire', description: 'Didaktischer Kontrastmodus', url: './#/satire', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-              { name: 'Dashboard', short_name: 'Dashboard', description: 'Tactical Command Overview', url: './', icons: [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }] },
-            ],
-            protocol_handlers: [{ protocol: 'web+disinfo', url: './#/archive/%s' }],
-            share_target: {
-              action: './#/editor', method: 'POST', enctype: 'multipart/form-data',
-              params: { title: 'title', text: 'text', url: 'url' },
-            },
-            file_handlers: [{
-              action: './#/editor',
-              accept: { 'application/json': ['.json', '.theory'] },
-            }],
-            related_applications: [],
-            scope_extensions: [{ origin: 'https://qnbs.github.io' }],
-          },
+          registerType: 'prompt',
+          injectRegister: false, // services/appUpdate.ts
+          workbox,
+          manifest,
         }),
       ] as PluginOption[],
       build: {

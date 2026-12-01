@@ -6,10 +6,12 @@ import { store, persistor } from './store/store';
 import App from './App';
 import './i18n/init';
 import { translate } from './i18n/translate';
+import { startServiceWorker } from './services/appUpdate';
 import { renameStoredItems } from './services/localData';
 import './styles.css';
 
 renameStoredItems();
+startServiceWorker();
 
 // --- ResizeObserver Loop Error Suppression ---
 // This is a known issue with Recharts/ResizeObserver that is benign but triggers "Uncaught Error" overlays.

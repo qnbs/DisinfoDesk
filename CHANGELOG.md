@@ -48,6 +48,7 @@ never stored (see Fixed).
 
 ### Changed
 
+- The web app offers a new version instead of switching to it on its own, and does not reload other tabs ([#317]).
 - Analyses no longer presuppose a result. They list the claims, what speaks for and against them, what experts say and what
   is unknown, with a strength of the evidence that is marked as the estimate of a model. Analyses of the earlier method say
   so ([#314]).
@@ -76,6 +77,8 @@ never stored (see Fixed).
 
 ### Removed
 
+- Capabilities that the web app announced to the operating system without handling them: receiving shared content, opening
+  files, its own link type, and a scope that covered the whole shared origin ([#317]).
 - The on-device AI based on Transformers.js, which the content security policy prevented from working. Whoever had chosen
   it now has Chrome Built-in AI; a cloud provider is never chosen automatically. Failed requests are reported and no
   longer answered by a small model ([#313]).
@@ -208,3 +211,4 @@ commits is open ([#293]).
 [#301]: https://github.com/qnbs/DisinfoDesk/pull/301
 [#313]: https://github.com/qnbs/DisinfoDesk/pull/313
 [#314]: https://github.com/qnbs/DisinfoDesk/pull/314
+[#317]: https://github.com/qnbs/DisinfoDesk/pull/317

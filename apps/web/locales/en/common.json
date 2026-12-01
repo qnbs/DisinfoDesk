@@ -28,6 +28,12 @@
   "code": "Source Code",
   "aiDisclaimerAria": "AI Disclaimer",
   "aiDisclaimerText": "AI-generated — Educational purposes only. Not medical, legal, or factual advice. Always verify independently.",
+  "update": {
+    "available": "A new version is ready. It becomes active only when you reload. Unsaved input is lost in the process.",
+    "active": "The app was updated in another tab. Reload it, or parts may be missing. Unsaved input is lost in the process.",
+    "apply": "Reload now",
+    "later": "Later"
+  },
   "aiWaiting": {
     "ANALYSIS": "The AI is writing the analysis",
     "IMAGE": "The AI is creating the image",

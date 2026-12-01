@@ -6,16 +6,16 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const PROBE_TIMEOUT_MS = 10_000;
 
 /** A probe that never settles counts as failed, so it cannot outlive the deadline. */
-async function attempt(probe) {
-  const expired = sleep(PROBE_TIMEOUT_MS, { failed: 'no answer' }, { ref: false });
+async function attempt(probe, timeoutMs) {
+  const expired = sleep(timeoutMs, { failed: 'no answer' }, { ref: false });
   return Promise.race([probe(), expired]).catch((error) => ({ failed: error.message }));
 }
 
-export async function until(label, probe, timeoutMs = 45_000) {
+export async function until(label, probe, timeoutMs = 45_000, probeTimeoutMs = PROBE_TIMEOUT_MS) {
   const deadline = Date.now() + timeoutMs;
   let last;
   while (Date.now() < deadline) {
-    last = await attempt(async () => probe());
+    last = await attempt(async () => probe(), probeTimeoutMs);
     if (last && !last.failed) return last;
     await sleep(500);
   }

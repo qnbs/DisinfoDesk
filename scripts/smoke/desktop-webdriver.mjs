@@ -27,8 +27,11 @@ function screenshot(name) {
 }
 
 async function withSession(name, run) {
+  // Retried only while the driver is still starting: a second request during a slow first
+  // one would open a second session.
   const { sessionId } = await until('session', () =>
-    call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }));
+    call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }),
+  120_000, 110_000);
   // WebDriver transports source text; the callback is always the last argument.
   const inPage = (fn, arg = null) => call('POST', `/session/${sessionId}/execute/async`, {
     script: `const [arg, done] = arguments; Promise.resolve((${fn})(arg)).then(done, (e) => done({ failed: String(e) }));`,

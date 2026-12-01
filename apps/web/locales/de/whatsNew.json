@@ -12,6 +12,20 @@
   },
   "entries": [
     {
+      "version": "2.1.0-rc.1",
+      "date": "2026-12-01",
+      "title": "Vorabversion: Daten bleiben erhalten, Desktop-Apps starten",
+      "badge": "fixed",
+      "items": [
+        "Analysen, Chats, Einstellungen, Favoriten und eigene Theorien bleiben nach dem Neuladen erhalten; bisher wurde nichts gespeichert",
+        "Die Desktop-Apps starten unter Linux, Windows und macOS; die Pakete sind nicht signiert",
+        "Entfernt: zufällige „psychologische“ Werte zu realen Personen und erfundene Live-Messwerte",
+        "Quellen zeigen ihre Herkunft; von einer KI genannte Titel heißen nicht mehr akademisch",
+        "Das Löschen des Vaults ist vollständig, und der Export sagt, dass er unverschlüsselt ist",
+        "Die wissenschaftliche Prüfung der Inhalte hat erst begonnen"
+      ]
+    },
+    {
       "version": "2.0.0",
       "date": "2026-05-08",
       "title": "Sicherheit, Tauri Desktop & ehrliche Zahlen",

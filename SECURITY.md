@@ -6,17 +6,17 @@ DisinfoDesk takes security seriously. This document explains how to report a vul
 
 | Version | Supported          |
 |---------|--------------------|
-| 2.0.x   | ✅ active support  |
+| latest prerelease and `main` | ✅ fixes |
+| 2.0.x   | ❌ defective, do not use |
 | 1.x     | ❌ end-of-life     |
 
-Security fixes are backported only to the latest 2.x minor.
+The project is in development. Fixes are made on `main` and shipped with the next (pre)release.
 
 ## Reporting a Vulnerability
 
 **Do not file public GitHub issues for security reports.** Instead, contact the maintainer privately:
 
-- **Email:** 155236708+qnbs@users.noreply.github.com
-- **Subject prefix:** `[security] DisinfoDesk:`
+- **[Report a vulnerability privately](https://github.com/qnbs/DisinfoDesk/security/advisories/new)** (GitHub private vulnerability reporting)
 
 Please include:
 

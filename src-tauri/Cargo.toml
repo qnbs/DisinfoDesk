@@ -1,6 +1,6 @@
 [package]
 name = "disinfodesk"
-version = "2.0.2"
+version = "2.1.0-rc.1"
 description = "DisinfoDesk Desktop Application"
 authors = ["qnbs"]
 edition = "2021"

@@ -53,7 +53,7 @@
     "html2canvas": "^1.4.1",
     "i18next": "^26.7.2",
     "jspdf": "^4.2.1",
-    "lucide-react": "^1.17.0",
+    "lucide-react": "^1.82.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-error-boundary": "^6.1.2",

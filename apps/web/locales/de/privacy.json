@@ -19,7 +19,7 @@
       "details": [
         "IndexedDB für Analysen, Chats, Satire-Inhalte und App-Status",
         "Gzip-Komprimierung + AES-256-GCM-Verschlüsselung für gespeicherte Daten",
-        "API-Schlüssel werden mit AES-256-GCM verschlüsselt in einer eigenen Datenbank im Browser gespeichert. Den Schlüssel dafür kann kein Skript auslesen, aber Skripte derselben Adresse könnten ihn benutzen",
+        "API-Schlüssel werden mit AES-256-GCM verschlüsselt in einer eigenen Datenbank im Browser gespeichert. Den Schlüssel dafür können Skripte nicht auslesen, sofern der Browser solche Schlüssel speichern kann; sonst liegt er lesbar daneben. Skripte derselben Adresse könnten ihn in jedem Fall benutzen",
         "Grenzen: Wer deinen Browser benutzen kann, kann die Daten lesen. Auf GitHub Pages teilt sich DisinfoDesk den Speicher mit anderen Projekten desselben Kontos; deren Skripte könnten darauf zugreifen",
         "Keine Cookies, kein localStorage für sensible Daten, keine Tracker"
       ]

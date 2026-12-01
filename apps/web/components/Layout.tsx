@@ -18,6 +18,7 @@ import {
 } from '../store/slices/uiSlice';
 import { APP_VERSION } from '@/config/appInfo';
 import { LAST_SEEN_VERSION_KEY } from '../config/storageNames';
+import { readItem, writeItem } from '../utils/safeStorage';
 import { syncStaticData } from '../store/slices/theoriesSlice';
 import { OmniSearch } from './OmniSearch';
 import { OnboardingTour } from './OnboardingTour';
@@ -238,7 +239,7 @@ export const Layout: React.FC = () => {
   useEffect(() => {
     if (!hasSeenOnboarding) return; // Don't show WhatsNew until onboarding is done
     
-    const lastSeenVersion = localStorage.getItem(LAST_SEEN_VERSION_KEY) || '0.0.0';
+    const lastSeenVersion = readItem(LAST_SEEN_VERSION_KEY) ?? '0.0.0';
     if (lastSeenVersion !== APP_VERSION) {
       dispatch(showUpdateModal());
     }
@@ -360,7 +361,7 @@ export const Layout: React.FC = () => {
         isOpen={updateModalState.isOpen}
         onClose={() => dispatch(hideUpdateModal())}
         onDismiss={() => {
-          localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+          writeItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
           dispatch(dismissUpdateModal(APP_VERSION));
         }}
       />

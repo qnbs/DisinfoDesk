@@ -107,6 +107,13 @@ describe('data of earlier versions', () => {
     await expect(Promise.all([first.getApiKey(), second.getApiKey()])).resolves.toEqual(['old-secret', 'old-secret']);
   });
 
+  it.each(['{}', '{"kty":"RSA"}', '{"kty":"oct"}', '{"kty":"oct","k":"AA"}', '[]', '"x"'])('treats the unusable encryption key %s as missing', async (value) => {
+    await put(WRAP, value);
+    const vault = await openTab();
+    await vault.setApiKey('new-secret');
+    await expect((await openTab()).getApiKey()).resolves.toBe('new-secret');
+  });
+
   it('treats an unreadable encryption key as missing, so that a new API key can be entered', async () => {
     await put(WRAP, '{broken');
     await put('gemini_api_key', JSON.stringify({ iv: [1], data: [2] }));
@@ -152,6 +159,30 @@ describe('concurrency', () => {
       request.onblocked = () => reject(new Error('blocked'));
     });
     await expect(vault.getApiKey()).resolves.toBeNull();
+    // Saved with the key of the deleted database, it could never be read again.
+    await vault.setProviderKey('xai', 'after');
+    await expect((await openTab()).getProviderKey('xai')).resolves.toBe('after');
+  });
+
+  it('reads what another tab saved after it had deleted everything', async () => {
+    const [first, second] = [await openTab(), await openTab()];
+    await first.setApiKey('before');
+    await second.destroy();
+    await second.setApiKey('after');
+    await expect(first.getApiKey()).resolves.toBe('after');
+  });
+
+  it('does not save with a key that was deleted between encrypting and writing', async () => {
+    const [first, second] = [await openTab(), await openTab()];
+    await first.setApiKey('before');
+    const original = crypto.subtle.encrypt.bind(crypto.subtle);
+    vi.spyOn(crypto.subtle, 'encrypt').mockImplementationOnce(async (...args) => {
+      const data = await original(...args);
+      await second.destroy();
+      return data;
+    });
+    await first.setProviderKey('xai', 'after');
+    await expect((await openTab()).getProviderKey('xai')).resolves.toBe('after');
   });
 });
 

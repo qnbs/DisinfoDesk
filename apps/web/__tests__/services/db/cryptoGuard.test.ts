@@ -80,9 +80,16 @@ describe('CryptoGuard', () => {
     expect(items.has('disinfoDesk_masterKey')).toBe(false);
   });
 
-  it('ignores an unreadable key in localStorage', async () => {
+  it('removes the key in localStorage even if an earlier start stopped before that', async () => {
+    await new CryptoGuard().init();
+    items.set('disinfoDesk_masterKey', btoa(JSON.stringify(await material())));
+    await new CryptoGuard().init();
+    expect(items.has('disinfoDesk_masterKey')).toBe(false);
+  });
+
+  it.each(['not base64 %', btoa('{}'), btoa('null'), btoa('{"kty":"oct","k":"AA"}'), btoa('[1]')])('ignores the unusable key %s in localStorage', async (value) => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    items.set('disinfoDesk_masterKey', 'not base64 %');
+    items.set('disinfoDesk_masterKey', value);
     await new CryptoGuard().init();
     expect(await storedKey()).toBeInstanceOf(CryptoKey);
   });

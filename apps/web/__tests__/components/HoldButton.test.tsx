@@ -62,6 +62,10 @@ describe('HoldButton', () => {
     for (let i = 0; i < 5; i += 1) fireEvent.keyDown(button(), { key: 'Enter' });
     wait(1000);
     expect(onComplete).toHaveBeenCalledTimes(1);
+    // A key that is still held keeps sending events.
+    for (let i = 0; i < 5; i += 1) fireEvent.keyDown(button(), { key: 'Enter', repeat: true });
+    wait(2000);
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it.each(['blur', 'mouseLeave'] as const)('stops on %s', (event) => {

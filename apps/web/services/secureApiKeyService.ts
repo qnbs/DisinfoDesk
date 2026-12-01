@@ -14,6 +14,8 @@ const KEY_RECORDS: Record<string, string> = {
   anthropic: 'anthropic_api_key',
 };
 
+const MAX_ATTEMPTS = 3;
+
 /** A hash next to the data that it describes protects nothing; earlier versions stored one. */
 const OBSOLETE_HASH_RECORD = 'keyvault_integrity_hash';
 
@@ -113,8 +115,13 @@ export const secureApiKeyService = {
     if (!id) throw new Error(`Unknown provider: ${provider}`);
     const trimmed = apiKey.trim();
     if (!trimmed) throw new Error('EMPTY_API_KEY');
-    const value = await encryptSecret(trimmed);
-    await vault.transact<void>('readwrite', (store) => void store.put({ id, value }));
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+      const value = await encryptSecret(trimmed);
+      await vault.transact<void>('readwrite', (store) => void store.put({ id, value }));
+      // Another tab can have deleted the encryption key in between; then nothing could read this again.
+      if ((await this.getProviderKey(provider)) === trimmed) return;
+    }
+    throw new Error('KEY_VAULT_UNAVAILABLE');
   },
 
   /** Null if there is no key, or if it cannot be decrypted and has to be entered again. */

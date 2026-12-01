@@ -19,7 +19,7 @@
       "details": [
         "IndexedDB for analyses, chats, satire content, and app state",
         "Gzip compression + AES-256-GCM encryption for stored data",
-        "API keys are stored in a separate database in the browser, encrypted with AES-256-GCM. No script can read the key for that, but scripts of the same address could use it",
+        "API keys are stored in a separate database in the browser, encrypted with AES-256-GCM. Scripts cannot read the key for that, provided that the browser can store such keys; otherwise it lies next to the data in readable form. Scripts of the same address could use it in any case",
         "Limits: whoever can use your browser can read the data. On GitHub Pages, DisinfoDesk shares its storage with other projects of the same account; their scripts could access it",
         "No cookies, no localStorage for sensitive data, no trackers"
       ]

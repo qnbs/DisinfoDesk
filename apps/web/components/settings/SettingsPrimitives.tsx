@@ -38,7 +38,7 @@ export const HoldButton: React.FC<{
   return (
     <button
       type="button"
-      onKeyDown={(event) => isActivationKey(event) && start()}
+      onKeyDown={(event) => !event.repeat && isActivationKey(event) && start()}
       onKeyUp={(event) => isActivationKey(event) && stop()}
       onBlur={stop}
       onMouseDown={start}

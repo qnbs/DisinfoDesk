@@ -81,7 +81,7 @@ DisinfoDesk implements defense-in-depth security:
 
 | Layer | Implementation |
 | --- | --- |
-| **API Key Encryption** | AES-256-GCM via Web Crypto in a separate IndexedDB database; the encryption key cannot be exported by scripts. Scripts of the same origin could still use it. On GitHub Pages, other projects of the same account share the origin ([details](SECURITY.md)) |
+| **API Key Encryption** | AES-256-GCM via Web Crypto in a separate IndexedDB database; the encryption key cannot be exported by scripts if the browser can store such keys. Scripts of the same origin could still use it. On GitHub Pages, other projects of the same account share the origin ([details](SECURITY.md)) |
 | **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
 | **Permissions Policy** | Container image only: camera, geolocation and payment APIs disabled, microphone limited to voice chat |
 | **HTTP Headers** | Container image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer. GitHub Pages cannot send custom headers |
@@ -248,7 +248,7 @@ Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheor
 
 | Schicht | Implementierung |
 | --- | --- |
-| **API-Key-Verschlüsselung** | AES-256-GCM mit Web Crypto in einer eigenen IndexedDB-Datenbank; Skripte können den Schlüssel nicht exportieren. Skripte desselben Ursprungs könnten ihn aber benutzen. Auf GitHub Pages teilen sich andere Projekte desselben Kontos den Ursprung ([Details](SECURITY.md)) |
+| **API-Key-Verschlüsselung** | AES-256-GCM mit Web Crypto in einer eigenen IndexedDB-Datenbank; Skripte können den Schlüssel nicht exportieren, sofern der Browser solche Schlüssel speichern kann. Skripte desselben Ursprungs könnten ihn aber benutzen. Auf GitHub Pages teilen sich andere Projekte desselben Kontos den Ursprung ([Details](SECURITY.md)) |
 | **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
 | **Permissions Policy** | Nur Container-Image: Kamera, Geolocation und Payment-APIs deaktiviert, Mikrofon nur für den Sprach-Chat |
 | **HTTP-Header** | Container-Image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer. GitHub Pages kann keine eigenen Header senden |

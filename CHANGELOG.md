@@ -24,8 +24,8 @@ never stored (see Fixed).
 - The container sends all security headers ([#256]).
 - A shared link can no longer show any text as a statement of DisinfoDesk. Catalog entries are shown from the bundled
   data; free text exists only for own theories, behind a notice, and can no longer be exported as a report ([#292]).
-- The keys that encrypt API keys and saved data can no longer be exported by scripts. Existing data stays readable. The
-  hash that claimed to detect tampering protected nothing and is gone ([#299]).
+- The keys that encrypt API keys and saved data can no longer be exported by scripts, unless the browser cannot store
+  such keys. Existing data stays readable. The hash that claimed to detect tampering protected nothing and is gone ([#299]).
 - "Delete everything" also deletes API keys, encryption keys, settings, costs and caches, and nothing of other projects
   on the same origin ([#299]).
 - Errors are no longer written to storage, where they contained addresses with shared content ([#299]).

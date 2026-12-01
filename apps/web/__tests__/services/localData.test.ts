@@ -95,6 +95,34 @@ describe('deleting everything', () => {
     });
   });
 
+  // Several projects of one account share an origin on GitHub Pages.
+  it('leaves a sibling project on the same origin alone', async () => {
+    vi.stubEnv('BASE_URL', '/DisinfoDesk/');
+    const at = (path: string) => new URL(path, window.location.href).href;
+    localStorage.setItem('error_logs', JSON.stringify([{ url: at('/DisinfoDesk/#/x') }, { url: at('/Sibling/#/x') }, { url: at('/DisinfoDeskOther/') }]));
+    const remaining = fakeCaches({
+      'images-cache': [at('/DisinfoDesk/a.png'), at('/Sibling/b.png'), at('/DisinfoDeskOther/c.png')],
+      [`workbox-precache-v2-${at('/DisinfoDesk/')}`]: [at('/DisinfoDesk/index.html')],
+      [`workbox-precache-v2-${at('/Sibling/')}`]: [at('/Sibling/index.html')],
+    });
+    await expect(deleteAllData()).resolves.toEqual([]);
+    expect(JSON.parse(localStorage.getItem('error_logs')!)).toEqual([{ url: at('/Sibling/#/x') }, { url: at('/DisinfoDeskOther/') }]);
+    expect(remaining()).toEqual({
+      'images-cache': [at('/Sibling/b.png'), at('/DisinfoDeskOther/c.png')],
+      [`workbox-precache-v2-${at('/Sibling/')}`]: [at('/Sibling/index.html')],
+    });
+    vi.unstubAllEnvs();
+  });
+
+  it('at the root of an origin, leaves the precache of a project below it alone', async () => {
+    vi.stubEnv('BASE_URL', '/');
+    const at = (path: string) => new URL(path, window.location.href).href;
+    const remaining = fakeCaches({ [`workbox-precache-v2-${at('/')}`]: [at('/a')], [`workbox-precache-v2-${at('/Sibling/')}`]: [at('/Sibling/a')] });
+    await expect(deleteAllData()).resolves.toEqual([]);
+    expect(Object.keys(remaining())).toEqual([`workbox-precache-v2-${at('/Sibling/')}`]);
+    vi.unstubAllEnvs();
+  });
+
   it('deletes nothing else if the vault cannot be cleared', async () => {
     clearAll.mockRejectedValueOnce(new Error('blocked'));
     localStorage.setItem('disinfodesk:x', '1');

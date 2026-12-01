@@ -1,6 +1,8 @@
 /** A database with a single store. One shared connection that gives way to other tabs. */
 export class KeyDatabase {
   private opening: Promise<IDBDatabase> | null = null;
+  /** Called when the connection ends. Afterwards, the database can be a different one. */
+  onDisconnect: (() => void) | null = null;
 
   constructor(
     private readonly name: string,
@@ -29,6 +31,7 @@ export class KeyDatabase {
 
   private forget() {
     this.opening = null;
+    this.onDisconnect?.();
   }
 
   private open(): Promise<IDBDatabase> {

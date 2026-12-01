@@ -13,6 +13,11 @@ const countRecords = (page: Page, database: string, store: string) =>
         const open = indexedDB.open(name);
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
+          if (!open.result.objectStoreNames.contains(storeName)) {
+            open.result.close();
+            resolve(0);
+            return;
+          }
           const count = open.result.transaction(storeName).objectStore(storeName).count();
           count.onsuccess = () => {
             open.result.close();

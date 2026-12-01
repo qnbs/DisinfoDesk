@@ -41,7 +41,8 @@ describe('authorsSlice', () => {
       const modules = import.meta.glob(['../../**/*.{ts,tsx}', '!../../**/{node_modules,dist*,__tests__,e2e}/**'], {
         query: '?raw', import: 'default', eager: true,
       }) as Record<string, string>;
-      const importers = Object.entries(modules).filter(([, code]) => /from ['"][^'"]*authors\.unreviewed['"]/.test(code));
+      // Any quoted module path: static and dynamic imports, re-exports, globs.
+      const importers = Object.entries(modules).filter(([, code]) => /['"`][^'"`\n]*authors\.unreviewed(\.ts)?['"`]/.test(code));
       expect(importers.map(([path]) => path)).toEqual([]);
     });
 

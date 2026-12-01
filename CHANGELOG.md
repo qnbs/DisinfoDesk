@@ -18,6 +18,8 @@ never stored (see Fixed).
 
 ### Security
 
+- *Internal:* cross-spawn 7.1.0 fixes a command injection in build tools on Windows; CI fails if a file of the
+  app is missing in the offline cache of a web build ([#316]).
 - Text of users is delimited in every prompt and cannot imitate the delimiters ([#314]).
 - The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
   Hugging Face and OpenAI ([#313]).
@@ -211,4 +213,5 @@ commits is open ([#293]).
 [#301]: https://github.com/qnbs/DisinfoDesk/pull/301
 [#313]: https://github.com/qnbs/DisinfoDesk/pull/313
 [#314]: https://github.com/qnbs/DisinfoDesk/pull/314
+[#316]: https://github.com/qnbs/DisinfoDesk/pull/316
 [#317]: https://github.com/qnbs/DisinfoDesk/pull/317

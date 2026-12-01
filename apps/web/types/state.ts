@@ -5,68 +5,31 @@ import { Message } from './ui';
 
 // --- Settings ---
 
-export type AccentColor = 'cyan' | 'purple' | 'green' | 'amber' | 'red';
-export type SafetyLevel = 'strict' | 'standard' | 'unrestricted';
-export type UIDensity = 'comfortable' | 'compact';
+export const FONT_SIZES = ['small', 'medium', 'large'] as const;
+export type FontSize = (typeof FONT_SIZES)[number];
 export type AIProvider = 'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome';
 
+/** Every setting must have an effect (`__tests__/config/settingsContract.test.ts`). */
 export interface AppSettings {
-  // Neural — Advanced AI Configuration
+  // AI
   aiProvider: AIProvider;
-  aiTemperature: number; // 0.0 to 1.0
+  aiTemperature: number; // 0.0 to 1.0, Ollama only
   aiModelVersion: string;
-  ollamaEndpoint: string; // Custom Ollama base URL
-  thinkingBudget: number; // Token budget for reasoning (Gemini 2.5+)
-  safetyLevel: SafetyLevel; // AI Safety Filter
-  maxOutputTokens: number; // Max response length
-  topK: number; // Sampling parameter (1-40)
-  topP: number; // Nucleus sampling (0.0-1.0)
-  presencePenalty: number; // Repetition penalty (-2.0 to 2.0)
-  frequencyPenalty: number; // Frequency penalty (-2.0 to 2.0)
-  responseFormat: 'text' | 'json' | 'markdown';
-  enableGrounding: boolean; // Google Search grounding
-  
-  // Interface — UX & Theming
+  ollamaEndpoint: string;
+  thinkingBudget: number; // Tokens for reasoning
+
+  // Interface
   highContrast: boolean;
   reducedMotion: boolean;
-  fontSize: 'small' | 'medium' | 'large';
+  fontSize: FontSize;
   soundEnabled: boolean;
-  accentColor: AccentColor;
-  uiDensity: UIDensity;
-  compactMode: boolean; // Hide secondary info
-  showTutorialHints: boolean;
-  
-  // Performance — Cache & Optimization
-  cacheStrategy: 'aggressive' | 'balanced' | 'minimal';
-  prefetchEnabled: boolean; // Preload theory details
-  dataSaverMode: boolean; // Reduce image quality
-  offlineFirst: boolean; // Prioritize cache over network
-  maxCacheSize: number; // MB
+
+  // Privacy
   autoClearCache: boolean;
-  
-  // Privacy & System
-  incognitoMode: boolean;
-  developerMode: boolean;
   hasSeenOnboarding: boolean;
   hasAgeConsent: boolean; // User confirmed 16+ age
-  hasAcceptedPrivacy: boolean; // User accepted privacy policy
+  hasAcceptedPrivacy: boolean;
   acceptedPrivacyVersion: string; // Matches PRIVACY_POLICY_VERSION when current
-  autoArchive: boolean; // Chat automation
-  telemetryEnabled: boolean; // Anonymous usage stats
-  experimentalFeatures: boolean; // Beta features
-  
-  // Backup & Restore
-  autoBackup: boolean;
-  backupInterval: number; // hours
-  backupLocation: 'local' | 'cloud' | 'disabled';
-  lastBackupTimestamp: number;
-  
-  // Advanced
-  keyboardShortcuts: boolean;
-  debugMode: boolean;
-  verboseLogging: boolean;
-  networkMonitor: boolean;
-  cacheInspector: boolean;
 }
 
 export interface SystemLog {

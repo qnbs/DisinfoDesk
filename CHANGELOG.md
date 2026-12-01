@@ -80,6 +80,8 @@ never stored (see Fixed).
 
 ### Removed
 
+- 31 settings without any effect, among them "Incognito", "Safety level", "Telemetry" and "Backup". "Backup now" only stored a
+  date, and with "Incognito" everything was stored nevertheless; whoever used them is told ([#319]).
 - Capabilities that the web app announced to the operating system without handling them: receiving shared content, opening
   files, its own link type, and a scope that covered the whole shared origin ([#317]).
 - The on-device AI based on Transformers.js, which the content security policy prevented from working. Whoever had chosen
@@ -100,6 +102,9 @@ never stored (see Fixed).
 
 ### Fixed
 
+- The privacy notice can be read before it is accepted. Its summary no longer says that everything stays on the device:
+  texts for the AI go to the chosen provider. A staged start ("Identity confirmed", "Mem: 64TB OK") and a tour that
+  explained nothing are gone ([#319]).
 - Two tabs that start at the same time no longer create different encryption keys for the API keys ([#299]).
 - The delete button works with the keyboard, and again after a cancelled confirmation ([#299]).
 - Requests to Claude, Gemini and Grok work again: they used models that no longer exist ([#295]).
@@ -217,3 +222,4 @@ commits is open ([#293]).
 [#316]: https://github.com/qnbs/DisinfoDesk/pull/316
 [#317]: https://github.com/qnbs/DisinfoDesk/pull/317
 [#318]: https://github.com/qnbs/DisinfoDesk/pull/318
+[#319]: https://github.com/qnbs/DisinfoDesk/pull/319

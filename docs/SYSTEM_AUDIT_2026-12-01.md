@@ -55,7 +55,7 @@ On 2026-12-01 the pull requests #253, #254, #256–#259, #266, #277–#282 fixed
 | F-22 i18n, file size | P2 | CONFIRMED | `SharedView.tsx`: FIXED (WP-1); `authors.ts`: FIXED (#285, 880 to 358 lines); `DebunkChat.tsx` 796, `TheoryEditor.tsx` 743 lines | #225, #196 |
 | F-23 Strategic backlog | P3 | open | signing, updater, MSI/RPM, screen readers, Firefox and Safari | #214, #222, #230 |
 | F-24 Thematic balance | P1 | PARTIAL | see below | #139, #157, #160, #165, #198, #220 |
-| F-25 Settings without effect | P1 | CONFIRMED (new) | 27 stored settings have no consumer outside the settings page, among them `incognitoMode`, `safetyLevel`, `telemetryEnabled`, `autoBackup`, `enableGrounding`, `topK`, `topP`, both penalties and `maxOutputTokens`. The chat shows "ENCRYPTED" and "AES-256" while it sends text to a provider. Switches that do nothing make false promises, above all about privacy | #202, #174, #166 |
+| F-25 Settings without effect | P1 | FIXED (WP-17, #305) | All 31 such settings are removed, and a test requires an effect for each remaining one. Who used "Incognito" or "Backup" is told that they never worked. The size of the text can be chosen now. Before: 27 stored settings have no consumer outside the settings page, among them `incognitoMode`, `safetyLevel`, `telemetryEnabled`, `autoBackup`, `enableGrounding`, `topK`, `topP`, both penalties and `maxOutputTokens`. The chat shows "ENCRYPTED" and "AES-256" while it sends text to a provider. Switches that do nothing make false promises, above all about privacy | #202, #174, #166 |
 
 ### F-24: thematic and temporal balance
 

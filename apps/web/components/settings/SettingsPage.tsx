@@ -5,99 +5,52 @@ import {
   Layout,
   Terminal,
   Shield,
-  Zap,
   Brain,
-  HardDrive,
   Activity,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SETTINGS_TABS, type SettingsTab } from '../../config/settingsTabs';
 import { Card, PageHeader } from '../ui/Common';
 import { SettingsPageProvider, useSettingsPage } from './useSettingsPage';
 import { NeuralEngineConfig } from './sections/NeuralEngineConfig';
 import { InterfaceMatrix } from './sections/InterfaceMatrix';
 import { DataSovereignty } from './sections/DataSovereignty';
 import { SystemDiagnostics } from './sections/SystemDiagnostics';
-import { PerformanceControls } from './sections/PerformanceControls';
-import { BackupManager } from './sections/BackupManager';
-import { AdvancedTools } from './sections/AdvancedTools';
+
+const TAB_LOOK: Record<SettingsTab, { icon: React.ReactNode; color: string }> = {
+  GENERAL: { icon: <Cpu size={16} />, color: 'text-blue-400' },
+  INTELLIGENCE: { icon: <Brain size={16} />, color: 'text-purple-400' },
+  INTERFACE: { icon: <Layout size={16} />, color: 'text-cyan-400' },
+  PRIVACY: { icon: <Shield size={16} />, color: 'text-green-400' },
+  SYSTEM: { icon: <Activity size={16} />, color: 'text-red-400' },
+};
 
 const SettingsSidebar: React.FC = () => {
   const { activeTab, handleSetActiveTab } = useSettingsPage();
   const { t } = useTranslation();
-
-  const tabs = [
-    {
-      id: 'GENERAL',
-      label: t('settings.tabs.GENERAL'),
-      icon: <Cpu size={16} />,
-      color: 'text-blue-400',
-    },
-    {
-      id: 'INTELLIGENCE',
-      label: t('settings.tabs.INTELLIGENCE'),
-      icon: <Brain size={16} />,
-      color: 'text-purple-400',
-    },
-    {
-      id: 'INTERFACE',
-      label: t('settings.tabs.INTERFACE'),
-      icon: <Layout size={16} />,
-      color: 'text-cyan-400',
-    },
-    {
-      id: 'PRIVACY',
-      label: t('settings.tabs.PRIVACY'),
-      icon: <Shield size={16} />,
-      color: 'text-green-400',
-    },
-    {
-      id: 'PERFORMANCE',
-      label: 'Performance',
-      icon: <Zap size={16} />,
-      color: 'text-yellow-400',
-    },
-    {
-      id: 'BACKUP',
-      label: 'Backup',
-      icon: <HardDrive size={16} />,
-      color: 'text-orange-400',
-    },
-    {
-      id: 'ADVANCED',
-      label: 'Advanced',
-      icon: <Terminal size={16} />,
-      color: 'text-pink-400',
-    },
-    {
-      id: 'SYSTEM',
-      label: t('settings.tabs.SYSTEM'),
-      icon: <Activity size={16} />,
-      color: 'text-red-400',
-    },
-  ];
 
   return (
     <div className="flex md:flex-col overflow-x-auto md:overflow-x-visible gap-2 pb-4 md:pb-0 md:pr-6 md:w-64 flex-shrink-0 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
       <div className="hidden md:block mb-4 pl-2 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
         {t('settings.sidebarConfig')}
       </div>
-      {tabs.map((tab) => (
+      {SETTINGS_TABS.map((tab) => (
         <button
-          key={tab.id}
-          onClick={() => handleSetActiveTab(tab.id)}
+          key={tab}
+          onClick={() => handleSetActiveTab(tab)}
           className={`
             flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2.5 md:py-3 rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan shrink-0 min-w-max
             ${
-              activeTab === tab.id
+              activeTab === tab
                 ? 'bg-slate-800 text-white shadow-lg border-l-4 border-accent-cyan'
                 : 'bg-transparent text-slate-500 border-l-4 border-transparent hover:bg-slate-900/50 hover:text-slate-300'
             }
           `}
         >
-          <span className={activeTab === tab.id ? tab.color : 'text-slate-600'}>
-            {tab.icon}
+          <span className={activeTab === tab ? TAB_LOOK[tab].color : 'text-slate-600'}>
+            {TAB_LOOK[tab].icon}
           </span>
-          <span className="block">{tab.label}</span>
+          <span className="block">{t(`settings.tabs.${tab}`)}</span>
         </button>
       ))}
     </div>
@@ -125,12 +78,6 @@ const SettingsContent: React.FC = () => {
       return <InterfaceMatrix />;
     case 'PRIVACY':
       return <DataSovereignty />;
-    case 'PERFORMANCE':
-      return <PerformanceControls />;
-    case 'BACKUP':
-      return <BackupManager />;
-    case 'ADVANCED':
-      return <AdvancedTools />;
     case 'SYSTEM':
       return <SystemDiagnostics />;
     default:

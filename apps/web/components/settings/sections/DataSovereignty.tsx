@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Shield, HardDrive, Smartphone, Server, Activity, Eye, EyeOff,
+  Shield, HardDrive, Eye, EyeOff,
   Trash2, Download, AlertOctagon, Lock, Wifi, Info, ExternalLink,
 } from 'lucide-react';
 import { Button, Badge } from '../../ui/Common';
@@ -242,25 +242,11 @@ export const DataSovereignty: React.FC = () => {
         </div>
         <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6 space-y-4">
           <ControlToggle
-            label={t('settings.labels.incognito')}
-            description={t('settings.labels.incognitoDesc')}
-            checked={settings.incognitoMode}
-            onChange={(v) => handleUpdate('incognitoMode', v)}
-            icon={<Smartphone size={18} />}
-          />
-          <ControlToggle
-            label={t('settings.labels.autoArchiveChats')}
-            description={t('settings.labels.autoArchiveDesc')}
-            checked={settings.autoArchive}
-            onChange={(v) => handleUpdate('autoArchive', v)}
-            icon={<Server size={18} />}
-          />
-          <ControlToggle
-            label={t('settings.labels.telemetryEnabled')}
-            description={t('settings.labels.telemetryEnabledDesc')}
-            checked={settings.telemetryEnabled}
-            onChange={(v) => handleUpdate('telemetryEnabled', v)}
-            icon={<Activity size={18} />}
+            label={t('settings.labels.autoClearCache')}
+            description={t('settings.labels.autoClearCacheDesc')}
+            checked={settings.autoClearCache}
+            onChange={(v) => handleUpdate('autoClearCache', v)}
+            icon={<Trash2 size={18} />}
           />
         </div>
       </div>

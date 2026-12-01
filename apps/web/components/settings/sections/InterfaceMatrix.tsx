@@ -1,48 +1,16 @@
 import React from 'react';
-import {
-  Palette, Volume2, VolumeX, Layout, Eye, Grid,
-} from 'lucide-react';
+import { Eye, Layout, Type, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle } from '../SettingsPrimitives';
-import { AccentColor } from '../../../types';
+import { FONT_SIZES } from '../../../types';
 
 export const InterfaceMatrix: React.FC = () => {
   const { settings, handleUpdate, handleSetLanguage, language } = useSettingsPage();
   const { t } = useTranslation();
-  const colors: AccentColor[] = ['cyan', 'purple', 'green', 'amber', 'red'];
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6">
-        <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-4 flex items-center gap-2">
-          <Palette size={14} className="text-accent-purple" /> {t('settings.interface.visualSignature')}
-        </h4>
-        <div className="flex gap-4">
-          {colors.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => handleUpdate('accentColor', c)}
-              aria-label={`${t('settings.interface.accentColor')}: ${c}`}
-              aria-pressed={settings.accentColor === c}
-              className={`
-                w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all hover:scale-110
-                ${settings.accentColor === c ? 'border-white shadow-[0_0_15px_currentColor]' : 'border-transparent opacity-50 hover:opacity-100'}
-              `}
-              style={{
-                backgroundColor: `var(--color-${c}-500)`,
-                color: `var(--color-${c}-500)`,
-              }}
-            >
-              {settings.accentColor === c && (
-                <div className="w-3 h-3 bg-white rounded-full" aria-hidden="true" />
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <ControlToggle
           label={t('settings.labels.sound')}
@@ -65,35 +33,21 @@ export const InterfaceMatrix: React.FC = () => {
           onChange={(v) => handleUpdate('highContrast', v)}
           icon={<Eye size={18} />}
         />
-        <ControlToggle
-          label={t('settings.labels.compactMode')}
-          description={t('settings.labels.compactModeDesc')}
-          checked={settings.compactMode}
-          onChange={(v) => handleUpdate('compactMode', v)}
-          icon={<Grid size={18} />}
-        />
-        <ControlToggle
-          label={t('settings.labels.showTutorialHints')}
-          description={t('settings.labels.showTutorialHintsDesc')}
-          checked={settings.showTutorialHints}
-          onChange={(v) => handleUpdate('showTutorialHints', v)}
-          icon={<Eye size={18} />}
-        />
 
         <div className="flex flex-col justify-center p-4 rounded-xl border bg-slate-950/30 border-slate-800">
-          <div className="flex items-center gap-2 mb-3 text-slate-400 font-bold text-xs uppercase tracking-wide">
-            <Grid size={16} /> {t('settings.labels.uiDensity')}
+          <div id="font-size" className="flex items-center gap-2 mb-3 text-slate-400 font-bold text-xs uppercase tracking-wide">
+            <Type size={16} aria-hidden="true" /> {t('settings.labels.fontSize')}
           </div>
-          <div className="flex bg-slate-900 p-1 rounded-lg border border-slate-800">
-            {(['comfortable', 'compact'] as const).map((d) => (
+          <div role="group" aria-labelledby="font-size" className="flex bg-slate-900 p-1 rounded-lg border border-slate-800">
+            {FONT_SIZES.map((size) => (
               <button
-                key={d}
-                onClick={() => handleUpdate('uiDensity', d)}
-                className={`flex-1 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all ${settings.uiDensity === d ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-500 hover:text-slate-300'}`}
+                key={size}
+                type="button"
+                aria-pressed={settings.fontSize === size}
+                onClick={() => handleUpdate('fontSize', size)}
+                className={`flex-1 min-h-11 text-xs font-bold rounded-md transition-all ${settings.fontSize === size ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
               >
-                {d === 'comfortable'
-                  ? t('settings.labels.densityComfortable')
-                  : t('settings.labels.densityCompact')}
+                {t(`settings.labels.fontSizes.${size}`)}
               </button>
             ))}
           </div>

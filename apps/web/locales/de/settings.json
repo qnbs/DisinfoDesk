@@ -55,12 +55,8 @@
     "dangerZone": "Gefahrenbereich",
     "initiateSystemPurge": "SYSTEM-PURGE STARTEN",
     "purgeIrreversibleSub": "Irreversibel. Löscht alle lokalen Daten.",
-    "liveTelemetry": "Live-Telemetrie",
     "systemOutputStream": "System-Ausgabestream",
-    "kernel": "KERNEL",
     "react": "REACT",
-    "geminiSdk": "GEMINI SDK",
-    "uptime": "UPTIME",
     "contrast": "Kontrast",
     "motion": "Bewegung",
     "sound": "Töne",
@@ -131,7 +127,11 @@
     "networkMonitor": "Netzwerk-Monitor",
     "networkMonitorDesc": "Live-Anzeige aller API-Anfragen.",
     "cacheInspector": "Cache-Inspektor",
-    "cacheInspectorDesc": "Detaillierte Cache-Verwaltung und Analyse."
+    "cacheInspectorDesc": "Detaillierte Cache-Verwaltung und Analyse.",
+    "appVersion": "VERSION",
+    "storedRecords": "GESPEICHERTE EINTRÄGE",
+    "storageUsage": "BELEGTER SPEICHER",
+    "notAvailable": "nicht verfügbar"
   },
   "models": {
     "flash": {

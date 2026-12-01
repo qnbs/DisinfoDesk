@@ -715,10 +715,6 @@ export const DebunkChat: React.FC = () => {
                                 </div>
                                 <h3 className="text-base font-bold text-white/80 mb-2 font-display uppercase tracking-[0.15em]">{t('chat.live.secureLineReady')}</h3>
                                 <p className="text-slate-500 text-xs font-mono uppercase tracking-widest text-center max-w-xs leading-relaxed">{t('chat.live.waitingForInput')}</p>
-                                <div className="mt-6 flex items-center gap-2 text-[9px] font-mono text-slate-600 uppercase tracking-widest">
-                                    <Lock size={10} className="text-green-500/50" />
-                                    <span>TLS 1.3 // AES-256-GCM</span>
-                                </div>
                             </div>
                         )}
                         {messages.map((msg: Message, index: number) => (
@@ -789,11 +785,6 @@ export const DebunkChat: React.FC = () => {
                             </Button>
                         </div>
                         
-                        {/* Footer Status */}
-                        <div className="mt-2 flex justify-between text-[9px] font-mono text-slate-600 uppercase tracking-wider px-1">
-                            <span>{t('chat.live.footerEncryption')}: TLS 1.3</span>
-                            <span>{t('chat.live.footerLatency')}: 24ms</span>
-                        </div>
                     </div>
                 </div>
             </div>

@@ -22,33 +22,12 @@ const useSettingsPageLogic = () => {
   const { language, setLanguage } = useLanguage();
   const dispatch = useAppDispatch();
 
-  const [systemMetrics, setSystemMetrics] = useState<
-    { time: number; cpu: number; mem: number; net: number }[]
-  >([]);
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [apiKeySaved, setApiKeySaved] = useState(false);
   const [apiKeyStatus, setApiKeyStatus] = useState('');
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
   const [apiKeyTesting, setApiKeyTesting] = useState(false);
   const [apiKeyFormatHint, setApiKeyFormatHint] = useState('');
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSystemMetrics((prev) => {
-        const next = [
-          ...prev,
-          {
-            time: Date.now(),
-            cpu: Math.random() * 30 + 10 + (Math.random() > 0.9 ? 40 : 0),
-            mem: Math.random() * 10 + 40,
-            net: Math.random() * 50 + 20,
-          },
-        ];
-        return next.slice(-20);
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     secureApiKeyService
@@ -153,7 +132,6 @@ const useSettingsPageLogic = () => {
     settings,
     logs,
     language,
-    systemMetrics,
     handleUpdate,
     handleExportData: exportData,
     handleSetLanguage,

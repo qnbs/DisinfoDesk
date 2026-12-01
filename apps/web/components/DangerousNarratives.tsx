@@ -10,11 +10,11 @@ import { Theory } from '../types';
 import { getCriticalDangerLevels } from '../utils/theoryCatalog';
 import { useTranslation } from 'react-i18next';
 import {
-  ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Wifi, Globe as GlobeIcon, FileDown
+  ShieldAlert, Target, AlertOctagon, Microscope, Radar, BarChart2, ArrowLeft, AlertTriangle, Siren, Terminal, Radio, Brain, Crosshair, Globe as GlobeIcon, FileDown
 } from 'lucide-react';
 import { exportElementPDF } from '../services/pdfExportService';
 import {
-  Card, Button, Badge, PageFrame, PageHeader
+  Card, Button, PageFrame, PageHeader
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
@@ -170,45 +170,6 @@ const TacticalGlobe: React.FC<{ activeNodes: number }> = ({ activeNodes }) => {
     return (
         <div ref={containerRef} className="w-full h-full relative min-h-[300px]">
             <canvas ref={canvasRef} className="block" role="img" aria-label="Tactical globe visualization showing global narrative threat vectors" />
-        </div>
-    );
-};
-
-// LIVE INTERCEPT TERMINAL
-const LiveInterceptFeed: React.FC = () => {
-    const { t } = useTranslation();
-    const [lines, setLines] = useState<string[]>([]);
-
-    useEffect(() => {
-        const codes = ["X-99", "ALPHA", "OMEGA", "ZERO", "NEMESIS"];
-        const regions = ["NORAM", "EMEA", "APAC", "LATAM"];
-        const interval = setInterval(() => {
-            const timestamp = new Date().toLocaleTimeString(undefined, {hour12: false}) + "." + Math.floor(Math.random()*999);
-            const region = regions[Math.floor(Math.random() * regions.length)];
-            const code = codes[Math.floor(Math.random() * codes.length)];
-            const size = Math.floor(Math.random() * 5000) + "TB";
-            
-            const newLine = `[${timestamp}] SRC:${region} // PKT:${code} >> SIZE:${size} [${t('dangerPage.charts.intercepted')}]`;
-            
-            setLines(prev => [newLine, ...prev].slice(0, 12));
-        }, 800);
-        return () => clearInterval(interval);
-    }, [t]);
-
-    return (
-        <div className="h-full bg-black/80 font-mono text-[10px] p-4 overflow-hidden border border-slate-800 rounded-lg relative min-h-[160px]">
-            <div className="absolute inset-0 bg-repeat opacity-5 pointer-events-none" style={{ backgroundImage: 'linear-gradient(0deg, transparent 24%, rgba(32, 255, 77, .1) 25%, rgba(32, 255, 77, .1) 26%, transparent 27%, transparent 74%, rgba(32, 255, 77, .1) 75%, rgba(32, 255, 77, .1) 76%, transparent 77%, transparent), linear-gradient(90deg, transparent 24%, rgba(32, 255, 77, .1) 25%, rgba(32, 255, 77, .1) 26%, transparent 27%, transparent 74%, rgba(32, 255, 77, .1) 75%, rgba(32, 255, 77, .1) 76%, transparent 77%, transparent)' }}></div>
-            <div className="flex items-center justify-between mb-2 text-slate-500 border-b border-slate-800 pb-1 relative z-10">
-                <span className="flex items-center gap-2"><Wifi size={10} className="animate-pulse text-green-500"/> {t('dangerPage.charts.feedTitle')}</span>
-                <span>{t('dangerPage.charts.encrypted')}</span>
-            </div>
-            <div className="space-y-1 relative z-10">
-                {lines.map((l, i) => (
-                    <div key={i} className={`truncate ${i === 0 ? 'text-white font-bold' : 'text-slate-500 opacity-60'}`}>
-                        {l}
-                    </div>
-                ))}
-            </div>
         </div>
     );
 };
@@ -390,9 +351,6 @@ const ThreatMatrixChart: React.FC = () => {
       <div className="flex justify-between items-center mb-2 border-b border-red-900/20 pb-2">
           <div className="text-[10px] font-mono text-red-400 uppercase tracking-widest flex items-center gap-2">
               <BarChart2 size={12} /> {t('dangerPage.charts.scatterTitle')}
-          </div>
-          <div className="flex gap-2">
-             <Badge label="Live Feed" className="bg-red-950/50 text-red-500 border-red-900 animate-pulse" />
           </div>
       </div>
       <div className="w-full flex-1">
@@ -619,7 +577,6 @@ export const DangerousNarratives: React.FC = () => {
              {/* Defcon & Feed */}
              <div className="flex flex-col gap-6 h-full min-h-[340px]">
                 <div className="flex-1 min-h-[160px]"><DefconStatus /></div>
-                <div className="flex-1 min-h-[160px]"><LiveInterceptFeed /></div>
              </div>
 
              {/* 3D Globe */}

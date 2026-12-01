@@ -1,10 +1,7 @@
 
 import React, {
-  useMemo, useCallback, createContext, useContext, useState, lazy
+  useMemo, createContext, useContext
 } from 'react';
-import { ChartSuspense } from './charts/ChartSuspense';
-
-const LazyAuthorInfluenceRadar = lazy(() => import('./charts/LazyAuthorInfluenceRadar'));
 import { MEDIA_ITEMS } from '../constants';
 import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -14,10 +11,9 @@ import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
 import {
-  ArrowLeft, User, Book, Globe, Zap, Search, Brain, Fingerprint, History, Activity, Lock
+  ArrowLeft, User, Book, Globe, Zap, Search, History
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { GenerationHUD } from './ui/GenerationHUD';
 import { useAppSelector } from '../store/hooks';
 import { selectAuthorById } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
@@ -31,16 +27,6 @@ const useAuthorDetailLogic = () => {
     const { authorId } = useParams<{ authorId: string }>();
     
     // UI State
-    const [activeTab, setActiveTab] = useState<'BIO' | 'PSYCH' | 'NETWORK'>('BIO');
-    const [profiling, setProfiling] = useState(false);
-    const [profileData, setProfileData] = useState<{
-        rhetoric: number;
-        logic: number;
-        emotion: number;
-        trait: string[];
-        verdict: string;
-    } | null>(null);
-
     const author = useAppSelector((state: RootState) => selectAuthorById(state, authorId || ''));
     const relatedMedia = useMemo(() => {
         const mediaIds = author?.affiliatedMedia?.length ? author.affiliatedMedia : (author?.relatedMediaIds || []);
@@ -51,22 +37,7 @@ const useAuthorDetailLogic = () => {
     const onBack = () => navigate('/authors');
     const onSearchRelated = () => navigate('/archive');
 
-    const runPsychProfile = useCallback(() => {
-        setProfiling(true);
-        // Simulate AI Processing
-        setTimeout(() => {
-            setProfileData({
-                rhetoric: Math.floor(Math.random() * 30) + 70, // High rhetoric
-                logic: Math.floor(Math.random() * 40) + 30,
-                emotion: Math.floor(Math.random() * 50) + 40,
-                trait: t('authors.detail.psychProfileTraits', { returnObjects: true }) as string[],
-                verdict: t('authors.detail.cognitiveHazard')
-            });
-            setProfiling(false);
-        }, 2500);
-    }, [t]);
-
-    return { t, language, author, relatedMedia, onBack, onSearchRelated, activeTab, setActiveTab, runPsychProfile, profiling, profileData };
+    return { t, language, author, relatedMedia, onBack, onSearchRelated };
 };
 
 const AuthorDetailContext = createContext<ReturnType<typeof useAuthorDetailLogic> | undefined>(undefined);
@@ -97,113 +68,6 @@ const TimelineVisualizer: React.FC<{ timeline: Author['timeline'] }> = ({ timeli
                 ))}
             </div>
         </div>
-    );
-};
-
-const PsychProfileView: React.FC = () => {
-    const { profiling, profileData, runPsychProfile, t } = useAuthorDetail();
-
-    if (profiling) {
-        return (
-            <div className="h-[400px] flex items-center justify-center bg-slate-950 border border-slate-800 rounded-xl relative overflow-hidden">
-                <GenerationHUD mode="ANALYSIS" isVisible={true} variant="overlay" />
-            </div>
-        );
-    }
-
-    if (!profileData) {
-        return (
-            <div className="h-[400px] flex flex-col items-center justify-center bg-slate-900/30 border border-slate-800 rounded-xl text-center p-8">
-                <Brain size={48} className="text-slate-700 mb-4" />
-                <h3 className="text-lg font-bold text-white mb-2">{t('authors.detail.neuralRequired')}</h3>
-                <p className="text-slate-400 text-sm mb-6 max-w-sm">
-                    {t('authors.detail.neuralRequiredDesc')}
-                </p>
-                <Button onClick={runPsychProfile} icon={<Fingerprint size={16} />} className="shadow-neon-cyan">
-                    {t('authors.detail.initiateScan')}
-                </Button>
-            </div>
-        );
-    }
-
-    return (
-        <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 md:p-8 animate-fade-in relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none"><Fingerprint size={120} /></div>
-            
-            <div className="flex items-center justify-between mb-8 border-b border-slate-800 pb-4">
-                <h3 className="text-sm font-bold text-accent-purple uppercase tracking-widest flex items-center gap-2">
-                    <Activity size={16} /> {t('authors.detail.cognitiveForensics')}
-                </h3>
-                <Badge label={profileData.verdict} className="bg-red-950/50 text-red-500 border-red-900 animate-pulse" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Stats */}
-                <div className="space-y-6">
-                    <div>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t('authors.detail.rhetoricIntensity')}</div>
-                        <div className="h-2 bg-slate-900 rounded-full overflow-hidden"><div className="h-full bg-purple-500" style={{width: `${profileData.rhetoric}%`}}></div></div>
-                    </div>
-                    <div>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t('authors.detail.logicalConsistency')}</div>
-                        <div className="h-2 bg-slate-900 rounded-full overflow-hidden"><div className="h-full bg-blue-500" style={{width: `${profileData.logic}%`}}></div></div>
-                    </div>
-                    <div>
-                        <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">{t('authors.detail.emotionalManipulation')}</div>
-                        <div className="h-2 bg-slate-900 rounded-full overflow-hidden"><div className="h-full bg-red-500" style={{width: `${profileData.emotion}%`}}></div></div>
-                    </div>
-                </div>
-
-                {/* Traits */}
-                <div className="md:col-span-2 bg-slate-900/50 rounded-lg p-4 border border-slate-800">
-                    <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.detectedPatterns')}</h4>
-                    <div className="flex flex-wrap gap-2">
-                        {profileData.trait.map((t: string, i: number) => (
-                            <div key={i} className="px-3 py-2 bg-slate-950 border border-slate-700 rounded text-xs font-mono text-slate-300 flex items-center gap-2">
-                                <Lock size={10} className="text-red-400" /> {t}
-                            </div>
-                        ))}
-                    </div>
-                    <div className="mt-4 text-xs text-slate-400 font-mono leading-relaxed p-3 bg-black/40 rounded border-l-2 border-accent-purple">
-                        "{t('authors.detail.profileInsightQuote')}"
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
-const InfluenceRadar: React.FC<{ author: Author }> = ({ author }) => {
-    const { t } = useAuthorDetail();
-    const rhetoric = Math.min(100, Math.max(20, author.influenceScore ?? author.influenceLevel));
-    const reach = Math.min(100, Math.max(20, Math.round((author.influenceMetrics.mainPlatforms.length / 5) * 100)));
-    const persistence = Math.min(100, Math.max(20, Math.round((author.notableWorks.length / 6) * 100)));
-    const controversy = Math.min(100, Math.max(20, Math.round(author.controversiesAndDebunkings.length * 25)));
-
-    const radarData = useMemo(() => [
-        { subject: t('authors.detail.rhetoric'), value: rhetoric },
-        { subject: t('authors.detail.reach'), value: reach },
-        { subject: t('authors.detail.persistence'), value: persistence },
-        { subject: t('authors.detail.controversy'), value: controversy },
-    ], [t, rhetoric, reach, persistence, controversy]);
-
-    return (
-        <Card className="p-6 border-slate-800 bg-slate-900/50">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3">{t('authors.detail.influenceRadar')}</h4>
-            <div className="flex flex-col sm:flex-row items-center gap-6">
-                <div className="w-full sm:w-44 h-44 shrink-0">
-                    <ChartSuspense minHeight={176}>
-                        <LazyAuthorInfluenceRadar data={radarData} />
-                    </ChartSuspense>
-                </div>
-                <div className="text-xs text-slate-400 space-y-2 font-mono">
-                    <div>{t('authors.detail.rhetoric')}: {rhetoric}</div>
-                    <div>{t('authors.detail.reach')}: {reach}</div>
-                    <div>{t('authors.detail.persistence')}: {persistence}</div>
-                    <div>{t('authors.detail.controversy')}: {controversy}</div>
-                </div>
-            </div>
-        </Card>
     );
 };
 
@@ -257,7 +121,7 @@ const DetailHeader: React.FC = () => {
 };
 
 const DetailContent: React.FC = () => {
-    const { author, activeTab, setActiveTab, t, language, onSearchRelated } = useAuthorDetail();
+    const { author, t, language, onSearchRelated } = useAuthorDetail();
     if (!author) return <div className="text-center p-20 text-red-500 font-mono">{t('authors.detail.fileMissing')}</div>;
 
     return (
@@ -295,18 +159,11 @@ const DetailContent: React.FC = () => {
                         <TimelineVisualizer timeline={author.timeline} />
                     </div>
                 </Card>
-                <InfluenceRadar author={author} />
             </div>
 
             {/* Right Column: Tabs & Content */}
             <div className="lg:col-span-8">
-                <div className="flex gap-1 mb-6 border-b border-slate-800 overflow-x-auto">
-                    <button onClick={() => setActiveTab('BIO')} className={`px-4 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${activeTab === 'BIO' ? 'border-accent-cyan text-accent-cyan' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>{t('authors.detail.tabBiography')}</button>
-                    <button onClick={() => setActiveTab('PSYCH')} className={`px-4 sm:px-6 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-purple focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${activeTab === 'PSYCH' ? 'border-accent-purple text-accent-purple' : 'border-transparent text-slate-500 hover:text-slate-300'}`}>{t('authors.detail.tabPsych')}</button>
-                </div>
-
-                {activeTab === 'BIO' && (
-                    <div className="space-y-6 animate-fade-in">
+                <div className="space-y-6 animate-fade-in">
                         <Card className="p-4 border-yellow-700/40 bg-yellow-950/20">
                             <p className="text-xs text-yellow-200">{pickLocalized(language, author.disclaimerDe, author.disclaimerEn)}</p>
                         </Card>
@@ -366,10 +223,7 @@ const DetailContent: React.FC = () => {
                             </ul>
                         </Card>
                         <RelatedMediaCarousel />
-                    </div>
-                )}
-
-                {activeTab === 'PSYCH' && <PsychProfileView />}
+                </div>
             </div>
         </div>
     );

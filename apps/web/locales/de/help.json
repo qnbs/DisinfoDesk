@@ -10,16 +10,6 @@
   "pageStatus": "ONLINE",
   "moduleIndex": "Modulindex",
   "buildInfo": "BUILD-INFO",
-  "diagnostics": {
-    "vaultIntegrity": "Vault-Integrität",
-    "indexedDbConnected": "INDEXED_DB: VERBUNDEN",
-    "geminiNeuralLink": "Gemini-Neural-Link",
-    "apiAuthenticated": "API: AUTHENTIFIZIERT",
-    "deepScanProgress": "Deep-Scan-Fortschritt",
-    "checkingLogicGates": "Prüfe Logik-Gates...",
-    "latency": "LATENZ",
-    "load": "LAST"
-  },
   "glossary": {
     "filterTerminology": "Terminologie filtern...",
     "jumpToModule": "Zum Modul springen",
@@ -46,8 +36,7 @@
       "DANGER_LEVELS": "Bedrohungs-Matrix",
       "GLOSSARY": "Neuronaler Index",
       "FAQ": "FAQ / Uplink",
-      "DOCS": "System-Handbuch",
-      "DIAGNOSTICS": "System-Diagnose"
+      "DOCS": "System-Handbuch"
     },
     "guide": {
       "intro": "Initialisierung des Agenten-Protokolls. Befolgen Sie die Sequenz zur vollständigen System-Synchronisation.",

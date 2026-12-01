@@ -1,0 +1,51 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { isOutdated } from '../services/analysisResult';
+import type { TheoryDetail } from '../types';
+import { Card } from './ui/Common';
+
+const Claims: React.FC<{ claims: string[] }> = ({ claims }) => {
+  const { t } = useTranslation();
+  if (claims.length === 0) return null;
+  return (
+    <>
+      <h3 className="text-sm font-bold text-white">{t('evidence.claims')}</h3>
+      <ol className="list-decimal pl-5 space-y-1 text-sm text-slate-200">
+        {claims.map((claim) => <li key={claim}>{claim}</li>)}
+      </ol>
+    </>
+  );
+};
+
+/** Says what the assessment is and where it comes from, before anybody can take it for a verdict. */
+const Origin: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
+  const { t } = useTranslation();
+  const { origin } = detail;
+  return (
+    <div className="text-xs text-slate-300 space-y-1">
+      {origin && <p>{t('evidence.origin', { provider: origin.provider, model: origin.model })}</p>}
+      <p>{t(origin?.retrieved ? 'evidence.retrieved' : 'evidence.notRetrieved')}</p>
+      {isOutdated(detail) && <p className="text-yellow-200">{t('evidence.outdated')}</p>}
+    </div>
+  );
+};
+
+/** The claims of a narrative, how strong the evidence is said to be, and by whom. */
+export const EvidenceSummary: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
+  const { t } = useTranslation();
+  const { claims = [], evidenceTier } = detail;
+  return (
+    <Card className="p-5 space-y-4">
+      <Claims claims={claims} />
+      {evidenceTier && (
+        <dl>
+          <dt className="text-sm font-bold text-white">{t('evidence.tierLabel')}</dt>
+          <dd className="text-sm text-slate-200">
+            {t(`evidence.tiers.${evidenceTier}.label`)}. {t(`evidence.tiers.${evidenceTier}.text`)}
+          </dd>
+        </dl>
+      )}
+      <Origin detail={detail} />
+    </Card>
+  );
+};

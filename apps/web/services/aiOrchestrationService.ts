@@ -9,22 +9,21 @@ import type {
   TheoryDetail,
   SatireOptions,
   SatireResponse,
-  RawTheoryAnalysisJSON,
 } from '../types';
 import { dbService } from './dbService';
-import { wrapUserContent, sanitizeAIOutput } from './aiGuardService';
+import { sanitizeAIOutput } from './aiGuardService';
 import { callProvider } from './aiProviderService';
 import { checkRateLimit } from './aiCostService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
-  validateTheoryAnalysis,
   validateSatireResponse,
   validateEnhanceTags,
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
-import { cleanJsonOutput, flattenToString } from '../utils/aiJsonParsing';
-import { normalizeSources, suggestedSources } from '@/utils/sourceAttribution';
-import { promptLangLabel, translate } from '../i18n/translate';
+import { cleanJsonOutput } from '../utils/aiJsonParsing';
+import { normalizeSources } from '@/utils/sourceAttribution';
+import { toTheoryDetail } from './analysisResult';
+import { enhancePrompt, satirePrompt, theoryPrompt } from './prompts';
 
 /** The SDK is large and needed only for a request, so it is not part of the start of the app. */
 const gemini = () => import('./geminiService');
@@ -57,60 +56,6 @@ function isChromeModel(model?: string): model is ChromeModelId {
   return model === 'chrome-gemini-nano' || model === 'chrome-gemini-nano-multilingual';
 }
 
-function buildTheoryAnalysisPrompt(theory: Theory, language: Language): string {
-  return translate(
-    'services.prompts.analyzeTheoryOrchestration',
-    {
-      title: wrapUserContent('TITLE', theory.title, 200),
-      desc: wrapUserContent('DESC', theory.shortDescription, 500),
-      langLabel: promptLangLabel(language),
-    },
-    language,
-  );
-}
-
-function buildSatirePrompt(language: Language, options?: SatireOptions): string {
-  const topic = options?.topic || 'Office Supplies';
-  const level = options?.paranoiaLevel ?? 50;
-  const archetype = options?.archetype || 'General';
-  return translate('services.prompts.satireJson', {
-    topic: wrapUserContent('TOPIC', topic, 200),
-    archetype,
-    level: String(level),
-    langLabel: promptLangLabel(language),
-  }, language);
-}
-
-function parseTheoryJson(
-  theory: Theory,
-  responseText: string
-): TheoryDetail {
-  const text = cleanJsonOutput(responseText);
-  let rawData: RawTheoryAnalysisJSON;
-
-  try {
-    const parsed = JSON.parse(text);
-    rawData = validateTheoryAnalysis(parsed);
-  } catch {
-    rawData = {
-      fullDescription: sanitizeAIOutput(responseText) || 'Analysis format error.',
-      originStory: 'Data parsing failed.',
-      debunking: 'Check source logs.',
-      scientificConsensus: 'Unknown',
-      sources: [],
-    };
-  }
-
-  return {
-    ...theory,
-    fullDescription: flattenToString(rawData.fullDescription) || 'No data.',
-    originStory: flattenToString(rawData.originStory) || '-',
-    debunking: flattenToString(rawData.debunking) || '-',
-    scientificConsensus: flattenToString(rawData.scientificConsensus) || '-',
-    sources: suggestedSources(rawData.sources),
-  };
-}
-
 async function persistAnalysis(
   theory: Theory,
   language: Language,
@@ -134,13 +79,13 @@ async function analyzeTheoryViaProviders(
   language: Language,
   config: AIRequestConfig
 ): Promise<TheoryDetail> {
-  const prompt = buildTheoryAnalysisPrompt(theory, language);
+  const prompt = theoryPrompt(theory, language, 'retrievalOff');
   checkRateLimit(config.provider);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
     const text = await generateChromeBuiltInText(prompt, language, modelId);
-    return parseTheoryJson(theory, text);
+    return toTheoryDetail(theory, { text, provider: 'chrome', model: modelId });
   }
 
   const result = await callProvider(
@@ -156,7 +101,7 @@ async function analyzeTheoryViaProviders(
     }
   );
 
-  return parseTheoryJson(theory, result.text);
+  return toTheoryDetail(theory, result);
 }
 
 /**
@@ -201,7 +146,7 @@ export async function generateSatireRouted(
   }
 
   checkRateLimit(config.provider);
-  const prompt = buildSatirePrompt(language, options);
+  const prompt = satirePrompt(language, options);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
@@ -235,18 +180,7 @@ export async function enhanceTheoryContentRouted(
     return await (await gemini()).enhanceTheoryContent(currentTitle, currentDesc, mode, language);
   }
 
-  const langLabel = promptLangLabel(language);
-  const theory = wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200);
-  const prompts = {
-    EXPAND: () => translate('services.prompts.enhanceExpandRouted', {
-      title: wrapUserContent('TITLE', currentTitle, 200),
-      draft: wrapUserContent('DRAFT', currentDesc, 2000),
-      langLabel,
-    }, language),
-    RED_TEAM: () => translate('services.prompts.enhanceRedTeamRouted', { theory, langLabel }, language),
-    TAGS: () => translate('services.prompts.enhanceTagsRouted', { theory, langLabel }, language),
-  };
-  const prompt = prompts[mode]();
+  const prompt = enhancePrompt(mode, { title: currentTitle, draft: currentDesc }, language);
 
   checkRateLimit(config.provider);
 

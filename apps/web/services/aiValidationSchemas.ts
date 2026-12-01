@@ -6,51 +6,38 @@
  * Each schema has a safe parse function that returns validated data or a fallback.
  */
 import { z } from 'zod';
+import { EVIDENCE_TIERS } from '../types/models';
 import { sanitizeAIOutput, sanitizeToPlainText } from './aiGuardService';
 
 // --- Theory Analysis Schema ---
 
-// The URL is intentionally not parsed: model-supplied URLs are never used as links (#147).
-const SourceEntrySchema = z.union([z.string(), z.object({ title: z.string() })]);
+const MISSING = '-';
+const prose = z.string().trim().min(1).catch(MISSING);
 
-export const TheoryAnalysisSchema = z.object({
-  fullDescription: z.string().default('No description available.'),
-  originStory: z.string().default('Origin unknown.'),
-  debunking: z.string().default('No debunking data.'),
-  scientificConsensus: z.string().default('No consensus data.'),
-  // Tolerant per entry: one bad source must not discard the whole analysis.
-  sources: z.array(z.unknown()).catch([]).transform((entries) =>
-    entries.flatMap((entry) => {
-      const parsed = SourceEntrySchema.safeParse(entry);
-      return parsed.success ? [parsed.data] : [];
-    })
-  ),
+/** Sources are not part of it: a title that a model names is no source (#147). */
+const TheoryAnalysisSchema = z.object({
+  claims: z.array(z.string().trim().min(1).max(500)).max(12).catch([]),
+  fullDescription: prose,
+  originStory: prose,
+  evidenceFor: prose,
+  evidenceAgainst: prose,
+  expertView: prose,
+  uncertainty: prose,
+  // Anything else than a known value means that there is no assessment.
+  evidenceTier: z.enum(EVIDENCE_TIERS).catch('INSUFFICIENT'),
 });
 
-export type ValidatedTheoryAnalysis = z.infer<typeof TheoryAnalysisSchema>;
+export type TheoryAnalysis = z.infer<typeof TheoryAnalysisSchema>;
 
-/**
- * Validate and sanitize theory analysis response
- */
-export function validateTheoryAnalysis(data: unknown): ValidatedTheoryAnalysis {
+const clean = (text: string) => sanitizeAIOutput(text) || MISSING;
+
+/** The analysis in an answer, or null if it is none. Missing parts are marked, never filled in. */
+export function validateTheoryAnalysis(data: unknown): TheoryAnalysis | null {
   const result = TheoryAnalysisSchema.safeParse(data);
-  if (result.success) {
-    return {
-      ...result.data,
-      fullDescription: sanitizeAIOutput(result.data.fullDescription),
-      originStory: sanitizeAIOutput(result.data.originStory),
-      debunking: sanitizeAIOutput(result.data.debunking),
-      scientificConsensus: sanitizeAIOutput(result.data.scientificConsensus),
-    };
-  }
-  // Return safe defaults on validation failure
-  return {
-    fullDescription: 'Analysis format error — data could not be validated.',
-    originStory: '-',
-    debunking: '-',
-    scientificConsensus: '-',
-    sources: [],
-  };
+  if (!result.success || result.data.fullDescription === MISSING) return null;
+  const { claims, evidenceTier, ...texts } = result.data;
+  const cleaned = Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, clean(text)])) as typeof texts;
+  return { ...cleaned, claims: claims.map(sanitizeToPlainText).filter(Boolean), evidenceTier };
 }
 
 // --- Media Analysis Schema ---
@@ -91,12 +78,20 @@ export const SatireResponseSchema = z.object({
 
 export type ValidatedSatireResponse = z.infer<typeof SatireResponseSchema>;
 
+/** Inside the content, so that it stays with the text when that is copied or exported. */
+export const SATIRE_MARK = 'SATIRE · AI-GENERATED';
+
+export function markSatire(content: string): string {
+  const text = content.replaceAll(SATIRE_MARK, '').trim();
+  return `${SATIRE_MARK}\n\n${text}\n\n${SATIRE_MARK}`;
+}
+
 export function validateSatireResponse(data: unknown): ValidatedSatireResponse {
   const result = SatireResponseSchema.safeParse(data);
   if (result.success) {
     return {
       title: sanitizeToPlainText(result.data.title),
-      content: sanitizeAIOutput(result.data.content),
+      content: markSatire(sanitizeAIOutput(result.data.content)),
     };
   }
   return { title: 'Generation Error', content: 'Satire could not be validated.' };
@@ -262,22 +257,3 @@ export function validateProviderResponse(data: unknown): z.infer<typeof Provider
 }
 
 // --- Generic JSON Response Validator ---
-
-/**
- * Attempt to parse and validate arbitrary JSON from AI against a Zod schema.
- * Returns the validated object or null.
- */
-export function validateAIJson<T>(
-  rawText: string,
-  schema: z.ZodType<T>,
-  cleanFn?: (text: string) => string
-): T | null {
-  try {
-    const cleaned = cleanFn ? cleanFn(rawText) : rawText;
-    const parsed = JSON.parse(cleaned);
-    const result = schema.safeParse(parsed);
-    return result.success ? result.data : null;
-  } catch {
-    return null;
-  }
-}

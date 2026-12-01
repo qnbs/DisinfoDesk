@@ -16,6 +16,7 @@ import { dbService } from '../services/dbService';
 import { StoredAnalysis, StoredMediaAnalysis } from '../types';
 import { playSound, haptic } from '../utils/microInteractions';
 import { downloadFactCheckReport, FactCheckReport } from '../utils/factCheckReport';
+import { analysisFindings } from '@/utils/analysisFindings';
 import { toReportReferences } from '@/utils/sourceAttribution';
 
 // --- Types ---
@@ -34,7 +35,35 @@ interface AnalysisItem {
 
 // --- 1. Logic Hook ---
 
+/** Theories as a report, media analyses as stored. */
+function exportAnalysis(item: AnalysisItem, t: (key: string) => string) {
+  if (item.type === 'theory') {
+    const stored = item.raw as StoredAnalysis;
+    const report: FactCheckReport = {
+      generatedAt: new Date(item.timestamp).toISOString(),
+      reportType: 'THEORY',
+      id: item.id,
+      title: item.title,
+      language: item.language,
+      summary: stored.data?.fullDescription,
+      findings: analysisFindings(stored.data ?? {}, t),
+      references: toReportReferences(stored.data?.sources),
+    };
+    downloadFactCheckReport(report);
+  } else {
+    // Media analysis - export as JSON
+    const blob = new Blob([JSON.stringify(item.raw, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analysis-${item.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
 const useAnalysesLogic = () => {
+  const { t } = useTranslation();
   const { language } = useLanguage();
   const navigate = useNavigate();
   const settings = useAppSelector(state => state.settings.config);
@@ -124,31 +153,9 @@ const useAnalysesLogic = () => {
   }, [settings.soundEnabled]);
 
   const handleExport = useCallback((item: AnalysisItem) => {
-    if (item.type === 'theory') {
-      const stored = item.raw as StoredAnalysis;
-      const report: FactCheckReport = {
-        generatedAt: new Date(item.timestamp).toISOString(),
-        reportType: 'THEORY',
-        id: item.id,
-        title: item.title,
-        language: item.language,
-        summary: stored.data?.debunking || stored.data?.fullDescription,
-        findings: [stored.data?.originStory, stored.data?.scientificConsensus].filter(Boolean),
-        references: toReportReferences(stored.data?.sources),
-      };
-      downloadFactCheckReport(report);
-    } else {
-      // Media analysis - export as JSON
-      const blob = new Blob([JSON.stringify(item.raw, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `analysis-${item.id}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    exportAnalysis(item, t);
     playSound('success', settings.soundEnabled);
-  }, [settings.soundEnabled]);
+  }, [settings.soundEnabled, t]);
 
   const handleOpen = useCallback((item: AnalysisItem) => {
     if (item.type === 'theory') {

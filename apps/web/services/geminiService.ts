@@ -3,7 +3,7 @@ import {
   GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, Modality
 } from "@google/genai";
 import {
-  Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions, RawTheoryAnalysisJSON
+  Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions
 } from '../types';
 import {
   DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, acceptsEffort, effortFor, resolveModel,
@@ -11,16 +11,14 @@ import {
 import { assertComplete, type GeminiEnd } from './providerMessages';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
-import { guardPromptInput, sanitizeAIOutput, wrapUserContent } from './aiGuardService';
+import { guardPromptInput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
-import { validateTheoryAnalysis, validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
-import { normalizeSources, retrievedSources, suggestedSources } from '@/utils/sourceAttribution';
+import { validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
+import { normalizeSources, retrievedSources } from '@/utils/sourceAttribution';
+import { toTheoryDetail } from './analysisResult';
 import {
-  buildDrVeritasLiveInstruction,
-  buildDrVeritasSystemInstruction,
-  promptLangLabel,
-  translate,
-} from '../i18n/translate';
+  chatInstruction, chatMessage, enhancePrompt, imagePrompt, liveInstruction, mediaPrompt, satirePrompt, theoryPrompt,
+} from './prompts';
 
 interface AIConfig {
     model?: string;
@@ -48,44 +46,6 @@ const getAiClient = async () => {
   return new GoogleGenAI({ apiKey });
 };
 
-// Robust helper for Theory Analysis (where Schema is not allowed due to Search)
-const cleanJsonOutput = (text: string): string => {
-  if (!text) return "{}";
-  
-  // 1. Remove Markdown code blocks if present (```json ... ```)
-  let cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
-  
-  // 2. Find the first '{' and last '}' to strip preamble/postscript
-  const firstBrace = cleaned.indexOf('{');
-  const lastBrace = cleaned.lastIndexOf('}');
-  
-  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace >= firstBrace) {
-      cleaned = cleaned.substring(firstBrace, lastBrace + 1);
-  }
-
-  // 3. Remove control characters that break JSON.parse
-  // Also handles potentially escaped newlines that confuse the parser
-  // eslint-disable-next-line no-control-regex -- Intentionally remove control chars for JSON safety
-  cleaned = cleaned.replace(/[\x00-\x1F\x7F-\x9F]/g, "");
-  
-  return cleaned;
-};
-
-// Helper to flatten response objects into displayable strings
-const flattenToString = (val: unknown): string => {
-  if (val === undefined || val === null) return '';
-  if (typeof val === 'string') return val;
-  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
-  if (Array.isArray(val)) return val.map(item => flattenToString(item)).join('\n\n');
-  if (typeof val === 'object') {
-    return Object.entries(val as Record<string, unknown>).map(([k, v]) => {
-      const readableKey = k.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-      return `**${readableKey}**: ${flattenToString(v)}`;
-    }).join('\n\n');
-  }
-  return String(val);
-};
-
 const SAFETY_SETTINGS = [
   { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
   { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
@@ -93,19 +53,6 @@ const SAFETY_SETTINGS = [
   { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
   { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
 ];
-
-/**
- * Sanitize user-controlled text before embedding in AI prompts.
- * Delegates to aiGuardService for prompt injection detection + neutralization.
- */
-const sanitizePromptInput = (input: string, maxLength = 500): string => {
-  if (!input) return '';
-  const guarded = guardPromptInput(input, maxLength);
-  if (!guarded.safe && import.meta.env.DEV) {
-    console.warn('[AI Guard] Prompt injection detected:', guarded.threats);
-  }
-  return guarded.sanitized;
-};
 
 /**
  * Check rate limits via the centralized cost service.
@@ -135,15 +82,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     const ai = await getAiClient();
     const model = resolveModel('gemini', configOverride?.model);
 
-    const prompt = translate(
-      'services.prompts.analyzeTheoryGemini',
-      {
-        title: wrapUserContent('TITLE', theory.title, 200),
-        desc: wrapUserContent('DESC', theory.shortDescription, 500),
-        langLabel: promptLangLabel(language),
-      },
-      language,
-    );
+    const prompt = theoryPrompt(theory, language, 'retrievalOn');
 
     const response = await ai.models.generateContent({
       model: model,
@@ -161,39 +100,9 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     // Track cost
     trackCost({ provider: 'gemini', model, input: prompt, output: responseText, endpoint: 'analyzeTheory' });
 
-    const text = cleanJsonOutput(responseText);
-    let rawData: RawTheoryAnalysisJSON;
-    
-    try {
-        const parsed = JSON.parse(text);
-        // Validate with Zod + sanitize with DOMPurify
-        const validated = validateTheoryAnalysis(parsed);
-        rawData = validated;
-    } catch {
-        if (import.meta.env.DEV) {
-            console.error("JSON Parse Error on:", text);
-        }
-        rawData = {
-            fullDescription: sanitizeAIOutput(responseText) || "Analysis format error. Raw output received.",
-            originStory: "Data parsing failed.",
-            debunking: "Check source logs.",
-            scientificConsensus: "Unknown",
-            sources: []
-        };
-    }
-
     const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks as unknown as GroundingChunk[]) || [];
-    const retrieved = retrievedSources(groundingChunks.map(chunk => chunk.web ?? {}));
-    const suggested = suggestedSources(rawData.sources, retrieved.map(s => s.title));
-
-    const result: TheoryDetail = {
-      ...theory,
-      fullDescription: flattenToString(rawData.fullDescription) || "No data.",
-      originStory: flattenToString(rawData.originStory) || "-",
-      debunking: flattenToString(rawData.debunking) || "-",
-      scientificConsensus: flattenToString(rawData.scientificConsensus) || "-",
-      sources: [...retrieved, ...suggested]
-    };
+    const sources = retrievedSources(groundingChunks.map(chunk => chunk.web ?? {}));
+    const result = toTheoryDetail(theory, { text: responseText, provider: 'gemini', model, sources });
 
     dbService.saveAnalysis({
       id: theory.id,
@@ -221,36 +130,10 @@ export const enhanceTheoryContent = async (
 ): Promise<string | string[]> => {
     rateLimiter.check();
     const ai = await getAiClient();
-    const langLabel = promptLangLabel(language);
-
-    let prompt = "";
-    let schema: Schema | undefined;
-
-    if (mode === 'EXPAND') {
-        prompt = translate('services.prompts.enhanceExpand', {
-          title: wrapUserContent('TITLE', currentTitle, 200),
-          draft: wrapUserContent('DRAFT', currentDesc, 2000),
-          langLabel,
-        }, language);
-    } else if (mode === 'RED_TEAM') {
-        prompt = translate('services.prompts.enhanceRedTeam', {
-          theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
-          langLabel,
-        }, language);
-    } else if (mode === 'TAGS') {
-        prompt = translate('services.prompts.enhanceTags', {
-          theory: wrapUserContent('THEORY', `${currentTitle} - ${currentDesc}`, 2200),
-          langLabel,
-        }, language);
-        
-        schema = {
-            type: Type.OBJECT,
-            properties: {
-                tags: { type: Type.ARRAY, items: { type: Type.STRING } }
-            },
-            required: ["tags"]
-        };
-    }
+    const prompt = enhancePrompt(mode, { title: currentTitle, draft: currentDesc }, language);
+    const schema: Schema | undefined = mode === 'TAGS'
+        ? { type: Type.OBJECT, properties: { tags: { type: Type.ARRAY, items: { type: Type.STRING } } }, required: ["tags"] }
+        : undefined;
 
     const response = await ai.models.generateContent({
         model: DEFAULT_MODELS.gemini,
@@ -301,12 +184,7 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
       required: ["plotSummary", "hiddenSymbolism", "predictiveProgramming", "realWorldParallels"],
     };
 
-    const prompt = translate('services.prompts.mediaAnalyze', {
-      title: wrapUserContent('MEDIA', item.title, 200),
-      type: sanitizePromptInput(item.type, 50),
-      year: String(item.year),
-      langLabel: promptLangLabel(language),
-    }, language);
+    const prompt = mediaPrompt(item, language);
 
     const response = await ai.models.generateContent({
       model: model,
@@ -351,10 +229,6 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
   try {
     rateLimiter.check();
     const ai = await getAiClient();
-    const topic = options?.topic || 'Office Supplies';
-    const level = options?.paranoiaLevel || 50;
-    const archetype = options?.archetype || 'General';
-
     const schema: Schema = {
       type: Type.OBJECT,
       properties: {
@@ -364,12 +238,7 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
       required: ["title", "content"],
     };
 
-    const prompt = translate('services.prompts.satireInvent', {
-      topic: wrapUserContent('TOPIC', topic, 200),
-      archetype: sanitizePromptInput(archetype, 100),
-      level: String(level),
-      langLabel: promptLangLabel(language),
-    }, language);
+    const prompt = satirePrompt(language, options);
 
     const response = await ai.models.generateContent({
       model: DEFAULT_MODELS.gemini,
@@ -395,11 +264,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
   try {
     rateLimiter.check();
     const ai = await getAiClient();
-    const prompt = customPrompt
-      ? sanitizePromptInput(customPrompt, 1000)
-      : translate('services.prompts.theoryImageDefault', {
-          title: sanitizePromptInput(theory.title, 200),
-        }, language);
+    const prompt = imagePrompt(theory, language, customPrompt);
 
     const response = await ai.models.generateContent({
       model: GEMINI_IMAGE_MODEL,
@@ -442,7 +307,7 @@ export const connectLiveSession = async (
             speechConfig: {
                 voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
             },
-            systemInstruction: buildDrVeritasLiveInstruction(language, contextBrief)
+            systemInstruction: liveInstruction(language, contextBrief)
         }
     };
 
@@ -504,6 +369,10 @@ let chatSessionKey: string | null = null;
 /**
  * Streams chat response. Handles session reset if model changes.
  */
+/** Messages alternate, beginning with the user. */
+const chatHistory = (history: string[]) => history.map((text, i) =>
+    i % 2 === 0 ? { role: 'user', parts: [{ text: chatMessage(text) }] } : { role: 'model', parts: [{ text }] });
+
 export const streamChatWithSkeptic = async function* (
   history: string[],
   message: string,
@@ -521,7 +390,7 @@ export const streamChatWithSkeptic = async function* (
     const ai = await getAiClient();
     const modelName = resolveModel('gemini', configOverride?.model);
 
-    const systemInstruction = buildDrVeritasSystemInstruction(language, contextBrief);
+    const systemInstruction = chatInstruction(language, contextBrief);
 
     // A session keeps its model, context and effort, so a change of one of them needs a new one.
     const thinking = thinkingFor(modelName, configOverride?.thinkingBudget);
@@ -532,11 +401,6 @@ export const streamChatWithSkeptic = async function* (
 
     if (!chatSession) {
         chatSessionKey = sessionKey;
-        const historyContent = history.map((msg, i) => ({
-            role: i % 2 === 0 ? 'user' : 'model',
-            parts: [{ text: msg }],
-        }));
-
         chatSession = ai.chats.create({
             model: modelName,
             config: { 
@@ -544,11 +408,11 @@ export const streamChatWithSkeptic = async function* (
                 safetySettings: SAFETY_SETTINGS,
                 ...thinking
             },
-            history: historyContent
+            history: chatHistory(history)
         });
     }
 
-    const result = await chatSession.sendMessageStream({ message: guardedMessage.sanitized });
+    const result = await chatSession.sendMessageStream({ message: chatMessage(message) });
     let fullResponse = '';
     let end: GeminiEnd = {};
     for await (const chunk of result) {

@@ -16,14 +16,6 @@ export interface AIAnalysisResponse {
 }
 
 // Interfaces for Raw JSON from AI
-export interface RawTheoryAnalysisJSON {
-  fullDescription?: string;
-  originStory?: string;
-  debunking?: string;
-  scientificConsensus?: string;
-  sources?: (string | { title: string; url?: string })[];
-}
-
 export interface RawMediaAnalysisJSON {
   plotSummary?: string;
   hiddenSymbolism?: string;

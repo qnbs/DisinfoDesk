@@ -22,9 +22,9 @@
     "findings": "BEFUNDE"
   },
   "verdict": {
-    "label": "URTEIL",
-    "complete": "ANALYSE ABGESCHLOSSEN",
-    "factCheck": "FAKTENLAGE",
+    "label": "ERGEBNIS DER KI-ANALYSE",
+    "complete": "NICHT GEPRÜFT",
+    "factCheck": "WAS DAGEGEN SPRICHT",
     "sources": "QUELLEN"
   },
   "export": {

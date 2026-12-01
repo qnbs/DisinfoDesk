@@ -317,47 +317,6 @@ const TheoryEditorProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 // --- 3. Sub-Components ---
 
-const PredictiveMetrics: React.FC = () => {
-    const { formState } = useTheoryEditor();
-    
-    // Heuristic Calculation for Visual Feedback
-    const wordCount = formState.shortDescription.split(' ').length;
-    const keywords = ['UFO', 'Geheim', 'Secret', 'Alien', 'Government', 'Regierung', 'Plot', 'Verschwörung', 'Truth', 'Wahrheit'];
-    const keywordMatches = keywords.filter(k => formState.shortDescription.toLowerCase().includes(k.toLowerCase())).length;
-    
-    const viralityScore = Math.min(100, Math.floor((wordCount / 2) + (keywordMatches * 10) + formState.popularity * 0.2));
-    const dangerScore = formState.dangerLevel.includes('High') || formState.dangerLevel.includes('Extreme') ? 90 : 
-                       formState.dangerLevel.includes('Medium') ? 50 : 20;
-
-    return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
-                <div className="relative w-10 h-10 flex items-center justify-center">
-                    <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                        <path className="text-slate-800" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                        <path className="text-accent-cyan transition-all duration-1000" strokeDasharray={`${viralityScore}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                    </svg>
-                    <div className="absolute text-[10px] font-bold text-accent-cyan">{viralityScore}%</div>
-                </div>
-                <div>
-                    <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Virality Prediction</div>
-                    <div className="text-xs text-slate-300">Based on heuristics</div>
-                </div>
-            </div>
-            
-            <div className="bg-slate-900/50 border border-slate-800 p-3 rounded-lg flex items-center gap-3">
-                <ShieldAlert size={24} className={dangerScore > 70 ? "text-red-500 animate-pulse" : "text-green-500"} />
-                <div>
-                    <div className="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Threat Index</div>
-                    <div className={`text-xs font-bold ${dangerScore > 70 ? 'text-red-400' : 'text-green-400'}`}>
-                        {dangerScore > 70 ? 'CRITICAL' : 'STABLE'}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
 const EditorHeader: React.FC = () => {
     const { existingTheory, t, touched, handleCancel, handleSave } = useTheoryEditor();
     
@@ -681,7 +640,6 @@ export const TheoryEditor: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <CoverArtTerminal />
                             <div className="flex flex-col justify-between">
-                                <PredictiveMetrics />
                                 <VulnerabilityAssessment />
                                 <CrossLinkPanel />
                             </div>

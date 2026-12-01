@@ -430,13 +430,11 @@ const SearchResults: React.FC = () => {
 const SearchFooter: React.FC = () => {
     const { flatResults, t, selectedIndex } = useOmniSearch();
     const currentItem = flatResults[selectedIndex];
-    const pid = useMemo(() => 1000 + ((flatResults.length * 37 + 1337) % 9000), [flatResults.length]);
 
     return (
         <div className="p-2 border-t border-slate-800 bg-slate-950 text-[10px] text-slate-500 flex justify-between font-mono px-4 h-8 items-center">
             <div className="flex gap-4">
                 <span className="flex items-center gap-1"><Cpu size={10} className="text-accent-cyan"/> {t('search.footerLeft')}</span>
-                <span className="hidden md:inline opacity-50">PID: {pid}</span>
             </div>
             <div className="flex items-center gap-4">
                 {currentItem && (

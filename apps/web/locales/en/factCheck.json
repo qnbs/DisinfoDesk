@@ -15,7 +15,7 @@
   },
   "analysis": {
     "running": "AI Analysis Running",
-    "searchingSources": "Gemini searching sources...",
+    "searchingSources": "Waiting for the answer of the provider …",
     "failed": "Analysis Failed",
     "apiKeyHint": "Please check your API key in settings.",
     "summary": "SUMMARY",

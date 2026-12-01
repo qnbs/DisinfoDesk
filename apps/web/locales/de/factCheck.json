@@ -15,7 +15,7 @@
   },
   "analysis": {
     "running": "KI-Analyse läuft",
-    "searchingSources": "Gemini durchsucht Quellen...",
+    "searchingSources": "Warte auf die Antwort des Anbieters …",
     "failed": "Analyse fehlgeschlagen",
     "apiKeyHint": "Bitte prüfen Sie Ihren API-Key in den Einstellungen.",
     "summary": "ZUSAMMENFASSUNG",

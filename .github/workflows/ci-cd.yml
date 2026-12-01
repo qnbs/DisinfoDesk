@@ -211,3 +211,14 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # RETENTION: keep the newest three Pages deployment records
+  # ════════════════════════════════════════════════════════════════════════════
+  pages-retention:
+    name: Pages retention
+    needs: deploy
+    permissions:
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/pages-retention.yml

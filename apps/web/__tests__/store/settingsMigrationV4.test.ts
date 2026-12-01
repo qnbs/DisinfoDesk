@@ -46,6 +46,13 @@ describe('settings migration v3 to v4', () => {
     expect(logs[0].message).toMatch(/Transformers\.js/);
   });
 
+  it('keeps only the latest note about a replacement', () => {
+    const earlier = { id: MODEL_REPLACED_LOG_ID, message: 'earlier', timestamp: '', type: 'warning' };
+    const { logs } = migrate({ aiProvider: 'local', aiModelVersion: 'local-phi3' }, { logs: [earlier, { id: 'other' }] });
+    expect(logs.map(({ id }) => id)).toEqual(['other', MODEL_REPLACED_LOG_ID]);
+    expect(logs[1].message).not.toBe('earlier');
+  });
+
   it('keeps at most 50 log entries', () => {
     const logs = Array.from({ length: 50 }, (_, i) => ({ id: String(i), message: '', timestamp: '', type: 'info' }));
     expect(migrate({ aiModelVersion: 'gemini-3.1-pro' }, { logs }).logs).toHaveLength(50);

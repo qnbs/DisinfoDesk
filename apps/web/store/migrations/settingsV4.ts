@@ -48,6 +48,6 @@ export function migrateSettingsV3ToV4(persisted: PersistedState): PersistedState
 
   const timestamp = new Date().toLocaleTimeString();
   const entries: SystemLog[] = note ? [{ id: MODEL_REPLACED_LOG_ID, timestamp, message: note, type: 'warning' }] : [];
-  const migrated: typeof state = { ...state, config: { ...config, ...settings }, logs: [...logs, ...entries].slice(-50) };
+  const migrated: typeof state = { ...state, config: { ...config, ...settings }, logs: [...logs.filter(({ id }) => !entries.some((entry) => entry.id === id)), ...entries].slice(-50) };
   return migrated;
 }

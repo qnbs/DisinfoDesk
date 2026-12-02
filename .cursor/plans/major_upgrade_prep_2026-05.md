@@ -1,7 +1,8 @@
 # Major Upgrade Preparation — 2026-05
 
 > **Historical plan (2026-05).** The upgrade waves below have been carried out since (Vite 8, Vitest 4, TypeScript 6,
-> React Router 7, ESLint 10, lucide-react 1). Translated from German on 2026-12-02; the content is unchanged.
+> React Router 7, ESLint 10, lucide-react 1). Translated from German on 2026-12-02; the content is unchanged, except
+> that the links of the risk hotspots now resolve from this folder.
 
 ## Goal
 
@@ -45,10 +46,10 @@ separated waves.
 
 ## Architecture risk hotspots in the repository
 
-- The router migration touches the `createHashRouter` flow in [`App.tsx`](App.tsx) and the page navigation.
-- The build stack depends on Vite, SWC and the PWA plugin in [`vite.config.ts`](vite.config.ts).
-- E2E is sensitive to the timing of the onboarding and dialogs (`e2e/app.spec.ts`).
-- The Tauri build depends on the frontend build commands in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json).
+- The router migration touches the `createHashRouter` flow in [`apps/web/App.tsx`](../../apps/web/App.tsx) and the page navigation.
+- The build stack depends on Vite, SWC and the PWA plugin in [`apps/web/vite.config.ts`](../../apps/web/vite.config.ts).
+- E2E is sensitive to the timing of the onboarding and dialogs (`apps/web/e2e/app.spec.ts`).
+- The Tauri build depends on the frontend build commands in [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json).
 
 ## Recommended upgrade waves (best for review and rollback)
 

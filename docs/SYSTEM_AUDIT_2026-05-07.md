@@ -13,7 +13,7 @@
 
 ## Execution status (2026-05-08)
 
-The P0 block of this plan is implemented. Verified with `pnpm typecheck` (exit 0) and `pnpm build` (exit 0, 4 min 54 s, 41 PWA precache entries).
+The P0 block of this plan is implemented [note 2026-12-02: except task 4, which was deferred to P1, see the table]. Verified with `pnpm typecheck` (exit 0) and `pnpm build` (exit 0, 4 min 54 s, 41 PWA precache entries).
 
 | # | Task | Status | File(s) |
 |---|---|---|---|
@@ -448,7 +448,7 @@ End-to-end checks, to be run only in cloud CI:
 - [ ] DevTools bypass test: dispatching the Redux action `settings/completeOnboarding` through DevTools does not give access to the dangerous routes without accepting the privacy policy (the guard should check both flags).
 - [ ] `dist/index.html` contains **no** inline `<style>` block.
 - [ ] `dist/assets/`: `vendor-pdf-*.js` and `vendor-charts-*.js` are **not** preloaded by the dashboard (live network tab).
-- [x] Reload after generating satire: the entry stays. (Persistence configured; the manual end-user test is pending.)
+- [x] Reload after generating satire: the entry stays. (Persistence configured; the manual end-user test is pending.) [Note 2026-12-02: configured, not tested. At the time nothing written to the local database was stored at all (#208).]
 - [x] FactCheck, MyAnalyses, ViralAnalysis, MediaDetail: AIDisclaimer visible after AI output. (Code verification 2026-05-08.)
 
 ---

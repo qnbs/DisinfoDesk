@@ -1,7 +1,8 @@
 # Migration: npm → pnpm v11 — DisinfoDesk
 
 > **Historical plan (2026-05-05).** The migration has been carried out; the repository uses pnpm 11. Translated from
-> German on 2026-12-02; the content is unchanged.
+> German on 2026-12-02; the content is unchanged. **Do not carry out these steps again**: they would undo a finished
+> migration.
 >
 > **Status at the time**: WAITING FOR APPROVAL — confirm with `PLAN APPROVED`, then phase 4 starts.
 > **Repository profile**: single package (no monorepo), React 19 + Vite 6 + Vitest 2 + Playwright 1.58 + Tauri.
@@ -418,5 +419,7 @@ Then: use the graphify context, analyze the cause, revise the plan.
 ---
 
 ## 7. Expected answer
+
+*Historical: the migration is done, and this request no longer applies.*
 
 Answer with `PLAN APPROVED` to start phase 4. Answer with concrete change requests if single steps should be adapted.

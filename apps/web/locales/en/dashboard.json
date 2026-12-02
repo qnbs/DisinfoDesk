@@ -1,14 +1,72 @@
 {
-  "title": "Overview",
+  "title": "Situation Report",
   "subtitle": "Examine claims, put narratives into context, trace sources",
-  "start": {
-    "title": "Where would you like to start?",
-    "check": "Examine a claim",
-    "checkText": "Step by step to a report",
-    "research": "Research the archive",
-    "researchText": "Narratives, their origin and evidence",
-    "ask": "Ask an AI",
-    "askText": "In conversation with a provider of your choice"
+  "status": {
+    "label": "State of this app",
+    "network": "Network",
+    "online": "online",
+    "offline": "offline",
+    "provider": "AI provider",
+    "key": "Key",
+    "checking": "checking",
+    "stored": "stored",
+    "missing": "none",
+    "catalog": "Catalog",
+    "entries_one": "{{count}} entry",
+    "entries_other": "{{count}} entries",
+    "version": "Version"
+  },
+  "sphere": {
+    "title": "Catalog sphere",
+    "label": "The catalog as a turning sphere: {{count}} points, one per entry, coloured by danger level. Their places mean nothing.",
+    "note": "One point per entry; its place on the sphere means nothing. Colour: the danger level as the authors of the app classified it, without a documented method."
+  },
+  "gauge": {
+    "title": "Rated severe",
+    "caption": "{{severe}} of {{total}} entries are rated dangerous or a threat to democracy.",
+    "note": "The authors' classification, without a documented method. An expert review is being prepared."
+  },
+  "categories": {
+    "title": "Categories"
+  },
+  "deck": {
+    "title": "Command interface",
+    "check": {
+      "label": "Claim Check",
+      "sub": "Step by step"
+    },
+    "scan": {
+      "label": "Threat Scan",
+      "sub": "Protocol Omega"
+    },
+    "sim": {
+      "label": "Simulation",
+      "sub": "Viral Vector"
+    },
+    "uplink": {
+      "label": "AI Uplink",
+      "sub": "Dr. Veritas"
+    },
+    "arch": {
+      "label": "Archives",
+      "sub": "Main Database"
+    },
+    "authors": {
+      "label": "Authors",
+      "sub": "Intel Profiles"
+    },
+    "media": {
+      "label": "Media Vault",
+      "sub": "Pop Culture"
+    },
+    "fab": {
+      "label": "Fabricator",
+      "sub": "Satire Engine"
+    },
+    "sys": {
+      "label": "System",
+      "sub": "Configuration"
+    }
   },
   "recent": {
     "title": "Saved recently",
@@ -22,5 +80,9 @@
     "reviewed": "independently reviewed",
     "none": "none yet",
     "limits": "Texts and classifications are by the authors of the app. Values for spread and danger have no documented method. An expert review is being prepared."
+  },
+  "ticker": {
+    "label": "Catalog",
+    "description": "A ticker repeats the titles of the {{count}} catalog entries."
   }
 }

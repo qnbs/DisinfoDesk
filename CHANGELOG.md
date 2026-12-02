@@ -16,6 +16,10 @@ packages were checked. Entries describe what a change does for users; purely int
 - The atmosphere is back behind every page: a fine grid, a vignette and three slowly breathing lights. The navigation is
   glass again, with a lit edge, the globe in its tile, console labels and a glowing mark on the current page; the bars
   on small screens, the offline notice and the loading rings follow ([#353]).
+- The start page is the Situation Report of the original console again, with real data only: the catalog as a turning
+  sphere, one point per entry coloured by its danger level; the share rated severe; the categories; the state of the app
+  (connection, provider, whether a key is stored, version); the command deck to every part of the app; and a ticker of
+  the catalog's titles. Invented values of the original (uplink, latency, load, DEFCON) stay gone ([#357]).
 
 ### Fixed
 
@@ -297,3 +301,4 @@ commits is open ([#293]).
 [#350]: https://github.com/qnbs/DisinfoDesk/pull/350
 [#352]: https://github.com/qnbs/DisinfoDesk/pull/352
 [#353]: https://github.com/qnbs/DisinfoDesk/pull/353
+[#357]: https://github.com/qnbs/DisinfoDesk/pull/357

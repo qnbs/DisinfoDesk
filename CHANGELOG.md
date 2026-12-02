@@ -58,6 +58,9 @@ never stored (see Fixed).
 
 ### Changed
 
+- The navigation carries its original names again: The Archive, Author Library, Debunk-Bot, Threats, Dashboard,
+  The Vault, Theory Lab, 💀 Generator, Media & Culture and Virality; #331 had renamed them to sound conventional
+  ([#352]).
 - The first start opens with the intro console again, "DisinfoDesk OS // Boot". Its lines report the state of this
   browser (secure context, whether IndexedDB and Web Crypto are available, the archive with its real count, the AI
   uplink on demand) instead of invented system values. A button or Escape skips it; with reduced motion it shows all lines at once. The
@@ -278,3 +281,4 @@ commits is open ([#293]).
 [#347]: https://github.com/qnbs/DisinfoDesk/pull/347
 [#349]: https://github.com/qnbs/DisinfoDesk/pull/349
 [#350]: https://github.com/qnbs/DisinfoDesk/pull/350
+[#352]: https://github.com/qnbs/DisinfoDesk/pull/352

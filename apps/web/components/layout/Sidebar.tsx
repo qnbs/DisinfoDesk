@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
 import { cn } from '../ui/Common';
-import { ICON_FLOURISH, NAV_GROUPS } from './navigation';
+import { ICON_FLOURISH, NAV_EMOJI, NAV_GROUPS } from './navigation';
 
 const LINK = 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan';
 
@@ -39,7 +39,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onNavigate, onInstall 
                 onClick={onNavigate}
                 className={({ isActive }) => cn(LINK, 'group', isActive ? 'bg-slate-800 font-medium text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white')}
               >
-                <Icon size={18} className={cn('shrink-0', ICON_FLOURISH[page])} aria-hidden="true" /> {t(`nav.${page}`)}
+                {NAV_EMOJI[page]
+                  ? <span aria-hidden="true" className={cn('inline-block w-[18px] shrink-0 text-center text-base leading-none', ICON_FLOURISH[page])}>{NAV_EMOJI[page]}</span>
+                  : <Icon size={18} className={cn('shrink-0', ICON_FLOURISH[page])} aria-hidden="true" />}
+                {' '}{t(`nav.${page}`)}
               </NavLink>
             ))}
           </div>

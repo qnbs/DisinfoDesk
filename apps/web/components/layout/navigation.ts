@@ -40,5 +40,8 @@ export const NAV_GROUPS = [
 /** Small flourishes of single icons, played when their link is pointed at or focused. Reduced motion stops them. */
 export const ICON_FLOURISH: Readonly<Record<string, string>> = { generator: 'nav-rattle' };
 
+/** Pages whose navigation shows an emoji instead of the icon: the Generator's skull (#302). */
+export const NAV_EMOJI: Readonly<Record<string, string>> = { generator: '💀' };
+
 /** The bar at the bottom of small screens has room for four. */
 export const MOBILE_PAGES: readonly string[] = ['dashboard', 'archive', 'factcheck', 'chat'];

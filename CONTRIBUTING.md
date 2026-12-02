@@ -48,13 +48,12 @@ Optional but recommended for IDE agents:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run dev          # Vite dev server — port 3000 (see vite.config.ts)
+pnpm run dev          # http://localhost:3000/DisinfoDesk/
 pnpm run lint
 pnpm run typecheck
 pnpm run test:ci
 pnpm run build
-pnpm run preview      # optional: smoke-test production bundle locally
-pnpm run test:e2e     # optional: Playwright (requires browsers installed)
+pnpm run preview      # optional: http://localhost:4173/DisinfoDesk/
 ```
 
 Before pushing:
@@ -63,7 +62,8 @@ Before pushing:
 pnpm run lint && pnpm run typecheck && pnpm run test:ci
 ```
 
-For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible.
+For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible. Build the production bundle first and
+install the browser with `pnpm exec playwright install chromium`. The test runner starts the preview when needed.
 
 ---
 
@@ -103,13 +103,15 @@ List new configuration files that confuse `tsc` under `exclude` on purpose; neve
 
 | Layer | Command | Notes |
 | --- | --- | --- |
-| **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
+| **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Deterministic Vitest tests. |
 | **Coverage** | `pnpm run test:coverage` | Artifact in `apps/web/coverage/`; CI uses the same command and sends the LCOV report and the JUnit results to [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk) (`codecov.yml`). Codecov only informs: its statuses never block, and the thresholds in `apps/web/vitest.config.ts` stay the gate. |
 | **E2E** | `pnpm run test:e2e` | Playwright in `apps/web/e2e/`; configuration `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
 
-**i18n:** UI strings live in `apps/web/locales/{de,en}/*.json`. After adding/changing keys, run `pnpm exec vitest run apps/web/__tests__/locales/translationParity.test.ts`. See `docs/I18N_MIGRATION.md`.
+**i18n:** UI strings live in `apps/web/locales/{de,en}/*.json`. After changing strings, run
+`pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/locales/translationParity.test.ts`.
+See [the i18n guide](docs/I18N_MIGRATION.md).
 
 ---
 

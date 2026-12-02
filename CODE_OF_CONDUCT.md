@@ -12,7 +12,7 @@ We pledge to act and interact in ways that contribute to an open, welcoming, div
 
 DisinfoDesk catalogs disinformation, conspiracy theories, and dangerous narratives. Discussion of how to *describe* such material accurately is part of the work. Promoting or amplifying the underlying claims as true, however, is out of scope and will be treated as a Code of Conduct violation.
 
-The dataset style guide ([`data/STYLE_GUIDE.md`](data/STYLE_GUIDE.md)) extends this Code of Conduct into editorial territory: contributions must describe claims and their evidence base without ad-hominem framing of believers and without amplifying targeted hostility against any group.
+The [dataset style guide](apps/web/data/STYLE_GUIDE.md) extends this Code of Conduct into editorial territory: contributions must describe claims and their evidence base without ad-hominem framing of believers and without amplifying targeted hostility against any group.
 
 ## Reporting
 

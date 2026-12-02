@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "To cite DisinfoDesk, include the release tag or commit you used."
+title: "DisinfoDesk"
+type: software
+authors:
+  - name: "DisinfoDesk contributors"
+repository-code: "https://github.com/qnbs/DisinfoDesk"
+url: "https://qnbs.github.io/DisinfoDesk/"
+license: MIT

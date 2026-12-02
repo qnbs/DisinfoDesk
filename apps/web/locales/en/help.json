@@ -44,7 +44,7 @@
         { "id": 1, "title": "Target Acquisition", "desc": "Navigate to Archive. Identify a narrative for forensic investigation." },
         { "id": 2, "title": "AI Forensics", "desc": "Run the analysis with the AI provider you chose. Extract origin, facts and anomalies." },
         { "id": 3, "title": "Interrogation", "desc": "Initiate uplink to Dr. Veritas. Use Socratic methods for deconstruction." },
-        { "id": 4, "title": "Visual Synthesis", "desc": "Generate visual evidence in Editor. Commit file to Vault." }
+        { "id": 4, "title": "Visual Synthesis", "desc": "Use a Gemini image model in Theory Lab to create an illustration. Treat it as synthetic material when you share the dossier." }
       ]
     },
     "dangerProtocols": {
@@ -65,8 +65,8 @@
     ],
     "faqItems": [
       { "q": "Is AI analysis deterministic?", "a": "No. Every model works probabilistically: the same question can get different answers, and invented facts or sources are possible. Check primary sources.", "complexity": "MED" },
-      { "q": "Data security status?", "a": "DisinfoDesk uses a \"Local-First\" architecture. All chats and analyses remain in your browser's IndexedDB Vault.", "complexity": "HIGH" },
-      { "q": "Danger level calculation?", "a": "Multifactorial analysis based on historical violence, spread velocity, and societal erosion potential.", "complexity": "HIGH" }
+      { "q": "Where are chats and analyses stored?", "a": "Saved records stay in your local IndexedDB Vault. When you request AI assistance, the app sends the relevant input to your selected provider or local model.", "complexity": "HIGH" },
+      { "q": "What do the danger levels mean?", "a": "The app's authors assigned these catalog labels. They have no documented grading method or independent validation. Use the dossier and its sources to assess a specific claim.", "complexity": "HIGH" }
     ],
     "docSections": [
       {

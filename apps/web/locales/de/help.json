@@ -44,7 +44,7 @@
         { "id": 1, "title": "Zielerfassung", "desc": "Navigieren Sie zum Archiv. Identifizieren Sie ein Narrativ zur forensischen Untersuchung." },
         { "id": 2, "title": "KI-Forensik", "desc": "Starten Sie die Analyse mit dem KI-Anbieter Ihrer Wahl. Extrahieren Sie Ursprung, Faktenlage und Anomalien." },
         { "id": 3, "title": "Verhör & Uplink", "desc": "Initiieren Sie einen Uplink zu Dr. Veritas. Nutzen Sie die sokratische Methode zur Dekonstruktion." },
-        { "id": 4, "title": "Visuelle Synthese", "desc": "Generieren Sie im Editor visuelle Beweismittel. Speichern Sie die Akte im Vault." }
+        { "id": 4, "title": "Visuelle Synthese", "desc": "Erstellen Sie im Theorie-Labor mit einem Gemini-Bildmodell eine Illustration. Kennzeichnen Sie das Bild als synthetisch, wenn Sie das Dossier teilen." }
       ]
     },
     "dangerProtocols": {
@@ -65,8 +65,8 @@
     ],
     "faqItems": [
       { "q": "Ist die KI-Analyse deterministisch?", "a": "Nein. Jedes Modell arbeitet probabilistisch: Dieselbe Frage kann verschiedene Antworten bekommen, erfundene Fakten oder Quellen sind möglich. Prüfen Sie Primärquellen.", "complexity": "MED" },
-      { "q": "Sicherheitsstatus der Daten?", "a": "DisinfoDesk nutzt eine \"Local-First\" Architektur. Alle Chats und Analysen verbleiben im IndexedDB Vault.", "complexity": "HIGH" },
-      { "q": "Berechnung der Gefahrenstufe?", "a": "Multifaktorielle Analyse basierend auf historischer Gewaltbereitschaft, Verbreitungsgeschwindigkeit und gesellschaftlichem Erosionspotenzial.", "complexity": "HIGH" }
+      { "q": "Wo werden Chats und Analysen gespeichert?", "a": "Gespeicherte Einträge bleiben im lokalen IndexedDB-Tresor. Wenn Sie eine KI-Funktion aufrufen, sendet die App die dafür nötigen Eingaben an den gewählten Anbieter oder das lokale Modell.", "complexity": "HIGH" },
+      { "q": "Was bedeuten die Gefahrenstufen?", "a": "Die Einstufungen stammen von den Autoren der App. Es gibt dafür keine dokumentierte Bewertungsmethode oder unabhängige Prüfung. Prüfen Sie eine konkrete Behauptung anhand des Dossiers und seiner Quellen.", "complexity": "HIGH" }
     ],
     "docSections": [
       {

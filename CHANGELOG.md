@@ -15,7 +15,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - Every page opens with the console header of the original again, remastered: a glass panel with a lit edge, a
   drifting oscilloscope trace, the page's address decoding itself above the title, the icon in its tile, the title in
-  display capitals and the real connection state, where the original showed "ONLINE" whatever the state ([#1]).
+  display capitals and the real connection state, where the original showed "ONLINE" whatever the state ([#365]).
 - The atmosphere is back behind every page: a fine grid, a vignette and three slowly breathing lights. The navigation is
   glass again, with a lit edge, the globe in its tile, console labels and a glowing mark on the current page; the bars
   on small screens, the offline notice and the loading rings follow ([#353]).
@@ -248,7 +248,6 @@ commits is open ([#293]).
 [2.1.0-rc.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...v2.1.0-rc.2
 [2.0.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.0...v2.0.2
 [2.0.0]: https://github.com/qnbs/DisinfoDesk/tree/v2.0.0
-[#1]: https://github.com/qnbs/DisinfoDesk/pull/1
 [#26]: https://github.com/qnbs/DisinfoDesk/pull/26
 [#52]: https://github.com/qnbs/DisinfoDesk/pull/52
 [#53]: https://github.com/qnbs/DisinfoDesk/pull/53
@@ -313,3 +312,4 @@ commits is open ([#293]).
 [#353]: https://github.com/qnbs/DisinfoDesk/pull/353
 [#357]: https://github.com/qnbs/DisinfoDesk/pull/357
 [#358]: https://github.com/qnbs/DisinfoDesk/pull/358
+[#365]: https://github.com/qnbs/DisinfoDesk/pull/365

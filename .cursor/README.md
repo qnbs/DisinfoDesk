@@ -1,6 +1,6 @@
 # Cursor workspace integration
 
-- **Projekt-Manifest (Always Apply):** `.cursor/index.mdc`
-- **Modulare Regeln:** `.cursor/rules/*.mdc` — siehe `902-mdc-activation-modes.mdc`
-- **MCP:** `.cursor/mcp.json` — Server **`graphify`** → `scripts/graphify-mcp.sh` (benötigt `graphify-out/graph.json`; vorher `graphify update .`)
-- **User-IDE:** Globale Cursor-Einstellungen liegen außerhalb des Repos; MCP wird hier über `mcp.json` gebunden.
+- **Project manifest (always applied):** `.cursor/index.mdc`
+- **Modular rules:** `.cursor/rules/*.mdc`; see `902-mdc-activation-modes.mdc`
+- **MCP:** `.cursor/mcp.json`, server **`graphify`** → `scripts/graphify-mcp.sh` (needs `graphify-out/graph.json`; run `graphify update .` first). Claude Code reads the same server from `.mcp.json`.
+- **User IDE:** global Cursor settings live outside the repository; this repository binds MCP through `mcp.json`.

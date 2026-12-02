@@ -271,7 +271,7 @@ async function main() {
     );
   } else {
     console.error(
-      `[audit-content] ${auditPath} fehlt oder hat keine Marker. Erstelle es zuerst manuell mit ${startMarker} … ${endMarker}.`,
+      `[audit-content] ${auditPath} is missing or has no markers. Create it by hand first, with ${startMarker} … ${endMarker}.`,
     );
     process.exit(1);
   }
@@ -283,6 +283,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[audit-content] Fehler:', err);
+  console.error('[audit-content] Error:', err);
   process.exit(1);
 });

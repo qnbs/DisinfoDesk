@@ -11,6 +11,46 @@ interface NarrativeDossierCardProps {
   isExtreme: boolean;
 }
 
+const TIER_STYLES = {
+  extreme: {
+    card: 'border-red-900/60 hover:border-red-500/50 hover:shadow-[0_0_28px_rgba(239,68,68,0.14)]',
+    accent: 'bg-gradient-to-r from-red-500/80 via-red-400/40 to-transparent',
+    badge: 'border-red-500/40 bg-red-950/60 text-red-300',
+    Icon: ShieldAlert,
+  },
+  high: {
+    card: 'border-orange-900/50 hover:border-orange-400/50 hover:shadow-[0_0_28px_rgba(249,115,22,0.12)]',
+    accent: 'bg-gradient-to-r from-orange-400/80 via-amber-400/40 to-transparent',
+    badge: 'border-orange-500/40 bg-orange-950/50 text-orange-300',
+    Icon: AlertTriangle,
+  },
+} as const;
+
+const DossierTags: React.FC<{ tags: readonly string[]; relatedCount: number }> = ({ tags, relatedCount }) => {
+  const { t } = useTranslation();
+  const visibleTags = tags.slice(0, 4);
+  if (visibleTags.length === 0 && relatedCount === 0) return null;
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-1.5">
+      {visibleTags.map((tag) => (
+        <span
+          key={tag}
+          className="rounded border border-slate-700/80 bg-slate-950/70 px-2 py-0.5 font-mono text-[10px] text-slate-300"
+        >
+          #{tag}
+        </span>
+      ))}
+      {relatedCount > 0 && (
+        <span className="inline-flex items-center gap-1 rounded border border-slate-700/60 bg-slate-950/50 px-2 py-0.5 font-mono text-[10px] text-accent-cyan">
+          <Link2 size={10} aria-hidden="true" />
+          {t('dangerPage.related', { count: relatedCount })}
+        </span>
+      )}
+    </div>
+  );
+};
+
 /**
  * Cyber-intelligence dossier card for a consequential narrative (#379).
  * Uses only real catalog fields (title, tier, category, originYear, shortDescription, tags, relatedIds).
@@ -19,41 +59,27 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
   const { id, title, shortDescription, category, dangerLevel, originYear, tags, relatedIds } = theory;
   const { t } = useTranslation();
   const askInChat = useAskInChat();
-  const visibleTags = tags.slice(0, 4);
-  const relatedCount = relatedIds?.length ?? 0;
+  const style = isExtreme ? TIER_STYLES.extreme : TIER_STYLES.high;
+  const TierIcon = style.Icon;
 
   return (
     <li
       className={cn(
         'group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-slate-900/60 p-5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5',
-        isExtreme
-          ? 'border-red-900/60 hover:border-red-500/50 hover:shadow-[0_0_28px_rgba(239,68,68,0.14)]'
-          : 'border-orange-900/50 hover:border-orange-400/50 hover:shadow-[0_0_28px_rgba(249,115,22,0.12)]',
+        style.card,
       )}
     >
-      {/* Top accent line */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute inset-x-0 top-0 h-0.5',
-          isExtreme
-            ? 'bg-gradient-to-r from-red-500/80 via-red-400/40 to-transparent'
-            : 'bg-gradient-to-r from-orange-400/80 via-amber-400/40 to-transparent',
-        )}
-      />
+      <span aria-hidden="true" className={cn('absolute inset-x-0 top-0 h-0.5', style.accent)} />
 
       <div>
-        {/* Tier badge + real metadata */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase',
-              isExtreme
-                ? 'border-red-500/40 bg-red-950/60 text-red-300'
-                : 'border-orange-500/40 bg-orange-950/50 text-orange-300',
+              style.badge,
             )}
           >
-            {isExtreme ? <ShieldAlert size={11} aria-hidden="true" /> : <AlertTriangle size={11} aria-hidden="true" />}
+            <TierIcon size={11} aria-hidden="true" />
             {dangerLevel}
           </span>
           {originYear && (
@@ -64,7 +90,6 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
           )}
         </div>
 
-        {/* Title (primary link to full dossier) */}
         <h2 className="mt-3 font-display text-lg font-bold tracking-tight text-white">
           <Link
             to={`/archive/${id}`}
@@ -75,31 +100,10 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
         </h2>
 
         <p className="mt-1 font-mono text-xs text-slate-400">{category}</p>
-
         <p className="mt-3 text-sm leading-relaxed text-slate-300">{shortDescription}</p>
-
-        {/* Real catalog tags + linked entry count */}
-        {(visibleTags.length > 0 || relatedCount > 0) && (
-          <div className="mt-4 flex flex-wrap items-center gap-1.5">
-            {visibleTags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded border border-slate-700/80 bg-slate-950/70 px-2 py-0.5 font-mono text-[10px] text-slate-300"
-              >
-                #{tag}
-              </span>
-            ))}
-            {relatedCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded border border-slate-700/60 bg-slate-950/50 px-2 py-0.5 font-mono text-[10px] text-accent-cyan">
-                <Link2 size={10} aria-hidden="true" />
-                {t('dangerPage.related', { count: relatedCount })}
-              </span>
-            )}
-          </div>
-        )}
+        <DossierTags tags={tags} relatedCount={relatedIds?.length ?? 0} />
       </div>
 
-      {/* Actions */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
         <Link
           to={`/archive/${id}`}
@@ -120,7 +124,6 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
         </button>
       </div>
 
-      {/* Subtle corner brackets matching CommandDeck */}
       <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-2 w-2 border-t border-l border-slate-600/60" />
       <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 h-2 w-2 border-r border-b border-slate-600/60" />
     </li>

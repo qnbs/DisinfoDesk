@@ -36,6 +36,102 @@ function buildCategoryBuckets(entries: readonly Theory[], language: Language): C
     .sort((a, b) => b.count - a.count || compare(a.category, b.category));
 }
 
+function filterConsequential(
+  consequential: readonly Theory[],
+  activeLevel: string,
+  activeCategory: string,
+  normalizedQuery: string,
+): Theory[] {
+  return consequential.filter((theory) => {
+    if (activeLevel && theory.dangerLevel !== activeLevel) return false;
+    if (activeCategory && theory.category !== activeCategory) return false;
+    return matchesQuery(theory, normalizedQuery);
+  });
+}
+
+const FilterToolbar: React.FC<{
+  search: string;
+  onSearchChange: (value: string) => void;
+  activeLevel: string;
+  levels: readonly [string, string];
+  onLevelChange: (value: string) => void;
+  resultCount: number;
+  hasFilters: boolean;
+  onReset: () => void;
+}> = ({ search, onSearchChange, activeLevel, levels, onLevelChange, resultCount, hasFilters, onReset }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 backdrop-blur-md">
+      <div className="relative min-w-[220px] flex-1">
+        <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+          aria-label={t('dangerPage.searchLabel')}
+          placeholder={t('dangerPage.searchPlaceholder')}
+          className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950/80 py-2 pr-10 pl-10 text-sm text-white placeholder-slate-400 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan"
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label={t('dangerPage.clearSearch')}
+            className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm text-slate-300">
+          {t('dangerPage.filter')}
+          <select
+            value={activeLevel}
+            onChange={(event) => onLevelChange(event.target.value)}
+            className="min-h-11 rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-accent-cyan"
+          >
+            <option value="">{t('dangerPage.all')}</option>
+            {levels.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
+        </label>
+
+        <p aria-live="polite" className="font-mono text-xs font-semibold tracking-wider text-slate-300 uppercase">
+          {t('dangerPage.count', { count: resultCount })}
+        </p>
+
+        {hasFilters && (
+          <Button variant="ghost" size="sm" onClick={onReset} icon={<RotateCcw size={13} aria-hidden="true" />}>
+            {t('dangerPage.resetFilters')}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const EmptyNarratives: React.FC<{ onReset: () => void }> = ({ onReset }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-6 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center">
+      <ShieldAlert size={36} aria-hidden="true" className="mx-auto mb-3 text-slate-400" />
+      <h2 className="font-display text-lg font-bold tracking-wider text-slate-200 uppercase">
+        {t('dangerPage.emptyTitle')}
+      </h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
+        {t('dangerPage.emptyHint')}
+      </p>
+      <Button variant="secondary" size="sm" className="mt-5" onClick={onReset} icon={<RotateCcw size={14} aria-hidden="true" />}>
+        {t('dangerPage.resetFilters')}
+      </Button>
+    </div>
+  );
+};
+
 /**
  * Consequential narratives console (#379).
  * Uses only real catalog fields and integer counts, sorted alphabetically by title (no invented ranking or scores).
@@ -62,21 +158,16 @@ export const DangerousNarratives: React.FC = () => {
   const activeCategory = categories.some((bucket) => bucket.category === category) ? category : '';
   const normalizedQuery = search.trim().toLowerCase();
 
-  const entries = useMemo(() => {
-    return consequential.filter((theory) => {
-      if (activeLevel && theory.dangerLevel !== activeLevel) return false;
-      if (activeCategory && theory.category !== activeCategory) return false;
-      return matchesQuery(theory, normalizedQuery);
-    });
-  }, [consequential, activeLevel, activeCategory, normalizedQuery]);
+  const entries = useMemo(
+    () => filterConsequential(consequential, activeLevel, activeCategory, normalizedQuery),
+    [consequential, activeLevel, activeCategory, normalizedQuery],
+  );
 
   const extremeCount = useMemo(
     () => consequential.filter((entry) => entry.dangerLevel === extremeLevel).length,
     [consequential, extremeLevel],
   );
-  const highCount = consequential.length - extremeCount;
   const hasFilters = Boolean(activeLevel || activeCategory || normalizedQuery);
-
   const resetFilters = () => {
     setLevel('');
     setCategory('');
@@ -88,7 +179,6 @@ export const DangerousNarratives: React.FC = () => {
       <PageHeader title={t('dangerPage.title')} subtitle={t('dangerPage.subtitle')} icon={ShieldAlert} />
 
       <div className="mx-auto max-w-6xl">
-        {/* Methodology disclosure — always visible first */}
         <p
           role="note"
           className="relative flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 text-sm leading-relaxed text-slate-200 backdrop-blur-sm"
@@ -97,11 +187,10 @@ export const DangerousNarratives: React.FC = () => {
           <span>{t('dangerPage.limits')}</span>
         </p>
 
-        {/* Real-data telemetry & interactive category distribution */}
         <ThreatSummaryDeck
           totalCount={consequential.length}
           extremeCount={extremeCount}
-          highCount={highCount}
+          highCount={consequential.length - extremeCount}
           extremeLevel={extremeLevel}
           highLevel={highLevel}
           activeLevel={activeLevel}
@@ -111,58 +200,17 @@ export const DangerousNarratives: React.FC = () => {
           onSelectCategory={setCategory}
         />
 
-        {/* Tactical search & classification filter bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 backdrop-blur-md">
-          <div className="relative min-w-[220px] flex-1">
-            <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-label={t('dangerPage.searchLabel')}
-              placeholder={t('dangerPage.searchPlaceholder')}
-              className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950/80 py-2 pr-10 pl-10 text-sm text-white placeholder-slate-400 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label={t('dangerPage.clearSearch')}
-                className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+        <FilterToolbar
+          search={search}
+          onSearchChange={setSearch}
+          activeLevel={activeLevel}
+          levels={levels}
+          onLevelChange={setLevel}
+          resultCount={entries.length}
+          hasFilters={hasFilters}
+          onReset={resetFilters}
+        />
 
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-slate-300">
-              {t('dangerPage.filter')}
-              <select
-                value={activeLevel}
-                onChange={(event) => setLevel(event.target.value)}
-                className="min-h-11 rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-accent-cyan"
-              >
-                <option value="">{t('dangerPage.all')}</option>
-                {levels.map((name) => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-              </select>
-            </label>
-
-            <p aria-live="polite" className="font-mono text-xs font-semibold tracking-wider text-slate-300 uppercase">
-              {t('dangerPage.count', { count: entries.length })}
-            </p>
-
-            {hasFilters && (
-              <Button variant="ghost" size="sm" onClick={resetFilters} icon={<RotateCcw size={13} aria-hidden="true" />}>
-                {t('dangerPage.resetFilters')}
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Dossier grid or empty state */}
         {entries.length > 0 ? (
           <ul className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
             {entries.map((theory) => (
@@ -174,18 +222,7 @@ export const DangerousNarratives: React.FC = () => {
             ))}
           </ul>
         ) : (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center">
-            <ShieldAlert size={36} aria-hidden="true" className="mx-auto mb-3 text-slate-400" />
-            <h2 className="font-display text-lg font-bold tracking-wider text-slate-200 uppercase">
-              {t('dangerPage.emptyTitle')}
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-              {t('dangerPage.emptyHint')}
-            </p>
-            <Button variant="secondary" size="sm" className="mt-5" onClick={resetFilters} icon={<RotateCcw size={14} aria-hidden="true" />}>
-              {t('dangerPage.resetFilters')}
-            </Button>
-          </div>
+          <EmptyNarratives onReset={resetFilters} />
         )}
       </div>
     </PageFrame>

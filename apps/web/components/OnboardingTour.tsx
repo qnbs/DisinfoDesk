@@ -102,7 +102,9 @@ export const OnboardingTour: React.FC = () => {
   useInertSiblings(overlay, !hasSeenOnboarding);
 
   // The dialog can also open later, when the notice has changed.
-  useEffect(() => heading.current?.focus(), [step, hasSeenOnboarding]);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [step, hasSeenOnboarding]);
   if (hasSeenOnboarding) return null;
 
   const needsAgreement = step !== 'language';

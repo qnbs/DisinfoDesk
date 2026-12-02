@@ -97,4 +97,76 @@ export const CHECKED_LIVING_AUTHORS: SeedAuthor[] = [
     ],
     checkedOn: '2026-12-02',
   },
+  {
+    id: 'a15',
+    name: 'Jacques Vallée',
+    lifespan: '1939–',
+    nationality: 'French',
+    imagePlaceholder: 'JV',
+    bioDe:
+      'Französischer Informatiker, Astronom und Autor. In den 1960er- und 1970er-Jahren arbeitete er als Astronom und an frühen Computernetzen; am Institute for the Future leitete er ein Netzwerkprojekt der National Science Foundation, aus dem eines der ersten Konferenzsysteme im ARPANET hervorging. Als UFO-Forscher stellt er seit Ende der 1960er-Jahre die These infrage, UFOs seien außerirdische Besucher; in „Passport to Magonia“ (1969) verglich er moderne UFO-Berichte mit älteren Volkssagen. Er war das Vorbild für den französischen Wissenschaftler Lacombe im Film „Unheimliche Begegnung der dritten Art“ (1977).',
+    bioEn:
+      'French computer scientist, astronomer and author. In the 1960s and 1970s he worked as an astronomer and on early computer networks; at the Institute for the Future he led a National Science Foundation networking project from which one of the earliest conferencing systems on the ARPANET emerged. As a UFO researcher he has questioned since the late 1960s that UFOs are extraterrestrial visitors; in "Passport to Magonia" (1969) he compared modern UFO reports with older folklore. He was the model for the French scientist Lacombe in the film "Close Encounters of the Third Kind" (1977).',
+    focusAreas: ['UFOs', 'Folklore', 'Computer Networks'],
+    keyWorks: ['Passport to Magonia (1969)', 'Five Arguments Against the Extraterrestrial Origin of Unidentified Flying Objects (1990)'],
+    sources: [
+      { label: 'Wikipedia: Jacques Vallée', url: 'https://en.wikipedia.org/wiki/Jacques_Vall%C3%A9e' },
+      { label: 'The Debrief, 7 October 2022: Jacques Vallée, the pursuit of unidentified aerial phenomena', url: 'https://thedebrief.org/jacques-vallee-the-pursuit-of-unidentified-aerial-phenomena-and-impossible-futures/' },
+    ],
+    checkedOn: '2026-12-02',
+  },
+  {
+    id: 'a37',
+    name: 'Whitley Strieber',
+    lifespan: '1945–',
+    nationality: 'American',
+    imagePlaceholder: 'WS',
+    bioDe:
+      'US-amerikanischer Autor von Horror- und Fantasyromanen, darunter „The Wolfen“ (1978) und „The Hunger“ (1981), die beide verfilmt wurden. In „Communion“ (1987), seinem ersten Sachbuch, beschreibt er, was er für Begegnungen mit nichtmenschlichen Besuchern hält, darunter eine Entführung aus seiner Hütte im Bundesstaat New York Ende 1985. Das Buch stand an der Spitze der Bestsellerlisten, und Hunderte Leser schrieben ihm von ähnlichen Erlebnissen. Nachprüfen lässt sich sein Bericht nicht.',
+    bioEn:
+      'American writer of horror and fantasy novels, among them "The Wolfen" (1978) and "The Hunger" (1981), both of which were filmed. In "Communion" (1987), his first non-fiction book, he describes what he believes were encounters with non-human visitors, including an abduction from his cabin in upstate New York at the end of 1985. The book topped the bestseller lists, and hundreds of readers wrote to him about similar experiences. His account cannot be checked.',
+    focusAreas: ['Abductions', 'Horror Fiction'],
+    keyWorks: ['The Wolfen (1978)', 'The Hunger (1981)', 'Communion (1987)'],
+    sources: [
+      { label: 'Wikipedia: Whitley Strieber', url: 'https://en.wikipedia.org/wiki/Whitley_Strieber' },
+      { label: 'Encyclopedia.com: Strieber, Whitley (1945–)', url: 'https://encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/strieber-whitley-1945' },
+    ],
+    checkedOn: '2026-12-02',
+  },
+  {
+    id: 'a55',
+    name: 'Judy Mikovits',
+    lifespan: '1958–',
+    nationality: 'American',
+    imagePlaceholder: 'JM',
+    bioDe:
+      'US-amerikanische frühere Forscherin. Sie war Mitautorin eines Aufsatzes in „Science“ von 2009, der das Retrovirus XMRV mit dem Chronischen Erschöpfungssyndrom in Verbindung brachte. Andere Labore konnten den Befund nicht bestätigen, er beruhte wahrscheinlich auf einer Verunreinigung, und im Dezember 2011 zog „Science“ den Aufsatz vollständig zurück, ohne Zustimmung aller Autoren. Ihr Institut entließ sie 2011. Seither tritt sie in der Impfgegner-Bewegung auf; das Video „Plandemic“ (2020), in dem sie Behauptungen über COVID-19 aufstellte, die Faktenprüfer als falsch einstuften, entfernten YouTube, Facebook und Vimeo.',
+    bioEn:
+      'American former research scientist. She co-authored a 2009 paper in "Science" that linked the retrovirus XMRV to chronic fatigue syndrome. Other laboratories could not replicate the finding, which was probably due to contamination, and in December 2011 "Science" retracted the paper in full, without the consent of all authors. Her institute dismissed her in 2011. She has since been active in the anti-vaccine movement; the video "Plandemic" (2020), in which she made claims about COVID-19 that fact-checkers rated false, was removed by YouTube, Facebook and Vimeo.',
+    focusAreas: ['Vaccine Narratives', 'Retracted Research'],
+    keyWorks: ['Plague (2014, with Kent Heckenlively)', 'Plague of Corruption (2020)'],
+    sources: [
+      { label: 'Wikipedia: Judy Mikovits', url: 'https://en.wikipedia.org/wiki/Judy_Mikovits' },
+      { label: 'Scientific American, 22 December 2011: Journal retracts paper that linked chronic fatigue syndrome to retrovirus', url: 'https://www.scientificamerican.com/blog/observations/journal-retracts-paper-that-linked-chronic-fatigue-syndrome-to-retrovirus/' },
+    ],
+    checkedOn: '2026-12-02',
+  },
+  {
+    id: 'a63',
+    name: 'Daniele Ganser',
+    lifespan: '1972–',
+    nationality: 'Swiss',
+    imagePlaceholder: 'DG',
+    bioDe:
+      'Schweizer Historiker und Autor. Sein Buch „NATO-Geheimarmeen in Europa“ (englisch 2005) behandelt die Stay-behind-Netze des Kalten Krieges; andere Historiker kritisierten seinen Umgang mit den Quellen. Er stellt die Ergebnisse der 9/11-Kommission öffentlich infrage; laut Wikipedia beendeten diese Zweifel seine Anstellung an einer Universität. Der Amerikanist Michael Butter nennt ihn den bekanntesten Verschwörungstheoretiker im deutschsprachigen Raum. Seine Vorträge füllen große Säle; im April 2023 veranstaltete die Universität Basel zu seinem Vortrag über den Krieg in der Ukraine eine Gegenveranstaltung, deren Mitorganisator sagte, Gansers Erzählungen folgten russischer Kriegspropaganda.',
+    bioEn:
+      'Swiss historian and author. His book "NATO\'s Secret Armies" (2005) is about the stay-behind networks of the Cold War; other historians criticised his handling of sources. He publicly questions the conclusions of the 9/11 Commission; according to Wikipedia, these doubts ended his employment at a university. The Americanist Michael Butter calls him the best-known conspiracy theorist in the German-speaking world. His talks fill large halls; in April 2023 the University of Basel held a counter-event to his lecture on the war in Ukraine, whose co-organiser said that Ganser\'s narratives follow Russian war propaganda.',
+    focusAreas: ['9/11 Debate', 'NATO/Geopolitics', 'Public Lectures'],
+    keyWorks: ["NATO's Secret Armies (2005)", 'Imperium USA (2020)'],
+    sources: [
+      { label: 'Wikipedia: Daniele Ganser', url: 'https://en.wikipedia.org/wiki/Daniele_Ganser' },
+      { label: 'SRF, 24 April 2023: Historiker wollen Daniele Ganser die Bühne nicht überlassen', url: 'https://www.srf.ch/news/schweiz/umstrittener-auftritt-in-basel-historiker-wollen-daniele-ganser-die-buehne-nicht-ueberlassen' },
+    ],
+    checkedOn: '2026-12-02',
+  },
 ];

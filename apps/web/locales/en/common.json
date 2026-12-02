@@ -27,5 +27,10 @@
     "CREATIVE": "The AI is writing the text",
     "STREAM": "The AI is answering",
     "elapsed": "{{seconds}} s"
+  },
+  "routeError": {
+    "title": "This page could not be shown",
+    "text": "An error stopped the page. The message below helps to find it; your saved data is not affected.",
+    "reload": "Reload"
   }
 }

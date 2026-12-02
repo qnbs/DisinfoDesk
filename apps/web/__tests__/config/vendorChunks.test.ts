@@ -35,4 +35,23 @@ describe('vendor chunks', () => {
     expect(isSharedHelper(pnpm('@oxc-project+runtime@0.160.0', '@oxc-project/runtime'))).toBe(true);
     expect(isSharedHelper(pnpm('react@19.2.0', 'react'))).toBe(false);
   });
+
+  // Every platform builds its own bundle. On Windows the ids have backslashes, and a helper that was not
+  // recognized there landed in another chunk: the archive failed with "l is not a function" (2.1.0-rc.2).
+  it.each([
+    ['/repo/node_modules/.pnpm/@oxc-project+runtime@0.1.0/node_modules/@oxc-project/runtime/src/helpers/defineProperty.js', true],
+    ['C:\\repo\\node_modules\\.pnpm\\@oxc-project+runtime@0.1.0\\node_modules\\@oxc-project\\runtime\\src\\helpers\\defineProperty.js', true],
+    ['\x00vite/preload-helper.js', true],
+    ['C:\\repo\\node_modules\\vite\\preload-helper.js', true],
+    ['C:\\repo\\apps\\web\\components\\Dashboard.tsx', false],
+  ])('recognizes helpers on every platform: %s', (id, expected) => {
+    expect(isSharedHelper(id)).toBe(expected);
+  });
+
+  it('assigns the same chunks with the paths of Windows', () => {
+    const windows = (id: string) => `C:${id.replaceAll('/', '\\')}`;
+    for (const id of ['/r/node_modules/.pnpm/react@19/node_modules/react/index.js', '/r/node_modules/.pnpm/recharts@3/node_modules/recharts/lib/index.js', '/r/node_modules/zod/index.js']) {
+      expect(vendorChunkOf(windows(id))).toBe(vendorChunkOf(id));
+    }
+  });
 });

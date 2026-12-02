@@ -173,3 +173,21 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     expect(document.body.textContent).not.toMatch(/BYOK|NO_KEY|CACHE_MODE|PHYSICS/);
   });
 });
+
+describe('page changes', () => {
+  // WebView2 returns a value from scrollTo. An effect that passed it on made React call it as its cleanup
+  // on the next page change, and the desktop app on Windows failed with "l is not a function" (#334).
+  it('work when scrolling returns a value, as in WebView2', async () => {
+    const scrollTo = vi.fn(() => Promise.resolve());
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
+    try {
+      await open('en');
+      await act(async () => go('/archive'));
+      await act(async () => go('/media'));
+      expect(scrollTo).toHaveBeenCalledTimes(3);
+      expect(screen.getByText('page content')).toBeInTheDocument();
+    } finally {
+      delete (HTMLElement.prototype as { scrollTo?: unknown }).scrollTo;
+    }
+  });
+});

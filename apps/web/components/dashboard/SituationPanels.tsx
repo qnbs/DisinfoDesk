@@ -1,10 +1,12 @@
-import React, { useEffect, useId, useState } from 'react';
-import { BarChart3, Gauge, Orbit } from 'lucide-react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { BarChart3, Gauge, Globe2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router-dom';
+import { CATALOG_PLACES } from '../../data/places';
 import type { Theory } from '../../types';
-import { CatalogSphere } from './CatalogSphere';
 import { ConsolePanel } from './ConsolePanel';
-import { TIER_COLOR, TIERS, countCategories, countTiers, tierName, type Tier } from './catalog';
+import { EarthGlobe } from './EarthGlobe';
+import { TIER_COLOR, TIERS, countCategories, countTiers, globeEntries, tierName, type Tier } from './catalog';
 
 /** False on the first paint and true right after, so that bars and arcs grow into place (instantly with reduced motion). */
 function useArrived(): boolean {
@@ -16,30 +18,73 @@ function useArrived(): boolean {
   return arrived;
 }
 
-export const SphereCard: React.FC<{ tiers: readonly Tier[] }> = ({ tiers }) => {
+/** The card of an entry on the globe: title, place, year. */
+const GlobeTip: React.FC<{ theory?: Theory; place: string }> = ({ theory, place }) => (
+  <>
+    <p className="font-display text-sm leading-snug font-bold text-white">{theory?.title}</p>
+    <p className="mt-1 font-mono text-[11px] text-accent-cyan">
+      {place}
+      {theory?.originYear ? ` · ${theory.originYear}` : ''}
+    </p>
+  </>
+);
+
+export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories }) => {
   const { t, i18n } = useTranslation();
-  const counts = countTiers(tiers);
+  const navigate = useNavigate();
+  const language = i18n.language === 'en' ? 'en' : 'de';
+  const entries = useMemo(() => globeEntries(theories), [theories]);
+  const byId = useMemo(() => new Map(theories.map((theory) => [theory.id, theory])), [theories]);
+  const relations = useMemo(() => new Map(theories.map(({ id, relatedIds }) => [id, relatedIds ?? []])), [theories]);
+  const located = entries.filter(({ place }) => place).map(({ id }) => id);
+  const counts = countTiers(entries.map(({ tier }) => tier));
+  const placeOf = useCallback((id: string) => CATALOG_PLACES[id]?.name[language] ?? '', [language]);
+  const renderTip = useCallback((id: string) => <GlobeTip theory={byId.get(id)} place={placeOf(id)} />, [byId, placeOf]);
+  const open = useCallback((id: string) => navigate(`/archive/${id}`), [navigate]);
   return (
     <ConsolePanel
-      title={t('dashboard.sphere.title')}
-      Icon={Orbit}
+      title={t('dashboard.globe.title')}
+      Icon={Globe2}
       className="lg:col-span-2 lg:row-span-2"
       delay={100}
-      aside={<span className="font-mono text-[11px] text-slate-400">{t('dashboard.status.entries', { count: tiers.length })}</span>}
+      aside={<span className="font-mono text-[11px] text-slate-400">{t('dashboard.status.entries', { count: entries.length })}</span>}
     >
-      <div className="relative h-72 sm:h-96 lg:h-[26rem]">
-        <CatalogSphere entries={tiers} label={t('dashboard.sphere.label', { count: tiers.length })} />
+      <div className="relative h-80 sm:h-[26rem] lg:h-[30rem]">
+        <EarthGlobe
+          entries={entries}
+          relations={relations}
+          label={t('dashboard.globe.label', { located: located.length, orbiting: entries.length - located.length })}
+          renderTip={renderTip}
+          onPick={open}
+        />
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] tracking-wider uppercase">
         {TIERS.map((tier) => (
           <li key={tier} className="flex items-center gap-2">
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: TIER_COLOR[tier], boxShadow: `0 0 8px ${TIER_COLOR[tier]}` }} />
-            <span className="text-slate-300">{tierName(tier, i18n.language)}</span>
+            <span className="text-slate-300">{tierName(tier, language)}</span>
             <span className="font-semibold" style={{ color: TIER_COLOR[tier] }}>{counts[tier]}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs leading-relaxed text-slate-400">{t('dashboard.sphere.note')}</p>
+      <p className="mt-2 font-mono text-[11px] text-slate-300">
+        {t('dashboard.globe.located', { count: located.length })} · {t('dashboard.globe.orbiting', { count: entries.length - located.length })}
+      </p>
+      <details className="mt-3">
+        <summary className="cursor-pointer font-mono text-[11px] tracking-wider text-accent-cyan uppercase outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan">
+          {t('dashboard.globe.places', { count: located.length })}
+        </summary>
+        <ul className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
+          {located.map((id) => (
+            <li key={id}>
+              <Link to={`/archive/${id}`} className="text-slate-200 transition-colors hover:text-accent-cyan">
+                <span className="font-mono text-accent-cyan">{placeOf(id)}</span> · {byId.get(id)?.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="mt-3 text-xs leading-relaxed text-slate-400">{t('dashboard.globe.note')}</p>
     </ConsolePanel>
   );
 };

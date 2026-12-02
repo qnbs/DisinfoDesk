@@ -12,7 +12,7 @@ import { CatalogTicker } from './dashboard/CatalogTicker';
 import { tiersOf } from './dashboard/catalog';
 import { CommandDeck } from './dashboard/CommandDeck';
 import { ConsolePanel } from './dashboard/ConsolePanel';
-import { CategoryBars, SeverityGauge, SphereCard } from './dashboard/SituationPanels';
+import { CategoryBars, GlobeCard, SeverityGauge } from './dashboard/SituationPanels';
 import { StatusStrip } from './dashboard/StatusStrip';
 import { PageFrame, PageHeader } from './ui/Common';
 
@@ -102,7 +102,7 @@ export const Dashboard: React.FC = () => {
       <StatusStrip entries={catalog.length} />
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-3">
-          <SphereCard tiers={tiers} />
+          <GlobeCard theories={catalog} />
           <SeverityGauge tiers={tiers} />
           <CategoryBars theories={catalog} />
         </div>

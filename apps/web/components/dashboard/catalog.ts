@@ -1,4 +1,6 @@
+import { CATALOG_PLACES } from '../../data/places';
 import { DangerLevel, DangerLevelEn, type Theory } from '../../types';
+import type { GlobeEntry } from './globeRender';
 
 /** The four danger levels of the catalog, from low to extreme: the authors' classification, without a documented method. */
 export const TIERS = ['low', 'medium', 'high', 'extreme'] as const;
@@ -38,4 +40,15 @@ export function countCategories(theories: readonly Theory[]): [string, number][]
   const counts = new Map<string, number>();
   for (const { category } of theories) counts.set(category, (counts.get(category) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+/** The entries for the globe, in a stable order: at the place their text names, or without one. */
+export function globeEntries(theories: readonly Theory[]): GlobeEntry[] {
+  return [...theories]
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .flatMap((theory) => {
+      const tier = tierOf(theory);
+      const place = CATALOG_PLACES[theory.id];
+      return tier ? [{ id: theory.id, tier, place: place && { lat: place.lat, lon: place.lon } }] : [];
+    });
 }

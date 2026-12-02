@@ -20,6 +20,12 @@ packages were checked. Entries describe what a change does for users; purely int
   sphere, one point per entry coloured by its danger level; the share rated severe; the categories; the state of the app
   (connection, provider, whether a key is stored, version); the command deck to every part of the app; and a ticker of
   the catalog's titles. Invented values of the original (uplink, latency, load, DEFCON) stay gone ([#357]).
+- The globe of the Situation Report is an Earth again, more beautiful than the original's: the continents as glowing
+  points (Natural Earth, public domain, bundled), a lit atmosphere, a translucent sea through which the far side
+  shimmers, and a dotted graticule. Entries glow and pulse at the places that their own texts name (24, checked by a
+  test); arcs with travelling lights join related entries; the entries without one place circle in orbit. Pointing at
+  a place shows the entry, a click opens it, and a list links every place. The original placed its points at invented
+  coordinates and loaded its map from Wikimedia ([#358]).
 
 ### Fixed
 
@@ -302,3 +308,4 @@ commits is open ([#293]).
 [#352]: https://github.com/qnbs/DisinfoDesk/pull/352
 [#353]: https://github.com/qnbs/DisinfoDesk/pull/353
 [#357]: https://github.com/qnbs/DisinfoDesk/pull/357
+[#358]: https://github.com/qnbs/DisinfoDesk/pull/358

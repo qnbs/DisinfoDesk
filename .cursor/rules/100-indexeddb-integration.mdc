@@ -7,14 +7,14 @@ globs:
 alwaysApply: false
 ---
 
-# IndexedDB & Persistenz
+# IndexedDB and persistence
 
-- Keine direkten `indexedDB`-Aufrufe aus UI — nur über `apps/web/services/dbService.ts` und dokumentierte APIs.
-- Verschlüsselung (AES-GCM) und Integrität nicht schwächen; **DB_VERSION** / Upgrade-Pfad bei Schemaänderungen anpassen.
-- Redux-Persist: Adapter `dbService.reduxStorage`, Versionen und **MigrationManifest** in `apps/web/store/store.ts` bei Shape-Änderungen erhöhen.
-- TTL/Cleanup für neue Datentypen abbilden.
-- Nach relevanten Änderungen: `graphify update .` (siehe `docs/GRAPHIFY_MCP.md`).
+- No direct `indexedDB` calls from the UI; only through `apps/web/services/dbService.ts` and its documented APIs.
+- Do not weaken the encryption (AES-GCM) or the integrity checks; adapt **DB_VERSION** and the upgrade path when the schema changes.
+- redux-persist: adapter `dbService.reduxStorage`; raise the versions and the **MigrationManifest** in `apps/web/store/store.ts` when a shape changes.
+- Give new data types a TTL and a cleanup.
+- After relevant changes: `graphify update .` (see `docs/GRAPHIFY_MCP.md`).
 
 <example>
-Neuer Object Store → `onupgradeneeded`, Version bump, Migrationstest.
+A new object store → `onupgradeneeded`, a version bump, a migration test.
 </example>

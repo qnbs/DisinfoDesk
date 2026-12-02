@@ -2,13 +2,13 @@
 alwaysApply: false
 ---
 
-# MDC-Aktivierungsmodi (Referenz)
+# MDC activation modes (reference)
 
-| Modus | Frontmatter | Token-Tipp |
+| Mode | Frontmatter | Token tip |
 |-------|-------------|------------|
-| **Always** | `alwaysApply: true` | Extrem kurz (Manifest nur); sonst Token-Tax |
-| **Auto** | `globs:` + `alwaysApply: false` | Nur wenn passende Dateien im Fokus |
-| **Agent** | präzise `description`, keine globs | Selten laden; Beschreibung = Hook für „Apply intelligently“ |
-| **Manual** | wie diese Datei: nur `alwaysApply: false` | Chat: `@902-mdc-activation-modes` |
+| **Always** | `alwaysApply: true` | Extremely short (the manifest only); otherwise every request pays for it |
+| **Auto** | `globs:` + `alwaysApply: false` | Only when matching files are in focus |
+| **Agent** | a precise `description`, no globs | Loaded rarely; the description is the hook for "Apply intelligently" |
+| **Manual** | like this file: only `alwaysApply: false` | Chat: `@902-mdc-activation-modes` |
 
-Kommagetrennte `globs`-Zeile ohne Leerzeichen nach Kommas; YAML-Listen oft robuster für `**/`-Pfade.
+A comma-separated `globs` line has no spaces after the commas; YAML lists are often more robust for `**/` paths.

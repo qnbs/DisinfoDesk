@@ -1,149 +1,151 @@
 # DisinfoDesk Release Checklist (Executable)
 
-## Zweck
+## Purpose
 
-Diese Checkliste operationalisiert `PRD.md` und `instructions.md` in pruefbare Release-Gates.  
-Jeder Punkt muss explizit mit `[x]`, `[ ]` oder `N/A` markiert werden.
+This checklist turns `PRD.md` and `instructions.md` into release gates that can be checked.
+Mark every item explicitly with `[x]`, `[ ]` or `N/A`.
 
-## Nutzung
+## Use
 
-- Pro Release-Kandidaten genau eine Instanz dieser Checkliste ausfuellen.
-- Blockierende Punkte duerfen nicht mit "spaeter" markiert werden.
-- Bei `N/A` kurze Begruendung angeben.
-- Bei Abweichungen: Risiko, Owner und Zieltermin dokumentieren.
+- Fill in exactly one copy of this checklist per release candidate.
+- Blocking items must never be marked "later".
+- Give a short reason for `N/A`.
+- For deviations: document the risk, the owner and the target date.
 
-## Release-Metadaten
+## Release metadata
 
-- Release-ID:
-- Branch/Commit:
-- Datum:
-- Verantwortlich:
-- Scope (Kurzbeschreibung):
-- Risiko-Level (Low/Medium/High):
-
----
-
-## Gate 0 - Scope und PRD-Fit
-
-- [ ] Scope ist mit `PRD.md` konsistent und auf Kernziele ausgerichtet.
-- [ ] Nicht-Ziele aus `PRD.md` werden nicht versehentlich adressiert.
-- [ ] Aenderungen an Produktverhalten sind in PR/Changelog klar beschrieben.
-- [ ] Bei Scope-Shift wurde `PRD.md` aktualisiert.
-
-**Nachweise/Notizen:**
+- Release ID:
+- Branch and commit:
+- Date:
+- Responsible:
+- Scope (short description):
+- Risk level (low, medium, high):
 
 ---
 
-## Gate 1 - Security und Datenintegritaet (hartes Gate)
+## Gate 0 - Scope and fit with the PRD
 
-- [ ] Keine Secrets/Credentials im Code, Logs, Snapshots oder Artefakten.
-- [ ] Secret-Handling folgt den Projektregeln (`.env`/KeyVault, kein Hardcoding).
-- [ ] Eingaben werden vor AI-Aufruf/DOM/Persistenz validiert oder sanitiziert.
-- [ ] Fehlerbehandlung enthaelt keine sensitiven Informationen.
-- [ ] Datenpersistenz bleibt verschluesselt bzw. in bestehender Sicherheitsarchitektur eingebettet.
-- [ ] Integritaets- und Migrationspfade wurden bei Persistenzaenderungen beruecksichtigt.
+- [ ] The scope is consistent with `PRD.md` and aimed at its core goals.
+- [ ] The non-goals of `PRD.md` are not addressed by accident.
+- [ ] Changes to the behavior of the product are described clearly in the pull request and the changelog.
+- [ ] If the scope shifted, `PRD.md` was updated.
 
-**Security-Befund:**
+**Evidence and notes:**
 
 ---
 
-## Gate 2 - Korrektheit und Determinismus (hartes Gate)
+## Gate 1 - Security and data integrity (hard gate)
 
-- [ ] Relevante Tests wurden hinzugefuegt oder aktualisiert (Regression abgesichert).
-- [ ] Tests laufen deterministisch (keine flakigen, zeit-/zustandsabhaengigen Seiteneffekte).
-- [ ] Kein Auskommentieren/Skippen von fehlschlagenden Tests zur CI-Erzwingung.
-- [ ] Externe Abhaengigkeiten sind in Tests sauber gemockt/stubbed.
-- [ ] Kritische Flows sind funktional nachvollziehbar und reproduzierbar.
+- [ ] No secrets or credentials in code, logs, snapshots or artifacts.
+- [ ] Secrets are handled by the project's rules (key vault, no hard-coding).
+- [ ] Input is validated or sanitized before AI calls, the DOM and persistence.
+- [ ] Error handling contains no sensitive information.
+- [ ] Persisted data stays encrypted, or embedded in the existing security architecture.
+- [ ] Changes to persistence consider the integrity and migration paths.
 
-**Test-Befund:**
-
----
-
-## Gate 3 - Architektur und Wartbarkeit
-
-- [ ] KISS/DRY eingehalten; keine unnötigen Abstraktionsspruenge.
-- [ ] Verantwortlichkeiten sind klar getrennt (UI/Store/Service/Utils).
-- [ ] Komplexe Logik wurde aus UI heraus in testbare Module extrahiert.
-- [ ] Dateigroessen/Modulgrenzen sind vertretbar; keine unkontrollierten Monolithen.
-- [ ] Neue Integrationen sind gekapselt und nicht quer im Komponentenbaum verteilt.
-
-**Architektur-Befund:**
+**Security findings:**
 
 ---
 
-## Gate 4 - UX, Accessibility und Produktqualitaet
+## Gate 2 - Correctness and determinism (hard gate)
 
-- [ ] UI-Verhalten ist konsistent mit bestehender Interaktionslogik.
-- [ ] Semantik und Tastaturbedienbarkeit sind fuer neue/veraenderte Views gegeben.
-- [ ] Fokus-States und Touch-Targets sind fuer interaktive Elemente vorhanden.
-- [ ] Nutzerkommunikation (Fehler, Hinweise, leere Zustaende) ist klar und brauchbar.
-- [ ] Relevante PWA/Offline-Pfade wurden nicht regressiv beeinflusst.
+- [ ] Relevant tests were added or updated (the regression is covered).
+- [ ] Tests run deterministically (no flaky side effects that depend on time or state).
+- [ ] No failing test was commented out or skipped to force CI to pass.
+- [ ] External dependencies are mocked or stubbed properly in tests.
+- [ ] Critical flows are functionally traceable and reproducible.
 
-**UX/A11y-Befund:**
-
----
-
-## Gate 5 - Performance und Stabilitaet
-
-- [ ] Keine offensichtliche Bundle-/Ladezeit-Regression durch neue Aenderungen.
-- [ ] Rechenintensive Logik bleibt in passenden Schichten (z. B. Worker/Service).
-- [ ] Caching-/Routing-Strategien bleiben konsistent und sinnvoll.
-- [ ] Kritische Fehlerquote/Runtime-Risiken sind bewertet.
-
-**Performance-Befund:**
+**Test findings:**
 
 ---
 
-## Gate 6 - Dokumentation und Nachvollziehbarkeit
+## Gate 3 - Architecture and maintainability
 
-- [ ] `CHANGELOG.md`: Eintraege aus `[Unreleased]` in den Abschnitt der Version verschoben (Datum des Tags), Vergleichslinks angepasst, verbleibende Eintraege behalten; `docs/releases/<version>.md` daraus abgeleitet.
-- [ ] Relevante Architektur-/Workflowaenderungen sind dokumentiert.
-- [ ] `.notes/meeting_notes.md` wurde bei strategischen Entscheidungen aktualisiert.
-- [ ] `PRD.md` wurde angepasst, falls sich Scope oder Produktannahmen geaendert haben.
-- [ ] `instructions.md` wurde angepasst, falls operative Normen geaendert wurden.
-- [ ] Falls notwendig: `.cursor/rules/*.mdc` wurden erweitert/aktualisiert.
-- [ ] UI-String-Aenderungen: EN/DE-Paritaet geprueft (`translationParity.test.ts` / `docs/I18N_MIGRATION.md`).
-- [ ] `docs/INDEX.md` und ggf. `docs/SYSTEM_AUDIT_2026-06-02.md` bei Architektur-/Status-Aenderungen aktualisiert.
-- [ ] Bei **grossflaechigen Modul-/Architekturaenderungen**: `graphify update .` (oder `pnpm run graphify:update`) ausgefuehrt und bei Bedarf `docs/GRAPHIFY_MCP.md` / `graphify-out/GRAPH_REPORT.md` fuer Reviewer verlinkt.
+- [ ] KISS and DRY are respected; no unnecessary leaps in abstraction.
+- [ ] Responsibilities are clearly separated (UI, store, services, utilities).
+- [ ] Complex logic moved from the UI into testable modules.
+- [ ] File sizes and module boundaries are justifiable; no uncontrolled monoliths.
+- [ ] New integrations are encapsulated, not spread across the component tree.
 
-**Doku-Befund:**
+**Architecture findings:**
 
 ---
 
-## Gate 7 - CI/CD und Release-Freigabe
+## Gate 4 - UX, accessibility and product quality
 
-- [ ] Lint erfolgreich (`--max-warnings 0`; keine Risikoabnahme fuer Warnungen).
-- [ ] Typecheck erfolgreich (blockierend in CI).
-- [ ] Unit/Integration erfolgreich (`test:ci`; Coverage-Schwellen in `vitest.config.ts`).
-- [ ] E2E erfolgreich fuer betroffene Kernpfade (`pnpm run test:e2e`; optional `e2e/a11y.spec.ts` bei UI).
-- [ ] Offene Risiken sind transparent benannt und akzeptiert.
-- [ ] Rollback-Plan fuer kritische Releases ist definiert.
+- [ ] UI behavior is consistent with the existing interaction logic.
+- [ ] New or changed views have semantics and keyboard operation.
+- [ ] Interactive elements have focus states and touch targets.
+- [ ] Communication with users (errors, notices, empty states) is clear and useful.
+- [ ] Relevant PWA and offline paths did not regress.
+- [ ] The creative identity is preserved: no atmospheric, playful or showcase element was removed unless it deceived (`AGENTS.md`).
 
-**CI/CD-Befund:**
-
----
-
-## Hard-Stop Kriterien (keine Freigabe)
-
-- [ ] Secret-Leak oder Verdacht auf Credential-Exposure.
-- [ ] Datenintegritaet nicht nachweisbar (Migration/Retention/Encryption gebrochen).
-- [ ] Kritische Tests rot oder nur durch Workaround "gruen".
-- [ ] Ungeklaerte High-Risk-Regressions in Kernfluesse.
-
-Wenn einer der Punkte oben zutrifft: **Release stoppen**.
+**UX and accessibility findings:**
 
 ---
 
-## Freigabeentscheidung
+## Gate 5 - Performance and stability
 
-- Ergebnis: `GO` / `NO-GO`
-- Entscheidung durch:
-- Datum/Uhrzeit:
-- Rest-Risiken:
-- Follow-up Tickets/Tasks:
+- [ ] No obvious regression in bundle size or load time from the new changes.
+- [ ] Compute-heavy logic stays in suitable layers (for example workers or services).
+- [ ] Caching and routing strategies stay consistent and sensible.
+- [ ] The critical error rate and runtime risks are assessed.
 
-## Kurzprotokoll (optional)
+**Performance findings:**
 
-- Was war besonders gut:
-- Was war knapp/risikoreich:
-- Was verbessern wir vor dem naechsten Release:
+---
+
+## Gate 6 - Documentation and traceability
+
+- [ ] `CHANGELOG.md`: the entries of `[Unreleased]` moved into the section of the version (dated with the tag), the comparison links adjusted, remaining entries kept; `docs/releases/<version>.md` derived from it.
+- [ ] Relevant changes to the architecture or workflows are documented.
+- [ ] Strategic decisions are recorded in their issues and pull requests.
+- [ ] `PRD.md` was adapted if the scope or product assumptions changed.
+- [ ] `instructions.md` was adapted if operational norms changed.
+- [ ] If needed: `.cursor/rules/*.mdc` were extended or updated.
+- [ ] Changes to UI strings: DE/EN parity checked (the tests in `apps/web/__tests__/locales/`, `docs/I18N_MIGRATION.md`).
+- [ ] `docs/INDEX.md` and the current system audit (`docs/SYSTEM_AUDIT_2026-12-01.md`) updated after changes to the architecture or status.
+- [ ] After **large changes to modules or the architecture**: `graphify update .` (or `pnpm run graphify:update`) was run, and `docs/GRAPHIFY_MCP.md` or `graphify-out/GRAPH_REPORT.md` is linked for reviewers if useful.
+
+**Documentation findings:**
+
+---
+
+## Gate 7 - CI/CD and release approval
+
+- [ ] Lint passes (`--max-warnings 0`; no acceptance of risk for warnings).
+- [ ] Typecheck passes (blocking in CI).
+- [ ] Unit and integration tests pass (`test:ci`; coverage thresholds in `vitest.config.ts`).
+- [ ] E2E passes for the affected core paths (`pnpm run test:e2e`; `e2e/a11y.spec.ts` for UI changes).
+- [ ] The desktop rehearsal (`tauri.yml` by `workflow_dispatch`) is green on the commit to be tagged, with its annotations read.
+- [ ] Open risks are named openly and accepted.
+- [ ] A rollback plan exists for critical releases.
+
+**CI/CD findings:**
+
+---
+
+## Hard-stop criteria (no approval)
+
+- [ ] A leaked secret, or a suspected exposure of credentials.
+- [ ] Data integrity cannot be shown (migration, retention or encryption broken).
+- [ ] Critical tests are red, or green only through a workaround.
+- [ ] Unresolved high-risk regressions in core flows.
+
+If any of the items above applies: **stop the release**.
+
+---
+
+## Approval decision
+
+- Result: `GO` / `NO-GO`
+- Decided by:
+- Date and time:
+- Remaining risks:
+- Follow-up issues and tasks:
+
+## Short retrospective (optional)
+
+- What went particularly well:
+- What was tight or risky:
+- What we improve before the next release:

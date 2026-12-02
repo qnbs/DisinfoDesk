@@ -3,29 +3,30 @@ description: ALWAYS use when asked to CREATE A RULE or UPDATE A RULE or when tau
 alwaysApply: false
 ---
 
-# Meta-Regel (Regelpflege)
+# Meta rule (maintaining rules)
 
-- Weist mich an, eine Regel zu erstellen, oder ich lerne aus einer Korrektur → **`.mdc` in `.cursor/rules/` anlegen oder ändern** (kein monolithisches `.cursorrules`).
-- **Nomenklatur:** dreistellige Kebab-Case-Dateinamen — `001–099` Core/Security, `100–199` Integration/APIs, `200–299` Architektur/Patterns, `300–399` UI/Styling, `800–899` Workflows/Testing, `900+` Referenz/Manual.
-- **`description`:** ATO (Action, Trigger, Outcome), **≤ 120 Zeichen**.
-- **`globs`:** Keine Leerzeichen nach Kommas in **einer** kommagetrennten Zeile; keine Anführungszeichen dort. Alternativ YAML-Liste (empfohlen für `**`-Pfade). Cursor injiziert Regeln kontextabhängig — der Agent validiert nicht, sondern befolgt bei Injection.
-- **Umfang:** Regeln **≤ 200 Zeilen**; Code nicht duplizieren — verweisen (`Siehe apps/web/services/dbService.ts`).
-- Graphify-Setup bleibt in **`docs/GRAPHIFY_MCP.md`**; Regel **`860-graphify-master.mdc`** nur Kurzworkflow.
-- Veranschaulichung mit `<example>` / `<example type="invalid">`. Dateien mit normalem Editor schreiben (MDC-Editor-Bugs vermeiden).
+- When asked to create a rule, or when a correction teaches a lesson: **create or change an `.mdc` file in `.cursor/rules/`** (no monolithic `.cursorrules`).
+- **Naming:** three-digit kebab-case file names: `001–099` core and security, `100–199` integrations and APIs, `200–299` architecture and patterns, `300–399` UI and styling, `800–899` workflows and testing, `900+` reference and manual.
+- **`description`:** action, trigger and outcome, **at most 120 characters**.
+- **`globs`:** either **one** comma-separated line without spaces after the commas and without quotes, or a YAML list (recommended for `**` paths). Cursor injects rules by context; the agent follows an injected rule, it does not validate it.
+- **Size:** at most **200 lines** per rule. Do not duplicate code; refer to it (`See apps/web/services/dbService.ts`).
+- **Language:** English, like all documentation of the repository.
+- The graphify setup stays in **`docs/GRAPHIFY_MCP.md`**; rule **`860-graphify-master.mdc`** holds only the short workflow.
+- Illustrate with `<example>` and `<example type="invalid">`. Write the files with a normal editor (the MDC editor has bugs).
 
-## Aktivierungsmodi (Kurzreferenz)
+## Activation modes (quick reference)
 
-| Modus | YAML | Einsatz |
+| Mode | YAML | Use |
 |-------|------|---------|
-| Always | `alwaysApply: true` | Nur kurze Axiome (Manifest `index.mdc`) |
-| Auto | `globs:` + `alwaysApply: false` | Framework-/Pfad-spezifisch |
-| Agent | nur präzise `description` | selten, längere Architekturhinweise |
-| Manual | weder globs noch description | `@902-mdc-activation-modes` o. Ä. |
+| Always | `alwaysApply: true` | Only short axioms (the manifest `index.mdc`) |
+| Auto | `globs:` + `alwaysApply: false` | Specific to a framework or paths |
+| Agent | a precise `description` only | Rare, longer architecture notes |
+| Manual | neither globs nor description | `@902-mdc-activation-modes` or similar |
 
 <example>
-Nutzer: „Speichere: keine Keys im Store.“ → Neue oder Ergänzung in `001-core-security.mdc`, ATO-Description, passende globs.
+User: "Remember: no keys in the store." → A new rule or an addition to `001-core-security.mdc`, with an action-trigger-outcome description and fitting globs.
 </example>
 
 <example type="invalid">
-Alles in einer 2000-Zeilen-`.cursorrules` — widerspricht Modularität und Token-Budget.
+Everything in a 2,000-line `.cursorrules`: it contradicts modularity and the token budget.
 </example>

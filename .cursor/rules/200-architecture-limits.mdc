@@ -5,14 +5,14 @@ globs:
 alwaysApply: false
 ---
 
-# Architekturgrenzen
+# Architecture limits
 
-- **KISS** vor unnötigen Abstraktionen; **DRY** — gemeinsame Logik nach `apps/web/utils/` oder `apps/web/services/`.
-- **Dateigröße:** Ziel 200–700 Zeilen; darüber entlang fachlicher Grenzen splitten (Tests anpassen).
-- Geschäftslogik nicht in JSX/Routing-Tiefe; testbare Hilfen extrahieren.
-- UI bleibt darstellungsnah; Datenflüsse über Store/Services.
-- Cross-Module-Auswirkungen: Graphify (`860-graphify-master.mdc`, `docs/GRAPHIFY_MCP.md`) statt blindem Voll-Repo-Scan.
+- **KISS** before unnecessary abstractions; **DRY**: shared logic goes to `apps/web/utils/` or `apps/web/services/`.
+- **File size:** target 200–700 lines; split larger files along domain boundaries (and adapt the tests).
+- No business logic deep in JSX or routing; extract testable helpers.
+- The UI stays close to presentation; data flows through the store and services.
+- Effects across modules: graphify or codegraph (`860-graphify-master.mdc`, `docs/GRAPHIFY_MCP.md`) instead of a blind scan of the whole repository.
 
 <example>
-700+ Zeilen in einer Page → Unterkomponenten + Hooks + Services auslagern.
+A page with more than 700 lines → move parts into subcomponents, hooks and services.
 </example>

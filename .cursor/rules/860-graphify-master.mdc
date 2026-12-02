@@ -5,20 +5,21 @@ globs:
   - graphify-out/**/*
   - scripts/graphify-mcp.sh
   - .cursor/mcp.json
+  - .mcp.json
 ---
 
-# Graphify (kompakt)
+# graphify (compact)
 
-Vor **Architektur-, Cross-Module- oder großen Refactors:** Kontext aus **`graphify-out/`** holen — nicht zuerst das ganze Repo per Roh-Grep.
+Before **architecture work, changes across modules or large refactorings:** take the context from **`graphify-out/`**, not from a raw grep of the whole repository.
 
-**Reihenfolge:** (1) MCP `graphify` (`query_graph`, `get_node`, `get_neighbors`, …) (2) CLI `graphify query|path|explain` (3) **`graphify-out/GRAPH_REPORT.md`** (4) gezielt Dateien lesen.
+**Order:** (1) the MCP server `graphify` (`query_graph`, `get_node`, `get_neighbors`, `affected`, …), or codegraph (`codegraph_explore`) for symbols and call paths; (2) the CLI `graphify query|path|explain`; (3) **`graphify-out/GRAPH_REPORT.md`**; (4) read specific files.
 
-**Vertrauen:** Kanten **EXTRACTED > INFERRED > AMBIGUOUS**; INFERRED im Code verifizieren.
+**Confidence:** edges **EXTRACTED > INFERRED > AMBIGUOUS**; check INFERRED edges in the code.
 
-**Nach Codeänderungen:** `graphify update .` (AST-only). **`graphify-out/cache/`** nicht committen.
+**After code changes:** `graphify update .` (syntax trees only). Never commit **`graphify-out/cache/`** or the local state files.
 
-Details, Python/MCP-Troubleshooting: **`docs/GRAPHIFY_MCP.md`**.
+Details and troubleshooting for Python and MCP: **`docs/GRAPHIFY_MCP.md`**.
 
 <example>
-„Wo hängt Settings mit AI zusammen?“ → MCP `query_graph` / `shortest_path`, dann 2–3 Dateien öffnen.
+"Where does Settings connect to AI?" → MCP `query_graph` or `shortest_path`, then open two or three files.
 </example>

@@ -5,35 +5,36 @@ alwaysApply: true
 
 # DisinfoDesk — Manifest
 
-Offline-first **PWA** (React 19, TypeScript strict, Vite 6 + SWC): Verschwörungs-/Desinfo-Datenbasis, Multi-Provider-KI, Fact-Check- und Medienkompetenz-Flows. **Kein App-Backend im Repo** — Logik im Browser.
+Offline-first **PWA** (React 19, TypeScript strict, Vite 8 with SWC): a knowledge base on conspiracy theories and disinformation, AI from several providers, fact-checking and media-literacy flows. **No app backend in the repository**: the logic runs in the browser.
 
-## Stack (kanonisch)
+## Stack (canonical)
 
-| Schicht | Technologie |
+| Layer | Technology |
 |--------|----------------|
-| UI | React 19, Tailwind CSS v4 (`@tailwindcss/vite`), Hash-Router (`createHashRouter`) |
+| UI | React 19, Tailwind CSS v4 (`@tailwindcss/vite`), hash router (`createHashRouter`) |
 | State | Redux Toolkit, RTK Query, redux-persist, redux-undo |
-| Daten | IndexedDB über `apps/web/services/dbService.ts` (Gzip, AES-GCM), KeyVault `secureApiKeyService.ts` |
-| KI | `@google/genai`, `aiProviderService.ts`, Zod-Validierung |
-| Build | Root-Skripte → `apps/web/vite.config.ts`, Ausgabe `apps/web/dist`, `base` für GitHub Pages |
+| Data | IndexedDB through `apps/web/services/dbService.ts` (gzip, AES-GCM); key vault in `secureApiKeyService.ts` |
+| AI | `@google/genai` (only in `geminiService.ts`), `aiProviderService.ts`, Zod validation |
+| Build | root scripts → `apps/web/vite.config.ts`, output `apps/web/dist`, `base` for GitHub Pages |
 | Tests | Vitest (`apps/web/__tests__`), Playwright (`apps/web/e2e`) |
-| Desktop | optional `src-tauri/` (Tauri v2) |
+| Desktop | `src-tauri/` (Tauri 2) |
 
-## Pfade
+## Paths
 
-Quellcode der SPA liegt unter **`apps/web/`** (`components/`, `services/`, `store/`, `data/`, …). Root hält **ein** `package.json`, Workspace-Stubs unter `packages/`. Alias `@/*` → `apps/web/*`.
+The source of the SPA lives in **`apps/web/`** (`components/`, `services/`, `store/`, `data/`, …). The root holds **one** `package.json`; workspace packages live under `packages/`. Alias `@/*` → `apps/web/*`.
 
-## Architekturregeln (Kurz)
+## Architecture rules (short)
 
-- Secrets: **keine** API-Keys in Source, `.env` oder Plain-`localStorage`; Laufzeit-Keys nur über KeyVault-Pfade in `secureApiKeyService.ts`.
-- AI nur über Service-Layer; Gemini nie direkt aus UI importieren.
-- Persistenz-/Schemaänderungen: Versionen + Migrationen (`store/store.ts`, `dbService`).
-- Große/refactor-lastige Arbeit: **Graphify** (`.cursor/mcp.json` Server `graphify`, `graphify-out/`, Regel `860-graphify-master.mdc`) vor Repo-weitem Grep.
+- Secrets: **no** API keys in source, `.env` or plain `localStorage`; runtime keys only through the key vault in `secureApiKeyService.ts`.
+- AI only through the service layer; never import Gemini in the UI.
+- Changes to persistence or schemas: versions and migrations (`store/store.ts`, `dbService`).
+- Large or refactoring work: query **graphify** (MCP server `graphify`, `graphify-out/`, rule `860-graphify-master.mdc`) or **codegraph** before a repository-wide grep.
+- Documentation, code comments and rules are written in English; German appears only in the German part of `README.md` and in the German locales.
 
-## Dokumentation
+## Documentation
 
-`CONTRIBUTING.md`, `docs/INDEX.md`, `PRD.md`, `instructions.md`, `docs/GRAPHIFY_MCP.md`. Bewusstseins-/Meetingstrom: `.notes/meeting_notes.md`.
+`CONTRIBUTING.md`, `docs/INDEX.md`, `PRD.md`, `instructions.md`, `docs/GRAPHIFY_MCP.md`. Decisions are recorded in issues and pull requests.
 
-## MCP (Cursor)
+## MCP
 
-Graphify-stdio: **`scripts/graphify-mcp.sh`** → benötigt `graphify-out/graph.json` (vorher `graphify update .`). Python mit Paketen `graphify`/`mcp` oder `uv`/ `GRAPHIFY_PYTHON` — siehe `docs/GRAPHIFY_MCP.md`.
+graphify over stdio: **`scripts/graphify-mcp.sh`** needs `graphify-out/graph.json` (run `graphify update .` first) and a Python with `graphifyy` and `mcp`, or `uv`, or `GRAPHIFY_PYTHON`; see `docs/GRAPHIFY_MCP.md`. Cursor reads `.cursor/mcp.json`, Claude Code `.mcp.json`.

@@ -57,6 +57,19 @@ E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 - **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `pnpm run dev` binds `0.0.0.0:3000`.
 - **Playwright browsers** are not installed by `pnpm install`; run `pnpm exec playwright install chromium` before E2E.
 
+### Creative identity (owner direction, 2026-12-02)
+
+De-slopping must remove deception, fabricated functionality, unsupported claims, implementation defects and genuinely unnecessary complexity. It must not erase deliberate creative identity, legitimate infotainment, visual richness, atmosphere, humor or showcase value. Preserve and elevate these qualities while maintaining functional honesty, accessibility, performance and scientific integrity.
+
+Decorative, fictional, simulated or illustrative presentation is legitimate when its nature is clear and it does not
+misrepresent what the app does. Never restore fabricated evidence, invented live metrics, fictional security
+operations, nonfunctional settings or automatic billable AI requests. See #302.
+
+### Language
+
+Documentation, code comments, scripts and agent rules are written in English. German appears only in the German part
+of `README.md` and in the German locales (`apps/web/locales/de/`).
+
 ### Optional (out of default cloud scope)
 
 - Tauri desktop builds (`src-tauri/`, Rust toolchain)

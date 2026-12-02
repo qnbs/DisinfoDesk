@@ -25,12 +25,12 @@ const dataDir = resolve(repoRoot, 'apps/web/data');
 const auditPath = resolve(repoRoot, 'docs/CONTENT_AUDIT.md');
 
 const THEORY_FILES = [
-  { file: 'historical.ts', enumKey: 'HISTORICAL', label: 'Historische Verschwörungen' },
-  { file: 'modern_myths.ts', enumKey: 'MODERN_MYTHS', label: 'Moderne Mythen & Urban Legends' },
-  { file: 'pseudoscience.ts', enumKey: 'PSEUDOSCIENCE', label: 'Wissenschaftliche Pseudotheorien' },
-  { file: 'geopolitics.ts', enumKey: 'GEOPOLITICS', label: 'Geopolitische Verschwörungen' },
-  { file: 'health.ts', enumKey: 'HEALTH', label: 'Gesundheit & Medizin' },
-  { file: 'esoteric.ts', enumKey: 'ESOTERIC', label: 'Esoterik & Grenzwissen' },
+  { file: 'historical.ts', enumKey: 'HISTORICAL', label: 'Historical conspiracies' },
+  { file: 'modern_myths.ts', enumKey: 'MODERN_MYTHS', label: 'Modern myths and urban legends' },
+  { file: 'pseudoscience.ts', enumKey: 'PSEUDOSCIENCE', label: 'Scientific pseudotheories' },
+  { file: 'geopolitics.ts', enumKey: 'GEOPOLITICS', label: 'Geopolitical conspiracies' },
+  { file: 'health.ts', enumKey: 'HEALTH', label: 'Health and medicine' },
+  { file: 'esoteric.ts', enumKey: 'ESOTERIC', label: 'Esotericism and fringe knowledge' },
 ];
 
 /**
@@ -207,7 +207,7 @@ function buildAutoSection({ all, perCat, authorCount, mediaCount }) {
 
   const lowQualityTable = lowQuality.length
     ? fmtTable(
-        ['ID', 'Titel', 'Kategorie', 'Score', 'Datei'],
+        ['ID', 'Title', 'Category', 'Score', 'File'],
         lowQuality.map((e) => [
           `\`${e.id || '?'}\``,
           (e.title || '?').slice(0, 60),
@@ -216,37 +216,37 @@ function buildAutoSection({ all, perCat, authorCount, mediaCount }) {
           `\`${e._sourceFile}\``,
         ]),
       )
-    : '_Keine Einträge mit Quality-Score < 5._';
+    : '_No entries with a quality score below 5._';
 
   const generatedAt = new Date().toISOString();
 
   return [
-    `_Generiert: ${generatedAt} via \`node scripts/audit-content.mjs\`. Diese Sektion ist Maschinen-überschrieben — keine manuellen Änderungen._`,
+    `_Generated: ${generatedAt} by \`node scripts/audit-content.mjs\`. The script overwrites this section; do not edit it by hand._`,
     '',
-    '### Top-Line Inventar',
+    '### Inventory',
     '',
     fmtTable(
-      ['Entität', 'Anzahl'],
+      ['Entity', 'Count'],
       [
-        ['Theorien (gesamt)', String(totalTheories)],
-        ['Theorien auf schemaVersion ≥ 2', `${v2Count} (${v2Pct}%)`],
-        ['Theorien mit `references`', String(withSources)],
-        ['Theorien mit `factCheckNoteDe/En`', String(withFactCheck)],
-        ['Theorien mit `counterArgumentsDe/En`', String(withCounter)],
+        ['Theories (total)', String(totalTheories)],
+        ['Theories on schemaVersion ≥ 2', `${v2Count} (${v2Pct}%)`],
+        ['Theories with `references`', String(withSources)],
+        ['Theories with `factCheckNoteDe/En`', String(withFactCheck)],
+        ['Theories with `counterArgumentsDe/En`', String(withCounter)],
         ['Authors', String(authorCount)],
         ['Media-Items', String(mediaCount)],
       ],
     ),
     '',
-    '### Coverage je Kategorie',
+    '### Coverage per category',
     '',
-    fmtTable(['Kategorie', 'Datei', 'Anzahl', 'Ø Quality-Score'], catRows),
+    fmtTable(['Category', 'File', 'Count', 'Mean quality score'], catRows),
     '',
-    '### Quality-Score-Heuristik',
+    '### Quality score heuristic',
     '',
-    'Score 1–10 pro Theorie. Punkte: tags ≥ 3 (+2), relatedIds/relatedTheories > 0 (+2), shortDescription ≥ 120 Zeichen (+2), originYear gesetzt (+1), popularity > 0 (+1), schemaVersion ≥ 2 (+1). Min 1.',
+    'Score 1–10 per theory. Points: tags ≥ 3 (+2), relatedIds/relatedTheories > 0 (+2), shortDescription ≥ 120 characters (+2), originYear set (+1), popularity > 0 (+1), schemaVersion ≥ 2 (+1). Minimum 1.',
     '',
-    '### Einträge mit Quality-Score < 5 (Phase-2-Backlog)',
+    '### Entries with a quality score below 5 (phase 2 backlog)',
     '',
     lowQualityTable,
   ].join('\n');
@@ -278,7 +278,7 @@ async function main() {
 
   await writeFile(auditPath, next, 'utf8');
   console.log(
-    `[audit-content] OK — ${all.length} Theorien, ${authorCount} Authors, ${mediaCount} Media → ${auditPath}`,
+    `[audit-content] OK — ${all.length} theories, ${authorCount} authors, ${mediaCount} media → ${auditPath}`,
   );
 }
 

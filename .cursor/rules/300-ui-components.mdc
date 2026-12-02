@@ -1,5 +1,5 @@
 ---
-description: Preserve accessibility routing and Tailwind usage when editing React UI under apps/web
+description: Preserve accessibility routing creative identity and Tailwind usage when editing React UI under apps/web
 globs:
   - apps/web/components/**/*.tsx
   - apps/web/contexts/**/*.tsx
@@ -8,14 +8,20 @@ globs:
 alwaysApply: false
 ---
 
-# UI (React + Tailwind v4)
+# UI (React and Tailwind v4)
 
-- Props semantisch (`isLoading`, `onSubmit`, `aria-label`); vorziehbare Primitive aus `@apps/web/components/ui/Common.tsx`.
-- **a11y:** Semantik, Fokus, Tastatur; interaktive Flächen ausreichend groß.
-- **Routing:** `createHashRouter` / Lazy Routes nicht zyklisch verdrahten; `ConsentGuard`/`Onboarding`-Pflichten nicht umgehen.
-- Styles: Tailwind + `@apps/web/styles.css`; keine endlosen Inline-Styles für wiederkehrende Muster.
-- KI-generierte Inhalte: `AIDisclaimer`-Pattern einhalten wo vorgesehen.
+- Semantic props (`isLoading`, `onSubmit`, `aria-label`); prefer the primitives of `@apps/web/components/ui/Common.tsx`.
+- **Accessibility:** semantics, focus, keyboard; interactive areas large enough.
+- **Routing:** do not wire `createHashRouter` or lazy routes in cycles; never bypass the duties of `ConsentGuard` and the onboarding.
+- Styles: Tailwind and `@apps/web/styles.css`; no long inline styles for recurring patterns.
+- AI-generated content: keep the `AIDisclaimer` pattern where it applies.
+- **Effects:** give effect callbacks a block body. React calls whatever an effect returns as its cleanup (#334; ESLint enforces it).
+- **Creative identity (owner direction, #302):** De-slopping must remove deception, fabricated functionality, unsupported claims, implementation defects and genuinely unnecessary complexity. It must not erase deliberate creative identity, legitimate infotainment, visual richness, atmosphere, humor or showcase value. Preserve and elevate these qualities while maintaining functional honesty, accessibility, performance and scientific integrity. Decorative, fictional or illustrative presentation is legitimate when its nature is clear and it does not misrepresent what the app does.
 
 <example>
-Neues Panel → Landmark-Rollen, Fokus-Falle vermeiden, Dark-Theme-Kontrast prüfen.
+A new panel → landmark roles, no focus trap, check the contrast of the dark theme.
+</example>
+
+<example type="invalid">
+Removing an atmospheric effect or a playful icon only because it looks elaborate or "AI-generated", although it deceives no one.
 </example>

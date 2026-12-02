@@ -1,85 +1,86 @@
 # DisinfoDesk Delivery Instructions
 
-## 1. Zweck dieses Dokuments
+## 1. Purpose of this document
 
-`instructions.md` ist die operative Ausfuehrungsnorm fuer Mensch und AI-Agent.  
-Es uebersetzt `PRD.md` in konkrete Umsetzungs-, Review- und Release-Regeln.
+`instructions.md` is the operational norm for people and AI agents.
+It turns `PRD.md` into concrete rules for implementation, review and release.
 
-## 2. Prioritaetsreihenfolge bei Konflikten
+## 2. Order of priority in conflicts
 
-1. Security und Datenintegritaet
-2. Korrektheit und Determinismus
-3. Produktanforderungen aus `PRD.md`
-4. Performance und Developer Experience
+1. Security and data integrity
+2. Correctness and determinism
+3. Product requirements from `PRD.md`
+4. Performance and developer experience
 
-## 3. Arbeitsmodus (Implementierung)
+## 3. Way of working (implementation)
 
-- Vor groesseren Aenderungen relevanten PRD-Abschnitt lesen.
-- Vor Architektur- oder Modulumbauten zuerst Impact skizzieren.
-- Nur notwendige Dateien aendern, keine ungezielte "Sweep"-Refactors.
-- Bestehende Patterns respektieren, bevor neue eingefuehrt werden.
+- Read the relevant section of the PRD before larger changes.
+- Sketch the impact before changing the architecture or modules.
+- Change only the files that need it; no untargeted sweeping refactors.
+- Respect existing patterns before introducing new ones.
 
-## 4. Security- und Secret-Policy
+## 4. Security and secret policy
 
-- Keine API-Keys, Tokens oder Credentials in Code, Logs, Testsnapshots.
-- Secrets nur ueber sichere Kanaele laden (Runtime-KeyVault, kontrollierte Env-Kontexte).
-- Eingaben validieren/sanitizen, bevor sie in AI-Aufrufe, DOM oder Persistenz gelangen.
-- Error-Meldungen fuer Nutzer klar, intern technisch praezise, aber ohne sensitive Details.
+- No API keys, tokens or credentials in code, logs or test snapshots.
+- Load secrets only through secure channels (the runtime key vault, controlled environments).
+- Validate and sanitize input before it reaches AI calls, the DOM or persistence.
+- Error messages are clear for users and technically precise internally, without sensitive details.
 
-## 5. Architektur- und Code-Regeln
+## 5. Architecture and code rules
 
-- KISS und DRY als verbindliche Leitplanken.
-- Komplexe Logik aus UI extrahieren (Services/Utils/Store).
-- Dateien mit ueberhoehter Groesse oder Verantwortungsmix aufteilen.
-- Externe Integrationen immer kapseln, nie verteilt im Komponentenbaum implementieren.
+- KISS and DRY are binding guardrails.
+- Extract complex logic from the UI (services, utilities, store).
+- Split files that are too large or mix responsibilities.
+- Always encapsulate external integrations; never spread them across the component tree.
 
-## 6. Testing-Policy (verbindlich)
+## 6. Testing policy (binding)
 
-- Tests muessen isoliert, reproduzierbar und deterministisch laufen.
-- Fehlschlagende Tests duerfen nicht auskommentiert, stummgeschaltet oder uebersprungen werden, um CI zu erzwingen.
-- Externe Abhaengigkeiten mocken/stubben.
-- Bei Bugfixes: mindestens ein Test, der die Regression verhindert.
+- Tests run isolated, reproducible and deterministic.
+- Failing tests must not be commented out, silenced or skipped to force CI to pass.
+- Mock or stub external dependencies.
+- For bug fixes: at least one test that prevents the regression.
 
-## 7. Definition of Done (DoD)
+## 7. Definition of done
 
-Eine Aufgabe ist erst fertig, wenn:
+A task is done only when:
 
-- Code kompiliert/lintet im erwarteten Projektkontext.
-- Betroffene Tests geschrieben/aktualisiert und erfolgreich.
-- Architektur- oder Workflowaenderungen dokumentiert sind.
-- Risiken, Trade-offs und bekannte Restpunkte transparent benannt sind.
+- The code compiles and lints in the expected project context.
+- The affected tests are written or updated and pass.
+- Changes to the architecture or workflows are documented.
+- Risks, trade-offs and known remaining points are named openly.
 
-## 8. PR- und Review-Standard
+## 8. Pull request and review standard
 
-- Kleine, klar fokussierte Aenderungen bevorzugen.
-- PR-Beschreibung beantwortet: Problem, Loesung, Risiken, Testplan.
-- Review-Fokus: Sicherheit, Regressionen, Datenfluss, Testqualitaet.
-- Bei Konflikten zwischen "schnell" und "sauber": wartbare Loesung bevorzugen.
+- Prefer small, clearly focused changes.
+- The description answers: problem, solution, risks, test plan.
+- Review focus: security, regressions, data flow, test quality.
+- When "fast" and "clean" conflict, prefer the maintainable solution.
 
-## 9. Incident- und Hotfix-Prozess
+## 9. Incident and hotfix process
 
-- Ursache vor Workaround verstehen.
-- Minimalen sicheren Fix liefern, danach nachhaltigen Fix planen.
-- Incident-Learnings in `.notes/meeting_notes.md` erfassen.
-- Wiederkehrende Fehler in Regeln/Tests absichern.
+- Understand the cause before a workaround.
+- Deliver the smallest safe fix, then plan the lasting one.
+- Record what an incident taught in its issue or pull request.
+- Secure recurring errors with rules and tests.
 
-## 10. Dokumentationspflicht
+## 10. Documentation duty
 
-- Architekturentscheidungen und offene Fragen in `.notes/meeting_notes.md` fuehren.
-- Produktaenderungen mit PRD-Scope auf `PRD.md` rueckspiegeln.
-- Wenn neue dauerhafte Arbeitsnormen entstehen, passende `.cursor/rules/*.mdc` ergaenzen.
-- Externe Mitwirkende und detaillierte Toolchain-/CI-Erklaerungen: `CONTRIBUTING.md`, `docs/INDEX.md`, `docs/I18N_MIGRATION.md` (UI-Strings).
+- Record architecture decisions and open questions in issues and pull requests.
+- Reflect product changes within the scope of the PRD in `PRD.md`.
+- When a new lasting working norm arises, add a matching `.cursor/rules/*.mdc`.
+- Write documentation, code comments and rules in English; German appears only in the German part of `README.md` and in the German locales.
+- For contributors and detailed toolchain and CI explanations: `CONTRIBUTING.md`, `docs/INDEX.md`, `docs/I18N_MIGRATION.md` (UI strings).
 
-## 11. MCP und Graphify (Cursor / Agents)
+## 11. MCP, graphify and codegraph (Cursor, agents)
 
-- **Graphify-MCP** ist fuer dieses Repo konfiguriert (`.cursor/mcp.json`, Server `graphify`). Vollstaendige Einrichtung, Tool-Liste, Troubleshooting: **`docs/GRAPHIFY_MCP.md`** und Regel **`860-graphify-master.mdc`**.
-- Vor Tool-Aufrufen: **Schema/Descriptor** pruefen, keine Parameter raten.
-- Keine irreversiblen oder produktiven Side-Effects ohne explizite Freigabe.
-- Ergebnisse knapp dokumentieren (Quelle, Zeitpunkt, Relevanz).
-- CLI-Fallback bei ausgeschaltetem MCP: `graphify query` / `path` / `explain`; Graph aktuell halten mit `graphify update .` oder `pnpm run graphify:update`.
+- The **graphify MCP server** is configured for this repository (`.cursor/mcp.json` for Cursor, `.mcp.json` for Claude Code, server `graphify`). Full setup, tool list and troubleshooting: **`docs/GRAPHIFY_MCP.md`** and rule **`860-graphify-master.mdc`**. A local codegraph index (`codegraph init`) adds symbols and call paths.
+- Before calling a tool, check its schema or descriptor; never guess parameters.
+- No irreversible or production side effects without explicit approval.
+- Record results briefly (source, time, relevance).
+- Command-line fallback without MCP: `graphify query`, `path`, `explain`; keep the graph current with `graphify update .` or `pnpm run graphify:update`.
 
-## 12. Kommunikationsstil fuer Umsetzungen
+## 12. Communication style for implementations
 
-- Kurz, praezise, umsetzungsorientiert.
-- Keine Behauptungen ohne Verifikation.
-- Unklarheiten frueh eskalieren statt implizit anzunehmen.
+- Short, precise, focused on the implementation.
+- No claims without verification.
+- Escalate uncertainty early instead of assuming silently.

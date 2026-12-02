@@ -11,16 +11,16 @@ alwaysApply: false
 
 # Testing
 
-- Deterministisch und unabhängig; keine Reihenfolge-/Zeitabhängigkeit ohne Fake Timers / feste Seeds.
-- **`test.skip` / auskommentieren / Assertions abschwächen** um Grün zu erzwingen ist **verboten** — Ursache fixen.
-- Netzwerk, KI, IndexedDB, `fetch` gezielt mocken (`vi.mock`, MSW, Playwright-Fixtures).
-- Arrange–Act–Assert; ein klares erwartetes Verhalten pro Testfall.
-- E2E-Konfiguration: `@apps/web/playwright.config.ts`; Coverage-Pfad `apps/web/coverage/` wie CI.
+- Deterministic and independent; no dependence on order or time without fake timers or fixed seeds.
+- **`test.skip`, commenting out, or weaker assertions** to force green are **forbidden**: fix the cause.
+- Mock the network, AI, IndexedDB and `fetch` on purpose (`vi.mock`, MSW, Playwright fixtures).
+- Arrange, act, assert; one clear expected behavior per test case.
+- E2E configuration: `@apps/web/playwright.config.ts`; coverage in `apps/web/coverage/`, as in CI.
 
 <example>
-Provider-Test → `fetch` stub, fixture JSON, kein Live-API-Call.
+A provider test → a `fetch` stub, a JSON fixture, no live API call.
 </example>
 
 <example type="invalid">
-`it.skip('flaky')` committen, damit `pnpm run test:ci` durchläuft.
+Committing `it.skip('flaky')` so that `pnpm run test:ci` passes.
 </example>

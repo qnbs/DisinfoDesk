@@ -15,6 +15,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - *Internal:* development and CI run on Node 24, named once in `.node-version`. Required: Node 22 from 22.22.2, Node 24
   from 24.15, or Node 26 and later, as jsdom 30 and later need; pnpm 11.29 enforces it ([#345]).
+- *Internal:* the Gemini SDK 3. The app keeps asking for the API version `v1beta`, which the Live API and
+  preview models need; SDK 3 would use `v1` ([#273]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -230,6 +232,7 @@ commits is open ([#293]).
 [#258]: https://github.com/qnbs/DisinfoDesk/pull/258
 [#259]: https://github.com/qnbs/DisinfoDesk/pull/259
 [#266]: https://github.com/qnbs/DisinfoDesk/pull/266
+[#273]: https://github.com/qnbs/DisinfoDesk/pull/273
 [#277]: https://github.com/qnbs/DisinfoDesk/pull/277
 [#278]: https://github.com/qnbs/DisinfoDesk/pull/278
 [#279]: https://github.com/qnbs/DisinfoDesk/pull/279

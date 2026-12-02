@@ -73,7 +73,7 @@ language. In particular:
 - Never rename established features to sound conventional (The Archive, The Vault, Theory Lab, 💀 Generator, …).
 - Animation is a product quality. Give reduced motion a calm alternative instead of removing the effect, and show
   motion with recordings, not only screenshots.
-- Make colour readable colour by colour (`contrast.test.ts` measures every text colour), never with a blanket override
+- Make colour readable colour by colour (`contrast.test.ts` measures every text colour, #353), never with a blanket override
   that paints everything grey.
 - Compare original, current and restored for every route you change: desktop and mobile, German and English
   (`visual-snapshots.yml`).

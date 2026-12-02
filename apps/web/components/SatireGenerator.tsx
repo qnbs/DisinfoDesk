@@ -1,17 +1,17 @@
 
 import React, {
-  useState, createContext, useContext, useEffect, useMemo
+  useState, createContext, useContext, useEffect, useMemo, useRef
 } from 'react';
 import { ScrambleText } from './ui/ScrambleText';
 import {
-  RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, ShieldAlert, TriangleAlert
+  RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, ShieldAlert, TriangleAlert, X
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
-import { SatireSubject, SatireArchetype } from '../types';
+import { SatireSubject, SatireArchetype, SatireParams } from '../types';
 import { Button, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { generateSatire, saveSatireToVault, resetSatire, type SatireFormat } from '../store/slices/satireSlice';
+import { generateSatire, saveSatireToVault, cancelSatire, resetSatire, type SatireFormat } from '../store/slices/satireSlice';
 import { PROVIDER_NAMES } from '../config/providerNames';
 import { useToast } from '../contexts/ToastContext';
 import { NoiseField } from './generator/NoiseField';
@@ -28,9 +28,17 @@ const useSatireLogic = () => {
   const { t } = useTranslation();
     const dispatch = useAppDispatch();
     const { showToast } = useToast();
-    const { data: result, error, status, format: resultFormat } = useAppSelector(state => state.satire);
+    const {
+        data: result,
+        error,
+        status,
+        format: resultFormat,
+        params: resultParams,
+    } = useAppSelector(state => state.satire);
     const provider = useAppSelector(state => state.settings.config.aiProvider);
     const isFabricating = status === 'loading';
+    const isRetainedAfterError = status === 'failed' && Boolean(result);
+    const activeRequestRef = useRef<{ abort: () => void } | null>(null);
 
     // Inputs
     const [subject, setSubject] = useState('CATS');
@@ -57,29 +65,41 @@ const useSatireLogic = () => {
         { id: 'BIO', label: t('satire.archetypes.BIO.label'), desc: t('satire.archetypes.BIO.desc') }
     ], [t]);
 
-    // One request at a time; the button is disabled meanwhile, and a reset abandons the request (#373).
+    // One request at a time; the button is disabled meanwhile, and cancel/reset abandons the request (#373).
     const handleGenerate = () => {
         if (isFabricating) return;
         const subjItem = subjects.find(s => s.id === subject);
         const archItem = archetypes.find(a => a.id === archetype);
+        const params: SatireParams = { subject, archetype, paranoia, format };
         const options = {
             topic: subjItem?.label,
             archetype: `${archItem?.label} (Style: ${format})`,
             paranoiaLevel: paranoia
         };
-        void dispatch(generateSatire({ language, options, format }));
+        activeRequestRef.current = dispatch(generateSatire({ language, options, format, params }));
+    };
+
+    const handleCancel = () => {
+        activeRequestRef.current?.abort();
+        activeRequestRef.current = null;
+        dispatch(cancelSatire());
     };
 
     const handleSave = async () => {
         if (!result) return;
+        const snapshot: SatireParams = resultParams
+            ? { ...resultParams, format: resultFormat ?? resultParams.format }
+            : { subject, archetype, paranoia, ...(resultFormat ? { format: resultFormat } : {}) };
         const saved = await dispatch(saveSatireToVault({
             satire: result,
-            params: { subject, archetype, paranoia, format: resultFormat ?? format }
+            params: snapshot
         }));
         showToast(t(saveSatireToVault.fulfilled.match(saved) ? 'satire.ui.saved' : 'satire.ui.saveFailed'), saveSatireToVault.fulfilled.match(saved) ? 'success' : 'error');
     };
 
     const handleReset = () => {
+        activeRequestRef.current?.abort();
+        activeRequestRef.current = null;
         dispatch(resetSatire());
     };
 
@@ -90,9 +110,10 @@ const useSatireLogic = () => {
         archetype, setArchetype,
         format, setFormat,
         paranoia, setParanoia,
-        isFabricating, providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
-        result, resultFormat: resultFormat ?? format, error,
-        handleGenerate, handleSave, handleReset
+        isFabricating, isRetainedAfterError,
+        providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
+        result, resultFormat: resultFormat ?? 'LEAK', error,
+        handleGenerate, handleCancel, handleSave, handleReset
     };
 };
 
@@ -209,7 +230,7 @@ const ClassifiedArtifact: React.FC<{ title: string, content: string }> = ({ titl
         </div>
 
         {/* Content */}
-        <div className="text-sm leading-relaxed font-bold opacity-90 whitespace-pre-wrap relative z-10 columns-1 md:columns-2 gap-8">
+        <div className="text-sm leading-relaxed font-bold opacity-90 whitespace-pre-wrap break-words relative z-10 columns-1 md:columns-2 gap-8">
             <span className="float-left text-4xl mr-2 font-black">"{content.charAt(0)}</span>
             <ScrambleText text={content.substring(1)} />
         </div>
@@ -245,7 +266,7 @@ const DarkNetArtifact: React.FC<{ title: string, content: string }> = ({ title, 
 
         <h2 className="text-xl font-bold text-white mb-4"><ScrambleText text={title} /></h2>
         
-        <div className="bg-[#2a2b2e] p-4 rounded text-sm leading-relaxed border border-white/5 whitespace-pre-wrap font-mono text-green-400/90 shadow-inner">
+        <div className="bg-[#2a2b2e] p-4 rounded text-sm leading-relaxed border border-white/5 whitespace-pre-wrap break-words overflow-hidden font-mono text-green-400/90 shadow-inner">
             <span className="text-purple-400">{"> be me\n> accessing restricted archives\n\n"}</span>
             <ScrambleText text={content} />
         </div>
@@ -286,7 +307,7 @@ const TabloidArtifact: React.FC<{ title: string, content: string }> = ({ title, 
             <ScrambleText text={title} />
         </h2>
 
-        <div className="columns-1 sm:columns-2 gap-4 text-xs text-justify font-sans relative z-10 leading-tight">
+        <div className="columns-1 sm:columns-2 gap-4 text-xs text-justify font-sans relative z-10 leading-tight break-words">
             <p className="first-letter:text-4xl first-letter:font-black first-letter:float-left first-letter:mr-1">
                 <ScrambleText text={content} />
             </p>
@@ -302,7 +323,7 @@ const TabloidArtifact: React.FC<{ title: string, content: string }> = ({ title, 
 
 /** The comic fabrication log, while the provider writes. Its lines are jokes, not progress; it names who is at work. */
 const FabricationLog: React.FC = () => {
-    const { providerName, t } = useSatire();
+    const { providerName, handleCancel, t } = useSatire();
     const still = useReducedMotion();
     const steps = t('satire.log', { returnObjects: true }) as string[];
     const [shown, setShown] = useState(1);
@@ -333,6 +354,11 @@ const FabricationLog: React.FC = () => {
                             </div>
                         ))}
                     </div>
+                </div>
+                <div className="flex justify-center pt-2">
+                    <Button variant="ghost" size="sm" onClick={handleCancel} icon={<X size={14} aria-hidden="true" />}>
+                        {t('common.cancel')}
+                    </Button>
                 </div>
             </div>
         </div>
@@ -423,16 +449,22 @@ const ConfigDeck: React.FC = () => {
 };
 
 const ResultViewer: React.FC = () => {
-    const { result, resultFormat: format, handleReset, handleSave, t } = useSatire();
+    const { result, resultFormat: format, isRetainedAfterError, handleReset, handleSave, t } = useSatire();
 
     if (!result) return null;
 
     return (
         <div className="animate-fade-in space-y-6">
-            <div className="flex justify-between items-center bg-slate-900/80 backdrop-blur p-4 rounded-xl border border-slate-800 shadow-2xl">
-                <div className="text-xs font-mono text-green-400 flex items-center gap-2">
-                    <Check size={14} /> {t('satire.ui.fabricationComplete')}
-                </div>
+            <div className={`flex justify-between items-center bg-slate-900/80 backdrop-blur p-4 rounded-xl border shadow-2xl ${isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800'}`}>
+                {isRetainedAfterError ? (
+                    <div className="text-xs font-mono text-amber-300 flex items-center gap-2">
+                        <TriangleAlert size={14} aria-hidden="true" /> {t('satire.ui.retainedPrevious')}
+                    </div>
+                ) : (
+                    <div className="text-xs font-mono text-green-400 flex items-center gap-2">
+                        <Check size={14} aria-hidden="true" /> {t('satire.ui.fabricationComplete')}
+                    </div>
+                )}
                 <div className="flex gap-2">
                     <Button variant="secondary" size="sm" onClick={() => void handleSave()} icon={<Save size={14} />}>{t('satire.saveVault')}</Button>
                     <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} />}>{t('common.reset')}</Button>
@@ -464,12 +496,12 @@ export const SatireGenerator: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative min-h-[600px]">
                     {logic.isFabricating && <FabricationLog />}
                     
-                    <div className={`transition-all duration-500 ${logic.result ? 'opacity-50 blur-sm pointer-events-none lg:opacity-100 lg:blur-0 lg:pointer-events-auto' : ''}`}>
+                    <div className={`transition-all duration-500 ${logic.result ? 'opacity-50 blur-sm pointer-events-none lg:opacity-100 lg:blur-none lg:pointer-events-auto' : ''}`}>
                         <ConfigDeck />
                     </div>
 
                     <div className="relative">
-                        {logic.error && !logic.result && !logic.isFabricating && (
+                        {logic.error && !logic.isFabricating && (
                             <div role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
                                 <p className="flex items-center gap-2 font-display font-bold tracking-wider text-red-300 uppercase">
                                     <TriangleAlert size={18} aria-hidden="true" /> {logic.t('satire.ui.failed')}

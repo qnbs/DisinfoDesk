@@ -9,6 +9,7 @@ import { useAskInChat } from '../useAskInChat';
 interface NarrativeDossierCardProps {
   theory: Theory;
   isExtreme: boolean;
+  relatedCount: number;
 }
 
 const TIER_STYLES = {
@@ -53,10 +54,10 @@ const DossierTags: React.FC<{ tags: readonly string[]; relatedCount: number }> =
 
 /**
  * Cyber-intelligence dossier card for a consequential narrative (#379).
- * Uses only real catalog fields (title, tier, category, originYear, shortDescription, tags, relatedIds).
+ * Uses only real catalog fields (title, tier, category, originYear, shortDescription, tags, resolved linked count).
  */
-export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theory, isExtreme }) => {
-  const { id, title, shortDescription, category, dangerLevel, originYear, tags, relatedIds } = theory;
+export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theory, isExtreme, relatedCount }) => {
+  const { id, title, shortDescription, category, dangerLevel, originYear, tags } = theory;
   const { t } = useTranslation();
   const askInChat = useAskInChat();
   const style = isExtreme ? TIER_STYLES.extreme : TIER_STYLES.high;
@@ -101,7 +102,7 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
 
         <p className="mt-1 font-mono text-xs text-slate-400">{category}</p>
         <p className="mt-3 text-sm leading-relaxed text-slate-300">{shortDescription}</p>
-        <DossierTags tags={tags} relatedCount={relatedIds?.length ?? 0} />
+        <DossierTags tags={tags} relatedCount={relatedCount} />
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">

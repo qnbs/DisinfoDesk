@@ -28,3 +28,22 @@ export function getDefaultCategory(language: Language): Category | CategoryEn {
 export function getDefaultDangerLevel(language: Language): DangerLevel | DangerLevelEn {
   return language === 'de' ? DangerLevel.LOW : DangerLevelEn.LOW;
 }
+
+/**
+ * Unique, navigable catalog entries referenced by `theory.relatedIds`:
+ * excludes self-links, duplicates, and unresolved or non-theory IDs.
+ */
+export function resolveLinkedTheories(theory: Theory, catalog: readonly Theory[]): Theory[] {
+  const wanted = new Set((theory.relatedIds ?? []).filter((id) => id !== theory.id));
+  if (wanted.size === 0) return [];
+  return catalog.filter(({ id }) => wanted.has(id));
+}
+
+/** Count of unique, navigable catalog entries referenced by `theory.relatedIds`. */
+export function countLinkedTheories(theory: Theory, catalogIds: ReadonlySet<string>): number {
+  const seen = new Set<string>();
+  for (const id of theory.relatedIds ?? []) {
+    if (id !== theory.id && catalogIds.has(id)) seen.add(id);
+  }
+  return seen.size;
+}

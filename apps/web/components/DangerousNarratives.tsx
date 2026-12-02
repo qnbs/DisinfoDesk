@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { DangerLevel, DangerLevelEn, type Language, type Theory } from '../types';
+import { countLinkedTheories } from '../utils/theoryCatalog';
 import { NarrativeDossierCard } from './dangerous/NarrativeDossierCard';
 import { ThreatSummaryDeck, type CategoryBucket } from './dangerous/ThreatSummaryDeck';
 import { Button, PageFrame, PageHeader } from './ui/Common';
@@ -167,6 +168,8 @@ export const DangerousNarratives: React.FC = () => {
   const { extreme: extremeLevel, high: highLevel } = levelPair;
   const levels = useMemo<readonly [string, string]>(() => [extremeLevel, highLevel], [extremeLevel, highLevel]);
 
+  const catalogIds = useMemo(() => new Set(theories.map(({ id }) => id)), [theories]);
+
   const consequential = useMemo(() => {
     const { compare } = new Intl.Collator(language);
     return theories
@@ -244,6 +247,7 @@ export const DangerousNarratives: React.FC = () => {
                 key={theory.id}
                 theory={theory}
                 isExtreme={theory.dangerLevel === extremeLevel}
+                relatedCount={countLinkedTheories(theory, catalogIds)}
               />
             ))}
           </ul>

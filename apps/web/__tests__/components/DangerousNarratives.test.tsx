@@ -13,7 +13,7 @@ import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
 import uiReducer from '@/store/slices/uiSlice';
 import { DangerLevel, DangerLevelEn } from '@/types';
-import { getStaticTheories } from '@/utils/theoryCatalog';
+import { countLinkedTheories, getStaticTheories, resolveLinkedTheories } from '@/utils/theoryCatalog';
 
 const LEVELS = { de: DangerLevel, en: DangerLevelEn };
 const Place = () => <p data-testid="place">{useLocation().pathname}</p>;
@@ -134,5 +134,34 @@ describe('language switching on consequential narratives', () => {
       store.dispatch(setLanguage('de'));
     });
     expect(screen.getByRole('combobox', { name: de.filter })).toHaveValue('');
+  });
+});
+
+describe('linked catalog entries contract', () => {
+  it('excludes self-links like QAnon (t7) and matches resolved navigable entries', async () => {
+    await show('en');
+    const catalog = getStaticTheories('en');
+    const qanon = catalog.find(({ id }) => id === 't7')!;
+    expect(qanon.relatedIds).toContain('t7');
+
+    const navigable = resolveLinkedTheories(qanon, catalog);
+    expect(navigable.some(({ id }) => id === 't7')).toBe(false);
+    expect(navigable.length).toBeLessThan(qanon.relatedIds!.length);
+
+    const card = screen.getByRole('link', { name: qanon.title }).closest('li')!;
+    expect(card).toHaveTextContent(en.related_other.replace('{{count}}', String(navigable.length)));
+    expect(card).not.toHaveTextContent(en.related_other.replace('{{count}}', String(qanon.relatedIds!.length)));
+  });
+
+  it('deduplicates repeated IDs and ignores unresolved or non-theory references', () => {
+    const catalog = getStaticTheories('en');
+    const catalogIds = new Set(catalog.map(({ id }) => id));
+    const sample = {
+      ...catalog[0],
+      id: 't5',
+      relatedIds: ['t5', 't7', 't7', 'm6', 'nonexistent-id', 't9'],
+    };
+    expect(countLinkedTheories(sample, catalogIds)).toBe(2);
+    expect(resolveLinkedTheories(sample, catalog).map(({ id }) => id).sort()).toEqual(['t7', 't9']);
   });
 });

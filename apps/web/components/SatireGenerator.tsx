@@ -2,6 +2,7 @@
 import React, {
   useState, createContext, useContext, useEffect, useRef, useMemo
 } from 'react';
+import { ScrambleText } from './ui/ScrambleText';
 import {
   RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, MousePointer2, ShieldAlert, Globe
 } from 'lucide-react';
@@ -15,32 +16,6 @@ import { generateAndSaveSatire, saveSatireToVault, resetSatire } from '../store/
 // --- 0. ASSETS & UTILS ---
 
 const PAPER_TEXTURE = "data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E";
-
-const ScrambleText: React.FC<{ text: string, className?: string, onComplete?: () => void }> = React.memo(({ text, className, onComplete }) => {
-    const [display, setDisplay] = useState('');
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+<>';
-    
-    useEffect(() => {
-        let iterations = 0;
-        const interval = setInterval(() => {
-            setDisplay(_prev => {
-                return text.split('').map((char, index) => {
-                    if (index < iterations) return char;
-                    return chars[Math.floor(Math.random() * chars.length)];
-                }).join('');
-            });
-            
-            if (iterations >= text.length) {
-                clearInterval(interval);
-                if (onComplete) onComplete();
-            }
-            iterations += 1;
-        }, 20);
-        return () => clearInterval(interval);
-    }, [text, onComplete]);
-
-    return <span className={className}>{display}</span>;
-});
 
 // --- 1. ENTROPY ENGINE ---
 

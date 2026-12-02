@@ -22,7 +22,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
-- The setting "Reduced motion" stops the animations of the whole app; before, only the chat followed it ([#349]).
+- The setting "Reduced motion" stops the animations of the whole app, including the scrambling text of the Generator
+  and the vault; before, only the chat followed it ([#349]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 

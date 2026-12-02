@@ -1,14 +1,72 @@
 {
-  "title": "Übersicht",
+  "title": "Lagebericht",
   "subtitle": "Behauptungen prüfen, Erzählungen einordnen, Quellen nachvollziehen",
-  "start": {
-    "title": "Womit möchtest du anfangen?",
-    "check": "Behauptung prüfen",
-    "checkText": "Schritt für Schritt zu einem Bericht",
-    "research": "Im Archiv recherchieren",
-    "researchText": "Erzählungen, ihre Herkunft und Belege",
-    "ask": "Eine KI fragen",
-    "askText": "Im Gespräch mit einem Anbieter deiner Wahl"
+  "status": {
+    "label": "Zustand dieser App",
+    "network": "Netz",
+    "online": "online",
+    "offline": "offline",
+    "provider": "KI-Anbieter",
+    "key": "Schlüssel",
+    "checking": "wird geprüft",
+    "stored": "gespeichert",
+    "missing": "keiner",
+    "catalog": "Katalog",
+    "entries_one": "{{count}} Eintrag",
+    "entries_other": "{{count}} Einträge",
+    "version": "Version"
+  },
+  "sphere": {
+    "title": "Katalog-Sphäre",
+    "label": "Der Katalog als drehende Kugel: {{count}} Punkte, einer pro Eintrag, gefärbt nach Gefahrenstufe. Ihre Lage bedeutet nichts.",
+    "note": "Ein Punkt pro Eintrag; seine Lage auf der Kugel bedeutet nichts. Farbe: die Gefahrenstufe, wie die Autoren der App sie eingestuft haben, ohne dokumentierte Methode."
+  },
+  "gauge": {
+    "title": "Als schwer eingestuft",
+    "caption": "{{severe}} von {{total}} Einträgen sind als gefährlich oder demokratiegefährdend eingestuft.",
+    "note": "Einstufung der Autoren, ohne dokumentierte Methode. Ein Gutachten durch Fachleute wird vorbereitet."
+  },
+  "categories": {
+    "title": "Kategorien"
+  },
+  "deck": {
+    "title": "Kommandozentrale",
+    "check": {
+      "label": "Faktencheck",
+      "sub": "Schritt für Schritt"
+    },
+    "scan": {
+      "label": "Bedrohungs-Scan",
+      "sub": "Protokoll Omega"
+    },
+    "sim": {
+      "label": "Simulation",
+      "sub": "Viraler Vektor"
+    },
+    "uplink": {
+      "label": "KI-Uplink",
+      "sub": "Dr. Veritas"
+    },
+    "arch": {
+      "label": "Archive",
+      "sub": "Hauptdatenbank"
+    },
+    "authors": {
+      "label": "Autoren",
+      "sub": "Intel-Profile"
+    },
+    "media": {
+      "label": "Medien-Tresor",
+      "sub": "Popkultur"
+    },
+    "fab": {
+      "label": "Fabrikator",
+      "sub": "Satire-Engine"
+    },
+    "sys": {
+      "label": "System",
+      "sub": "Konfiguration"
+    }
   },
   "recent": {
     "title": "Zuletzt gespeichert",
@@ -22,5 +80,9 @@
     "reviewed": "unabhängig geprüft",
     "none": "noch keiner",
     "limits": "Die Texte und Einstufungen stammen von den Autoren der App. Angaben zu Verbreitung und Gefahr haben keine dokumentierte Methode. Eine fachliche Prüfung ist in Vorbereitung."
+  },
+  "ticker": {
+    "label": "Katalog",
+    "description": "Ein Laufband wiederholt die Titel der {{count}} Katalogeinträge."
   }
 }

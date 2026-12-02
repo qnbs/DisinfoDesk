@@ -1,4 +1,4 @@
-/** The start page says what exists, and nothing else (#305, #306). */
+/** The start page is the situation report of the console, and says what exists, and nothing else (#302, #305, #306). */
 import { configureStore } from '@reduxjs/toolkit';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
@@ -6,6 +6,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { Dashboard } from '@/components/Dashboard';
+import { TIERS, countTiers, tierName, tiersOf } from '@/components/dashboard/catalog';
+import { APP_VERSION } from '@/config/appInfo';
 import de from '@/locales/de/dashboard.json';
 import en from '@/locales/en/dashboard.json';
 import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
@@ -15,6 +17,8 @@ import { getStaticTheories } from '@/utils/theoryCatalog';
 
 const getAll = vi.hoisted(() => vi.fn());
 vi.mock('@/services/dbService', () => ({ dbService: { getAll } }));
+const hasProviderKey = vi.hoisted(() => vi.fn());
+vi.mock('@/services/secureApiKeyService', () => ({ secureApiKeyService: { hasProviderKey } }));
 
 const saved = (id: string, timestamp: number) => ({ id, title: `Analysis ${id}`, timestamp, language: 'en', data: { id: `theory-${id}` } });
 
@@ -27,14 +31,48 @@ async function show(language: 'de' | 'en') {
 }
 const section = (name: string) => within(screen.getByRole('region', { name }));
 
-beforeEach(() => void getAll.mockReset().mockResolvedValue([]));
+beforeEach(() => {
+  getAll.mockReset().mockResolvedValue([]);
+  hasProviderKey.mockReset().mockResolvedValue(false);
+});
 afterEach(cleanup);
 
 describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, texts) => {
-  it('offers the main tasks as links', async () => {
+  it('opens every part of the app from the command deck, the claim check first', async () => {
     await show(language);
-    const links = section(texts.start.title).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/factcheck', '/archive', '/chat']);
+    const links = section(texts.deck.title).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/factcheck', '/dangerous', '/virality', '/chat', '/archive', '/authors', '/media', '/satire', '/settings']);
+  });
+
+  it('shows the state of the app as it is: connection, provider, key, catalog, version', async () => {
+    const status = async () => {
+      await show(language);
+      return within(screen.getByRole('list', { name: texts.status.label }));
+    };
+    let strip = await status();
+    expect(await strip.findByText(texts.status.missing)).toBeInTheDocument();
+    expect(strip.getByText(texts.status.online)).toBeInTheDocument();
+    expect(strip.getByText('Google Gemini')).toBeInTheDocument();
+    expect(strip.getByText(APP_VERSION)).toBeInTheDocument();
+    expect(hasProviderKey).toHaveBeenCalledWith('gemini');
+    cleanup();
+    hasProviderKey.mockResolvedValue(true);
+    strip = await status();
+    expect(await strip.findByText(texts.status.stored)).toBeInTheDocument();
+  });
+
+  it('colours the sphere by the levels of the data and counts the severe share from them', async () => {
+    await show(language);
+    const theories = getStaticTheories(language);
+    const tiers = tiersOf(theories);
+    expect(tiers).toHaveLength(theories.length);
+    const counts = countTiers(tiers);
+    const legend = section(texts.sphere.title);
+    for (const tier of TIERS) {
+      expect(legend.getByText(tierName(tier, language)).nextElementSibling?.textContent).toBe(String(counts[tier]));
+    }
+    const share = Math.round(((counts.high + counts.extreme) / tiers.length) * 100);
+    expect(section(texts.gauge.title).getByText(`${share} %`)).toBeInTheDocument();
   });
 
   it('counts entries and references from the data, and says that nothing is reviewed', async () => {

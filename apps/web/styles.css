@@ -214,6 +214,13 @@ button, a {
 }
 .animate-ticker { animation: ticker 120s linear infinite; }
 
+/* The oscilloscope of the page header: the path is there twice, so moving it by half loops without a seam (#302). */
+@keyframes trace {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-trace { animation: trace 14s linear infinite; }
+
 /* The Generator's skull rattles when its link is pointed at or focused (#302). Both motion settings stop it. */
 @keyframes rattle {
   0%, 100% { transform: rotate(0deg); }

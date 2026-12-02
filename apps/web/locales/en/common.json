@@ -10,6 +10,8 @@
   "aiDisclaimerAria": "AI Disclaimer",
   "aiDisclaimerText": "AI-generated — Educational purposes only. Not medical, legal, or factual advice. Always verify independently.",
   "openSearch": "Open search",
+  "online": "Online",
+  "offline": "Offline",
   "framed": {
     "title": "Embedded in another page",
     "text": "DisinfoDesk does not run inside other pages, because they could lay something over its buttons. Open the app in a tab of its own.",

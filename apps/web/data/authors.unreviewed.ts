@@ -1,6 +1,14 @@
 import type { SeedAuthor } from './authorSeed';
 
 /**
+ * Retired author IDs whose unreviewed entries were removed after verification showed the profile was fabricated or
+ * conflated with an unrelated public figure (#139). Kept here so stable IDs are never reused:
+ * - `a60`: attributed a "1960s–Present" German alternative-finance lecture-circuit persona ("Lecture Circuit Archives")
+ *   to the name Brigitte Hamann; the real Brigitte Hamann (1940–2016) was a German-Austrian historian in Vienna.
+ */
+export const RETIRED_AUTHOR_IDS = ['a60'] as const;
+
+/**
  * Unreviewed profiles of people who are alive, or of whom it is not known. Not imported by the
  * app and not shipped (owner decision D-6, 2026-12-01). How a reviewed profile is recorded and
  * shown again is part of the review process (WP-14, #162); until then nothing here is displayed.
@@ -292,17 +300,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     bioEn: 'Operator of an alternative media network focused on crisis, health, and system-collapse narratives.',
     focusAreas: ['Alternative Media', 'Crisis Narratives', 'Prepper Culture'],
     keyWorks: ['NaturalNews (Platform)']
-  },
-  {
-    id: 'a60',
-    name: 'Brigitte Hamann',
-    lifespan: '1960s–Present',
-    nationality: 'German',
-    imagePlaceholder: 'BH',
-    bioDe: 'Akteurin in deutschsprachigen Milieus rund um globale Elitenarrative und alternative Finanzdeutungen. Wirksam vor allem über Eventformate.',
-    bioEn: 'Figure in German-speaking milieus around global elite narratives and alternative financial framing. Influence is mainly event-driven.',
-    focusAreas: ['German Alt-Media', 'Elite Narratives', 'Finance Frames'],
-    keyWorks: ['Lecture Circuit Archives']
   },
   {
     id: 'a62',

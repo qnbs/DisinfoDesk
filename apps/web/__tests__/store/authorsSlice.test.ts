@@ -41,9 +41,15 @@ describe('authorsSlice', () => {
     });
 
     it('keeps the hidden profiles, with stable ids, out of the app', async () => {
-      const { UNREVIEWED_AUTHORS } = await import('../../data/authors.unreviewed');
-      const ids = [...selectAllAuthors({ authors: getInitialState() }), ...UNREVIEWED_AUTHORS].map(({ id }) => id);
+      const { UNREVIEWED_AUTHORS, RETIRED_AUTHOR_IDS } = await import('../../data/authors.unreviewed');
+      const shownIds = selectAllAuthors({ authors: getInitialState() }).map(({ id }) => id);
+      const unreviewedIds = UNREVIEWED_AUTHORS.map(({ id }) => id);
+      const ids = [...shownIds, ...unreviewedIds, ...RETIRED_AUTHOR_IDS];
       expect(new Set(ids).size).toBe(70);
+      for (const retiredId of RETIRED_AUTHOR_IDS) {
+        expect(shownIds).not.toContain(retiredId);
+        expect(unreviewedIds).not.toContain(retiredId);
+      }
       const modules = import.meta.glob(['../../**/*.{ts,tsx}', '!../../**/{node_modules,dist*,__tests__,e2e}/**'], {
         query: '?raw', import: 'default', eager: true,
       }) as Record<string, string>;

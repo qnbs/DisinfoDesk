@@ -9,7 +9,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { Layout } from '@/components/Layout';
-import { Activity, Feather, Skull } from 'lucide-react';
+import { Activity, Feather, Scroll, Skull } from 'lucide-react';
 import { MOBILE_PAGES, NAV_GROUPS } from '@/components/layout/navigation';
 import { APP_VERSION } from '@/config/appInfo';
 import { PRIVACY_POLICY_VERSION } from '@/config/system';
@@ -80,10 +80,11 @@ describe('navigation', () => {
     for (const id of MOBILE_PAGES) expect(PAGES.map((page) => page.id)).toContain(id);
   });
 
-  // Owner direction (#302): the five places to explore, in this order, and the original's icons.
-  it('puts Dashboard, Archive, Authors, Media and Generator in the bar, with the original icons', () => {
+  // Owner direction (#302, #304): the five places to explore, in this order, and their icons.
+  it('puts Dashboard, Archive, Authors, Media and Generator in the bar, with the expected icons', () => {
     expect(MOBILE_PAGES).toEqual(['dashboard', 'archive', 'authors', 'media', 'generator']);
     const icon = (id: string) => PAGES.find((page) => page.id === id)?.Icon;
+    expect(icon('archive')).toBe(Scroll);
     expect(icon('authors')).toBe(Feather);
     expect(icon('virality')).toBe(Activity);
     expect(icon('generator')).toBe(Skull);

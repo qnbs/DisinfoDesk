@@ -6,7 +6,7 @@ import {
 } from '../types';
 import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
 import {
-  Search, Cloud, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, ArrowDownCircle, Database, Activity, ChevronRight, Globe, Download, Upload
+  Search, Scroll, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, ArrowDownCircle, Database, Activity, ChevronRight, Globe, Download, Upload
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -506,7 +506,7 @@ const HeaderSection: React.FC = React.memo(() => {
             <PageHeader 
                 title={t('list.title')}
                 subtitle={t('list.secureAccessSubtitle')}
-                icon={Cloud}
+                icon={Scroll}
                 actions={
                   <div className="flex gap-2">
                     <input type="file" accept=".json" ref={fileInputRef} onChange={handleImport} className="hidden" />

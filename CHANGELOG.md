@@ -11,7 +11,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
-*Status:* nothing yet after 2.1.0-rc.2.
+### Changed
+
+- *Internal:* the Gemini SDK 3. The app keeps asking for the API version `v1beta`, which the Live API and
+  preview models need; SDK 3 would use `v1` ([#273]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -227,6 +230,7 @@ commits is open ([#293]).
 [#258]: https://github.com/qnbs/DisinfoDesk/pull/258
 [#259]: https://github.com/qnbs/DisinfoDesk/pull/259
 [#266]: https://github.com/qnbs/DisinfoDesk/pull/266
+[#273]: https://github.com/qnbs/DisinfoDesk/pull/273
 [#277]: https://github.com/qnbs/DisinfoDesk/pull/277
 [#278]: https://github.com/qnbs/DisinfoDesk/pull/278
 [#279]: https://github.com/qnbs/DisinfoDesk/pull/279

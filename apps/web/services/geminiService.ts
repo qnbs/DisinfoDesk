@@ -38,12 +38,16 @@ const thinkingFor = (model: string, budget?: number) =>
 const withModelCause = (error: unknown) =>
   (error as { status?: number }).status === 404 ? new Error('PROVIDER_MODEL_NOT_FOUND') : (error as Error);
 
+/** The API version that the models of `config/aiModels.ts` and the Live API need. */
+export const GEMINI_API_VERSION = 'v1beta';
+
 const getAiClient = async () => {
   const apiKey = await secureApiKeyService.getApiKey();
   if (!apiKey) {
     throw new Error("MISSING_GEMINI_API_KEY: Please add your Gemini API key in Settings > Privacy.");
   }
-  return new GoogleGenAI({ apiKey });
+  // SDK 3 defaults to v1, where the Live API and preview models are missing (changelog of 3.0.0, 2026-11-06).
+  return new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
 };
 
 const SAFETY_SETTINGS = [

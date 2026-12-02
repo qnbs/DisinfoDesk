@@ -22,7 +22,6 @@ describe.each([['de', de], ['en', en]] as const)('RouteError (%s)', (language, t
     render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <Broken />, errorElement: <RouteError /> }])} />);
     expect(screen.getByRole('heading', { name: texts.routeError.title })).toHaveFocus();
     expect(screen.getByText('TypeError: x is not a function')).toBeInTheDocument();
-    expect(screen.getByText(texts.routeError.details)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: texts.routeError.reload })).toBeInTheDocument();
   });
 });

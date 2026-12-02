@@ -34,9 +34,8 @@ function assert(condition, message) {
 }
 
 const heading = () => document.querySelector('#main-content h1')?.textContent ?? '';
-/** The message and stack of the error page, if a route failed; an empty string otherwise. */
-const routeError = () =>
-  [...document.querySelectorAll('#route-error, #route-error-stack')].map((element) => element.textContent).join('\n');
+/** The message of the error page, if a route failed; an empty string otherwise. */
+const routeError = () => document.querySelector('#route-error')?.textContent ?? '';
 const isRendered = () => (document.querySelector('#root')?.childElementCount ?? 0) > 0;
 const goTo = (route) => { location.hash = `#/${route}`; };
 const hasConsentDialog = () => document.querySelector('[role="dialog"] input[type="checkbox"]') !== null;

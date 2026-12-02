@@ -23,7 +23,7 @@ export const SphereCard: React.FC<{ tiers: readonly Tier[] }> = ({ tiers }) => {
     <ConsolePanel
       title={t('dashboard.sphere.title')}
       Icon={Orbit}
-      className="lg:col-span-2 lg:row-span-2"
+      className="md:col-span-2 xl:row-span-2"
       delay={100}
       aside={<span className="font-mono text-[11px] text-slate-400">{t('dashboard.status.entries', { count: tiers.length })}</span>}
     >
@@ -58,7 +58,7 @@ export const SeverityGauge: React.FC<{ tiers: readonly Tier[] }> = ({ tiers }) =
   const share = tiers.length === 0 ? 0 : Math.round((severe / tiers.length) * 100);
   return (
     <ConsolePanel title={t('dashboard.gauge.title')} Icon={Gauge} accent="text-red-400" delay={200}>
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-5">
         <svg viewBox="0 0 120 70" className="w-32 shrink-0" aria-hidden="true">
           <defs>
             <linearGradient id={gradient} x1="0" x2="1">
@@ -78,7 +78,7 @@ export const SeverityGauge: React.FC<{ tiers: readonly Tier[] }> = ({ tiers }) =
             className="drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] transition-[stroke-dashoffset] duration-1000 ease-out"
           />
         </svg>
-        <div>
+        <div className="min-w-0 flex-1 basis-40">
           <p className="font-display text-4xl font-bold text-white">{share} %</p>
           <p className="text-sm text-slate-300">{t('dashboard.gauge.caption', { severe, total: tiers.length })}</p>
         </div>

@@ -121,7 +121,7 @@ export const Layout: React.FC = () => {
       {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page. */}
       <main ref={main} id="main-content" tabIndex={-1} className="flex min-h-0 w-full min-w-0 flex-1 flex-col pt-14 outline-none md:pt-0">
         <OfflineNotice />
-        <div ref={page} className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain pb-20 md:pb-0">
+        <div ref={page} className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
           <Suspense fallback={<Loading />}>
             <ConsentGuard><Outlet /></ConsentGuard>
           </Suspense>

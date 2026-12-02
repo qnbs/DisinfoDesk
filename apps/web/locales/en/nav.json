@@ -13,5 +13,12 @@
   "database": "The Vault",
   "settings": "Settings",
   "help": "Help",
-  "privacy": "Privacy"
+  "privacy": "Privacy",
+  "short": {
+    "dashboard": "Dashboard",
+    "archive": "Archive",
+    "authors": "Authors",
+    "media": "Media",
+    "generator": "Generator"
+  }
 }

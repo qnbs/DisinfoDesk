@@ -48,13 +48,20 @@ Optional but recommended for IDE agents:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run dev          # http://localhost:3000/DisinfoDesk/
+pnpm run dev          # http://localhost:3000/DisinfoDesk/, runs until you stop it with Ctrl+C
+```
+
+Run the checks in a second terminal, or after you stop the dev server:
+
+```bash
 pnpm run lint
 pnpm run typecheck
 pnpm run test:ci
 pnpm run build
-pnpm run preview      # optional: http://localhost:4173/DisinfoDesk/
 ```
+
+To inspect the production bundle after the build, run `pnpm run preview`. It serves
+`http://localhost:4173/DisinfoDesk/` and also runs until you stop it.
 
 Before pushing:
 

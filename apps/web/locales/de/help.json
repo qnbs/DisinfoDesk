@@ -48,10 +48,10 @@
       ]
     },
     "dangerProtocols": {
-      "LOW": { "label": "Stufe I: Geringe Reichweite", "desc": "Der Katalog geht von begrenzter Verbreitung aus. Prüfen Sie zuerst den dokumentierten Ursprung.", "protocol": "TRACE_ORIGIN" },
-      "MEDIUM": { "label": "Stufe II: Mittlere Reichweite", "desc": "Der Katalog schätzt das Publikum größer ein. Prüfen Sie, wo die Behauptung auftaucht und was die Quellen belegen.", "protocol": "CHECK_SOURCES" },
-      "HIGH": { "label": "Stufe III: Hohe Reichweite", "desc": "Der Katalog geht von weiter Verbreitung aus. Verfolgen Sie, wie die Behauptung zwischen Gruppen oder Medien weitergegeben wird.", "protocol": "TRACE_SPREAD" },
-      "EXTREME": { "label": "Stufe IV: Sehr hohe Reichweite", "desc": "Die höchste redaktionelle Stufe. Suchen Sie nach unabhängigen Belegen für tatsächliche Reichweite und Folgen.", "protocol": "VERIFY_REACH" }
+      "LOW": { "label": "Stufe I: Harmlos", "desc": "Die niedrigste Stufe des Katalogs, für eine geschätzt begrenzte Verbreitung. Der Name belegt nicht, dass eine Behauptung harmlos ist. Prüfen Sie zuerst den dokumentierten Ursprung.", "protocol": "TRACE_ORIGIN" },
+      "MEDIUM": { "label": "Stufe II: Bedenklich", "desc": "Der Katalog schätzt das Publikum größer ein. Prüfen Sie, wo die Behauptung auftaucht und was die Quellen belegen.", "protocol": "CHECK_SOURCES" },
+      "HIGH": { "label": "Stufe III: Gefährlich", "desc": "Der Katalog geht von weiter Verbreitung aus. Verfolgen Sie, wie die Behauptung zwischen Gruppen oder Medien weitergegeben wird.", "protocol": "TRACE_SPREAD" },
+      "EXTREME": { "label": "Stufe IV: Demokratiegefährdend", "desc": "Die höchste Stufe des Katalogs, eine redaktionelle Schätzung und keine gemessene Gefahr. Suchen Sie nach unabhängigen Belegen für tatsächliche Reichweite und Folgen.", "protocol": "VERIFY_REACH" }
     },
     "glossaryItems": [
       { "term": "Echokammer", "definition": "Ein geschlossenes Informations-Ökosystem, in dem Überzeugungen durch algorithmische Rückkopplung verstärkt werden.", "category": "Psychology", "relatedRoute": "/virality" },
@@ -66,7 +66,7 @@
     "faqItems": [
       { "q": "Ist die KI-Analyse deterministisch?", "a": "Nein. Jedes Modell arbeitet probabilistisch: Dieselbe Frage kann verschiedene Antworten bekommen, erfundene Fakten oder Quellen sind möglich. Prüfen Sie Primärquellen.", "complexity": "MED" },
       { "q": "Wo werden Chats und Analysen gespeichert?", "a": "Gespeicherte Einträge bleiben im lokalen IndexedDB-Tresor. Wenn Sie eine KI-Funktion aufrufen, sendet die App die dafür nötigen Eingaben an den gewählten Anbieter oder das lokale Modell.", "complexity": "HIGH" },
-      { "q": "Was bedeuten die Gefahrenstufen?", "a": "Die Autoren der App schätzen Verbreitung und Reichweite ein. Es gibt dafür keine dokumentierte Bewertungsmethode oder unabhängige Prüfung. Beurteilen Sie Schäden für Einzelpersonen gesondert anhand von Belegen zur konkreten Behauptung.", "complexity": "HIGH" }
+      { "q": "Was bedeuten die Gefahrenstufen?", "a": "Die Einschätzung der Reichweite durch die Autoren, von Harmlos bis Demokratiegefährdend, ohne dokumentierte Methode oder unabhängige Prüfung. Schäden für Einzelne beurteilen Sie gesondert anhand von Belegen zur konkreten Behauptung.", "complexity": "HIGH" }
     ],
     "docSections": [
       {

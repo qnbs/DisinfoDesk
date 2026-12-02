@@ -31,7 +31,7 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
 
 # DisinfoDesk
 
-> **In development.** GitHub Pages serves the development build after the [deployment workflow](https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml) succeeds on `main`. Desktop downloads are built from tags. Use the unsigned [2.1.0-rc.2 prerelease](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2) for desktop testing. The desktop builds in 2.0.2, currently marked *Latest*, are defective. [Stable release work](https://github.com/qnbs/DisinfoDesk/issues/241)
+> **In development.** GitHub Pages serves a pre-release preview: the production build of `main`, published after the [deployment workflow](https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml) succeeds. Desktop downloads are built from tags. Use the unsigned [2.1.0-rc.2 prerelease](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2) for desktop testing. The desktop builds in 2.0.2, currently marked *Latest*, are defective. [Stable release work](https://github.com/qnbs/DisinfoDesk/issues/241)
 
 ![Situation Report with the catalog globe, editorial tier gauge, category bars and desktop navigation](docs/assets/readme/situation-report.webp)
 
@@ -117,7 +117,8 @@ on desktop and mobile, including a reduced-motion run.
 
 ## Evidence, uncertainty and fiction
 
-Catalog danger levels describe estimated circulation and reach. They lack a documented grading method.
+Catalog danger levels, from *Harmless* to *Threat to Democracy*, are the authors' estimates of circulation and reach.
+They lack a documented grading method and are not validated harm ratings.
 A source check establishes what a particular reference supports. Coverage is uneven and independent corpus review
 is still open. Simulated spread is illustrative, and the Generator's artifacts and generated images are fictional
 material for media literacy. AI output can omit contrary evidence or introduce inaccurate claims and references.

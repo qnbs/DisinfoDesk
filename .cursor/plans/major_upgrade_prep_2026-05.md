@@ -1,22 +1,30 @@
 # Major Upgrade Preparation — 2026-05
 
-## Ziel
-Diese Vorbereitung ist für den nächsten **Plan-Mode Lauf** gedacht, um große Upgrades sicher, schnell und in sauber getrennten Wellen auszuführen.
+> **Historical plan (2026-05).** The upgrade waves below have been carried out since (Vite 8, Vitest 4, TypeScript 6,
+> React Router 7, ESLint 10, lucide-react 1). Translated from German on 2026-12-02; the content is unchanged, except
+> that the links of the risk hotspots now resolve from this folder.
 
-## Aktueller Stand (nach Housekeeping)
-- Package Manager: `pnpm@11.0.5` mit Node-Runtime-Guard `>=22.11.0` in [`package.json`](../../package.json).
-- Supply-Chain Guard: `minimumReleaseAge: 4320` in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml).
-- Knowledge-Graph / Cursor-MCP: [`docs/GRAPHIFY_MCP.md`](../../docs/GRAPHIFY_MCP.md), optional CI: [`.github/workflows/graphify-graph.yml`](../../.github/workflows/graphify-graph.yml).
-- CI bereits pnpm-basiert in:
+## Goal
+
+This preparation is meant for the next **plan-mode run**, to carry out large upgrades safely, quickly and in clearly
+separated waves.
+
+## Current state (after housekeeping)
+
+- Package manager: `pnpm@11.0.5` with the Node runtime guard `>=22.11.0` in [`package.json`](../../package.json).
+- Supply-chain guard: `minimumReleaseAge: 4320` in [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml).
+- Knowledge graph and Cursor MCP: [`docs/GRAPHIFY_MCP.md`](../../docs/GRAPHIFY_MCP.md), optional CI: [`.github/workflows/graphify-graph.yml`](../../.github/workflows/graphify-graph.yml).
+- CI already based on pnpm in:
   - [`.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml)
   - [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml)
   - [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml)
   - [`.github/workflows/tauri.yml`](../../.github/workflows/tauri.yml)
-  - optional: [`.github/workflows/graphify-graph.yml`](../../.github/workflows/graphify-graph.yml) (manuell)
+  - optional: [`.github/workflows/graphify-graph.yml`](../../.github/workflows/graphify-graph.yml) (manual)
 
-## Offene Major-Kandidaten (aus `pnpm outdated --long`)
+## Open major candidates (from `pnpm outdated --long`)
 
-### Hohe Relevanz / Höheres Risiko
+### High relevance, higher risk
+
 - `vite` `6.4.1 -> 8.0.10`
 - `vitest` `2.1.9 -> 4.1.5`
 - `@vitest/coverage-v8` `2.1.9 -> 4.1.5`
@@ -26,80 +34,93 @@ Diese Vorbereitung ist für den nächsten **Plan-Mode Lauf** gedacht, um große 
 - `@eslint/js` `9.39.4 -> 10.0.1`
 - `eslint-plugin-react-hooks` `5.2.0 -> 7.1.1`
 
-### Mittlere Relevanz / Mittleres Risiko
+### Medium relevance, medium risk
+
 - `jsdom` `25.0.1 -> 29.1.1`
 - `@types/node` `22.19.15 -> 25.6.0`
 - `globals` `15.15.0 -> 17.6.0`
 
-### Potenziell hoher Migrationsaufwand trotz "nur" Major
-- `lucide-react` `0.555.0 -> 1.14.0` (Icon-Exports/Tree-Shaking/API-Änderungen prüfen)
+### Potentially large migration effort despite "only" a major version
 
-## Architektur-Risiko-Hotspots im Repo
-- Router-Migration berührt `createHashRouter`-Flow in [`App.tsx`](App.tsx) und Seitennavigation.
-- Build-Stack hängt an Vite + SWC + PWA in [`vite.config.ts`](vite.config.ts).
-- E2E ist empfindlich auf Onboarding-/Dialog-Timing (`e2e/app.spec.ts`).
-- Tauri Build-Integration hängt an Frontend-Build-Kommandos in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json).
+- `lucide-react` `0.555.0 -> 1.14.0` (check icon exports, tree shaking and API changes)
 
-## Empfohlene Upgrade-Wellen (optimal für Review + Rollback)
+## Architecture risk hotspots in the repository
 
-### Welle A — Linting-Stack
+- The router migration touches the `createHashRouter` flow in [`apps/web/App.tsx`](../../apps/web/App.tsx) and the page navigation.
+- The build stack depends on Vite, SWC and the PWA plugin in [`apps/web/vite.config.ts`](../../apps/web/vite.config.ts).
+- E2E is sensitive to the timing of the onboarding and dialogs (`apps/web/e2e/app.spec.ts`).
+- The Tauri build depends on the frontend build commands in [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json).
+
+## Recommended upgrade waves (best for review and rollback)
+
+### Wave A — linting stack
+
 - `eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `globals`
-- Ziel: lint stabil, keine Runtime-Änderung.
+- Goal: stable lint, no runtime change.
 - Gate:
   - `pnpm run lint`
   - `pnpm exec tsc --noEmit`
 
-### Welle B — Test-Stack
+### Wave B — test stack
+
 - `vitest`, `@vitest/coverage-v8`, `jsdom`
-- Ziel: Unit-/Integrationstests auf neuem Runner.
+- Goal: unit and integration tests on the new runner.
 - Gate:
   - `pnpm run test:ci`
   - `pnpm run lint`
 
-### Welle C — Build-Stack
-- `vite` + ggf. kompatible Plugin-Updates (`@vitejs/plugin-react-swc`, `vite-plugin-pwa` nur falls nötig)
-- Ziel: Build/Preview/PWA stabil.
+### Wave C — build stack
+
+- `vite`, plus compatible plugin updates if needed (`@vitejs/plugin-react-swc`, `vite-plugin-pwa` only if necessary)
+- Goal: stable build, preview and PWA.
 - Gate:
   - `pnpm run build`
-  - `pnpm run preview` Smoke
-  - Cloud CI: e2e
+  - `pnpm run preview` smoke test
+  - Cloud CI: E2E
 
-### Welle D — Type-Stack
+### Wave D — type stack
+
 - `typescript`, `@types/node`
-- Ziel: Typprüfung und Tooling-API stabil.
+- Goal: stable type checking and tooling API.
 - Gate:
   - `pnpm exec tsc --noEmit`
   - `pnpm run test:ci`
 
-### Welle E — Router + UI-Major
-- `react-router-dom@7`, optional separat `lucide-react@1`
-- Ziel: Navigation + Lazy Routes + Hash Routing stabil.
+### Wave E — router and UI majors
+
+- `react-router-dom@7`, optionally `lucide-react@1` separately
+- Goal: stable navigation, lazy routes and hash routing.
 - Gate:
   - `pnpm run build`
-  - Cloud CI e2e (Pfad-/Dialog-Szenarien)
-  - Manuelle Navigation-Smoketests
+  - Cloud CI E2E (path and dialog scenarios)
+  - Manual navigation smoke tests
 
-## Reihenfolgeempfehlung
-1. A (Lint)
-2. B (Test)
+## Recommended order
+
+1. A (lint)
+2. B (test)
 3. D (TypeScript)
 4. C (Vite)
-5. E (Router + Lucide)
+5. E (router and Lucide)
 
-Begründung: Erst Entwicklungs-/Diagnosewerkzeuge stabilisieren, dann Compiler/Build, dann Routing/UI (höchstes User-facing Risiko).
+Reason: stabilize the development and diagnostic tools first, then the compiler and build, then routing and UI (the
+highest risk for users).
 
-## Operatives Protokoll für jede Welle
-- Eigener Branch pro Welle: `chore/upgrade-wave-<letter>-<topic>`
-- Vor Änderung: `git add -A && git commit -m "pre-wave-<letter>"`
-- Nach Änderung: nur betroffene Lockfile-/Config-Dateien committen
-- Keine lokalen schweren Läufe: E2E ausschließlich Cloud CI
+## Operating protocol for each wave
 
-## Vorbereitete Plan-Mode Eingabe (Copy/Paste)
-"Erstelle einen detaillierten Ausführungsplan für **Welle <A|B|C|D|E>** aus `.cursor/plans/major_upgrade_prep_2026-05.md`. 
-Nutze strikt das Wave-Protokoll, führe nur diese Welle aus (kein Scope-Creep), definiere konkrete File-Edits, Validierungskommandos und Rollback-Schritte. 
-E2E und schwere Läufe nur in Cloud CI." 
+- One branch per wave: `chore/upgrade-wave-<letter>-<topic>`
+- Before the change: `git add -A && git commit -m "pre-wave-<letter>"`
+- After the change: commit only the affected lockfile and configuration files
+- No heavy local runs: E2E only in cloud CI
 
-## Was bewusst noch NICHT gemacht wurde
-- Keine Major-Upgrades implementiert.
-- Keine neue Dependabot-Konfiguration geändert.
-- Keine CI-Strukturänderung außerhalb der bereits gemergten pnpm-Migration.
+## Prepared plan-mode input (copy and paste)
+
+"Create a detailed execution plan for **wave <A|B|C|D|E>** from `.cursor/plans/major_upgrade_prep_2026-05.md`.
+Follow the wave protocol strictly, carry out only this wave (no scope creep), and define concrete file edits,
+validation commands and rollback steps. E2E and heavy runs only in cloud CI."
+
+## What was deliberately NOT done yet
+
+- No major upgrades implemented.
+- No change to the Dependabot configuration.
+- No change to the CI structure outside the already merged pnpm migration.

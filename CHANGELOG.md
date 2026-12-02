@@ -22,6 +22,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Archive uses the scroll icon across the navigation bar, mobile bottom bar, command deck and page header, keeping
+  its route, title and the five mobile destinations unchanged ([#412]).
 - The bar at the bottom of small screens holds the five places to explore: Dashboard, Archive, Authors, Media and the
   Generator with its skull; every other page stays in the menu. The Author Library has its feather again and Virality
   its pulse, the original's icons, also on the command deck ([#390]).
@@ -342,3 +344,4 @@ commits is open ([#293]).
 [#369]: https://github.com/qnbs/DisinfoDesk/pull/369
 [#390]: https://github.com/qnbs/DisinfoDesk/pull/390
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
+[#412]: https://github.com/qnbs/DisinfoDesk/pull/412

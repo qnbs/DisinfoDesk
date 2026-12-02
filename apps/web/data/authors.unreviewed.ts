@@ -90,20 +90,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     ]
   },
   {
-    id: 'a15',
-    name: 'Jacques Vallée',
-    lifespan: '1939–Present',
-    nationality: 'French-American',
-    imagePlaceholder: 'JV',
-    bioDe: 'Informatiker und Astronom. Einer der respektiertesten Ufologen, der jedoch die "extraterrestrische Hypothese" ablehnt und stattdessen eine "interdimensionale" Erklärung vorschlägt (UFOs als Kontrollsystem des Bewusstseins). Vorbild für den Forscher in "Close Encounters".',
-    bioEn: 'Computer scientist and astronomer. One of the most respected ufologists, who rejects the "extraterrestrial hypothesis" in favor of an "interdimensional" explanation (UFOs as a consciousness control system). Inspiration for the researcher in "Close Encounters".',
-    focusAreas: ['UFOs', 'Consciousness', 'Folklore'],
-    keyWorks: [
-      'Passport to Magonia (1969)',
-      'Messengers of Deception (1979)'
-    ]
-  },
-  {
     id: 'a20',
     name: 'Robert Bauval',
     lifespan: '1948–Present',
@@ -209,17 +195,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     keyWorks: ['Missing 411 Series', 'Missing 411: The Hunted (2019)']
   },
   {
-    id: 'a37',
-    name: 'Whitley Strieber',
-    lifespan: '1945–Present',
-    nationality: 'American',
-    imagePlaceholder: 'WS',
-    bioDe: 'Horror-Autor, der 1987 behauptete, von "Besuchern" (nicht zwingend Aliens) entführt worden zu sein. Sein Buch "Communion" definierte das moderne Bild der "Greys" und brachte das Abduktions-Phänomen in den Mainstream.',
-    bioEn: 'Horror author who claimed in 1987 to have been abducted by "Visitors" (not necessarily aliens). His book "Communion" defined the modern image of the "Greys" and brought the abduction phenomenon into the mainstream.',
-    focusAreas: ['Abductions', 'The Visitors', 'Consciousness', 'High Strangeness'],
-    keyWorks: ['Communion (1987)', 'The Grays (2006)']
-  },
-  {
     id: 'a38',
     name: 'Fritz Springmeier',
     lifespan: '1955–Present',
@@ -286,17 +261,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     keyWorks: ['The Corbett Report (Series)', 'How Big Oil Conquered the World (Documentary)']
   },
   {
-    id: 'a55',
-    name: 'Judy Mikovits',
-    lifespan: '1958–Present',
-    nationality: 'American',
-    imagePlaceholder: 'JMv',
-    bioDe: 'Biomedizinische Akteurin, deren Aussagen in Pandemie- und Impfdebatten stark polarisierten. Ihre Narrative wurden in vielen Plattform-Fact-Checks als problematisch markiert.',
-    bioEn: 'Biomedical figure whose statements became highly polarizing in pandemic and vaccine debates. Her narratives were flagged as problematic across many platform fact-checks.',
-    focusAreas: ['Health Claims', 'Pandemic Narratives', 'Vaccine Discourse'],
-    keyWorks: ['Plague of Corruption (2020)']
-  },
-  {
     id: 'a57',
     name: 'Del Bigtree',
     lifespan: '1970s–Present',
@@ -350,17 +314,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     bioEn: 'Media figure with strong focus on geopolitical meta-narratives. High virality through video and long-form interview formats.',
     focusAreas: ['Geopolitics', 'Longform Interviews', 'Alternative Video Media'],
     keyWorks: ['KenFM / Apolut (Platform Archive)']
-  },
-  {
-    id: 'a63',
-    name: 'Daniele Ganser',
-    lifespan: '1972–Present',
-    nationality: 'Swiss',
-    imagePlaceholder: 'DG',
-    bioDe: 'Historiker und Referent, bekannt für geopolitische Gegenlesarten und 9/11-bezogene Debatten. Starkes Event-Publikum im DACH-Raum.',
-    bioEn: 'Historian and speaker known for geopolitical counter-readings and 9/11-related debate framing. Strong event audience in the DACH region.',
-    focusAreas: ['9/11 Debate', 'NATO/Geopolitics', 'Public Lectures'],
-    keyWorks: ['NATO’s Secret Armies (2005)', 'Illegale Kriege (2016)']
   },
   {
     id: 'a64',

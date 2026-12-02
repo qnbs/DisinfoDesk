@@ -10,6 +10,9 @@ const PAPER_TEXTURE =
 
 const WAVEFORM_BARS = [24, 52, 38, 76, 44, 88, 62, 32, 70, 94, 56, 40, 82, 48, 64, 30] as const;
 
+/** Adaptive reveal step so long generated bodies finish decoding in ~0.9s instead of tens of seconds. */
+const revealStep = (text: string) => Math.max(1, Math.ceil(text.length / 45));
+
 export interface ArtifactRendererProps {
   readonly title: string;
   readonly content: string;
@@ -17,6 +20,7 @@ export interface ArtifactRendererProps {
 
 export const ClassifiedArtifact: React.FC<ArtifactRendererProps> = ({ title, content }) => {
   const { t } = useTranslation();
+  const body = content.substring(1);
 
   return (
     <div className="relative min-h-[400px] overflow-hidden rounded-sm border border-slate-400 bg-[#e5e5e5] p-4 font-mono text-black shadow-2xl sm:min-h-[560px] sm:p-8 md:p-10">
@@ -28,19 +32,19 @@ export const ClassifiedArtifact: React.FC<ArtifactRendererProps> = ({ title, con
 
       <div className="relative z-10 mb-6 flex items-end justify-between gap-3 border-b-2 border-black pb-4">
         <div className="min-w-0">
-          <div className="mb-1 text-xs font-bold tracking-widest uppercase">Department of [REDACTED]</div>
+          <div className="mb-1 text-xs font-bold tracking-widest uppercase">{t('satire.artifacts.department')}</div>
           <div className="break-words text-2xl leading-none font-black tracking-tighter uppercase sm:text-3xl">
-            <ScrambleText text={title} />
+            <ScrambleText text={title} step={revealStep(title)} />
           </div>
         </div>
         <div className="shrink-0 -rotate-12 border-2 border-red-700 px-2 py-1 text-xs font-bold text-red-700 uppercase">
-          TOP SECRET
+          {t('satire.artifacts.topSecret')}
         </div>
       </div>
 
       <div className="relative z-10 columns-1 gap-8 text-sm leading-relaxed font-bold whitespace-pre-wrap break-words opacity-90 md:columns-2">
         <span className="float-left mr-2 text-4xl font-black">&ldquo;{content.charAt(0)}</span>
-        <ScrambleText text={content.substring(1)} />
+        <ScrambleText text={body} step={revealStep(body)} />
       </div>
 
       <div className="relative z-10 mt-12 flex flex-wrap justify-between gap-2 border-t border-black pt-4 text-[10px] font-bold tracking-widest uppercase">
@@ -80,12 +84,12 @@ export const DarkNetArtifact: React.FC<ArtifactRendererProps> = ({ title, conten
       </div>
 
       <h2 className="mb-4 break-words text-xl font-bold text-white">
-        <ScrambleText text={title} />
+        <ScrambleText text={title} step={revealStep(title)} />
       </h2>
 
       <div className="overflow-hidden rounded border border-white/5 bg-[#2a2b2e] p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words text-green-400 shadow-inner">
-        <span className="text-purple-400">{'> be me\n> accessing restricted archives\n\n'}</span>
-        <ScrambleText text={content} />
+        <span className="text-purple-400">{`${t('satire.artifacts.forumPreamble')}\n\n`}</span>
+        <ScrambleText text={content} step={revealStep(content)} />
       </div>
 
       <div className="mt-6 space-y-3">
@@ -122,22 +126,22 @@ export const TabloidArtifact: React.FC<ArtifactRendererProps> = ({ title, conten
         <div className="mt-2 flex flex-wrap justify-between gap-2 border-t-2 border-black pt-1 text-xs font-bold uppercase">
           <span>Vol. 666</span>
           <span>{t('satire.ui.fictionalStamp')}</span>
-          <span>Price: Your Sanity</span>
+          <span>{t('satire.artifacts.priceSanity')}</span>
         </div>
       </div>
 
       <h2 className="relative z-10 mb-4 break-words text-center text-3xl leading-none font-black uppercase sm:text-4xl">
-        <ScrambleText text={title} />
+        <ScrambleText text={title} step={revealStep(title)} />
       </h2>
 
       <div className="relative z-10 columns-1 gap-4 text-justify font-sans text-xs leading-relaxed break-words sm:columns-2">
         <p className="whitespace-pre-wrap first-letter:float-left first-letter:mr-1 first-letter:text-4xl first-letter:font-black">
-          <ScrambleText text={content} />
+          <ScrambleText text={content} step={revealStep(content)} />
         </p>
       </div>
 
       <div className="relative z-10 mt-8 -rotate-1 border-4 border-black bg-yellow-300 p-4 text-center text-xl font-black uppercase shadow-[4px_4px_0px_rgba(0,0,0,1)]">
-        EXCLUSIVE REPORT!
+        {t('satire.artifacts.exclusiveReport')}
       </div>
     </div>
   );
@@ -192,11 +196,11 @@ export const BroadcastArtifact: React.FC<ArtifactRendererProps> = ({ title, cont
       </div>
 
       <h2 className="relative z-10 mb-4 break-words font-display text-xl font-bold tracking-wide text-white uppercase sm:text-2xl">
-        <ScrambleText text={title} />
+        <ScrambleText text={title} step={revealStep(title)} />
       </h2>
 
       <div className="relative z-10 rounded-lg border border-slate-800 bg-slate-950/75 p-4 text-sm leading-relaxed whitespace-pre-wrap break-words text-slate-200">
-        <ScrambleText text={content} />
+        <ScrambleText text={content} step={revealStep(content)} />
       </div>
 
       <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-4 text-[10px] tracking-widest text-slate-400 uppercase">

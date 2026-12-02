@@ -44,36 +44,13 @@ interface Target {
 }
 
 function createAbortError(): Error {
-  if (typeof DOMException !== 'undefined') {
-    return new DOMException('The operation was aborted.', 'AbortError');
-  }
-  const err = new Error('The operation was aborted.');
-  err.name = 'AbortError';
-  return err;
+  return new DOMException('The operation was aborted.', 'AbortError');
 }
 
 /** Combine the per-request timeout with an optional caller AbortSignal (#373). */
-function combineRequestSignal(timeoutMs: number, callerSignal?: AbortSignal): { signal: AbortSignal; cleanup: () => void } {
+function requestSignal(timeoutMs: number, callerSignal?: AbortSignal): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
-  if (!callerSignal) return { signal: timeoutSignal, cleanup: () => undefined };
-  if (typeof AbortSignal.any === 'function') {
-    return { signal: AbortSignal.any([timeoutSignal, callerSignal]), cleanup: () => undefined };
-  }
-  const controller = new AbortController();
-  const onAbort = () => controller.abort(callerSignal.reason ?? timeoutSignal.reason);
-  if (callerSignal.aborted) {
-    controller.abort(callerSignal.reason);
-    return { signal: controller.signal, cleanup: () => undefined };
-  }
-  callerSignal.addEventListener('abort', onAbort, { once: true });
-  timeoutSignal.addEventListener('abort', onAbort, { once: true });
-  return {
-    signal: controller.signal,
-    cleanup: () => {
-      callerSignal.removeEventListener('abort', onAbort);
-      timeoutSignal.removeEventListener('abort', onAbort);
-    },
-  };
+  return callerSignal ? AbortSignal.any([timeoutSignal, callerSignal]) : timeoutSignal;
 }
 
 async function requireKey(provider: keyof typeof KEY_OWNER): Promise<string> {
@@ -94,20 +71,15 @@ async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig):
 }
 
 async function postJson({ url, headers }: Target, body: unknown, callerSignal?: AbortSignal) {
-  const { signal, cleanup } = combineRequestSignal(TIMEOUT_MS, callerSignal);
-  try {
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify(body),
-      signal,
-    });
-    if (resp.ok) return resp.json();
-    const detail = (await resp.text().catch(() => '')).substring(0, 200);
-    throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
-  } finally {
-    cleanup();
-  }
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: requestSignal(TIMEOUT_MS, callerSignal),
+  });
+  if (resp.ok) return await resp.json();
+  const detail = (await resp.text().catch(() => '')).substring(0, 200);
+  throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
 }
 
 async function requestText(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig, model: string) {
@@ -132,8 +104,7 @@ const asPrompt = (messages: ProviderChatMessage[]) => messages.map(({ role, cont
 async function callChrome(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
   if (config.signal?.aborted) throw createAbortError();
   const model = resolveModel('chrome', config.model);
-  const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId);
-  if (config.signal?.aborted) throw createAbortError();
+  const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId, config.signal);
   return { text: sanitizeAIOutput(text), provider: 'chrome', model };
 }
 

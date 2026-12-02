@@ -92,8 +92,7 @@ async function analyzeTheoryViaProviders(
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-    const text = await generateChromeBuiltInText(prompt, language, modelId);
-    throwIfAborted(config.signal);
+    const text = await generateChromeBuiltInText(prompt, language, modelId, config.signal);
     return toTheoryDetail(theory, { text, provider: 'chrome', model: modelId });
   }
 
@@ -168,8 +167,7 @@ export async function generateSatireRouted(
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-    const text = await generateChromeBuiltInText(prompt, language, modelId);
-    throwIfAborted(config.signal);
+    const text = await generateChromeBuiltInText(prompt, language, modelId, config.signal);
     return validateSatireResponse(JSON.parse(cleanJsonOutput(text)));
   }
 
@@ -207,8 +205,7 @@ export async function enhanceTheoryContentRouted(
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-    const text = await generateChromeBuiltInText(prompt, language, modelId);
-    throwIfAborted(config.signal);
+    const text = await generateChromeBuiltInText(prompt, language, modelId, config.signal);
     if (mode === 'TAGS') {
       try {
         const json = JSON.parse(cleanJsonOutput(text));

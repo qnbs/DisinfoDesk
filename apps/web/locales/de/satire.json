@@ -31,6 +31,13 @@
     "first": "Riesig, falls wahr. Die Mainstream-Medien fassen das nicht an.",
     "second": "Ich habe ähnliche Dokumente im Darknet gesehen. Es geht los."
   },
+  "artifacts": {
+    "department": "Abteilung für [GESCHWÄRZT]",
+    "topSecret": "STRENG GEHEIM",
+    "forumPreamble": "> sei ich\n> greife auf gesperrte Archive zu",
+    "priceSanity": "Preis: Dein Verstand",
+    "exclusiveReport": "EXKLUSIVBERICHT!"
+  },
   "export": {
     "banner": "FIKTIVE SATIRE — ERSTELLT MIT DISINFODESK ZUR MEDIENKOMPETENZ (KEIN FAKT)",
     "footer": "ENDE DES FIKTIVEN SATIRE-ARTEFAKTS — NICHT ALS ECHTE NACHRICHT ODER BELEG TEILEN"

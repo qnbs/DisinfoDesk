@@ -252,9 +252,50 @@ describe('Generator', () => {
     expect(screen.getByText(en.literacy.formats.broadcast.title)).toBeInTheDocument();
   });
 
-  it('toggles the deterministic rhetorical mechanics breakdown and wraps copied/exported text in a fictional watermark', async () => {
+  it('toggles the deterministic rhetorical mechanics breakdown and omits aria-controls when collapsed', () => {
+    show();
+    fireEvent.click(format(en.formats.leak));
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+
+    const toggle = screen.getByRole('button', { name: en.literacy.heading });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveAttribute('aria-controls', 'rhetoric-breakdown-panel');
+    expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).not.toHaveAttribute('aria-controls');
+    expect(screen.queryByText(en.literacy.formats.leak.title)).toBeNull();
+  });
+
+  it('omits archetype and distortion explanations when legacy rehydrated params are null', () => {
+    show({
+      data: { title: 'Legacy Artifact', content: 'Migrated from v1.' },
+      format: 'LEAK',
+      params: null,
+    });
+    expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
+    expect(screen.queryByText(en.literacy.archetypes.CYBER.title)).toBeNull();
+    expect(screen.queryByText(en.literacy.tiers.mid.title)).toBeNull();
+  });
+
+  it('wraps copied Generator text in a fictional satire watermark', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    show();
+    fireEvent.click(format(en.formats.leak));
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+
+    fireEvent.click(screen.getByRole('button', { name: en.copy }));
+    expect(await screen.findByText(en.copied)).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedText = writeText.mock.calls[0][0] as string;
+    expect(copiedText).toContain(en.export.banner);
+    expect(copiedText).toContain(en.export.footer);
+  });
+
+  it('exports a watermarked .txt file for the displayed artifact', async () => {
     const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-satire');
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
@@ -264,23 +305,6 @@ describe('Generator', () => {
       fireEvent.click(format(en.formats.leak));
       fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
 
-      // Breakdown starts expanded and collapses cleanly on click
-      const toggle = screen.getByRole('button', { name: en.literacy.heading });
-      expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
-      fireEvent.click(toggle);
-      expect(toggle).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.queryByText(en.literacy.formats.leak.title)).toBeNull();
-
-      // Copy writes watermarked fictional framing banner + footer
-      fireEvent.click(screen.getByRole('button', { name: en.copy }));
-      expect(await screen.findByText(en.copied)).toBeInTheDocument();
-      expect(writeText).toHaveBeenCalledTimes(1);
-      const copiedText = writeText.mock.calls[0][0] as string;
-      expect(copiedText).toContain(en.export.banner);
-      expect(copiedText).toContain(en.export.footer);
-
-      // Export .txt downloads watermarked file
       fireEvent.click(screen.getByRole('button', { name: en.ui.exportTxt }));
       expect(createObjectURL).toHaveBeenCalledTimes(1);
       expect(anchorClick).toHaveBeenCalledTimes(1);

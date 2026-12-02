@@ -242,11 +242,17 @@ export async function* streamChromeBuiltInChat(
 export async function generateChromeBuiltInText(
   prompt: string,
   language: Language,
-  modelId: ChromeModelId = 'chrome-gemini-nano'
+  modelId: ChromeModelId = 'chrome-gemini-nano',
+  signal?: AbortSignal,
 ): Promise<string> {
+  if (signal?.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError');
+  }
   const guarded = guardPromptInput(prompt, 8000);
   const session = await createChromeSession(language, modelId);
-  const text = await session.prompt(guarded.sanitized, { signal: AbortSignal.timeout(120000) });
+  const timeoutSignal = AbortSignal.timeout(120000);
+  const promptSignal = signal ? AbortSignal.any([timeoutSignal, signal]) : timeoutSignal;
+  const text = await session.prompt(guarded.sanitized, { signal: promptSignal });
   trackCost({ provider: 'chrome', model: modelId, input: prompt, output: text, endpoint: 'chrome-generate' });
   return sanitizeAIOutput(text);
 }

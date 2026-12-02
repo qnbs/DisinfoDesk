@@ -19,7 +19,7 @@ vi.mock('../../services/dbService', () => ({
   dbService: { saveSatire: vi.fn() },
 }));
 
-import { generateSatireRouted } from '../../services/aiOrchestrationService';
+import { aiConfigFromSettings, generateSatireRouted } from '../../services/aiOrchestrationService';
 import { dbService } from '../../services/dbService';
 
 const getInitialState = () => satireReducer(undefined, { type: '@@INIT' });
@@ -253,6 +253,7 @@ describe('satireSlice', () => {
         }),
       );
       expect(store.getState().satire.format).toBe('BROADCAST');
+      expect(aiConfigFromSettings).toHaveBeenCalledWith(expect.anything(), { signal: expect.any(AbortSignal) });
       expect(generateSatireRouted).toHaveBeenCalledTimes(1);
     });
   });

@@ -15,8 +15,8 @@ function resolveTier(paranoia: number): ParanoiaTier {
   return 'high';
 }
 
-function resolveArchetype(value: string): ArchetypeKey {
-  return (KNOWN_ARCHETYPES as readonly string[]).includes(value) ? (value as ArchetypeKey) : 'CYBER';
+function resolveArchetype(value: string): ArchetypeKey | null {
+  return (KNOWN_ARCHETYPES as readonly string[]).includes(value) ? (value as ArchetypeKey) : null;
 }
 
 interface RhetoricBreakdownProps {
@@ -27,14 +27,14 @@ interface RhetoricBreakdownProps {
 /**
  * Deterministic media-literacy breakdown (#372).
  * Maps the displayed artifact's frozen format, archetype, and distortion tier to concrete
- * rhetorical and framing devices without fabricating forensic AI claims or scores.
+ * rhetorical and framing devices without fabricating forensic AI claims or guessing missing legacy params.
  */
 export const RhetoricBreakdown: React.FC<RhetoricBreakdownProps> = ({ format, params }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
 
-  const archetype = resolveArchetype(params?.archetype ?? 'CYBER');
-  const tier = resolveTier(params?.paranoia ?? 75);
+  const archetype = params ? resolveArchetype(params.archetype) : null;
+  const tier = params && Number.isFinite(params.paranoia) ? resolveTier(params.paranoia) : null;
   const formatKey = format.toLowerCase();
 
   const devices = [
@@ -45,20 +45,24 @@ export const RhetoricBreakdown: React.FC<RhetoricBreakdownProps> = ({ format, pa
       mechanism: t(`satire.literacy.formats.${formatKey}.mechanism`),
       spotCue: t(`satire.literacy.formats.${formatKey}.spot`),
     },
-    {
-      id: 'archetype',
-      category: t('satire.literacy.categories.archetype'),
-      title: t(`satire.literacy.archetypes.${archetype}.title`),
-      mechanism: t(`satire.literacy.archetypes.${archetype}.mechanism`),
-      spotCue: t(`satire.literacy.archetypes.${archetype}.spot`),
-    },
-    {
-      id: 'intensity',
-      category: t('satire.literacy.categories.intensity'),
-      title: t(`satire.literacy.tiers.${tier}.title`),
-      mechanism: t(`satire.literacy.tiers.${tier}.mechanism`),
-      spotCue: t(`satire.literacy.tiers.${tier}.spot`),
-    },
+    ...(archetype
+      ? [{
+          id: 'archetype',
+          category: t('satire.literacy.categories.archetype'),
+          title: t(`satire.literacy.archetypes.${archetype}.title`),
+          mechanism: t(`satire.literacy.archetypes.${archetype}.mechanism`),
+          spotCue: t(`satire.literacy.archetypes.${archetype}.spot`),
+        }]
+      : []),
+    ...(tier
+      ? [{
+          id: 'intensity',
+          category: t('satire.literacy.categories.intensity'),
+          title: t(`satire.literacy.tiers.${tier}.title`),
+          mechanism: t(`satire.literacy.tiers.${tier}.mechanism`),
+          spotCue: t(`satire.literacy.tiers.${tier}.spot`),
+        }]
+      : []),
   ];
 
   return (
@@ -69,7 +73,7 @@ export const RhetoricBreakdown: React.FC<RhetoricBreakdownProps> = ({ format, pa
       <button
         type="button"
         aria-expanded={open}
-        aria-controls="rhetoric-breakdown-panel"
+        aria-controls={open ? 'rhetoric-breakdown-panel' : undefined}
         onClick={() => setOpen((prev) => !prev)}
         className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
       >

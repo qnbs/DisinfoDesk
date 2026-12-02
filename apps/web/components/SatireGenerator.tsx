@@ -50,6 +50,8 @@ function downloadTextFile(filename: string, contents: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+let activeSatireRequest: { abort: () => void } | null = null;
+
 // --- 1. LOGIC HOOK ---
 
 const useSatireLogic = () => {
@@ -63,7 +65,6 @@ const useSatireLogic = () => {
   const provider = useAppSelector((state) => state.settings.config.aiProvider);
   const isFabricating = status === 'loading';
   const isRetainedAfterError = status === 'failed' && Boolean(result);
-  const activeRequestRef = useRef<{ abort: () => void } | null>(null);
 
   const [subject, setSubject] = useState('CATS');
   const [archetype, setArchetype] = useState('CYBER');
@@ -88,7 +89,7 @@ const useSatireLogic = () => {
     const archItem = archetypes.find((a) => a.id === archetype);
     const params: SatireParams = { subject, archetype, paranoia, format };
     const options = { topic: subjItem?.label, archetype: `${archItem?.label} (Style: ${format})`, paranoiaLevel: paranoia };
-    activeRequestRef.current = dispatch(generateSatire({ language, options, format, params }));
+    activeSatireRequest = dispatch(generateSatire({ language, options, format, params }));
   };
 
   /** Loads a curated, harmless offline fictional specimen for the selected genre without any network call (#372). */
@@ -103,8 +104,8 @@ const useSatireLogic = () => {
   };
 
   const handleCancel = () => {
-    activeRequestRef.current?.abort();
-    activeRequestRef.current = null;
+    activeSatireRequest?.abort();
+    activeSatireRequest = null;
     dispatch(cancelSatire());
   };
 
@@ -146,8 +147,8 @@ const useSatireLogic = () => {
   };
 
   const handleReset = () => {
-    activeRequestRef.current?.abort();
-    activeRequestRef.current = null;
+    activeSatireRequest?.abort();
+    activeSatireRequest = null;
     dispatch(resetSatire());
   };
 

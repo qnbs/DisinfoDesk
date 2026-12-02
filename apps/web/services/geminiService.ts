@@ -229,45 +229,42 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
   }
 };
 
+const SATIRE_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    content: { type: Type.STRING },
+  },
+  required: ["title", "content"],
+};
+
 export const generateSatireTheory = async (
   language: Language,
   options?: SatireOptions,
   signal?: AbortSignal,
 ): Promise<SatireResponse> => {
+  if (signal?.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError');
+  }
   try {
-    if (signal?.aborted) {
-      throw new DOMException('The operation was aborted.', 'AbortError');
-    }
     rateLimiter.check();
     const ai = await getAiClient();
-    const schema: Schema = {
-      type: Type.OBJECT,
-      properties: {
-        title: { type: Type.STRING },
-        content: { type: Type.STRING },
-      },
-      required: ["title", "content"],
-    };
-
     const prompt = satirePrompt(language, options);
-
     const response = await ai.models.generateContent({
       model: DEFAULT_MODELS.gemini,
       contents: prompt,
       config: {
         safetySettings: SAFETY_SETTINGS,
         responseMimeType: "application/json",
-        responseSchema: schema,
-        ...(signal ? { abortSignal: signal } : {}),
-      }
+        responseSchema: SATIRE_SCHEMA,
+        abortSignal: signal,
+      },
     });
-    
     assertComplete(response);
-    const responseText = response.text || '{}';
+    const responseText = response.text ?? '{}';
     trackCost({ provider: 'gemini', model: DEFAULT_MODELS.gemini, input: prompt, output: responseText, endpoint: 'generateSatire' });
     return validateSatireResponse(JSON.parse(responseText));
   } catch (error) {
-    if (import.meta.env.DEV) console.error("Satire Gen Error:", error);
     throw withModelCause(error);
   }
 };

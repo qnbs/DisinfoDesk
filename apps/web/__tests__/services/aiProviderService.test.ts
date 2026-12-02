@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { callProvider, listAvailableModels, testProviderConnection } from '../../services/aiProviderService';
-import { testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
+import { generateChromeBuiltInText, testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
 
 vi.mock('../../services/secureApiKeyService', () => ({
   secureApiKeyService: {
@@ -204,6 +204,20 @@ describe('aiProviderService', () => {
       controller.abort();
       await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
       expect(observedSignal?.aborted).toBe(true);
+    });
+
+    it('forwards caller AbortSignal to Chrome built-in AI and rejects already-aborted Chrome calls', async () => {
+      const aborted = new AbortController();
+      aborted.abort();
+      await expect(
+        callProvider('chrome', [{ role: 'user', content: 'cancel chrome' }], { signal: aborted.signal }),
+      ).rejects.toMatchObject({ name: 'AbortError' });
+
+      const active = new AbortController();
+      vi.mocked(generateChromeBuiltInText).mockResolvedValueOnce('on-device reply');
+      const res = await callProvider('chrome', [{ role: 'user', content: 'hello nano' }], { signal: active.signal });
+      expect(res.text).toBe('on-device reply');
+      expect(generateChromeBuiltInText).toHaveBeenCalledWith(expect.any(String), 'en', expect.any(String), active.signal);
     });
   });
 

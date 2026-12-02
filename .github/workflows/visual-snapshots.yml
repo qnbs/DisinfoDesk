@@ -1,0 +1,86 @@
+# Screenshots of the real app at any commit: how a surface was, is and becomes (docs/CREATIVE_AUDIT_2026-12-02.md).
+# The tools come from the ref the workflow runs on; the app is built from the target.
+name: Visual snapshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Commit, branch or tag to capture
+        required: true
+        default: main
+  # A change to the snapshots themselves captures the pull request, so the job is proven before it is used.
+  pull_request:
+    paths:
+      - .github/workflows/visual-snapshots.yml
+      - scripts/visual/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-snapshots-${{ github.ref }}-${{ inputs.target || 'pr' }}
+  cancel-in-progress: false
+
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out the tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tools
+          persist-credentials: false
+
+      - name: Check out the target
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.target || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+
+      - name: Name the snapshot set
+        id: name
+        run: echo "sha=$(git -C target rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: tools/package.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: tools/.node-version
+
+      - name: Build the target
+        working-directory: target
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Install the tools
+        working-directory: tools
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium --with-deps
+
+      - name: Serve the target and take the screenshots
+        env:
+          SNAPSHOT_BASE: http://localhost:8000/DisinfoDesk/
+        run: |
+          mkdir -p site
+          cp -r target/apps/web/dist site/DisinfoDesk
+          python3 -m http.server 8000 --directory site >/dev/null 2>&1 &
+          for _ in $(seq 1 30); do curl -sf "$SNAPSHOT_BASE" >/dev/null && break; sleep 1; done
+          cd tools && node scripts/visual/snapshots.mjs "$GITHUB_WORKSPACE/snapshots"
+
+      - name: Upload the screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshots-${{ steps.name.outputs.sha }}
+          path: snapshots/
+          if-no-files-found: error
+          retention-days: 30

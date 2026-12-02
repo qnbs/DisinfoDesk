@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Commit, branch or tag to capture
+        description: Full commit SHA, branch or tag to capture (a short SHA does not resolve)
         required: true
         default: main
   # A change to the snapshots themselves captures the pull request, so the job is proven before it is used.
@@ -68,9 +68,9 @@ jobs:
         working-directory: tools
         run: |
           pnpm install --frozen-lockfile
-          pnpm exec playwright install chromium --with-deps
+          pnpm exec playwright install chromium ffmpeg --with-deps
 
-      - name: Serve the target and take the screenshots
+      - name: Serve the target, take the screenshots and record the films
         env:
           SNAPSHOT_BASE: http://localhost:8000/DisinfoDesk/
         run: |
@@ -80,7 +80,7 @@ jobs:
           for _ in $(seq 1 30); do curl -sf "$SNAPSHOT_BASE" >/dev/null && break; sleep 1; done
           cd tools && node scripts/visual/snapshots.mjs "$GITHUB_WORKSPACE/snapshots"
 
-      - name: Upload the screenshots
+      - name: Upload the screenshots and films
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

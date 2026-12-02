@@ -1,9 +1,10 @@
-// Screenshots of the real app, for any commit that is served at SNAPSHOT_BASE.
+// Screenshots and films of the real app, for any commit that is served at SNAPSHOT_BASE.
 // They show surfaces as they were, are and become (docs/CREATIVE_AUDIT_2026-12-02.md, section 6), so they must work
-// with old and new versions alike: a boot console or a dialog, a language step or none.
+// with old and new versions alike: a boot console or a dialog, a language step or none. The films show what a
+// screenshot cannot: the first start, entrances, hover effects and the ambience, and the same with reduced motion.
 // Usage: SNAPSHOT_BASE=http://localhost:8000/DisinfoDesk/ node scripts/visual/snapshots.mjs <out-dir>
 /* global console, document, location */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
@@ -11,10 +12,21 @@ import { chromium } from '@playwright/test';
 const BASE = (process.env.SNAPSHOT_BASE ?? 'http://localhost:8000/DisinfoDesk/').replace(/\/*$/, '/');
 const OUT = process.argv[2] ?? 'snapshots';
 const ROUTES = ['', 'archive', 'dangerous', 'satire', 'chat', 'settings', 'help'];
-const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
+// laptop: the narrowest desktop layout (lg, sidebar shown), where side panels are tightest.
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, mobile: { width: 390, height: 844 } };
 const LANGUAGES = { de: { locale: 'de-DE', label: /deutsch/i }, en: { locale: 'en-US', label: /english/i } };
 /** Moments of the first start, in milliseconds after the page loaded. */
 const FIRST_START = [400, 1500, 3500];
+/** The films: the first start and a walk through every route. */
+const FILMS = [
+  { name: 'film-en-desktop', language: 'en', viewport: 'desktop' },
+  { name: 'film-de-mobile', language: 'de', viewport: 'mobile' },
+  { name: 'film-en-desktop-reduced-motion', language: 'en', viewport: 'desktop', reducedMotion: 'reduce' },
+];
+/** Long enough for a boot console to finish on its own, so that the film shows it whole. */
+const BOOT_MS = 7000;
+/** The longest an onboarding may take, the old one with its tour included. */
+const ONBOARDING_MS = 90_000;
 
 /** One step through the onboarding, in the page. Returns what it did. */
 const onboardingStep = (languageLabel) => {
@@ -33,16 +45,17 @@ const onboardingStep = (languageLabel) => {
   return kind;
 };
 
-async function completeOnboarding(page, languageLabel) {
-  const deadline = Date.now() + 60_000;
+/** `pace`: the pause after each step, longer in films so that every step can be seen. */
+async function completeOnboarding(page, languageLabel, pace = 350) {
+  const deadline = Date.now() + ONBOARDING_MS;
   let quietSteps = 0;
   while (Date.now() < deadline) {
     const step = await page.evaluate(onboardingStep, languageLabel.source).catch(() => 'waiting');
     quietSteps = step === 'none' ? quietSteps + 1 : 0;
     if (quietSteps >= 3) return;
-    await sleep(['waiting', 'none', 'booting'].includes(step) ? 700 : 350);
+    await sleep(['waiting', 'none', 'booting'].includes(step) ? 700 : pace);
   }
-  throw new Error('the onboarding did not finish within 60 s');
+  throw new Error(`the onboarding did not finish within ${ONBOARDING_MS / 1000} s`);
 }
 
 async function shoot(page, name) {
@@ -76,6 +89,36 @@ async function capture(browser, language, viewport) {
   }
 }
 
+/** Points at each link of the navigation in turn: hover effects such as the rattling skull. */
+async function hoverNavigation(page) {
+  for (const link of await page.locator('nav a[href*="#/"]').all()) {
+    await link.hover({ timeout: 2000 }).catch(() => undefined);
+    await sleep(450);
+  }
+}
+
+async function film(browser, { name, language, viewport, reducedMotion = 'no-preference' }) {
+  const { locale, label } = LANGUAGES[language];
+  const size = VIEWPORTS[viewport];
+  const context = await browser.newContext({ locale, viewport: size, colorScheme: 'dark', reducedMotion, recordVideo: { dir: `${OUT}/.raw`, size } });
+  const page = await context.newPage();
+  try {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await sleep(BOOT_MS);
+    await completeOnboarding(page, label, 1400);
+    await sleep(4000);
+    if (viewport === 'desktop') await hoverNavigation(page);
+    for (const route of ROUTES) {
+      await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
+      await sleep(2800);
+    }
+  } finally {
+    await context.close();
+  }
+  await page.video()?.saveAs(`${OUT}/${name}.webm`);
+  console.log(`saved ${name}.webm`);
+}
+
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 let failed = false;
@@ -88,7 +131,14 @@ try {
       });
     }
   }
+  for (const spec of FILMS) {
+    await film(browser, spec).catch((error) => {
+      failed = true;
+      console.error(`${spec.name}: ${error.message}`);
+    });
+  }
 } finally {
   await browser.close();
+  rmSync(`${OUT}/.raw`, { recursive: true, force: true });
 }
 process.exitCode = failed ? 1 : 0;

@@ -101,7 +101,8 @@ export const Dashboard: React.FC = () => {
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} icon={Radar} />
       <StatusStrip entries={catalog.length} />
       <div className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-3">
+        {/* Three columns only where the side panels have room; below that the globe takes the full width. */}
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <GlobeCard theories={catalog} />
           <SeverityGauge tiers={tiers} />
           <CategoryBars theories={catalog} />

@@ -1,73 +1,76 @@
 # Migration: npm → pnpm v11 — DisinfoDesk
 
-> **Status**: WAITING FOR APPROVAL — bitte mit `PLAN GENEHMIGT` bestätigen, dann startet Phase 4.
-> **Repo-Profil**: Single-Package (kein Monorepo), React 19 + Vite 6 + Vitest 2 + Playwright 1.58 + Tauri.
-> **Erstellt**: 2026-05-05 — Cursor Composer 2 Plan-Mode.
-> **Siehe auch:** [docs/GRAPHIFY_MCP.md](../../docs/GRAPHIFY_MCP.md) (Agent/IDE-Tooling, unabhängig von pnpm).
+> **Historical plan (2026-05-05).** The migration has been carried out; the repository uses pnpm 11. Translated from
+> German on 2026-12-02; the content is unchanged.
+>
+> **Status at the time**: WAITING FOR APPROVAL — confirm with `PLAN APPROVED`, then phase 4 starts.
+> **Repository profile**: single package (no monorepo), React 19 + Vite 6 + Vitest 2 + Playwright 1.58 + Tauri.
+> **Created**: 2026-05-05 — Cursor Composer 2 plan mode.
+> **See also:** [docs/GRAPHIFY_MCP.md](../../docs/GRAPHIFY_MCP.md) (agent and IDE tooling, independent of pnpm).
 
 ---
 
-## 0. Vertragliche Festlegungen (aus Phase 2)
+## 0. Agreed settings (from phase 2)
 
-| Schalter | Wert | Begründung |
+| Setting | Value | Reason |
 | --- | --- | --- |
-| `minimumReleaseAge` | `4320` (72 h) | Verschärfter Supply-Chain-Schutz für Disinfo-Forschungs-PWA mit AI-Provider-SDKs. |
-| Peer-Strategie | `peerDependencyRules` mit `allowedVersions` + gezieltes `ignoreMissing` | KISS/DRY-konform, vermeidet `shamefully-hoist`. |
-| Node-Runtime | `devEngines.runtime` (`>=22.11.0`, `onFail: 'error'`) | Fail-fast, deterministisch, Corepack-kompatibel. |
-| Package Manager | `pnpm@11.x` (latest stable) via Corepack | Aktivierung über `corepack enable` in CI/Docker. |
+| `minimumReleaseAge` | `4320` (72 h) | Stricter supply-chain protection for a disinformation research PWA with AI provider SDKs. |
+| Peer strategy | `peerDependencyRules` with `allowedVersions` and a targeted `ignoreMissing` | Consistent with KISS and DRY; avoids `shamefully-hoist`. |
+| Node runtime | `devEngines.runtime` (`>=22.11.0`, `onFail: 'error'`) | Fails fast, deterministic, compatible with Corepack. |
+| Package manager | `pnpm@11.x` (latest stable) through Corepack | Enabled with `corepack enable` in CI and Docker. |
 
 ---
 
-## 1. Pre-Flight: Sicherheits- und Operativ-Checkliste (manuell, vor Phase 4)
+## 1. Pre-flight: security and operations checklist (manual, before phase 4)
 
-- [ ] **Agent Review Tab geschlossen** (verhindert Race-Conditions bei Multi-File-Writes).
-- [ ] **Format-on-Save deaktiviert** (Prettier/ESLint pausiert, bis Migration abgeschlossen).
-- [ ] **Defensiver Commit auf `main`** vor Phase-4-Start: `git add -A && git commit -m "pre-pnpm-migration baseline"`.
-- [ ] **Branch erstellen**: `git switch -c chore/pnpm-v11-migration`.
-- [ ] **Node 22.11+ aktiv**: `node --version` → ≥ v22.11.0.
-- [ ] **Corepack aktiv**: `corepack enable` lokal.
+- [ ] **Agent review tab closed** (prevents race conditions in multi-file writes).
+- [ ] **Format on save disabled** (Prettier and ESLint paused until the migration is complete).
+- [ ] **Defensive commit on `main`** before phase 4 starts: `git add -A && git commit -m "pre-pnpm-migration baseline"`.
+- [ ] **Create a branch**: `git switch -c chore/pnpm-v11-migration`.
+- [ ] **Node 22.11+ active**: `node --version` → ≥ v22.11.0.
+- [ ] **Corepack active**: `corepack enable` locally.
 
 ---
 
-## 2. Bestehende npm-Surface (Inventur)
+## 2. Existing npm surface (inventory)
 
-| Datei | Relevante Stelle | Aktion |
+| File | Relevant place | Action |
 | --- | --- | --- |
-| [`package.json`](../../package.json) | Z. 17–31 Scripts (`predeploy`, `test:e2e`), keine `engines`/`packageManager` | Schritt 1, 4 |
-| [`package-lock.json`](../../package-lock.json) | 470 KB, npm v3 lockfile | Schritt 1 (Import + Delete) |
-| [`Dockerfile`](../../Dockerfile) | Z. 7–18 `node:22-alpine` + `npm ci --ignore-scripts` + `npm run build` | Schritt 5 |
-| [`.dockerignore`](../../.dockerignore) | Keine pnpm-Store-Excludes | Schritt 5 |
-| [`docker-compose.yml`](../../docker-compose.yml) | Keine npm-Aufrufe direkt | Unverändert |
-| [`.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml) | `cache: 'npm'` + `npm ci` + `npm run *` | Schritt 5 |
-| [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) | `cache: 'npm'` + `npm ci` + `npx playwright` | Schritt 5 |
-| [`.github/workflows/tauri.yml`](../../.github/workflows/tauri.yml) | `cache: 'npm'` + `npm ci` | Schritt 5 |
-| [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml) | Autobuild (kein npm) | Unverändert |
-| [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json) | Z. 9–10 `beforeBuildCommand: "npm run build"`, `beforeDevCommand: "npm run dev"` | Schritt 4 |
-| [`playwright.config.ts`](../../playwright.config.ts) | Z. 26 `command: 'npm run preview'` | Schritt 4 |
-| [`README.md`](../../README.md) | 21 Treffer (DE+EN-Sektionen) | Schritt 4 |
-| [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | 3 `npm`-Treffer | Schritt 4 |
-| `.npmrc` (Root + Home) | **Existiert nicht** | Greenfield für `pnpm-workspace.yaml` |
+| [`package.json`](../../package.json) | lines 17–31, scripts (`predeploy`, `test:e2e`); no `engines` or `packageManager` | Steps 1, 4 |
+| [`package-lock.json`](../../package-lock.json) | 470 KB, npm v3 lockfile | Step 1 (import and delete) |
+| [`Dockerfile`](../../Dockerfile) | lines 7–18 `node:22-alpine` + `npm ci --ignore-scripts` + `npm run build` | Step 5 |
+| [`.dockerignore`](../../.dockerignore) | No excludes for the pnpm store | Step 5 |
+| [`docker-compose.yml`](../../docker-compose.yml) | No direct npm calls | Unchanged |
+| [`.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml) | `cache: 'npm'` + `npm ci` + `npm run *` | Step 5 |
+| [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml) | `cache: 'npm'` + `npm ci` + `npx playwright` | Step 5 |
+| [`.github/workflows/tauri.yml`](../../.github/workflows/tauri.yml) | `cache: 'npm'` + `npm ci` | Step 5 |
+| [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml) | Autobuild (no npm) | Unchanged |
+| [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json) | lines 9–10 `beforeBuildCommand: "npm run build"`, `beforeDevCommand: "npm run dev"` | Step 4 |
+| [`playwright.config.ts`](../../playwright.config.ts) | line 26 `command: 'npm run preview'` | Step 4 |
+| [`README.md`](../../README.md) | 21 matches (German and English sections) | Step 4 |
+| [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) | 3 `npm` matches | Step 4 |
+| `.npmrc` (root and home) | **Does not exist** | Greenfield for `pnpm-workspace.yaml` |
 
-### Lifecycle-Skript-Inventar (für `onlyBuiltDependencies`)
+### Inventory of lifecycle scripts (for `onlyBuiltDependencies`)
 
-Aus dem Dependency-Graphen identifizierte native Build-Targets (pnpm v11 blockt Lifecycle-Scripts standardmäßig):
+Native build targets identified in the dependency graph (pnpm v11 blocks lifecycle scripts by default):
 
-- `@tailwindcss/oxide` — Rust/NAPI Tailwind-v4-Engine.
+- `@tailwindcss/oxide` — the Rust/NAPI engine of Tailwind v4.
 - `esbuild` — postinstall (binary download).
-- `@swc/core` — postinstall via `@vitejs/plugin-react-swc`.
-- `onnxruntime-node` — native binary (von `@xenova/transformers` für Node-Path; im Browser harmlos, aber wird beim Install gezogen).
-- `core-js` — postinstall (kann auch geblockt bleiben, nicht zwingend).
+- `@swc/core` — postinstall through `@vitejs/plugin-react-swc`.
+- `onnxruntime-node` — a native binary (from `@xenova/transformers` for the Node path; harmless in the browser, but pulled in at install time).
+- `core-js` — postinstall (can stay blocked; not required).
 
 ---
 
-## 3. Phasen-Aufbau (5 Schritte)
+## 3. Structure of the phases (5 steps)
 
-### Schritt 1 — Lockfile-Transformation (deterministischer Wechsel)
+### Step 1 — lockfile transformation (deterministic switch)
 
-**Ziel**: `package-lock.json` → `pnpm-lock.yaml` ohne Versions-Drift.
+**Goal**: `package-lock.json` → `pnpm-lock.yaml` without version drift.
 
-1. **Pre-Commit-Marker**: `git add -A && git commit -m "pre-agent-phase-1"`.
-2. **`packageManager`-Pin** in [`package.json`](../../package.json): füge nach `"type": "module",` ein:
+1. **Pre-commit marker**: `git add -A && git commit -m "pre-agent-phase-1"`.
+2. **`packageManager` pin** in [`package.json`](../../package.json): insert after `"type": "module",`:
    ```json
    "packageManager": "pnpm@11.0.0",
    "devEngines": {
@@ -83,33 +86,33 @@ Aus dem Dependency-Graphen identifizierte native Build-Targets (pnpm v11 blockt 
      }
    },
    ```
-   Die exakte v11-Patch-Version wird über `corepack prepare pnpm@11.0.0 --activate` gesetzt; `^11.0.0` in `devEngines` erlaubt Patch-Updates.
-3. **Lockfile-Import** (deterministisch): `pnpm import` — liest `package-lock.json` und generiert `pnpm-lock.yaml` mit identischen aufgelösten Versionen.
+   The exact v11 patch version is set with `corepack prepare pnpm@11.0.0 --activate`; `^11.0.0` in `devEngines` allows patch updates.
+3. **Lockfile import** (deterministic): `pnpm import` reads `package-lock.json` and generates `pnpm-lock.yaml` with identical resolved versions.
 4. **Cleanup**: `rm package-lock.json && rm -rf node_modules`.
-5. **Verify-Gate**: `pnpm-lock.yaml` muss erstellt sein, `git status` zeigt 1 added (`pnpm-lock.yaml`) + 1 deleted (`package-lock.json`) + 1 modified (`package.json`).
+5. **Verify gate**: `pnpm-lock.yaml` must exist; `git status` shows 1 added (`pnpm-lock.yaml`), 1 deleted (`package-lock.json`) and 1 modified (`package.json`).
 
-### Schritt 2 — pnpm-v11-Konfiguration
+### Step 2 — pnpm v11 configuration
 
-**Ziel**: `pnpm-workspace.yaml` als zentraler Settings-Träger (camelCase, ersetzt fehlende `.npmrc`).
+**Goal**: `pnpm-workspace.yaml` as the central carrier of settings (camelCase; replaces the missing `.npmrc`).
 
-1. **Pre-Commit-Marker**: `git add -A && git commit -m "pre-agent-phase-2"`.
-2. **Datei `pnpm-workspace.yaml`** im Repo-Root anlegen:
+1. **Pre-commit marker**: `git add -A && git commit -m "pre-agent-phase-2"`.
+2. **Create `pnpm-workspace.yaml`** in the repository root:
    ```yaml
-   # pnpm v11 Settings (camelCase) — ersetzt klassische .npmrc
-   # Single-Package-Repo: keine 'packages:'-Liste nötig.
+   # pnpm v11 settings (camelCase), replacing a classic .npmrc
+   # Single-package repository: no 'packages:' list needed.
 
-   # Supply-Chain-Härtung: 72h Cooldown für neue Releases
+   # Supply-chain hardening: a 72 h cooldown for new releases
    minimumReleaseAge: 4320
    minimumReleaseAgeExclude: []
 
-   # Lifecycle-Skripte: explizite Allowlist (v11-Default: blockiert)
+   # Lifecycle scripts: an explicit allowlist (v11 default: blocked)
    onlyBuiltDependencies:
      - "@tailwindcss/oxide"
      - "esbuild"
      - "@swc/core"
      - "onnxruntime-node"
 
-   # Peer-Dependency-Auflösung: gezielte Regeln statt shamefully-hoist
+   # Peer dependency resolution: targeted rules instead of shamefully-hoist
    peerDependencyRules:
      allowedVersions:
        react: "19"
@@ -118,40 +121,40 @@ Aus dem Dependency-Graphen identifizierte native Build-Targets (pnpm v11 blockt 
        - "@types/react"
        - "@types/react-dom"
 
-   # Performance & Determinismus
+   # Performance and determinism
    autoInstallPeers: true
    strictPeerDependencies: false
    dedupePeerDependents: true
    resolutionMode: highest
 
-   # Reproduzierbare Installs (CI-Default)
+   # Reproducible installs (CI default)
    verifyDepsBeforeRun: warn
    ```
-3. **Umgebungsvariablen-Migration** (sofern in CI/dev verwendet): `npm_config_*` → `pnpm_config_*`. Aktuell **keine** im Repo gefunden — Schritt entfällt, dokumentiert in `README.md`.
-4. **Verify-Gate**: `pnpm config list` zeigt `minimumReleaseAge=4320`, `onlyBuiltDependencies` korrekt geparst.
+3. **Migration of environment variables** (if used in CI or development): `npm_config_*` → `pnpm_config_*`. **None** were found in the repository; the step is skipped and documented in `README.md`.
+4. **Verify gate**: `pnpm config list` shows `minimumReleaseAge=4320`, and `onlyBuiltDependencies` is parsed correctly.
 
-### Schritt 3 — Abhängigkeits-Installation & Konfliktlösung
+### Step 3 — installing dependencies and resolving conflicts
 
-**Ziel**: `pnpm install` läuft fehlerfrei, Vite-Build resolved alle Deps trotz strikter Isolation.
+**Goal**: `pnpm install` runs without errors, and the Vite build resolves all dependencies despite the strict isolation.
 
-1. **Pre-Commit-Marker**: `git add -A && git commit -m "pre-agent-phase-3"`.
-2. **Frischer Install**: `pnpm install --frozen-lockfile=false` (erste Iteration, da Lock möglicherweise erweitert wird durch `peerDependencyRules`).
-3. **Approve-Builds**: `pnpm approve-builds` interaktiv durchgehen, Allowlist gegen `onlyBuiltDependencies` validieren. Falls neue Pakete auftauchen → in `pnpm-workspace.yaml` ergänzen.
-4. **Erste Verifikation**:
-   - `pnpm exec tsc --noEmit` — TypeScript muss grün sein.
-   - `pnpm run build` — Vite-Build muss durchlaufen (Hauptrisiko: `manualChunks` in [`vite.config.ts`](../../vite.config.ts) Z. 222–230 referenziert `recharts`, `d3-`, `jspdf`, `html2canvas`, `@xenova/transformers`, `onnxruntime` — String-Match auf Resolve-Pfad bleibt im pnpm-Layout erhalten, da Pfade weiterhin den Paketnamen enthalten).
-5. **Falls "Rollup/Vite failed to resolve …"** auftritt:
-   - Ursache 1: Phantom-Dep ⇒ als `direct dependency` deklarieren (`pnpm add <paket>`).
-   - Ursache 2: Peer-Range-Konflikt ⇒ `peerDependencyRules.allowedVersions` erweitern.
-   - Ursache 3: Falsch resolvierter `manualChunks`-Pfad ⇒ `id.includes(...)` in `vite.config.ts` an pnpm-Pfad-Schema (`.pnpm/<pkg>@<ver>/...`) anpassen — voraussichtlich nicht nötig, da Substring-Match weiterhin greift.
-6. **Lockfile-Refresh**: `pnpm install --frozen-lockfile` (zweite Iteration) muss ohne Lockfile-Änderung durchlaufen.
-7. **Verify-Gate**: `pnpm exec tsc --noEmit` ✓, `pnpm run build` ✓, `pnpm run test:ci` ✓.
+1. **Pre-commit marker**: `git add -A && git commit -m "pre-agent-phase-3"`.
+2. **Fresh install**: `pnpm install --frozen-lockfile=false` (first iteration, because `peerDependencyRules` may extend the lock).
+3. **Approve builds**: go through `pnpm approve-builds` interactively and validate the allowlist against `onlyBuiltDependencies`. If new packages appear, add them to `pnpm-workspace.yaml`.
+4. **First verification**:
+   - `pnpm exec tsc --noEmit` — TypeScript must be green.
+   - `pnpm run build` — the Vite build must pass (main risk: `manualChunks` in [`vite.config.ts`](../../vite.config.ts) lines 222–230 refers to `recharts`, `d3-`, `jspdf`, `html2canvas`, `@xenova/transformers`, `onnxruntime`; the string match on the resolved path keeps working in the pnpm layout, because the paths still contain the package name).
+5. **If "Rollup/Vite failed to resolve …"** occurs:
+   - Cause 1: a phantom dependency ⇒ declare it as a direct dependency (`pnpm add <package>`).
+   - Cause 2: a conflict of peer ranges ⇒ extend `peerDependencyRules.allowedVersions`.
+   - Cause 3: a wrongly resolved `manualChunks` path ⇒ adapt `id.includes(...)` in `vite.config.ts` to the pnpm path scheme (`.pnpm/<pkg>@<ver>/...`); probably not needed, because the substring match still applies.
+6. **Lockfile refresh**: `pnpm install --frozen-lockfile` (second iteration) must pass without changing the lockfile.
+7. **Verify gate**: `pnpm exec tsc --noEmit` ✓, `pnpm run build` ✓, `pnpm run test:ci` ✓.
 
-### Schritt 4 — Skript-Modernisierung
+### Step 4 — modernizing the scripts
 
-**Ziel**: Alle `npm`/`npx`-Aufrufe → `pnpm`/`pnpm exec`/`pnpm dlx`.
+**Goal**: all `npm`/`npx` calls → `pnpm`/`pnpm exec`/`pnpm dlx`.
 
-#### 4a) [`package.json`](../../package.json) Scripts
+#### 4a) [`package.json`](../../package.json) scripts
 
 ```diff
 - "test:e2e": "npx playwright test",
@@ -162,9 +165,9 @@ Aus dem Dependency-Graphen identifizierte native Build-Targets (pnpm v11 blockt 
 + "predeploy": "pnpm run lint && pnpm run typecheck && pnpm run build",
 ```
 
-> Hinweis: `pnpm exec` (statt `pnpm dlx`) bevorzugt lokal installierte `devDependency` (`@playwright/test`) — deterministisch und ohne Netzwerk.
+> Note: `pnpm exec` (rather than `pnpm dlx`) prefers the locally installed `devDependency` (`@playwright/test`): deterministic and without network.
 
-#### 4b) [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json) Z. 9–10
+#### 4b) [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json) lines 9–10
 
 ```diff
 - "beforeBuildCommand": "npm run build",
@@ -173,29 +176,29 @@ Aus dem Dependency-Graphen identifizierte native Build-Targets (pnpm v11 blockt 
 + "beforeDevCommand": "pnpm run dev"
 ```
 
-#### 4c) [`playwright.config.ts`](../../playwright.config.ts) Z. 26
+#### 4c) [`playwright.config.ts`](../../playwright.config.ts) line 26
 
 ```diff
 -    command: 'npm run preview',
 +    command: 'pnpm run preview',
 ```
 
-#### 4d) Dokumentation
+#### 4d) Documentation
 
-- [`README.md`](../../README.md) — 21 Treffer in DE+EN-Sektion. Suchen: `npm ci`, `npm run *`. Ersetzen: `pnpm install --frozen-lockfile`, `pnpm run *`.
-- [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) — 3 Treffer (Z. 65–67). Analog ersetzen.
+- [`README.md`](../../README.md) — 21 matches in the German and English sections. Search: `npm ci`, `npm run *`. Replace: `pnpm install --frozen-lockfile`, `pnpm run *`.
+- [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md) — 3 matches (lines 65–67). Replace them the same way.
 
-#### 4e) Verify-Gate
+#### 4e) Verify gate
 
-- `grep -rE "(npm |npx )" --include="*.{json,ts,tsx,yml,md,Dockerfile}" .` darf nur in `node_modules/`, `package-lock.json` (bereits gelöscht) oder Strings, die nicht zu Build/CI/Docs gehören, treffen. Falsche Treffer manuell korrigieren.
+- `grep -rE "(npm |npx )" --include="*.{json,ts,tsx,yml,md,Dockerfile}" .` may only match in `node_modules/`, `package-lock.json` (already deleted) or strings that do not belong to build, CI or docs. Correct wrong matches by hand.
 
-### Schritt 5 — CI/CD & Docker
+### Step 5 — CI/CD and Docker
 
-**Ziel**: GitHub Actions + Dockerfile nutzen Corepack, lesen `packageManager` aus `package.json`, BuildKit-Cache-Mount für pnpm-Store.
+**Goal**: GitHub Actions and the Dockerfile use Corepack, read `packageManager` from `package.json`, and use a BuildKit cache mount for the pnpm store.
 
 #### 5a) [`.github/workflows/ci-cd.yml`](../../.github/workflows/ci-cd.yml)
 
-Ersetze die Setup-Steps in **Job `ci`**:
+Replace the setup steps in **job `ci`**:
 
 ```yaml
       - name: Checkout repository
@@ -203,7 +206,7 @@ Ersetze die Setup-Steps in **Job `ci`**:
 
       - name: Setup pnpm (read version from package.json)
         uses: pnpm/action-setup@v6
-        # Kein 'version:' Feld -> liest packageManager aus package.json
+        # No 'version:' field -> reads packageManager from package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -223,13 +226,13 @@ Ersetze die Setup-Steps in **Job `ci`**:
       - name: Run unit tests with coverage
         run: pnpm run test:ci -- --coverage
 
-      # ... upload-artifact bleibt unverändert ...
+      # ... upload-artifact stays unchanged ...
 
       - name: Build production bundle
         run: pnpm run build
 ```
 
-> Wichtig: `pnpm/action-setup@v6` kommt **vor** `setup-node@v4`, sonst kann `cache: 'pnpm'` den pnpm-Store nicht finden.
+> Important: `pnpm/action-setup@v6` comes **before** `setup-node@v4`; otherwise `cache: 'pnpm'` cannot find the pnpm store.
 
 #### 5b) [`.github/workflows/e2e.yml`](../../.github/workflows/e2e.yml)
 
@@ -279,11 +282,11 @@ Ersetze die Setup-Steps in **Job `ci`**:
 +        run: pnpm install --frozen-lockfile
 ```
 
-> `pnpm/action-setup@v6` muss vor `setup-node` stehen — Reihenfolge in `tauri.yml` entsprechend umsortieren.
+> `pnpm/action-setup@v6` must come before `setup-node`; reorder the steps in `tauri.yml` accordingly.
 
 #### 5d) [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml)
 
-CodeQL nutzt Autobuild — kein npm-Aufruf direkt. **Aber**: Autobuild scannt `package.json` und installiert via npm, falls keine pnpm-Konfig erkannt wird. Lösung: Manueller Build-Step **vor** Autobuild:
+CodeQL uses autobuild, with no direct npm call. **But** autobuild scans `package.json` and installs with npm if it detects no pnpm configuration. Solution: a manual build step **before** autobuild:
 
 ```yaml
       - uses: pnpm/action-setup@v6
@@ -292,13 +295,13 @@ CodeQL nutzt Autobuild — kein npm-Aufruf direkt. **Aber**: Autobuild scannt `p
           node-version: 22
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      # ... dann Autobuild oder explizit ersetzen durch:
+      # ... then autobuild, or replace it explicitly with:
       # - run: pnpm run build
 ```
 
 #### 5e) [`Dockerfile`](../../Dockerfile)
 
-Migration zu Multi-Stage mit Corepack + BuildKit-Cache-Mount:
+Migration to multiple stages with Corepack and a BuildKit cache mount:
 
 ```dockerfile
 # syntax=docker/dockerfile:1.7
@@ -311,7 +314,7 @@ Migration zu Multi-Stage mit Corepack + BuildKit-Cache-Mount:
 FROM node:22-alpine AS deps
 WORKDIR /app
 
-# Corepack aktivieren -> pnpm@11 aus packageManager-Feld
+# Enable Corepack -> pnpm@11 from the packageManager field
 RUN corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -344,12 +347,12 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 CMD ["nginx", "-g", "daemon off;"]
 ```
 
-> Wichtige Änderungen:
-> - `# syntax=docker/dockerfile:1.7` Header für BuildKit-Cache-Mounts.
-> - `corepack enable` ersetzt manuelle pnpm-Installation.
-> - `--mount=type=cache,id=pnpm,target=/pnpm/store` — Cache überlebt zwischen Builds (entkoppelt vom Layer-Cache).
-> - 3-stufiges Layering (`deps` → `builder` → `production`) für maximale Layer-Cacheability.
-> - `pnpm install` ersetzt `npm ci --ignore-scripts` — Lifecycle-Scripts laufen nur für Pakete in `onlyBuiltDependencies`.
+> Important changes:
+> - The header `# syntax=docker/dockerfile:1.7` for BuildKit cache mounts.
+> - `corepack enable` replaces a manual installation of pnpm.
+> - `--mount=type=cache,id=pnpm,target=/pnpm/store`: the cache survives between builds (decoupled from the layer cache).
+> - Three stages (`deps` → `builder` → `production`) for the best layer caching.
+> - `pnpm install` replaces `npm ci --ignore-scripts`; lifecycle scripts run only for packages in `onlyBuiltDependencies`.
 
 #### 5f) [`.dockerignore`](../../.dockerignore)
 
@@ -358,30 +361,30 @@ CMD ["nginx", "-g", "daemon off;"]
 +.pnpm-store/
 ```
 
-#### 5g) Verify-Gate
+#### 5g) Verify gate
 
-- `act -j ci` lokal (oder PR-Push) → CI grün.
-- `docker buildx build --no-cache .` → Image baut, ist <100 MB final.
-- `docker compose up` → App auf `:8080` erreichbar, Healthcheck grün.
-
----
-
-## 4. Phase-4 Execution Protocol
-
-Nach `PLAN GENEHMIGT`:
-
-1. Schritte 1–5 sequenziell ausführen, **jeweils mit `pre-agent-phase-N` Pre-Commit**.
-2. Nach jedem Schritt: Verify-Gate (siehe oben). Bei rotem Gate: **STOP**, Graphify-Kontext nutzen (`graphify update . && graphify query "<warum bricht X>"`), Plan-Update vorschlagen.
-3. Nach Schritt 5: `pnpm exec tsc --noEmit && pnpm run lint && pnpm run test:ci && pnpm run build && pnpm run test:e2e`.
-4. Final-Commit: `chore(deps): migrate npm → pnpm v11 (lockfile, CI, Docker)` mit signierter Trailer.
-5. **Graph-Sync**: `graphify update .` (laut Workspace-Rule).
-6. PR öffnen mit Migrations-Summary, Smoke-Tests-Liste, Rollback-Anleitung (`git revert <commit>` + `pnpm-lock.yaml` löschen + `npm install`).
+- `act -j ci` locally (or a pull request push) → CI green.
+- `docker buildx build --no-cache .` → the image builds and is below 100 MB.
+- `docker compose up` → the app answers on `:8080`, the health check is green.
 
 ---
 
-## 5. Rollback-Plan (für den Notfall)
+## 4. Phase 4 execution protocol
 
-Falls Schritt 3 oder 5 unbehebbar bricht:
+After `PLAN APPROVED`:
+
+1. Carry out steps 1–5 in order, **each with a `pre-agent-phase-N` pre-commit**.
+2. After each step: the verify gate (see above). If a gate is red: **STOP**, use the graphify context (`graphify update . && graphify query "<why does X break>"`), and propose a plan update.
+3. After step 5: `pnpm exec tsc --noEmit && pnpm run lint && pnpm run test:ci && pnpm run build && pnpm run test:e2e`.
+4. Final commit: `chore(deps): migrate npm → pnpm v11 (lockfile, CI, Docker)` with a signed trailer.
+5. **Graph sync**: `graphify update .` (per the workspace rule).
+6. Open a pull request with a migration summary, a list of smoke tests and rollback instructions (`git revert <commit>`, delete `pnpm-lock.yaml`, `npm install`).
+
+---
+
+## 5. Rollback plan (for emergencies)
+
+If step 3 or 5 breaks beyond repair:
 
 ```bash
 git switch main
@@ -391,29 +394,29 @@ git checkout package.json package-lock.json Dockerfile .github playwright.config
 npm ci
 ```
 
-Danach: Graphify-Kontext nutzen, Ursache analysieren, Plan überarbeiten.
+Then: use the graphify context, analyze the cause, revise the plan.
 
 ---
 
-## 6. Akzeptanzkriterien (Definition of Done)
+## 6. Acceptance criteria (definition of done)
 
-- [ ] `pnpm-lock.yaml` existiert, `package-lock.json` ist gelöscht.
-- [ ] `pnpm-workspace.yaml` enthält alle Settings aus Phase 0.
-- [ ] `package.json` hat `packageManager` + `devEngines.runtime`.
-- [ ] Keine `npm `/`npx ` Aufrufe in Source-Code, CI, Docker, Tauri-Config (Ausnahme: README-Hinweise auf alte Versionen / Migration-Notes).
-- [ ] Alle 4 GitHub-Workflows nutzen `pnpm/action-setup@v6` ohne hardcoded version.
-- [ ] Dockerfile: 3-Stage, Corepack, BuildKit-Cache-Mount.
+- [ ] `pnpm-lock.yaml` exists, `package-lock.json` is deleted.
+- [ ] `pnpm-workspace.yaml` contains all settings from phase 0.
+- [ ] `package.json` has `packageManager` and `devEngines.runtime`.
+- [ ] No `npm `/`npx ` calls in source code, CI, Docker or the Tauri configuration (exception: README notes on old versions or migration notes).
+- [ ] All 4 GitHub workflows use `pnpm/action-setup@v6` without a hard-coded version.
+- [ ] Dockerfile: 3 stages, Corepack, BuildKit cache mount.
 - [ ] `pnpm exec tsc --noEmit` ✓
 - [ ] `pnpm run lint` ✓ (≤300 warnings)
-- [ ] `pnpm run test:ci` ✓ (alle Vitest-Tests grün, kein Skip/Auskommentieren — siehe `.cursor/rules/800-testing-standards.mdc`)
+- [ ] `pnpm run test:ci` ✓ (all Vitest tests green, nothing skipped or commented out; see `.cursor/rules/800-testing-standards.mdc`)
 - [ ] `pnpm run test:e2e` ✓ (Playwright)
-- [ ] `pnpm run build` ✓ (Vite production bundle erfolgreich)
-- [ ] `docker compose up` ✓ + Healthcheck grün
-- [ ] `graphify update .` erfolgreich (Workspace-Rule).
-- [ ] README-Sektionen (DE+EN) auf pnpm umgeschrieben.
+- [ ] `pnpm run build` ✓ (Vite production bundle succeeds)
+- [ ] `docker compose up` ✓ and the health check is green
+- [ ] `graphify update .` succeeds (workspace rule).
+- [ ] README sections (German and English) rewritten for pnpm.
 
 ---
 
-## 7. Antwort-Erwartung
+## 7. Expected answer
 
-Antworte mit `PLAN GENEHMIGT`, um Phase 4 zu starten. Antworte mit konkreten Änderungswünschen, falls einzelne Schritte angepasst werden sollen.
+Answer with `PLAN APPROVED` to start phase 4. Answer with concrete change requests if single steps should be adapted.

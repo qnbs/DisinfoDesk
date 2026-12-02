@@ -1,169 +1,173 @@
 # DisinfoDesk — Full-Scale Deep Audit & Master-Plan
 
-**Datum:** 2026-05-07
-**Branch / Stand bei Audit-Start:** `main` @ `a1f6b7c` (clean, sync mit `origin/main`, 0 offene PRs lokal sichtbar)
-**Version:** 2.0.0 (post-Refactor `dfe5481`, post-pnpm-v11 `4ad0388`, post-housekeeping `a1f6b7c`)
-**Audit-Modus:** Read-only Plan, Cloud-CI-first, Low-End-Hardware-optimiert
+> **Historical document (2026-05-07).** Superseded by [the system audit of 2026-12-01](SYSTEM_AUDIT_2026-12-01.md),
+> which found several statements below to be wrong (among them "production-ready" and the overall score). Translated
+> from German on 2026-12-02; the content is unchanged.
+
+**Date:** 2026-05-07
+**Branch and state at the start of the audit:** `main` @ `a1f6b7c` (clean, in sync with `origin/main`, 0 open pull requests visible locally)
+**Version:** 2.0.0 (after the refactoring `dfe5481`, after pnpm v11 `4ad0388`, after the housekeeping `a1f6b7c`)
+**Audit mode:** read-only plan, cloud CI first, optimized for low-end hardware
 
 ---
 
-## Execution Status (2026-05-08)
+## Execution status (2026-05-08)
 
-P0-Block aus diesem Plan ist umgesetzt. Verifikation via `pnpm typecheck` (exit 0) und `pnpm build` (exit 0, 4m 54s, 41 PWA-Precache-Entries).
+The P0 block of this plan is implemented. Verified with `pnpm typecheck` (exit 0) and `pnpm build` (exit 0, 4 min 54 s, 41 PWA precache entries).
 
-| # | Task | Status | Datei(en) |
+| # | Task | Status | File(s) |
 |---|---|---|---|
-| 1 | ConsentGuard (Router-Guard) | ✅ Done | `components/ConsentGuard.tsx` (neu), `components/Layout.tsx` |
-| 2 | `satire`-Slice persistieren | ✅ Done | `store/store.ts` |
-| 3 | AIDisclaimer in 4 Komponenten | ✅ Done | `FactCheckWizard.tsx`, `MyAnalyses.tsx`, `ViralAnalysis.tsx`, `MediaDetail.tsx` |
-| 4 | CSP `style-src 'unsafe-inline'` entfernen | ⏭ Verschoben → P1 | Build-Verifikation zeigt: FOUC-Block in `index.html`, `style="scroll-margin-top"` am Skip-Link, `<noscript>`-Fallback. Refactor benötigt eigene Session. |
-| 5 | `redux-persist`-Migrations | ✅ Done | `store/store.ts` (`createMigrate` + Manifests pro Slice — Identity-Baselines als Scaffolding) |
+| 1 | ConsentGuard (router guard) | ✅ Done | `components/ConsentGuard.tsx` (new), `components/Layout.tsx` |
+| 2 | Persist the `satire` slice | ✅ Done | `store/store.ts` |
+| 3 | AIDisclaimer in 4 components | ✅ Done | `FactCheckWizard.tsx`, `MyAnalyses.tsx`, `ViralAnalysis.tsx`, `MediaDetail.tsx` |
+| 4 | Remove CSP `style-src 'unsafe-inline'` | ⏭ Deferred → P1 | The build verification shows: the FOUC block in `index.html`, `style="scroll-margin-top"` on the skip link, the `<noscript>` fallback. The refactoring needs its own session. |
+| 5 | `redux-persist` migrations | ✅ Done | `store/store.ts` (`createMigrate` and manifests per slice; identity baselines as scaffolding) |
 
-**Hinweis Task 4:** Inline-Styles im Bundle blockieren das saubere Entfernen von `'unsafe-inline'` aus `style-src`. Optionen für die P1-Session:
-- FOUC-Style auf eine externe Helper-Klasse umstellen oder per `style-nonce` ausliefern.
-- Skip-Link `style="scroll-margin-top: 0"` → Tailwind-Utility (`scroll-mt-0`).
-- `<noscript>`-Fallback → eigene CSS-Klasse in `styles.css`.
-- Danach `nonce`-basierte CSP (vite-plugin-pwa unterstützt `nonce`-Injection) oder Hash-basierte CSP.
+**Note on task 4:** inline styles in the bundle block a clean removal of `'unsafe-inline'` from `style-src`. Options for the P1 session:
+- Move the FOUC style to an external helper class, or deliver it with a `style-nonce`.
+- Skip link `style="scroll-margin-top: 0"` → a Tailwind utility (`scroll-mt-0`).
+- `<noscript>` fallback → its own CSS class in `styles.css`.
+- Then a CSP based on a `nonce` (vite-plugin-pwa supports `nonce` injection) or on hashes.
 
 ---
 
-## Scope Confirmed (User Decision)
+## Scope confirmed (user decision)
 
-**Umsetzungs-Scope für die Session 2026-05-07: ausschließlich P0 (5 Tasks, heute).**
+**Implementation scope for the session of 2026-05-07: only P0 (5 tasks, today).**
 
-1. ConsentGuard (Router-Guard für Onboarding-Bypass)
-2. `satire`-Slice persistieren (Datenverlust-Fix)
-3. `AIDisclaimer` in `FactCheckWizard`, `MyAnalyses`, `ViralAnalysis`, `MediaDetail` ergänzen
-4. CSP `style-src 'unsafe-inline'` entfernen (nach Build-Verifikation)
-5. `redux-persist`-Migrations einführen
+1. ConsentGuard (router guard against bypassing the onboarding)
+2. Persist the `satire` slice (a fix for data loss)
+3. Add `AIDisclaimer` to `FactCheckWizard`, `MyAnalyses`, `ViralAnalysis`, `MediaDetail`
+4. Remove CSP `style-src 'unsafe-inline'` (after verifying the build)
+5. Introduce `redux-persist` migrations
 
-**E2E-Strategie:** AI-Mocking via Playwright `route.fulfill()` (P2, nicht in dieser Session). Bestehender GH-Actions-Runner bleibt — Playwright Cloud SaaS-Migration nicht angefragt. CI-Run nach P0-Push verläßt sich auf Smoke-Tests ohne neue API-Mocks; falls der vorhandene `e2e.yml`-Run wegen API-Key-Mangel rot wird, wird das als bekannter Zustand abgehakt und im P2-Block adressiert.
+**E2E strategy:** AI mocking with Playwright `route.fulfill()` (P2, not in this session). The existing GitHub Actions runner stays; a migration to Playwright Cloud SaaS was not requested. The CI run after the P0 push relies on smoke tests without new API mocks; if the existing `e2e.yml` run turns red for lack of an API key, that is accepted as a known state and addressed in the P2 block.
 
-**P1-Block (es2020, Lazy-Chunks, Lint-Strict, Lighthouse Mobile, Single-Source Models, Typecheck-Strict)** = **nicht jetzt**, in separater Session.
+**P1 block (es2020, lazy chunks, strict lint, Lighthouse mobile, single-source models, strict typecheck)** = **not now**, in a separate session.
 
 ---
 
 ## Context
 
-Dieser Plan ist die **Auditing-Lieferung selbst** — ein einseitiger, copy-paste-fähiger Master-Plan. Er fasst den aktuellsten Repo-Zustand zusammen, identifiziert die **dringendsten Maßnahmen** mit P0–P3-Priorisierung und liefert einen geduldigen, **sequentiellen** Umsetzungsfahrplan, der explizit auf Low-End-Hardware ausgelegt ist (E2E nur in der Cloud, kein paralleler Build, alles mit Wartezeiten, `--frozen-lockfile`, `--prefer-offline`).
+This plan is **the audit deliverable itself**: a single master plan that can be copied and pasted. It summarizes the latest state of the repository, identifies the **most urgent measures** with priorities P0–P3, and provides a patient, **sequential** implementation roadmap designed explicitly for low-end hardware (E2E only in the cloud, no parallel build, waiting times everywhere, `--frozen-lockfile`, `--prefer-offline`).
 
-Begründet wurde der Audit durch drei aufeinanderfolgende Großchanges in den letzten Wochen:
-1. `dfe5481` — globaler Refactor, dead-code-removal, Version 2.0.0
-2. `4ad0388` — npm → pnpm v11 Migration (Build, CI, Docker)
-3. `a1f6b7c` — low-risk Deps-Refresh + Cleanup deprecated types
+The audit was prompted by three large consecutive changes in recent weeks:
+1. `dfe5481` — a global refactoring, removal of dead code, version 2.0.0
+2. `4ad0388` — the migration from npm to pnpm v11 (build, CI, Docker)
+3. `a1f6b7c` — a low-risk refresh of dependencies and cleanup of deprecated types
 
-Diese drei zusammen haben das Build-/Supply-Chain-Verhalten substanziell verändert, ohne dass es bisher einen kompletten Re-Audit gab. Der aktuelle Audit füllt diese Lücke und priorisiert nur **echte** technische Schulden (keine kosmetischen Marker).
+Together these three substantially changed the behavior of the build and the supply chain, without a complete re-audit so far. This audit fills that gap and prioritizes only **real** technical debt (no cosmetic markers).
 
 ---
 
-## 1. Executive Summary
+## 1. Executive summary
 
-**Gesamtbewertung: 8.0 / 10**
+**Overall score: 8.0 / 10**
 
-DisinfoDesk ist ein produktionsreifer, handwerklich solider PWA-SPA mit guter Service-Isolation, korrekter AES-256-GCM-Implementierung und vorbildlicher Multi-Provider-AI-Abstraktion. Die größten Risiken liegen **nicht** in Sicherheit oder Performance im engen Sinne, sondern in **drei konkreten Regression-Spots** aus dem letzten Refactor sowie in der **rechtlichen Durchsetzbarkeit des Age-Gates**.
+DisinfoDesk is a production-ready, well-crafted PWA SPA with good service isolation, a correct AES-256-GCM implementation and an exemplary abstraction of several AI providers. The largest risks lie **not** in security or performance in the narrow sense, but in **three concrete regression spots** from the last refactoring and in the **legal enforceability of the age gate**.
 
-**Top-3-Drängende-Probleme (P0, sofort)**
+**Top 3 urgent problems (P0, immediately)**
 
-| # | Problem | Impact | Datei |
+| # | Problem | Impact | File |
 |---|---|---|---|
-| 1 | **Age-Gate ist nur UI-Level**, kein Router-Guard. `hasSeenOnboarding` wird nur für „WhatsNew"-Banner geprüft, nicht für Route-Access. Bypass via Direct-Hash-URL (`/#/dangerous`) trivial. | **Compliance/Haftung** (16+ Pflicht für „Dangerous Narratives") | `App.tsx:58-150`, `components/Layout.tsx:235,249` |
-| 2 | **`satire` Slice nicht persistiert.** Nutzer-generierte Satire-Texte sind nach Reload weg, obwohl `dbService.saveSatire()` aufgerufen wird (Inkonsistenz Redux ↔ IndexedDB). | **Datenverlust** auf Nutzerseite | `store/store.ts:64` (kein `satirePersistConfig`) |
-| 3 | **AIDisclaimer fehlt** in `FactCheckWizard`, `MyAnalyses`, `ViralAnalysis`, `MediaDetail`. Selbst gestellter Compliance-Anspruch (OnboardingTour-Text + README) wird verletzt. | **AI-Disclaimer-Compliance**, mögliche Irreführung | siehe Sektion 4 |
+| 1 | **The age gate is UI-level only**, with no router guard. `hasSeenOnboarding` is checked only for the "What's new" banner, not for access to routes. Bypassing it through a direct hash URL (`/#/dangerous`) is trivial. | **Compliance and liability** (16+ required for "Dangerous Narratives") | `App.tsx:58-150`, `components/Layout.tsx:235,249` |
+| 2 | **The `satire` slice is not persisted.** Satire texts generated by users are gone after a reload, although `dbService.saveSatire()` is called (an inconsistency between Redux and IndexedDB). | **Data loss** for users | `store/store.ts:64` (no `satirePersistConfig`) |
+| 3 | **AIDisclaimer is missing** in `FactCheckWizard`, `MyAnalyses`, `ViralAnalysis`, `MediaDetail`. The app's own compliance claim (OnboardingTour text and README) is violated. | **AI disclaimer compliance**, possibly misleading | see section 4 |
 
 ---
 
-## 2. Aktueller Repo- & App-Status
+## 2. Current state of the repository and the app
 
-| Aspekt | Status |
+| Aspect | State |
 |---|---|
-| Branch / Sync | `main` clean, sync `origin/main`, kein Drift |
-| Letzter Commit | `a1f6b7c chore(housekeeping): refresh low-risk deps and clean deprecated types (#27)` |
-| Open PRs (lokal sichtbar) | 0 (Dependabot-Bot-Branches in `origin` nicht eingesehen) |
+| Branch and sync | `main` clean, in sync with `origin/main`, no drift |
+| Last commit | `a1f6b7c chore(housekeeping): refresh low-risk deps and clean deprecated types (#27)` |
+| Open pull requests (visible locally) | 0 (Dependabot branches in `origin` not inspected) |
 | Version | `2.0.0` |
-| Package-Manager | `pnpm@11.0.5` (festgeschrieben in `packageManager`-Feld) |
-| Node-Engine | `>=22.11.0` (`devEngines.runtime.onFail: error`) |
-| Live-Demo | `https://qnbs.github.io/DisinfoDesk/` (laut README) |
-| Deployment-Pfad | GitHub Pages (Hash-Routing, `404.html`-Fallback) + Docker (nginx) + Tauri (alle drei in CI verdrahtet) |
-| Lock-File | `pnpm-lock.yaml` 278 KB, frisch |
-| Tracking-Files | `CLAUDE.md` neu im Workdir (untracked, dieses Audit) |
+| Package manager | `pnpm@11.0.5` (fixed in the `packageManager` field) |
+| Node engine | `>=22.11.0` (`devEngines.runtime.onFail: error`) |
+| Live demo | `https://qnbs.github.io/DisinfoDesk/` (according to the README) |
+| Deployment paths | GitHub Pages (hash routing, `404.html` fallback) + Docker (nginx) + Tauri (all three wired into CI) |
+| Lockfile | `pnpm-lock.yaml` 278 KB, fresh |
+| Tracked files | `CLAUDE.md` new in the working directory (untracked, this audit) |
 
 ---
 
-## 3. Deep Architecture & Tech-Stack Review
+## 3. Deep review of the architecture and tech stack
 
-**Tech-Stack (verifiziert via `package.json`):**
-React 19.2 · TypeScript 5.8 · Vite 6.2 (`@vitejs/plugin-react-swc` 4.3) · Tailwind 4.2 · Redux Toolkit 2.11 + RTK Query · `redux-persist` 6 · `redux-undo` 1.1 · IndexedDB (Web Crypto + Compression Streams) · Workbox via `vite-plugin-pwa` 1.2 · Recharts 3.8 · `@xenova/transformers` 2.17 (lokaler Fallback) · `@google/genai` 1.51 · `dompurify` 3.4 · `zod` 4.4 · Playwright 1.59 · Vitest 2.1.
+**Tech stack (verified through `package.json`):**
+React 19.2 · TypeScript 5.8 · Vite 6.2 (`@vitejs/plugin-react-swc` 4.3) · Tailwind 4.2 · Redux Toolkit 2.11 + RTK Query · `redux-persist` 6 · `redux-undo` 1.1 · IndexedDB (Web Crypto + Compression Streams) · Workbox through `vite-plugin-pwa` 1.2 · Recharts 3.8 · `@xenova/transformers` 2.17 (local fallback) · `@google/genai` 1.51 · `dompurify` 3.4 · `zod` 4.4 · Playwright 1.59 · Vitest 2.1.
 
-**Architektur-Stärken:**
-- Root-level SPA (kein `src/`) ist konsistent durchgezogen.
-- Hash-Routing (`createHashRouter`) + `404.html` GH-Pages-Fallback korrekt umgesetzt.
-- Klar erzwungene **Service-Boundary** für AI: kein einziger `@google/genai`-Import in `components/` oder `store/slices/` (verifiziert).
-- 5-fach `manualChunks` (`vendor-react`, `-ai`, `-charts`, `-icons`, `-pdf`) ist sauber.
-- Separates `aiGuardService` (Prompt-Injection-Detection + DOMPurify) **und** `aiCostService` (Rate-Limit + Cost-Tracking) **und** `localFallbackService` (Transformers.js) — alle drei wirklich an allen Call-Sites verdrahtet.
-- Workers (`workers/virality.worker.ts`) korrekt registriert + `terminate()` on unmount + `OffscreenCanvas`-Fallback.
+**Strengths of the architecture:**
+- The root-level SPA (no `src/`) is consistent throughout.
+- Hash routing (`createHashRouter`) and the `404.html` fallback for GitHub Pages are implemented correctly.
+- A clearly enforced **service boundary** for AI: not a single `@google/genai` import in `components/` or `store/slices/` (verified).
+- Five `manualChunks` (`vendor-react`, `-ai`, `-charts`, `-icons`, `-pdf`) are clean.
+- A separate `aiGuardService` (prompt injection detection + DOMPurify) **and** `aiCostService` (rate limit + cost tracking) **and** `localFallbackService` (Transformers.js), all three really wired at every call site.
+- Workers (`workers/virality.worker.ts`) registered correctly, with `terminate()` on unmount and an `OffscreenCanvas` fallback.
 
-**Architektur-Schwächen / Drift:**
-- **Doppelter `DEFAULT_MODELS['gemini'] = 'gemini-3.1-flash'`** in `aiProviderService.ts:41` und `geminiService.ts:116` — Single-Source-of-Truth verletzt; bei Modell-Bump auf 3.2 muss man in zwei Files editieren.
-- **Hash-Routes ohne Auth/Consent-Guard** (siehe Sektion 4).
-- **`tsconfig.json`** hat `skipLibCheck: true` (Z. 12), `noUnusedLocals: false` (Z. 30), `noUnusedParameters: false` (Z. 31) — drei Lockerungen, die für ein 2.0.0-Release sehr großzügig sind.
-- **`build.target: 'esnext'`** in `vite.config.ts:201` — auf altem Hardware-Pool (Chrome <115, Safari <16) potenziell brüchig; Lighthouse-Profile testet nur Desktop.
+**Weaknesses and drift of the architecture:**
+- **Duplicate `DEFAULT_MODELS['gemini'] = 'gemini-3.1-flash'`** in `aiProviderService.ts:41` and `geminiService.ts:116`: violates the single source of truth; a model bump to 3.2 needs edits in two files.
+- **Hash routes without an auth or consent guard** (see section 4).
+- **`tsconfig.json`** has `skipLibCheck: true` (line 12), `noUnusedLocals: false` (line 30), `noUnusedParameters: false` (line 31): three relaxations that are very generous for a 2.0.0 release.
+- **`build.target: 'esnext'`** in `vite.config.ts:201`: potentially brittle on older hardware (Chrome <115, Safari <16); the Lighthouse profile tests only desktop.
 
 ---
 
-## 4. Security & Privacy Deep Audit
+## 4. Deep audit of security and privacy
 
-**Reihenfolge: kritischste Stelle zuerst.**
+**Order: the most critical place first.**
 
-### 4.1 [P0] Age-Gate / Privacy-Consent ist **nicht erzwungen**
-- `hasSeenOnboarding` aus `settings.config` wird laut Grep **nur** in `components/Layout.tsx:235,249` gelesen, dort nur zum Verstecken des „WhatsNew"-Banners.
-- `App.tsx:58-150` definiert die Routes ohne jeglichen `<ProtectedRoute>`/Guard.
-- Bypass-Pfade:
-  1. Direkte URL `/#/dangerous` öffnet die DangerousNarratives-Seite ohne Onboarding.
-  2. Redux-DevTools → `dispatch({type:'settings/completeOnboarding'})` → Gate weg.
-  3. IndexedDB manuell setzen (LocalStorage hat hier ohnehin keine Wirkung — gut).
-- **Compliance-Risiko:** README + OnboardingTour deklarieren explizit „Mandatory age-gate (16+) — cannot be skipped" — aktuell ist dieser Anspruch **nicht erfüllt**.
+### 4.1 [P0] The age gate and privacy consent are **not enforced**
+- According to grep, `hasSeenOnboarding` from `settings.config` is read **only** in `components/Layout.tsx:235,249`, and there only to hide the "What's new" banner.
+- `App.tsx:58-150` defines the routes without any `<ProtectedRoute>` or guard.
+- Bypass paths:
+  1. The direct URL `/#/dangerous` opens the DangerousNarratives page without the onboarding.
+  2. Redux DevTools → `dispatch({type:'settings/completeOnboarding'})` → the gate is gone.
+  3. Set IndexedDB by hand (localStorage has no effect here anyway, which is good).
+- **Compliance risk:** the README and the OnboardingTour explicitly declare "Mandatory age-gate (16+) — cannot be skipped"; this claim is currently **not fulfilled**.
 
 ### 4.2 [P0] CSP `style-src 'unsafe-inline'`
-- `vite.config.ts:21`. Tailwind 4 produziert externe Stylesheets — `'unsafe-inline'` ist hier wahrscheinlich aus Legacy-Gründen drin und kann entfernt werden, sobald verifiziert ist, dass kein Komponenten-`style={...}`-Inline-Style aktiv ist.
-- `script-src` ist sauber (`'self'` only). Keine `dangerouslySetInnerHTML`/`innerHTML`-Treffer in `components/`/`services/`.
+- `vite.config.ts:21`. Tailwind 4 produces external stylesheets; `'unsafe-inline'` is probably there for legacy reasons and can be removed once it is verified that no inline `style={...}` of a component is active.
+- `script-src` is clean (`'self'` only). No `dangerouslySetInnerHTML` or `innerHTML` matches in `components/` or `services/`.
 
-### 4.3 [P0] AIDisclaimer-Lücken
-Verifiziert per `grep -rln AIDisclaimer components/`:
+### 4.3 [P0] Gaps in AIDisclaimer
+Verified with `grep -rln AIDisclaimer components/`:
 - ✅ `TheoryDetail.tsx`, `SatireGenerator.tsx`, `DebunkChat.tsx`
-- ❌ **Fehlt** in: `FactCheckWizard.tsx`, `MyAnalyses.tsx`, `ViralAnalysis.tsx`, `MediaDetail.tsx`
+- ❌ **Missing** in: `FactCheckWizard.tsx`, `MyAnalyses.tsx`, `ViralAnalysis.tsx`, `MediaDetail.tsx`
 
-### 4.4 [P2] Crypto: AES-256-GCM-Implementierung in `services/secureApiKeyService.ts`
-- AEAD korrekt: 12-Byte-IV via `crypto.getRandomValues`, frischer IV pro `setApiKey`-Call, SHA-256-Integritäts-HMAC bindet den Wrapping-Key.
-- **Eine Schwäche:** Decrypt-Mismatch wird per `return null` still verschluckt. Forensisch unschön (kein Unterschied zwischen „korrupt" und „getampered"), aber kein Exploit-Pfad.
+### 4.4 [P2] Crypto: the AES-256-GCM implementation in `services/secureApiKeyService.ts`
+- AEAD correct: a 12-byte IV through `crypto.getRandomValues`, a fresh IV per `setApiKey` call, a SHA-256 integrity HMAC binds the wrapping key.
+- **One weakness:** a decryption mismatch is swallowed silently with `return null`. Forensically unfortunate (no difference between "corrupt" and "tampered"), but no exploit path.
 
-### 4.5 [P3] Cost-Tracking-Datenleck (gering)
-- `services/aiCostService.ts:179,185-186,196,203` legt Cost-Entries (`{provider, model, endpoint, …}`) in `localStorage`/`sessionStorage`. Kein API-Key-Leak, aber **Provider-Fingerprinting** möglich (XSS-post-Compromise). Akzeptabel; idealerweise Session-only.
+### 4.5 [P3] Data leak through cost tracking (minor)
+- `services/aiCostService.ts:179,185-186,196,203` stores cost entries (`{provider, model, endpoint, …}`) in `localStorage`/`sessionStorage`. No API key leaks, but **provider fingerprinting** is possible (after an XSS compromise). Acceptable; ideally session-only.
 
-### 4.6 [P3] `@xenova/transformers` Modell-Download
-- ~200 MB ONNX-Models bei erstem Fallback-Trigger, kein User-Warning, kein Progress-Bar. Auf Low-End/Metered-Connection echter UX-Killer.
+### 4.6 [P3] Model download of `@xenova/transformers`
+- About 200 MB of ONNX models on the first fallback, with no warning and no progress bar. A real UX killer on low-end devices or metered connections.
 
-### 4.7 GH-Actions
-- Keine PR-from-Fork-Builds mit Secrets, alle Action-Pins auf `@v4`/`@v6`, Permissions narrow gesetzt. **Sauber.**
+### 4.7 GitHub Actions
+- No builds of pull requests from forks with secrets, all actions pinned to `@v4`/`@v6`, narrow permissions. **Clean.**
 
 ---
 
-## 5. Performance & Low-End-Optimierung Audit
+## 5. Audit of performance and low-end optimization
 
-| Befund | Datei | Severity | Low-End-Impact |
+| Finding | File | Severity | Impact on low-end devices |
 |---|---|---|---|
-| `build.target: 'esnext'` zwingt evergreen-Browser | `vite.config.ts:201` | P1 | hoch |
-| `vendor-pdf` (~250 KB) lädt eager statt lazy | `vite.config.ts:226–231` | P1 | mittel |
-| `vendor-charts` (~380 KB) lädt eager | dito | P1 | mittel |
-| `chunkSizeWarningLimit: 400` zu lasch — verbirgt Bloat | `vite.config.ts` | P2 | niedrig |
-| `@xenova/transformers` ohne Progress-UI | `services/localFallbackService.ts:65–70` | P1 | hoch |
-| Brotli-Compression in `nginx.conf` fehlt (nur gzip) | `nginx.conf:14–24` | P2 | mittel |
-| Lighthouse-CI **desktop-only**, kein Throttling | `lighthouserc.json` | P1 | hoch |
-| Kein Mobile-Profil im Lighthouse-Run | dito | P1 | hoch |
-| `redux-undo` Limit 50 Frames für Simulation | `store/store.ts` | P3 | niedrig |
-| Visualizer-Output (`bundle-stats.html`) immer generiert | `vite.config.ts:76–81` | P3 | vernachlässigbar |
-| Workers korrekt mobile-throttled (100 vs. 300 Agents) | `workers/virality.worker.ts:54,91` | ✅ | ✅ |
+| `build.target: 'esnext'` forces evergreen browsers | `vite.config.ts:201` | P1 | high |
+| `vendor-pdf` (~250 KB) loads eagerly instead of lazily | `vite.config.ts:226–231` | P1 | medium |
+| `vendor-charts` (~380 KB) loads eagerly | same | P1 | medium |
+| `chunkSizeWarningLimit: 400` too lax; hides bloat | `vite.config.ts` | P2 | low |
+| `@xenova/transformers` without a progress UI | `services/localFallbackService.ts:65–70` | P1 | high |
+| Brotli compression missing in `nginx.conf` (gzip only) | `nginx.conf:14–24` | P2 | medium |
+| Lighthouse CI **desktop only**, no throttling | `lighthouserc.json` | P1 | high |
+| No mobile profile in the Lighthouse run | same | P1 | high |
+| `redux-undo` limit of 50 frames for the simulation | `store/store.ts` | P3 | low |
+| Visualizer output (`bundle-stats.html`) always generated | `vite.config.ts:76–81` | P3 | negligible |
+| Workers correctly throttled on mobile (100 vs. 300 agents) | `workers/virality.worker.ts:54,91` | ✅ | ✅ |
 
-**Bundle-Reality-Check (verifiziert via Build 2026-05-08):**
+**Bundle reality check (verified by the build of 2026-05-08):**
 - `vendor-react` 733.81 KB / 213.00 KB gz
 - `vendor-ai` 372.71 KB / 81.35 KB gz
 - `vendor-charts` 79.49 KB / 27.27 KB gz
@@ -171,304 +175,304 @@ Verifiziert per `grep -rln AIDisclaimer components/`:
 - `vendor-transformers` 821.93 KB / 199.79 KB gz
 - `index` 384.11 KB / 125.50 KB gz
 
-Sieben Chunks > 400 KB minified — aktuelles `chunkSizeWarningLimit: 400` warnt entsprechend; PDF und Transformers sollten lazy geladen werden (siehe P1-Tasks 7).
+Seven chunks above 400 KB minified; the current `chunkSizeWarningLimit: 400` warns accordingly. PDF and Transformers should load lazily (see P1 task 7).
 
 ---
 
-## 6. Testing, CI/CD & DevOps Review
+## 6. Review of testing, CI/CD and DevOps
 
-**Test-Surface (verifiziert):**
-- Unit-Tests: 15 Files, ~1.964 Zeilen, gut auf `store/`, `utils/`, mittel auf `services/`, schwach auf `components/` (nur `ErrorBoundary`).
-- E2E: `e2e/app.spec.ts` (~467 Zeilen) — solider Smoke-Test (Onboarding, Navigation, Offline, A11y-Landmarks). **Kein AI-Mocking** → CI ist von API-Quoten oder Live-Keys abhängig.
-- README spricht von „215 Unit + 35 E2E" — passt zu Zeilenanzahl, exakte Test-Counts wurden nicht enumeriert.
+**Test surface (verified):**
+- Unit tests: 15 files, ~1,964 lines; good on `store/` and `utils/`, medium on `services/`, weak on `components/` (only `ErrorBoundary`).
+- E2E: `e2e/app.spec.ts` (~467 lines), a solid smoke test (onboarding, navigation, offline, accessibility landmarks). **No AI mocking**, so CI depends on API quotas or live keys.
+- The README speaks of "215 unit + 35 E2E"; that matches the number of lines, but the exact test counts were not enumerated.
 
-**CI-Workflows:**
-- `ci-cd.yml`: lint (max-warnings 300!) → typecheck (`continue-on-error`) → tests → build → Lighthouse (`continue-on-error`) → Deploy (main only).
-- `e2e.yml`: separater Workflow mit Playwright-Local-CLI (kein Playwright Cloud).
-- `tauri.yml`: Tag-Trigger `v*`, 4er-Matrix (Linux/macOS×2/Windows), `tauri-action@v0`.
-- `codeql.yml`: weekly + push/PR.
-- `dependabot.yml` aktiv.
+**CI workflows:**
+- `ci-cd.yml`: lint (max-warnings 300!) → typecheck (`continue-on-error`) → tests → build → Lighthouse (`continue-on-error`) → deploy (main only).
+- `e2e.yml`: a separate workflow with the local Playwright CLI (no Playwright Cloud).
+- `tauri.yml`: tag trigger `v*`, a matrix of 4 (Linux, macOS ×2, Windows), `tauri-action@v0`.
+- `codeql.yml`: weekly and on push and pull requests.
+- `dependabot.yml` active.
 
-**Schwachstellen:**
-- **`pnpm/action-setup@v6` ohne Version-Pin** — pnpm-Version wird aus `packageManager` gezogen, aber Action selbst ist nicht hard-gepinnt. Niedriges Supply-Chain-Risiko, aber nicht best-practice.
-- **`continue-on-error: true`** auf Typecheck und Lighthouse → grüne CI bei roten Audits. Verschleiert Regressions.
-- **`--max-warnings 300`** ist **viel zu lasch** für ein 2.0.0-Release; Refactor-Commit `dfe5481` titelt sogar „zero warnings". Setting steht im Widerspruch zur Commit-Message.
+**Weaknesses:**
+- **`pnpm/action-setup@v6` without a version pin**: the pnpm version comes from `packageManager`, but the action itself is not pinned hard. A low supply-chain risk, but not best practice.
+- **`continue-on-error: true`** on typecheck and Lighthouse → green CI with red audits. It hides regressions.
+- **`--max-warnings 300`** is **far too lax** for a 2.0.0 release; the refactoring commit `dfe5481` is even titled "zero warnings". The setting contradicts the commit message.
 
 ---
 
-## 7. Code Quality, Maintainability & Technical Debt
+## 7. Code quality, maintainability and technical debt
 
-| Befund | Severity |
+| Finding | Severity |
 |---|---|
 | `tsconfig.json: skipLibCheck: true, noUnusedLocals/Parameters: false, allowJs: true` | P2 |
-| ESLint `--max-warnings 300` widerspricht „zero warnings"-Refactor | P1 |
-| `localFallbackService.ts` 4× `: any` (Transformers.js Pipeline-Objects, akzeptabel, aber typed wrappers fehlen) | P3 |
-| Keine `redux-persist`-Migrations trotz `version: 4` auf `theory_data` und `version: 2` auf `root_settings` | ~~**P0**~~ ✅ Done 2026-05-08 |
-| `satire` Slice nicht in irgendeinem `persistConfig` whitelisted, aber `dbService.saveSatire()` wird gerufen → Doppelt-Buchhaltung | ~~**P0**~~ ✅ Done 2026-05-08 |
-| `ui.activeFileId`, `settings.activeTab` nicht persistiert → UX-Continuity bricht bei Reload | P2 |
-| Zwei Quellen für `DEFAULT_MODELS['gemini']` | P2 |
-| Keine `TODO`/`FIXME`/`HACK`-Marker im Code (sauber) | ✅ |
+| ESLint `--max-warnings 300` contradicts the "zero warnings" refactoring | P1 |
+| `localFallbackService.ts` 4× `: any` (Transformers.js pipeline objects; acceptable, but typed wrappers are missing) | P3 |
+| No `redux-persist` migrations despite `version: 4` on `theory_data` and `version: 2` on `root_settings` | ~~**P0**~~ ✅ Done 2026-05-08 |
+| The `satire` slice is not whitelisted in any `persistConfig`, but `dbService.saveSatire()` is called → double bookkeeping | ~~**P0**~~ ✅ Done 2026-05-08 |
+| `ui.activeFileId`, `settings.activeTab` not persisted → UX continuity breaks on reload | P2 |
+| Two sources for `DEFAULT_MODELS['gemini']` | P2 |
+| No `TODO`/`FIXME`/`HACK` markers in the code (clean) | ✅ |
 
-**Tech-Debt-Hotspots:**
-1. `store/store.ts` — Persist-Logik braucht Migrations + `satirePersistConfig`. ✅ Done.
-2. `vite.config.ts` — `build.target` + `chunkSizeWarningLimit` + Lazy-Imports für PDF/Charts.
-3. `App.tsx` / `components/Layout.tsx` — Route-Guard für Onboarding-Consent. ✅ Done (`ConsentGuard.tsx`).
+**Hotspots of technical debt:**
+1. `store/store.ts` — the persistence logic needs migrations and `satirePersistConfig`. ✅ Done.
+2. `vite.config.ts` — `build.target`, `chunkSizeWarningLimit` and lazy imports for PDF and charts.
+3. `App.tsx` / `components/Layout.tsx` — a route guard for the onboarding consent. ✅ Done (`ConsentGuard.tsx`).
 
 ---
 
-## 8. Feature-Completeness & UX Review
+## 8. Review of feature completeness and UX
 
-| Feature | Zustand | Anmerkung |
+| Feature | State | Note |
 |---|---|---|
-| **Dr. Veritas Chat** (`DebunkChat.tsx`) | ✅ funktional, Streaming, mit `AIDisclaimer` | Component-Tests fehlen komplett |
-| **Virality-Simulation** (`ViralAnalysis.tsx` + Worker) | ✅ Web-Worker, OffscreenCanvas, Mobile-Throttling, Undo/Redo | ~~AIDisclaimer fehlt~~ ✅ Done |
-| **Satire Lab** (`SatireGenerator.tsx`) | ✅ AIDisclaimer vorhanden | ~~State persistiert nicht~~ ✅ Done |
-| **Fact-Check Wizard** (`FactCheckWizard.tsx`) | ✅ funktional, PDF-Export | ~~AIDisclaimer fehlt~~ ✅ Done |
-| **MyAnalyses** (Verlauf) | ✅ | ~~AIDisclaimer fehlt~~ ✅ Done |
-| **Theory Editor / 200+ Theories** | ✅ Dual-Lang Adapter, EN/DE, Favorites | sauber |
-| **Media Library / Authors** | ✅ 100+ Quellen, Bias-Klassifikation | sauber |
-| **Onboarding (Age 16+, Privacy)** | ~~⚠ UI-Level only~~ ✅ Router-Guard aktiv | siehe 4.1 |
-| **PWA / Offline** | ✅ Workbox, manifest, share target, file handlers | Manifest hat keinen `CACHE_SUFFIX` — Cache-Bust bei Reinstall riskant |
-| **Tauri-Desktop-Build** | ✅ wired, Tag-trigger | nicht im normalen CI-Run mitgetestet |
-| **i18n (EN/DE)** | ✅ in `utils/translations.ts` zentralisiert | kein Lint für fehlende Keys |
-| **A11y** | ✅ Skip-Link, ARIA-Roles, `prefers-reduced-motion`, `:focus-visible` | E2E hat A11y-Smoke; keine `axe-core`-Integration |
+| **Dr. Veritas chat** (`DebunkChat.tsx`) | ✅ functional, streaming, with `AIDisclaimer` | component tests missing entirely |
+| **Virality simulation** (`ViralAnalysis.tsx` + worker) | ✅ web worker, OffscreenCanvas, mobile throttling, undo/redo | ~~AIDisclaimer missing~~ ✅ Done |
+| **Satire lab** (`SatireGenerator.tsx`) | ✅ AIDisclaimer present | ~~state not persisted~~ ✅ Done |
+| **Fact-check wizard** (`FactCheckWizard.tsx`) | ✅ functional, PDF export | ~~AIDisclaimer missing~~ ✅ Done |
+| **MyAnalyses** (history) | ✅ | ~~AIDisclaimer missing~~ ✅ Done |
+| **Theory editor / 200+ theories** | ✅ dual-language adapter, EN/DE, favorites | clean |
+| **Media library / authors** | ✅ 100+ sources, bias classification | clean |
+| **Onboarding (age 16+, privacy)** | ~~⚠ UI-level only~~ ✅ router guard active | see 4.1 |
+| **PWA / offline** | ✅ Workbox, manifest, share target, file handlers | the manifest has no `CACHE_SUFFIX`; cache busting on reinstall is risky |
+| **Tauri desktop build** | ✅ wired, tag trigger | not tested in the normal CI run |
+| **i18n (EN/DE)** | ✅ centralized in `utils/translations.ts` | no lint for missing keys |
+| **Accessibility** | ✅ skip link, ARIA roles, `prefers-reduced-motion`, `:focus-visible` | E2E has an accessibility smoke test; no `axe-core` integration |
 
 ---
 
-## 9. Dringendste & Wichtigste Maßnahmen
+## 9. Most urgent and most important measures
 
-> **Konvention:** Jede Aufgabe ist sequentiell, geduldig (2–3 min Puffer), Low-End-optimiert. Build/Install-Schritte **nie parallel**. E2E **ausschließlich Cloud-CI**.
+> **Convention:** every task is sequential, patient (2–3 min buffer), optimized for low-end hardware. Build and install steps **never in parallel**. E2E **only in cloud CI**.
 
-### P0 — Sofort (heute, Cloud-CI-first)
+### P0 — immediately (today, cloud CI first)
 
-**1. Router-Level Onboarding-Guard einbauen** ✅ Done
-- **Wo:** `App.tsx`, neuer Wrapper `<ConsentGuard>` um `<Layout />` (Z. 60–66) oder als `loader` auf der Root-Route.
-- **Logik:** Wenn `state.settings.config.hasSeenOnboarding === false` und Pfad ≠ `/onboarding`/`/privacy`, `<Navigate to="/" replace>` und `OnboardingTour` rendern.
-- **Effort:** ~30 min. **Cloud-CI only**: nach Push `e2e.yml` triggert auto.
+**1. Add a router-level onboarding guard** ✅ Done
+- **Where:** `App.tsx`, a new wrapper `<ConsentGuard>` around `<Layout />` (lines 60–66), or a `loader` on the root route.
+- **Logic:** if `state.settings.config.hasSeenOnboarding === false` and the path is not `/onboarding` or `/privacy`, `<Navigate to="/" replace>` and render `OnboardingTour`.
+- **Effort:** ~30 min. **Cloud CI only**: after the push, `e2e.yml` triggers automatically.
 
-**2. `satire`-State persistieren** ✅ Done
-- **Wo:** `store/store.ts` — neue `satirePersistConfig` mit `key: 'satire_data'`, `version: 1`, Whitelist für relevante Keys; in `combineReducers` `persistReducer(satirePersistConfig, satireReducer)` einsetzen.
-- **Effort:** ~20 min. Test: `__tests__/store/satireSlice.test.ts` erweitern um Persist-Smoke.
+**2. Persist the `satire` state** ✅ Done
+- **Where:** `store/store.ts` — a new `satirePersistConfig` with `key: 'satire_data'`, `version: 1`, a whitelist for the relevant keys; use `persistReducer(satirePersistConfig, satireReducer)` in `combineReducers`.
+- **Effort:** ~20 min. Test: extend `__tests__/store/satireSlice.test.ts` with a persistence smoke test.
 
-**3. AIDisclaimer in fehlende Komponenten einsetzen** ✅ Done
-- **Wo (4 Files):** `components/FactCheckWizard.tsx`, `components/MyAnalyses.tsx`, `components/ViralAnalysis.tsx`, `components/MediaDetail.tsx`.
-- **Pattern:** Import von `components/ui/Common.tsx`, rendering nach AI-Output-Block. Kein neuer Component-Code, nur Wiederverwendung.
-- **Effort:** ~25 min Gesamt.
+**3. Add AIDisclaimer to the missing components** ✅ Done
+- **Where (4 files):** `components/FactCheckWizard.tsx`, `components/MyAnalyses.tsx`, `components/ViralAnalysis.tsx`, `components/MediaDetail.tsx`.
+- **Pattern:** import from `components/ui/Common.tsx`, render after the AI output block. No new component code, only reuse.
+- **Effort:** ~25 min in total.
 
-**4. CSP `style-src 'unsafe-inline'` entfernen** ⏭ Verschoben → P1
-- **Wo:** `vite.config.ts:21`.
-- **Vorprüfung:** Build laufen lassen, in `dist/index.html` nach `<style>`-Inline-Blöcken oder Komponenten-`style={...}`-Attributen mit dynamischen Werten greppen. Tailwind 4 sollte alles externalisieren.
-- **Wenn Build dann ok:** Zeile zu `"style-src 'self' https://fonts.googleapis.com"` machen.
-- **Befund 2026-05-08:** Build enthält Inline-Styles (FOUC-Block, Skip-Link, `<noscript>`-Fallback, vermutlich React `style={{}}`). Refactor benötigt eigene Session — verschoben nach P1.
-- **Effort:** ~15 min + 1× Build geduldig abwarten (~90 s) — neue Schätzung mit Refactor: ~2 h.
+**4. Remove CSP `style-src 'unsafe-inline'`** ⏭ Deferred → P1
+- **Where:** `vite.config.ts:21`.
+- **Pre-check:** run the build and grep `dist/index.html` for inline `<style>` blocks or component `style={...}` attributes with dynamic values. Tailwind 4 should externalize everything.
+- **If the build is then fine:** change the line to `"style-src 'self' https://fonts.googleapis.com"`.
+- **Finding 2026-05-08:** the build contains inline styles (FOUC block, skip link, `<noscript>` fallback, probably React `style={{}}`). The refactoring needs its own session; deferred to P1.
+- **Effort:** ~15 min + 1 build waited for patiently (~90 s); new estimate with the refactoring: ~2 h.
 
-**5. `redux-persist`-Migrations einführen** ✅ Done
-- **Wo:** `store/store.ts` — `createMigrate`-Manifests pro Slice (Identity-Baselines als Scaffolding).
+**5. Introduce `redux-persist` migrations** ✅ Done
+- **Where:** `store/store.ts` — `createMigrate` manifests per slice (identity baselines as scaffolding).
 - **Effort:** ~45 min.
 
-### P1 — Nächste 48 h
+### P1 — next 48 h
 
-**6. ESLint `--max-warnings` auf 0**
-- **Wo:** `package.json:29` — `"lint": "eslint . --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0"`
-- **Pre-Step:** `pnpm run lint` lokal ausführen, alle Warnings adressieren oder ESLint-Disable-Comment mit Grund.
-- **Cloud-CI only**: dann CI grün.
+**6. ESLint `--max-warnings` to 0**
+- **Where:** `package.json:29` — `"lint": "eslint . --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0"`
+- **Pre-step:** run `pnpm run lint` locally; fix all warnings or add an ESLint disable comment with a reason.
+- **Cloud CI only**: then CI is green.
 
-**7. Lazy-Loading für `vendor-pdf` & `vendor-charts`**
-- **Wo:** `components/TheoryEditor.tsx`, `components/MediaDetail.tsx` (jspdf/html2canvas) und `components/DangerousNarratives.tsx` (recharts) — Imports auf `await import()` umstellen.
-- **Effort:** ~40 min + Bundle-Reanalyse.
+**7. Lazy loading for `vendor-pdf` and `vendor-charts`**
+- **Where:** `components/TheoryEditor.tsx`, `components/MediaDetail.tsx` (jspdf, html2canvas) and `components/DangerousNarratives.tsx` (recharts); change the imports to `await import()`.
+- **Effort:** ~40 min + a new bundle analysis.
 
 **8. `build.target: 'es2020'`**
-- **Wo:** `vite.config.ts:201`. Für Low-End/ältere Browser-Compat.
-- Build-Größe steigt ~3–5 %, akzeptabel.
+- **Where:** `vite.config.ts:201`. For compatibility with low-end and older browsers.
+- The build grows by ~3–5 %, acceptable.
 
-**9. Lighthouse Mobile-Profil + Throttling**
-- **Wo:** `lighthouserc.json` — neue `settings.preset: 'mobile'`, `cpuSlowdownMultiplier: 4`, `throttling.cpuSlowdownMultiplier: 4`.
-- **Effort:** ~15 min + Cloud-CI-Run.
+**9. Lighthouse mobile profile and throttling**
+- **Where:** `lighthouserc.json` — a new `settings.preset: 'mobile'`, `cpuSlowdownMultiplier: 4`, `throttling.cpuSlowdownMultiplier: 4`.
+- **Effort:** ~15 min + a cloud CI run.
 
-**10. Single-Source `DEFAULT_MODELS`**
-- **Wo:** Konstante in `config/system.ts` (oder neue `config/aiModels.ts`) zentralisieren, in `aiProviderService.ts` und `geminiService.ts` importieren.
+**10. Single-source `DEFAULT_MODELS`**
+- **Where:** centralize the constant in `config/system.ts` (or a new `config/aiModels.ts`) and import it in `aiProviderService.ts` and `geminiService.ts`.
 - **Effort:** ~20 min.
 
 **11. Typecheck `continue-on-error: false`**
-- **Wo:** `.github/workflows/ci-cd.yml`. Sobald Lint auf 0 ist, sollte Typecheck blocking sein.
+- **Where:** `.github/workflows/ci-cd.yml`. Once lint is at 0, the typecheck should block.
 
-**11b. CSP `style-src 'unsafe-inline'` entfernen** (verschoben aus P0)
-- **Pre-Refactor:**
-  - FOUC-Style aus `index.html` → externe `styles/fouc.css` oder per `nonce` ausliefern.
-  - `style="scroll-margin-top: 0"` am Skip-Link → Tailwind-Utility (`scroll-mt-0`).
-  - `<noscript>`-Style → eigene CSS-Klasse.
-  - Component-Sweep: `grep -rn 'style={{' components/` und prüfen, ob jeder Treffer entfernbar ist.
-- **Anschließend:** Zeile in `vite.config.ts:21` zu `"style-src 'self' https://fonts.googleapis.com"`. Optional `nonce`-basierte CSP (vite-plugin-pwa unterstützt das).
+**11b. Remove CSP `style-src 'unsafe-inline'`** (deferred from P0)
+- **Pre-refactoring:**
+  - FOUC style from `index.html` → an external `styles/fouc.css`, or delivered with a `nonce`.
+  - `style="scroll-margin-top: 0"` on the skip link → a Tailwind utility (`scroll-mt-0`).
+  - `<noscript>` style → its own CSS class.
+  - Component sweep: `grep -rn 'style={{' components/` and check whether each match can be removed.
+- **Afterwards:** change the line in `vite.config.ts:21` to `"style-src 'self' https://fonts.googleapis.com"`. Optionally a CSP based on a `nonce` (vite-plugin-pwa supports it).
 
-### P2 — Diese Woche
+### P2 — this week
 
-**12. Persist `ui.activeFileId`, `settings.activeTab`**
-- Whitelist in `uiPersistConfig` und `rootPersistConfig.config` erweitern. Migration v3 anlegen.
+**12. Persist `ui.activeFileId` and `settings.activeTab`**
+- Extend the whitelist in `uiPersistConfig` and `rootPersistConfig.config`. Add migration v3.
 
-**13. Component-Tests** für `DebunkChat`, `Settings`, `TheoryDetail` (Streaming, Provider-Switch, Cache).
+**13. Component tests** for `DebunkChat`, `Settings`, `TheoryDetail` (streaming, switching providers, cache).
 
-**14. E2E AI-Mocking** mit Playwright `route.fulfill()` für `https://generativelanguage.googleapis.com` etc. → CI ohne Live-Keys.
+**14. E2E AI mocking** with Playwright `route.fulfill()` for `https://generativelanguage.googleapis.com` etc. → CI without live keys.
 
-**15. Brotli in `nginx.conf`** — `brotli on; brotli_comp_level 6; brotli_types …;`. Module-Load im Image prüfen.
+**15. Brotli in `nginx.conf`** — `brotli on; brotli_comp_level 6; brotli_types …;`. Check that the module loads in the image.
 
-**16. `chunkSizeWarningLimit: 250`** — strenger.
+**16. `chunkSizeWarningLimit: 250`** — stricter.
 
-**17. Transformers.js Progress-UI** — `localFallbackService.ts` `progressHandler` an Toast/Dialog anbinden, Datenmenge anzeigen, „first download is ~200 MB on WiFi recommended".
+**17. Progress UI for Transformers.js** — connect the `progressHandler` of `localFallbackService.ts` to a toast or dialog, show the data volume, "the first download is ~200 MB, Wi-Fi recommended".
 
-**18. `tsconfig.json`** härten: `noUnusedLocals: true`, `noUnusedParameters: true`, `skipLibCheck: false` (wenn Lib-Errors überschaubar).
+**18. Harden `tsconfig.json`**: `noUnusedLocals: true`, `noUnusedParameters: true`, `skipLibCheck: false` (if the library errors are manageable).
 
-### P3 — Nice-to-Have
+### P3 — nice to have
 
-**19.** AES-Decrypt-Failure-Logging differenzieren (corrupt vs. getampered).
-**20.** `axe-core`-A11y in E2E.
-**21.** `pnpm/action-setup@v6` durch `@v6` Tag mit Commit-SHA-Pin ersetzen.
-**22.** `404.html` Base-Path über Build-Time-Plugin templaten (statt Hard-Code).
-**23.** Cost-Tracking-Storage auf `sessionStorage`-only umstellen.
-**24.** `redux-undo` Limit auf 30 für Simulation senken (RAM-Footprint Low-End).
+**19.** Differentiate the logging of AES decryption failures (corrupt vs. tampered).
+**20.** `axe-core` accessibility checks in E2E.
+**21.** Replace `pnpm/action-setup@v6` by the `@v6` tag with a pin to the commit SHA.
+**22.** Template the base path of `404.html` with a build-time plugin (instead of hard-coding it).
+**23.** Move the cost-tracking storage to `sessionStorage` only.
+**24.** Lower the `redux-undo` limit to 30 for the simulation (memory footprint on low-end devices).
 
 ---
 
-## 10. Vollständiger Umsetzungs-Masterplan (sequentiell, Low-End-tauglich)
+## 10. Complete implementation master plan (sequential, suitable for low-end hardware)
 
-> **Goldene Regel:** Eine Aufgabe pro Schritt. Nach jedem Build/Install **2–3 min Puffer**, nicht von „hängt" ausgehen. Keine parallelen `pnpm`-Runs. Niemals lokal Playwright. Befehle exakt so kopierbar.
+> **Golden rule:** one task per step. After every build or install, **a 2–3 min buffer**; do not assume it hangs. No parallel `pnpm` runs. Never Playwright locally. The commands can be copied exactly.
 
 ```bash
-# === Vorbereitung (einmalig, Low-End ok) ===
+# === Preparation (once, fine on low-end hardware) ===
 pnpm install --frozen-lockfile --prefer-offline
-# ⏳ geduldig abwarten — pnpm v11 + minimumReleaseAge kann beim ersten Lauf 2–4 min brauchen.
-# Wenn fertig: KEIN background, KEIN parallel.
+# ⏳ wait patiently — pnpm v11 with minimumReleaseAge can take 2–4 min on the first run.
+# When done: NO background, NO parallel runs.
 
 pnpm run typecheck
-# ⏳ ~30–60 s. Snapshot der baseline-errors aufnehmen.
+# ⏳ ~30–60 s. Record a snapshot of the baseline errors.
 
 pnpm run lint
-# ⏳ ~20–40 s. Aktuelle Warning-Count notieren (Erwartung: < 300, Ziel: 0).
+# ⏳ ~20–40 s. Note the current number of warnings (expected: < 300, target: 0).
 
-# === P0-Block (sofort) ===
+# === P0 block (immediately) ===
 
-# 1. ConsentGuard in App.tsx einbauen
-#    Editor: components/ConsentGuard.tsx (neu) + App.tsx (Wrapper)
+# 1. Add ConsentGuard to App.tsx
+#    Editor: components/ConsentGuard.tsx (new) + App.tsx (wrapper)
 pnpm run typecheck && pnpm run lint
-# ⏳ je ~30 s
+# ⏳ ~30 s each
 
 # 2. satirePersistConfig in store/store.ts
 pnpm run test:ci -- store/
-# ⏳ ~30–60 s, sequentiell
+# ⏳ ~30–60 s, sequential
 
-# 3. AIDisclaimer in 4 Komponenten
-#    Pure JSX-Änderung, kein neuer Code
+# 3. AIDisclaimer in 4 components
+#    Pure JSX change, no new code
 pnpm run typecheck
 
-# 4. CSP unsafe-inline entfernen — VORHER Build prüfen
+# 4. Remove CSP unsafe-inline — check the build FIRST
 pnpm run build
-# ⏳ 90–180 s, GEDULDIG. Output in dist/ inspizieren:
-#    grep -r "<style" dist/index.html  →  sollte leer sein
+# ⏳ 90–180 s, PATIENTLY. Inspect the output in dist/:
+#    grep -r "<style" dist/index.html  →  should be empty
 
-# 5. store/migrations.ts anlegen
+# 5. Create store/migrations.ts
 pnpm run test:ci -- store/
 
-# === Cloud-CI-Push für E2E ===
+# === Cloud CI push for E2E ===
 git add -A
 git commit -m "fix(security,state): consent-guard, satire persist, AIDisclaimer, CSP, migrations"
 git push origin main
-# ⏳ GitHub Actions e2e.yml + ci-cd.yml triggert AUTOMATISCH.
-# LOKAL NICHTS WEITER TUN. Cloud-CI übernimmt Playwright + Lighthouse.
+# ⏳ GitHub Actions e2e.yml + ci-cd.yml trigger AUTOMATICALLY.
+# DO NOTHING MORE LOCALLY. Cloud CI takes over Playwright and Lighthouse.
 
-# === P1-Block (nach grünem CI-Run) ===
+# === P1 block (after a green CI run) ===
 
 # 6. ESLint max-warnings 0
-#    Lint-Fix-Loop:
+#    Lint fix loop:
 pnpm run lint:fix
-pnpm run lint  # Verbleibende Warnings manuell fixen
+pnpm run lint  # fix the remaining warnings by hand
 # Edit package.json:29 → "--max-warnings 0"
 
-# 7. Lazy-Imports für PDF/Charts (3 Komponenten)
+# 7. Lazy imports for PDF and charts (3 components)
 pnpm run build
-# ⏳ 90–180 s. Bundle-Stats in dist/bundle-stats.html prüfen.
-# vendor-pdf und vendor-charts sollten NICHT mehr im first-load-graph sein.
+# ⏳ 90–180 s. Check the bundle stats in dist/bundle-stats.html.
+# vendor-pdf and vendor-charts should NO LONGER be in the first-load graph.
 
 # 8. build.target → es2020
 #    Edit vite.config.ts:201
 pnpm run build
 
-# 9. Lighthouse Mobile-Profil
+# 9. Lighthouse mobile profile
 #    Edit lighthouserc.json
-# (kein lokaler Lighthouse-Run — Cloud-CI prüft)
+# (no local Lighthouse run — cloud CI checks)
 
-# 10. DEFAULT_MODELS zentralisieren
+# 10. Centralize DEFAULT_MODELS
 pnpm run typecheck && pnpm run test:ci -- services/
 
-# 11. ci-cd.yml typecheck strict
+# 11. ci-cd.yml strict typecheck
 #    Edit .github/workflows/ci-cd.yml: typecheck step continue-on-error: false
 
 git add -A
 git commit -m "perf,chore: lazy chunks, es2020, mobile lighthouse, single-source models, strict typecheck"
 git push origin main
-# ⏳ Cloud-CI prüft alles.
+# ⏳ Cloud CI checks everything.
 
-# === P2-Block (verteilt über die Woche, je 1–2 Tasks/Tag) ===
-# Pro Task: 1 Edit-Round → typecheck → unit-tests → commit → push → CI.
+# === P2 block (spread over the week, 1–2 tasks per day) ===
+# Per task: 1 edit round → typecheck → unit tests → commit → push → CI.
 ```
 
-**Zeitschätzung Low-End-Hardware:**
-- P0-Block: ~2.5 h Edit-Zeit + 3× Build (~9 min) + 1 CI-Run ⇒ **realistisch heute machbar**.
-- P1-Block: ~2 h Edit-Zeit + 4× Build (~12 min) + 1 CI-Run ⇒ **~48 h-Window passt**.
-- P2-Block: ~6 h gestreckt ⇒ **~1 Woche**.
+**Time estimate on low-end hardware:**
+- P0 block: ~2.5 h of editing + 3 builds (~9 min) + 1 CI run ⇒ **realistic today**.
+- P1 block: ~2 h of editing + 4 builds (~12 min) + 1 CI run ⇒ **fits a ~48 h window**.
+- P2 block: ~6 h spread out ⇒ **~1 week**.
 
-**Wartezeit-Heuristik:** `pnpm install` 2–4 min · `pnpm run build` 1.5–3 min (real gemessen 4–6 min auf Low-End) · `pnpm run test:ci` 30–90 s · `pnpm run typecheck` 30–60 s. **Kein Hängen vermuten unter 5 min.**
-
----
-
-## 11. Zusätzliche Empfehlungen & Nice-to-Haves (nach P2)
-
-- **Bundle-Budget Tightening:** `chunkSizeWarningLimit: 200` und im CI-Step ein „bundle-watcher" der bei +10 % First-Load-Bytes failed.
-- **`SubresourceIntegrity`** für Google-Fonts-CDN (CSP erlaubt `fonts.googleapis.com` — SRI würde Tampering catchen).
-- **OAuth-Provider-Sanity:** Anthropic/xAI-Key-Validierung kann zusätzlich ein Test-Ping schicken (mit Cost-Tracker = $0), damit User früh erfährt, ob Key tatsächlich funktioniert.
-- **Storybook** für `components/ui/Common.tsx` — bei wachsender Primitives-Liste lohnt es sich.
-- **Dependabot-Group-Rules** in `.github/dependabot.yml` (z. B. „all-react", „all-eslint") gegen PR-Spam.
-- **`@axe-core/playwright`** in E2E für automatisierte A11y-Audits.
-- **Tauri-Build im Standard-CI** (nicht nur Tag-trigger) — early-warning für Cargo-Build-Brüche.
-- **Web-Vitals-Telemetrie** lokal aufzeichnen (kein externer Tracker, nur IndexedDB-Ringbuffer) — gibt Devs Real-User-Daten ohne Privacy-Bruch.
-- **Privacy-Policy-Versionierung:** Ein `privacyPolicyAcceptedVersion` im Persist-Store, sodass Policy-Updates eine erneute Zustimmung erzwingen.
-- **`pnpm run build:analyze`** in einen GH-Actions-Comment-Bot verwandeln, der die Bundle-Diff in PRs postet.
+**Waiting-time heuristic:** `pnpm install` 2–4 min · `pnpm run build` 1.5–3 min (measured 4–6 min on low-end hardware) · `pnpm run test:ci` 30–90 s · `pnpm run typecheck` 30–60 s. **Do not assume a hang below 5 min.**
 
 ---
 
-## Verifikations-Checkliste (nach P0+P1)
+## 11. Additional recommendations and nice-to-haves (after P2)
 
-End-to-End Checks, ausschließlich in Cloud-CI auszuführen:
-
-- [ ] `e2e.yml` grün auf `main` (mocked AI Calls oder Test-API-Key in Secrets).
-- [ ] `ci-cd.yml`: Lint = 0 Warnings, Typecheck = 0 Errors, Tests = grün, Lighthouse Mobile ≥ 0.85 Performance, ≥ 0.80 PWA.
-- [ ] Manueller Pen-Test (Cloud-Browser, nicht lokal): Direkt-URL `https://qnbs.github.io/DisinfoDesk/#/dangerous` ohne vorherige Einstellung redirects zu `/` mit `OnboardingTour`.
-- [ ] DevTools-Bypass-Test: Redux-Action `settings/completeOnboarding` per DevTools dispatchen führt nicht zu zugänglichem Dangerous-Routes ohne Privacy-Accept (Guard sollte beide Flags prüfen).
-- [ ] `dist/index.html` enthält **keinen** `<style>`-Inline-Block.
-- [ ] `dist/assets/`: `vendor-pdf-*.js` und `vendor-charts-*.js` werden **nicht** vom Dashboard preloaded (Network-Tab live).
-- [x] Reload nach Satire-Generierung: Eintrag bleibt erhalten. (Persist konfiguriert, manueller End-User-Test ausstehend.)
-- [x] FactCheck/MyAnalyses/ViralAnalysis/MediaDetail: AIDisclaimer sichtbar nach AI-Output. (Code-Verifikation 2026-05-08.)
+- **Tighter bundle budget:** `chunkSizeWarningLimit: 200`, and a "bundle watcher" in a CI step that fails at +10 % first-load bytes.
+- **`SubresourceIntegrity`** for the Google Fonts CDN (the CSP allows `fonts.googleapis.com`; SRI would catch tampering).
+- **Sanity of provider keys:** the validation of Anthropic and xAI keys could also send a test ping (with the cost tracker = $0), so that users learn early whether a key works.
+- **Storybook** for `components/ui/Common.tsx`, worthwhile as the list of primitives grows.
+- **Dependabot group rules** in `.github/dependabot.yml` (for example "all-react", "all-eslint") against pull request spam.
+- **`@axe-core/playwright`** in E2E for automated accessibility audits.
+- **Tauri build in the standard CI** (not only on a tag trigger): an early warning for broken Cargo builds.
+- **Record Web Vitals telemetry locally** (no external tracker, only an IndexedDB ring buffer): real-user data for developers without a privacy breach.
+- **Versioning of the privacy policy:** a `privacyPolicyAcceptedVersion` in the persisted store, so that policy updates require consent again.
+- **Turn `pnpm run build:analyze`** into a GitHub Actions comment bot that posts the bundle diff on pull requests.
 
 ---
 
-## Kritische Dateien (Änderungs-Hotspots)
+## Verification checklist (after P0 and P1)
+
+End-to-end checks, to be run only in cloud CI:
+
+- [ ] `e2e.yml` green on `main` (mocked AI calls or a test API key in the secrets).
+- [ ] `ci-cd.yml`: lint = 0 warnings, typecheck = 0 errors, tests green, Lighthouse mobile ≥ 0.85 performance, ≥ 0.80 PWA.
+- [ ] Manual penetration test (cloud browser, not local): the direct URL `https://qnbs.github.io/DisinfoDesk/#/dangerous` without prior settings redirects to `/` with `OnboardingTour`.
+- [ ] DevTools bypass test: dispatching the Redux action `settings/completeOnboarding` through DevTools does not give access to the dangerous routes without accepting the privacy policy (the guard should check both flags).
+- [ ] `dist/index.html` contains **no** inline `<style>` block.
+- [ ] `dist/assets/`: `vendor-pdf-*.js` and `vendor-charts-*.js` are **not** preloaded by the dashboard (live network tab).
+- [x] Reload after generating satire: the entry stays. (Persistence configured; the manual end-user test is pending.)
+- [x] FactCheck, MyAnalyses, ViralAnalysis, MediaDetail: AIDisclaimer visible after AI output. (Code verification 2026-05-08.)
+
+---
+
+## Critical files (hotspots of change)
 
 - `App.tsx` — ConsentGuard
-- `store/store.ts` — satirePersistConfig + Migrations ✅
+- `store/store.ts` — satirePersistConfig + migrations ✅
 - `vite.config.ts` — CSP, build.target, chunkSizeWarningLimit
 - `components/{FactCheckWizard,MyAnalyses,ViralAnalysis,MediaDetail}.tsx` — AIDisclaimer ✅
-- `components/ConsentGuard.tsx` (neu) — Router-Guard ✅
-- `components/Layout.tsx` — ConsentGuard-Integration ✅
-- `package.json` — Lint max-warnings
-- `lighthouserc.json` — Mobile-Profil
-- `.github/workflows/ci-cd.yml` — Typecheck strict
-- `config/system.ts` (oder neu `config/aiModels.ts`) — DEFAULT_MODELS-SSoT
-- `components/{TheoryEditor,MediaDetail,DangerousNarratives}.tsx` — Lazy-Imports
+- `components/ConsentGuard.tsx` (new) — router guard ✅
+- `components/Layout.tsx` — ConsentGuard integration ✅
+- `package.json` — lint max-warnings
+- `lighthouserc.json` — mobile profile
+- `.github/workflows/ci-cd.yml` — strict typecheck
+- `config/system.ts` (or a new `config/aiModels.ts`) — single source for DEFAULT_MODELS
+- `components/{TheoryEditor,MediaDetail,DangerousNarratives}.tsx` — lazy imports
 
-**Wiederverwendbar (nicht neu schreiben):**
-- `components/ui/Common.tsx` → `AIDisclaimer` (bereits vorhanden, nur einbetten)
-- `services/aiGuardService.ts` → `sanitizeAIOutput`, DOMPurify-Wrapper (intakt)
-- `services/secureApiKeyService.ts` → `setProviderKey/getProviderKey` (intakt)
+**Reusable (do not rewrite):**
+- `components/ui/Common.tsx` → `AIDisclaimer` (already present, only embed it)
+- `services/aiGuardService.ts` → `sanitizeAIOutput`, DOMPurify wrapper (intact)
+- `services/secureApiKeyService.ts` → `setProviderKey/getProviderKey` (intact)
 - `store/hooks.ts` → `useAppSelector/useAppDispatch` (typed)
 
 ---
 
-**Audit-Ende. Keine Marketing-Phrasen. Alle Befunde direkt am Code verifiziert.**
+**End of the audit. No marketing phrases. All findings verified directly against the code.**

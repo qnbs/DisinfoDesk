@@ -28,9 +28,13 @@ describe('motion', () => {
   });
 
   // #331 renamed the navigation to sound conventional; the owner restored its names (#302).
-  it.each([['de', deNav], ['en', enNav]] as const)('keeps the original names of the navigation in %s', (_language, nav) => {
-    expect(nav.generator).toBe('Generator');
-    expect(nav.chat).toBe('Debunk-Bot');
-    expect(nav.dashboard).toBe('Dashboard');
+  const ORIGINAL = {
+    en: { archive: 'The Archive', authors: 'Author Library', chat: 'Debunk-Bot', dangerous: 'Threats', dashboard: 'Dashboard',
+      database: 'The Vault', editor: 'Theory Lab', generator: 'Generator', media: 'Media & Culture', virality: 'Virality' },
+    de: { archive: 'Das Archiv', authors: 'Autoren-Bibliothek', chat: 'Debunk-Bot', dangerous: 'Bedrohungen', dashboard: 'Dashboard',
+      database: 'Der Tresor', editor: 'Theorie-Labor', generator: 'Generator', media: 'Medien & Kultur', virality: 'Viralität' },
+  };
+  it.each([['de', deNav], ['en', enNav]] as const)('keeps the original names of the navigation in %s', (language, nav) => {
+    expect(nav).toMatchObject(ORIGINAL[language]);
   });
 });

@@ -26,6 +26,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Threats / Consequential Narratives page is a cyber-intelligence console again, backed strictly by real catalog
+  data: interactive tier count tiles, a clickable category distribution breakdown, keyword search, and tier-coloured
+  dossier cards with origin years, tags and linked-entry counts, while keeping the methodology notice, alphabetical
+  ordering and outcome-open AI prompts unchanged ([#413]).
 - The Generator's output side is a printer bay: before anything is fabricated, the chosen artifact peeks out of a lit
   slot as a silhouette (the memo with its stamp, the forum thread, the tabloid's masthead) with the chosen subject as
   its headline, and a fabrication order reads out the four choices; both change with every choice. The finished text
@@ -352,3 +356,4 @@ commits is open ([#293]).
 [#390]: https://github.com/qnbs/DisinfoDesk/pull/390
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
+[#413]: https://github.com/qnbs/DisinfoDesk/pull/413

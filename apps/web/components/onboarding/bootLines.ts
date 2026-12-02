@@ -1,4 +1,5 @@
 import type { AIProvider } from '../../types';
+import { isSecureContext } from '../../utils/security';
 
 /** `ok` and `missing` report a check of the real state; `info` reports a fact or a greeting. */
 export type BootState = 'ok' | 'missing' | 'info';
@@ -10,7 +11,10 @@ export interface BootLine {
   values?: Record<string, string | number>;
 }
 
-/** What the boot console looks at. Everything comes from the browser or the app, nothing is assumed. */
+/**
+ * What the boot console looks at. Everything comes from the browser or the app, nothing is assumed. The vault and the
+ * encryption are reported as available when the browser offers their API; the lines say so and claim no more.
+ */
 export interface BootEnvironment {
   version: string;
   secureContext: boolean;
@@ -23,7 +27,8 @@ export interface BootEnvironment {
 export function readEnvironment(version: string, theories: number, provider: AIProvider): BootEnvironment {
   return {
     version,
-    secureContext: globalThis.isSecureContext === true,
+    // The helper of the app accepts HTTPS where a WebView lacks the flag.
+    secureContext: isSecureContext(),
     localVault: typeof indexedDB !== 'undefined',
     encryption: typeof crypto !== 'undefined' && typeof crypto.subtle !== 'undefined',
     theories,

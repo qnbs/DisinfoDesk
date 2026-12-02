@@ -36,7 +36,15 @@ function useBootSequence(count: number, reduced: boolean, onDone: () => void) {
   const finished = reduced || shown >= count;
 
   useEffect(() => {
-    if (reduced) return undefined;
+    if (reduced) {
+      // Turned on while the lines are typing: show the rest now, with the time they appear, and stay complete.
+      if (shown >= count) return undefined;
+      const rest = window.setTimeout(() => {
+        setStamps((times) => [...times, ...Array.from({ length: count - times.length }, clock)]);
+        setShown(count);
+      }, 0);
+      return () => window.clearTimeout(rest);
+    }
     const timer = finished
       ? window.setTimeout(onDone, PAUSE_MS)
       : window.setTimeout(() => {
@@ -44,7 +52,7 @@ function useBootSequence(count: number, reduced: boolean, onDone: () => void) {
         setStamps((times) => [...times, clock()]);
       }, LINE_MS);
     return () => window.clearTimeout(timer);
-  }, [reduced, finished, shown, onDone]);
+  }, [reduced, finished, shown, count, onDone]);
 
   return { shown: finished ? count : shown, stamps, finished };
 }
@@ -64,7 +72,7 @@ const BootLineItem: React.FC<{ line: BootLine; stamp: string }> = ({ line: { key
 const WindowBar: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3">
+    <div className="flex shrink-0 items-center gap-2 border-b border-slate-800 px-4 py-3">
       <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-danger-red/80" />
       <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent-amber/80" />
       <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-success-green/80" />
@@ -105,12 +113,13 @@ export const BootConsole: React.FC<BootConsoleProps> = ({ onDone }) => {
       aria-modal="true"
       aria-labelledby="boot-title"
       onKeyDown={(event) => event.key === 'Escape' && onDone()}
-      className="relative w-full max-w-2xl animate-fade-in-up"
+      className="relative flex max-h-full w-full max-w-2xl animate-fade-in-up flex-col"
     >
       <div aria-hidden="true" className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-accent-cyan/25 to-accent-purple/25 opacity-60 blur-2xl" />
-      <div className="relative overflow-hidden rounded-xl border border-slate-700/60 bg-mystic-dark/90 shadow-glass-lg backdrop-blur-xl">
+      {/* The lines scroll on short screens, so that the button below stays within reach. */}
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-700/60 bg-mystic-dark/90 shadow-glass-lg backdrop-blur-xl">
         <WindowBar />
-        <div className="relative min-h-72 p-6 md:p-8">
+        <div className="relative min-h-0 flex-1 overflow-y-auto p-6 md:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_50%,rgba(0,0,0,0.3)_50%)] bg-[length:100%_4px] opacity-20" />
           <div role="log" aria-live="polite" className="relative">
             <ol className="space-y-2 font-mono text-sm leading-relaxed">
@@ -119,7 +128,7 @@ export const BootConsole: React.FC<BootConsoleProps> = ({ onDone }) => {
             </ol>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-4 py-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-4 py-3">
           <p className="font-mono text-[11px] uppercase tracking-widest text-slate-400">
             {t('onboarding.boot.footer', { version: APP_VERSION, language: t(`onboarding.language.${language}`) })}
           </p>

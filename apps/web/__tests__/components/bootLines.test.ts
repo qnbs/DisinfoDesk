@@ -29,5 +29,7 @@ describe('boot lines', () => {
     const keys = ['kernel', 'secure', 'insecure', 'vault', 'noVault', 'crypto', 'noCrypto', 'archive', 'uplink', 'welcome'];
     expect(Object.keys(texts.boot.lines).sort()).toEqual([...keys].sort());
     expect(JSON.stringify(texts.boot)).not.toMatch(/64 ?TB|identit|Gemini 2\.5|kernel v|confirmed|bestätigt/i);
+    // Only the presence of the API is checked, so the lines claim availability, not a working vault.
+    expect(`${texts.boot.lines.vault} ${texts.boot.lines.crypto}`).not.toMatch(/\bOK\b/);
   });
 });

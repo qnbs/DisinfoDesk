@@ -168,6 +168,18 @@ describe.each(['de', 'en'] as const)('intro console (%s)', (language) => {
     expect(screen.getByRole('dialog', { name: texts.language.title })).toBeInTheDocument();
   });
 
+  it('completes the lines when reduced motion is turned on while they type, and keeps them', async () => {
+    vi.useFakeTimers();
+    await open(language, { intro: true });
+    act(() => void vi.advanceTimersByTime(380));
+    act(() => void store.dispatch(updateSetting({ key: 'reducedMotion', value: true })));
+    act(() => void vi.advanceTimersByTime(0));
+    expect(screen.getByText(lines.welcome)).toBeInTheDocument();
+    act(() => void store.dispatch(updateSetting({ key: 'reducedMotion', value: false })));
+    act(() => void vi.advanceTimersByTime(380));
+    expect(screen.getByText(lines.welcome)).toBeInTheDocument();
+  });
+
   it('can be skipped with Escape, and keeps the app behind it out of reach', async () => {
     await open(language, { intro: true });
     expect(screen.getByText('behind')).toHaveAttribute('inert');

@@ -65,6 +65,19 @@ Decorative, fictional, simulated or illustrative presentation is legitimate when
 misrepresent what the app does. Never restore fabricated evidence, invented live metrics, fictional security
 operations, nonfunctional settings or automatic billable AI requests. See #302.
 
+**De-slopping must never again become creative destruction.** The original app (`12830dd` and earlier) is the minimum
+for its look and feel, not the ceiling: restore what was flattened and exceed it with one cohesive cyber design
+language. In particular:
+
+- Generic minimalism is not a default and "cleaner" is not a success criterion.
+- Never rename established features to sound conventional (The Archive, The Vault, Theory Lab, 💀 Generator, …).
+- Animation is a product quality. Give reduced motion a calm alternative instead of removing the effect, and show
+  motion with recordings, not only screenshots.
+- Make colour readable colour by colour (`contrast.test.ts` measures every text colour), never with a blanket override
+  that paints everything grey.
+- Compare original, current and restored for every route you change: desktop and mobile, German and English
+  (`visual-snapshots.yml`).
+
 ### Language
 
 Documentation, code comments, scripts and agent rules are written in English. German appears only in the German part

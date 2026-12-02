@@ -17,6 +17,7 @@ alwaysApply: false
 - AI-generated content: keep the `AIDisclaimer` pattern where it applies.
 - **Effects:** give effect callbacks a block body. React calls whatever an effect returns as its cleanup (#334; ESLint enforces it).
 - **Creative identity (owner direction, #302):** De-slopping must remove deception, fabricated functionality, unsupported claims, implementation defects and genuinely unnecessary complexity. It must not erase deliberate creative identity, legitimate infotainment, visual richness, atmosphere, humor or showcase value. Preserve and elevate these qualities while maintaining functional honesty, accessibility, performance and scientific integrity. Decorative, fictional or illustrative presentation is legitimate when its nature is clear and it does not misrepresent what the app does.
+- **Never again creative destruction (#302):** the original look (`12830dd`) is the minimum. No generic minimalism, no conventional renaming of features (💀 Generator stays), reduced motion gets an alternative instead of a removal, colour is made readable per colour (`contrast.test.ts`) instead of painted grey. Prove motion with recordings and compare routes with `visual-snapshots.yml`.
 
 <example>
 A new panel → landmark roles, no focus trap, check the contrast of the dark theme.

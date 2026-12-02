@@ -52,6 +52,7 @@ describe('satireSlice', () => {
         requestId: 'r1',
         format: 'FORUM',
         params: { subject: 'CATS', archetype: 'CYBER', paranoia: 75, format: 'FORUM' },
+        generation: 2,
       };
       const next = satireReducer(stateWithData, resetSatire());
       expect(next).toEqual(getInitialState());
@@ -81,6 +82,7 @@ describe('satireSlice', () => {
       expect(next.data?.title).toBe('Generated Title');
       expect(next.format).toBe('FORUM');
       expect(next.params).toEqual({ subject: 'SOCKS', archetype: 'BIO', paranoia: 82, format: 'FORUM' });
+      expect(next.generation).toBe(1);
       expect(next.requestId).toBeNull();
     });
 
@@ -96,6 +98,7 @@ describe('satireSlice', () => {
       expect(failed.data).toEqual({ title: 'First', content: 'Body 1' });
       expect(failed.format).toBe('ARTICLE');
       expect(failed.params).toEqual({ subject: 'CATS', archetype: 'CYBER', paranoia: 75, format: 'ARTICLE' });
+      expect(failed.generation).toBe(1);
     });
 
     // #373: an answer that arrives after a reset, cancel, or newer request must not show up.

@@ -221,6 +221,13 @@ button, a {
 }
 .animate-trace { animation: trace 14s linear infinite; }
 
+/* The Generator's artifact leaves the printer slot (#371). Reduced motion ends it at once. */
+@keyframes print {
+  from { transform: translateY(-24px); clip-path: inset(0 0 100% 0); opacity: 0.6; }
+  to { transform: translateY(0); clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.animate-print { animation: print 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 /* The Generator's skull rattles when its link is pointed at or focused (#302). Both motion settings stop it. */
 @keyframes rattle {
   0%, 100% { transform: rotate(0deg); }

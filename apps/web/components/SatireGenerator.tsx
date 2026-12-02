@@ -4,7 +4,7 @@ import React, {
 } from 'react';
 import { ScrambleText } from './ui/ScrambleText';
 import {
-  RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, ShieldAlert, TriangleAlert, X
+  RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, TriangleAlert, X
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { generateSatire, saveSatireToVault, cancelSatire, resetSatire, type SatireFormat } from '../store/slices/satireSlice';
 import { PROVIDER_NAMES } from '../config/providerNames';
 import { useToast } from '../contexts/ToastContext';
+import { ArtifactStage } from './generator/ArtifactStage';
 import { NoiseField } from './generator/NoiseField';
 import { useReducedMotion } from './ui/useReducedMotion';
 
@@ -34,6 +35,7 @@ const useSatireLogic = () => {
         status,
         format: resultFormat,
         params: resultParams,
+        generation,
     } = useAppSelector(state => state.satire);
     const provider = useAppSelector(state => state.settings.config.aiProvider);
     const isFabricating = status === 'loading';
@@ -110,7 +112,7 @@ const useSatireLogic = () => {
         archetype, setArchetype,
         format, setFormat,
         paranoia, setParanoia,
-        isFabricating, isRetainedAfterError,
+        isFabricating, isRetainedAfterError, generation,
         providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
         result, resultFormat: resultFormat ?? 'LEAK', error,
         handleGenerate, handleCancel, handleSave, handleReset
@@ -449,7 +451,7 @@ const ConfigDeck: React.FC = () => {
 };
 
 const ResultViewer: React.FC = () => {
-    const { result, resultFormat: format, isRetainedAfterError, handleReset, handleSave, t } = useSatire();
+    const { result, resultFormat: format, isRetainedAfterError, generation, handleReset, handleSave, t } = useSatire();
 
     if (!result) return null;
 
@@ -471,7 +473,8 @@ const ResultViewer: React.FC = () => {
                 </div>
             </div>
 
-            <div className="shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+            {/* The artifact leaves the printer; keying by generation restarts the reveal for every new fabrication. */}
+            <div key={generation} className="animate-print shadow-[0_0_50px_rgba(0,0,0,0.5)]">
                 {format === 'LEAK' && <ClassifiedArtifact title={result.title} content={result.content} />}
                 {format === 'FORUM' && <DarkNetArtifact title={result.title} content={result.content} />}
                 {format === 'ARTICLE' && <TabloidArtifact title={result.title} content={result.content} />}
@@ -510,20 +513,13 @@ export const SatireGenerator: React.FC = () => {
                                 <Button variant="secondary" size="sm" className="mt-4" onClick={logic.handleGenerate} icon={<RefreshCw size={14} />}>{logic.t('satire.ui.retry')}</Button>
                             </div>
                         )}
-                        {!logic.result && !logic.isFabricating && !logic.error && (
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-700/50 rounded-2xl bg-slate-900/30 backdrop-blur-sm group">
-                                <div className="relative mb-6">
-                                    <div className="absolute inset-0 bg-accent-purple/10 blur-2xl rounded-full scale-150 group-hover:bg-accent-purple/20 transition-all duration-700" />
-                                    <ShieldAlert size={56} className="relative text-slate-400 group-hover:text-accent-purple/60 transition-colors duration-500" />
-                                </div>
-                                <h3 className="text-lg font-bold text-slate-400 uppercase tracking-[0.2em] mb-2 font-display">{logic.t('satire.ui.outputBufferEmpty')}</h3>
-                                <p className="text-slate-400 text-xs font-mono max-w-xs">{logic.t('satire.ui.outputBufferHint')}</p>
-                                <div className="mt-6 flex gap-3 opacity-30">
-                                    <div className="h-1.5 w-8 rounded-full shimmer-loading" />
-                                    <div className="h-1.5 w-12 rounded-full shimmer-loading" style={{ animationDelay: '200ms' }} />
-                                    <div className="h-1.5 w-6 rounded-full shimmer-loading" style={{ animationDelay: '400ms' }} />
-                                </div>
-                            </div>
+                        {!logic.result && !logic.error && (
+                            <ArtifactStage
+                                format={logic.format}
+                                subject={logic.subjects.find(({ id }) => id === logic.subject)?.label ?? ''}
+                                archetype={logic.archetypes.find(({ id }) => id === logic.archetype)?.label ?? ''}
+                                distortion={logic.paranoia}
+                            />
                         )}
                         <ResultViewer />
                     </div>

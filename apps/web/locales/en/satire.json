@@ -44,7 +44,8 @@
     "retainedPrevious": "PREVIOUS ARTIFACT RETAINED",
     "retry": "Try again",
     "saved": "Saved to the Vault",
-    "saveFailed": "Could not save to the Vault"
+    "saveFailed": "Could not save to the Vault",
+    "workOrder": "Fabrication order"
   },
   "params": {
     "subject": "Target Subject",

@@ -22,6 +22,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Generator's output side is a printer bay: before anything is fabricated, the chosen artifact peeks out of a lit
+  slot as a silhouette (the memo with its stamp, the forum thread, the tabloid's masthead) with the chosen subject as
+  its headline, and a fabrication order reads out the four choices; both change with every choice. The finished text
+  leaves the printer ([#411]).
 - The bar at the bottom of small screens holds the five places to explore: Dashboard, Archive, Authors, Media and the
   Generator with its skull; every other page stays in the menu. The Author Library has its feather again and Virality
   its pulse, the original's icons, also on the command deck ([#390]).
@@ -342,3 +346,4 @@ commits is open ([#293]).
 [#369]: https://github.com/qnbs/DisinfoDesk/pull/369
 [#390]: https://github.com/qnbs/DisinfoDesk/pull/390
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
+[#411]: https://github.com/qnbs/DisinfoDesk/pull/411

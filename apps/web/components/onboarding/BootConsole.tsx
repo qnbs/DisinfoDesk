@@ -76,9 +76,10 @@ const WindowBar: React.FC = () => {
       <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-danger-red/80" />
       <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent-amber/80" />
       <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-success-green/80" />
-      <h2 id="boot-title" className="ml-2 font-mono text-xs uppercase tracking-[0.2em] text-slate-300">
+      {/* Not a heading: the global h1–h6 rule of styles.css would override this small, spaced type. */}
+      <p id="boot-title" className="ml-2 font-mono text-xs uppercase tracking-[0.2em] text-slate-300">
         <span aria-hidden="true" className="mr-2 text-accent-cyan">›_</span>{t('onboarding.boot.header')}
-      </h2>
+      </p>
     </div>
   );
 };

@@ -26,19 +26,25 @@
     "mystical": "Mystisch"
   },
   "ui": {
-    "entropySource": "Entropiequelle",
+    "entropySource": "Entropiefeld",
     "outputFormat": "Ausgabeformat",
     "initiateFabrication": "FABRIKATION STARTEN",
-    "awaitingEntropy": "WARTE AUF ENTROPIE...",
     "fabricationComplete": "FABRIKATION ABGESCHLOSSEN",
     "fabricatingReality": "REALITÄT WIRD FABRIZIERT",
     "outputBufferEmpty": "Ausgabepuffer leer",
-    "outputBufferHint": "Parameter konfigurieren und Entropie injizieren, um die Synthese zu starten.",
+    "outputBufferHint": "Wähle ein Thema, einen Archetyp und ein Format und starte die Fabrikation. Alles, was sie druckt, ist erfunden.",
     "rational": "Rational",
     "skeptical": "Skeptisch",
     "unhinged": "Enthemmt",
     "authOmega": "Auth: OMEGA-9",
-    "destructionProtocol": "Zerstörungsprotokoll: AKTIV"
+    "destructionProtocol": "Zerstörungsprotokoll: AKTIV",
+    "noiseHint": "Optional: Rühre die Funken mit Zeiger oder Finger auf. Das ist Spiel und ändert das Ergebnis nicht.",
+    "waitingFor": "Warte auf die Antwort von {{provider}}",
+    "failed": "Die Fabrikation ist gescheitert",
+    "retainedPrevious": "VORHERIGES ARTEFAKT ERHALTEN",
+    "retry": "Erneut versuchen",
+    "saved": "Im Tresor gespeichert",
+    "saveFailed": "Konnte nicht im Tresor speichern"
   },
   "params": {
     "subject": "Zielobjekt",
@@ -72,5 +78,14 @@
       "label": "Bio-Horror",
       "desc": "Mutationen, Schleim und DNA."
     }
-  }
+  },
+  "log": [
+    "Initialisiere Narrativ-Vektoren…",
+    "Befrage die Akasha-Chronik…",
+    "Injiziere kognitive Dissonanz…",
+    "Fälsche Geheimhaltungsstempel…",
+    "Besteche digitale Zeugen…",
+    "Kompiliere Realitätsverzerrung…",
+    "Kalibriere das Aluhut-Array neu…"
+  ]
 }

@@ -2,19 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Cpu, Database, KeyRound, Tag, Wifi, WifiOff, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '@/config/appInfo';
+import { PROVIDER_NAMES } from '@/config/providerNames';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
 import { useAppSelector } from '../../store/hooks';
 import type { AIProvider } from '../../types';
 import { useOnline } from '../layout/hooks';
 import { cn } from '../ui/Common';
 
-const PROVIDER_NAMES: Record<AIProvider, string> = {
-  gemini: 'Google Gemini',
-  xai: 'xAI Grok',
-  anthropic: 'Anthropic Claude',
-  ollama: 'Ollama',
-  chrome: 'Chrome Built-in',
-};
 
 const NEEDS_KEY: ReadonlySet<AIProvider> = new Set(['gemini', 'xai', 'anthropic']);
 

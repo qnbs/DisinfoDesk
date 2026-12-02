@@ -4,7 +4,7 @@ import type { RootState, AppDispatch } from '../store';
 import { toggleFavorite, theoriesAdapter } from '../slices/theoriesSlice';
 import { setParams } from '../slices/simulationSlice';
 import { addLog } from '../slices/settingsSlice';
-import { generateAndSaveSatire } from '../slices/satireSlice';
+import { generateSatire } from '../slices/satireSlice';
 
 export const listenerMiddleware = createListenerMiddleware();
 
@@ -61,7 +61,7 @@ startAppListening({
 
 // 3. Satire Generation Success Log
 startAppListening({
-  actionCreator: generateAndSaveSatire.fulfilled,
+  actionCreator: generateSatire.fulfilled,
   effect: async (action, listenerApi) => {
     listenerApi.dispatch(addLog({
         message: `Generator: New narrative synthesized "${action.payload.title}"`,

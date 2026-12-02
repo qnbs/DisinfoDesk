@@ -1,125 +1,25 @@
 
 import React, {
-  useState, createContext, useContext, useEffect, useRef, useMemo
+  useState, createContext, useContext, useEffect, useMemo, useRef
 } from 'react';
 import { ScrambleText } from './ui/ScrambleText';
 import {
-  RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, MousePointer2, ShieldAlert, Globe
+  RefreshCw, Check, Database, Cpu, Save, Activity, Skull, Dna, Newspaper, Fingerprint, ShieldAlert, TriangleAlert, X
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
-import { SatireSubject, SatireArchetype } from '../types';
+import { SatireSubject, SatireArchetype, SatireParams } from '../types';
 import { Button, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { generateAndSaveSatire, saveSatireToVault, resetSatire } from '../store/slices/satireSlice';
+import { generateSatire, saveSatireToVault, cancelSatire, resetSatire, type SatireFormat } from '../store/slices/satireSlice';
+import { PROVIDER_NAMES } from '../config/providerNames';
+import { useToast } from '../contexts/ToastContext';
+import { NoiseField } from './generator/NoiseField';
+import { useReducedMotion } from './ui/useReducedMotion';
 
 // --- 0. ASSETS & UTILS ---
 
 const PAPER_TEXTURE = "data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E";
-
-// --- 1. ENTROPY ENGINE ---
-
-const EntropyCanvas: React.FC<{ onEntropyFull: () => void, active: boolean }> = ({ onEntropyFull, active }) => {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [entropy, setEntropy] = useState(0);
-    const particles = useRef<{x: number, y: number, vx: number, vy: number, life: number}[]>([]);
-
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let frame = 0;
-        const render = () => {
-            const w = canvas.width = canvas.offsetWidth;
-            const h = canvas.height = canvas.offsetHeight;
-            ctx.clearRect(0, 0, w, h);
-
-            // Draw entropy bar
-            const barHeight = 4;
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(0, h - barHeight, w, barHeight);
-            
-            const gradient = ctx.createLinearGradient(0, 0, w, 0);
-            gradient.addColorStop(0, '#06b6d4');
-            gradient.addColorStop(1, '#8b5cf6');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, h - barHeight, w * (entropy / 100), barHeight);
-
-            // Particles - Optimized Loop
-            for (let i = particles.current.length - 1; i >= 0; i--) {
-                const p = particles.current[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.02;
-                
-                if (p.life <= 0) {
-                    particles.current.splice(i, 1);
-                    continue;
-                }
-                
-                ctx.beginPath();
-                // Ensure radius is never negative
-                ctx.arc(p.x, p.y, Math.max(0, p.life * 3), 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${p.life})`;
-                ctx.fill();
-            }
-
-            if (entropy < 100) frame = requestAnimationFrame(render);
-        };
-        render();
-        return () => cancelAnimationFrame(frame);
-    }, [entropy]);
-
-    const handleMouseMove = (e: React.MouseEvent) => {
-        if (!active || entropy >= 100) return;
-        
-        const rect = canvasRef.current!.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        // Spawn particles
-        for(let i=0; i<2; i++) {
-            particles.current.push({
-                x, y,
-                vx: (Math.random() - 0.5) * 4,
-                vy: (Math.random() - 0.5) * 4,
-                life: 1.0
-            });
-        }
-
-        const newEntropy = Math.min(100, entropy + 0.8);
-        setEntropy(newEntropy);
-        if (newEntropy >= 100) onEntropyFull();
-    };
-
-    return (
-        <div className="relative w-full h-32 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden group cursor-crosshair">
-            <canvas 
-                ref={canvasRef} 
-                role="img"
-                aria-label="Entropy harvesting visualization collecting mouse randomness"
-                onMouseMove={handleMouseMove}
-                className="w-full h-full block"
-            />
-            {entropy < 100 && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="text-xs font-mono text-cyan-500 bg-slate-900/80 px-3 py-1 rounded border border-cyan-500/30 animate-pulse flex items-center gap-2">
-                        <MousePointer2 size={12} /> HARVESTING RANDOMNESS... {Math.floor(entropy)}%
-                    </div>
-                </div>
-            )}
-            {entropy >= 100 && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-accent-cyan/10 backdrop-blur-sm">
-                    <div className="text-lg font-black text-white tracking-widest font-display animate-bounce">
-                        ENTROPY LOCKED
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-};
 
 // --- 2. LOGIC HOOK ---
 
@@ -127,17 +27,23 @@ const useSatireLogic = () => {
     const { language } = useLanguage();
   const { t } = useTranslation();
     const dispatch = useAppDispatch();
-    const { data: result, error } = useAppSelector(state => state.satire);
-    
-    // State
-    const [entropyReady, setEntropyReady] = useState(false);
-    const [fabricationStep, setFabricationStep] = useState(0);
-    const [isFabricating, setIsFabricating] = useState(false);
-    
+    const { showToast } = useToast();
+    const {
+        data: result,
+        error,
+        status,
+        format: resultFormat,
+        params: resultParams,
+    } = useAppSelector(state => state.satire);
+    const provider = useAppSelector(state => state.settings.config.aiProvider);
+    const isFabricating = status === 'loading';
+    const isRetainedAfterError = status === 'failed' && Boolean(result);
+    const activeRequestRef = useRef<{ abort: () => void } | null>(null);
+
     // Inputs
     const [subject, setSubject] = useState('CATS');
     const [archetype, setArchetype] = useState('CYBER');
-    const [format, setFormat] = useState('LEAK');
+    const [format, setFormat] = useState<SatireFormat>('LEAK');
     const [paranoia, setParanoia] = useState(75);
 
     // Data Maps (memoized to avoid re-creating on every render)
@@ -159,65 +65,42 @@ const useSatireLogic = () => {
         { id: 'BIO', label: t('satire.archetypes.BIO.label'), desc: t('satire.archetypes.BIO.desc') }
     ], [t]);
 
-    // Fabrication Sequence (stable reference)
-    const LOG_STEPS = useMemo(() => [
-        "Initializing Narrative Vectors...",
-        "Scraping Akasha Records...",
-        "Injecting Cognitive Dissonance...",
-        "Forging Classified Stamps...",
-        "Bribing Digital Witnesses...",
-        "Compiling Reality Distortion...",
-        "Finalizing Payload..."
-    ], []);
-
-    useEffect(() => {
-        if (isFabricating) {
-            const interval = setInterval(() => {
-                setFabricationStep(prev => {
-                    if (prev >= LOG_STEPS.length - 1) {
-                        clearInterval(interval);
-                        return prev;
-                    }
-                    return prev + 1;
-                });
-            }, 800);
-            return () => clearInterval(interval);
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isFabricating]);
-
-    const handleGenerate = async () => {
-        if (!entropyReady) return;
-        setIsFabricating(true);
-        setFabricationStep(0);
-
+    // One request at a time; the button is disabled meanwhile, and cancel/reset abandons the request (#373).
+    const handleGenerate = () => {
+        if (isFabricating) return;
         const subjItem = subjects.find(s => s.id === subject);
         const archItem = archetypes.find(a => a.id === archetype);
-
+        const params: SatireParams = { subject, archetype, paranoia, format };
         const options = {
             topic: subjItem?.label,
             archetype: `${archItem?.label} (Style: ${format})`,
             paranoiaLevel: paranoia
         };
-
-        await dispatch(generateAndSaveSatire({ language, options }));
-        setIsFabricating(false);
+        activeRequestRef.current = dispatch(generateSatire({ language, options, format, params }));
     };
 
-    const handleSave = () => {
-        if (result) {
-            dispatch(saveSatireToVault({
-                satire: result,
-                params: { subject, archetype, paranoia }
-            }));
-        }
+    const handleCancel = () => {
+        activeRequestRef.current?.abort();
+        activeRequestRef.current = null;
+        dispatch(cancelSatire());
+    };
+
+    const handleSave = async () => {
+        if (!result) return;
+        const snapshot: SatireParams = resultParams
+            ? { ...resultParams, format: resultFormat ?? resultParams.format }
+            : { subject, archetype, paranoia, ...(resultFormat ? { format: resultFormat } : {}) };
+        const saved = await dispatch(saveSatireToVault({
+            satire: result,
+            params: snapshot
+        }));
+        showToast(t(saveSatireToVault.fulfilled.match(saved) ? 'satire.ui.saved' : 'satire.ui.saveFailed'), saveSatireToVault.fulfilled.match(saved) ? 'success' : 'error');
     };
 
     const handleReset = () => {
+        activeRequestRef.current?.abort();
+        activeRequestRef.current = null;
         dispatch(resetSatire());
-        setEntropyReady(false);
-        setFabricationStep(0);
-        setIsFabricating(false);
     };
 
     return {
@@ -227,10 +110,10 @@ const useSatireLogic = () => {
         archetype, setArchetype,
         format, setFormat,
         paranoia, setParanoia,
-        entropyReady, setEntropyReady,
-        isFabricating, fabricationStep, LOG_STEPS,
-        result, error,
-        handleGenerate, handleSave, handleReset
+        isFabricating, isRetainedAfterError,
+        providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
+        result, resultFormat: resultFormat ?? 'LEAK', error,
+        handleGenerate, handleCancel, handleSave, handleReset
     };
 };
 
@@ -256,10 +139,12 @@ const ModuleSelector: React.FC<{
         <div className="flex items-center gap-2 mb-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             <Icon size={12} className="text-accent-cyan" /> {title}
         </div>
-        <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+        <div className="grid grid-cols-2 gap-2">
             {options.map(opt => (
                 <button
                     key={opt.id}
+                    type="button"
+                    aria-pressed={selected === opt.id}
                     onClick={() => onChange(opt.id)}
                     className={`
                         text-left p-2 rounded-lg border text-xs transition-all relative overflow-hidden group
@@ -273,9 +158,9 @@ const ModuleSelector: React.FC<{
                             {opt.icon && <span className="opacity-80">{opt.icon}</span>}
                             {opt.label}
                         </span>
-                        {selected === opt.id && <Check size={10} className="text-accent-cyan" />}
+                        {selected === opt.id && <Check size={10} aria-hidden="true" className="text-accent-cyan" />}
                     </div>
-                    {opt.desc && <div className="text-[9px] opacity-60 mt-1 line-clamp-1">{opt.desc}</div>}
+                    {opt.desc && <div className="text-[10px] text-slate-400 mt-1 line-clamp-1">{opt.desc}</div>}
                     {selected === opt.id && <div className="absolute inset-0 bg-accent-cyan/5 animate-pulse"></div>}
                 </button>
             ))}
@@ -345,7 +230,7 @@ const ClassifiedArtifact: React.FC<{ title: string, content: string }> = ({ titl
         </div>
 
         {/* Content */}
-        <div className="text-sm leading-relaxed font-bold opacity-90 whitespace-pre-wrap relative z-10 columns-1 md:columns-2 gap-8">
+        <div className="text-sm leading-relaxed font-bold opacity-90 whitespace-pre-wrap break-words relative z-10 columns-1 md:columns-2 gap-8">
             <span className="float-left text-4xl mr-2 font-black">"{content.charAt(0)}</span>
             <ScrambleText text={content.substring(1)} />
         </div>
@@ -381,7 +266,7 @@ const DarkNetArtifact: React.FC<{ title: string, content: string }> = ({ title, 
 
         <h2 className="text-xl font-bold text-white mb-4"><ScrambleText text={title} /></h2>
         
-        <div className="bg-[#2a2b2e] p-4 rounded text-sm leading-relaxed border border-white/5 whitespace-pre-wrap font-mono text-green-400/90 shadow-inner">
+        <div className="bg-[#2a2b2e] p-4 rounded text-sm leading-relaxed border border-white/5 whitespace-pre-wrap break-words overflow-hidden font-mono text-green-400/90 shadow-inner">
             <span className="text-purple-400">{"> be me\n> accessing restricted archives\n\n"}</span>
             <ScrambleText text={content} />
         </div>
@@ -422,7 +307,7 @@ const TabloidArtifact: React.FC<{ title: string, content: string }> = ({ title, 
             <ScrambleText text={title} />
         </h2>
 
-        <div className="columns-1 sm:columns-2 gap-4 text-xs text-justify font-sans relative z-10 leading-tight">
+        <div className="columns-1 sm:columns-2 gap-4 text-xs text-justify font-sans relative z-10 leading-tight break-words">
             <p className="first-letter:text-4xl first-letter:font-black first-letter:float-left first-letter:mr-1">
                 <ScrambleText text={content} />
             </p>
@@ -436,30 +321,44 @@ const TabloidArtifact: React.FC<{ title: string, content: string }> = ({ title, 
 
 // --- 6. MAIN LAYOUT ---
 
-const FabricationTerminal: React.FC = () => {
-    const { isFabricating, fabricationStep, LOG_STEPS, t } = useSatire();
-
-    if (!isFabricating) return null;
+/** The comic fabrication log, while the provider writes. Its lines are jokes, not progress; it names who is at work. */
+const FabricationLog: React.FC = () => {
+    const { providerName, handleCancel, t } = useSatire();
+    const still = useReducedMotion();
+    const steps = t('satire.log', { returnObjects: true }) as string[];
+    const [shown, setShown] = useState(1);
+    useEffect(() => {
+        if (still) return undefined;
+        const timer = setInterval(() => setShown((count) => count + 1), 900);
+        return () => clearInterval(timer);
+    }, [still]);
+    const visible = Math.min(shown, 5);
+    const lines = Array.from({ length: visible }, (_, i) => steps[(shown - visible + i) % steps.length]);
 
     return (
-        <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-lg flex flex-col items-center justify-center font-mono">
-            <div className="w-full max-w-md space-y-4">
-                <div className="text-accent-cyan animate-pulse text-center text-4xl mb-8">
-                    <Cpu size={64} className="mx-auto mb-4" />
-                    {t('satire.ui.fabricatingReality')}
+        <div role="status" className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-lg flex flex-col items-center justify-center font-mono rounded-2xl">
+            <div className="w-full max-w-md space-y-4 px-4">
+                <div className="text-accent-cyan text-center mb-6">
+                    <Cpu size={56} aria-hidden="true" className="mx-auto mb-4 animate-pulse" />
+                    <p className="font-display text-2xl font-bold tracking-widest uppercase text-inherit">{t('satire.ui.fabricatingReality')}</p>
+                    <p className="mt-2 text-xs text-slate-300">{t('satire.ui.waitingFor', { provider: providerName })}</p>
                 </div>
-                
-                <div className="bg-black border border-slate-800 rounded-lg p-4 h-48 overflow-hidden relative shadow-2xl">
+                <div aria-hidden="true" className="bg-black/80 border border-slate-800 rounded-lg p-4 h-40 overflow-hidden relative shadow-2xl">
                     <div className="absolute inset-0 bg-accent-cyan/5 pointer-events-none animate-scan"></div>
                     <div className="space-y-2 text-xs">
-                        {LOG_STEPS.map((step, i) => (
-                            <div key={i} className={`flex gap-2 ${i > fabricationStep ? 'opacity-0' : i === fabricationStep ? 'text-white font-bold' : 'text-slate-400'}`}>
-                                <span className="text-slate-400">{`0${i+1}`}</span>
-                                <span>{step}</span>
-                                {i === fabricationStep && <span className="animate-pulse">_</span>}
+                        {lines.map((line, i) => (
+                            <div key={`${shown}-${i}`} className={`flex gap-2 ${i === visible - 1 ? 'text-white font-bold' : 'text-slate-400'}`}>
+                                <span className="text-accent-purple">&gt;</span>
+                                <span className="text-inherit">{line}</span>
+                                {i === visible - 1 && <span className="animate-pulse text-inherit">_</span>}
                             </div>
                         ))}
                     </div>
+                </div>
+                <div className="flex justify-center pt-2">
+                    <Button variant="ghost" size="sm" onClick={handleCancel} icon={<X size={14} aria-hidden="true" />}>
+                        {t('common.cancel')}
+                    </Button>
                 </div>
             </div>
         </div>
@@ -472,7 +371,7 @@ const ConfigDeck: React.FC = () => {
         subject, setSubject, 
         archetype, setArchetype,
         format, setFormat,
-        entropyReady, setEntropyReady,
+        isFabricating,
         handleGenerate, t
     } = useSatire();
 
@@ -481,10 +380,11 @@ const ConfigDeck: React.FC = () => {
             {/* 1. Entropy */}
             <div className="space-y-2">
                 <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                    <Fingerprint size={12} className={entropyReady ? "text-green-500" : "text-slate-400"} />
+                    <Fingerprint size={12} aria-hidden="true" className="text-accent-purple" />
                     {t('satire.ui.entropySource')}
                 </div>
-                <EntropyCanvas active={!entropyReady} onEntropyFull={() => setEntropyReady(true)} />
+                <NoiseField busy={isFabricating} />
+                <p className="text-[11px] text-slate-400">{t('satire.ui.noiseHint')}</p>
             </div>
 
             {/* 2. Modules */}
@@ -513,9 +413,11 @@ const ConfigDeck: React.FC = () => {
                         <Newspaper size={12} /> {t('satire.ui.outputFormat')}
                     </div>
                     <div className="flex gap-2">
-                        {['LEAK', 'FORUM', 'ARTICLE'].map(fmt => (
+                        {(['LEAK', 'FORUM', 'ARTICLE'] as const).map(fmt => (
                             <button
                                 key={fmt}
+                                type="button"
+                                aria-pressed={format === fmt}
                                 onClick={() => setFormat(fmt)}
                                 className={`
                                     flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded border transition-all
@@ -532,32 +434,39 @@ const ConfigDeck: React.FC = () => {
             </div>
 
             {/* 4. Action */}
-            <Button 
-                onClick={handleGenerate} 
-                disabled={!entropyReady}
-                variant="primary" 
-                size="lg" 
-                className={`w-full py-6 text-lg font-black tracking-[0.2em] shadow-[0_0_30px_rgba(6,182,212,0.3)] transition-all ${!entropyReady ? 'opacity-50 grayscale' : 'hover:scale-[1.01]'}`}
+            <Button
+                onClick={handleGenerate}
+                disabled={isFabricating}
+                variant="primary"
+                size="lg"
+                icon={<Skull size={20} aria-hidden="true" />}
+                className={`w-full py-6 text-lg font-black tracking-[0.2em] shadow-[0_0_30px_rgba(6,182,212,0.3)] transition-all ${isFabricating ? 'opacity-60' : 'hover:scale-[1.01] hover:shadow-[0_0_40px_rgba(167,139,250,0.35)]'}`}
             >
-                {entropyReady ? t('satire.ui.initiateFabrication') : t('satire.ui.awaitingEntropy')}
+                {t('satire.ui.initiateFabrication')}
             </Button>
         </div>
     );
 };
 
 const ResultViewer: React.FC = () => {
-    const { result, format, handleReset, handleSave, t } = useSatire();
+    const { result, resultFormat: format, isRetainedAfterError, handleReset, handleSave, t } = useSatire();
 
     if (!result) return null;
 
     return (
         <div className="animate-fade-in space-y-6">
-            <div className="flex justify-between items-center bg-slate-900/80 backdrop-blur p-4 rounded-xl border border-slate-800 shadow-2xl">
-                <div className="text-xs font-mono text-green-400 flex items-center gap-2">
-                    <Check size={14} /> {t('satire.ui.fabricationComplete')}
-                </div>
+            <div className={`flex justify-between items-center bg-slate-900/80 backdrop-blur p-4 rounded-xl border shadow-2xl ${isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800'}`}>
+                {isRetainedAfterError ? (
+                    <div className="text-xs font-mono text-amber-300 flex items-center gap-2">
+                        <TriangleAlert size={14} aria-hidden="true" /> {t('satire.ui.retainedPrevious')}
+                    </div>
+                ) : (
+                    <div className="text-xs font-mono text-green-400 flex items-center gap-2">
+                        <Check size={14} aria-hidden="true" /> {t('satire.ui.fabricationComplete')}
+                    </div>
+                )}
                 <div className="flex gap-2">
-                    <Button variant="secondary" size="sm" onClick={handleSave} icon={<Save size={14} />}>{t('satire.saveVault')}</Button>
+                    <Button variant="secondary" size="sm" onClick={() => void handleSave()} icon={<Save size={14} />}>{t('satire.saveVault')}</Button>
                     <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} />}>{t('common.reset')}</Button>
                 </div>
             </div>
@@ -581,18 +490,27 @@ export const SatireGenerator: React.FC = () => {
                 <PageHeader 
                     title={logic.t('satire.pageTitle')}
                     subtitle={logic.t('satire.pageSubtitle')}
-                    icon={Globe}
+                    icon={Skull}
                 />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 relative min-h-[600px]">
-                    <FabricationTerminal />
+                    {logic.isFabricating && <FabricationLog />}
                     
-                    <div className={`transition-all duration-500 ${logic.result ? 'opacity-50 blur-sm pointer-events-none lg:opacity-100 lg:blur-0 lg:pointer-events-auto' : ''}`}>
+                    <div className={`transition-all duration-500 ${logic.result ? 'opacity-50 blur-sm pointer-events-none lg:opacity-100 lg:blur-none lg:pointer-events-auto' : ''}`}>
                         <ConfigDeck />
                     </div>
 
                     <div className="relative">
-                        {!logic.result && !logic.isFabricating && (
+                        {logic.error && !logic.isFabricating && (
+                            <div role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
+                                <p className="flex items-center gap-2 font-display font-bold tracking-wider text-red-300 uppercase">
+                                    <TriangleAlert size={18} aria-hidden="true" /> {logic.t('satire.ui.failed')}
+                                </p>
+                                <p className="mt-2 break-words font-mono text-xs text-slate-300">{logic.error}</p>
+                                <Button variant="secondary" size="sm" className="mt-4" onClick={logic.handleGenerate} icon={<RefreshCw size={14} />}>{logic.t('satire.ui.retry')}</Button>
+                            </div>
+                        )}
+                        {!logic.result && !logic.isFabricating && !logic.error && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-700/50 rounded-2xl bg-slate-900/30 backdrop-blur-sm group">
                                 <div className="relative mb-6">
                                     <div className="absolute inset-0 bg-accent-purple/10 blur-2xl rounded-full scale-150 group-hover:bg-accent-purple/20 transition-all duration-700" />

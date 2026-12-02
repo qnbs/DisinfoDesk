@@ -33,4 +33,14 @@ describe.each([['de', de], ['en', en]] as const)('theory references (%s)', (lang
     const [before] = texts.checkedOn.split('{{date}}');
     expect(screen.queryByText((content) => content.startsWith(before))).toBeNull();
   });
+
+  it('omits classification labels when a source has no kind', async () => {
+    await i18n.changeLanguage(language);
+    const [{ kind: _omitted, ...withoutKind }] = CATALOG_REFERENCES.t55;
+    render(<TheoryReferences references={[withoutKind]} language={language} />);
+    expect(screen.getByRole('link')).toBeInTheDocument();
+    for (const label of Object.values(texts.sourceKind)) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
+  });
 });

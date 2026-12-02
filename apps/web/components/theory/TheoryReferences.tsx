@@ -27,7 +27,9 @@ export const TheoryReferences: React.FC<{ references: readonly TheorySource[]; l
           const meta = [source.authors, source.publisher, source.publishedYear].filter(Boolean).join(' · ');
           return (
             <li key={source.url} className="border-l-2 border-accent-cyan/40 pl-4">
-              <p className="font-mono text-[10px] tracking-widest text-accent-cyan uppercase">{t(`detail.sourceKind.${source.kind ?? 'reference'}`)}</p>
+              {source.kind && (
+                <p className="font-mono text-[10px] tracking-widest text-accent-cyan uppercase">{t(`detail.sourceKind.${source.kind}`)}</p>
+              )}
               <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-100 underline-offset-2 hover:text-accent-cyan hover:underline">
                 {pickLocalized(language, source.titleDe, source.titleEn)}
               </a>

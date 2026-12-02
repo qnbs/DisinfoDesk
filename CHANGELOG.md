@@ -29,6 +29,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- The archive counts its severe entries again: "Active threats" looked for the words "High" and "Extreme", which no
+  entry uses, and always showed 0. The card beside it said "ONLINE" whatever the state; it shows the connection now
+  ([#366]).
 - Text colours apply again: global rules outside Tailwind's layers forced every paragraph, list item and span to one grey
   and overrode the sizes of headings, so accents never showed, and the satire's newspaper printed its body text light
   grey on white paper ([#353]).
@@ -309,3 +312,4 @@ commits is open ([#293]).
 [#353]: https://github.com/qnbs/DisinfoDesk/pull/353
 [#357]: https://github.com/qnbs/DisinfoDesk/pull/357
 [#358]: https://github.com/qnbs/DisinfoDesk/pull/358
+[#366]: https://github.com/qnbs/DisinfoDesk/pull/366

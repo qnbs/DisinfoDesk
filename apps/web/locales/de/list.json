@@ -19,8 +19,9 @@
     "totalRecords": "Datensätze gesamt",
     "avgVirality": "Ø Viralität",
     "activeThreats": "Aktive Bedrohungen",
-    "systemStatus": "Systemstatus",
-    "online": "ONLINE"
+    "systemStatus": "Verbindung",
+    "online": "ONLINE",
+    "offline": "OFFLINE"
   },
   "labels": {
     "category": "Kategorie",

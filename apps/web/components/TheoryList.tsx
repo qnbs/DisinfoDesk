@@ -21,6 +21,8 @@ import {
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TheoryImportSchema } from '../types/schemas';
 import { DATA_VERSION } from '../data';
+import { archiveStats } from './archive/archiveStats';
+import { useOnline } from './layout/hooks';
 
 type ViewMode = 'GRID' | 'LIST' | 'COMPACT';
 
@@ -73,11 +75,7 @@ const useTheoryListLogic = () => {
   const tagData = useAppSelector(selectTagStats);
 
   // Statistics Calculation
-  const stats = useMemo(() => {
-      const avgViral = Math.round(processedTheories.reduce((acc, t) => acc + t.popularity, 0) / (totalCount || 1));
-      const criticalCount = processedTheories.filter(t => t.dangerLevel.includes('High') || t.dangerLevel.includes('Extreme')).length;
-      return { avgViral, criticalCount };
-  }, [processedTheories, totalCount]);
+  const stats = useMemo(() => archiveStats(processedTheories), [processedTheories]);
 
   // Init from URL
   useEffect(() => {
@@ -138,6 +136,7 @@ const useTheoryList = () => {
 
 const DataTelemetryRibbon: React.FC = React.memo(() => {
     const { totalCount, stats, t } = useTheoryList();
+    const online = useOnline();
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
@@ -155,13 +154,14 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
                 <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.activeThreats')}</div>
                 <div className="text-xl font-display font-bold text-white flex items-center gap-2">
-                    <ShieldAlert size={14} className={stats.criticalCount > 0 ? "text-red-500 animate-pulse" : "text-green-500"} /> {stats.criticalCount}
+                    <ShieldAlert size={14} className={stats.severe > 0 ? "text-red-400 animate-pulse" : "text-green-400"} /> {stats.severe}
                 </div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
                 <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.systemStatus')}</div>
-                <div className="text-xs font-mono font-bold text-accent-cyan animate-pulse">
-                    {t('list.telemetry.online')}
+                {/* The connection as it is; this used to say ONLINE whatever the state. */}
+                <div className={online ? "text-xs font-mono font-bold text-accent-cyan animate-pulse" : "text-xs font-mono font-bold text-amber-300"}>
+                    {t(online ? 'list.telemetry.online' : 'list.telemetry.offline')}
                 </div>
             </div>
         </div>

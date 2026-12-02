@@ -1,5 +1,5 @@
 import {
-  Activity, BookOpen, Database, Edit3, Feather, Film, HelpCircle, LayoutDashboard, type LucideIcon, MessageSquare, SearchCheck, Settings,
+  Activity, Database, Edit3, Feather, Film, HelpCircle, LayoutDashboard, type LucideIcon, MessageSquare, Scroll, SearchCheck, Settings,
   Shield, ShieldAlert, Skull, FileText,
 } from 'lucide-react';
 
@@ -12,12 +12,13 @@ interface Page {
 
 /**
  * Every page of the app, by what it is for. `__tests__/components/Layout.test.tsx` compares it with the routes. The icons
- * are the original's (#302): the feather for the Author Library, the pulse for Virality, the skull for the Generator.
+ * follow owner direction (#302, #304): the scroll for The Archive, the feather for the Author Library, the pulse for
+ * Virality, the skull for the Generator.
  */
 export const NAV_GROUPS = [
   { id: 'research', pages: [
     { id: 'dashboard', path: '/', Icon: LayoutDashboard },
-    { id: 'archive', path: '/archive', Icon: BookOpen },
+    { id: 'archive', path: '/archive', Icon: Scroll },
     { id: 'dangerous', path: '/dangerous', Icon: ShieldAlert },
     { id: 'authors', path: '/authors', Icon: Feather },
     { id: 'media', path: '/media', Icon: Film },

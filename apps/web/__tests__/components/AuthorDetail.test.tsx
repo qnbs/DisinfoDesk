@@ -45,6 +45,20 @@ describe.each([['de', de], ['en', en]] as const)('author page (%s)', (language, 
     expect(screen.queryByText(texts.detail.unreviewed)).toBeNull();
   });
 
+  it('shows the recorded day of the check west of UTC too', async () => {
+    const zone = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    try {
+      const author = CHECKED_LIVING_AUTHORS[0];
+      show(author.id, language);
+      const day = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'de-DE', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(author.checkedOn ?? ''));
+      expect(await screen.findByText((content) => content.includes(day))).toBeInTheDocument();
+      expect(new Date(author.checkedOn ?? '').getDate()).not.toBe(new Date(`${author.checkedOn}T12:00:00Z`).getUTCDate());
+    } finally {
+      process.env.TZ = zone;
+    }
+  });
+
   it('keeps the general note on a profile without sources', async () => {
     const author = DECEASED_AUTHORS.find(({ sources }) => !sources);
     show(author?.id ?? '', language);

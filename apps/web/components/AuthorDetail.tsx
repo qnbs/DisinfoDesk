@@ -96,8 +96,9 @@ const DetailContent: React.FC = () => {
                 <div className="space-y-6 animate-fade-in">
                         <Card className="p-4 border-yellow-700/40 bg-yellow-950/20">
                             <p className="text-xs text-yellow-200 mb-2">
+                                {/* The ISO date is midnight UTC; formatted in UTC, it stays the recorded day in every time zone. */}
                                 {author.checkedOn
-                                    ? t('authors.detail.checked', { date: new Intl.DateTimeFormat(toLocaleTag(language), { dateStyle: 'long' }).format(new Date(author.checkedOn)) })
+                                    ? t('authors.detail.checked', { date: new Intl.DateTimeFormat(toLocaleTag(language), { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(author.checkedOn)) })
                                     : t('authors.detail.unreviewed')}
                             </p>
                             <p className="text-xs text-yellow-200">{pickLocalized(language, author.disclaimerDe, author.disclaimerEn)}</p>

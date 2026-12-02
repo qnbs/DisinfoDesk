@@ -22,14 +22,17 @@ const CHUNKS: Record<string, (string | RegExp)[]> = {
 };
 
 /** Helpers of the compiler that modules of any chunk can need. */
-export const isSharedHelper = (id: string): boolean => /vite\/preload-helper|node_modules\/@oxc-project\//.test(id);
+/** Ids have backslashes on Windows, where the desktop app builds its own bundle. */
+const normalized = (id: string): string => id.replaceAll('\\', '/');
+
+export const isSharedHelper = (id: string): boolean => /vite\/preload-helper|node_modules\/@oxc-project\//.test(normalized(id));
 
 /**
  * The package of a module. Only the last node_modules part counts: the folders of pnpm also carry the
  * names of peers, so that the path of recharts contains "react".
  */
 export function packageOf(id: string): string | null {
-  return /.*node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(id.replaceAll('\\', '/'))?.[1] ?? null;
+  return /.*node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(normalized(id))?.[1] ?? null;
 }
 
 const matches = (name: string, entry: string | RegExp) => (typeof entry === 'string' ? entry === name : entry.test(name));

@@ -86,7 +86,9 @@ export const Layout: React.FC = () => {
 
   useSearchShortcut(openSearch);
   useEffect(() => void dispatch(syncStaticData()), [dispatch]);
-  useLayoutEffect(() => page.current?.scrollTo?.(0, 0), [pathname]);
+  useLayoutEffect(() => {
+    page.current?.scrollTo?.(0, 0);
+  }, [pathname]);
 
   return (
     <div className={cn('relative flex h-dvh flex-col overflow-hidden bg-slate-950 font-sans text-slate-200 md:flex-row', reducedMotion && 'motion-reduce')}>

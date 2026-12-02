@@ -12,6 +12,22 @@
   },
   "entries": [
     {
+      "version": "2.1.0-rc.2",
+      "date": "2026-12-02",
+      "title": "Vorabversion: ergebnisoffene Analysen, nichts ohne Auftrag",
+      "badge": "fixed",
+      "items": [
+        "Analysen geben kein Ergebnis mehr vor und nennen, was dafür, dagegen und was unbekannt ist",
+        "Das Öffnen eines Eintrags sendet nichts mehr an eine KI; du entscheidest, wann",
+        "Entfernt, weil erfunden: Zeitleisten, Alarmstufen, Hotspots, Werte ohne Quelle und 31 Einstellungen ohne Wirkung",
+        "„Inkognito“ und „Backup“ haben nie funktioniert; die App weist dich darauf hin, falls du sie genutzt hast",
+        "Alle Seiten sind über die Navigation erreichbar; besuchte Seiten werden nicht mehr protokolliert",
+        "„Alles löschen“ erfasst alles der App, und die Schlüssel lassen sich nicht mehr auslesen, wo der Browser sie so speichern kann",
+        "Neue Versionen werden angeboten statt ungefragt aktiviert",
+        "Die Inhalte sind weiterhin nicht unabhängig geprüft"
+      ]
+    },
+    {
       "version": "2.1.0-rc.1",
       "date": "2026-12-01",
       "title": "Vorabversion: Daten bleiben erhalten, Desktop-Apps starten",

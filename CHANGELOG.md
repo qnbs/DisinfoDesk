@@ -26,6 +26,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Virality Simulator (`/virality`) is remastered around a reliable DPR canvas SEIR engine (`seirEngine.ts`), fixing
+  the frozen black OffscreenCanvas bug on slider/pause/mode updates and the initial `R0` formula mismatch (`0.50` →
+  `4.10`). It now pairs an honest educational model notice with live SEIR population chips, Network Graph and Contagion
+  Heatmap modes, a node/role legend, full slider/toolbar accessibility, reduced-motion step controls, and a 3-curve
+  population chart ([#416]).
 - The Threats / Consequential Narratives page is a cyber-intelligence console again, backed strictly by real catalog
   data: interactive tier count tiles, a clickable category distribution breakdown, keyword search, and tier-coloured
   dossier cards with origin years, tags and linked-entry counts, while keeping the methodology notice, alphabetical
@@ -360,3 +365,4 @@ commits is open ([#293]).
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
 [#412]: https://github.com/qnbs/DisinfoDesk/pull/412
 [#413]: https://github.com/qnbs/DisinfoDesk/pull/413
+[#416]: https://github.com/qnbs/DisinfoDesk/pull/416

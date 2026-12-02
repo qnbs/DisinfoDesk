@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { setActiveFile } from '../store/slices/uiSlice';
 import type { Theory } from '../types';
+import { resolveLinkedTheories } from '../utils/theoryCatalog';
 import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
@@ -37,9 +38,9 @@ const Summary: React.FC<{ theory: Theory }> = ({ theory: { shortDescription, tag
   );
 };
 
-const Related: React.FC<{ theory: Theory }> = ({ theory: { relatedIds = [] } }) => {
+const Related: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
-  const related = useAppSelector(selectAllTheories).filter(({ id }) => relatedIds.includes(id));
+  const related = resolveLinkedTheories(theory, useAppSelector(selectAllTheories));
   if (related.length === 0) return null;
   return (
     <section aria-labelledby="related" className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">

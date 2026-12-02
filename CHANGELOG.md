@@ -26,6 +26,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Threats / Consequential Narratives page is a cyber-intelligence console again, backed strictly by real catalog
+  data: interactive tier count tiles, a clickable category distribution breakdown, keyword search, and tier-coloured
+  dossier cards with origin years, tags and linked-entry counts, while keeping the methodology notice, alphabetical
+  ordering and outcome-open AI prompts unchanged ([#413]).
 - The Archive uses the scroll icon across the navigation bar, mobile bottom bar, command deck and page header, keeping
   its route, title and the five mobile destinations unchanged ([#412]).
 - The Generator's output side is a printer bay: before anything is fabricated, the chosen artifact peeks out of a lit
@@ -355,3 +359,4 @@ commits is open ([#293]).
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
 [#412]: https://github.com/qnbs/DisinfoDesk/pull/412
+[#413]: https://github.com/qnbs/DisinfoDesk/pull/413

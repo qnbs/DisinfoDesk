@@ -24,6 +24,8 @@ const FILMS = [
 ];
 /** Long enough for a boot console to finish on its own, so that the film shows it whole. */
 const BOOT_MS = 7000;
+/** The longest an onboarding may take, the old one with its tour included. */
+const ONBOARDING_MS = 90_000;
 
 /** One step through the onboarding, in the page. Returns what it did. */
 const onboardingStep = (languageLabel) => {
@@ -44,7 +46,7 @@ const onboardingStep = (languageLabel) => {
 
 /** `pace`: the pause after each step, longer in films so that every step can be seen. */
 async function completeOnboarding(page, languageLabel, pace = 350) {
-  const deadline = Date.now() + 90_000;
+  const deadline = Date.now() + ONBOARDING_MS;
   let quietSteps = 0;
   while (Date.now() < deadline) {
     const step = await page.evaluate(onboardingStep, languageLabel.source).catch(() => 'waiting');
@@ -52,7 +54,7 @@ async function completeOnboarding(page, languageLabel, pace = 350) {
     if (quietSteps >= 3) return;
     await sleep(['waiting', 'none', 'booting'].includes(step) ? 700 : pace);
   }
-  throw new Error('the onboarding did not finish within 60 s');
+  throw new Error(`the onboarding did not finish within ${ONBOARDING_MS / 1000} s`);
 }
 
 async function shoot(page, name) {

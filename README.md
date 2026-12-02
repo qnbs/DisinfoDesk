@@ -134,7 +134,7 @@ Settings at runtime. Use the provider's own console to create a key.
 | xAI Grok | [xAI Console](https://console.x.ai/) | Cloud text and chat. |
 | Anthropic Claude | [Anthropic Console](https://console.anthropic.com/) | Cloud text and chat. |
 | Ollama | Run a local [Ollama](https://ollama.com/) server and configure the endpoint and a pulled model. | Local text and chat. Browser CORS and deployment policy apply. |
-| Chrome Built-in AI | Use a browser that exposes the Chrome Prompt API and check Gemini Nano availability in Settings. | On-device text and chat when available. Model setup can require a browser download. |
+| Chrome Built-in | Use a browser that exposes the Chrome Prompt API and check Gemini Nano availability in Settings. | On-device text and chat when available. Model setup can require a browser download. |
 
 The model picker uses the [checked-in model catalog](apps/web/config/aiModels.ts) and available discovery
 results. A listed model is subject to provider access, compatibility and availability. Requests to a cloud

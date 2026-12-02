@@ -78,7 +78,7 @@ Mark every item explicitly with `[x]`, `[ ]` or `N/A`.
 - [ ] Interactive elements have focus states and touch targets.
 - [ ] Communication with users (errors, notices, empty states) is clear and useful.
 - [ ] Relevant PWA and offline paths did not regress.
-- [ ] The creative identity is preserved: no atmospheric, playful or showcase element was removed unless it deceived (`AGENTS.md`).
+- [ ] The creative identity is preserved (`AGENTS.md`): an atmospheric, playful or showcase element was removed only for deception, fabricated functionality, unsupported claims, implementation defects or genuinely unnecessary complexity, and its creative concept was kept or redesigned where possible.
 
 **UX and accessibility findings:**
 

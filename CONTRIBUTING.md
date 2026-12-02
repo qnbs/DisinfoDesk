@@ -69,7 +69,7 @@ For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible.
 
 ## 4. TypeScript (`tsconfig.json`)
 
-**App-Config:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`pnpm run typecheck` nutzt `-p apps/web/tsconfig.json`). Root-[`tsconfig.json`](tsconfig.json) kann weiterhin als Einstieg/`extends` existieren.
+**App configuration:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`pnpm run typecheck` uses `-p apps/web/tsconfig.json`). The root [`tsconfig.json`](tsconfig.json) can remain as an entry point or for `extends`.
 
 | Setting | Rationale |
 | --- | --- |

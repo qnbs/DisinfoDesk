@@ -24,7 +24,7 @@
     },
     "neural": {
       "title": "Neurale Konfiguration",
-      "desc": "Gemini 2.5 Engine Einstellungen."
+      "desc": "Anbieter, Modell und Schlüssel."
     },
     "visual": {
       "title": "Visuell & Haptisch",

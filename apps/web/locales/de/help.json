@@ -42,7 +42,7 @@
       "intro": "Initialisierung des Agenten-Protokolls. Befolgen Sie die Sequenz zur vollständigen System-Synchronisation.",
       "steps": [
         { "id": 1, "title": "Zielerfassung", "desc": "Navigieren Sie zum Archiv. Identifizieren Sie ein Narrativ zur forensischen Untersuchung." },
-        { "id": 2, "title": "KI-Forensik", "desc": "Aktivieren Sie die Gemini 2.5 Engine. Extrahieren Sie Ursprung, Faktenlage und Anomalien." },
+        { "id": 2, "title": "KI-Forensik", "desc": "Starten Sie die Analyse mit dem KI-Anbieter Ihrer Wahl. Extrahieren Sie Ursprung, Faktenlage und Anomalien." },
         { "id": 3, "title": "Verhör & Uplink", "desc": "Initiieren Sie einen Uplink zu Dr. Veritas. Nutzen Sie die sokratische Methode zur Dekonstruktion." },
         { "id": 4, "title": "Visuelle Synthese", "desc": "Generieren Sie im Editor visuelle Beweismittel. Speichern Sie die Akte im Vault." }
       ]
@@ -64,7 +64,7 @@
       { "term": "Gaslighting", "definition": "Psychologische Manipulation, die das Opfer an der eigenen Wahrnehmung der Realität zweifeln lässt.", "category": "Psychology" }
     ],
     "faqItems": [
-      { "q": "Ist die KI-Analyse deterministisch?", "a": "Nein. Gemini 2.5 operiert probabilistisch. Halluzinationen sind möglich. Primärquellen-Verifikation ist obligatorisch.", "complexity": "MED" },
+      { "q": "Ist die KI-Analyse deterministisch?", "a": "Nein. Jedes Modell arbeitet probabilistisch: Dieselbe Frage kann verschiedene Antworten bekommen, erfundene Fakten oder Quellen sind möglich. Prüfen Sie Primärquellen.", "complexity": "MED" },
       { "q": "Sicherheitsstatus der Daten?", "a": "DisinfoDesk nutzt eine \"Local-First\" Architektur. Alle Chats und Analysen verbleiben im IndexedDB Vault.", "complexity": "HIGH" },
       { "q": "Berechnung der Gefahrenstufe?", "a": "Multifaktorielle Analyse basierend auf historischer Gewaltbereitschaft, Verbreitungsgeschwindigkeit und gesellschaftlichem Erosionspotenzial.", "complexity": "HIGH" }
     ],

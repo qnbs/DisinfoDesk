@@ -109,6 +109,8 @@ never stored (see Fixed).
 
 ### Fixed
 
+- The Windows desktop app shows the archive again; it failed there because its own build placed shared code in the
+  wrong file. A page that fails says why ([#334]).
 - The link that skips the navigation leads to the content; it led to the start page. Gray text is readable on every
   background ([#331]).
 - "Examine a claim" and "Saved analyses" can be reached through the navigation, which groups all pages by purpose. Visited
@@ -237,3 +239,4 @@ commits is open ([#293]).
 [#318]: https://github.com/qnbs/DisinfoDesk/pull/318
 [#319]: https://github.com/qnbs/DisinfoDesk/pull/319
 [#331]: https://github.com/qnbs/DisinfoDesk/pull/331
+[#334]: https://github.com/qnbs/DisinfoDesk/pull/334

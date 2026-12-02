@@ -14,6 +14,10 @@ on:
     paths:
       - .github/workflows/visual-snapshots.yml
       - scripts/visual/**
+      # Updates of Playwright or of the runtime can break the job too.
+      - package.json
+      - pnpm-lock.yaml
+      - .node-version
 
 permissions:
   contents: read

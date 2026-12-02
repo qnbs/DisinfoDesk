@@ -53,22 +53,27 @@ async function shoot(page, name) {
 async function capture(browser, language, viewport) {
   const { locale, label } = LANGUAGES[language];
   const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: 'dark' });
-  const page = await context.newPage();
-  const prefix = `${language}-${viewport}`;
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  const started = Date.now();
-  for (const moment of FIRST_START) {
-    await sleep(Math.max(0, moment - (Date.now() - started)));
-    await shoot(page, `${prefix}-first-start-${moment}ms`);
+  try {
+    const page = await context.newPage();
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    // Every version starts in German until the language is chosen, so the first start is captured once per width.
+    if (language === 'de') {
+      const started = Date.now();
+      for (const moment of FIRST_START) {
+        await sleep(Math.max(0, moment - (Date.now() - started)));
+        await shoot(page, `${viewport}-first-start-${moment}ms`);
+      }
+    }
+    await completeOnboarding(page, label);
+    for (const route of ROUTES) {
+      await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
+      await page.waitForLoadState('networkidle').catch(() => undefined);
+      await sleep(1200);
+      await shoot(page, `${language}-${viewport}-${route || 'dashboard'}`);
+    }
+  } finally {
+    await context.close();
   }
-  await completeOnboarding(page, label);
-  for (const route of ROUTES) {
-    await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
-    await page.waitForLoadState('networkidle').catch(() => undefined);
-    await sleep(1200);
-    await shoot(page, `${prefix}-${route || 'dashboard'}`);
-  }
-  await context.close();
 }
 
 mkdirSync(OUT, { recursive: true });

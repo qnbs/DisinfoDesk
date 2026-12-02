@@ -59,7 +59,7 @@ export const HoldButton: React.FC<{
             {progress > 0 ? `${t('settings.labels.confirming')} ${progress}%` : label}
           </div>
           {sub && (
-            <div className="text-[10px] text-red-400/60 mt-1 font-mono">{sub}</div>
+            <div className="text-[10px] text-red-300/80 mt-1 font-mono">{sub}</div>
           )}
         </div>
         <div className="h-1.5 w-24 bg-red-900/30 rounded-full overflow-hidden">

@@ -181,10 +181,10 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
       <button
         type="button"
         onClick={() => handleToggleFavorite(theory.id)}
-        className="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-white text-white hover:text-red-600 transition-colors backdrop-blur-md border border-white/10 z-20 focus-visible:ring-2 focus-visible:ring-white outline-none"
+        className="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-white text-white hover:text-red-500 transition-colors backdrop-blur-md border border-white/10 z-20 focus-visible:ring-2 focus-visible:ring-white outline-none"
         aria-label={isFav ? t('list.favorites.remove') : t('list.favorites.add')}
       >
-        <Heart size={14} className={isFav ? "fill-red-600 text-red-600" : ""} />
+        <Heart size={14} className={isFav ? "fill-red-500 text-red-500" : ""} />
       </button>
 
       <Link

@@ -594,7 +594,7 @@ const CoverArtTerminal: React.FC = () => {
                                 />
                                 <button 
                                     onClick={handleGenerateImage}
-                                    className="bg-accent-purple hover:bg-purple-400 text-white p-1.5 rounded"
+                                    className="bg-accent-purple hover:bg-purple-400 text-slate-950 p-1.5 rounded"
                                     title="Generate with Gemini Imagen"
                                 >
                                     <ImagePlus size={14} />

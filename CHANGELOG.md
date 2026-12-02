@@ -11,7 +11,21 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
-*Status:* nothing yet after 2.1.0-rc.2.
+### Changed
+
+- The atmosphere is back behind every page: a fine grid, a vignette and three slowly breathing lights. The navigation is
+  glass again, with a lit edge, the globe in its tile, console labels and a glowing mark on the current page; the bars
+  on small screens, the offline notice and the loading rings follow ([#353]).
+
+### Fixed
+
+- Text colours apply again: global rules outside Tailwind's layers forced every paragraph, list item and span to one grey
+  and overrode the sizes of headings, so accents never showed, and the satire's newspaper printed its body text light
+  grey on white paper ([#353]).
+- Coloured text reads at 4.5:1 or more on the dark cards: the violet accent is one step lighter, and five labels of the
+  chat, the help, the settings and the editor that were too faint are brighter. A test now measures every text colour
+  of the components the way axe does ([#353]).
+- The chat's thinking indicator speaks German too; it was fixed English ([#353]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -282,3 +296,4 @@ commits is open ([#293]).
 [#349]: https://github.com/qnbs/DisinfoDesk/pull/349
 [#350]: https://github.com/qnbs/DisinfoDesk/pull/350
 [#352]: https://github.com/qnbs/DisinfoDesk/pull/352
+[#353]: https://github.com/qnbs/DisinfoDesk/pull/353

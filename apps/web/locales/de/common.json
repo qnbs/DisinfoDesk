@@ -31,6 +31,7 @@
   "routeError": {
     "title": "Diese Seite konnte nicht angezeigt werden",
     "text": "Ein Fehler hat die Seite angehalten. Die Meldung unten hilft, ihn zu finden; deine gespeicherten Daten sind davon nicht betroffen.",
-    "reload": "Neu laden"
+    "reload": "Neu laden",
+    "details": "Technische Angaben"
   }
 }

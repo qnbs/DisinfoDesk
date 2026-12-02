@@ -5,10 +5,16 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const PROBE_TIMEOUT_MS = 10_000;
 
+/** A failure that retrying cannot repair, such as the error page of a route: `until` ends with it at once. */
+class PageFailure extends Error {}
+
 /** A probe that never settles counts as failed, so it cannot outlive the deadline. */
 async function attempt(probe, timeoutMs) {
   const expired = sleep(timeoutMs, { failed: 'no answer' }, { ref: false });
-  return Promise.race([probe(), expired]).catch((error) => ({ failed: error.message }));
+  return Promise.race([probe(), expired]).catch((error) => {
+    if (error instanceof PageFailure) throw error;
+    return { failed: error.message };
+  });
 }
 
 export async function until(label, probe, timeoutMs = 45_000, probeTimeoutMs = PROBE_TIMEOUT_MS) {
@@ -16,7 +22,6 @@ export async function until(label, probe, timeoutMs = 45_000, probeTimeoutMs = P
   let last;
   while (Date.now() < deadline) {
     last = await attempt(async () => probe(), probeTimeoutMs);
-    if (last?.failed?.includes(' failed: ')) break;
     if (last && !last.failed) return last;
     await sleep(500);
   }
@@ -29,8 +34,9 @@ function assert(condition, message) {
 }
 
 const heading = () => document.querySelector('#main-content h1')?.textContent ?? '';
-/** The message of the error page, if a route failed. */
-const routeError = () => document.querySelector('#route-error')?.textContent ?? '';
+/** The message and stack of the error page, if a route failed; an empty string otherwise. */
+const routeError = () =>
+  [...document.querySelectorAll('#route-error, #route-error-stack')].map((element) => element.textContent).join('\n');
 const isRendered = () => (document.querySelector('#root')?.childElementCount ?? 0) > 0;
 const goTo = (route) => { location.hash = `#/${route}`; };
 const hasConsentDialog = () => document.querySelector('[role="dialog"] input[type="checkbox"]') !== null;
@@ -86,8 +92,9 @@ async function checkRoutes(inPage) {
     const previous = headings.at(-1);
     await inPage(goTo, route);
     headings.push(await until(`route ${route}`, async () => {
+      // Only the text of the error page ends the wait; a probe that failed is retried like any other.
       const failure = await inPage(routeError);
-      if (failure) throw new Error(`route ${route} failed: ${failure}`);
+      if (typeof failure === 'string' && failure !== '') throw new PageFailure(`route ${route} failed: ${failure}`);
       const current = await inPage(heading);
       return current !== previous && current;
     }));

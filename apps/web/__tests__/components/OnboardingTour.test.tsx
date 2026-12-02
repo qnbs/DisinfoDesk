@@ -11,7 +11,8 @@ import deOnboarding from '@/locales/de/onboarding.json';
 import dePrivacy from '@/locales/de/privacy.json';
 import enOnboarding from '@/locales/en/onboarding.json';
 import enPrivacy from '@/locales/en/privacy.json';
-import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
+import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
+import { getStaticTheories } from '@/utils/theoryCatalog';
 import { isConsentGateOpen } from '@/utils/consentPolicy';
 
 const TEXTS = { de: { ...deOnboarding, policy: dePrivacy }, en: { ...enOnboarding, policy: enPrivacy } };
@@ -20,11 +21,14 @@ let store: ReturnType<typeof makeStore>;
 const config = () => store.getState().settings.config;
 const next = (name: string) => screen.getByRole('button', { name });
 
-async function open(language: 'de' | 'en') {
+async function open(language: 'de' | 'en', { intro = false, reducedMotion = false } = {}) {
   await i18n.changeLanguage(language);
   store = makeStore();
   store.dispatch(setLanguage(language));
+  store.dispatch(updateSetting({ key: 'reducedMotion', value: reducedMotion }));
   render(<Provider store={store}><LanguageProvider><nav>behind</nav><OnboardingTour /></LanguageProvider></Provider>);
+  // The intro console comes first on a first start; most tests are about what follows it.
+  if (!intro) fireEvent.click(screen.getByRole('button', { name: TEXTS[language].boot.skip }));
 }
 
 beforeEach(() => void vi.useRealTimers());
@@ -34,9 +38,9 @@ describe.each(['de', 'en'] as const)('onboarding (%s)', (language) => {
   const texts = TEXTS[language];
   beforeEach(() => open(language));
 
-  it('begins at once, without a staged start', () => {
+  it('begins after the intro console, which can be skipped at once', () => {
     expect(screen.getByRole('dialog', { name: texts.language.title })).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/boot|kernel|uplink|agent|64TB|gemini/i);
+    expect(screen.getByRole('heading', { name: texts.language.title })).toHaveFocus();
   });
 
   it('asks for the age, then for the consent, and opens the app only after both', () => {
@@ -129,3 +133,59 @@ describe('a changed notice', () => {
     expect(screen.getByRole('heading', { name: enOnboarding.privacy.title })).toHaveFocus();
   });
 });
+
+describe.each(['de', 'en'] as const)('intro console (%s)', (language) => {
+  const texts = TEXTS[language];
+  const lines = texts.boot.lines;
+
+  it('reports the real state of the app, and invents nothing', async () => {
+    await open(language, { intro: true, reducedMotion: true });
+    const intro = within(screen.getByRole('dialog', { name: texts.boot.header }));
+    const count = getStaticTheories(language).length;
+    expect(intro.getByText(lines.archive.replace('{{count}}', String(count)))).toBeInTheDocument();
+    expect(intro.getByText(lines.welcome)).toBeInTheDocument();
+    // Earlier versions printed invented system facts here (#319 removed them; #302 restores the console without them).
+    expect(document.body.textContent).not.toMatch(/64 ?TB|identit|Gemini 2\.5|kernel v/i);
+  });
+
+  it('shows every line at once with reduced motion, and waits for the person', async () => {
+    vi.useFakeTimers();
+    await open(language, { intro: true, reducedMotion: true });
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(screen.getByRole('dialog', { name: texts.boot.header })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: texts.boot.continue }));
+    expect(screen.getByRole('heading', { name: texts.language.title })).toHaveFocus();
+  });
+
+  it('types its lines and continues by itself otherwise', async () => {
+    vi.useFakeTimers();
+    await open(language, { intro: true });
+    expect(screen.queryByText(lines.welcome)).toBeNull();
+    // Each line is scheduled after the previous one has rendered.
+    for (let line = 0; line < 7; line++) act(() => void vi.advanceTimersByTime(380));
+    expect(screen.getByText(lines.welcome)).toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(900));
+    expect(screen.getByRole('dialog', { name: texts.language.title })).toBeInTheDocument();
+  });
+
+  it('completes the lines when reduced motion is turned on while they type, and keeps them', async () => {
+    vi.useFakeTimers();
+    await open(language, { intro: true });
+    act(() => void vi.advanceTimersByTime(380));
+    act(() => void store.dispatch(updateSetting({ key: 'reducedMotion', value: true })));
+    act(() => void vi.advanceTimersByTime(0));
+    expect(screen.getByText(lines.welcome)).toBeInTheDocument();
+    act(() => void store.dispatch(updateSetting({ key: 'reducedMotion', value: false })));
+    act(() => void vi.advanceTimersByTime(380));
+    expect(screen.getByText(lines.welcome)).toBeInTheDocument();
+  });
+
+  it('can be skipped with Escape, and keeps the app behind it out of reach', async () => {
+    await open(language, { intro: true });
+    expect(screen.getByText('behind')).toHaveAttribute('inert');
+    fireEvent.keyDown(screen.getByRole('dialog', { name: texts.boot.header }), { key: 'Escape' });
+    expect(screen.getByRole('dialog', { name: texts.language.title })).toBeInTheDocument();
+    expect(isConsentGateOpen(config())).toBe(false);
+  });
+});
+

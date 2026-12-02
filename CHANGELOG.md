@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The first start opens with the intro console again, "DisinfoDesk OS // Boot". Its lines report the state of this
+  browser (secure context, whether IndexedDB and Web Crypto are available, the archive with its real count, the AI
+  uplink on demand) instead of invented system values. A button or Escape skips it; with reduced motion it shows all lines at once. The
+  consent that follows takes the look of the console and still cannot be skipped ([#350]).
 - The Generator carries its skull again in the navigation; it rattles when its link is pointed at or focused, unless
   motion is reduced ([#349]).
 - *Internal:* development and CI run on Node 24, named once in `.node-version`. Required: Node 22 from 22.22.2, Node 24
@@ -268,3 +272,4 @@ commits is open ([#293]).
 [#334]: https://github.com/qnbs/DisinfoDesk/pull/334
 [#345]: https://github.com/qnbs/DisinfoDesk/pull/345
 [#349]: https://github.com/qnbs/DisinfoDesk/pull/349
+[#350]: https://github.com/qnbs/DisinfoDesk/pull/350

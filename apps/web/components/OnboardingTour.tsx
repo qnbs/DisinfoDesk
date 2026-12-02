@@ -1,17 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../contexts/LanguageContext';
 import { PRIVACY_POLICY_VERSION } from '../constants';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { completeOnboarding, updateSetting } from '../store/slices/settingsSlice';
 import type { Language } from '../types';
+import { BootConsole, ConsoleBackdrop } from './onboarding/BootConsole';
 import { PrivacySections } from './PrivacySections';
 
 const LANGUAGES: readonly Language[] = ['de', 'en'];
 const STEPS = ['language', 'age', 'privacy'] as const;
 type Step = (typeof STEPS)[number];
+/** The marks of the briefing, as the console of earlier versions used them. */
+const STEP_MARK: Record<Step, string> = { language: '✦', age: '⚠', privacy: '🔒' };
 
-const PRIMARY = 'min-h-11 rounded-lg bg-accent-cyan px-6 font-semibold text-slate-950 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40';
+const PRIMARY = 'min-h-11 rounded-lg bg-accent-cyan px-6 font-semibold text-slate-950 shadow-neon-cyan hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none';
 const SECONDARY = 'min-h-11 rounded-lg px-4 text-slate-300 hover:text-white';
 
 const LanguageChoice: React.FC = () => {
@@ -80,6 +83,41 @@ const StepButtons: React.FC<StepButtonsProps> = ({ step, disabled, onBack, onNex
   );
 };
 
+interface ConsentDialogProps {
+  step: Step;
+  agreed: boolean;
+  onAgree: (agreed: boolean) => void;
+  heading: React.RefObject<HTMLHeadingElement | null>;
+  onBack: (step: Step) => void;
+  onNext: () => void;
+}
+
+/** One step of the briefing, in the look of the console. */
+const ConsentDialog: React.FC<ConsentDialogProps> = ({ step, agreed, onAgree, heading, onBack, onNext }) => {
+  const { t } = useTranslation();
+  const needsAgreement = step !== 'language';
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="relative flex max-h-full w-full max-w-xl animate-fade-in-up flex-col rounded-xl border border-accent-cyan/25 bg-slate-900/90 shadow-glass-lg backdrop-blur-xl">
+      <div className="space-y-5 overflow-y-auto p-6 md:p-8">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent-cyan">
+          <span aria-hidden="true">{STEP_MARK[step]} </span>
+          {t('onboarding.progress', { current: STEPS.indexOf(step) + 1, total: STEPS.length })}
+        </p>
+        <h2 id="onboarding-title" ref={heading} tabIndex={-1} className="text-2xl font-semibold text-white outline-none">
+          {t(`onboarding.${step}.title`)}
+        </h2>
+        <p className="leading-relaxed text-slate-300">{t(`onboarding.${step}.text`)}</p>
+        {step === 'language' && <LanguageChoice />}
+        {step === 'privacy' && <PrivacySummary />}
+        {needsAgreement && (
+          <Agreement text={t(step === 'age' ? 'onboarding.age.confirm' : 'onboarding.privacy.accept')} checked={agreed} onChange={onAgree} />
+        )}
+      </div>
+      <StepButtons step={step} disabled={needsAgreement && !agreed} onBack={onBack} onNext={onNext} />
+    </div>
+  );
+};
+
 /** Everything next to the dialog can neither be reached with the keyboard nor be read out while it is open. */
 function useInertSiblings(dialog: React.RefObject<HTMLElement | null>, isOpen: boolean) {
   useEffect(() => {
@@ -89,14 +127,19 @@ function useInertSiblings(dialog: React.RefObject<HTMLElement | null>, isOpen: b
   }, [dialog, isOpen]);
 }
 
-/** Language, age and privacy. Everything else is hidden by `ConsentGuard` until both are given. */
+/**
+ * The intro console on the first start, then language, age and privacy. Everything else is hidden by `ConsentGuard`
+ * until both are given; the intro can be skipped, the consent cannot.
+ */
 export const OnboardingTour: React.FC = () => {
-  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { hasSeenOnboarding, hasAgeConsent } = useAppSelector((state) => state.settings.config);
   // After a change of the notice, only what is missing is asked again.
   const [step, setStep] = useState<Step>(hasAgeConsent ? 'privacy' : 'language');
   const [agreed, setAgreed] = useState(false);
+  // Only the first start is staged; after a change of the notice the question comes at once.
+  const [booted, setBooted] = useState(hasAgeConsent);
+  const finishBoot = useCallback(() => setBooted(true), []);
   const heading = useRef<HTMLHeadingElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   useInertSiblings(overlay, !hasSeenOnboarding);
@@ -104,10 +147,9 @@ export const OnboardingTour: React.FC = () => {
   // The dialog can also open later, when the notice has changed.
   useEffect(() => {
     heading.current?.focus();
-  }, [step, hasSeenOnboarding]);
+  }, [step, hasSeenOnboarding, booted]);
   if (hasSeenOnboarding) return null;
 
-  const needsAgreement = step !== 'language';
   const go = (next: Step) => {
     setAgreed(false);
     setStep(next);
@@ -126,22 +168,11 @@ export const OnboardingTour: React.FC = () => {
   };
 
   return (
-    <div ref={overlay} className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="flex max-h-full w-full max-w-xl flex-col rounded-xl border border-slate-700 bg-slate-900">
-        <div className="space-y-5 overflow-y-auto p-6 md:p-8">
-          <p className="text-sm text-slate-400">{t('onboarding.progress', { current: STEPS.indexOf(step) + 1, total: STEPS.length })}</p>
-          <h2 id="onboarding-title" ref={heading} tabIndex={-1} className="text-2xl font-semibold text-white outline-none">
-            {t(`onboarding.${step}.title`)}
-          </h2>
-          <p className="leading-relaxed text-slate-300">{t(`onboarding.${step}.text`)}</p>
-          {step === 'language' && <LanguageChoice />}
-          {step === 'privacy' && <PrivacySummary />}
-          {needsAgreement && (
-            <Agreement text={t(step === 'age' ? 'onboarding.age.confirm' : 'onboarding.privacy.accept')} checked={agreed} onChange={setAgreed} />
-          )}
-        </div>
-        <StepButtons step={step} disabled={needsAgreement && !agreed} onBack={go} onNext={confirm[step]} />
-      </div>
+    <div ref={overlay} className="fixed inset-0 z-[9999] flex items-center justify-center bg-mystic-dark p-4">
+      <ConsoleBackdrop />
+      {booted
+        ? <ConsentDialog step={step} agreed={agreed} onAgree={setAgreed} heading={heading} onBack={go} onNext={confirm[step]} />
+        : <BootConsole onDone={finishBoot} />}
     </div>
   );
 };

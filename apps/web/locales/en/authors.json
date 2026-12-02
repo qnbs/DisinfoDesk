@@ -24,6 +24,8 @@
   "viewDossier": "View Dossier",
   "detail": {
     "unreviewed": "This profile has not been reviewed independently and may contain errors. The image is generated and shows no real person.",
+    "checked": "The facts in this profile were checked against the sources below on {{date}}. No specialist has reviewed it yet. The image is generated and shows no real person.",
+    "sources": "Sources",
     "dossierPrefix": "DOSSIER",
     "classifiedStatus": "CLASSIFIED LEVEL 3",
     "fileMissing": "FILE CORRUPTED OR MISSING",

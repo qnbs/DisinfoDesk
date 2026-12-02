@@ -1,11 +1,31 @@
 import { Author } from '../types';
 import type { SeedAuthor } from './authorSeed';
+import { CHECKED_LIVING_AUTHORS } from './authors.checked';
 
 /**
- * People whose year of death is recorded. Living people, and people of whom it is not known,
- * are in authors.unreviewed.ts, which is not part of the app until it has been reviewed (#162).
+ * People whose year of death is recorded. Living people whose profile has been checked against sources are in
+ * authors.checked.ts; the others, and people of whom it is not known, are in authors.unreviewed.ts, which is not
+ * part of the app (#162, #139).
  */
 export const DECEASED_AUTHORS: SeedAuthor[] = [
+  {
+    id: 'a18',
+    name: 'Erich von Däniken',
+    lifespan: '1935–2026',
+    nationality: 'Swiss',
+    imagePlaceholder: 'ED',
+    bioDe:
+      'Schweizer Autor, dessen Buch „Erinnerungen an die Zukunft“ (1968, englisch „Chariots of the Gods?“) die These von außerirdischen Besuchern in der Frühgeschichte zum weltweiten Bestseller machte. 1970 verurteilte ihn ein Schweizer Gericht wegen Veruntreuung, Betrugs und Urkundenfälschung zu dreieinhalb Jahren Gefängnis, von denen er eines verbüßte. Später räumte er ein, die von ihm beschriebene Höhle in Ecuador nie betreten zu haben. Die Archäologie weist seine Deutungen zurück; Carl Sagan schrieb 1980, er kenne keine Bücher, die so voller logischer und sachlicher Fehler seien. Er starb im Januar 2026 im Alter von 90 Jahren.',
+    bioEn:
+      'Swiss author whose book "Chariots of the Gods?" (1968) made the idea of extraterrestrial visitors in prehistory a worldwide bestseller. In 1970 a Swiss court sentenced him to three and a half years in prison for embezzlement, fraud and forgery, of which he served one. He later admitted that he had never been inside the Ecuadorian cave he had described. Archaeology rejects his interpretations; Carl Sagan wrote in 1980 that he knew of no books "so riddled with logical and factual errors". He died in January 2026, aged 90.',
+    focusAreas: ['Ancient Astronauts', 'Pseudoarchaeology'],
+    keyWorks: ['Chariots of the Gods? (1968)', 'Arrival of the Gods (1998)'],
+    sources: [
+      { label: 'Wikipedia: Erich von Däniken', url: 'https://en.wikipedia.org/wiki/Erich_von_D%C3%A4niken' },
+      { label: 'swissinfo.ch, 11 January 2026: Erich von Däniken has died', url: 'https://www.swissinfo.ch/eng/culture/the-german-language-writer-erich-von-d%c3%a4niken-has-died/90756950' },
+    ],
+    checkedOn: '2026-12-02',
+  },
   {
     id: 'a1',
     name: 'Antony C. Sutton',
@@ -345,14 +365,15 @@ export const DECEASED_AUTHORS: SeedAuthor[] = [
 
 const DEFAULT_DISCLAIMER_DE = 'Nur für Bildungszwecke – keine medizinische, rechtliche oder psychologische Beratung. Immer eigenständig verifizieren.';
 const DEFAULT_DISCLAIMER_EN = 'Educational simulation tool only – not medical, legal or psychological advice. Always verify independently.';
+const LIVING_DISCLAIMER_DE = 'Lebende Person. Das Profil gibt nur wieder, was die genannten Quellen über öffentliche Äußerungen und Ereignisse belegen; Bewertungen sind ihren Urhebern zugeschrieben.';
+const LIVING_DISCLAIMER_EN = 'Living person. The profile states only what the listed sources document about public statements and events; judgements are attributed to those who made them.';
 
 /**
  * The profiles contain only what was entered above. Nothing is derived from it: timelines,
  * reach, affiliations, rhetoric, debunkings and links to media used to be generated from
  * templates and stated things about real people that nobody had researched (#162).
  */
-export const AUTHORS_DATA: Author[] = DECEASED_AUTHORS.map((author) => ({
-  ...author,
-  disclaimerDe: DEFAULT_DISCLAIMER_DE,
-  disclaimerEn: DEFAULT_DISCLAIMER_EN,
-}));
+export const AUTHORS_DATA: Author[] = [
+  ...DECEASED_AUTHORS.map((author) => ({ ...author, disclaimerDe: DEFAULT_DISCLAIMER_DE, disclaimerEn: DEFAULT_DISCLAIMER_EN })),
+  ...CHECKED_LIVING_AUTHORS.map((author) => ({ ...author, disclaimerDe: LIVING_DISCLAIMER_DE, disclaimerEn: LIVING_DISCLAIMER_EN })),
+];

@@ -24,7 +24,7 @@
     },
     "neural": {
       "title": "Neural Configuration",
-      "desc": "Gemini 2.5 Engine."
+      "desc": "Provider, model and key."
     },
     "visual": {
       "title": "Visual & Haptic",

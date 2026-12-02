@@ -17,7 +17,6 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 10. [AI / Cursor / Graphify (optional)](#10-ai--cursor--graphify-optional)
 11. [Pull requests](#11-pull-requests)
 12. [Release checklist](#12-release-checklist)
-13. [Beiträge (Deutsch)](#13-beiträge-deutsch)
 
 ---
 
@@ -27,7 +26,7 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 - Read **[`instructions.md`](instructions.md)** (execution norm) and relevant sections of **[`PRD.md`](PRD.md)** before larger changes.
 - Prefer **small, reviewable PRs** over bulk refactors unless coordinated.
 - **Never** commit API keys, tokens, real PII, or screenshots containing secrets (see §9).
-- Daten- und Tone-Beiträge für Theorien/Medien folgen [**`apps/web/data/STYLE_GUIDE.md`**](apps/web/data/STYLE_GUIDE.md).
+- Contributions to the data and tone of theories and media follow [**`apps/web/data/STYLE_GUIDE.md`**](apps/web/data/STYLE_GUIDE.md).
 
 ---
 
@@ -70,21 +69,21 @@ For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible.
 
 ## 4. TypeScript (`tsconfig.json`)
 
-**App-Config:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`pnpm run typecheck` nutzt `-p apps/web/tsconfig.json`). Root-[`tsconfig.json`](tsconfig.json) kann weiterhin als Einstieg/`extends` existieren.
+**App configuration:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`pnpm run typecheck` uses `-p apps/web/tsconfig.json`). The root [`tsconfig.json`](tsconfig.json) can remain as an entry point or for `extends`.
 
 | Setting | Rationale |
 | --- | --- |
 | **`strict`: true** | Non-negotiable type safety baseline. |
 | **`moduleResolution`: `"bundler"`** | Matches Vite + native ESM. |
 | **`jsx`: `"react-jsx"`** | React 19 automatic JSX runtime. |
-| **`paths` → `@/*`** | Alias relativ zu `apps/web/` — wie in `apps/web/vite.config.ts` `resolve.alias`. |
-| **`skipLibCheck`: true** | Schnellere Builds; Rauschen in Upstream-`.d.ts` toleriert. |
+| **`paths` → `@/*`** | Alias relative to `apps/web/`, like `resolve.alias` in `apps/web/vite.config.ts`. |
+| **`skipLibCheck`: true** | Faster builds; noise in upstream `.d.ts` files is tolerated. |
 
-**Excluded from `tsc --noEmit`** (siehe `exclude`):
+**Excluded from `tsc --noEmit`** (see `exclude`):
 
-- `vitest.config.ts`, `vitest.setup.ts`, `__tests__/`, `e2e/` — Test-Runner, nicht App-Graph.
+- `vitest.config.ts`, `vitest.setup.ts`, `__tests__/`, `e2e/`: test runners, not part of the app graph.
 
-Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `strict` nicht abschwächen.
+List new configuration files that confuse `tsc` under `exclude` on purpose; never weaken `strict`.
 
 ---
 
@@ -105,8 +104,8 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 | Layer | Command | Notes |
 | --- | --- | --- |
 | **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
-| **Coverage** | `pnpm run test:coverage` | Artefakt unter `apps/web/coverage/`; CI uses the same command. |
-| **E2E** | `pnpm run test:e2e` | Playwright unter `apps/web/e2e/`; Config `apps/web/playwright.config.ts`. |
+| **Coverage** | `pnpm run test:coverage` | Artifact in `apps/web/coverage/`; CI uses the same command. |
+| **E2E** | `pnpm run test:e2e` | Playwright in `apps/web/e2e/`; configuration `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
 
@@ -120,12 +119,12 @@ Neue Config-Dateien, die `tsc` irritieren, gezielt unter `exclude` führen — `
 
 | File | Role |
 | --- | --- |
-| [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: **`staticDistDir: "./apps/web/dist"`**, Kategorie-Schwellen, optionale Audits, **Resource-Limits in Bytes** für Scripts/Gesamt. |
+| [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: **`staticDistDir: "./apps/web/.lighthouse"`** with the URL `/DisinfoDesk/`, category thresholds, optional audits, **resource limits in bytes** for scripts and in total. |
 | [`budget.json`](budget.json) | **Performance budgets** consumed by LHCI (`budgetPath` in CI) — **kilobytes** for `resourceSizes` (e.g. script `1500` ≈ 1.5 MB). |
 
 **Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and run `pnpm run build && pnpm run lighthouse:ci` — Lighthouse is a **blocking** CI gate.
 
-**Note:** CI baut mit Vite aus `apps/web/`; der LHCI-Schritt dient den Artefakten unter `./apps/web/dist`.
+**Note:** CI builds with Vite from `apps/web/`. The LHCI step serves a copy of `./apps/web/dist` under `DisinfoDesk/`, so that the base path of GitHub Pages matches.
 
 ---
 
@@ -187,33 +186,16 @@ For releases, use **[`docs/release_checklist.md`](docs/release_checklist.md)** a
 
 ---
 
-## 13. Beiträge (Deutsch)
-
-Kurzfassung der gleichen Regeln:
-
-- **Leitdokumente:** [`docs/INDEX.md`](docs/INDEX.md) → dort alle zentralen Links; operativ [`instructions.md`](instructions.md), strategisch [`PRD.md`](PRD.md).
-- **Toolchain:** Node **≥ 22.12**, **pnpm 11**, Installation mit `pnpm install --frozen-lockfile`.
-- **Qualität vor PR:** `pnpm run lint && pnpm run typecheck && pnpm run test:ci`; bei UI-Änderungen möglichst auch `pnpm run test:e2e`.
-- **TypeScript:** strikt (`strict: true`); Test- und Vitest-Konfigurationsdateien sind aus `tsc` ausgeschlossen — siehe §4.
-- **ESLint:** **null Warnungen** (`--max-warnings 0`).
-- **Lighthouse:** [`lighthouserc.json`](lighthouserc.json) und [`budget.json`](budget.json) zusammen pflegen (§7).
-- **Sicherheit:** keine Secrets im Repo; siehe §9.
-- **Optional:** Graphify/MCP — [`docs/GRAPHIFY_MCP.md`](docs/GRAPHIFY_MCP.md).
-
-Fragen und Architektur-Diskussionen: bitte an Maintainer-Issues oder interne Prozesse gemäß [`instructions.md`](instructions.md).
-
----
-
 *Thank you for helping improve media literacy tooling.*
 
 ---
 
-## Anhang — Beiträge zu Datensatz & Naming (von upstream/main)
+## Appendix: contributions to the dataset, and naming
 
-> **Sensibles Thema:** Inhalte folgen [`apps/web/data/STYLE_GUIDE.md`](apps/web/data/STYLE_GUIDE.md) — neutrale, evidenzbasierte Formulierung.
+> **Sensitive subject:** content follows [`apps/web/data/STYLE_GUIDE.md`](apps/web/data/STYLE_GUIDE.md): neutral, evidence-based wording.
 
-**Branch-Namen:** `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `data/` — siehe Governance-Templates unter `.github/`.
+**Branch names:** `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `data/`; see the governance templates in `.github/`.
 
-**Einzeltests:** Vitest — `pnpm exec vitest run apps/web/__tests__/...` · Playwright — `pnpm exec playwright test --config apps/web/playwright.config.ts`.
+**Single tests:** Vitest: `pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/...`; Playwright: `pnpm exec playwright test --config apps/web/playwright.config.ts`.
 
 **Responsible disclosure:** [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

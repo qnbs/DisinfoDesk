@@ -10,15 +10,15 @@ globs:
 alwaysApply: false
 ---
 
-# AI-Provider
+# AI providers
 
-- **Kein** `@google/genai` außerhalb `apps/web/services/geminiService.ts`.
-- Provider-Routing in `apps/web/services/aiProviderService.ts` / RTK `apps/web/store/api/aiApi.ts`; Komponenten nur über Hooks/Thunk.
-- Keys nur aus `apps/web/services/secureApiKeyService.ts`; nie im Redux-State persistieren.
-- Antworten mit **Zod**/Schemas validieren (`aiValidationSchemas`), Timeouts/Abort, klares Fehler-Mapping.
-- Lokaler Fallback: schwere Bundles lazy laden; keine doppelte Sanitize-Logik — gemeinsame Hilfen nutzen.
-- Cross-Module: vor breiter Suche Graphify MCP/CLI (`docs/GRAPHIFY_MCP.md`).
+- **No** `@google/genai` outside `apps/web/services/geminiService.ts`.
+- Provider routing in `apps/web/services/aiProviderService.ts` and RTK `apps/web/store/api/aiApi.ts`; components only through hooks or thunks.
+- Keys only from `apps/web/services/secureApiKeyService.ts`; never persist them in the Redux state.
+- Validate answers with **Zod** schemas (`aiValidationSchemas`); timeouts, abort, a clear mapping of errors.
+- Reuse the shared helpers; no second sanitizing logic.
+- Across modules: query graphify or codegraph before a broad search (`docs/GRAPHIFY_MCP.md`).
 
 <example>
-Neuer Endpoint → Schema erweitern, Provider-Funktion zentral, ein Test mit gemocktem `fetch`.
+A new endpoint → extend the schema, one central provider function, a test with a mocked `fetch`.
 </example>

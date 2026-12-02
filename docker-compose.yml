@@ -1,7 +1,7 @@
 # DisinfoDesk — Docker Compose
 # Usage: pnpm run build:root && docker compose up [-d] --build
 # The image only serves the bundle; it is not built inside the container.
-# Graphify/MCP sind Entwickler-Tooling (siehe docs/GRAPHIFY_MCP.md), nicht Laufzeit dieses Containers.
+# graphify and MCP are developer tooling (see docs/GRAPHIFY_MCP.md), not part of this container's runtime.
 
 services:
   app:

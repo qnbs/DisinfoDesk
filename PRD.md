@@ -1,135 +1,144 @@
 # PRD - DisinfoDesk
 
-## 1. Produktuebersicht
+## 1. Product overview
 
-DisinfoDesk ist eine offline-first PWA zur Analyse von Desinformation, Verschwoerungsnarrativen und Medienquellen mit AI-gestuetzten Workflows.  
-Das Produkt kombiniert Recherche, Debunking, Fact-Checking, Wissensstrukturierung und didaktische Aufbereitung.
+DisinfoDesk is an offline-first PWA for analysing disinformation, conspiracy narratives and media sources with AI-supported workflows.
+The product combines research, debunking, fact-checking, structured knowledge and teaching material.
 
 ## 2. Vision
 
-Nutzer sollen manipulative Inhalte schneller erkennen, einordnen und sachlich widerlegen koennen, ohne ihre sensiblen Daten aus der Hand zu geben.
+Users recognise manipulative content faster, place it in context and refute it factually, without handing over their sensitive data.
 
-## 3. Ziele (Business + Product)
+DisinfoDesk is a distinctive, sophisticated, futuristic, visually impressive and scientifically responsible infotainment
+and critical-research application, not a generic minimalist dashboard. It combines scientific integrity, functional
+honesty and professional engineering with high-quality infotainment, creative expression, cinematic presentation, a
+futuristic visual identity, engaging interactions and excellent usability (owner direction of 2026-12-02, #302).
 
-- Vertrauenswuerdige, nachvollziehbare Analyseprozesse bereitstellen.
-- Lokale Datensouveraenitaet standardmaessig sicherstellen.
-- AI-Unterstuetzung nutzen, ohne unkontrollierte Halluzinationen in Entscheidungen zu uebernehmen.
-- Performance und Zuverlaessigkeit auch bei schwacher oder fehlender Konnektivitaet hoch halten.
+## 3. Goals (business and product)
 
-## 4. Nicht-Ziele
+- Provide trustworthy, traceable analysis processes.
+- Ensure local data sovereignty by default.
+- Use AI support without carrying uncontrolled hallucinations into decisions.
+- Keep performance and reliability high, also with weak or no connectivity.
+- Preserve and elevate the app's creative personality: atmosphere, humour and showcase value are product qualities, as long as they deceive no one.
 
-- Kein soziales Netzwerk und keine virale Content-Plattform.
-- Keine serverseitige Profilbildung oder Tracking-Infrastruktur.
-- Kein vollautomatisches "Truth Scoring" ohne transparente Herleitung.
+## 4. Non-goals
 
-## 5. Zielgruppen
+- No social network and no viral content platform.
+- No server-side profiling or tracking infrastructure.
+- No fully automatic "truth scoring" without a transparent derivation.
 
-- Medienkompetenz-Trainer, Journalisten, Researchers, Bildungskontexte.
-- Kritisch denkende Endnutzer mit Bedarf an strukturierter Quellenpruefung.
-- Teams, die lokal/sicher mit sensiblen Analyseinhalten arbeiten muessen.
+## 5. Audiences
 
-## 6. Kernprobleme
+- Media-literacy trainers, journalists, researchers, education.
+- Critically minded users who need structured source checking.
+- Teams that must work with sensitive analysis content locally and securely.
 
-- Hohe Informationslast bei uneinheitlicher Quellenqualitaet.
-- Schwierigkeit, Narrative, Akteure und Verbreitungsmechanismen zu verbinden.
-- Geringe Transparenz vieler AI-Antworten ohne sauber dokumentierten Kontext.
+## 6. Core problems
 
-## 7. Wertversprechen
+- A heavy load of information of uneven source quality.
+- The difficulty of connecting narratives, actors and mechanisms of spread.
+- Little transparency in many AI answers, without a properly documented context.
 
-- Strukturierte Analyse statt reinem Prompting.
-- Security by default (verschluesselte lokale Speicherung).
-- Deterministische Workflows fuer wiederholbare Ergebnisse.
-- Bilinguale, didaktisch nutzbare Ausgabeformate.
+## 7. Value proposition
 
-## 8. Funktionale Anforderungen
+- Structured analysis instead of mere prompting.
+- Security by default (encrypted local storage).
+- Deterministic workflows for repeatable results.
+- Bilingual (German, English) output formats suitable for teaching.
+- A memorable, engaging presentation that makes critical thinking attractive.
 
-### 8.1 Theorie- und Narrativ-Analyse
+## 8. Functional requirements
 
-- Theorien erfassen, kategorisieren, durchsuchen, vergleichen.
-- Risiko-/Schadenspotenzial und Verbreitungsdynamik abbilden.
-- Quellenreferenzen und Gegenargumente explizit fuehren.
+### 8.1 Analysis of theories and narratives
 
-### 8.2 AI-Interaktion
+- Capture, categorise, search and compare theories.
+- Show the potential for harm and the dynamics of spread.
+- Keep source references and counterarguments explicit.
 
-- Multi-Provider-Support mit klaren Fallback-Pfaden.
-- Streaming-Antworten und nachvollziehbare Prompt-Kontrolle.
-- Validierung von AI-Ausgaben vor Persistenz oder Weiterverarbeitung.
+### 8.2 AI interaction
 
-### 8.3 Fact-Check Workflow
+- Support for several providers, with clear fallback paths.
+- Streaming answers and traceable control of prompts.
+- Validate AI output before it is stored or processed further.
 
-- Schrittweiser Wizard mit Evidenzstruktur.
-- Exportfaehige Reports (z. B. PDF) fuer Kommunikation und Archivierung.
+### 8.3 Fact-check workflow
 
-### 8.4 Datenverwaltung
+- A step-by-step wizard with a structure of evidence.
+- Exportable reports (for example PDF) for communication and archiving.
 
-- Lokale Vault mit Verschluesselung, Integritaetschecks und TTL/Retention.
-- Sicheres Schluesselmanagement ohne Hardcoded Secrets.
+### 8.4 Data management
 
-### 8.5 UX und Accessibility
+- A local vault with encryption, integrity checks and retention.
+- Secure key management without hard-coded secrets.
 
-- Responsive, mobile-first, tastaturbedienbar, klare Focus-States.
-- Konsistente UI-Semantik und nachvollziehbare Interaktionsmuster.
+### 8.5 UX and accessibility
 
-## 9. Nicht-funktionale Anforderungen
+- Responsive, mobile-first, operable by keyboard, clear focus states.
+- Consistent UI semantics and comprehensible interaction patterns.
+- Cinematic and animated elements are skippable and respect reduced motion.
 
-### 9.1 Sicherheit
+## 9. Non-functional requirements
 
-- Keine Secrets im Quellcode, Logs oder ungesicherten Speicherorten.
-- Sensible Daten nur verschluesselt speichern.
-- Striktes Error-Handling ohne Datenlecks.
+### 9.1 Security
+
+- No secrets in source code, logs or unprotected storage.
+- Store sensitive data only encrypted.
+- Strict error handling without data leaks.
 
 ### 9.2 Performance
 
-- Schneller First Interaction auf durchschnittlicher Consumer-Hardware.
-- Lazy Loading, Chunking und Worker-Nutzung fuer rechenintensive Aufgaben.
+- Fast first interaction on average consumer hardware.
+- Lazy loading, chunking and workers for compute-heavy tasks.
 
-### 9.3 Zuverlaessigkeit
+### 9.3 Reliability
 
-- Deterministische Tests (Unit/Integration/E2E).
-- Build- und Test-Pipeline darf nicht durch Testdeaktivierung "gruen" gemacht werden.
+- Deterministic tests (unit, integration, E2E).
+- The build and test pipeline must never be made green by disabling tests.
 
-### 9.4 Wartbarkeit
+### 9.4 Maintainability
 
-- Modulare Architektur mit KISS/DRY.
-- Dateigroessen im Zielkorridor (200-700 Zeilen, falls sinnvoll aufteilbar).
+- A modular architecture with KISS and DRY.
+- File sizes within the target range (200–700 lines, where a split makes sense).
 
-## 10. Architekturrahmen (High-Level)
+## 10. Architecture frame (high level)
 
-- Frontend-First SPA (React + TypeScript + Vite).
-- Store-gesteuerte State-Orchestrierung (Redux Toolkit + RTK Query).
-- Service-Layer fuer externe Integrationen und Persistenz.
-- PWA-Layer fuer Offline- und Caching-Strategien.
-- Optionaler Desktop-Wrapper via Tauri.
-- Optional (Entwicklung, keine Laufzeit-Abhaengigkeit): **Graphify**-Wissensgraph unter `graphify-out/` inkl. **Cursor-MCP** — Kanon: `docs/GRAPHIFY_MCP.md`.
+- A frontend-first SPA (React, TypeScript, Vite).
+- State orchestrated by the store (Redux Toolkit, RTK Query).
+- A service layer for external integrations and persistence.
+- A PWA layer for offline use and caching.
+- A desktop wrapper with Tauri.
+- Optional for development, no runtime dependency: the **graphify** knowledge graph in `graphify-out/` with its MCP server, and a local codegraph index; canonical guide: `docs/GRAPHIFY_MCP.md`.
 
-## 11. Erfolgsmessung (KPIs)
+## 11. Measures of success (KPIs)
 
-- Test-Stabilitaet: Flaky-Rate < 2%.
-- Build Success Rate (main): > 98%.
-- Mean Time to Resolve kritische Fehler: < 48h.
-- UX-Baseline: Core Accessibility Checks ohne kritische Verstoesse.
-- Performance-Baseline: stabile Ladezeiten und keine regressiven Spitzen bei Bundle-Groesse.
+- Test stability: flaky rate below 2 %.
+- Build success rate on `main`: above 98 %.
+- Mean time to resolve critical defects: below 48 hours.
+- UX baseline: core accessibility checks without critical violations.
+- Performance baseline: stable load times and no regressive peaks in bundle size.
 
-## 12. Risiken und Gegenmassnahmen
+## 12. Risks and countermeasures
 
-- **AI-Halluzinationen:** Antwortvalidierung + Disclaimer + Quellenpflicht.
-- **Komplexitaetsanstieg:** Strikte Regel-Governance und Modulgrenzen.
-- **Security-Regression:** Security-Rules + regelmaessige Review-Gates.
-- **Dokumentationsdrift:** fixe Review-Termine fuer PRD und instructions.
+- **AI hallucinations:** validation of answers, disclaimers, a duty to cite sources.
+- **Growing complexity:** strict governance of rules and module boundaries.
+- **Security regressions:** security rules and regular review gates.
+- **Documentation drift:** fixed review dates for the PRD and the instructions.
+- **Sterile de-slopping:** remove only deception, fabricated functionality, unsupported claims, defects and genuinely unnecessary complexity; never the creative identity (see `AGENTS.md`).
 
-## 13. Release- und Qualitaetskriterien
+## 13. Release and quality criteria
 
-- Lint, Typecheck, Unit/Integration, E2E erfolgreich oder mit expliziter Risikoabnahme.
-- Keine offenen Blocker in Security oder Datenintegritaet.
-- Dokumentations-Update fuer relevante Architektur- oder Workflowaenderungen.
+- Lint, typecheck, unit and integration tests and E2E pass, or carry an explicit acceptance of the risk.
+- No open blockers in security or data integrity.
+- Updated documentation for relevant changes to the architecture or workflows.
 
-## 14. Abhaengigkeiten
+## 14. Dependencies
 
-- AI-Provider-Verfuegbarkeit und API-Vertragsstabilitaet.
-- Browser-APIs (IndexedDB, WebCrypto, Service Worker) auf Zielplattformen.
-- CI/CD-Stabilitaet und Toolchain-Kompatibilitaet.
+- Availability of the AI providers and stability of their API contracts.
+- Browser APIs (IndexedDB, WebCrypto, service worker) on the target platforms.
+- Stability of CI/CD and compatibility of the toolchain.
 
-## 15. Change Management
+## 15. Change management
 
-- Jede groessere Architekturentscheidung im `.notes/meeting_notes.md` dokumentieren.
-- Bei Scope-Aenderung: PRD aktualisieren, danach erst Implementierung starten.
+- Document every larger architecture decision in an issue or pull request.
+- When the scope changes: update the PRD first, then start the implementation.

@@ -1,5 +1,5 @@
-# Regeneriert graphify-out/ in CI (manuell). Standard-Lint/Test-Workflows bleiben unabhängig.
-# Siehe docs/GRAPHIFY_MCP.md — Abschnitt CI/CD.
+# Regenerates graphify-out/ in CI (manually). The standard lint and test workflows stay independent.
+# See docs/GRAPHIFY_MCP.md, section CI/CD.
 
 name: Graphify graph (manual)
 

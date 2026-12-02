@@ -2,9 +2,9 @@
 alwaysApply: false
 ---
 
-# MCP, PRD & Bewusstseinsstrom
+# MCP and PRD
 
-- Vor **strukturellen oder architektonischen** Änderungen **`instructions.md`** und **`PRD.md`** lesen; bei Lücken nachfragen.
-- Laufende Erkenntnisse / Decision-Log: **`.notes/meeting_notes.md`** („Consciousness Stream“) — kurz, datiert, ohne Secrets.
-- **Graphify MCP:** `.cursor/mcp.json` → Server `graphify`, Launcher `scripts/graphify-mcp.sh`; Kanon: `docs/GRAPHIFY_MCP.md`. Graph muss existieren: `graphify update .` vor erstem MCP-Nutzung nach Clone.
-- **Weitere MCPs (optional):** GitHub (PR/Issues), Postgres/DB, Observability — nur bei Bindings aktivieren; keine Tool-Namen erfinden.
+- Before **structural or architectural** changes, read **`instructions.md`** and **`PRD.md`**; ask when something is missing.
+- Decisions and findings are recorded in issues and pull requests: short, dated, without secrets.
+- **graphify MCP:** server `graphify` in `.cursor/mcp.json` (Cursor) and `.mcp.json` (Claude Code), launcher `scripts/graphify-mcp.sh`; canonical guide `docs/GRAPHIFY_MCP.md`. The graph must exist: run `graphify update .` after a clone, before the first MCP use.
+- **Other MCP servers (optional):** GitHub (pull requests, issues), databases, observability; enable them only with bindings, and never invent tool names.

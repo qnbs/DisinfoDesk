@@ -3,6 +3,6 @@ description: Pointer to Graphify rule and MCP; avoids duplicating long workflow 
 alwaysApply: false
 ---
 
-# Graphify (Verweis)
+# graphify (pointer)
 
-Bindende Kurzfassung + Auto-Attach-Pfade: **`860-graphify-master.mdc`**. Manifest-Hinweis: **`.cursor/index.mdc`**. Setup/MCP/Tools: **`docs/GRAPHIFY_MCP.md`**, Server **`graphify`** in **`.cursor/mcp.json`**.
+The binding short version and its auto-attach paths: **`860-graphify-master.mdc`**. Manifest note: **`.cursor/index.mdc`**. Setup, MCP and tools: **`docs/GRAPHIFY_MCP.md`**; the server **`graphify`** is in **`.cursor/mcp.json`** and **`.mcp.json`**.

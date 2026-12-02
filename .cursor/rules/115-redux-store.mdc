@@ -5,14 +5,14 @@ globs:
 alwaysApply: false
 ---
 
-# Redux Store
+# Redux store
 
-- Slices unter `apps/web/store/slices/`; öffentliche Actions/Typen stabil halten oder Migration dokumentieren.
-- **redux-persist:** Pro Partition `version`, `whitelist`, `createMigrate` — siehe `@apps/web/store/store.ts` und `apps/web/store/migrations/`.
-- RTK Query nur in `@apps/web/store/api/`; `fakeBaseQuery`-Pattern beibehalten.
-- `redux-undo` nur für Simulation-Slice; nicht auf andere Reducer ausweiten ohne Konzept.
-- Listener/Middleware: `@apps/web/store/middleware/` — Seiteneffekte nicht in UI duplizieren.
+- Slices live in `apps/web/store/slices/`; keep public actions and types stable, or document the migration.
+- **redux-persist:** each partition has a `version`, a `whitelist` and `createMigrate`; see `@apps/web/store/store.ts` and `apps/web/store/migrations/`.
+- RTK Query only in `@apps/web/store/api/`; keep the `fakeBaseQuery` pattern.
+- `redux-undo` only for the simulation slice; do not extend it to other reducers without a concept.
+- Listeners and middleware: `@apps/web/store/middleware/`; do not duplicate side effects in the UI.
 
 <example>
-Neues persistiertes Feld → Version erhöhen, Migration hinzufügen, Whitelist ergänzen.
+A new persisted field → raise the version, add a migration, extend the whitelist.
 </example>

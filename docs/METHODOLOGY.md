@@ -24,8 +24,8 @@ for the status of independent review. The evidence rubric and claim-level proven
 ## Corrections and citations
 
 For a correction, include the record ID, language, release tag or commit, the disputed passage, and
-the source that supports the correction. Report sensitive rights or security concerns through the
-appropriate private channel. [Support and reporting](../SUPPORT.md)
+the source that supports the correction. Keep sensitive details out of public reports.
+[Support and private reporting options](../SUPPORT.md)
 
 When citing an analysis, cite each underlying source and record the edition of DisinfoDesk you used.
 The [software citation record](../CITATION.cff) describes the project. Quote generated material with

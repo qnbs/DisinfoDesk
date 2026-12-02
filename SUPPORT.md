@@ -11,7 +11,11 @@ content and release references.
   steps, and the result you expected. Redact keys, private prompts, screenshots and Vault contents before sharing logs.
 - Use [private vulnerability reporting](SECURITY.md#reporting-a-vulnerability) for security issues
   and the [Code of Conduct reporting paths](CODE_OF_CONDUCT.md#reporting) for abusive behavior.
-  For private information in repository content, follow [GitHub's removal policy and contact paths](https://docs.github.com/en/site-policy/content-removal-policies/github-private-information-removal-policy).
+- GitHub's removal process is for high-risk private information exposed in GitHub-hosted content.
+  Check the eligibility criteria before submitting a request. [GitHub's private information removal policy](https://docs.github.com/en/site-policy/content-removal-policies/github-private-information-removal-policy)
+
+General rights and privacy requests still need a verified maintainer-owned intake. Keep sensitive
+details out of public issues. [Support follow-up](https://github.com/qnbs/DisinfoDesk/issues/243)
 
 Desktop installers and their tested platform matrix are linked from the
 [README](README.md#install-update-and-uninstall). The [project's conduct policy](CODE_OF_CONDUCT.md)

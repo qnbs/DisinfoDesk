@@ -13,10 +13,16 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Generator carries its skull again in the navigation; it rattles when its link is pointed at or focused, unless
+  motion is reduced ([#349]).
 - *Internal:* development and CI run on Node 24, named once in `.node-version`. Required: Node 22 from 22.22.2, Node 24
   from 24.15, or Node 26 and later, as jsdom 30 and later need; pnpm 11.29 enforces it ([#345]).
 - *Internal:* the Gemini SDK 3. The app keeps asking for the API version `v1beta`, which the Live API and
   preview models need; SDK 3 would use `v1` ([#273]).
+
+### Fixed
+
+- The setting "Reduced motion" stops the animations of the whole app; before, only the chat followed it ([#349]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -260,3 +266,4 @@ commits is open ([#293]).
 [#333]: https://github.com/qnbs/DisinfoDesk/pull/333
 [#334]: https://github.com/qnbs/DisinfoDesk/pull/334
 [#345]: https://github.com/qnbs/DisinfoDesk/pull/345
+[#349]: https://github.com/qnbs/DisinfoDesk/pull/349

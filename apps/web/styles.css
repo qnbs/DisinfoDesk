@@ -198,6 +198,27 @@ button, a {
   }
 }
 
+/* The app's own setting (Settings → Interface) does what the system setting does; before, only the chat followed it. */
+.motion-reduce *, .motion-reduce *::before, .motion-reduce *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* The Generator's skull rattles when its link is pointed at or focused (#302). Both motion settings stop it. */
+@keyframes rattle {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(5deg); }
+}
+
+.group:hover .nav-rattle,
+.group:focus-visible .nav-rattle {
+  animation: rattle 0.6s ease-in-out;
+}
+
 @media (prefers-contrast: more) {
   body {
     --tw-text-opacity: 1;

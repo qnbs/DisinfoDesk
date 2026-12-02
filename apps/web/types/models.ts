@@ -112,6 +112,15 @@ export interface Author {
   disclaimerDe?: string;
   disclaimerEn?: string;
   imageUrl?: string; // Generated art, not a portrait
+  /** Where the facts of the profile can be checked; every profile of a living person has at least two (#139). */
+  sources?: AuthorSource[];
+  /** The day the facts were last checked against the sources, as an ISO date. */
+  checkedOn?: string;
+}
+
+export interface AuthorSource {
+  label: string;
+  url: string;
 }
 
 // Bias-classification scale used for media sources. Schema landed in v2.0;

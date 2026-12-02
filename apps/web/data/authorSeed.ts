@@ -11,4 +11,4 @@ export type SeedAuthor = Pick<Author,
   'bioEn' |
   'focusAreas' |
   'keyWorks'
->;
+> & Partial<Pick<Author, 'sources' | 'checkedOn'>>;

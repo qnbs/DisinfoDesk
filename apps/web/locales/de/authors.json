@@ -24,6 +24,8 @@
   "viewDossier": "Dossier ansehen",
   "detail": {
     "unreviewed": "Dieses Profil wurde nicht unabhängig geprüft und kann Fehler enthalten. Das Bild ist generiert und zeigt keine reale Person.",
+    "checked": "Die Angaben dieses Profils wurden am {{date}} anhand der unten genannten Quellen geprüft. Fachleute haben es noch nicht begutachtet. Das Bild ist generiert und zeigt keine reale Person.",
+    "sources": "Quellen",
     "dossierPrefix": "DOSSIER",
     "classifiedStatus": "KLASSIFIZIERT STUFE 3",
     "fileMissing": "DATEI BESCHÄDIGT ODER FEHLT",

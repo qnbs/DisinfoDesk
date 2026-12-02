@@ -11,6 +11,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- The Author Library shows living people again, one checked profile at a time: David Icke, Graham Hancock, Alex Jones,
+  Bob Lazar and Andrew Wakefield. Every fact was checked against at least two sources on different sites, which the
+  profile lists with the date of the check; the page says that no specialist has reviewed it yet ([#363]).
+
 ### Changed
 
 - The atmosphere is back behind every page: a fine grid, a vignette and three slowly breathing lights. The navigation is
@@ -29,6 +35,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- Erich von Däniken died in January 2026; his profile is no longer listed as a living person's, and it now names
+  his 1970 conviction for fraud and his sources. Andrew Wakefield was born in 1956, not 1957 ([#363]).
 - The archive counts its severe entries again: "Active threats" looked for the words "High" and "Extreme", which no
   entry uses, and always showed 0. The card beside it said "ONLINE" whatever the state; it shows the connection now
   ([#366]).
@@ -312,4 +320,5 @@ commits is open ([#293]).
 [#353]: https://github.com/qnbs/DisinfoDesk/pull/353
 [#357]: https://github.com/qnbs/DisinfoDesk/pull/357
 [#358]: https://github.com/qnbs/DisinfoDesk/pull/358
+[#363]: https://github.com/qnbs/DisinfoDesk/pull/363
 [#366]: https://github.com/qnbs/DisinfoDesk/pull/366

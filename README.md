@@ -111,7 +111,7 @@ All keys are stored encrypted (AES-256-GCM) in a separate IndexedDB database, ne
 
 | Requirement | Detail |
 | --- | --- |
-| **Node.js** | ≥ 22.12 (see `package.json` → `devEngines`) |
+| **Node.js** | 24 (`.node-version`); 22.22.2+, 24.15+ or 26+ accepted (see `package.json` → `devEngines`) |
 | **Package manager** | **pnpm 11.x** (`packageManager` field — enable Corepack: `corepack enable`) |
 | **Install** | `pnpm install --frozen-lockfile` (same as CI) |
 
@@ -277,7 +277,7 @@ Alle Keys werden verschlüsselt (AES-256-GCM) in einer eigenen IndexedDB-Datenba
 
 | Anforderung | Detail |
 | --- | --- |
-| **Node.js** | ≥ 22.12 (siehe `package.json` → `devEngines`) |
+| **Node.js** | 24 (`.node-version`); 22.22.2+, 24.15+ oder 26+ werden akzeptiert (siehe `package.json` → `devEngines`) |
 | **Paketmanager** | **pnpm 11.x** (`packageManager` — Corepack: `corepack enable`) |
 | **Installation** | `pnpm install --frozen-lockfile` (wie CI) |
 

@@ -33,6 +33,10 @@ updates:
       development:
         dependency-type: "development"
         update-types: ["minor", "patch"]
+    ignore:
+      # The types of Node follow the runtime of .node-version; a major arrives with the runtime, not before.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "cargo"
     directory: "/src-tauri"

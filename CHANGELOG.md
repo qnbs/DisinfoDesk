@@ -11,7 +11,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
-*Status:* nothing yet after 2.1.0-rc.2.
+### Changed
+
+- *Internal:* development and CI run on Node 24, named once in `.node-version`. Node 22.22.2, 24.15 or 26 and newer
+  is required, as jsdom 30 and later need ([#345]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -253,3 +256,4 @@ commits is open ([#293]).
 [#331]: https://github.com/qnbs/DisinfoDesk/pull/331
 [#333]: https://github.com/qnbs/DisinfoDesk/pull/333
 [#334]: https://github.com/qnbs/DisinfoDesk/pull/334
+[#345]: https://github.com/qnbs/DisinfoDesk/pull/345

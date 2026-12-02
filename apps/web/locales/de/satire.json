@@ -41,6 +41,7 @@
     "noiseHint": "Optional: Rühre die Funken mit Zeiger oder Finger auf. Das ist Spiel und ändert das Ergebnis nicht.",
     "waitingFor": "Warte auf die Antwort von {{provider}}",
     "failed": "Die Fabrikation ist gescheitert",
+    "retainedPrevious": "VORHERIGES ARTEFAKT ERHALTEN",
     "retry": "Erneut versuchen",
     "saved": "Im Tresor gespeichert",
     "saveFailed": "Konnte nicht im Tresor speichern",

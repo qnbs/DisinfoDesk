@@ -13,5 +13,12 @@
   "database": "Der Tresor",
   "settings": "Einstellungen",
   "help": "Hilfe",
-  "privacy": "Datenschutz"
+  "privacy": "Datenschutz",
+  "short": {
+    "dashboard": "Dashboard",
+    "archive": "Archiv",
+    "authors": "Autoren",
+    "media": "Medien",
+    "generator": "Generator"
+  }
 }

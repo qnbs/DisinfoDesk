@@ -9,6 +9,7 @@ import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { Layout } from '@/components/Layout';
+import { Activity, Feather, Skull } from 'lucide-react';
 import { MOBILE_PAGES, NAV_GROUPS } from '@/components/layout/navigation';
 import { APP_VERSION } from '@/config/appInfo';
 import { PRIVACY_POLICY_VERSION } from '@/config/system';
@@ -78,10 +79,28 @@ describe('navigation', () => {
     expect(new Set(PAGES.map(({ path }) => path)).size).toBe(PAGES.length);
     for (const id of MOBILE_PAGES) expect(PAGES.map((page) => page.id)).toContain(id);
   });
+
+  // Owner direction (#302): the five places to explore, in this order, and the original's icons.
+  it('puts Dashboard, Archive, Authors, Media and Generator in the bar, with the original icons', () => {
+    expect(MOBILE_PAGES).toEqual(['dashboard', 'archive', 'authors', 'media', 'generator']);
+    const icon = (id: string) => PAGES.find((page) => page.id === id)?.Icon;
+    expect(icon('authors')).toBe(Feather);
+    expect(icon('virality')).toBe(Activity);
+    expect(icon('generator')).toBe(Skull);
+  });
 });
 
 describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
   const { nav, layout } = TEXTS[language];
+
+  it('shows the five places to explore in the bar of small screens, in order, by their short names', async () => {
+    await open(language);
+    const bar = within(screen.getByRole('navigation', { name: layout.quickNavigation }));
+    const links = bar.getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/archive', '/authors', '/media', '/satire']);
+    const names = MOBILE_PAGES.map((id) => nav.short[id as keyof typeof nav.short]);
+    expect(links.map((link) => link.textContent?.replace('💀', '').trim())).toEqual(names);
+  });
 
   it('shows all pages in named groups', async () => {
     await open(language);

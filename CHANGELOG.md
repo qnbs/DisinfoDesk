@@ -23,6 +23,9 @@ packages were checked. Entries describe what a change does for users; purely int
   slot as a silhouette (the memo with its stamp, the forum thread, the tabloid's masthead) with the chosen subject as
   its headline, and a fabrication order reads out the four choices; both change with every choice. The finished text
   leaves the printer ([#411]).
+- The bar at the bottom of small screens holds the five places to explore: Dashboard, Archive, Authors, Media and the
+  Generator with its skull; every other page stays in the menu. The Author Library has its feather again and Virality
+  its pulse, the original's icons, also on the command deck ([#390]).
 - Every page opens with the console header of the original again, remastered: a glass panel with a lit edge, a
   drifting oscilloscope trace, the page's address decoding itself above the title, the icon in its tile, the title in
   display capitals and the real connection state, where the original showed "ONLINE" whatever the state ([#365]).
@@ -44,9 +47,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - The Generator works with keyboard and touch: it no longer waits for mouse movement to fill an entropy bar, which
   never fed the result. The field is the skull's reactor now, play that changes nothing. While the provider writes, the
-  log tells its jokes in both languages and names the provider it waits for. Failures show their reason and a retry; a
-  second click no longer sends a second request; a reset drops a late answer; a finished text keeps its format, and
-  saving says whether it worked ([#399]).
+  log tells its jokes in both languages, names the provider it waits for, and lets you cancel. Failures (including
+  failed regenerations) show their reason and a retry while marking any retained previous artifact; a second click no
+  longer sends a second request; reset or cancel drops a late answer; finished artifacts persist their format and
+  generation parameters across reloads and save those exact parameters under collision-resistant Vault IDs ([#399]).
 - Erich von Däniken died in January 2026; his profile is no longer listed as a living person's, and it now names
   his 1970 conviction for fraud and his sources. Andrew Wakefield was born in 1956, not 1957 ([#363]).
 - The archive reads its entries' danger levels again: "Active threats" and every card looked for the words "High" and
@@ -336,5 +340,6 @@ commits is open ([#293]).
 [#363]: https://github.com/qnbs/DisinfoDesk/pull/363
 [#365]: https://github.com/qnbs/DisinfoDesk/pull/365
 [#366]: https://github.com/qnbs/DisinfoDesk/pull/366
+[#390]: https://github.com/qnbs/DisinfoDesk/pull/390
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411

@@ -41,6 +41,7 @@
     "noiseHint": "Optional: stir the sparks with your pointer or finger. It is play and does not change the result.",
     "waitingFor": "Waiting for the answer of {{provider}}",
     "failed": "The fabrication failed",
+    "retainedPrevious": "PREVIOUS ARTIFACT RETAINED",
     "retry": "Try again",
     "saved": "Saved to the Vault",
     "saveFailed": "Could not save to the Vault",

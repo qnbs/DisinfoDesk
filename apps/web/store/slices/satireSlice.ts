@@ -5,16 +5,19 @@ import { dbService } from '../../services/dbService';
 import type { RootState } from '../store';
 
 /** The three fictional artifacts the Generator can print. */
-export type SatireFormat = 'LEAK' | 'FORUM' | 'ARTICLE';
+export const SATIRE_FORMATS = ['LEAK', 'FORUM', 'ARTICLE'] as const;
+export type SatireFormat = (typeof SATIRE_FORMATS)[number];
 
-interface SatireState {
+export interface SatireState {
   data: SatireResponse | null;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
   /** The request whose answer is awaited; the answers of earlier ones are dropped (#373). Not persisted. */
   requestId: string | null;
-  /** The format the shown text was written for, so that changing the selection does not re-dress it. Not persisted. */
+  /** The format the shown text was written for, so changing controls or reloading does not re-dress it. Persisted. */
   format: SatireFormat | null;
+  /** Immutable generation parameters captured at request time for the displayed result. Persisted. */
+  params: SatireParams | null;
 }
 
 const initialState: SatireState = {
@@ -23,13 +26,33 @@ const initialState: SatireState = {
   error: null,
   requestId: null,
   format: null,
+  params: null,
 };
+
+let fallbackIdSequence = 0;
+
+/** Collision-resistant Vault ID so rapid saves in the same millisecond never overwrite via `put` (#373). */
+export function createSatireId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return `satire_${globalThis.crypto.randomUUID()}`;
+  }
+  fallbackIdSequence += 1;
+  return `satire_${Date.now()}_${fallbackIdSequence}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export interface GenerateSatireArg {
+  language: Language;
+  options: SatireOptions;
+  format: SatireFormat;
+  /** Immutable parameter snapshot captured at request time. */
+  params?: SatireParams;
+}
 
 /** Asks the configured provider for a fictional text. Nothing is saved; saving is an explicit step. */
 export const generateSatire = createAsyncThunk(
   'satire/generate',
   async (
-    { language, options }: { language: Language; options: SatireOptions; format: SatireFormat },
+    { language, options }: GenerateSatireArg,
     { rejectWithValue, getState },
   ) => {
     try {
@@ -46,11 +69,11 @@ export const saveSatireToVault = createAsyncThunk(
   async ({ satire, params }: { satire: SatireResponse; params: SatireParams }, { rejectWithValue }) => {
     try {
       await dbService.saveSatire({
-        id: 'satire_' + Date.now(),
+        id: createSatireId(),
         title: satire.title,
         content: satire.content,
         timestamp: Date.now(),
-        params,
+        params: { ...params },
       });
       return true;
     } catch (err) {
@@ -63,6 +86,12 @@ export const satireSlice = createSlice({
   name: 'satire',
   initialState,
   reducers: {
+    /** Abandons an in-flight request while preserving any previously generated artifact (#373). */
+    cancelSatire: (state) => {
+      state.requestId = null;
+      state.error = null;
+      state.status = state.data ? 'succeeded' : 'idle';
+    },
     /** Also abandons a request in flight: its answer, when it comes, is ignored. */
     resetSatire: (state) => {
       state.data = null;
@@ -70,6 +99,7 @@ export const satireSlice = createSlice({
       state.error = null;
       state.requestId = null;
       state.format = null;
+      state.params = null;
     },
   },
   extraReducers: (builder) => {
@@ -84,16 +114,25 @@ export const satireSlice = createSlice({
         state.status = 'succeeded';
         state.data = action.payload;
         state.format = action.meta.arg.format;
+        state.params = action.meta.arg.params
+          ? { ...action.meta.arg.params, format: action.meta.arg.format }
+          : null;
+        state.error = null;
         state.requestId = null;
       })
       .addCase(generateSatire.rejected, (state, action) => {
         if (action.meta.requestId !== state.requestId) return;
+        state.requestId = null;
+        if (action.meta.aborted) {
+          state.status = state.data ? 'succeeded' : 'idle';
+          state.error = null;
+          return;
+        }
         state.status = 'failed';
         state.error = (action.payload as string | undefined) ?? action.error.message ?? null;
-        state.requestId = null;
       });
   },
 });
 
-export const { resetSatire } = satireSlice.actions;
+export const { cancelSatire, resetSatire } = satireSlice.actions;
 export default satireSlice.reducer;

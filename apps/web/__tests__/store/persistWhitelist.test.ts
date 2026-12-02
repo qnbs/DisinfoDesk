@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rootPersistConfig, uiPersistConfig } from '../../store/store';
+import { rootPersistConfig, uiPersistConfig, satirePersistConfig } from '../../store/store';
 
 describe('redux-persist whitelists', () => {
   it('persists settings activeTab in root_settings v6', () => {
@@ -23,5 +23,45 @@ describe('redux-persist whitelists', () => {
     const migrated = await uiPersistConfig.migrate(stored as never, 3);
     expect(migrated).toMatchObject({ chat: { input: 'x' }, activeFileId: 't1' });
     expect(migrated).not.toHaveProperty('theoryDetails');
+  });
+
+  it('persists satire data, format, and params in satire_data v2', () => {
+    expect(satirePersistConfig.version).toBe(2);
+    expect(satirePersistConfig.whitelist).toEqual(
+      expect.arrayContaining(['data', 'format', 'params'])
+    );
+  });
+
+  it('migrates legacy v1 satire state safely without losing data', async () => {
+    const legacy = { _persist: { version: 1, rehydrated: true }, data: { title: 'Legacy', content: 'Old text' } };
+    const migrated = await satirePersistConfig.migrate(legacy as never, 2);
+    expect(migrated).toMatchObject({
+      data: { title: 'Legacy', content: 'Old text' },
+      format: null,
+      params: null,
+    });
+  });
+
+  it('preserves valid FORUM and ARTICLE formats and params through migration and sanitizes invalid formats', async () => {
+    const forumState = {
+      _persist: { version: 1, rehydrated: true },
+      data: { title: 'Thread', content: 'Post' },
+      format: 'FORUM',
+      params: { subject: 'SOCKS', archetype: 'BIO', paranoia: 88, format: 'FORUM' },
+    };
+    const migratedForum = await satirePersistConfig.migrate(forumState as never, 2);
+    expect(migratedForum).toMatchObject({
+      format: 'FORUM',
+      params: { subject: 'SOCKS', archetype: 'BIO', paranoia: 88, format: 'FORUM' },
+    });
+
+    const corrupt = {
+      _persist: { version: 1, rehydrated: true },
+      data: { title: 'Corrupt', content: 'Body' },
+      format: 'INVALID',
+      params: 'not-an-object',
+    };
+    const migratedCorrupt = await satirePersistConfig.migrate(corrupt as never, 2);
+    expect(migratedCorrupt).toMatchObject({ format: null, params: null });
   });
 });

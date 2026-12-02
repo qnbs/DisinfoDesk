@@ -64,8 +64,26 @@ const uiMigrations: MigrationManifest = {
   3: withoutTheoryTabs,
 };
 
+const isSatireFormat = (value: unknown): boolean =>
+  value === 'LEAK' || value === 'FORUM' || value === 'ARTICLE';
+
+/** v1 persisted only `data`; v2 adds `format` and `params` with safe defaults for legacy records (#373). */
+const migrateSatireV1ToV2 = (state: PersistedState): PersistedState => {
+  if (!state) return state;
+  const legacy = state as NonNullable<PersistedState> & {
+    format?: unknown;
+    params?: unknown;
+  };
+  return {
+    ...legacy,
+    format: isSatireFormat(legacy.format) ? legacy.format : null,
+    params: legacy.params && typeof legacy.params === 'object' ? legacy.params : null,
+  } as PersistedState;
+};
+
 const satireMigrations: MigrationManifest = {
   1: (state: PersistedState) => state,
+  2: migrateSatireV1ToV2,
 };
 
 const migrateOpts = { debug: false } as const;
@@ -99,9 +117,9 @@ const uiPersistConfig = {
 
 const satirePersistConfig = {
   key: 'satire_data',
-  version: 1,
+  version: 2,
   storage: dbService.reduxStorage,
-  whitelist: ['data'],
+  whitelist: ['data', 'format', 'params'],
   migrate: createMigrate(satireMigrations, migrateOpts),
   timeout: 5000,
 };
@@ -157,7 +175,7 @@ export const store = configureStore({
 export const persistor = persistStore(store);
 
 /** Persist partition configs (exported for regression tests). */
-export { rootPersistConfig, uiPersistConfig };
+export { rootPersistConfig, uiPersistConfig, satirePersistConfig };
 
 setupListeners(store.dispatch);
 

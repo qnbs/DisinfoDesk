@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for helping keep the dataset neutral and evidence-based.
-        Please review [`data/STYLE_GUIDE.md`](https://github.com/qnbs/DisinfoDesk/blob/main/data/STYLE_GUIDE.md) — the seven rules — before filing.
+        Please review [`apps/web/data/STYLE_GUIDE.md`](https://github.com/qnbs/DisinfoDesk/blob/main/apps/web/data/STYLE_GUIDE.md) — the seven rules — before filing.
 
   - type: input
     id: entry_id
@@ -74,7 +74,7 @@ body:
     attributes:
       label: Pre-flight checks
       options:
-        - label: I read [`data/STYLE_GUIDE.md`](https://github.com/qnbs/DisinfoDesk/blob/main/data/STYLE_GUIDE.md) and my report references a specific rule.
+        - label: I read [`apps/web/data/STYLE_GUIDE.md`](https://github.com/qnbs/DisinfoDesk/blob/main/apps/web/data/STYLE_GUIDE.md) and my report references a specific rule.
           required: true
         - label: My suggested rewrite preserves the factual claim — it changes tone, not substance.
           required: true

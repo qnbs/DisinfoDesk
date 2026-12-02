@@ -5,6 +5,7 @@ import {
   DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, PROVIDER_MODEL_OPTIONS, RETIRED_MODEL_IDS,
   acceptsEffort, effortFor, priceOf, resolveModel,
 } from '../../config/aiModels';
+import { PROVIDER_NAMES } from '../../config/providerNames';
 import { DEFAULT_SETTINGS } from '../../config/system';
 import type { AIProvider } from '../../types';
 
@@ -49,9 +50,13 @@ describe('model catalog', () => {
     for (const id of cloud.flatMap(offered)) expect(priceOf(id), id).not.toBeNull();
   });
 
-  it('is what the README names, in both languages', () => {
+  it('is linked from the README alongside the supported providers', () => {
     const readme = readFileSync(resolve(__dirname, '../../../../README.md'), 'utf8');
-    for (const provider of cloud) expect(readme.split(`| ${offered(provider).join(', ')} |`).length - 1, provider).toBe(2);
+    for (const provider of providers) {
+      expect(readme.split(`\n| ${PROVIDER_NAMES[provider]} |`).length - 1, provider).toBe(1);
+    }
+    expect(readme).toContain('](apps/web/config/aiModels.ts)');
+    expect(readme.match(MODEL_ID) ?? []).toEqual([]);
     expect(retired.filter((id) => new RegExp(`${id.replaceAll('.', '\\.')}(?![\\w.-])`).test(readme))).toEqual([]);
   });
 });

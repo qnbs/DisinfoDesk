@@ -73,7 +73,7 @@ See `docs/SYSTEM_AUDIT_2026-12-01.md` for the most recent audit.
 - **Shared caches.** "Delete everything" also removes the three AI models of earlier versions from caches that other projects on the origin can use. Their address does not tell who stored them; another project that uses the same model has to download it again.
 - **Scripts in the same origin.** A successful XSS attack can use the keys as the app does. There is no passphrase yet.
 - **Device access.** Anyone who can use your browser profile can use the app and its keys.
-- **The vault export is readable JSON.** It contains analyses, chats, satires and settings; no API keys and no generated images.
+- **The vault export is readable JSON.** It contains analyses, chats, satires and app state. Saved theory records can carry embedded images or image URLs. The export excludes the separate KeyVault and image-blob store.
 - **AI providers** receive what you send to them, in readable form.
 
 ## Recognition

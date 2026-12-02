@@ -44,14 +44,14 @@
         { "id": 1, "title": "Target Acquisition", "desc": "Navigate to Archive. Identify a narrative for forensic investigation." },
         { "id": 2, "title": "AI Forensics", "desc": "Run the analysis with the AI provider you chose. Extract origin, facts and anomalies." },
         { "id": 3, "title": "Interrogation", "desc": "Initiate uplink to Dr. Veritas. Use Socratic methods for deconstruction." },
-        { "id": 4, "title": "Visual Synthesis", "desc": "Generate visual evidence in Editor. Commit file to Vault." }
+        { "id": 4, "title": "Visual Synthesis", "desc": "Use a Gemini image model in Theory Lab to create an illustration. Treat it as synthetic material when you share the dossier." }
       ]
     },
     "dangerProtocols": {
-      "LOW": { "label": "Level I: Harmless", "desc": "Entertaining myths with no kinetic damage potential. Passive observation.", "protocol": "OBSERVE_ONLY" },
-      "MEDIUM": { "label": "Level II: Concerning", "desc": "Misinformation sowing distrust or endangering health. Fact-check mandatory.", "protocol": "ANALYZE_TAG" },
-      "HIGH": { "label": "Level III: Dangerous", "desc": "Narratives with radicalization potential. Active containment required.", "protocol": "ACTIVE_COUNTER" },
-      "EXTREME": { "label": "Level IV: Critical", "desc": "Immediate threat to democracy or human life. Maximum alert level.", "protocol": "TOTAL_LOCKDOWN" }
+      "LOW": { "label": "Level I: Harmless", "desc": "The catalog's lowest tier, for limited estimated circulation. The name does not establish that a claim is harmless. Start with the documented origin.", "protocol": "TRACE_ORIGIN" },
+      "MEDIUM": { "label": "Level II: Concerning", "desc": "The catalog estimates a broader audience. Check where the claim appears and what the sources establish.", "protocol": "CHECK_SOURCES" },
+      "HIGH": { "label": "Level III: Dangerous", "desc": "The catalog estimates wide circulation. Trace how the claim moves between communities or outlets.", "protocol": "TRACE_SPREAD" },
+      "EXTREME": { "label": "Level IV: Threat to Democracy", "desc": "The catalog's highest tier, an editorial estimate rather than a measured threat. Look for independent evidence of actual reach and consequences.", "protocol": "VERIFY_REACH" }
     },
     "glossaryItems": [
       { "term": "Echo Chamber", "definition": "A closed information ecosystem where beliefs are reinforced by algorithmic feedback loops.", "category": "Psychology", "relatedRoute": "/virality" },
@@ -65,8 +65,8 @@
     ],
     "faqItems": [
       { "q": "Is AI analysis deterministic?", "a": "No. Every model works probabilistically: the same question can get different answers, and invented facts or sources are possible. Check primary sources.", "complexity": "MED" },
-      { "q": "Data security status?", "a": "DisinfoDesk uses a \"Local-First\" architecture. All chats and analyses remain in your browser's IndexedDB Vault.", "complexity": "HIGH" },
-      { "q": "Danger level calculation?", "a": "Multifactorial analysis based on historical violence, spread velocity, and societal erosion potential.", "complexity": "HIGH" }
+      { "q": "Where are chats and analyses stored?", "a": "Saved records stay in your local IndexedDB Vault. When you request AI assistance, the app sends the relevant input to your selected provider or local model.", "complexity": "HIGH" },
+      { "q": "What do the danger levels mean?", "a": "The authors' estimate of reach, from Harmless to Threat to Democracy, without a documented method or independent review. Judge individual harm separately, from evidence on the specific claim.", "complexity": "HIGH" }
     ],
     "docSections": [
       {

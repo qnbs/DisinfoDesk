@@ -11,23 +11,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
-### Changed
-
-- The first start opens with the intro console again, "DisinfoDesk OS // Boot". Its lines report the state of this
-  browser (secure context, whether IndexedDB and Web Crypto are available, the archive with its real count, the AI
-  uplink on demand) instead of invented system values. A button or Escape skips it; with reduced motion it shows all lines at once. The
-  consent that follows takes the look of the console and still cannot be skipped ([#350]).
-- The Generator carries its skull again in the navigation; it rattles when its link is pointed at or focused, unless
-  motion is reduced ([#349]).
-- *Internal:* development and CI run on Node 24, named once in `.node-version`. Required: Node 22 from 22.22.2, Node 24
-  from 24.15, or Node 26 and later, as jsdom 30 and later need; pnpm 11.29 enforces it ([#345]).
-- *Internal:* the Gemini SDK 3. The app keeps asking for the API version `v1beta`, which the Live API and
-  preview models need; SDK 3 would use `v1` ([#273]).
-
-### Fixed
-
-- The setting "Reduced motion" stops the animations of the whole app, including the scrambling text of the Generator
-  and the vault; before, only the chat followed it ([#349]).
+*Status:* nothing yet after 2.1.0-rc.2.
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -39,6 +23,8 @@ never stored (see Fixed).
 
 ### Security
 
+- *Internal:* tauri 2.13 brings glib 0.22; `cargo audit` finds no vulnerable or unsound crate in the desktop app
+  any more. Two Dependabot alerts remain open, both in build tools ([#339]).
 - *Internal:* cross-spawn 7.1.0 fixes a command injection in build tools on Windows; CI fails if a file of the
   app is missing in the offline cache of a web build ([#316]).
 - Text of users is delimited in every prompt and cannot imitate the delimiters ([#314]).
@@ -72,6 +58,18 @@ never stored (see Fixed).
 
 ### Changed
 
+- The first start opens with the intro console again, "DisinfoDesk OS // Boot". Its lines report the state of this
+  browser (secure context, whether IndexedDB and Web Crypto are available, the archive with its real count, the AI
+  uplink on demand) instead of invented system values. A button or Escape skips it; with reduced motion it shows all lines at once. The
+  consent that follows takes the look of the console and still cannot be skipped ([#350]).
+- The Generator carries its skull again in the navigation; it rattles when its link is pointed at or focused, unless
+  motion is reduced ([#349]).
+- *Internal:* development and CI run on Node 24, named once in `.node-version`. Required: Node 22 from 22.22.2, Node 24
+  from 24.15, or Node 26 and later, as jsdom 30 and later need; pnpm 11.29 enforces it ([#345]).
+- *Internal:* the Gemini SDK 3. The app keeps asking for the API version `v1beta`, which the Live API and
+  preview models need; SDK 3 would use `v1` ([#273]).
+- *Internal:* dependency updates, among them React 19.3, Redux Toolkit 2.15, recharts 3.11, vite-plugin-pwa 2,
+  jsdom 31, Playwright 1.65 and ESLint 10.16 ([#340], [#342], [#344], [#347]).
 - *Internal:* GitHub Actions on their current versions (Node 24); artifacts are checked against their digest when
   they are downloaded. Dependabot also updates Rust crates, waits three days like pnpm, and groups minor updates
   ([#333]).
@@ -133,6 +131,8 @@ never stored (see Fixed).
 
 ### Fixed
 
+- The setting "Reduced motion" stops the animations of the whole app, including the scrambling text of the Generator
+  and the vault; before, only the chat followed it ([#349]).
 - A page that fails says why, in the language of the app, and offers to reload ([#334]).
 - The link that skips the navigation leads to the content; it led to the start page. Gray text is readable on every
   background ([#331]).
@@ -270,6 +270,11 @@ commits is open ([#293]).
 [#331]: https://github.com/qnbs/DisinfoDesk/pull/331
 [#333]: https://github.com/qnbs/DisinfoDesk/pull/333
 [#334]: https://github.com/qnbs/DisinfoDesk/pull/334
+[#339]: https://github.com/qnbs/DisinfoDesk/pull/339
+[#340]: https://github.com/qnbs/DisinfoDesk/pull/340
+[#342]: https://github.com/qnbs/DisinfoDesk/pull/342
+[#344]: https://github.com/qnbs/DisinfoDesk/pull/344
 [#345]: https://github.com/qnbs/DisinfoDesk/pull/345
+[#347]: https://github.com/qnbs/DisinfoDesk/pull/347
 [#349]: https://github.com/qnbs/DisinfoDesk/pull/349
 [#350]: https://github.com/qnbs/DisinfoDesk/pull/350

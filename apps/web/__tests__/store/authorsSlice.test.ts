@@ -27,11 +27,17 @@ describe('authorsSlice', () => {
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
     });
 
-    // Owner decision D-6: living people stay hidden until their profile has been reviewed.
-    it('shows only people whose year of death is recorded', () => {
+    // Owner decisions D-6 and #139: a living person is shown only with a profile checked against at least two sources
+    // on different sites; everyone else shown has a recorded year of death.
+    it('shows the dead with their year of death, and living people only with a checked profile', () => {
       const shown = selectAllAuthors({ authors: getInitialState() });
       expect(shown.length).toBeGreaterThan(0);
-      for (const { name, lifespan } of shown) expect(lifespan, name).toMatch(/\d{3,4}\s*[–-]\s*\d{3,4}/);
+      for (const { name, lifespan, sources = [], checkedOn } of shown) {
+        if (/\d{3,4}\s*[–-]\s*\d{3,4}/.test(lifespan)) continue;
+        expect(lifespan, name).toMatch(/^\d{4}–$/);
+        expect(checkedOn, name).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(new Set(sources.map(({ url }) => new URL(url).hostname)).size, name).toBeGreaterThanOrEqual(2);
+      }
     });
 
     it('keeps the hidden profiles, with stable ids, out of the app', async () => {
@@ -50,7 +56,7 @@ describe('authorsSlice', () => {
     it('contains only entered facts about people', () => {
       const allowed = [
         'id', 'name', 'lifespan', 'nationality', 'imagePlaceholder', 'bioDe', 'bioEn', 'focusAreas', 'keyWorks',
-        'disclaimerDe', 'disclaimerEn', 'imageUrl',
+        'disclaimerDe', 'disclaimerEn', 'imageUrl', 'sources', 'checkedOn',
       ];
       for (const author of selectAllAuthors({ authors: getInitialState() })) {
         expect(Object.keys(author).filter((key) => !allowed.includes(key)), author.name).toEqual([]);

@@ -7,21 +7,6 @@ import type { SeedAuthor } from './authorSeed';
  */
 export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
   {
-    id: 'a5',
-    name: 'David Icke',
-    lifespan: '1952–Present',
-    nationality: 'British',
-    imagePlaceholder: 'DI',
-    bioDe: 'Ehemaliger Fußballprofi und Sportreporter, der zur bekanntesten Figur der modernen Verschwörungsszene wurde. Er ist der Urheber der Theorie, dass reptiloide Wesen (die "Archonten") aus einer anderen Dimension die Weltelite unterwandert haben und sich durch menschliche negative Energie ernähren.',
-    bioEn: 'Former professional footballer and sports broadcaster who became the most prominent figure in the modern conspiracy scene. He is the originator of the theory that reptilian beings (the "Archons") from another dimension have infiltrated the global elite and feed off human negative energy.',
-    focusAreas: ['Reptilians', 'Spirituality', 'NWO', 'Simulation Theory'],
-    keyWorks: [
-      'The Biggest Secret (1999)',
-      'Children of the Matrix (2001)',
-      'Human Race Get Off Your Knees (2010)'
-    ]
-  },
-  {
     id: 'a7',
     name: 'G. Edward Griffin',
     lifespan: '1931–Present',
@@ -119,34 +104,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     ]
   },
   {
-    id: 'a18',
-    name: 'Erich von Däniken',
-    lifespan: '1935–Present',
-    nationality: 'Swiss',
-    imagePlaceholder: 'EvD',
-    bioDe: 'Der Vater der Prä-Astronautik. Er popularisierte die Idee, dass antike Götter in Wirklichkeit Außerirdische waren, die die frühe Menschheit technologisch beeinflussten (Paläo-SETI).',
-    bioEn: 'The father of ancient astronaut theory. He popularized the idea that ancient gods were actually extraterrestrials who influenced early humanity technologically (Paleo-SETI).',
-    focusAreas: ['Ancient Aliens', 'Archaeology', 'Mythology'],
-    keyWorks: [
-      'Chariots of the Gods? (1968)',
-      'The Gold of the Gods (1972)'
-    ]
-  },
-  {
-    id: 'a19',
-    name: 'Graham Hancock',
-    lifespan: '1950–Present',
-    nationality: 'British',
-    imagePlaceholder: 'GH',
-    bioDe: 'Journalist, der die Existenz einer vergessenen, hochentwickelten Zivilisation postuliert, die vor ca. 12.000 Jahren durch eine Katastrophe unterging. Er verbindet Archäologie mit Bewusstseinsforschung (Ayahuasca).',
-    bioEn: 'Journalist who postulates the existence of a forgotten, advanced civilization that was destroyed by a cataclysm approx. 12,000 years ago. He connects archaeology with consciousness research (Ayahuasca).',
-    focusAreas: ['Lost Civilizations', 'Ancient Apocalypse', 'Consciousness'],
-    keyWorks: [
-      'Fingerprints of the Gods (1995)',
-      'Supernatural (2005)'
-    ]
-  },
-  {
     id: 'a20',
     name: 'Robert Bauval',
     lifespan: '1948–Present',
@@ -239,28 +196,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     keyWorks: [
       '9/11: The Big Lie (2002)'
     ]
-  },
-  {
-    id: 'a27',
-    name: 'Alex Jones',
-    lifespan: '1974–Present',
-    nationality: 'American',
-    imagePlaceholder: 'AJ',
-    bioDe: 'Der Gründer von InfoWars ist bekannt für seinen aggressiven Stil und kontroverse Theorien über die "Globalisten", die das Wasser vergiften ("Gay Frogs") und False-Flag-Operationen durchführen.',
-    bioEn: 'The founder of InfoWars is known for his aggressive style and controversial theories about "Globalists" poisoning the water ("Gay Frogs") and conducting false flag operations.',
-    focusAreas: ['Globalism', 'NWO', 'Health/Supplements', 'Media'],
-    keyWorks: ['Endgame (2007)', 'The Obama Deception (2009)']
-  },
-  {
-    id: 'a28',
-    name: 'Bob Lazar',
-    lifespan: '1959–Present',
-    nationality: 'American',
-    imagePlaceholder: 'BL',
-    bioDe: 'Behauptete 1989, in einer geheimen Anlage (S-4) nahe Area 51 an außerirdischen Raumschiffen gearbeitet zu haben, die mit Element 115 betrieben wurden. Seine Aussagen prägten das moderne UFO-Bild.',
-    bioEn: 'Claimed in 1989 to have worked at a secret facility (S-4) near Area 51 on alien spacecraft powered by Element 115. His statements shaped the modern image of UFOs.',
-    focusAreas: ['Area 51', 'Element 115', 'Reverse Engineering'],
-    keyWorks: ['Dreamland (Autobiography)', 'Joe Rogan Experience #1315']
   },
   {
     id: 'a29',
@@ -360,17 +295,6 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     bioEn: 'Biomedical figure whose statements became highly polarizing in pandemic and vaccine debates. Her narratives were flagged as problematic across many platform fact-checks.',
     focusAreas: ['Health Claims', 'Pandemic Narratives', 'Vaccine Discourse'],
     keyWorks: ['Plague of Corruption (2020)']
-  },
-  {
-    id: 'a56',
-    name: 'Andrew Wakefield',
-    lifespan: '1957–Present',
-    nationality: 'British',
-    imagePlaceholder: 'AW',
-    bioDe: 'Ehemaliger Mediziner, zentral in modernen Impf-Fehlinformationsnetzwerken. Sein Fall ist ein Kernbeispiel für wissenschaftsethische Kontroversen und langfristige Narrativwirkung.',
-    bioEn: 'Former physician central to modern vaccine misinformation networks. His case is a core example of research ethics controversy and long-term narrative impact.',
-    focusAreas: ['Vaccine Narratives', 'Public Health', 'Scientific Controversy'],
-    keyWorks: ['Callous Disregard (2010)', 'Vaxxed (2016)']
   },
   {
     id: 'a57',
@@ -514,5 +438,5 @@ export const UNREVIEWED_AUTHORS: SeedAuthor[] = [
     bioEn: 'Author in esoteric-political hybrid milieus with narrative clusters on hyperdimensions, geopolitics, and information warfare.',
     focusAreas: ['Esoteric Geopolitics', 'Hyperdimensional Narratives', 'Info-Warfare'],
     keyWorks: ['The Wave (Series)', 'Political Ponerology (Promotion)']
-  },
+  }
 ];

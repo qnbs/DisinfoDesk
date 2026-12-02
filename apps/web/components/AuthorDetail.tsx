@@ -4,12 +4,13 @@ import React, {
 } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
-import { pickLocalized } from '../utils/localizedContent';
+import type { AuthorSource } from '../types';
+import { pickLocalized, toLocaleTag } from '../utils/localizedContent';
 import {
   PageFrame, PageHeader, Card, Button, Badge
 } from './ui/Common';
 import {
-  ArrowLeft, User, Book, Globe, Search
+  ArrowLeft, User, Book, Globe, Search, Link2
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
@@ -94,7 +95,11 @@ const DetailContent: React.FC = () => {
             <div className="lg:col-span-8">
                 <div className="space-y-6 animate-fade-in">
                         <Card className="p-4 border-yellow-700/40 bg-yellow-950/20">
-                            <p className="text-xs text-yellow-200 mb-2">{t('authors.detail.unreviewed')}</p>
+                            <p className="text-xs text-yellow-200 mb-2">
+                                {author.checkedOn
+                                    ? t('authors.detail.checked', { date: new Intl.DateTimeFormat(toLocaleTag(language), { dateStyle: 'long' }).format(new Date(author.checkedOn)) })
+                                    : t('authors.detail.unreviewed')}
+                            </p>
                             <p className="text-xs text-yellow-200">{pickLocalized(language, author.disclaimerDe, author.disclaimerEn)}</p>
                         </Card>
                         <Card variant="glass" className="p-8">
@@ -104,6 +109,7 @@ const DetailContent: React.FC = () => {
                                 <p className="whitespace-pre-line">{pickLocalized(language, author.bioDe, author.bioEn)}</p>
                             </div>
                         </Card>
+                        {author.sources && author.sources.length > 0 && <AuthorSources sources={author.sources} />}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <Card className="p-6 border-slate-800 bg-slate-900/50">
                                 <h4 className="text-[10px] font-bold text-slate-400 uppercase mb-3">{t('authors.detail.focusAreas')}</h4>
@@ -118,6 +124,25 @@ const DetailContent: React.FC = () => {
                 </div>
             </div>
         </div>
+    );
+};
+
+/** The sources that the facts of the profile were checked against (#139). */
+const AuthorSources: React.FC<{ sources: AuthorSource[] }> = ({ sources }) => {
+    const { t } = useTranslation();
+    return (
+        <Card className="p-6 border-slate-800 bg-slate-900/50">
+            <h4 className="text-[10px] font-bold text-slate-400 uppercase mb-3 flex items-center gap-2">
+                <Link2 size={12} className="text-accent-cyan" aria-hidden="true" /> {t('authors.detail.sources')}
+            </h4>
+            <ul className="space-y-2 text-sm">
+                {sources.map(({ label, url }) => (
+                    <li key={url}>
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-accent-cyan underline-offset-2 hover:underline">{label}</a>
+                    </li>
+                ))}
+            </ul>
+        </Card>
     );
 };
 

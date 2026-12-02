@@ -260,7 +260,7 @@ const GuideView: React.FC = () => {
                     <h3 className={`text-lg font-bold mb-1 transition-colors ${isComplete ? 'text-green-400 line-through decoration-green-500/50' : 'text-white group-hover:text-accent-cyan'}`}>
                         {step.title}
                     </h3>
-                    <p className={`text-sm leading-relaxed transition-opacity ${isComplete ? 'text-green-500/50' : 'text-slate-400'}`}>
+                    <p className={`text-sm leading-relaxed transition-opacity ${isComplete ? 'text-green-400/80' : 'text-slate-400'}`}>
                         {step.desc}
                     </p>
                 </div>

@@ -523,25 +523,28 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
 };
 
 // --- Skeleton Loader for AI thinking state ---
-const ChatSkeleton: React.FC = () => (
-  <div className="flex flex-col items-start animate-fade-in-up" role="status" aria-label="AI is thinking">
-    <div className="flex items-center gap-2 mb-1 opacity-70">
-      <span className="text-[10px] font-mono uppercase tracking-widest text-accent-purple">DR_VERITAS_AI</span>
-    </div>
-    <div className="relative max-w-[80%] rounded-sm p-4 border-l-2 bg-[#0B0F19]/80 backdrop-blur-md border-l-accent-purple shadow-lg space-y-3">
-      <div className="h-3 w-3/4 rounded shimmer-loading" />
-      <div className="h-3 w-full rounded shimmer-loading" style={{ animationDelay: '150ms' }} />
-      <div className="h-3 w-5/6 rounded shimmer-loading" style={{ animationDelay: '300ms' }} />
-      <div className="h-3 w-2/3 rounded shimmer-loading" style={{ animationDelay: '450ms' }} />
-      <div className="flex items-center gap-1.5 pt-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-accent-purple animate-pulse" />
-        <span className="w-1.5 h-1.5 rounded-full bg-accent-purple animate-pulse" style={{ animationDelay: '200ms' }} />
-        <span className="w-1.5 h-1.5 rounded-full bg-accent-purple animate-pulse" style={{ animationDelay: '400ms' }} />
-        <span className="text-[9px] font-mono text-accent-purple/60 ml-1 uppercase tracking-widest">Analyzing...</span>
+const ChatSkeleton: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col items-start animate-fade-in-up" role="status" aria-label={t('chat.thinking')}>
+      <div className="flex items-center gap-2 mb-1 opacity-70">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-accent-purple">DR_VERITAS_AI</span>
+      </div>
+      <div className="relative max-w-[80%] rounded-sm p-4 border-l-2 bg-[#0B0F19]/80 backdrop-blur-md border-l-accent-purple shadow-lg space-y-3">
+        <div className="h-3 w-3/4 rounded shimmer-loading" />
+        <div className="h-3 w-full rounded shimmer-loading" style={{ animationDelay: '150ms' }} />
+        <div className="h-3 w-5/6 rounded shimmer-loading" style={{ animationDelay: '300ms' }} />
+        <div className="h-3 w-2/3 rounded shimmer-loading" style={{ animationDelay: '450ms' }} />
+        <div className="flex items-center gap-1.5 pt-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent-purple animate-pulse" />
+          <span className="w-1.5 h-1.5 rounded-full bg-accent-purple animate-pulse" style={{ animationDelay: '200ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-accent-purple animate-pulse" style={{ animationDelay: '400ms' }} />
+          <span className="text-[9px] font-mono text-accent-purple/80 ml-1 uppercase tracking-widest">{t('chat.analyzing')}</span>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 // --- Typewriter effect for streaming text ---
 const TypewriterText: React.FC<{ text: string; isStreaming: boolean }> = React.memo(({ text, isStreaming }) => {
@@ -653,7 +656,7 @@ export const DebunkChat: React.FC = () => {
                         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-red-900/5 to-transparent animate-pulse pointer-events-none"></div>
 
                         {/* Top HUD */}
-                        <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-start text-xs font-mono text-red-500/70 pointer-events-none">
+                        <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-start text-xs font-mono text-red-400 pointer-events-none">
                             <div />
                             <div className="text-right">
                                 <div className="flex items-center justify-end gap-2">

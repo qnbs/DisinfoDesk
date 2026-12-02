@@ -1,13 +1,100 @@
 /** Text must be readable on every background of the app: WCAG 2 AA, 4.5:1 (#222). */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import colors from 'tailwindcss/colors';
 import { describe, expect, it } from 'vitest';
 
 const sources = import.meta.glob('../../{components,contexts}/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+const theme = readFileSync(resolve(__dirname, '../../../../packages/ui/src/theme.css'), 'utf8');
+const ACCENTS = Object.fromEntries([...theme.matchAll(/--color-(accent-[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex]));
+const PALETTE = colors as unknown as Record<string, Record<string, string> | string>;
+
+const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGamma = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+/** Tailwind 4 gives its palette in OKLCH; the browser paints sRGB. */
+function fromOklch(value: string): number[] {
+  const match = /oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)/.exec(value);
+  if (!match) throw new Error(`not an OKLCH colour: ${value}`);
+  const [lightness, chroma, hue] = match.slice(1).map(Number);
+  const l = lightness / 100;
+  const a = chroma * Math.cos((hue * Math.PI) / 180);
+  const b = chroma * Math.sin((hue * Math.PI) / 180);
+  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
+    -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
+    -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S,
+  ].map((c) => toGamma(Math.min(1, Math.max(0, c))));
+}
+
+const fromHex = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+/** Gamma-encoded sRGB of `white`, an accent of the theme, a palette colour such as `red-400`, or `#rrggbb`. */
+function rgb(name: string): number[] {
+  if (name === 'white') return [1, 1, 1];
+  if (name.startsWith('#')) return fromHex(name);
+  if (ACCENTS[name]) return fromHex(ACCENTS[name]);
+  const [family, shade] = name.split(/-(?=\d+$)/);
+  const tones = PALETTE[family];
+  if (typeof tones !== 'object' || !tones[shade]) throw new Error(`unknown colour: ${name}`);
+  return fromOklch(tones[shade]);
+}
+
+const luminance = (c: number[]) => 0.2126 * toLinear(c[0]) + 0.7152 * toLinear(c[1]) + 0.0722 * toLinear(c[2]);
+
+/** The cards. The page behind them is darker, which helps light text, so this is the harder surface. */
+const SURFACE = rgb('slate-900');
+
+/**
+ * Contrast of a text colour such as `red-400/80` on the cards, the opacity blended in. Null for colours darker than the
+ * cards: those belong on light surfaces (buttons, the paper of the satire), where they are dark on light.
+ */
+function contrast(colour: string): number | null {
+  const [name, percent] = colour.split('/');
+  const alpha = percent ? Number(percent) / 100 : 1;
+  const text = luminance(rgb(name).map((c, i) => alpha * c + (1 - alpha) * SURFACE[i]));
+  const surface = luminance(SURFACE);
+  return text <= surface ? null : (text + 0.05) / (surface + 0.05);
+}
+
+const COLOURED_TEXT = /(?<![\w-])(?:[\w-]+:)*text-((?:accent-[a-z]+|white|(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3})(?:\/\d+)?)(?![\w/-])/g;
+
+/** Not text on a dark surface, so 4.5:1 does not apply. */
+const EXEMPT: Record<string, string[]> = {
+  // The robot of the empty chat, a decorative icon.
+  'DebunkChat.tsx': ['accent-cyan/30', 'accent-cyan/50'],
+  // The shield on hover is a decorative icon; the red is printed on the white paper of the satire.
+  'SatireGenerator.tsx': ['accent-purple/60', 'red-600'],
+};
 
 describe('contrast', () => {
   // Measured on slate-950: slate-400 7.7, slate-500 4.2, slate-600 2.7. Lighter backgrounds make it worse.
   it.each(['text', 'placeholder'])('uses no gray for %s that is too dark', (kind) => {
     const tooDark = new RegExp(`(?<![\\w-])(?:[\\w-]+:)*${kind}-(?:slate|gray|zinc|neutral|stone)-(?:500|600|700)(?![\\w/-])`);
     expect(Object.entries(sources).filter(([, code]) => tooDark.test(code)).map(([path]) => path)).toEqual([]);
+  });
+
+  it('measures as axe does', () => {
+    // The E2E run of #353: axe-core reported 4.21 for violet-500 (#8b5cf6) on slate-900 (#0f172b).
+    expect(contrast('#8b5cf6')).toBeCloseTo(4.21, 2);
+    expect(contrast('slate-950')).toBeNull();
+  });
+
+  // Until #353 a global rule painted every p, li and span light gray and so hid the colours; now they show (#302).
+  it('gives coloured text at least 4.5:1 on the cards', () => {
+    const tooFaint = Object.entries(sources).flatMap(([path, code]) => {
+      const file = path.replace(/^\.\.\/\.\.\/(components|contexts)\//, '');
+      return [...code.matchAll(COLOURED_TEXT)]
+        .map(([, colour]) => colour)
+        .filter((colour) => !EXEMPT[file]?.includes(colour))
+        .filter((colour) => (contrast(colour) ?? Infinity) < 4.5)
+        .map((colour) => `${file}: text-${colour} ${contrast(colour)?.toFixed(2)}`);
+    });
+    expect([...new Set(tooFaint)]).toEqual([]);
   });
 
   it('looks at all components', () => {

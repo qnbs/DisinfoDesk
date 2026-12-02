@@ -35,6 +35,8 @@
   "sessionSaved": "Sitzung verschlüsselt und archiviert.",
   "sessionSaveFailed": "Speichern fehlgeschlagen.",
   "statusReady": "BEREIT",
+  "thinking": "Die KI denkt nach",
+  "analyzing": "Analysiere…",
   "verdictNote": "Einschätzung eines KI-Modells, nicht geprüft",
   "verdicts": {
     "TRUE": "WAHR",

@@ -5,7 +5,8 @@
   --color-mystic-dark: #020617;
   --color-mystic-card: #0f172a;
   --color-accent-cyan: #06b6d4;
-  --color-accent-purple: #8b5cf6;
+  /* violet-400: text in this colour reads at 4.5:1 or more on every dark surface (#302); the glows keep violet-500 */
+  --color-accent-purple: #a78bfa;
   --color-accent-amber: #f59e0b;
   --color-danger-red: #ef4444;
   --color-success-green: #10b981;

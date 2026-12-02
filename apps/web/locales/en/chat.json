@@ -35,6 +35,8 @@
   "sessionSaved": "Session encrypted and archived.",
   "sessionSaveFailed": "Save failed.",
   "statusReady": "READY",
+  "thinking": "The AI is thinking",
+  "analyzing": "Analyzing…",
   "verdictNote": "Assessment by an AI model, not verified",
   "verdicts": {
     "TRUE": "TRUE",

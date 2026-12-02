@@ -55,7 +55,8 @@ const NavItem: React.FC<NavItemProps> = ({ page, path, Icon, onNavigate }) => {
               ? <span className={cn('inline-block text-base leading-none', ICON_FLOURISH[page])}>{NAV_EMOJI[page]}</span>
               : <Icon size={18} className={ICON_FLOURISH[page]} />}
           </span>
-          <span className={cn('flex-1 truncate', isActive ? 'text-white' : 'text-inherit')}>{t(`nav.${page}`)}</span>
+          {/* As in the original: display type, capitals, a little spacing. */}
+          <span className={cn('flex-1 truncate font-display text-xs font-bold tracking-wide uppercase', isActive ? 'text-white' : 'text-inherit')}>{t(`nav.${page}`)}</span>
           {isActive && <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-cyan shadow-[0_0_8px_rgba(6,182,212,0.9)]" />}
         </>
       )}

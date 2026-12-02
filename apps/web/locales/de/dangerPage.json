@@ -7,5 +7,22 @@
   "count_one": "{{count}} Eintrag",
   "count_other": "{{count}} Einträge",
   "ask": "Mit einer KI besprechen",
-  "question": "Ich möchte die Erzählung „{{title}}“ untersuchen. Welche Behauptungen enthält sie, was spricht dafür und was dagegen?"
+  "question": "Ich möchte die Erzählung „{{title}}“ untersuchen. Welche Behauptungen enthält sie, was spricht dafür und was dagegen?",
+  "searchLabel": "Folgenreiche Erzählungen durchsuchen",
+  "searchPlaceholder": "Nach Titel, Kurztext oder Schlagwort filtern…",
+  "clearSearch": "Suche leeren",
+  "resetFilters": "Filter zurücksetzen",
+  "breakdownTitle": "Verteilung nach Kategorie",
+  "allCategories": "Alle Kategorien",
+  "openDossier": "Dossier öffnen",
+  "related_one": "{{count}} verknüpfter Eintrag",
+  "related_other": "{{count}} verknüpfte Einträge",
+  "emptyTitle": "Keine passenden Erzählungen",
+  "emptyHint": "Passe Einstufung, Kategorie oder Suchbegriff an, um alle folgenreichen Einträge zu sehen.",
+  "stats": {
+    "total": "Gelistete Einträge",
+    "extreme": "Demokratiegefährdend",
+    "high": "Gefährlich",
+    "categories": "Kategorien"
+  }
 }

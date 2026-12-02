@@ -7,5 +7,22 @@
   "count_one": "{{count}} entry",
   "count_other": "{{count}} entries",
   "ask": "Discuss with an AI",
-  "question": "I would like to examine the narrative \"{{title}}\". Which claims does it contain, what speaks for them and what against?"
+  "question": "I would like to examine the narrative \"{{title}}\". Which claims does it contain, what speaks for them and what against?",
+  "searchLabel": "Search consequential narratives",
+  "searchPlaceholder": "Filter by title, summary or tag…",
+  "clearSearch": "Clear search",
+  "resetFilters": "Reset filters",
+  "breakdownTitle": "Distribution by category",
+  "allCategories": "All categories",
+  "openDossier": "Open dossier",
+  "related_one": "{{count}} linked entry",
+  "related_other": "{{count}} linked entries",
+  "emptyTitle": "No matching narratives",
+  "emptyHint": "Adjust the classification, category or search term to view all consequential entries.",
+  "stats": {
+    "total": "Listed entries",
+    "extreme": "Threat to Democracy",
+    "high": "Dangerous",
+    "categories": "Categories"
+  }
 }

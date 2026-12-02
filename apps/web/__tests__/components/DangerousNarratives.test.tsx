@@ -67,4 +67,40 @@ describe.each([['de', de], ['en', en]] as const)('narratives (%s)', (language, t
     expect(JSON.stringify([contextId, messages, input])).toContain(titles()[0]);
     expect(texts.question).not.toMatch(/debunk|widerleg|strateg|deconstruct|dekonstru/i);
   });
+
+  it('filters by tier telemetry button and category bar using real catalog counts', () => {
+    const extremeBtn = screen.getByRole('button', { name: new RegExp(texts.stats.extreme) });
+    expect(extremeBtn).toHaveTextContent(String(expected(EXTREME).length));
+    fireEvent.click(extremeBtn);
+    expect(extremeBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(titles()).toEqual(expected(EXTREME));
+
+    // Clicking the same tier button again restores all consequential entries
+    fireEvent.click(extremeBtn);
+    expect(titles()).toEqual(expected(HIGH, EXTREME));
+
+    // Clicking a real category bar narrows to that category
+    const sampleCategory = getStaticTheories(language).find(({ dangerLevel }) => dangerLevel === EXTREME)!.category;
+    const categoryBtn = screen.getByRole('button', { name: new RegExp(sampleCategory.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+    fireEvent.click(categoryBtn);
+    expect(categoryBtn).toHaveAttribute('aria-pressed', 'true');
+    const expectedInCategory = getStaticTheories(language)
+      .filter(({ dangerLevel, category }) => [HIGH, EXTREME].includes(dangerLevel) && category === sampleCategory)
+      .map(({ title }) => title)
+      .sort(new Intl.Collator(language).compare);
+    expect(titles()).toEqual(expectedInCategory);
+  });
+
+  it('filters by search query and recovers cleanly from empty search results', () => {
+    const searchInput = screen.getByRole('searchbox', { name: texts.searchLabel });
+    const firstTitle = expected(HIGH, EXTREME)[0];
+    fireEvent.change(searchInput, { target: { value: firstTitle } });
+    expect(titles()).toContain(firstTitle);
+    expect(titles().length).toBeLessThan(expected(HIGH, EXTREME).length);
+
+    fireEvent.change(searchInput, { target: { value: 'zzz-no-narrative-matches-this-999' } });
+    expect(screen.getByText(texts.emptyTitle)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: texts.resetFilters })[0]);
+    expect(titles()).toEqual(expected(HIGH, EXTREME));
+  });
 });

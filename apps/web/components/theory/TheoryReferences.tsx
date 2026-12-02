@@ -21,6 +21,9 @@ export const TheoryReferences: React.FC<{ references: readonly TheorySource[]; l
       <ol className="space-y-5">
         {references.map((source) => {
           const note = pickLocalized(language, source.noteDe, source.noteEn);
+          // An impossible date such as 2026-99-99 would make format() throw; then the date is left out.
+          const checked = source.checkedOn ? new Date(source.checkedOn) : null;
+          const checkedDay = checked && !Number.isNaN(checked.getTime()) ? day.format(checked) : null;
           const meta = [source.authors, source.publisher, source.publishedYear].filter(Boolean).join(' · ');
           return (
             <li key={source.url} className="border-l-2 border-accent-cyan/40 pl-4">
@@ -35,7 +38,7 @@ export const TheoryReferences: React.FC<{ references: readonly TheorySource[]; l
                 </p>
               )}
               {note && <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{note}</p>}
-              {source.checkedOn && <p className="mt-1 text-[11px] text-slate-400">{t('detail.checkedOn', { date: day.format(new Date(source.checkedOn)) })}</p>}
+              {checkedDay && <p className="mt-1 text-[11px] text-slate-400">{t('detail.checkedOn', { date: checkedDay })}</p>}
             </li>
           );
         })}

@@ -24,4 +24,13 @@ describe.each([['de', de], ['en', en]] as const)('theory references (%s)', (lang
     const [before] = texts.checkedOn.split('{{date}}');
     expect(region.getByText((content) => content.startsWith(before))).toBeInTheDocument();
   });
+
+  it('leaves out an impossible check date instead of breaking the page', async () => {
+    await i18n.changeLanguage(language);
+    const [source] = CATALOG_REFERENCES.t55;
+    render(<TheoryReferences references={[{ ...source, checkedOn: '2026-99-99' }]} language={language} />);
+    expect(screen.getByRole('link')).toBeInTheDocument();
+    const [before] = texts.checkedOn.split('{{date}}');
+    expect(screen.queryByText((content) => content.startsWith(before))).toBeNull();
+  });
 });

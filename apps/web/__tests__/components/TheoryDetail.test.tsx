@@ -68,10 +68,22 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   const theory = theoryOf(language);
 
   it('shows the bundled text with its limits', async () => {
-    await open(language);
-    expect(screen.getByRole('heading', { level: 1, name: theory.title })).toBeInTheDocument();
-    expect(screen.getByText(theory.shortDescription)).toBeInTheDocument();
+    const plain = getStaticTheories(language).find(({ references }) => !references?.length)!;
+    await open(language, { id: plain.id });
+    expect(screen.getByRole('heading', { level: 1, name: plain.title })).toBeInTheDocument();
+    expect(screen.getByText(plain.shortDescription)).toBeInTheDocument();
     expect(screen.getByText(texts.limits)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: texts.furtherReading })).toBeNull();
+  });
+
+  // #368: an entry with read sources lists them and no longer claims to have none.
+  it('lists the sources of an entry that has them', async () => {
+    const sourced = getStaticTheories(language).find(({ references }) => references?.length)!;
+    await open(language, { id: sourced.id });
+    expect(screen.getByText(texts.limitsWithSources)).toBeInTheDocument();
+    expect(screen.queryByText(texts.limits)).toBeNull();
+    const region = within(screen.getByRole('region', { name: texts.furtherReading }));
+    expect(region.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(sourced.references?.map(({ url }) => url));
   });
 
   it('asks no provider when it is opened', async () => {

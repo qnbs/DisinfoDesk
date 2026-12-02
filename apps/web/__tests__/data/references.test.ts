@@ -1,6 +1,7 @@
 /** Every source of the catalog was read and says what its note claims, in both languages (#368). */
 import { describe, expect, it } from 'vitest';
 import { CATALOG_REFERENCES } from '@/data/references';
+import { TheorySourceSchema } from '@/services/aiValidationSchemas';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 const KINDS = ['primary', 'official', 'scholarly', 'journalism', 'reference'];
@@ -24,8 +25,15 @@ describe('catalog references', () => {
     expect(source.noteDe?.length ?? 0).toBeGreaterThan(40);
     expect(source.noteEn?.length ?? 0).toBeGreaterThan(40);
     expect(source.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // A real calendar day, not only its shape (2026-99-99 would break the page).
+    expect(new Date(source.checkedOn ?? '').toISOString().slice(0, 10)).toBe(source.checkedOn);
     if (source.publishedYear !== undefined) expect(source.publishedYear).toBeLessThanOrEqual(Number(source.checkedOn?.slice(0, 4)));
     if (source.doi !== undefined) expect(source.doi).toMatch(/^10\.\d{4,9}\/\S+$/);
+  });
+
+  it('pass the validation schema unchanged, so validated entries keep their metadata', () => {
+    for (const [, source] of entries) expect(TheorySourceSchema.parse(source)).toEqual(source);
+    expect(() => TheorySourceSchema.parse({ ...entries[0][1], checkedOn: '2026-99-99' })).toThrow();
   });
 
   it('lists each source once per entry', () => {

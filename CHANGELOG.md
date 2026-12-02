@@ -19,6 +19,9 @@ packages were checked. Entries describe what a change does for users; purely int
   has reviewed it yet ([#363]).
 - Four more living people, with the same rule (two sources on different sites per profile, every statement in at
   least one of them): Jacques Vallée, Whitley Strieber, Judy Mikovits and Daniele Ganser ([#369]).
+
+### Changed
+
 - Every page opens with the console header of the original again, remastered: a glass panel with a lit edge, a
   drifting oscilloscope trace, the page's address decoding itself above the title, the icon in its tile, the title in
   display capitals and the real connection state, where the original showed "ONLINE" whatever the state ([#365]).

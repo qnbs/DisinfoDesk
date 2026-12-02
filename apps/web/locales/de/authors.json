@@ -18,7 +18,7 @@
   "featuredChoice": "Archivarsauswahl",
   "loadMoreProfiles": "Mehr Profile laden",
   "standardNode": "STANDARDKNOTEN",
-  "unreviewedList": "Keines dieser Profile wurde unabhängig geprüft; sie können Fehler enthalten. Die Bilder sind generiert und zeigen keine realen Personen. Profile lebender Personen sind ausgeblendet, bis sie geprüft sind.",
+  "unreviewedList": "Fachleute haben diese Profile noch nicht begutachtet; sie können Fehler enthalten. Lebende Personen erscheinen nur mit einem Profil, dessen Angaben anhand von mindestens zwei unabhängigen Quellen geprüft wurden, die es nennt. Die Bilder sind generiert und zeigen keine realen Personen.",
   "graphLabel": "Graph der Personen im Archiv. Eine Linie bedeutet, dass zwei Profile ein Thema teilen; sie belegt keine Beziehung, Zustimmung oder Zusammenarbeit.",
   "graphLine": "Linie: gemeinsames Thema, kein Beleg für eine Beziehung",
   "viewDossier": "Dossier ansehen",

@@ -10,6 +10,8 @@
   "aiDisclaimerAria": "KI-Hinweis",
   "aiDisclaimerText": "KI-generiert — Nur für Bildungszwecke. Keine medizinische, rechtliche oder faktische Beratung. Immer eigenständig verifizieren.",
   "openSearch": "Suche öffnen",
+  "online": "Online",
+  "offline": "Offline",
   "framed": {
     "title": "Eingebettet in eine fremde Seite",
     "text": "DisinfoDesk läuft nicht innerhalb anderer Seiten, weil diese etwas über die Schaltflächen legen könnten. Öffne die App in einem eigenen Tab.",

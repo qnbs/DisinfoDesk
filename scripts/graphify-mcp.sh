@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Starts the graphify stdio MCP server for Cursor and Claude Code (reads graphify-out/graph.json).
 set -euo pipefail
+# The versions approved under the 72-hour rule of docs/GRAPHIFY_MCP.md; raise them together with that guide.
+GRAPHIFY_SPEC="graphifyy==0.9.122"
+MCP_SPEC="mcp==2.3.0"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GRAPH_JSON="${ROOT}/graphify-out/graph.json"
 
@@ -23,8 +26,8 @@ if [[ -n "${graphify_bin}" && -f "${graphify_bin}" ]]; then
 fi
 
 if command -v uv >/dev/null 2>&1; then
-  exec uv tool run --with graphifyy --with mcp python -m graphify.serve "${GRAPH_JSON}"
+  exec uv tool run --with "${GRAPHIFY_SPEC}" --with "${MCP_SPEC}" python -m graphify.serve "${GRAPH_JSON}"
 fi
 
-echo "graphify-mcp: no working setup: install graphify with mcp in the same Python (uv tool install graphifyy --with mcp), install uv, or set GRAPHIFY_PYTHON." >&2
+echo "graphify-mcp: no working setup: install graphify with mcp in the same Python (uv tool install '${GRAPHIFY_SPEC}' --with '${MCP_SPEC}'), install uv, or set GRAPHIFY_PYTHON." >&2
 exit 1

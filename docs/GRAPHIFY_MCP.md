@@ -24,12 +24,13 @@ Cursor and Claude Code, the command-line fallback, and the local codegraph index
 
 ## 2. Requirements
 
-- `graphify` (PyPI package `graphifyy`), installed with `uv tool install graphifyy`.
+- `graphify` (PyPI package `graphifyy`), installed with `uv tool install 'graphifyy==0.9.122' --with 'mcp==2.3.0'`.
 - For MCP: the package `mcp` in the same Python environment as `graphify` (section 4).
 - `graphify-out/graph.json` in the repository root, for example after `graphify update .`.
 
 Tool versions are adopted like dependencies: only once a release is at least 72 hours old. As of 2026-12-02:
-graphifyy 0.9.122, codegraph 1.6.5.
+graphifyy 0.9.122, mcp 2.3.0, codegraph 1.6.5. The commands in this guide and `scripts/graphify-mcp.sh` pin these
+versions; raise them together.
 
 ---
 
@@ -46,6 +47,10 @@ graphify update .
   `graphify-out/manifest.json`); it is ignored. The same versions also refresh the installed graphify skill when they
   run; `GRAPHIFY_NO_AUTO_REFRESH=1` turns that off.
 
+To check whether the committed graph is stale, compare the sources, not the commit: `git diff --stat <commit> -- .
+':!graphify-out'` lists what changed since the commit recorded in `GRAPH_REPORT.md`. The report's own hint to compare
+`git rev-parse HEAD` is text of graphify; it calls a graph stale as soon as the graph itself is committed.
+
 `graphify hook install` adds git hooks that rebuild the graph after commits and checkouts. It is optional: on a
 machine with two cores, a rebuild with a warm cache takes about 30 seconds and 170 MB of memory (2026-12-02).
 
@@ -57,7 +62,7 @@ The server (`python -m graphify.serve`) imports `mcp`, which a plain installatio
 Install both in one tool environment:
 
 ```bash
-uv tool install graphifyy --with mcp
+uv tool install 'graphifyy==0.9.122' --with 'mcp==2.3.0'
 ```
 
 Check:
@@ -109,7 +114,7 @@ File: `scripts/graphify-mcp.sh`. It resolves the Python runtime in this order:
 
 1. The environment variable `GRAPHIFY_PYTHON` (absolute path to `python`), if set.
 2. The Python of the `graphify` executable's shebang (usually the uv tool environment), if it can import `mcp`.
-3. `uv tool run --with graphifyy --with mcp python -m graphify.serve …`, which works without `mcp` in the tool
+3. `uv tool run --with 'graphifyy==0.9.122' --with 'mcp==2.3.0' python -m graphify.serve …`, which works without `mcp` in the tool
    environment but starts more slowly.
 
 The script exits with a message if `graphify-out/graph.json` is missing.
@@ -158,7 +163,7 @@ Edges carry a `confidence`: `EXTRACTED`, `INFERRED` or `AMBIGUOUS`.
 | --- | --- |
 | The MCP server does not start: "graph.json missing" | Run `graphify update .` in the repository root. |
 | `ImportError: mcp` | Section 4. |
-| `graphify` is not on `PATH` | `uv tool install graphifyy --with mcp`, or set `GRAPHIFY_PYTHON` to a Python with `graphifyy` and `mcp`. |
+| `graphify` is not on `PATH` | `uv tool install 'graphifyy==0.9.122' --with 'mcp==2.3.0'`, or set `GRAPHIFY_PYTHON` to a Python with `graphifyy` and `mcp`. |
 | The MCP server starts slowly | Install `mcp` in the tool environment instead of relying on the `uv tool run` fallback. |
 | Windows without Bash | In the MCP configuration, set `command` to a suitable `python` and `args` to `["-m", "graphify.serve", "<repo>/graphify-out/graph.json"]`. |
 | Duplicate rules after `graphify cursor install` | `graphify.mdc` can be overwritten; the canonical rule is `860-graphify-master.mdc` (see `.cursor/rules/graphify.mdc`). |

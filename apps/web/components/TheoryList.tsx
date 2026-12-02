@@ -21,7 +21,7 @@ import {
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TheoryImportSchema } from '../types/schemas';
 import { DATA_VERSION } from '../data';
-import { archiveStats } from './archive/archiveStats';
+import { archiveStats, dangerBadgeClass, isSevere } from './archive/archiveStats';
 import { useOnline } from './layout/hooks';
 
 type ViewMode = 'GRID' | 'LIST' | 'COMPACT';
@@ -171,7 +171,6 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
 const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(({ theory, index }) => {
     const { handleToggleFavorite, favorites, t } = useTheoryList();
   const isFav = favorites.includes(theory.id);
-  const isDanger = theory.dangerLevel.includes('High') || theory.dangerLevel.includes('Extreme');
 
   return (
     <article
@@ -216,8 +215,8 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
            <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
               <Globe size={10} aria-hidden="true" /> {theory.originYear}
            </span>
-           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${isDanger ? 'text-red-400 border-red-900/50 bg-red-950/30' : 'text-green-400 border-green-900/50 bg-green-950/30'}`}>
-              {theory.dangerLevel.split(' ')[0]}
+           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
+              {theory.dangerLevel}
            </span>
         </div>
 
@@ -303,7 +302,7 @@ const ArchiveListRow: React.FC<{ theory: Theory, index: number }> = React.memo((
 
 const ArchiveTerminalRow: React.FC<{ theory: Theory, index: number }> = React.memo(({ theory, index }) => {
     const { onSelect, t } = useTheoryList();
-  const isDanger = theory.dangerLevel.includes('High') || theory.dangerLevel.includes('Extreme');
+  const isDanger = isSevere(theory);
   
   return (
     <div 
@@ -318,7 +317,7 @@ const ArchiveTerminalRow: React.FC<{ theory: Theory, index: number }> = React.me
        <div className="col-span-8 md:col-span-5 font-bold text-slate-300 truncate group-hover:text-accent-cyan transition-colors uppercase py-1 leading-normal">{theory.title}</div>
        <div className="hidden md:block md:col-span-2 text-slate-400 truncate">{theory.category.split(' ')[0]}</div>
        <div className="col-span-4 md:col-span-2 text-right md:text-left">
-           <span className={`${isDanger ? 'text-red-500' : 'text-green-500'}`}>{isDanger ? t('list.status.critical') : t('list.status.stable')}</span>
+           <span className={`${isDanger ? 'text-red-400' : 'text-green-400'}`}>{isDanger ? t('list.status.critical') : t('list.status.stable')}</span>
        </div>
        <div className="hidden md:block col-span-2 text-right text-slate-400">
           [{Array.from({length: Math.ceil(theory.popularity/10)}).map(() => '|').join('')}]

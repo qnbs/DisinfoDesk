@@ -37,9 +37,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - Erich von Däniken died in January 2026; his profile is no longer listed as a living person's, and it now names
   his 1970 conviction for fraud and his sources. Andrew Wakefield was born in 1956, not 1957 ([#363]).
-- The archive counts its severe entries again: "Active threats" looked for the words "High" and "Extreme", which no
-  entry uses, and always showed 0. The card beside it said "ONLINE" whatever the state; it shows the connection now
-  ([#366]).
+- The archive reads its entries' danger levels again: "Active threats" and every card looked for the words "High" and
+  "Extreme", which no entry uses, so the count was always 0 and every badge was green. The badges now have one colour
+  per level and their full name ("Threat to Democracy" was cut to "Threat"). The card beside the count said "ONLINE"
+  whatever the state; it shows the connection now ([#366]).
 - Text colours apply again: global rules outside Tailwind's layers forced every paragraph, list item and span to one grey
   and overrode the sizes of headings, so accents never showed, and the satire's newspaper printed its body text light
   grey on white paper ([#353]).

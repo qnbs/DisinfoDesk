@@ -1,6 +1,6 @@
 /** The archive counts severe entries from the catalog's own levels (#302). */
 import { describe, expect, it } from 'vitest';
-import { archiveStats } from '@/components/archive/archiveStats';
+import { archiveStats, dangerBadgeClass, isSevere } from '@/components/archive/archiveStats';
 import { countTiers, tiersOf } from '@/components/dashboard/catalog';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
@@ -18,5 +18,14 @@ describe.each(['de', 'en'] as const)('archive stats (%s)', (language) => {
     const mean = Math.round(theories.reduce((sum, { popularity }) => sum + popularity, 0) / theories.length);
     expect(archiveStats(theories).avgViral).toBe(mean);
     expect(archiveStats([])).toEqual({ avgViral: 0, severe: 0 });
+  });
+
+  it('colours every level of the data differently, and never a severe one like a harmless one', () => {
+    const theories = getStaticTheories(language);
+    const byLevel = new Map(theories.map((theory) => [theory.dangerLevel, dangerBadgeClass(theory)]));
+    expect(byLevel.size).toBe(4);
+    expect(new Set(byLevel.values()).size).toBe(4);
+    const harmless = theories.find((theory) => !isSevere(theory) && /Harmless|Harmlos/.test(theory.dangerLevel));
+    for (const theory of theories.filter(isSevere)) expect(dangerBadgeClass(theory)).not.toBe(dangerBadgeClass(harmless ?? theory));
   });
 });

@@ -25,13 +25,16 @@ const COMMANDS: readonly Command[] = [
   { id: 'sys', to: '/settings', Icon: Settings, tone: 'border-slate-500/30 text-slate-300 hover:bg-slate-800/60' },
 ];
 
-/** Large tiles to every part of the app. They arrive one after the other and light up in their colour when pointed at. */
+/**
+ * Large tiles to every part of the app. They arrive one after the other and light up in their colour when pointed at.
+ * The claim check takes two places where the deck has five or ten columns, so the rows stay full.
+ */
 export const CommandDeck: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-9">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-10">
       {COMMANDS.map(({ id, to, Icon, tone }, index) => (
-        <li key={id} className={cn('animate-fade-in-up opacity-0', index === 0 && 'col-span-2 sm:col-span-1')} style={{ animationDelay: `${300 + index * 60}ms` }}>
+        <li key={id} className={cn('animate-fade-in-up opacity-0', index === 0 && 'col-span-2 sm:col-span-1 lg:col-span-2')} style={{ animationDelay: `${300 + index * 60}ms` }}>
           <Link
             to={to}
             className={cn(

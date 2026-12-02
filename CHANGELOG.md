@@ -4,14 +4,19 @@ All notable changes to DisinfoDesk are recorded here. The format follows
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-A version has its own section only if its tag exists. Dates are the dates of the tags. "Prepared" means that the
+A version gets its section in the commit that is tagged, because the release workflow takes its notes from there.
+The date is the date of the tag. "Prepared" means that the
 version number is in the repository, "released" that a GitHub release was published, "verified" that the published
 packages were checked. Entries describe what a change does for users; purely internal work is marked *Internal*.
 
 ## [Unreleased]
 
-*Status:* `2.1.0-rc.1` was prepared on 2026-12-01 ([#279]), but not tagged and not released. The next prerelease
-is planned as `2.1.0-rc.2`. Its open findings are in [the system audit](docs/SYSTEM_AUDIT_2026-12-01.md).
+*Status:* nothing yet after 2.1.0-rc.2.
+
+## [2.1.0-rc.2] - 2026-12-02
+
+Prerelease. Contains the changes of 2.1.0-rc.1, which was prepared on 2026-12-01 ([#279]) but neither tagged nor released.
+Open findings are in [the system audit](docs/SYSTEM_AUDIT_2026-12-01.md).
 
 *Upgrading from 2.0.x:* nothing that earlier versions wrote to the local database can be recovered, because it was
 never stored (see Fixed).
@@ -24,8 +29,8 @@ never stored (see Fixed).
 - The web app refuses to run inside other pages, which could lay something over its buttons ([#318]).
 - The on-device AI brought 10 of the 13 known vulnerabilities and is gone; the content security policy no longer allows
   Hugging Face and OpenAI ([#313]).
-- Most known vulnerabilities in npm packages and Rust crates are fixed; 13 Dependabot alerts remain open as of
-  2026-12-01 ([#259], [#266]). Node 22.12 or newer is required.
+- Most known vulnerabilities in npm packages and Rust crates are fixed ([#259], [#266]). Three Dependabot alerts are open
+  as of 2026-12-01: two in build tools, one in the desktop app. Node 22.12 or newer is required.
 - Every GitHub Action is pinned to a full commit, and workflow permissions are limited ([#254]).
 - The container sends all security headers ([#256]).
 - A shared link can no longer show any text as a statement of DisinfoDesk. Catalog entries are shown from the bundled
@@ -109,7 +114,7 @@ never stored (see Fixed).
 
 ### Fixed
 
-- A page that fails says why, in the language of the app, with technical details for a report ([#334]).
+- A page that fails says why, in the language of the app, and offers to reload ([#334]).
 - The link that skips the navigation leads to the content; it led to the start page. Gray text is readable on every
   background ([#331]).
 - "Examine a claim" and "Saved analyses" can be reached through the navigation, which groups all pages by purpose. Visited
@@ -134,8 +139,12 @@ never stored (see Fixed).
 
 ### Known limitations
 
-- The content has not been reviewed independently, and the scores for spread, danger and reliability have no
-  documented method.
+- The content has not been reviewed independently and contains no references. The scores for spread, danger and
+  reliability have no documented method.
+- How real models answer the new prompts has not been evaluated.
+- Two open tabs overwrite each other's settings. An export cannot be imported again.
+- On GitHub Pages, all projects of the account share one origin.
+- Help, satire and some other pages still contain texts that pretend to be a control system.
 - Desktop packages are not signed. There is no automatic update.
 - Not tested: upgrading from 2.0.2, screen readers, Firefox and Safari.
 
@@ -186,7 +195,8 @@ of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri an
 on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
 commits is open ([#293]).
 
-[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...HEAD
+[2.1.0-rc.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...v2.1.0-rc.2
 [2.0.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.0...v2.0.2
 [2.0.0]: https://github.com/qnbs/DisinfoDesk/tree/v2.0.0
 [#26]: https://github.com/qnbs/DisinfoDesk/pull/26

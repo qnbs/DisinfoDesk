@@ -1,7 +1,7 @@
 # DisinfoDesk — System Audit 2026-12-01
 
 **Verified on:** `c53f8fa08d78ec9c3522af8947f07387c3ae8f6d` (audit baseline `56b2a3b`, plus #281 and #282)
-**Version:** 2.1.0-rc.1, prepared, not tagged. Target: 2.1.0-rc.2. The owner tags.
+**Version:** 2.1.0-rc.2, prepared for the owner's tag. 2.1.0-rc.1 was prepared and never tagged.
 **Method:** every finding was checked against the code or the live system before any change. A claim without evidence is not listed as confirmed.
 
 Status values: CONFIRMED, PARTIAL, ALREADY-FIXED, REFUTED, FIXED (with pull request), DEFERRED (owner decision).

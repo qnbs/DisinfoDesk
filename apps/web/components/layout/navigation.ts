@@ -1,6 +1,6 @@
 import {
   BookOpen, Database, Edit3, Film, HelpCircle, LayoutDashboard, type LucideIcon, MessageSquare, Network, SearchCheck, Settings, Shield,
-  ShieldAlert, Smile, Users, FileText,
+  ShieldAlert, Skull, Users, FileText,
 } from 'lucide-react';
 
 interface Page {
@@ -26,7 +26,7 @@ export const NAV_GROUPS = [
   ] },
   { id: 'explore', pages: [
     { id: 'virality', path: '/virality', Icon: Network },
-    { id: 'generator', path: '/satire', Icon: Smile },
+    { id: 'generator', path: '/satire', Icon: Skull },
     { id: 'editor', path: '/editor', Icon: Edit3 },
   ] },
   { id: 'app', pages: [
@@ -36,6 +36,9 @@ export const NAV_GROUPS = [
     { id: 'privacy', path: '/privacy', Icon: Shield },
   ] },
 ] as const satisfies readonly { id: string; pages: readonly Page[] }[];
+
+/** Small flourishes of single icons, played when their link is pointed at or focused. Reduced motion stops them. */
+export const ICON_FLOURISH: Readonly<Record<string, string>> = { generator: 'nav-rattle' };
 
 /** The bar at the bottom of small screens has room for four. */
 export const MOBILE_PAGES: readonly string[] = ['dashboard', 'archive', 'factcheck', 'chat'];

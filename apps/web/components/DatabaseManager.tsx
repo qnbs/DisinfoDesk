@@ -2,6 +2,7 @@
 import React, {
   useState, useEffect, useCallback, useMemo, createContext, useContext
 } from 'react';
+import { ScrambleText } from './ui/ScrambleText';
 
 import { dbService, StorageStats } from '../services/dbService';
 import {
@@ -20,26 +21,8 @@ type DatabaseRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMediaAn
 
 // --- 0. UTILS & FX ---
 
-const ScrambleText: React.FC<{ text: string, active: boolean }> = ({ text, active }) => {
-    const [display, setDisplay] = useState(text);
-    const chars = '010101010101<>?#%_';
-    
-    useEffect(() => {
-        if (!active) return;
-        let iter = 0;
-        const interval = setInterval(() => {
-            setDisplay(text.split('').map((_char, i) => {
-                if (i < iter) return text[i];
-                return chars[Math.floor(Math.random() * chars.length)];
-            }).join(''));
-            if (iter >= text.length) clearInterval(interval);
-            iter += 1/2; 
-        }, 30);
-        return () => clearInterval(interval);
-    }, [text, active]);
-
-    return <span>{active ? display : text}</span>;
-};
+/** The vault scrambles a title in binary while it is selected. */
+const BINARY = '010101010101<>?#%_';
 
 // --- 1. LOGIC HOOK ---
 
@@ -356,7 +339,7 @@ const HoloGrid: React.FC = () => {
                                         </button>
                                     </div>
                                     <h4 className="text-xs font-bold text-slate-200 truncate mb-1 font-mono group-hover:text-accent-cyan transition-colors">
-                                        <ScrambleText text={item.title || 'UNTITLED_SHARD'} active={isSelected} />
+                                        <ScrambleText text={item.title || 'UNTITLED_SHARD'} active={isSelected} alphabet={BINARY} step={0.5} intervalMs={30} startEmpty={false} />
                                     </h4>
                                     <div className="flex justify-between items-end mt-2 pt-2 border-t border-slate-800/50">
                                         <span className="text-[9px] text-slate-400 font-mono truncate max-w-[80px]">{item.id}</span>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Startet den Graphify stdio-MCP-Server für Cursor (liest graphify-out/graph.json).
+# Startet den Graphify stdio-MCP-Server für Cursor und Claude Code (liest graphify-out/graph.json).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GRAPH_JSON="${ROOT}/graphify-out/graph.json"

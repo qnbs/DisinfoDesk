@@ -112,6 +112,20 @@ python -m graphify.serve graphify-out/graph.json
 
 ---
 
+### 5.4 Claude Code
+
+`.mcp.json` im Projektroot startet denselben Launcher; der Pfad ist relativ zum Projektroot. Claude Code fragt beim
+ersten Start, ob der Projekt-Server verwendet werden darf.
+
+```json
+{ "mcpServers": { "graphify": { "type": "stdio", "command": "bash", "args": ["scripts/graphify-mcp.sh"] } } }
+```
+
+Ab graphify 0.9.12x legt `graphify update .` neben den drei Ausgaben Zustandsdateien an (`graphify-out/.graphify_*`,
+`graphify-out/manifest.json`). Sie gelten nur lokal und stehen in `.gitignore`; committet werden weiterhin nur
+`GRAPH_REPORT.md`, `graph.json` und `graph.html`. Dieselbe Version aktualisiert beim Lauf auch den installierten
+graphify-Skill (abschaltbar mit `GRAPHIFY_NO_AUTO_REFRESH=1`).
+
 ## 6. Exponierte MCP-Tools (graphifyy ≥ 0.5)
 
 | Tool | Kurzbeschreibung |
@@ -179,3 +193,18 @@ Kanten tragen u. a. **`confidence`**: `EXTRACTED`, `INFERRED`, `AMBIGUOUS`.
 ---
 
 *Letzte inhaltliche Ausrichtung: Graphify MCP für Cursor (stdio), graphifyy CLI v0.5.x, Paket `mcp` für den Server.*
+
+## 12. codegraph (lokaler Symbol-Index, ergänzend)
+
+graphify beschreibt die Architektur (Communities, zentrale Knoten) und wird committet. [codegraph](https://github.com/colbymchenry/codegraph)
+ergänzt einen lokalen SQLite-Index der Symbole und Aufrufpfade, den Agenten über das MCP-Werkzeug `codegraph_explore`
+abfragen.
+
+- Einrichten: `codegraph init` im Projektroot baut `.codegraph/` in einem Schritt (Stand 2026-12-02: 305 Dateien,
+  4.117 Knoten, 10.037 Kanten, 26 s auf zwei Kernen).
+- Aktuell halten: Der MCP-Server gleicht Änderungen selbst ab. `codegraph status` zeigt ausstehende Dateien,
+  `codegraph sync` holt sie von Hand nach.
+- `.codegraph/` ist lokal und steht in `.gitignore`. Die MCP-Anbindung ist eine Einstellung der jeweiligen Person
+  (`codegraph install`), nicht des Repos.
+- Telemetrie: `codegraph telemetry off` (oder `DO_NOT_TRACK=1`) schaltet sie ab.
+- Werkzeugversionen werden wie Abhängigkeiten erst übernommen, wenn sie mindestens 72 Stunden alt sind.

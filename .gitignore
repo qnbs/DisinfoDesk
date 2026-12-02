@@ -49,6 +49,12 @@ apps/web/coverage/
 
 # Graphify — AST-Cache wächst lokal und gehört nicht ins Repo (siehe docs/GRAPHIFY_MCP.md)
 graphify-out/cache/
+# Zustand der inkrementellen Aktualisierung (graphify ≥ 0.9.12x), nur lokal gültig
+graphify-out/.graphify_*
+graphify-out/manifest.json
+
+# codegraph — lokaler Symbol-Index (siehe docs/GRAPHIFY_MCP.md §12)
+.codegraph/
 
 # Turbo / lokale Notizen
 .turbo/

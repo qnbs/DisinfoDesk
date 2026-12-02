@@ -1,0 +1,94 @@
+// Screenshots of the real app, for any commit that is served at SNAPSHOT_BASE.
+// They show surfaces as they were, are and become (docs/CREATIVE_AUDIT_2026-12-02.md, section 6), so they must work
+// with old and new versions alike: a boot console or a dialog, a language step or none.
+// Usage: SNAPSHOT_BASE=http://localhost:8000/DisinfoDesk/ node scripts/visual/snapshots.mjs <out-dir>
+/* global console, document, location */
+import { mkdirSync } from 'node:fs';
+import process from 'node:process';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { chromium } from '@playwright/test';
+
+const BASE = (process.env.SNAPSHOT_BASE ?? 'http://localhost:8000/DisinfoDesk/').replace(/\/*$/, '/');
+const OUT = process.argv[2] ?? 'snapshots';
+const ROUTES = ['', 'archive', 'dangerous', 'satire', 'chat', 'settings', 'help'];
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
+const LANGUAGES = { de: { locale: 'de-DE', label: /deutsch/i }, en: { locale: 'en-US', label: /english/i } };
+/** Moments of the first start, in milliseconds after the page loaded. */
+const FIRST_START = [400, 1500, 3500];
+
+/** One step through the onboarding, in the page. Returns what it did. */
+const onboardingStep = (languageLabel) => {
+  // Versions before #319 show a boot console first; it waits with this cursor and has no main content yet.
+  const booting = () => document.querySelector('.cursor-wait') !== null || document.querySelector('main') === null;
+  const dialog = document.querySelector('[role="dialog"], dialog[open]');
+  if (!dialog) return booting() ? 'booting' : 'none';
+  const buttons = [...dialog.querySelectorAll('button')];
+  const language = buttons.find((el) => !el.dataset.snapshotChosen && new RegExp(languageLabel, 'i').test(el.textContent));
+  const box = [...dialog.querySelectorAll('input[type="checkbox"]')].find((el) => !el.checked);
+  const next = buttons.find((el) => !el.disabled && /weiter|next|start|los|begin|init|verstanden|got it|akzept|accept/i.test(el.textContent));
+  // The first that applies, in the order of the steps: language, consent, continue.
+  const [kind, target] = [['language', language], ['checkbox', box], ['button', next], ['waiting', null]].find(([, el]) => el !== undefined);
+  if (target) target.dataset.snapshotChosen = 'yes';
+  target?.click();
+  return kind;
+};
+
+async function completeOnboarding(page, languageLabel) {
+  const deadline = Date.now() + 60_000;
+  let quietSteps = 0;
+  while (Date.now() < deadline) {
+    const step = await page.evaluate(onboardingStep, languageLabel.source).catch(() => 'waiting');
+    quietSteps = step === 'none' ? quietSteps + 1 : 0;
+    if (quietSteps >= 3) return;
+    await sleep(['waiting', 'none', 'booting'].includes(step) ? 700 : 350);
+  }
+  throw new Error('the onboarding did not finish within 60 s');
+}
+
+async function shoot(page, name) {
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true, animations: 'allow' });
+  console.log(`saved ${name}.png`);
+}
+
+async function capture(browser, language, viewport) {
+  const { locale, label } = LANGUAGES[language];
+  const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: 'dark' });
+  try {
+    const page = await context.newPage();
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    // Every version starts in German until the language is chosen, so the first start is captured once per width.
+    if (language === 'de') {
+      const started = Date.now();
+      for (const moment of FIRST_START) {
+        await sleep(Math.max(0, moment - (Date.now() - started)));
+        await shoot(page, `${viewport}-first-start-${moment}ms`);
+      }
+    }
+    await completeOnboarding(page, label);
+    for (const route of ROUTES) {
+      await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
+      await page.waitForLoadState('networkidle').catch(() => undefined);
+      await sleep(1200);
+      await shoot(page, `${language}-${viewport}-${route || 'dashboard'}`);
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch();
+let failed = false;
+try {
+  for (const language of Object.keys(LANGUAGES)) {
+    for (const viewport of Object.keys(VIEWPORTS)) {
+      await capture(browser, language, viewport).catch((error) => {
+        failed = true;
+        console.error(`${language}-${viewport}: ${error.message}`);
+      });
+    }
+  }
+} finally {
+  await browser.close();
+}
+process.exitCode = failed ? 1 : 0;

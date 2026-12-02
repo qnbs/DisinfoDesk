@@ -60,14 +60,29 @@ const SILHOUETTES: Record<SatireFormat, React.FC<{ headline: string }>> = {
   ARTICLE: TabloidSilhouette,
 };
 
+interface StageProps {
+  format: SatireFormat;
+  /** Labels of the chosen subject and archetype, as the deck shows them. */
+  subject: string;
+  archetype: string;
+  /** The chosen reality distortion, 0–100. */
+  distortion: number;
+}
+
 /**
  * The studio's printer bay (#371): before anything is fabricated it shows the shape of the chosen artifact, with the
- * chosen subject as its headline, peeking out of a lit slot. It changes with every choice. Decoration only; the text
- * below says what will happen.
+ * chosen subject as its headline, peeking out of a lit slot, and the fabrication order: the four choices of the deck,
+ * nothing else. It changes with every choice. The silhouette is decoration; the order and the text are read out.
  */
-export const ArtifactStage: React.FC<{ format: SatireFormat; subject: string }> = ({ format, subject }) => {
+export const ArtifactStage: React.FC<StageProps> = ({ format, subject, archetype, distortion }) => {
   const { t } = useTranslation();
   const Silhouette = SILHOUETTES[format];
+  const order: [string, string, string?][] = [
+    [t('satire.params.subject'), subject],
+    [t('satire.params.archetype'), archetype],
+    [t('satire.params.paranoia'), `${distortion}%`, distortion > 80 ? 'text-red-500' : 'text-accent-cyan'],
+    [t('satire.ui.outputFormat'), t(`satire.formats.${format.toLowerCase()}`)],
+  ];
   return (
     <div className="relative flex h-full min-h-[520px] flex-col items-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60 px-6 pt-10 pb-8 backdrop-blur-sm">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.10),transparent_60%)]" />
@@ -79,10 +94,21 @@ export const ArtifactStage: React.FC<{ format: SatireFormat; subject: string }> 
           <Silhouette headline={subject} />
         </div>
       </div>
-      <div className="relative z-10 mt-auto text-center">
+      <div className="relative z-10 mt-auto w-full max-w-sm text-center">
+        <div className="mb-6 rounded-lg border border-dashed border-slate-700/80 bg-slate-950/70 px-4 py-3 text-left font-mono text-[11px]">
+          <p className="mb-2 tracking-[0.25em] text-accent-purple uppercase">{t('satire.ui.workOrder')}</p>
+          <dl className="space-y-1">
+            {order.map(([label, value, tone]) => (
+              <div key={label} className="flex items-baseline gap-2">
+                <dt className="shrink-0 tracking-wider text-slate-400 uppercase">{label}</dt>
+                <span aria-hidden="true" className="min-w-4 flex-1 border-b border-dotted border-slate-700" />
+                <dd className={cn('truncate font-bold', tone ?? 'text-slate-200')}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         <p className="font-display text-lg font-bold tracking-[0.2em] text-slate-300 uppercase">{t('satire.ui.outputBufferEmpty')}</p>
         <p className="mx-auto mt-2 max-w-xs font-mono text-xs text-slate-400">{t('satire.ui.outputBufferHint')}</p>
-        <p className="mt-3 font-mono text-[11px] tracking-widest text-accent-purple uppercase">{t(`satire.formats.${format.toLowerCase()}`)}</p>
       </div>
     </div>
   );

@@ -481,7 +481,12 @@ export const SatireGenerator: React.FC = () => {
                             </div>
                         )}
                         {!logic.result && !logic.error && (
-                            <ArtifactStage format={logic.format} subject={logic.subjects.find(({ id }) => id === logic.subject)?.label ?? ''} />
+                            <ArtifactStage
+                                format={logic.format}
+                                subject={logic.subjects.find(({ id }) => id === logic.subject)?.label ?? ''}
+                                archetype={logic.archetypes.find(({ id }) => id === logic.archetype)?.label ?? ''}
+                                distortion={logic.paranoia}
+                            />
                         )}
                         <ResultViewer />
                     </div>

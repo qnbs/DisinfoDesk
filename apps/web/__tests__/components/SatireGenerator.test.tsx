@@ -1,6 +1,6 @@
 /** The Generator runs from keyboard and touch, says what it waits for, shows failures, keeps its format (#371, #373). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -79,6 +79,15 @@ describe('Generator', () => {
     fireEvent.click(format(en.formats.forum));
     expect(screen.getByText(`> ${en.subjects.SOCKS}`)).toBeInTheDocument();
     expect(screen.queryByText('The Daily Truth')).toBeNull();
+  });
+
+  it('reads out the fabrication order: exactly the four choices of the deck', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.BIO.label) }));
+    fireEvent.click(format(en.formats.forum));
+    const order = screen.getByText(en.ui.workOrder).parentElement as HTMLElement;
+    const rows = within(order).getAllByRole('definition').map((value) => value.textContent);
+    expect(rows).toEqual([en.subjects.CATS, en.archetypes.BIO.label, '75%', en.formats.forum]);
   });
 
   it('shows every subject and marks the chosen one for assistive technology', () => {

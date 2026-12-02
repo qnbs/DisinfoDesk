@@ -21,7 +21,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - The Generator's output side is a printer bay: before anything is fabricated, the chosen artifact peeks out of a lit
   slot as a silhouette (the memo with its stamp, the forum thread, the tabloid's masthead) with the chosen subject as
-  its headline, and it changes with every choice. The finished text leaves the printer ([#411]).
+  its headline, and a fabrication order reads out the four choices; both change with every choice. The finished text
+  leaves the printer ([#411]).
 - Every page opens with the console header of the original again, remastered: a glass panel with a lit edge, a
   drifting oscilloscope trace, the page's address decoding itself above the title, the icon in its tile, the title in
   display capitals and the real connection state, where the original showed "ONLINE" whatever the state ([#365]).

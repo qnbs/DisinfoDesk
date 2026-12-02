@@ -48,10 +48,10 @@
       ]
     },
     "dangerProtocols": {
-      "LOW": { "label": "Level I: Harmless", "desc": "Entertaining myths with no kinetic damage potential. Passive observation.", "protocol": "OBSERVE_ONLY" },
-      "MEDIUM": { "label": "Level II: Concerning", "desc": "Misinformation sowing distrust or endangering health. Fact-check mandatory.", "protocol": "ANALYZE_TAG" },
-      "HIGH": { "label": "Level III: Dangerous", "desc": "Narratives with radicalization potential. Active containment required.", "protocol": "ACTIVE_COUNTER" },
-      "EXTREME": { "label": "Level IV: Critical", "desc": "Immediate threat to democracy or human life. Maximum alert level.", "protocol": "TOTAL_LOCKDOWN" }
+      "LOW": { "label": "Level I: Low reach", "desc": "The catalog estimates limited circulation. Start with the documented origin.", "protocol": "TRACE_ORIGIN" },
+      "MEDIUM": { "label": "Level II: Moderate reach", "desc": "The catalog estimates a broader audience. Check where the claim appears and what the sources establish.", "protocol": "CHECK_SOURCES" },
+      "HIGH": { "label": "Level III: High reach", "desc": "The catalog estimates wide circulation. Trace how the claim moves between communities or outlets.", "protocol": "TRACE_SPREAD" },
+      "EXTREME": { "label": "Level IV: Extensive reach", "desc": "The highest editorial tier. Look for independent evidence of actual reach and consequences.", "protocol": "VERIFY_REACH" }
     },
     "glossaryItems": [
       { "term": "Echo Chamber", "definition": "A closed information ecosystem where beliefs are reinforced by algorithmic feedback loops.", "category": "Psychology", "relatedRoute": "/virality" },
@@ -66,7 +66,7 @@
     "faqItems": [
       { "q": "Is AI analysis deterministic?", "a": "No. Every model works probabilistically: the same question can get different answers, and invented facts or sources are possible. Check primary sources.", "complexity": "MED" },
       { "q": "Where are chats and analyses stored?", "a": "Saved records stay in your local IndexedDB Vault. When you request AI assistance, the app sends the relevant input to your selected provider or local model.", "complexity": "HIGH" },
-      { "q": "What do the danger levels mean?", "a": "The app's authors assigned these catalog labels. They have no documented grading method or independent validation. Use the dossier and its sources to assess a specific claim.", "complexity": "HIGH" }
+      { "q": "What do the danger levels mean?", "a": "The app's authors use these labels for estimated circulation and reach. There is no documented grading method or independent validation. Assess individual harm separately using evidence for the specific claim.", "complexity": "HIGH" }
     ],
     "docSections": [
       {

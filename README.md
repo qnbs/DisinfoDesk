@@ -117,7 +117,7 @@ on desktop and mobile, including a reduced-motion run.
 
 ## Evidence, uncertainty and fiction
 
-Catalog classifications are editorial and their danger and spread ratings lack a documented grading method.
+Catalog danger levels describe estimated circulation and reach. They lack a documented grading method.
 A source check establishes what a particular reference supports. Coverage is uneven and independent corpus review
 is still open. Simulated spread is illustrative, and the Generator's artifacts and generated images are fictional
 material for media literacy. AI output can omit contrary evidence or introduce inaccurate claims and references.
@@ -151,7 +151,7 @@ permission. Follow provider terms and review what you submit.
 | --- | --- |
 | Analyses, chats, custom records and settings | IndexedDB in the active browser profile or desktop WebView. Vault records use compression and AES-GCM. |
 | API keys | A separate encrypted IndexedDB KeyVault. It uses a non-extractable wrapping key where the browser supports storing one. |
-| Export | Readable JSON under **Settings → Data Sovereignty**. It omits API keys and generated images. The export currently has no restore flow. |
+| Export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. The export currently has no restore flow. |
 | Deletion | **Delete everything** clears app data, settings, keys and caches. Review the shared-cache limits before using it. |
 
 Other Pages projects under `qnbs.github.io` share the origin. Scripts on that origin and people with access to
@@ -170,10 +170,12 @@ The release includes SHA-256 checksums, build provenance and SPDX SBOMs. Downloa
 `SHA256SUMS` to the same folder. For example, on a system with GNU Coreutils and GitHub CLI:
 
 ```bash
-sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify DisinfoDesk_2.1.0-rc.2_x64-setup.exe --repo qnbs/DisinfoDesk
+installer=DisinfoDesk_2.1.0-rc.2_x64-setup.exe
+awk -v installer="$installer" '$2 == installer' SHA256SUMS | sha256sum --check --strict &&
+  gh attestation verify "$installer" --repo qnbs/DisinfoDesk
 ```
 
+Set `installer` to the exact release filename for your platform and confirm that the checksum output names that file.
 Open the browser app online and accept its offered update when available. Update the desktop app by downloading
 and verifying the next installer for your platform. Read the platform smoke results and limitations before
 installing; verification of provenance is separate from OS trust and signing. [rc.2 release notes](docs/releases/2.1.0-rc.2.md)

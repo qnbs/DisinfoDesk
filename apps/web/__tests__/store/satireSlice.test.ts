@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
 import satireReducer, {
   resetSatire,
-  generateAndSaveSatire,
+  generateSatire,
   saveSatireToVault,
 } from '../../store/slices/satireSlice';
 
@@ -49,32 +49,41 @@ describe('satireSlice', () => {
     });
   });
 
-  describe('generateAndSaveSatire lifecycle', () => {
-    it('sets loading on pending', () => {
-      const state = getInitialState();
-      const next = satireReducer(state, { type: 'satire/generate/pending' });
+  describe('generateSatire lifecycle', () => {
+    const arg = { language: 'en' as const, options: {}, format: 'LEAK' as const };
+    const pending = (id: string, state = getInitialState()) => satireReducer(state, generateSatire.pending(id, arg));
+
+    it('sets loading on pending and remembers the request', () => {
+      const next = pending('r1');
       expect(next.status).toBe('loading');
       expect(next.error).toBeNull();
+      expect(next.requestId).toBe('r1');
     });
 
-    it('sets data on fulfilled', () => {
-      const state = getInitialState();
-      const next = satireReducer(state, {
-        type: 'satire/generate/fulfilled',
-        payload: { title: 'Generated Title', content: 'Generated Content' },
-      });
+    it('sets data and its format on fulfilled', () => {
+      const next = satireReducer(pending('r1'), generateSatire.fulfilled({ title: 'Generated Title', content: 'Generated Content' }, 'r1', { ...arg, format: 'FORUM' }));
       expect(next.status).toBe('succeeded');
       expect(next.data?.title).toBe('Generated Title');
+      expect(next.format).toBe('FORUM');
+      expect(next.requestId).toBeNull();
     });
 
     it('sets error on rejected', () => {
-      const state = getInitialState();
-      const next = satireReducer(state, {
-        type: 'satire/generate/rejected',
-        payload: 'API error occurred',
-      });
+      const next = satireReducer(pending('r1'), generateSatire.rejected(new Error('x'), 'r1', arg, 'API error occurred'));
       expect(next.status).toBe('failed');
       expect(next.error).toBe('API error occurred');
+    });
+
+    // #373: an answer that arrives after a reset, or after a newer request, must not show up.
+    it('drops the answer of a request that was reset or replaced', () => {
+      const answer = { title: 'Stale', content: 'Old' };
+      const reset = satireReducer(pending('r1'), resetSatire());
+      expect(satireReducer(reset, generateSatire.fulfilled(answer, 'r1', arg))).toEqual(reset);
+      const replaced = pending('r2', pending('r1'));
+      const after = satireReducer(replaced, generateSatire.fulfilled(answer, 'r1', arg));
+      expect(after.data).toBeNull();
+      expect(after.status).toBe('loading');
+      expect(satireReducer(replaced, generateSatire.rejected(new Error('x'), 'r1', arg, 'late')).status).toBe('loading');
     });
   });
 
@@ -84,25 +93,25 @@ describe('satireSlice', () => {
         reducer: { satire: satireReducer, settings: () => ({ config: {} }) },
       });
 
-    it('generateAndSaveSatire resolves with satire data', async () => {
+    it('generateSatire resolves with satire data', async () => {
       vi.mocked(generateSatireRouted).mockResolvedValue({
         title: 'Satire Title',
         content: 'Satire body',
       });
       const store = mockStore();
       await store.dispatch(
-        generateAndSaveSatire({ language: 'de', options: { topic: 'flat earth', archetype: 'prophet' } })
+        generateSatire({ language: 'de', options: { topic: 'flat earth', archetype: 'prophet' }, format: 'LEAK' })
       );
       const state = store.getState().satire;
       expect(state.status).toBe('succeeded');
       expect(state.data?.title).toBe('Satire Title');
     });
 
-    it('generateAndSaveSatire rejects on orchestration error', async () => {
+    it('generateSatire rejects on orchestration error', async () => {
       vi.mocked(generateSatireRouted).mockRejectedValue(new Error('Satire failed'));
       const store = mockStore();
       await store.dispatch(
-        generateAndSaveSatire({ language: 'en', options: {} })
+        generateSatire({ language: 'en', options: {}, format: 'ARTICLE' })
       );
       expect(store.getState().satire.status).toBe('failed');
       expect(store.getState().satire.error).toBe('Satire failed');

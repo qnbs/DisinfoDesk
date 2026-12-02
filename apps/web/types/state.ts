@@ -66,9 +66,11 @@ export interface StoredChat {
 }
 
 export interface SatireParams {
-  subject: string; 
-  archetype: string; 
+  subject: string;
+  archetype: string;
   paranoia: number;
+  /** The artifact the text was written for; missing in records saved before #373. */
+  format?: string;
 }
 
 export interface StoredSatire {

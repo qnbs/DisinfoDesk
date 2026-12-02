@@ -17,6 +17,8 @@
       "title": "Vorabversion: ergebnisoffene Analysen, nichts ohne Auftrag",
       "badge": "fixed",
       "items": [
+        "Die Intro-Konsole ist beim ersten Start zurück, und ihre Zeilen sagen die Wahrheit über deinen Browser",
+        "Der Generator trägt wieder seinen Totenkopf; „Reduzierte Bewegung“ gilt jetzt für die ganze App",
         "Analysen geben kein Ergebnis mehr vor und nennen, was dafür, dagegen und was unbekannt ist",
         "Das Öffnen eines Eintrags sendet nichts mehr an eine KI; du entscheidest, wann",
         "Entfernt, weil erfunden: Zeitleisten, Alarmstufen, Hotspots, Werte ohne Quelle und 31 Einstellungen ohne Wirkung",

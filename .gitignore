@@ -47,13 +47,13 @@ apps/web/coverage/
 # Lighthouse CI local reports
 .lighthouseci/
 
-# Graphify — AST-Cache wächst lokal und gehört nicht ins Repo (siehe docs/GRAPHIFY_MCP.md)
+# graphify: the syntax-tree cache grows locally and stays out of the repository (see docs/GRAPHIFY_MCP.md)
 graphify-out/cache/
-# Zustand der inkrementellen Aktualisierung (graphify ≥ 0.9.12x), nur lokal gültig
+# State of incremental updates (graphify 0.9.12x and later), valid only locally
 graphify-out/.graphify_*
 graphify-out/manifest.json
 
-# codegraph — lokaler Symbol-Index (siehe docs/GRAPHIFY_MCP.md §12)
+# codegraph: the local symbol index (see docs/GRAPHIFY_MCP.md, section 12)
 .codegraph/
 
 # Turbo / lokale Notizen

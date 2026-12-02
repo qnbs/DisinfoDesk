@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Startet den Graphify stdio-MCP-Server für Cursor und Claude Code (liest graphify-out/graph.json).
+# Starts the graphify stdio MCP server for Cursor and Claude Code (reads graphify-out/graph.json).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GRAPH_JSON="${ROOT}/graphify-out/graph.json"
 
 if [[ ! -f "$GRAPH_JSON" ]]; then
-  echo "graphify-mcp: Datei fehlt: ${GRAPH_JSON}" >&2
-  echo "graphify-mcp: Im Projektroot ausführen: graphify update ." >&2
+  echo "graphify-mcp: file missing: ${GRAPH_JSON}" >&2
+  echo "graphify-mcp: run in the repository root: graphify update ." >&2
   exit 1
 fi
 
@@ -26,5 +26,5 @@ if command -v uv >/dev/null 2>&1; then
   exec uv tool run --with graphifyy --with mcp python -m graphify.serve "${GRAPH_JSON}"
 fi
 
-echo "graphify-mcp: Kein lauffähiges Setup: graphify (mit mcp im gleichen Python) oder uv mit graphifyy+mcp, oder GRAPHIFY_PYTHON setzen." >&2
+echo "graphify-mcp: no working setup: install graphify with mcp in the same Python (uv tool install graphifyy --with mcp), install uv, or set GRAPHIFY_PYTHON." >&2
 exit 1

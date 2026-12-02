@@ -1,6 +1,6 @@
 /** The Generator runs from keyboard and touch, says what it waits for, shows failures, keeps its format (#371, #373). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -32,6 +32,7 @@ function show(preloadedSatire?: Partial<SatireState>) {
               requestId: null,
               format: null,
               params: null,
+              generation: 0,
               ...preloadedSatire,
             },
           },
@@ -85,6 +86,27 @@ describe('Generator', () => {
     generate.mockResolvedValueOnce({ title: 'Second Try', content: 'Body' });
     fireEvent.click(screen.getByRole('button', { name: en.ui.retry }));
     expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
+  });
+
+  it('previews the chosen artifact with the chosen subject before anything is fabricated', () => {
+    show();
+    expect(screen.getByText('TOP SECRET')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.SOCKS) }));
+    fireEvent.click(format(en.formats.article));
+    expect(screen.getByText('The Daily Truth')).toBeInTheDocument();
+    expect(screen.getAllByText(en.subjects.SOCKS).length).toBeGreaterThan(1);
+    fireEvent.click(format(en.formats.forum));
+    expect(screen.getByText(`> ${en.subjects.SOCKS}`)).toBeInTheDocument();
+    expect(screen.queryByText('The Daily Truth')).toBeNull();
+  });
+
+  it('reads out the fabrication order: exactly the four choices of the deck', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.BIO.label) }));
+    fireEvent.click(format(en.formats.forum));
+    const order = screen.getByText(en.ui.workOrder).parentElement as HTMLElement;
+    const rows = within(order).getAllByRole('definition').map((value) => value.textContent);
+    expect(rows).toEqual([en.subjects.CATS, en.archetypes.BIO.label, '75%', en.formats.forum]);
   });
 
   it('shows every subject and marks the chosen one for assistive technology', () => {
@@ -192,5 +214,28 @@ describe('Generator', () => {
     await act(async () => settle({ title: 'Stale Ghost', content: 'Should never render.' }));
     expect(screen.queryByText(en.ui.fabricationComplete)).toBeNull();
     expect(screen.getByText(en.ui.outputBufferEmpty)).toBeInTheDocument();
+  });
+
+  it('restarts the printed reveal for each new fabrication without pressing Reset, but not on failed regeneration', async () => {
+    generate.mockResolvedValueOnce({ title: 'First Print', content: 'Sheet one.' });
+    show();
+    fireEvent.click(fabricate());
+    await screen.findByText(en.ui.fabricationComplete);
+    const firstReveal = document.querySelector('.animate-print');
+    expect(firstReveal).not.toBeNull();
+
+    // Failed regeneration keeps the same DOM node (does not falsely replay print animation)
+    generate.mockRejectedValueOnce(new Error('PAPER_JAM'));
+    fireEvent.click(fabricate());
+    await screen.findByRole('alert');
+    expect(document.querySelector('.animate-print')).toBe(firstReveal);
+
+    // Subsequent successful fabrication mounts a fresh .animate-print wrapper to restart the CSS reveal
+    generate.mockResolvedValueOnce({ title: 'Second Print', content: 'Sheet two.' });
+    fireEvent.click(fabricate());
+    await screen.findByText(en.ui.fabricationComplete);
+    const secondReveal = document.querySelector('.animate-print');
+    expect(secondReveal).not.toBeNull();
+    expect(secondReveal).not.toBe(firstReveal);
   });
 });

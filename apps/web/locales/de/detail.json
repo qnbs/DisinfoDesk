@@ -7,6 +7,16 @@
   "discuss": "Mit einer KI besprechen",
   "question": "Ich möchte die Erzählung „{{title}}“ untersuchen. Welche Behauptungen enthält sie, was spricht dafür und was dagegen?",
   "limits": "Kurztext und Einstufung stammen von den Autoren der App. Sie enthalten keine Literaturangaben und wurden nicht unabhängig geprüft.",
+  "limitsWithSources": "Zusammenfassung und Einstufung stammen von den Autoren der App und wurden nicht unabhängig geprüft. Die folgenden Quellen belegen einzelne Angaben; jede wurde gelesen, bevor sie aufgenommen wurde.",
+  "furtherReading": "Quellen und weiterführende Literatur",
+  "checkedOn": "Für diesen Eintrag gelesen und geprüft am {{date}}",
+  "sourceKind": {
+    "primary": "Primärdokument",
+    "official": "Amtliche Quelle",
+    "scholarly": "Fachpublikation",
+    "journalism": "Journalismus",
+    "reference": "Nachschlagewerk"
+  },
   "ownEntry": "Diesen Eintrag hast du selbst angelegt. Er ist nur in diesem Browser gespeichert.",
   "description": "Was erzählt wird",
   "origin": "Entstehung",

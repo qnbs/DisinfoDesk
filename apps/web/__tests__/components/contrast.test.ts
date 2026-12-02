@@ -69,6 +69,8 @@ const EXEMPT: Record<string, string[]> = {
   'DebunkChat.tsx': ['accent-cyan/30', 'accent-cyan/50'],
   // The shield on hover is a decorative icon; the red is printed on the white paper of the satire.
   'SatireGenerator.tsx': ['accent-purple/60', 'red-600'],
+  // The memo's stamp and the tabloid's masthead are printed on the light paper of the silhouettes.
+  'generator/ArtifactStage.tsx': ['red-700'],
 };
 
 describe('contrast', () => {

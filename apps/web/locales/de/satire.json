@@ -44,7 +44,8 @@
     "retainedPrevious": "VORHERIGES ARTEFAKT ERHALTEN",
     "retry": "Erneut versuchen",
     "saved": "Im Tresor gespeichert",
-    "saveFailed": "Konnte nicht im Tresor speichern"
+    "saveFailed": "Konnte nicht im Tresor speichern",
+    "workOrder": "Fabrikationsauftrag"
   },
   "params": {
     "subject": "Zielobjekt",

@@ -15,7 +15,9 @@ export const RouteError: React.FC = () => {
   const error = useRouteError();
   const heading = useRef<HTMLHeadingElement>(null);
   // This page replaces the one that failed; the focus tells keyboard and screen reader users so.
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const stack = stackOf(error);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 p-6 text-center text-slate-200">

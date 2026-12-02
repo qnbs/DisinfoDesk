@@ -48,7 +48,7 @@ export const MobileNavigation: React.FC = () => {
   return (
     <nav
       aria-label={t('layout.quickNavigation')}
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/[0.06] bg-mystic-dark/85 pb-safe-bottom shadow-[0_-4px_30px_rgba(0,0,0,0.6)] backdrop-blur-2xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/[0.06] bg-mystic-dark/85 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_30px_rgba(0,0,0,0.6)] backdrop-blur-2xl md:hidden"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-600/40 to-transparent" />
       {PAGES.map(({ id, path, Icon }) => (

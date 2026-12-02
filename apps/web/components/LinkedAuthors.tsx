@@ -1,5 +1,5 @@
 import React from 'react';
-import { User } from 'lucide-react';
+import { Feather } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AUTHORS_FULL } from '../data/enriched';
 import { Card } from './ui/Common';
@@ -17,7 +17,7 @@ export const LinkedAuthors: React.FC<LinkedAuthorsProps> = ({ ids = [], onOpen }
   return (
     <Card className="p-6">
       <h3 className="text-xs font-bold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
-        <User size={14} /> {t('mediaPage.detail.linkedAuthors')}
+        <Feather size={14} aria-hidden="true" /> {t('mediaPage.detail.linkedAuthors')}
       </h3>
       <div className="flex flex-wrap gap-2">
         {authors.map(({ id, name }) => (

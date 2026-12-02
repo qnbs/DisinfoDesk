@@ -2,7 +2,10 @@
 # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 #
 # The cooldown matches pnpm's minimumReleaseAge of 72 hours (pnpm-workspace.yaml): a version that pnpm would
-# refuse to install is not proposed either. Security updates are not delayed by it.
+# refuse to install is not proposed either. Security updates are not delayed by it: when such a fix is younger
+# than 72 hours, its pull request fails to install until the gate opens, or until the version is added to
+# minimumReleaseAgeExclude after a review. That is intended: a fix is visible at once, and nothing unreviewed
+# bypasses the gate.
 # Python (graphify) is not managed here; see docs/GRAPHIFY_MCP.md.
 
 version: 2
@@ -82,4 +85,4 @@ updates:
     # nginx: odd minors are the mainline. The image follows the stable line, which receives the security fixes.
     ignore:
       - dependency-name: "nginx"
-        versions: [">=1.31.0 <1.32.0", ">=1.33.0 <1.34.0", ">=1.35.0 <1.36.0"]
+        versions: [">= 1.31, < 1.32", ">= 1.33, < 1.34", ">= 1.35, < 1.36"]

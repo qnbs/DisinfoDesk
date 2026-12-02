@@ -16,6 +16,8 @@ packages were checked. Entries describe what a change does for users; purely int
 - The Author Library shows living people again, one checked profile at a time: David Icke, Graham Hancock, Alex Jones,
   Bob Lazar and Andrew Wakefield. Every fact was checked against at least two sources on different sites, which the
   profile lists with the date of the check; the page says that no specialist has reviewed it yet ([#363]).
+- Four more living people, checked the same way: Jacques Vallée, Whitley Strieber, Judy Mikovits and Daniele Ganser
+  ([#369]).
 
 ### Changed
 
@@ -318,3 +320,4 @@ commits is open ([#293]).
 [#357]: https://github.com/qnbs/DisinfoDesk/pull/357
 [#358]: https://github.com/qnbs/DisinfoDesk/pull/358
 [#363]: https://github.com/qnbs/DisinfoDesk/pull/363
+[#369]: https://github.com/qnbs/DisinfoDesk/pull/369

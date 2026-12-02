@@ -11,6 +11,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- The Author Library shows living people again, one checked profile at a time: David Icke, Graham Hancock, Alex Jones,
+  Bob Lazar and Andrew Wakefield. Every fact was checked against at least two sources on different sites, which the
+  profile lists with the date of the check; the page says that no specialist has reviewed it yet ([#363]).
+
 ### Changed
 
 - The atmosphere is back behind every page: a fine grid, a vignette and three slowly breathing lights. The navigation is
@@ -20,9 +26,17 @@ packages were checked. Entries describe what a change does for users; purely int
   sphere, one point per entry coloured by its danger level; the share rated severe; the categories; the state of the app
   (connection, provider, whether a key is stored, version); the command deck to every part of the app; and a ticker of
   the catalog's titles. Invented values of the original (uplink, latency, load, DEFCON) stay gone ([#357]).
+- The globe of the Situation Report is an Earth again, more beautiful than the original's: the continents as glowing
+  points (Natural Earth, public domain, bundled), a lit atmosphere, a translucent sea through which the far side
+  shimmers, and a dotted graticule. Entries glow and pulse at the places that their own texts name (24, checked by a
+  test); arcs with travelling lights join related entries; the entries without one place circle in orbit. Pointing at
+  a place shows the entry, a click opens it, and a list links every place. The original placed its points at invented
+  coordinates and loaded its map from Wikimedia ([#358]).
 
 ### Fixed
 
+- Erich von Däniken died in January 2026; his profile is no longer listed as a living person's, and it now names
+  his 1970 conviction for fraud and his sources. Andrew Wakefield was born in 1956, not 1957 ([#363]).
 - Text colours apply again: global rules outside Tailwind's layers forced every paragraph, list item and span to one grey
   and overrode the sizes of headings, so accents never showed, and the satire's newspaper printed its body text light
   grey on white paper ([#353]).
@@ -302,3 +316,5 @@ commits is open ([#293]).
 [#352]: https://github.com/qnbs/DisinfoDesk/pull/352
 [#353]: https://github.com/qnbs/DisinfoDesk/pull/353
 [#357]: https://github.com/qnbs/DisinfoDesk/pull/357
+[#358]: https://github.com/qnbs/DisinfoDesk/pull/358
+[#363]: https://github.com/qnbs/DisinfoDesk/pull/363

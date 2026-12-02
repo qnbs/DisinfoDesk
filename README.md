@@ -19,6 +19,7 @@
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="CI/CD"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="CodeQL"></a>
+  <a href="https://app.codecov.io/gh/qnbs/DisinfoDesk"><img src="https://codecov.io/gh/qnbs/DisinfoDesk/branch/main/graph/badge.svg" alt="Coverage (Codecov)"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=00e5ff&style=flat-square" alt="MIT"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/releases"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
   <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">

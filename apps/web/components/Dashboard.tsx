@@ -12,7 +12,7 @@ import { CatalogTicker } from './dashboard/CatalogTicker';
 import { tiersOf } from './dashboard/catalog';
 import { CommandDeck } from './dashboard/CommandDeck';
 import { ConsolePanel } from './dashboard/ConsolePanel';
-import { CategoryBars, SeverityGauge, SphereCard } from './dashboard/SituationPanels';
+import { CategoryBars, GlobeCard, SeverityGauge } from './dashboard/SituationPanels';
 import { StatusStrip } from './dashboard/StatusStrip';
 import { PageFrame, PageHeader } from './ui/Common';
 
@@ -103,7 +103,7 @@ export const Dashboard: React.FC = () => {
       <div className="space-y-6">
         {/* Three columns only where the side panels have room; below that the globe takes the full width. */}
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          <SphereCard tiers={tiers} />
+          <GlobeCard theories={catalog} />
           <SeverityGauge tiers={tiers} />
           <CategoryBars theories={catalog} />
         </div>

@@ -10,6 +10,7 @@ import type { Theory } from '../types';
 import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
+import { TheoryReferences } from './theory/TheoryReferences';
 import { Button, PageFrame, PageHeader } from './ui/Common';
 import { useAskInChat } from './useAskInChat';
 
@@ -23,14 +24,14 @@ const BackLink: React.FC = () => {
 };
 
 /** What the collection itself says, with what it lacks. Own entries have other authors and other limits. */
-const Summary: React.FC<{ theory: Theory }> = ({ theory: { shortDescription, tags, isUserCreated } }) => {
+const Summary: React.FC<{ theory: Theory }> = ({ theory: { shortDescription, tags, isUserCreated, references } }) => {
   const { t } = useTranslation();
   return (
     <section className="space-y-4">
       <p className="max-w-prose text-lg leading-relaxed text-slate-100">{shortDescription}</p>
       {tags.length > 0 && <p className="text-sm text-slate-400">{tags.join(' · ')}</p>}
       <p role="note" className="max-w-prose border-l-2 border-slate-600 pl-3 text-sm leading-relaxed text-slate-400">
-        {t(isUserCreated ? 'detail.ownEntry' : 'detail.limits')}
+        {t(isUserCreated ? 'detail.ownEntry' : references?.length ? 'detail.limitsWithSources' : 'detail.limits')}
       </p>
     </section>
   );
@@ -61,6 +62,7 @@ const Discuss: React.FC<{ theory: Theory }> = ({ theory: { id, title } }) => {
 
 const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
+  const { language } = useLanguage();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   useEffect(() => void dispatch(setActiveFile(theory.id)), [theory.id, dispatch]);
@@ -83,6 +85,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <Summary theory={theory} />
+          {theory.references && theory.references.length > 0 && <TheoryReferences references={theory.references} language={language} />}
           <TheoryAnalysis theory={theory} />
         </div>
         <div className="space-y-6">

@@ -7,6 +7,16 @@
   "discuss": "Discuss with an AI",
   "question": "I would like to examine the narrative \"{{title}}\". Which claims does it contain, what speaks for them and what against?",
   "limits": "Summary and classification are by the authors of the app. They contain no references and have not been reviewed independently.",
+  "limitsWithSources": "Summary and classification are by the authors of the app and have not been reviewed independently. The sources below document individual facts; each was read before it was listed.",
+  "furtherReading": "Sources and further reading",
+  "checkedOn": "Read and checked for this entry on {{date}}",
+  "sourceKind": {
+    "primary": "Primary document",
+    "official": "Official source",
+    "scholarly": "Scholarly publication",
+    "journalism": "Journalism",
+    "reference": "Reference work"
+  },
   "ownEntry": "You have created this entry yourself. It is stored in this browser only.",
   "description": "What is being told",
   "origin": "How it came about",

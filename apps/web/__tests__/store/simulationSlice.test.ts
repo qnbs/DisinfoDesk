@@ -15,9 +15,9 @@ describe('simulationSlice', () => {
       });
     });
 
-    it('starts with rValue of 0.5', () => {
+    it('starts with rValue matching the default parameters formula (4.1)', () => {
       const state = getInitialState();
-      expect(state.rValue).toBe(0.5);
+      expect(state.rValue).toBe(4.1);
     });
   });
 

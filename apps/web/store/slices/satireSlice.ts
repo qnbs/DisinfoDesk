@@ -18,6 +18,8 @@ export interface SatireState {
   format: SatireFormat | null;
   /** Immutable generation parameters captured at request time for the displayed result. Persisted. */
   params: SatireParams | null;
+  /** Incremented on each fulfilled fabrication so the printed reveal restarts for subsequent runs (#371). Not persisted. */
+  generation: number;
 }
 
 const initialState: SatireState = {
@@ -27,6 +29,7 @@ const initialState: SatireState = {
   requestId: null,
   format: null,
   params: null,
+  generation: 0,
 };
 
 let fallbackIdSequence = 0;
@@ -100,6 +103,7 @@ export const satireSlice = createSlice({
       state.requestId = null;
       state.format = null;
       state.params = null;
+      state.generation = 0;
     },
   },
   extraReducers: (builder) => {
@@ -117,6 +121,7 @@ export const satireSlice = createSlice({
         state.params = action.meta.arg.params
           ? { ...action.meta.arg.params, format: action.meta.arg.format }
           : null;
+        state.generation += 1;
         state.error = null;
         state.requestId = null;
       })

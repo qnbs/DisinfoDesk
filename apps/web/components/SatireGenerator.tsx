@@ -35,6 +35,7 @@ const useSatireLogic = () => {
         status,
         format: resultFormat,
         params: resultParams,
+        generation,
     } = useAppSelector(state => state.satire);
     const provider = useAppSelector(state => state.settings.config.aiProvider);
     const isFabricating = status === 'loading';
@@ -111,7 +112,7 @@ const useSatireLogic = () => {
         archetype, setArchetype,
         format, setFormat,
         paranoia, setParanoia,
-        isFabricating, isRetainedAfterError,
+        isFabricating, isRetainedAfterError, generation,
         providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
         result, resultFormat: resultFormat ?? 'LEAK', error,
         handleGenerate, handleCancel, handleSave, handleReset
@@ -450,7 +451,7 @@ const ConfigDeck: React.FC = () => {
 };
 
 const ResultViewer: React.FC = () => {
-    const { result, resultFormat: format, isRetainedAfterError, handleReset, handleSave, t } = useSatire();
+    const { result, resultFormat: format, isRetainedAfterError, generation, handleReset, handleSave, t } = useSatire();
 
     if (!result) return null;
 
@@ -472,8 +473,8 @@ const ResultViewer: React.FC = () => {
                 </div>
             </div>
 
-            {/* The artifact leaves the printer; reduced motion shows it at once. */}
-            <div className="animate-print shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+            {/* The artifact leaves the printer; keying by generation restarts the reveal for every new fabrication. */}
+            <div key={generation} className="animate-print shadow-[0_0_50px_rgba(0,0,0,0.5)]">
                 {format === 'LEAK' && <ClassifiedArtifact title={result.title} content={result.content} />}
                 {format === 'FORUM' && <DarkNetArtifact title={result.title} content={result.content} />}
                 {format === 'ARTICLE' && <TabloidArtifact title={result.title} content={result.content} />}

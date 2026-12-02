@@ -32,6 +32,7 @@ function show(preloadedSatire?: Partial<SatireState>) {
               requestId: null,
               format: null,
               params: null,
+              generation: 0,
               ...preloadedSatire,
             },
           },
@@ -213,5 +214,28 @@ describe('Generator', () => {
     await act(async () => settle({ title: 'Stale Ghost', content: 'Should never render.' }));
     expect(screen.queryByText(en.ui.fabricationComplete)).toBeNull();
     expect(screen.getByText(en.ui.outputBufferEmpty)).toBeInTheDocument();
+  });
+
+  it('restarts the printed reveal for each new fabrication without pressing Reset, but not on failed regeneration', async () => {
+    generate.mockResolvedValueOnce({ title: 'First Print', content: 'Sheet one.' });
+    show();
+    fireEvent.click(fabricate());
+    await screen.findByText(en.ui.fabricationComplete);
+    const firstReveal = document.querySelector('.animate-print');
+    expect(firstReveal).not.toBeNull();
+
+    // Failed regeneration keeps the same DOM node (does not falsely replay print animation)
+    generate.mockRejectedValueOnce(new Error('PAPER_JAM'));
+    fireEvent.click(fabricate());
+    await screen.findByRole('alert');
+    expect(document.querySelector('.animate-print')).toBe(firstReveal);
+
+    // Subsequent successful fabrication mounts a fresh .animate-print wrapper to restart the CSS reveal
+    generate.mockResolvedValueOnce({ title: 'Second Print', content: 'Sheet two.' });
+    fireEvent.click(fabricate());
+    await screen.findByText(en.ui.fabricationComplete);
+    const secondReveal = document.querySelector('.animate-print');
+    expect(secondReveal).not.toBeNull();
+    expect(secondReveal).not.toBe(firstReveal);
   });
 });

@@ -69,6 +69,18 @@ describe('Generator', () => {
     expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
   });
 
+  it('previews the chosen artifact with the chosen subject before anything is fabricated', () => {
+    show();
+    expect(screen.getByText('TOP SECRET')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.SOCKS) }));
+    fireEvent.click(format(en.formats.article));
+    expect(screen.getByText('The Daily Truth')).toBeInTheDocument();
+    expect(screen.getAllByText(en.subjects.SOCKS).length).toBeGreaterThan(1);
+    fireEvent.click(format(en.formats.forum));
+    expect(screen.getByText(`> ${en.subjects.SOCKS}`)).toBeInTheDocument();
+    expect(screen.queryByText('The Daily Truth')).toBeNull();
+  });
+
   it('shows every subject and marks the chosen one for assistive technology', () => {
     show();
     for (const id of Object.keys(en.subjects)) expect(screen.getByRole('button', { name: new RegExp(en.subjects[id as keyof typeof en.subjects]) })).toBeVisible();

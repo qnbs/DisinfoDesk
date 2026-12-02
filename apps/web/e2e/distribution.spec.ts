@@ -97,7 +97,8 @@ test.describe('distribution', () => {
     await page.goto(baseURL!);
     await dismissOnboarding(page);
     const heading = page.locator('#main-content h1').first();
-    const startHeading = await heading.innerText();
+    // textContent, as toHaveText compares it: innerText follows CSS, and the header sets titles in capitals.
+    const startHeading = (await heading.textContent()) ?? '';
     const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
     expect(scope).toBe(baseURL);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);

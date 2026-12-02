@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Film, Globe, MessageSquare, SearchCheck, Settings, ShieldAlert, Skull, User, type LucideIcon } from 'lucide-react';
+import { Database, Feather, Film, Globe, MessageSquare, SearchCheck, Settings, ShieldAlert, Skull, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { cn } from '../ui/Common';
@@ -19,7 +19,7 @@ const COMMANDS: readonly Command[] = [
   { id: 'sim', to: '/virality', Icon: Globe, tone: 'border-orange-500/30 text-orange-400 hover:bg-orange-950/30 hover:shadow-[0_0_20px_rgba(249,115,22,0.2)]' },
   { id: 'uplink', to: '/chat', Icon: MessageSquare, tone: 'border-purple-500/30 text-accent-purple hover:bg-purple-950/30 hover:shadow-[0_0_20px_rgba(139,92,246,0.25)]' },
   { id: 'arch', to: '/archive', Icon: Database, tone: 'border-blue-500/30 text-blue-400 hover:bg-blue-950/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.2)]' },
-  { id: 'authors', to: '/authors', Icon: User, tone: 'border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/30 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]' },
+  { id: 'authors', to: '/authors', Icon: Feather, tone: 'border-cyan-500/30 text-cyan-300 hover:bg-cyan-950/30 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]' },
   { id: 'media', to: '/media', Icon: Film, tone: 'border-green-500/30 text-green-400 hover:bg-green-950/30 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]' },
   { id: 'fab', to: '/satire', Icon: Skull, tone: 'border-pink-500/30 text-pink-400 hover:bg-pink-950/30 hover:shadow-[0_0_20px_rgba(236,72,153,0.2)]' },
   { id: 'sys', to: '/settings', Icon: Settings, tone: 'border-slate-500/30 text-slate-300 hover:bg-slate-800/60' },

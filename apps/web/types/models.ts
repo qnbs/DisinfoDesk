@@ -47,14 +47,26 @@ export type Difficulty = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
 export type SourceVerificationStatus = 'VERIFIED' | 'CONTESTED' | 'DEBUNKED' | 'PRIMARY' | 'ARCHIVED';
 export type RelatedTheoryRelation = 'PARENT' | 'CHILD' | 'SIBLING' | 'CONTRADICTS' | 'EVOLVED_FROM';
 
+export type SourceKind = 'primary' | 'official' | 'scholarly' | 'journalism' | 'reference';
+
 export interface TheorySource {
   url: string;
+  /** The title as published; it is not translated. */
   titleDe: string;
   titleEn: string;
   publisher?: string;
   publishedYear?: number;
   verificationStatus: SourceVerificationStatus;
   archiveUrl?: string;
+  /** What kind of source it is (#368). */
+  kind?: SourceKind;
+  authors?: string;
+  doi?: string;
+  /** What the source documents for this entry, per language: the claim it supports. */
+  noteDe?: string;
+  noteEn?: string;
+  /** The day the page was read and the note checked against it, as an ISO date. */
+  checkedOn?: string;
 }
 
 export interface RelatedTheoryLink {

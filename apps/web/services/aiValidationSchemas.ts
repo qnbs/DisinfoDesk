@@ -139,6 +139,13 @@ export const TheorySourceSchema = z.object({
   publishedYear: z.number().int().min(1500).max(2100).optional(),
   verificationStatus: z.enum(['VERIFIED', 'CONTESTED', 'DEBUNKED', 'PRIMARY', 'ARCHIVED']),
   archiveUrl: z.string().url().optional(),
+  // Source engineering (#368): validated, not stripped, so that a validated entry keeps what its page shows.
+  kind: z.enum(['primary', 'official', 'scholarly', 'journalism', 'reference']).optional(),
+  authors: z.string().min(1).optional(),
+  doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).optional(),
+  noteDe: z.string().min(1).optional(),
+  noteEn: z.string().min(1).optional(),
+  checkedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((day) => !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day)).optional(),
 });
 
 export const RelatedTheoryLinkSchema = z.object({

@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- Catalog entries can carry sources, and the first four do: the Moon landings (NASA's LRO images of 2011), Bielefeld
+  (National Geographic on the origin of the joke and the city's 2019 prize), Area 51 (the CIA history released in
+  2013) and Tunguska (Chyba, Thomas and Zahnle in Nature, 1993). The theory page lists them under "Sources and further
+  reading" with their kind, what each documents and the day it was read ([#370]).
 - The Author Library shows living people again, one checked profile at a time: David Icke, Graham Hancock, Alex Jones,
   Bob Lazar and Andrew Wakefield. Each profile was checked against two sources on different sites, which it lists with
   the date of the check, and every statement in it is found in at least one of them; the page says that no specialist
@@ -344,6 +348,7 @@ commits is open ([#293]).
 [#365]: https://github.com/qnbs/DisinfoDesk/pull/365
 [#366]: https://github.com/qnbs/DisinfoDesk/pull/366
 [#369]: https://github.com/qnbs/DisinfoDesk/pull/369
+[#370]: https://github.com/qnbs/DisinfoDesk/pull/370
 [#390]: https://github.com/qnbs/DisinfoDesk/pull/390
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411

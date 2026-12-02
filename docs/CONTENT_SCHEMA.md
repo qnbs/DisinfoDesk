@@ -53,6 +53,13 @@ interface TheorySource {
   publishedYear?: number;
   verificationStatus: 'VERIFIED' | 'CONTESTED' | 'DEBUNKED' | 'PRIMARY' | 'ARCHIVED';
   archiveUrl?: string;          // Wayback Machine link against link rot
+  // Added for source engineering (#368), all optional:
+  kind?: 'primary' | 'official' | 'scholarly' | 'journalism' | 'reference';
+  authors?: string;
+  doi?: string;                 // without the https://doi.org/ prefix
+  noteDe?: string;              // what the source documents for this entry: the claim it supports
+  noteEn?: string;
+  checkedOn?: string;           // ISO date on which the page was read and the note checked against it
 }
 
 interface RelatedTheoryLink {
@@ -132,3 +139,16 @@ Phase 1 adds a Zod schema in `apps/web/services/aiValidationSchemas.ts` (`Theory
 
 `relatedIds` is **not removed**. It stays for read compatibility in legacy code paths until phase 3 has moved every UI
 to `relatedTheories`.
+
+### Rules for sources (#368)
+
+Catalog sources live in `apps/web/data/references.ts` and are merged into both languages by `data/enriched.ts`.
+
+- A source is listed only after its page was opened and read; the note states only what the page itself says. A search
+  result or a summary is not a reading. Pages that cannot be read (paywall, 403, timeout) are not cited.
+- Titles stay as published and are not translated; `titleDe` repeats the original title.
+- `verificationStatus` is `PRIMARY` for primary and official documents and `VERIFIED` for publications that were read;
+  it never means that a specialist has reviewed the entry. The theory page shows the kind and the check date instead.
+- `apps/web/__tests__/data/references.test.ts` enforces HTTPS, a kind, notes in both languages, a check date, a DOI
+  format and one listing per source.
+

@@ -14,7 +14,8 @@ export default defineConfig({
     exclude: ['node_modules', 'dist', 'e2e'],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'html'],
+      // lcov for Codecov (#298); the thresholds below stay the gate.
+      reporter: ['text', 'json', 'html', 'lcov'],
       // Vitest 4: `coverage.all` removed — explicit `include` surfaces untested files in scope
       include: [
         'services/**/*.{ts,tsx}',

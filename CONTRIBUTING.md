@@ -104,7 +104,7 @@ List new configuration files that confuse `tsc` under `exclude` on purpose; neve
 | Layer | Command | Notes |
 | --- | --- | --- |
 | **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Vitest; deterministische Tests. |
-| **Coverage** | `pnpm run test:coverage` | Artifact in `apps/web/coverage/`; CI uses the same command. |
+| **Coverage** | `pnpm run test:coverage` | Artifact in `apps/web/coverage/`; CI uses the same command and sends the LCOV report and the JUnit results to [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk) (`codecov.yml`). Codecov only informs: its statuses never block, and the thresholds in `apps/web/vitest.config.ts` stay the gate. |
 | **E2E** | `pnpm run test:e2e` | Playwright in `apps/web/e2e/`; configuration `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.

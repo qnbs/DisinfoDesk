@@ -1,0 +1,26 @@
+# Codecov for DisinfoDesk (#298). Everything here is informational: the coverage thresholds in
+# apps/web/vitest.config.ts stay the blocking gate, and Codecov only reports and compares.
+codecov:
+  require_ci_to_pass: false
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+# Vitest runs in apps/web, so the report names files relative to it (services/…, store/…).
+fixes:
+  - "::apps/web/"
+
+comment:
+  layout: "condensed_header, diff, flags, files"
+  require_changes: false
+
+flags:
+  unit:
+    paths:
+      - apps/web/

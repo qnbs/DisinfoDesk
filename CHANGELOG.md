@@ -4,7 +4,8 @@ All notable changes to DisinfoDesk are recorded here. The format follows
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-A version has its own section only if its tag exists. Dates are the dates of the tags. "Prepared" means that the
+A version gets its section in the commit that is tagged, because the release workflow takes its notes from there.
+The date is the date of the tag. "Prepared" means that the
 version number is in the repository, "released" that a GitHub release was published, "verified" that the published
 packages were checked. Entries describe what a change does for users; purely internal work is marked *Internal*.
 

@@ -21,7 +21,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - The bar at the bottom of small screens holds the five places to explore: Dashboard, Archive, Authors, Media and the
   Generator with its skull; every other page stays in the menu. The Author Library has its feather again and Virality
-  its pulse, the original's icons, also on the command deck ([#384]).
+  its pulse, the original's icons, also on the command deck ([#390]).
 - Every page opens with the console header of the original again, remastered: a glass panel with a lit edge, a
   drifting oscilloscope trace, the page's address decoding itself above the title, the icon in its tile, the title in
   display capitals and the real connection state, where the original showed "ONLINE" whatever the state ([#365]).
@@ -325,4 +325,4 @@ commits is open ([#293]).
 [#358]: https://github.com/qnbs/DisinfoDesk/pull/358
 [#363]: https://github.com/qnbs/DisinfoDesk/pull/363
 [#365]: https://github.com/qnbs/DisinfoDesk/pull/365
-[#384]: https://github.com/qnbs/DisinfoDesk/pull/384
+[#390]: https://github.com/qnbs/DisinfoDesk/pull/390

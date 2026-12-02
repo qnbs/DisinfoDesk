@@ -22,6 +22,8 @@ On 2026-12-01 the pull requests #253, #254, #256–#259, #266, #277–#282 fixed
 | CodeQL, extended suite | 0 open alerts on `main` | code-scanning API |
 | Secret scanning | 0 alerts; gitleaks over the full history: 0 | API, local |
 | Dependabot | 13 open: 1 critical (development), 5 high, 7 moderate | API, `pnpm audit` |
+| Dependabot on 2026-12-02, `4c4b5e1` | 3 open, all moderate: minimatch twice (build tools), glib (desktop app) | API |
+| osv-scanner on 2026-12-02, `4c4b5e1` | in addition glob 11.1.0 through workbox-build (moderate, build time only; fixed from 13.0.7, a major version) and the unmaintained crates chrono and proc-macro-error | local |
 | cargo audit | 0 vulnerabilities, 1 unsound (glib), 2 unmaintained | local |
 | Desktop | Linux 13 checks, Windows 12 checks, macOS arm64 and x64 started | run 46594985513 |
 | Release | v2.0.2 is still "Latest"; it is marked as defective in title and notes | release API |
@@ -42,7 +44,7 @@ On 2026-12-01 the pull requests #253, #254, #256–#259, #266, #277–#282 fixed
 | F-09 Content without sources | P1 | CONFIRMED | 76 theories without references; undocumented scores. Templated facts, influence scores and 24 dead video links: FIXED (#281). 42 profiles of living people hidden (#285), which also splits `authors.ts` | #135, #145, #146, #157, #162 |
 | F-10 Release state | P1 | PARTIAL | v2.0.2 is marked as defective (title and notes), but is still "Latest" | #241 |
 | F-11 Web manifest | P1 | FIXED (WP-7) | Capabilities without code behind them are gone, and a test allows one only with a handler; nothing extends the app to the shared origin. A new version is offered, never applied on its own; the decision in one tab does not reload the others (D-7). Before: `share_target`, `file_handlers`, `protocol_handlers`, `scope_extensions`; no `launchQueue` consumer | #210 |
-| F-12 Dependencies | P1 | PARTIAL | #259 and #266 merged; peers of vite-plugin-pwa in #283; cross-spawn waits for the release-age gate (2026-12-01 18:49 UTC); 13 Dependabot pull requests open | #234 |
+| F-12 Dependencies | P1 | PARTIAL | #259 and #266 merged; peers of vite-plugin-pwa in #283; cross-spawn 7.1.0 passed the release-age gate without an exclusion (#316); on 2026-12-02 3 Dependabot alerts and 10 Dependabot pull requests are open, handled under #233 | #234 |
 | F-13 Tabs, import | P1 | CONFIRMED | last write wins between tabs; the export cannot be imported | #208, #209 |
 | F-14 Framing | P1 | FIXED (WP-10) | Inside a frame the app shows a notice with a link instead of itself, also on the shared origin; the container and the desktop app send headers. A page that forbids scripts in the frame shows nothing at all. | #217 |
 | F-15 Error log | P2 | FIXED (WP-3) | Nothing is stored any more; old entries of this app are removed. Before: `ErrorBoundary.tsx:45–65` stores URL, user agent and stack in `localStorage` | #228 |
@@ -102,7 +104,7 @@ Issue numbers in several receipts and in the release notes of 2026-12-01 were wr
 | 5 | F-07, F-20 | — |
 | 6 | F-08 | — |
 | 7 | F-11, D-7 | — |
-| 8 | F-12 | release-age gate |
+| 8 | F-12 | — (the release-age gate passed, #316) |
 | 9 | F-13 | — |
 | 10 | F-14 | — |
 | 11 | F-09, F-24, F-22 (file splits), hiding of living people (first, on its own) | — |

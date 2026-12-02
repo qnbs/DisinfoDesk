@@ -38,6 +38,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- The Generator works with keyboard and touch: it no longer waits for mouse movement to fill an entropy bar, which
+  never fed the result. The field is the skull's reactor now, play that changes nothing. While the provider writes, the
+  log tells its jokes in both languages and names the provider it waits for. Failures show their reason and a retry; a
+  second click no longer sends a second request; a reset drops a late answer; a finished text keeps its format, and
+  saving says whether it worked ([#399]).
 - Erich von Däniken died in January 2026; his profile is no longer listed as a living person's, and it now names
   his 1970 conviction for fraud and his sources. Andrew Wakefield was born in 1956, not 1957 ([#363]).
 - The archive reads its entries' danger levels again: "Active threats" and every card looked for the words "High" and
@@ -327,3 +332,4 @@ commits is open ([#293]).
 [#363]: https://github.com/qnbs/DisinfoDesk/pull/363
 [#365]: https://github.com/qnbs/DisinfoDesk/pull/365
 [#366]: https://github.com/qnbs/DisinfoDesk/pull/366
+[#399]: https://github.com/qnbs/DisinfoDesk/pull/399

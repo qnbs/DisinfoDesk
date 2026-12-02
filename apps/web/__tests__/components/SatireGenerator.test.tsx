@@ -69,6 +69,12 @@ describe('Generator', () => {
     expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
   });
 
+  it('shows every subject and marks the chosen one for assistive technology', () => {
+    show();
+    for (const id of Object.keys(en.subjects)) expect(screen.getByRole('button', { name: new RegExp(en.subjects[id as keyof typeof en.subjects]) })).toBeVisible();
+    expect(screen.getByRole('button', { name: new RegExp(en.subjects.CATS) })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('keeps the artifact of the generation when another format is selected, and saves that format', async () => {
     generate.mockResolvedValue({ title: 'Socks Are Watching', content: 'Body' });
     show();

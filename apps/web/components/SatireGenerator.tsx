@@ -118,10 +118,12 @@ const ModuleSelector: React.FC<{
         <div className="flex items-center gap-2 mb-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             <Icon size={12} className="text-accent-cyan" /> {title}
         </div>
-        <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+        <div className="grid grid-cols-2 gap-2">
             {options.map(opt => (
                 <button
                     key={opt.id}
+                    type="button"
+                    aria-pressed={selected === opt.id}
                     onClick={() => onChange(opt.id)}
                     className={`
                         text-left p-2 rounded-lg border text-xs transition-all relative overflow-hidden group
@@ -135,9 +137,9 @@ const ModuleSelector: React.FC<{
                             {opt.icon && <span className="opacity-80">{opt.icon}</span>}
                             {opt.label}
                         </span>
-                        {selected === opt.id && <Check size={10} className="text-accent-cyan" />}
+                        {selected === opt.id && <Check size={10} aria-hidden="true" className="text-accent-cyan" />}
                     </div>
-                    {opt.desc && <div className="text-[9px] opacity-60 mt-1 line-clamp-1">{opt.desc}</div>}
+                    {opt.desc && <div className="text-[10px] text-slate-400 mt-1 line-clamp-1">{opt.desc}</div>}
                     {selected === opt.id && <div className="absolute inset-0 bg-accent-cyan/5 animate-pulse"></div>}
                 </button>
             ))}

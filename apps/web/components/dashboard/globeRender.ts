@@ -82,17 +82,32 @@ function arcBetween(a: Vec, b: Vec, steps = 32): { v: Vec; lift: number }[] {
 export interface Scene {
   located: { entry: GlobeEntry; v: Vec }[];
   orbiting: GlobeEntry[];
+  /** The related pairs of located entries, each once, and the arc between them. */
+  links: [string, string][];
   arcs: { v: Vec; lift: number }[][];
+}
+
+/** Pairs of located entries that the catalog relates, in either direction (its relations are not always mutual). */
+function relatedPairs(located: Scene['located'], related: (id: string) => readonly string[]): [string, string][] {
+  const ids = new Set(located.map(({ entry }) => entry.id));
+  const pairs = new Map<string, [string, string]>();
+  for (const id of ids) {
+    for (const other of related(id)) {
+      if (other === id || !ids.has(other)) continue;
+      const pair: [string, string] = id < other ? [id, other] : [other, id];
+      pairs.set(pair.join('|'), pair);
+    }
+  }
+  return [...pairs.values()];
 }
 
 /** Arcs join located entries that the catalog lists as related, each pair once. */
 export function prepareScene(entries: readonly GlobeEntry[], related: (id: string) => readonly string[]): Scene {
   const located = entries.filter((entry) => entry.place).map((entry) => ({ entry, v: toVec(entry.place?.lat ?? 0, entry.place?.lon ?? 0) }));
   const byId = new Map(located.map((item) => [item.entry.id, item.v]));
-  const arcs = located.flatMap(({ entry, v }) => related(entry.id)
-    .filter((other) => entry.id < other && byId.has(other))
-    .map((other) => arcBetween(v, byId.get(other) as Vec)));
-  return { located, orbiting: entries.filter((entry) => !entry.place), arcs: arcs.filter((arc) => arc.length > 0) };
+  const links = relatedPairs(located, related);
+  const arcs = links.map(([a, b]) => arcBetween(byId.get(a) as Vec, byId.get(b) as Vec)).filter((arc) => arc.length > 0);
+  return { located, orbiting: entries.filter((entry) => !entry.place), links, arcs };
 }
 
 function drawAtmosphere(ctx: CanvasRenderingContext2D, view: View) {

@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
 const STEP = 2.5;
-const NORTH = 82.5;
-const SOUTH = -57.5;
+const NORTH = 85;
+const SOUTH = -87.5;
 
 const land = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const polygons = land.features.flatMap(({ geometry }) => (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates));

@@ -6,7 +6,9 @@ import { drawGlobe, fit, prepareScene, type Frame, type GlobeEntry, type Hit } f
 /** How close the pointer must come to a point, in CSS pixels. */
 const REACH = 14;
 
-function nearest(hits: readonly Hit[], x: number, y: number): Hit | null {
+interface Spot { x: number; y: number }
+
+function nearest(hits: readonly Hit[], { x, y }: Spot): Hit | null {
   let best: Hit | null = null;
   let distance = REACH;
   for (const hit of hits) {
@@ -14,6 +16,15 @@ function nearest(hits: readonly Hit[], x: number, y: number): Hit | null {
     if (d < distance) [best, distance] = [hit, d];
   }
   return best;
+}
+
+/** The same point at (almost) the same place: no need to render the card again. */
+const same = (a: Hit | null, b: Hit | null) => a === b || (a !== null && b !== null && a.id === b.id && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5);
+
+/** Where an event happened on the canvas, in CSS pixels. */
+function spotOf(event: React.PointerEvent<HTMLCanvasElement> | React.MouseEvent<HTMLCanvasElement>): Spot {
+  const box = event.currentTarget.getBoundingClientRect();
+  return { x: event.clientX - box.left, y: event.clientY - box.top };
 }
 
 interface EarthGlobeProps {
@@ -35,6 +46,8 @@ interface EarthGlobeProps {
 export const EarthGlobe: React.FC<EarthGlobeProps> = ({ entries, relations, label, renderTip, onPick }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hits = useRef<Hit[]>([]);
+  /** Where the pointer rests, so that the card follows a place that turns away under it. */
+  const pointer = useRef<Spot | null>(null);
   const [pointed, setPointed] = useState<Hit | null>(null);
   const still = useReducedMotion();
   const scene = useMemo(() => prepareScene(entries, (id) => relations.get(id) ?? []), [entries, relations]);
@@ -48,6 +61,11 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({ entries, relations, labe
       resize: () => fit(element, frame),
       paint: (time) => {
         hits.current = drawGlobe(frame, scene, time);
+        const at = pointer.current;
+        if (at) setPointed((previous) => {
+          const hit = nearest(hits.current, at);
+          return same(previous, hit) ? previous : hit;
+        });
       },
     }, still);
     loop.start();
@@ -55,8 +73,17 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({ entries, relations, labe
   }, [scene, still]);
 
   const point = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    setPointed(nearest(hits.current, event.clientX - box.left, event.clientY - box.top));
+    pointer.current = spotOf(event);
+    setPointed(nearest(hits.current, pointer.current));
+  };
+  const leave = () => {
+    pointer.current = null;
+    setPointed(null);
+  };
+  // The target comes from where the click or tap is, not from an earlier hover: a tap has none, and the globe turns.
+  const pick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const hit = nearest(hits.current, spotOf(event));
+    if (hit) onPick(hit.id);
   };
 
   return (
@@ -67,8 +94,8 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({ entries, relations, labe
         aria-label={label}
         className={pointed ? 'block cursor-pointer' : 'block'}
         onPointerMove={point}
-        onPointerLeave={() => setPointed(null)}
-        onClick={() => pointed && onPick(pointed.id)}
+        onPointerLeave={leave}
+        onClick={pick}
       />
       {pointed && (
         <div

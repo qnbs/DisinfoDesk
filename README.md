@@ -243,7 +243,8 @@ pnpm run dev            # http://localhost:3000/DisinfoDesk/
 | `pnpm run dev:desktop` / `pnpm run build:desktop` | Web part of the desktop app |
 | `pnpm run lint` | ESLint, no warnings allowed |
 | `pnpm run typecheck` | TypeScript, strict |
-| `pnpm run test:ci` / `pnpm run test:coverage` | Vitest, with coverage thresholds |
+| `pnpm run test:ci` | Vitest, single run without coverage |
+| `pnpm run test:coverage` | Vitest with coverage; enforces the coverage thresholds, as CI does |
 | `pnpm run test:e2e` | Playwright against the production preview. Build first and run `pnpm exec playwright install chromium`. |
 | `pnpm run build:analyze` | Bundle report |
 

@@ -27,6 +27,7 @@ Documentation is written in English; German appears only in the German part of `
 | --- | --- |
 | [CHANGELOG.md](../CHANGELOG.md) | Notable changes per version; source of the release notes |
 | [SYSTEM_AUDIT_2026-12-01.md](./SYSTEM_AUDIT_2026-12-01.md) | Current verified findings, baseline and work packages |
+| [CREATIVE_AUDIT_2026-12-02.md](./CREATIVE_AUDIT_2026-12-02.md) | What de-slopping removed, classified, and the plan to restore the creative identity |
 | [SYSTEM_AUDIT_2026-06-02.md](./SYSTEM_AUDIT_2026-06-02.md) | Historical, superseded: its assessment was wrong |
 | [SYSTEM_AUDIT_2026-05-07.md](./SYSTEM_AUDIT_2026-05-07.md) | Historical master plan (P2 hardening) |
 | [SYSTEM_AUDIT_2026-03-09.md](./SYSTEM_AUDIT_2026-03-09.md) | Historical snapshot before the move to `apps/web/`; not reliable |

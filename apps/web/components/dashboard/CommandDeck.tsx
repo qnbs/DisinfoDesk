@@ -27,12 +27,13 @@ const COMMANDS: readonly Command[] = [
 
 /**
  * Large tiles to every part of the app. They arrive one after the other and light up in their colour when pointed at.
- * The claim check takes two places where the deck has five or ten columns, so the rows stay full.
+ * The claim check takes two places where the deck has five columns, so both rows stay full. Five columns leave room
+ * for long German labels such as "Bedrohungs-Scan"; labels may still hyphenate rather than spill into the next tile.
  */
 export const CommandDeck: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-10">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {COMMANDS.map(({ id, to, Icon, tone }, index) => (
         <li key={id} className={cn('animate-fade-in-up opacity-0', index === 0 && 'col-span-2 sm:col-span-1 lg:col-span-2')} style={{ animationDelay: `${300 + index * 60}ms` }}>
           <Link
@@ -45,8 +46,8 @@ export const CommandDeck: React.FC = () => {
             <span aria-hidden="true" className="mb-1 rounded-full bg-slate-950 p-2.5 shadow-inner transition-transform duration-300 group-hover:scale-110">
               <Icon size={18} />
             </span>
-            <span className="font-display text-xs font-bold tracking-wider uppercase">{t(`dashboard.deck.${id}.label`)}</span>
-            <span className="font-mono text-[10px] text-slate-400">{t(`dashboard.deck.${id}.sub`)}</span>
+            <span className="font-display text-xs font-bold tracking-wider uppercase [overflow-wrap:anywhere] hyphens-auto">{t(`dashboard.deck.${id}.label`)}</span>
+            <span className="font-mono text-[10px] text-slate-400 [overflow-wrap:anywhere] hyphens-auto">{t(`dashboard.deck.${id}.sub`)}</span>
             <span aria-hidden="true" className="absolute top-0 left-0 h-2 w-2 border-t border-l border-current opacity-40 transition-opacity group-hover:opacity-100" />
             <span aria-hidden="true" className="absolute right-0 bottom-0 h-2 w-2 border-r border-b border-current opacity-40 transition-opacity group-hover:opacity-100" />
           </Link>

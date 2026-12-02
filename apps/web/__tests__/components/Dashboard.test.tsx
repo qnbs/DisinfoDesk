@@ -50,6 +50,8 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
       return within(screen.getByRole('list', { name: texts.status.label }));
     };
     let strip = await status();
+    // Going offline and the settled key check are announced.
+    expect(screen.getByRole('list', { name: texts.status.label })).toHaveAttribute('aria-live', 'polite');
     expect(await strip.findByText(texts.status.missing)).toBeInTheDocument();
     expect(strip.getByText(texts.status.online)).toBeInTheDocument();
     expect(strip.getByText('Google Gemini')).toBeInTheDocument();

@@ -54,7 +54,8 @@ export const StatusStrip: React.FC<{ entries: number }> = ({ entries }) => {
   const key = useKeyStored(provider);
   const keyState = key === null ? 'checking' : key ? 'stored' : 'missing';
   return (
-    <ul aria-label={t('dashboard.status.label')} className="mb-6 flex animate-fade-in flex-wrap gap-2 font-mono text-[11px] tracking-wider uppercase">
+    // Polite live region: going offline and the settled key check are announced.
+    <ul aria-label={t('dashboard.status.label')} aria-live="polite" className="mb-6 flex animate-fade-in flex-wrap gap-2 font-mono text-[11px] tracking-wider uppercase">
       <Chip Icon={online ? Wifi : WifiOff} label={t('dashboard.status.network')} value={t(online ? 'dashboard.status.online' : 'dashboard.status.offline')} tone={online ? 'text-green-400' : 'text-amber-300'} live={online} />
       <Chip Icon={Cpu} label={t('dashboard.status.provider')} value={PROVIDER_NAMES[provider]} tone="text-accent-purple" />
       {key !== undefined && <Chip Icon={KeyRound} label={t('dashboard.status.key')} value={t(`dashboard.status.${keyState}`)} tone={key ? 'text-green-400' : 'text-amber-300'} />}

@@ -206,6 +206,14 @@ button, a {
   transition-duration: 0.01ms !important;
 }
 
+/* The catalog ticker of the dashboard: the line is there twice, so moving it by half loops without a seam (#302).
+   Components leave the class away with reduced motion. */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-ticker { animation: ticker 120s linear infinite; }
+
 /* The Generator's skull rattles when its link is pointed at or focused (#302). Both motion settings stop it. */
 @keyframes rattle {
   0%, 100% { transform: rotate(0deg); }

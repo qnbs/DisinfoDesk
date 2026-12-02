@@ -12,7 +12,8 @@ import { chromium } from '@playwright/test';
 const BASE = (process.env.SNAPSHOT_BASE ?? 'http://localhost:8000/DisinfoDesk/').replace(/\/*$/, '/');
 const OUT = process.argv[2] ?? 'snapshots';
 const ROUTES = ['', 'archive', 'dangerous', 'satire', 'chat', 'settings', 'help'];
-const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844 } };
+// laptop: the narrowest desktop layout (lg, sidebar shown), where side panels are tightest.
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, mobile: { width: 390, height: 844 } };
 const LANGUAGES = { de: { locale: 'de-DE', label: /deutsch/i }, en: { locale: 'en-US', label: /english/i } };
 /** Moments of the first start, in milliseconds after the page loaded. */
 const FIRST_START = [400, 1500, 3500];

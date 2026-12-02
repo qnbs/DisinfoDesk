@@ -1,8 +1,8 @@
 {
-  "progress": "Step {{current}} of {{total}}",
+  "progress": "Briefing {{current}}/{{total}}",
   "next": "Next",
   "back": "Back",
-  "start": "Start",
+  "start": "Initialize",
   "language": {
     "title": "Language",
     "text": "Which language would you like to use DisinfoDesk in?",
@@ -25,5 +25,23 @@
       "aiGenerated": "Answers of the AI can be wrong. Nobody checks them before you see them."
     },
     "accept": "I have taken note of the privacy notice and terms of use and agree to them."
+  },
+  "boot": {
+    "header": "DisinfoDesk OS // Boot",
+    "skip": "Skip intro",
+    "continue": "Continue",
+    "footer": "Version {{version}} · {{language}}",
+    "lines": {
+      "kernel": "Initializing DisinfoDesk {{version}}…",
+      "secure": "Secure context … OK",
+      "insecure": "Secure context … missing: this browser blocks encryption here",
+      "vault": "Local vault (IndexedDB) … OK",
+      "noVault": "Local vault … unavailable: nothing can be saved",
+      "crypto": "Encryption (Web Crypto) … OK",
+      "noCrypto": "Encryption … unavailable",
+      "archive": "Archive … {{count}} narratives loaded",
+      "uplink": "AI uplink … {{provider}}, on demand. Nothing is sent without you.",
+      "welcome": "Welcome, Agent."
+    }
   }
 }

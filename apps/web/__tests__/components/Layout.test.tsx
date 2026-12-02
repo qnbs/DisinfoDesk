@@ -87,7 +87,10 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     await open(language);
     for (const { id, pages } of NAV_GROUPS) {
       const group = main(language).getByRole('group', { name: layout.groups[id] });
-      expect(within(group).getAllByRole('link').map(({ textContent }) => textContent?.trim())).toEqual(pages.map((page) => nav[page.id]));
+      // The accessible name: a decorative emoji such as the Generator's skull is hidden from it.
+      const links = within(group).getAllByRole('link');
+      expect(links).toHaveLength(pages.length);
+      pages.forEach((page, index) => expect(links[index]).toHaveAccessibleName(nav[page.id]));
     }
   });
 
@@ -169,7 +172,10 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
 
   it('invents no status', async () => {
     await open(language);
-    expect(JSON.stringify([nav, layout])).not.toMatch(/uplink|protokoll|protocol|system|modul|matrix|bedroh|threat|tresor|vault|debunk|labor\b|lab\b/i);
+    // Names may be creative (#302: The Vault, Threats, Debunk-Bot); they must not claim a state that nobody measures.
+    // The connection notice is measured (navigator.onLine), so it is not part of the pattern.
+    const texts = JSON.stringify([Object.values(nav), Object.values(layout)]);
+    expect(texts).not.toMatch(/uplink|stable|secure|sicher\b|active|aktiv|status|\bok\b|\d+ ?(ms|%)/i);
     expect(document.body.textContent).not.toMatch(/BYOK|NO_KEY|CACHE_MODE|PHYSICS/);
   });
 });

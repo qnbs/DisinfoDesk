@@ -229,8 +229,15 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
   }
 };
 
-export const generateSatireTheory = async (language: Language, options?: SatireOptions): Promise<SatireResponse> => {
+export const generateSatireTheory = async (
+  language: Language,
+  options?: SatireOptions,
+  signal?: AbortSignal,
+): Promise<SatireResponse> => {
   try {
+    if (signal?.aborted) {
+      throw new DOMException('The operation was aborted.', 'AbortError');
+    }
     rateLimiter.check();
     const ai = await getAiClient();
     const schema: Schema = {
@@ -248,9 +255,10 @@ export const generateSatireTheory = async (language: Language, options?: SatireO
       model: DEFAULT_MODELS.gemini,
       contents: prompt,
       config: {
-          safetySettings: SAFETY_SETTINGS,
-          responseMimeType: "application/json",
-          responseSchema: schema
+        safetySettings: SAFETY_SETTINGS,
+        responseMimeType: "application/json",
+        responseSchema: schema,
+        ...(signal ? { abortSignal: signal } : {}),
       }
     });
     

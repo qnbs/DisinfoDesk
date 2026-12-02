@@ -26,7 +26,7 @@ export interface ProviderResponse {
 // --- HTTP providers ---
 
 type HttpProvider = 'xai' | 'anthropic' | 'ollama';
-type CallConfig = ProviderConfig & { ollamaEndpoint?: string };
+type CallConfig = ProviderConfig & { ollamaEndpoint?: string; signal?: AbortSignal };
 
 const DEFAULT_OLLAMA = 'http://localhost:11434';
 const TIMEOUT_MS = 120_000;
@@ -41,6 +41,39 @@ const anthropicHeaders = (apiKey: string) => ({
 interface Target {
   url: string;
   headers: Record<string, string>;
+}
+
+function createAbortError(): Error {
+  if (typeof DOMException !== 'undefined') {
+    return new DOMException('The operation was aborted.', 'AbortError');
+  }
+  const err = new Error('The operation was aborted.');
+  err.name = 'AbortError';
+  return err;
+}
+
+/** Combine the per-request timeout with an optional caller AbortSignal (#373). */
+function combineRequestSignal(timeoutMs: number, callerSignal?: AbortSignal): { signal: AbortSignal; cleanup: () => void } {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  if (!callerSignal) return { signal: timeoutSignal, cleanup: () => undefined };
+  if (typeof AbortSignal.any === 'function') {
+    return { signal: AbortSignal.any([timeoutSignal, callerSignal]), cleanup: () => undefined };
+  }
+  const controller = new AbortController();
+  const onAbort = () => controller.abort(callerSignal.reason ?? timeoutSignal.reason);
+  if (callerSignal.aborted) {
+    controller.abort(callerSignal.reason);
+    return { signal: controller.signal, cleanup: () => undefined };
+  }
+  callerSignal.addEventListener('abort', onAbort, { once: true });
+  timeoutSignal.addEventListener('abort', onAbort, { once: true });
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      callerSignal.removeEventListener('abort', onAbort);
+      timeoutSignal.removeEventListener('abort', onAbort);
+    },
+  };
 }
 
 async function requireKey(provider: keyof typeof KEY_OWNER): Promise<string> {
@@ -60,22 +93,28 @@ async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig):
   }
 }
 
-async function postJson({ url, headers }: Target, body: unknown) {
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (resp.ok) return resp.json();
-  const detail = (await resp.text().catch(() => '')).substring(0, 200);
-  throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
+async function postJson({ url, headers }: Target, body: unknown, callerSignal?: AbortSignal) {
+  const { signal, cleanup } = combineRequestSignal(TIMEOUT_MS, callerSignal);
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal,
+    });
+    if (resp.ok) return resp.json();
+    const detail = (await resp.text().catch(() => '')).substring(0, 200);
+    throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
+  } finally {
+    cleanup();
+  }
 }
 
 async function requestText(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig, model: string) {
+  if (config.signal?.aborted) throw createAbortError();
   const target = await targetOf(provider, config);
-  if (provider === 'anthropic') return anthropicText(await postJson(target, anthropicBody(messages, config, model)));
-  return openAIText(await postJson(target, openAIBody(provider, messages, config, model)));
+  if (provider === 'anthropic') return anthropicText(await postJson(target, anthropicBody(messages, config, model), config.signal));
+  return openAIText(await postJson(target, openAIBody(provider, messages, config, model), config.signal));
 }
 
 async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
@@ -91,8 +130,10 @@ async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[],
 const asPrompt = (messages: ProviderChatMessage[]) => messages.map(({ role, content }) => `${role}: ${content}`).join('\n');
 
 async function callChrome(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
+  if (config.signal?.aborted) throw createAbortError();
   const model = resolveModel('chrome', config.model);
   const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId);
+  if (config.signal?.aborted) throw createAbortError();
   return { text: sanitizeAIOutput(text), provider: 'chrome', model };
 }
 

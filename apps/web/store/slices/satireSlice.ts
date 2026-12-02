@@ -1,11 +1,11 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { SatireResponse, SatireOptions, Language, SatireParams } from '../../types';
 import { generateSatireRouted, aiConfigFromSettings } from '../../services/aiOrchestrationService';
 import { dbService } from '../../services/dbService';
 import type { RootState } from '../store';
 
-/** The three fictional artifacts the Generator can print. */
-export const SATIRE_FORMATS = ['LEAK', 'FORUM', 'ARTICLE'] as const;
+/** The four fictional artifacts the Generator can print (#372). */
+export const SATIRE_FORMATS = ['LEAK', 'FORUM', 'ARTICLE', 'BROADCAST'] as const;
 export type SatireFormat = (typeof SATIRE_FORMATS)[number];
 
 export interface SatireState {
@@ -51,16 +51,22 @@ export interface GenerateSatireArg {
   params?: SatireParams;
 }
 
+export interface OfflineSpecimenPayload {
+  data: SatireResponse;
+  format: SatireFormat;
+  params: SatireParams;
+}
+
 /** Asks the configured provider for a fictional text. Nothing is saved; saving is an explicit step. */
 export const generateSatire = createAsyncThunk(
   'satire/generate',
   async (
     { language, options }: GenerateSatireArg,
-    { rejectWithValue, getState },
+    { rejectWithValue, getState, signal },
   ) => {
     try {
       const settings = (getState() as RootState).settings.config;
-      return await generateSatireRouted(language, options, aiConfigFromSettings(settings));
+      return await generateSatireRouted(language, options, aiConfigFromSettings(settings, { signal }));
     } catch (err) {
       return rejectWithValue((err as Error).message);
     }
@@ -89,6 +95,16 @@ export const satireSlice = createSlice({
   name: 'satire',
   initialState,
   reducers: {
+    /** Loads a curated offline fictional specimen without contacting any external provider (#372). */
+    loadOfflineSpecimen: (state, action: PayloadAction<OfflineSpecimenPayload>) => {
+      state.data = { ...action.payload.data };
+      state.format = action.payload.format;
+      state.params = { ...action.payload.params, format: action.payload.format };
+      state.status = 'succeeded';
+      state.error = null;
+      state.requestId = null;
+      state.generation += 1;
+    },
     /** Abandons an in-flight request while preserving any previously generated artifact (#373). */
     cancelSatire: (state) => {
       state.requestId = null;
@@ -139,5 +155,5 @@ export const satireSlice = createSlice({
   },
 });
 
-export const { cancelSatire, resetSatire } = satireSlice.actions;
+export const { loadOfflineSpecimen, cancelSatire, resetSatire } = satireSlice.actions;
 export default satireSlice.reducer;

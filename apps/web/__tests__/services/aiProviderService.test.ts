@@ -174,6 +174,37 @@ describe('aiProviderService', () => {
       const body = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
       expect(body.response_format).toEqual({ type: 'json_object' });
     });
+
+    it('rejects immediately without calling fetch when caller signal is already aborted', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      const controller = new AbortController();
+      controller.abort();
+
+      await expect(
+        callProvider('ollama', [{ role: 'user', content: 'abort me' }], { signal: controller.signal }),
+      ).rejects.toMatchObject({ name: 'AbortError' });
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('propagates caller AbortSignal into fetch so in-flight HTTP calls abort on cancel', async () => {
+      const controller = new AbortController();
+      let observedSignal: AbortSignal | null | undefined;
+      vi.spyOn(globalThis, 'fetch').mockImplementation((_url, init) => {
+        observedSignal = init?.signal;
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        });
+      });
+
+      const pending = callProvider('ollama', [{ role: 'user', content: 'cancel mid-flight' }], {
+        signal: controller.signal,
+      });
+      await Promise.resolve();
+      expect(observedSignal?.aborted).toBe(false);
+      controller.abort();
+      await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+      expect(observedSignal?.aborted).toBe(true);
+    });
   });
 
   describe('testProviderConnection', () => {

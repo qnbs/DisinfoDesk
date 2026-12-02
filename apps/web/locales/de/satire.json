@@ -11,14 +11,29 @@
   "copied": "Kopiert",
   "buttonNew": "Neue Theorie",
   "buttonStart": "Starten",
-  "archived": "Archived",
+  "archived": "Archiviert",
   "saveVault": "Speichern",
   "format": "Format",
   "tone": "Tonfall",
   "formats": {
     "leak": "Geleaktes Memo",
     "forum": "Foren-Rant",
-    "article": "Zeitungsartikel"
+    "article": "Zeitungsartikel",
+    "broadcast": "Piratensender"
+  },
+  "broadcast": {
+    "station": "SUB-HARMONIE 108,4",
+    "band": "KURZWELLE / NACHTTRANSKRIPT",
+    "onAir": "ON AIR · FIKTION",
+    "transcriptLabel": "UNVERIFIZIERTES BANDPROTOKOLL // SATIRE"
+  },
+  "forumReplies": {
+    "first": "Riesig, falls wahr. Die Mainstream-Medien fassen das nicht an.",
+    "second": "Ich habe ähnliche Dokumente im Darknet gesehen. Es geht los."
+  },
+  "export": {
+    "banner": "FIKTIVE SATIRE — ERSTELLT MIT DISINFODESK ZUR MEDIENKOMPETENZ (KEIN FAKT)",
+    "footer": "ENDE DES FIKTIVEN SATIRE-ARTEFAKTS — NICHT ALS ECHTE NACHRICHT ODER BELEG TEILEN"
   },
   "tones": {
     "angry": "Wütend",
@@ -29,6 +44,8 @@
     "entropySource": "Entropiefeld",
     "outputFormat": "Ausgabeformat",
     "initiateFabrication": "FABRIKATION STARTEN",
+    "loadSpecimen": "Fiktives Muster laden (Offline)",
+    "specimenLoaded": "Fiktives Muster offline geladen",
     "fabricationComplete": "FABRIKATION ABGESCHLOSSEN",
     "fabricatingReality": "REALITÄT WIRD FABRIZIERT",
     "outputBufferEmpty": "Ausgabepuffer leer",
@@ -38,6 +55,7 @@
     "unhinged": "Enthemmt",
     "authOmega": "Auth: OMEGA-9",
     "destructionProtocol": "Zerstörungsprotokoll: AKTIV",
+    "fictionalStamp": "FIKTIVE SATIRE",
     "noiseHint": "Optional: Rühre die Funken mit Zeiger oder Finger auf. Das ist Spiel und ändert das Ergebnis nicht.",
     "waitingFor": "Warte auf die Antwort von {{provider}}",
     "failed": "Die Fabrikation ist gescheitert",
@@ -45,7 +63,81 @@
     "retry": "Erneut versuchen",
     "saved": "Im Tresor gespeichert",
     "saveFailed": "Konnte nicht im Tresor speichern",
+    "exportTxt": "Als .txt exportieren",
+    "exported": "Wasserzeichen-.txt exportiert",
+    "copyFailed": "Kopieren in Zwischenablage fehlgeschlagen",
     "workOrder": "Fabrikationsauftrag"
+  },
+  "literacy": {
+    "heading": "Analyse der rhetorischen Mechanik",
+    "intro": "Diese Medienkompetenz-Linse erklärt, welche Framing- und Überzeugungsmuster durch das gewählte Format, den Archetyp und die Verzerrungsstufe dieses fiktiven Artefakts erzeugt werden.",
+    "spotLabel": "Woran man es im Alltag erkennt",
+    "categories": {
+      "format": "Format-Framing",
+      "archetype": "Narrativ-Archetyp",
+      "intensity": "Verzerrungsstufe"
+    },
+    "formats": {
+      "leak": {
+        "title": "Geborgte Behörden-Autorität",
+        "mechanism": "Stempel, Schwärzungen und Aktenköpfe ahmen interne Behördendokumente nach, um den Eindruck verbotenen Insiderwissens zu erzeugen.",
+        "spot": "Prüfe, ob eine reale Stelle, Aktenzeichen, nachvollziehbare Veröffentlichung oder unabhängige Berichterstattung das angebliche Memo belegt."
+      },
+      "forum": {
+        "title": "Inszenierter Insider-Konsens",
+        "mechanism": "Anonyme Pseudonyme, Greentext-Tonfall und zustimmende Kurzkommentare suggerieren eine verschworene Gemeinschaft und belohnen das Gefühl, „eingeweiht“ zu sein.",
+        "spot": "Achte auf unbelegte „Glaub mir“-Anekdoten, die nur von anonymen Antworten mit Floskeln wie „riesig, falls wahr“ gestützt werden."
+      },
+      "article": {
+        "title": "Boulevard-Verpackung & Alarm-Typografie",
+        "mechanism": "Schreiende Großbuchstaben, Zeitungskopf und „Exklusiv“-Banner borgen die Optik von Journalismus, ersetzen aber Recherche durch Empörung.",
+        "spot": "Blicke hinter das Layout: Gibt es namentliche Autorinnen, Primärquellen, Daten und unabhängige Bestätigungen in anderen Medien?"
+      },
+      "broadcast": {
+        "title": "Intimes Nachtsendungs-Storytelling",
+        "mechanism": "Moderation und Anrufer-Dialog erzeugen Nähe und Dringlichkeit, sodass unbelegte Behauptungen beiläufig als „nur Fragen stellen“ durchgehen.",
+        "spot": "Trenne charismatischen Vortrag und Anekdoten von belastbaren Belegen — eine lebendige Geschichte im Stream ist kein unabhängiger Beweis."
+      }
+    },
+    "archetypes": {
+      "ANCIENT": {
+        "title": "Geheime Abstammung & verborgenes Urwissen",
+        "mechanism": "Verknüpft banale Alltagsphänomene mit uralten Gilden oder Symbolen, um ihnen mythische Bedeutung und Unwiderlegbarkeit zu verleihen.",
+        "spot": "Behauptungen über jahrhundertealte Geheimorganisationen halten historischen und archäologischen Prüfungen kaum stand."
+      },
+      "CYBER": {
+        "title": "Black-Box-Technikangst",
+        "mechanism": "Macht undurchsichtige Infrastruktur (Netze, Algorithmen, Sensorik) zum allmächtigen Gegenspieler, weil komplexe Technik leicht rätselhaft wirkt.",
+        "spot": "Frage nach konkreten technischen Mechanismen und unabhängigen Sicherheitsprüfungen statt nach vagen Schlagwörtern wie „Telemetrie“."
+      },
+      "GOV": {
+        "title": "Allmachts-Fehlschluss der Bürokratie",
+        "mechanism": "Unterstellt riesigen Gremien fehlerlose Geheimoperationen über Jahrzehnte — ohne Akten, Haushaltsstellen oder menschliche Fehler.",
+        "spot": "Reale Verwaltungen sind sichtbar und fehleranfällig; Gesetze, Haushaltspläne und Kontrollberichte lassen sich öffentlich prüfen."
+      },
+      "BIO": {
+        "title": "Biologischer Alarm- & Ekelreiz",
+        "mechanism": "Setzt körperliche oder ökologische Bedrohungsbilder ein, um schnelle Angstreaktionen auszulösen, die analytische Prüfung verdrängen.",
+        "spot": "Dramatische Gesundheits- oder Biologie-Behauptungen verlangen begutachtete Studien und Fachgesellschaften — keine Schreckensmetaphern."
+      }
+    },
+    "tiers": {
+      "low": {
+        "title": "Plausibler Einstieg (niedrige Verzerrung)",
+        "mechanism": "Bleibt nah am Alltag und stellt scheinbar vernünftige Fragen, um die kritische Wachsamkeit zu senken.",
+        "spot": "Achte darauf, wann eine harmlose Ausgangsbeobachtung leise für einen unbelegten Gedankensprung genutzt wird."
+      },
+      "mid": {
+        "title": "Überanpassung von Zufällen (mittlere Verzerrung)",
+        "mechanism": "Verwebt unabhängige Beobachtungen zu einem einzigen Plan und deutet fehlende Stellungnahmen als Schuldeingeständnis.",
+        "spot": "Prüfe, ob einfachere, nicht-verschwörerische Erklärungen dieselben Beobachtungen ohne geheime Koordination erklären."
+      },
+      "high": {
+        "title": "Absolutistische Eskalation (hohe Verzerrung)",
+        "mechanism": "Ersetzt Nuancen durch totale Gewissheit, allmächtige Gegner und „Wacht auf!“-Appelle, wodurch sich die Erzählung gegen Widerlegung abschottet.",
+        "spot": "Sobald jedes Gegenargument als weiterer Beweis für die Vertuschung gilt, ist die Behauptung nicht mehr falsifizierbar."
+      }
+    }
   },
   "params": {
     "subject": "Zielobjekt",

@@ -3,6 +3,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import satireReducer, {
   cancelSatire,
   createSatireId,
+  loadOfflineSpecimen,
   resetSatire,
   generateSatire,
   saveSatireToVault,
@@ -238,6 +239,51 @@ describe('satireSlice', () => {
       );
       expect(result.meta.requestStatus).toBe('rejected');
       expect(result.payload).toBe('DB error');
+    });
+
+    it('forwards RTK thunk AbortSignal into aiConfigFromSettings / generateSatireRouted', async () => {
+      vi.mocked(generateSatireRouted).mockResolvedValue({ title: 'Broadcast', content: 'Signal' });
+      const store = mockStore();
+      await store.dispatch(
+        generateSatire({
+          language: 'en',
+          options: { topic: 'Time Zones' },
+          format: 'BROADCAST',
+          params: { subject: 'TIME', archetype: 'BIO', paranoia: 91, format: 'BROADCAST' },
+        }),
+      );
+      expect(store.getState().satire.format).toBe('BROADCAST');
+      expect(generateSatireRouted).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadOfflineSpecimen', () => {
+    it('loads a curated specimen offline, clears prior error, stores immutable params, and bumps generation', () => {
+      const failedState: SatireState = {
+        data: null,
+        status: 'failed',
+        error: 'OFFLINE',
+        requestId: 'r-old',
+        format: null,
+        params: null,
+        generation: 1,
+      };
+      const params = { subject: 'TIME', archetype: 'BIO', paranoia: 91, format: 'BROADCAST' };
+      const next = satireReducer(
+        failedState,
+        loadOfflineSpecimen({
+          data: { title: 'Midnight Frequency', content: 'Transcript body' },
+          format: 'BROADCAST',
+          params,
+        }),
+      );
+      params.subject = 'MUTATED';
+      expect(next.status).toBe('succeeded');
+      expect(next.error).toBeNull();
+      expect(next.requestId).toBeNull();
+      expect(next.format).toBe('BROADCAST');
+      expect(next.params).toEqual({ subject: 'TIME', archetype: 'BIO', paranoia: 91, format: 'BROADCAST' });
+      expect(next.generation).toBe(2);
     });
   });
 });

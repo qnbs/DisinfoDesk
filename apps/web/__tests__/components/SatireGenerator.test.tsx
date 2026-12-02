@@ -238,4 +238,57 @@ describe('Generator', () => {
     expect(secondReveal).not.toBeNull();
     expect(secondReveal).not.toBe(firstReveal);
   });
+
+  it('previews and renders the fourth BROADCAST genre offline without calling any provider', async () => {
+    show();
+    fireEvent.click(format(en.formats.broadcast));
+    expect(screen.getByText('108.4 MHz')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+    expect(generate).not.toHaveBeenCalled();
+    expect(screen.getByText(en.broadcast.station)).toBeInTheDocument();
+    expect(screen.getByText(en.broadcast.onAir)).toBeInTheDocument();
+    expect(screen.getByText(en.literacy.heading)).toBeInTheDocument();
+    expect(screen.getByText(en.literacy.formats.broadcast.title)).toBeInTheDocument();
+  });
+
+  it('toggles the deterministic rhetorical mechanics breakdown and wraps copied/exported text in a fictional watermark', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-satire');
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    try {
+      show();
+      fireEvent.click(format(en.formats.leak));
+      fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+
+      // Breakdown starts expanded and collapses cleanly on click
+      const toggle = screen.getByRole('button', { name: en.literacy.heading });
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByText(en.literacy.formats.leak.title)).toBeNull();
+
+      // Copy writes watermarked fictional framing banner + footer
+      fireEvent.click(screen.getByRole('button', { name: en.copy }));
+      expect(await screen.findByText(en.copied)).toBeInTheDocument();
+      expect(writeText).toHaveBeenCalledTimes(1);
+      const copiedText = writeText.mock.calls[0][0] as string;
+      expect(copiedText).toContain(en.export.banner);
+      expect(copiedText).toContain(en.export.footer);
+
+      // Export .txt downloads watermarked file
+      fireEvent.click(screen.getByRole('button', { name: en.ui.exportTxt }));
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(anchorClick).toHaveBeenCalledTimes(1);
+      expect(await screen.findByText(en.ui.exported)).toBeInTheDocument();
+    } finally {
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
+      anchorClick.mockRestore();
+    }
+  });
 });

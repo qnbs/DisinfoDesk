@@ -14,7 +14,7 @@ const MemoSilhouette: React.FC<{ headline: string }> = ({ headline }) => (
       <span className="-rotate-12 border-2 border-red-700 px-1.5 py-0.5 font-sans text-[9px] font-bold tracking-widest text-red-700 uppercase">TOP SECRET</span>
     </div>
     {[92, 78, 85, 60, 88, 70].map((width, i) => (
-      <div key={width + i} className="mb-2 flex gap-1.5">
+      <div key={`memo-line-${i}`} className="mb-2 flex gap-1.5">
         <div className="h-1.5 rounded-sm bg-slate-900/25" style={{ width: `${width * 0.55}%` }} />
         {i % 2 === 0 && <div className="h-1.5 rounded-sm bg-slate-900" style={{ width: `${width * 0.35}%` }} />}
       </div>
@@ -54,10 +54,30 @@ const TabloidSilhouette: React.FC<{ headline: string }> = ({ headline }) => (
   </div>
 );
 
+/** A pirate radio / fringe broadcast transcript: tuner bar, waveform bars, and subject headline. */
+const BroadcastSilhouette: React.FC<{ headline: string }> = ({ headline }) => (
+  <div className="relative h-full rounded-sm border border-amber-500/40 bg-[#0f131a] p-4 text-left font-mono text-slate-200">
+    <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-1.5 text-[9px] font-bold tracking-widest uppercase">
+      <span className="text-amber-300">108.4 MHz</span>
+      <span className="text-red-300">ON AIR</span>
+    </div>
+    <div className="mb-3 flex h-7 items-end gap-1 rounded bg-slate-950 px-2 py-1">
+      {[30, 65, 45, 90, 55, 80, 35, 70, 50, 85].map((height, i) => (
+        <span key={`bar-${i}`} className="flex-1 rounded-t-sm bg-amber-400/70" style={{ height: `${height}%` }} />
+      ))}
+    </div>
+    <p className="mb-2 truncate text-xs font-bold text-white uppercase">{headline}</p>
+    {[88, 72, 80, 64].map((width, i) => (
+      <div key={`broadcast-line-${i}`} className="mb-1.5 h-1.5 rounded-sm bg-slate-700" style={{ width: `${width}%` }} />
+    ))}
+  </div>
+);
+
 const SILHOUETTES: Record<SatireFormat, React.FC<{ headline: string }>> = {
   LEAK: MemoSilhouette,
   FORUM: ForumSilhouette,
   ARTICLE: TabloidSilhouette,
+  BROADCAST: BroadcastSilhouette,
 };
 
 interface StageProps {

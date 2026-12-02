@@ -23,9 +23,10 @@ const sources = import.meta.glob('../../components/**/*.tsx', { query: '?raw', i
  */
 const RANDOM_CALLS: Record<string, number> = {
   AuthorLibrary: 4,
-  DatabaseManager: 1,
   DebunkChat: 1,
-  SatireGenerator: 3,
+  SatireGenerator: 2,
+  // The scrambling characters of the Generator and the vault: decoration, shared by both (#349).
+  ScrambleText: 1,
   TheoryEditor: 1,
   ViralAnalysis: 9,
 };

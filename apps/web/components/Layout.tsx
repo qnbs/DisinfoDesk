@@ -1,5 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { WifiOff } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
 import { LAST_SEEN_VERSION_KEY } from '../config/storageNames';
@@ -8,6 +9,7 @@ import { syncStaticData } from '../store/slices/theoriesSlice';
 import { dismissUpdateModal, hideUpdateModal, setSearchOpen, showUpdateModal } from '../store/slices/uiSlice';
 import { readItem, writeItem } from '../utils/safeStorage';
 import { ConsentGuard } from './ConsentGuard';
+import { Ambience } from './layout/Ambience';
 import { useInstallPrompt, useMenu, useOnline, useSearchShortcut } from './layout/hooks';
 import { MobileHeader, MobileNavigation } from './layout/MobileBars';
 import { Sidebar } from './layout/Sidebar';
@@ -35,14 +37,30 @@ const OfflineNotice: React.FC = () => {
   const isOnline = useOnline();
   return (
     <div role="status">
-      {!isOnline && <p className="bg-amber-200 px-4 py-2 text-center text-sm font-medium text-slate-950">{t('layout.offline')}</p>}
+      {!isOnline && (
+        <p className="flex items-center justify-center gap-2 border-b border-amber-400/40 bg-amber-950/85 px-4 py-2 text-center font-mono text-xs tracking-wider text-amber-100 uppercase backdrop-blur-xl">
+          <WifiOff size={14} aria-hidden="true" className="shrink-0 animate-pulse" />
+          <span className="text-inherit">{t('layout.offline')}</span>
+        </p>
+      )}
     </div>
   );
 };
 
+/** Two rings that turn against each other while a page loads. */
 const Loading: React.FC = () => {
   const { t } = useTranslation();
-  return <p aria-live="polite" className="p-8 text-slate-400">{t('common.loading')}</p>;
+  return (
+    <div role="status" aria-live="polite" className="flex min-h-[400px] animate-fade-in flex-col items-center justify-center gap-4">
+      <div aria-hidden="true" className="relative h-14 w-14">
+        <div className="absolute inset-0 rounded-full border-2 border-slate-800" />
+        <div className="absolute inset-0 animate-spin rounded-full border-t-2 border-accent-cyan" />
+        <div className="absolute inset-1.5 animate-spin-reverse rounded-full border-t border-accent-purple/60" />
+        <div className="absolute inset-0 rounded-full bg-accent-cyan/5 blur-xl" />
+      </div>
+      <p className="animate-pulse font-mono text-[11px] tracking-[0.2em] text-slate-400 uppercase">{t('common.loading')}</p>
+    </div>
+  );
 };
 
 /** What is new, once per version and only after consent. */
@@ -91,7 +109,9 @@ export const Layout: React.FC = () => {
   }, [pathname]);
 
   return (
-    <div className={cn('relative flex h-dvh flex-col overflow-hidden bg-slate-950 font-sans text-slate-200 md:flex-row', reducedMotion && 'motion-reduce')}>
+    // `isolate`: the ambience lies behind the content but in front of this background.
+    <div className={cn('relative isolate flex h-dvh flex-col overflow-hidden bg-mystic-dark font-sans text-slate-200 md:flex-row', reducedMotion && 'motion-reduce')}>
+      <Ambience />
       <SkipLink target={main} />
       <OnboardingTour />
       <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />

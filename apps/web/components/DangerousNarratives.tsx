@@ -9,10 +9,21 @@ import { NarrativeDossierCard } from './dangerous/NarrativeDossierCard';
 import { ThreatSummaryDeck, type CategoryBucket } from './dangerous/ThreatSummaryDeck';
 import { Button, PageFrame, PageHeader } from './ui/Common';
 
+interface LevelPair {
+  readonly extreme: string;
+  readonly high: string;
+}
+
+interface FilterCriteria {
+  readonly level: string;
+  readonly category: string;
+  readonly query: string;
+}
+
 /** The two highest levels, by the names that the data of each language uses. */
-const LEVELS: Record<Language, readonly [string, string]> = {
-  de: [DangerLevel.EXTREME, DangerLevel.HIGH],
-  en: [DangerLevelEn.EXTREME, DangerLevelEn.HIGH],
+const LEVELS: Record<Language, LevelPair> = {
+  de: { extreme: DangerLevel.EXTREME, high: DangerLevel.HIGH },
+  en: { extreme: DangerLevelEn.EXTREME, high: DangerLevelEn.HIGH },
 };
 
 function matchesQuery(theory: Theory, query: string): boolean {
@@ -36,16 +47,11 @@ function buildCategoryBuckets(entries: readonly Theory[], language: Language): C
     .sort((a, b) => b.count - a.count || compare(a.category, b.category));
 }
 
-function filterConsequential(
-  consequential: readonly Theory[],
-  activeLevel: string,
-  activeCategory: string,
-  normalizedQuery: string,
-): Theory[] {
+function filterConsequential(consequential: readonly Theory[], criteria: FilterCriteria): Theory[] {
   return consequential.filter((theory) => {
-    if (activeLevel && theory.dangerLevel !== activeLevel) return false;
-    if (activeCategory && theory.category !== activeCategory) return false;
-    return matchesQuery(theory, normalizedQuery);
+    if (criteria.level && theory.dangerLevel !== criteria.level) return false;
+    if (criteria.category && theory.category !== criteria.category) return false;
+    return matchesQuery(theory, criteria.query);
   });
 }
 
@@ -134,15 +140,15 @@ const EmptyNarratives: React.FC<{ onReset: () => void }> = ({ onReset }) => {
 
 type SelectedTier = '' | 'extreme' | 'high';
 
-function tierFromLevel(value: string, extremeLevel: string, highLevel: string): SelectedTier {
-  if (value === extremeLevel) return 'extreme';
-  if (value === highLevel) return 'high';
+function tierFromLevel(value: string, pair: LevelPair): SelectedTier {
+  if (value === pair.extreme) return 'extreme';
+  if (value === pair.high) return 'high';
   return '';
 }
 
-function levelFromTier(tier: SelectedTier, extremeLevel: string, highLevel: string): string {
-  if (tier === 'extreme') return extremeLevel;
-  if (tier === 'high') return highLevel;
+function levelFromTier(tier: SelectedTier, pair: LevelPair): string {
+  if (tier === 'extreme') return pair.extreme;
+  if (tier === 'high') return pair.high;
   return '';
 }
 
@@ -157,17 +163,18 @@ export const DangerousNarratives: React.FC = () => {
   const [tier, setTier] = useState<SelectedTier>('');
   const [categorySelection, setCategorySelection] = useState<{ language: Language; value: string } | null>(null);
   const [search, setSearch] = useState('');
-  const levels = LEVELS[language];
-  const [extremeLevel, highLevel] = levels;
+  const levelPair = LEVELS[language];
+  const { extreme: extremeLevel, high: highLevel } = levelPair;
+  const levels = useMemo<readonly [string, string]>(() => [extremeLevel, highLevel], [extremeLevel, highLevel]);
 
   const consequential = useMemo(() => {
     const { compare } = new Intl.Collator(language);
     return theories
-      .filter(({ dangerLevel }) => levels.includes(dangerLevel))
+      .filter(({ dangerLevel }) => dangerLevel === extremeLevel || dangerLevel === highLevel)
       .sort((a, b) => compare(a.title, b.title));
-  }, [theories, levels, language]);
+  }, [theories, extremeLevel, highLevel, language]);
 
-  const activeLevel = levelFromTier(tier, extremeLevel, highLevel);
+  const activeLevel = levelFromTier(tier, levelPair);
   const categories = useMemo(() => buildCategoryBuckets(consequential, language), [consequential, language]);
   const activeCategory =
     categorySelection?.language === language && categories.some((bucket) => bucket.category === categorySelection.value)
@@ -176,7 +183,7 @@ export const DangerousNarratives: React.FC = () => {
   const normalizedQuery = search.trim().toLowerCase();
 
   const entries = useMemo(
-    () => filterConsequential(consequential, activeLevel, activeCategory, normalizedQuery),
+    () => filterConsequential(consequential, { level: activeLevel, category: activeCategory, query: normalizedQuery }),
     [consequential, activeLevel, activeCategory, normalizedQuery],
   );
 
@@ -185,7 +192,7 @@ export const DangerousNarratives: React.FC = () => {
     [consequential, extremeLevel],
   );
   const hasFilters = Boolean(activeLevel || activeCategory || normalizedQuery);
-  const selectLevel = (value: string) => setTier(tierFromLevel(value, extremeLevel, highLevel));
+  const selectLevel = (value: string) => setTier(tierFromLevel(value, levelPair));
   const selectCategory = (value: string) => setCategorySelection(value ? { language, value } : null);
   const resetFilters = () => {
     setTier('');

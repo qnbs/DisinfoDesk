@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { RouteError } from './components/RouteError';
 import { UpdateNotice } from './components/UpdateNotice';
 import { useAppSelector, useAppDispatch } from './store/hooks';
 import { resetTransientState } from './store/slices/uiSlice';
@@ -65,18 +66,7 @@ const router = createHashRouter([
         <ScrollRestoration />
       </GlobalEffects>
     ),
-    errorElement: (
-      <ErrorBoundary>
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-white mb-4">Route Error</h1>
-            <button onClick={() => window.location.reload()} className="px-6 py-2 bg-accent-cyan text-white rounded-lg">
-              Reload
-            </button>
-          </div>
-        </div>
-      </ErrorBoundary>
-    ),
+    errorElement: <RouteError />,
     children: [
       {
         index: true,

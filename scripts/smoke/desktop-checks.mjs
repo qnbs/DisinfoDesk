@@ -16,6 +16,7 @@ export async function until(label, probe, timeoutMs = 45_000, probeTimeoutMs = P
   let last;
   while (Date.now() < deadline) {
     last = await attempt(async () => probe(), probeTimeoutMs);
+    if (last?.failed?.includes(' failed: ')) break;
     if (last && !last.failed) return last;
     await sleep(500);
   }
@@ -28,6 +29,8 @@ function assert(condition, message) {
 }
 
 const heading = () => document.querySelector('#main-content h1')?.textContent ?? '';
+/** The message of the error page, if a route failed. */
+const routeError = () => document.querySelector('#route-error')?.textContent ?? '';
 const isRendered = () => (document.querySelector('#root')?.childElementCount ?? 0) > 0;
 const goTo = (route) => { location.hash = `#/${route}`; };
 const hasConsentDialog = () => document.querySelector('[role="dialog"] input[type="checkbox"]') !== null;
@@ -83,6 +86,8 @@ async function checkRoutes(inPage) {
     const previous = headings.at(-1);
     await inPage(goTo, route);
     headings.push(await until(`route ${route}`, async () => {
+      const failure = await inPage(routeError);
+      if (failure) throw new Error(`route ${route} failed: ${failure}`);
       const current = await inPage(heading);
       return current !== previous && current;
     }));

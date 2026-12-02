@@ -13,8 +13,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
-- *Internal:* development and CI run on Node 24, named once in `.node-version`. Node 22.22.2, 24.15 or 26 and newer
-  is required, as jsdom 30 and later need ([#345]).
+- *Internal:* development and CI run on Node 24, named once in `.node-version`. Required: Node 22 from 22.22.2, Node 24
+  from 24.15, or Node 26 and later, as jsdom 30 and later need; pnpm 11.29 enforces it ([#345]).
 
 ## [2.1.0-rc.2] - 2026-12-02
 

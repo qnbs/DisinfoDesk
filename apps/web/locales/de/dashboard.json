@@ -16,10 +16,14 @@
     "entries_other": "{{count}} Einträge",
     "version": "Version"
   },
-  "sphere": {
-    "title": "Katalog-Sphäre",
-    "label": "Der Katalog als drehende Kugel: {{count}} Punkte, einer pro Eintrag, gefärbt nach Gefahrenstufe. Ihre Lage bedeutet nichts.",
-    "note": "Ein Punkt pro Eintrag; seine Lage auf der Kugel bedeutet nichts. Farbe: die Gefahrenstufe, wie die Autoren der App sie eingestuft haben, ohne dokumentierte Methode."
+  "globe": {
+    "title": "Katalog-Globus",
+    "label": "Die Erde aus leuchtenden Landpunkten. {{located}} Katalogeinträge leuchten an den Orten, die ihre Texte nennen, Bögen verbinden verwandte Einträge, und {{orbiting}} Einträge ohne einen Ort kreisen im Orbit.",
+    "located": "{{count}} an genannten Orten",
+    "orbiting": "{{count}} im Orbit",
+    "places_one": "{{count}} im Katalog genannter Ort",
+    "places_other": "{{count}} im Katalog genannte Orte",
+    "note": "Land: Natural Earth (gemeinfrei). Ein Punkt markiert den Ort, den der Text des Eintrags selbst nennt, gerundet; Einträge ohne einen Ort kreisen im Orbit. Bögen verbinden Einträge, die der Katalog als verwandt führt. Farbe: die Gefahrenstufe, wie die Autoren der App sie eingestuft haben, ohne dokumentierte Methode."
   },
   "gauge": {
     "title": "Als schwer eingestuft",

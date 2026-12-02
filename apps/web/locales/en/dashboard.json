@@ -16,10 +16,14 @@
     "entries_other": "{{count}} entries",
     "version": "Version"
   },
-  "sphere": {
-    "title": "Catalog sphere",
-    "label": "The catalog as a turning sphere: {{count}} points, one per entry, coloured by danger level. Their places mean nothing.",
-    "note": "One point per entry; its place on the sphere means nothing. Colour: the danger level as the authors of the app classified it, without a documented method."
+  "globe": {
+    "title": "Catalog globe",
+    "label": "The Earth as glowing points of land. {{located}} catalog entries glow at the places their texts name, arcs join related entries, and {{orbiting}} entries without one place circle in orbit.",
+    "located": "{{count}} at named places",
+    "orbiting": "{{count}} in orbit",
+    "places_one": "{{count}} place named in the catalog",
+    "places_other": "{{count}} places named in the catalog",
+    "note": "Land: Natural Earth (public domain). A point marks the place that the entry's own text names, rounded; entries without one place circle in orbit. Arcs join entries that the catalog lists as related. Colour: the danger level as the authors of the app classified it, without a documented method."
   },
   "gauge": {
     "title": "Rated severe",

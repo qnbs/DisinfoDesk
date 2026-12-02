@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { Dashboard } from '@/components/Dashboard';
 import { TIERS, countTiers, tierName, tiersOf } from '@/components/dashboard/catalog';
+import { CATALOG_PLACES } from '@/data/places';
 import { APP_VERSION } from '@/config/appInfo';
 import de from '@/locales/de/dashboard.json';
 import en from '@/locales/en/dashboard.json';
@@ -63,18 +64,29 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
     expect(await strip.findByText(texts.status.stored)).toBeInTheDocument();
   });
 
-  it('colours the sphere by the levels of the data and counts the severe share from them', async () => {
+  it('colours the globe by the levels of the data and counts the severe share from them', async () => {
     await show(language);
     const theories = getStaticTheories(language);
     const tiers = tiersOf(theories);
     expect(tiers).toHaveLength(theories.length);
     const counts = countTiers(tiers);
-    const legend = section(texts.sphere.title);
+    const legend = section(texts.globe.title);
     for (const tier of TIERS) {
       expect(legend.getByText(tierName(tier, language)).nextElementSibling?.textContent).toBe(String(counts[tier]));
     }
     const share = Math.round(((counts.high + counts.extreme) / tiers.length) * 100);
     expect(section(texts.gauge.title).getByText(`${share} %`)).toBeInTheDocument();
+  });
+
+  it('places on the globe only the entries whose text names a place, and links each of them', async () => {
+    await show(language);
+    const located = Object.keys(CATALOG_PLACES).sort();
+    const links = section(texts.globe.title).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href')).sort()).toEqual(located.map((id) => `/archive/${id}`).sort());
+    for (const link of links) {
+      const id = link.getAttribute('href')?.replace('/archive/', '') ?? '';
+      expect(link).toHaveTextContent(CATALOG_PLACES[id].name[language]);
+    }
   });
 
   it('counts entries and references from the data, and says that nothing is reviewed', async () => {

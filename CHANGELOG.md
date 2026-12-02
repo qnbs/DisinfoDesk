@@ -13,9 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
-- The first start opens with the intro console again, "DisinfoDesk OS // Boot". Its lines report what the app can do
-  in this browser (secure context, local vault, encryption, the archive with its real count, the AI uplink on demand)
-  instead of invented system values. A button or Escape skips it; with reduced motion it shows all lines at once. The
+- The first start opens with the intro console again, "DisinfoDesk OS // Boot". Its lines report the state of this
+  browser (secure context, whether IndexedDB and Web Crypto are available, the archive with its real count, the AI
+  uplink on demand) instead of invented system values. A button or Escape skips it; with reduced motion it shows all lines at once. The
   consent that follows takes the look of the console and still cannot be skipped ([#350]).
 - The Generator carries its skull again in the navigation; it rattles when its link is pointed at or focused, unless
   motion is reduced ([#349]).

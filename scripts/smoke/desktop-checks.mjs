@@ -56,7 +56,7 @@ const onboardingStep = () => {
     return 'checkbox';
   }
   // The intro console of the first start offers a skip; with reduced motion it does not continue by itself.
-  const label = /weiter|next|start|los|begin|init|verstanden|got it|überspringen|skip/i;
+  const label = /weiter|next|continue|start|los|begin|init|verstanden|got it|überspringen|skip/i;
   const button = [...dialog.querySelectorAll('button')].find((el) => !el.disabled && label.test(el.textContent));
   button?.click();
   return button ? 'button' : 'waiting';

@@ -28,7 +28,7 @@ export async function dismissOnboarding(page: Page): Promise<void> {
 
     const actionBtn = dialog
       .locator('button')
-      .filter({ hasText: /weiter|next|start|los|begin|überspringen|skip|init/i })
+      .filter({ hasText: /weiter|next|continue|start|los|begin|überspringen|skip|init/i })
       .first();
     if (await actionBtn.isVisible().catch(() => false)) {
       await actionBtn.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});

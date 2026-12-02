@@ -132,6 +132,20 @@ const EmptyNarratives: React.FC<{ onReset: () => void }> = ({ onReset }) => {
   );
 };
 
+type SelectedTier = '' | 'extreme' | 'high';
+
+function tierFromLevel(value: string, extremeLevel: string, highLevel: string): SelectedTier {
+  if (value === extremeLevel) return 'extreme';
+  if (value === highLevel) return 'high';
+  return '';
+}
+
+function levelFromTier(tier: SelectedTier, extremeLevel: string, highLevel: string): string {
+  if (tier === 'extreme') return extremeLevel;
+  if (tier === 'high') return highLevel;
+  return '';
+}
+
 /**
  * Consequential narratives console (#379).
  * Uses only real catalog fields and integer counts, sorted alphabetically by title (no invented ranking or scores).
@@ -140,8 +154,8 @@ export const DangerousNarratives: React.FC = () => {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const theories = useAppSelector(selectAllTheories);
-  const [level, setLevel] = useState('');
-  const [category, setCategory] = useState('');
+  const [tier, setTier] = useState<SelectedTier>('');
+  const [categorySelection, setCategorySelection] = useState<{ language: Language; value: string } | null>(null);
   const [search, setSearch] = useState('');
   const levels = LEVELS[language];
   const [extremeLevel, highLevel] = levels;
@@ -153,9 +167,12 @@ export const DangerousNarratives: React.FC = () => {
       .sort((a, b) => compare(a.title, b.title));
   }, [theories, levels, language]);
 
-  const activeLevel = levels.includes(level) ? level : '';
+  const activeLevel = levelFromTier(tier, extremeLevel, highLevel);
   const categories = useMemo(() => buildCategoryBuckets(consequential, language), [consequential, language]);
-  const activeCategory = categories.some((bucket) => bucket.category === category) ? category : '';
+  const activeCategory =
+    categorySelection?.language === language && categories.some((bucket) => bucket.category === categorySelection.value)
+      ? categorySelection.value
+      : '';
   const normalizedQuery = search.trim().toLowerCase();
 
   const entries = useMemo(
@@ -168,9 +185,11 @@ export const DangerousNarratives: React.FC = () => {
     [consequential, extremeLevel],
   );
   const hasFilters = Boolean(activeLevel || activeCategory || normalizedQuery);
+  const selectLevel = (value: string) => setTier(tierFromLevel(value, extremeLevel, highLevel));
+  const selectCategory = (value: string) => setCategorySelection(value ? { language, value } : null);
   const resetFilters = () => {
-    setLevel('');
-    setCategory('');
+    setTier('');
+    setCategorySelection(null);
     setSearch('');
   };
 
@@ -194,10 +213,10 @@ export const DangerousNarratives: React.FC = () => {
           extremeLevel={extremeLevel}
           highLevel={highLevel}
           activeLevel={activeLevel}
-          onSelectLevel={setLevel}
+          onSelectLevel={selectLevel}
           categories={categories}
           activeCategory={activeCategory}
-          onSelectCategory={setCategory}
+          onSelectCategory={selectCategory}
         />
 
         <FilterToolbar
@@ -205,7 +224,7 @@ export const DangerousNarratives: React.FC = () => {
           onSearchChange={setSearch}
           activeLevel={activeLevel}
           levels={levels}
-          onLevelChange={setLevel}
+          onLevelChange={selectLevel}
           resultCount={entries.length}
           hasFilters={hasFilters}
           onReset={resetFilters}

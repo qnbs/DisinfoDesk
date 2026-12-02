@@ -30,6 +30,8 @@ packages were checked. Entries describe what a change does for users; purely int
   data: interactive tier count tiles, a clickable category distribution breakdown, keyword search, and tier-coloured
   dossier cards with origin years, tags and linked-entry counts, while keeping the methodology notice, alphabetical
   ordering and outcome-open AI prompts unchanged ([#413]).
+- The Archive uses the scroll icon across the navigation bar, mobile bottom bar, command deck and page header, keeping
+  its route, title and the five mobile destinations unchanged ([#412]).
 - The Generator's output side is a printer bay: before anything is fabricated, the chosen artifact peeks out of a lit
   slot as a silhouette (the memo with its stamp, the forum thread, the tabloid's masthead) with the chosen subject as
   its headline, and a fabrication order reads out the four choices; both change with every choice. The finished text
@@ -356,4 +358,5 @@ commits is open ([#293]).
 [#390]: https://github.com/qnbs/DisinfoDesk/pull/390
 [#399]: https://github.com/qnbs/DisinfoDesk/pull/399
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
+[#412]: https://github.com/qnbs/DisinfoDesk/pull/412
 [#413]: https://github.com/qnbs/DisinfoDesk/pull/413

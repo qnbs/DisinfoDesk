@@ -1,6 +1,6 @@
 /** A list with a stated limit instead of a staged control room (#305, F-09). */
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -102,5 +102,37 @@ describe.each([['de', de], ['en', en]] as const)('narratives (%s)', (language, t
     expect(screen.getByText(texts.emptyTitle)).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: texts.resetFilters })[0]);
     expect(titles()).toEqual(expected(HIGH, EXTREME));
+  });
+});
+
+describe('language switching on consequential narratives', () => {
+  it('translates the selected tier across DE and EN instead of hiding and resurfacing a stale filter', async () => {
+    await show('de');
+    fireEvent.change(screen.getByRole('combobox', { name: de.filter }), { target: { value: DangerLevel.EXTREME } });
+    const expectedDe = getStaticTheories('de')
+      .filter(({ dangerLevel }) => dangerLevel === DangerLevel.EXTREME)
+      .map(({ title }) => title)
+      .sort(new Intl.Collator('de').compare);
+    expect(titles()).toEqual(expectedDe);
+
+    // Switch to English: the Extreme tier stays active in English rather than disappearing silently
+    await act(async () => {
+      await i18n.changeLanguage('en');
+      store.dispatch(setLanguage('en'));
+    });
+    const expectedEn = getStaticTheories('en')
+      .filter(({ dangerLevel }) => dangerLevel === DangerLevelEn.EXTREME)
+      .map(({ title }) => title)
+      .sort(new Intl.Collator('en').compare);
+    expect(screen.getByRole('combobox', { name: en.filter })).toHaveValue(DangerLevelEn.EXTREME);
+    expect(titles()).toEqual(expectedEn);
+
+    // Clearing in English keeps it cleared when switching back to German
+    fireEvent.change(screen.getByRole('combobox', { name: en.filter }), { target: { value: '' } });
+    await act(async () => {
+      await i18n.changeLanguage('de');
+      store.dispatch(setLanguage('de'));
+    });
+    expect(screen.getByRole('combobox', { name: de.filter })).toHaveValue('');
   });
 });

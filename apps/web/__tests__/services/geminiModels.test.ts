@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { generateContent, createChat, connect } = vi.hoisted(() => ({ generateContent: vi.fn(), createChat: vi.fn(), connect: vi.fn() }));
+const { generateContent, createChat, connect, created } = vi.hoisted(() => ({ generateContent: vi.fn(), createChat: vi.fn(), connect: vi.fn(), created: vi.fn() }));
 vi.mock('@google/genai', async (original) => ({
   ...(await original<typeof import('@google/genai')>()),
   GoogleGenAI: class {
+    constructor(options: unknown) {
+      created(options);
+    }
     models = { generateContent };
     chats = { create: createChat };
     live = { connect };
@@ -165,3 +168,14 @@ describe('answers that are not complete', () => {
   });
 });
 
+describe('client', () => {
+  // SDK 3 changed the default to v1, which serves neither the Live API nor preview models.
+  it('uses the API version that the models and the Live API need, for every call', async () => {
+    created.mockClear();
+    generateContent.mockResolvedValue(reply({}));
+    await calls.tags().catch(() => undefined);
+    await chat();
+    expect(created.mock.calls.length).toBeGreaterThan(0);
+    for (const [options] of created.mock.calls) expect(options).toEqual({ apiKey: 'test-key', apiVersion: 'v1beta' });
+  });
+});

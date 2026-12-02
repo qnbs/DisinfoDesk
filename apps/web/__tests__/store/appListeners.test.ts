@@ -7,7 +7,7 @@ import satireReducer from '../../store/slices/satireSlice';
 import { listenerMiddleware } from '../../store/middleware/appListeners';
 import { toggleFavorite } from '../../store/slices/theoriesSlice';
 import { setParams } from '../../store/slices/simulationSlice';
-import { generateAndSaveSatire } from '../../store/slices/satireSlice';
+import { generateSatire } from '../../store/slices/satireSlice';
 import { THEORIES_DE_FULL } from '../../constants';
 
 const theoryId = THEORIES_DE_FULL[0]!.id;
@@ -85,10 +85,10 @@ describe('appListeners', () => {
 
   it('logs satire generation success', async () => {
     const store = createListenerStore();
-    store.dispatch(generateAndSaveSatire.fulfilled(
+    store.dispatch(generateSatire.fulfilled(
       { title: 'Test Narrative', content: 'Satire body' },
       '',
-      { language: 'de', options: {} },
+      { language: 'de', options: {}, format: 'LEAK' },
     ));
     await flushListeners();
 

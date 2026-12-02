@@ -1,0 +1,196 @@
+/** The Generator runs from keyboard and touch, says what it waits for, shows failures, keeps its format (#371, #373). */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
+import i18n from '@/i18n/init';
+import { SatireGenerator } from '@/components/SatireGenerator';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import en from '@/locales/en/satire.json';
+import enCommon from '@/locales/en/common.json';
+import satireReducer, { type SatireState } from '@/store/slices/satireSlice';
+import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
+import uiReducer from '@/store/slices/uiSlice';
+
+const generate = vi.hoisted(() => vi.fn());
+const saveSatire = vi.hoisted(() => vi.fn());
+vi.mock('@/services/aiOrchestrationService', () => ({ generateSatireRouted: generate, aiConfigFromSettings: () => ({ provider: 'gemini' }) }));
+vi.mock('@/services/dbService', () => ({ dbService: { saveSatire } }));
+
+function show(preloadedSatire?: Partial<SatireState>) {
+  const store = configureStore({
+    reducer: { settings: settingsReducer, satire: satireReducer, ui: uiReducer },
+    ...(preloadedSatire
+      ? {
+          preloadedState: {
+            satire: {
+              data: null,
+              status: 'idle' as const,
+              error: null,
+              requestId: null,
+              format: null,
+              params: null,
+              ...preloadedSatire,
+            },
+          },
+        }
+      : {}),
+  });
+  store.dispatch(setLanguage('en'));
+  render(
+    <Provider store={store}>
+      <LanguageProvider>
+        <ToastProvider>
+          <MemoryRouter><SatireGenerator /></MemoryRouter>
+        </ToastProvider>
+      </LanguageProvider>
+    </Provider>,
+  );
+  return store;
+}
+const fabricate = () => screen.getByRole('button', { name: en.ui.initiateFabrication });
+const format = (name: string) => screen.getByRole('button', { name });
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en');
+  generate.mockReset();
+  saveSatire.mockReset().mockResolvedValue(undefined);
+});
+afterEach(cleanup);
+
+describe('Generator', () => {
+  it('runs without any pointer movement, once at a time, and names the provider it waits for', async () => {
+    let answer: (value: { title: string; content: string }) => void = () => undefined;
+    generate.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    show();
+    expect(fabricate()).toBeEnabled();
+    fireEvent.click(fabricate());
+    expect(await screen.findByText(/Waiting for the answer of Google Gemini/)).toBeInTheDocument();
+    expect(fabricate()).toBeDisabled();
+    fireEvent.click(fabricate());
+    expect(generate).toHaveBeenCalledTimes(1);
+    await act(async () => answer({ title: 'Cats Run The Cloud', content: 'A leaked memo.' }));
+    expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
+  });
+
+  it('shows a failure with its reason and a way to try again', async () => {
+    generate.mockRejectedValueOnce(new Error('MISSING_GEMINI_API_KEY'));
+    show();
+    fireEvent.click(fabricate());
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(en.ui.failed);
+    expect(alert).toHaveTextContent('MISSING_GEMINI_API_KEY');
+    generate.mockResolvedValueOnce({ title: 'Second Try', content: 'Body' });
+    fireEvent.click(screen.getByRole('button', { name: en.ui.retry }));
+    expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
+  });
+
+  it('shows every subject and marks the chosen one for assistive technology', () => {
+    show();
+    for (const id of Object.keys(en.subjects)) expect(screen.getByRole('button', { name: new RegExp(en.subjects[id as keyof typeof en.subjects]) })).toBeVisible();
+    expect(screen.getByRole('button', { name: new RegExp(en.subjects.CATS) })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('saves the immutable parameters from generation time even after all controls change', async () => {
+    generate.mockResolvedValue({ title: 'Socks Are Watching', content: 'Body' });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.SOCKS) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.BIO.label) }));
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '91' } });
+    fireEvent.click(format(en.formats.forum));
+    fireEvent.click(fabricate());
+    await screen.findByText(en.ui.fabricationComplete);
+    expect(screen.getByText('TruthSeeker_99')).toBeInTheDocument();
+
+    // Change every control after generation; neither rendered format nor saved metadata may drift.
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.TIME) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.GOV.label) }));
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '12' } });
+    fireEvent.click(format(en.formats.article));
+    expect(format(en.formats.article)).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('THE DAILY TRUTH')).toBeNull();
+    expect(screen.getByText('TruthSeeker_99')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: en.saveVault }));
+    expect(await screen.findByText(en.ui.saved)).toBeInTheDocument();
+    expect(saveSatire).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Socks Are Watching',
+      params: { subject: 'SOCKS', archetype: 'BIO', paranoia: 91, format: 'FORUM' },
+    }));
+  });
+
+  it('renders rehydrated FORUM and ARTICLE results in their persisted format after reload', async () => {
+    show({
+      data: { title: 'Tabloid Headline', content: 'Front page copy.' },
+      format: 'ARTICLE',
+      params: { subject: 'CLOUDS', archetype: 'ANCIENT', paranoia: 42, format: 'ARTICLE' },
+    });
+    expect(screen.getByText('THE DAILY TRUTH')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: en.saveVault }));
+    expect(await screen.findByText(en.ui.saved)).toBeInTheDocument();
+    expect(saveSatire).toHaveBeenCalledWith(expect.objectContaining({
+      params: { subject: 'CLOUDS', archetype: 'ANCIENT', paranoia: 42, format: 'ARTICLE' },
+    }));
+
+    cleanup();
+    show({
+      data: { title: 'Forum Thread', content: 'Late night post.' },
+      format: 'FORUM',
+      params: { subject: 'OFFICE', archetype: 'GOV', paranoia: 64, format: 'FORUM' },
+    });
+    expect(screen.getByText('TruthSeeker_99')).toBeInTheDocument();
+  });
+
+  it('exposes failed regeneration above retained previous output and distinguishes it from success', async () => {
+    generate.mockResolvedValueOnce({ title: 'First Artifact', content: 'Original text.' });
+    show();
+    fireEvent.click(fabricate());
+    await screen.findByText(en.ui.fabricationComplete);
+
+    // Change controls and fail regeneration
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.MATH) }));
+    fireEvent.click(format(en.formats.article));
+    generate.mockRejectedValueOnce(new Error('PROVIDER_TIMEOUT'));
+    fireEvent.click(fabricate());
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(en.ui.failed);
+    expect(alert).toHaveTextContent('PROVIDER_TIMEOUT');
+    expect(screen.getByText(en.ui.retainedPrevious)).toBeInTheDocument();
+    expect(screen.queryByText(en.ui.fabricationComplete)).toBeNull();
+
+    // Saving the retained artifact still saves the first artifact's snapshot
+    fireEvent.click(screen.getByRole('button', { name: en.saveVault }));
+    expect(await screen.findByText(en.ui.saved)).toBeInTheDocument();
+    expect(saveSatire).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'First Artifact',
+      params: { subject: 'CATS', archetype: 'CYBER', paranoia: 75, format: 'LEAK' },
+    }));
+
+    // Retrying succeeds and restores the complete state with the new format
+    generate.mockResolvedValueOnce({ title: 'Recovered Article', content: 'Fresh ink.' });
+    fireEvent.click(screen.getByRole('button', { name: en.ui.retry }));
+    expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
+    expect(screen.queryByText(en.ui.failed)).toBeNull();
+    expect(screen.queryByText(en.ui.retainedPrevious)).toBeNull();
+    expect(screen.getByText('THE DAILY TRUTH')).toBeInTheDocument();
+  });
+
+  it('cancels an in-flight generation and drops its stale completion', async () => {
+    let settle: (value: { title: string; content: string }) => void = () => undefined;
+    generate.mockReturnValueOnce(new Promise((resolve) => { settle = resolve; }));
+    show();
+    fireEvent.click(fabricate());
+    expect(await screen.findByText(/Waiting for the answer/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: enCommon.cancel }));
+    expect(screen.queryByText(/Waiting for the answer/)).toBeNull();
+    expect(fabricate()).toBeEnabled();
+
+    await act(async () => settle({ title: 'Stale Ghost', content: 'Should never render.' }));
+    expect(screen.queryByText(en.ui.fabricationComplete)).toBeNull();
+    expect(screen.getByText(en.ui.outputBufferEmpty)).toBeInTheDocument();
+  });
+});

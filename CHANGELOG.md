@@ -18,8 +18,11 @@ packages were checked. Entries describe what a change does for users; purely int
   2013) and Tunguska (Chyba, Thomas and Zahnle in Nature, 1993). The theory page lists them under "Sources and further
   reading" with their kind, what each documents and the day it was read ([#370]).
 - The Author Library shows living people again, one checked profile at a time: David Icke, Graham Hancock, Alex Jones,
-  Bob Lazar and Andrew Wakefield. Every fact was checked against at least two sources on different sites, which the
-  profile lists with the date of the check; the page says that no specialist has reviewed it yet ([#363]).
+  Bob Lazar and Andrew Wakefield. Each profile was checked against two sources on different sites, which it lists with
+  the date of the check, and every statement in it is found in at least one of them; the page says that no specialist
+  has reviewed it yet ([#363]).
+- Four more living people, with the same rule (two sources on different sites per profile, every statement in at
+  least one of them): Jacques Vallée, Whitley Strieber, Judy Mikovits and Daniele Ganser ([#369]).
 
 ### Changed
 
@@ -45,6 +48,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- The Generator works with keyboard and touch: it no longer waits for mouse movement to fill an entropy bar, which
+  never fed the result. The field is the skull's reactor now, play that changes nothing. While the provider writes, the
+  log tells its jokes in both languages, names the provider it waits for, and lets you cancel. Failures (including
+  failed regenerations) show their reason and a retry while marking any retained previous artifact; a second click no
+  longer sends a second request; reset or cancel drops a late answer; finished artifacts persist their format and
+  generation parameters across reloads and save those exact parameters under collision-resistant Vault IDs ([#399]).
 - Erich von Däniken died in January 2026; his profile is no longer listed as a living person's, and it now names
   his 1970 conviction for fraud and his sources. Andrew Wakefield was born in 1956, not 1957 ([#363]).
 - The archive reads its entries' danger levels again: "Active threats" and every card looked for the words "High" and
@@ -334,5 +343,7 @@ commits is open ([#293]).
 [#363]: https://github.com/qnbs/DisinfoDesk/pull/363
 [#365]: https://github.com/qnbs/DisinfoDesk/pull/365
 [#366]: https://github.com/qnbs/DisinfoDesk/pull/366
+[#369]: https://github.com/qnbs/DisinfoDesk/pull/369
 [#370]: https://github.com/qnbs/DisinfoDesk/pull/370
 [#390]: https://github.com/qnbs/DisinfoDesk/pull/390
+[#399]: https://github.com/qnbs/DisinfoDesk/pull/399

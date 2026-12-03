@@ -134,11 +134,29 @@ jobs:
           path: ./apps/web/dist
 
   # ════════════════════════════════════════════════════════════════════════════
+  # MAIN RELEASE GATES: E2E and Desktop smoke must pass before publishing
+  # (PRs run e2e.yml and tauri-smoke.yml directly to preserve ruleset check names.)
+  # ════════════════════════════════════════════════════════════════════════════
+  e2e-main:
+    name: E2E (release gate)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/e2e.yml
+
+  tauri-smoke-main:
+    name: Tauri Smoke (release gate)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tauri-smoke.yml
+
+  # ════════════════════════════════════════════════════════════════════════════
   # DOCKER JOB: Build & Push container image
   # ════════════════════════════════════════════════════════════════════════════
   docker:
     name: Docker Build & Push
-    needs: ci
+    needs: [ci, e2e-main, tauri-smoke-main]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -255,7 +273,7 @@ jobs:
   # ════════════════════════════════════════════════════════════════════════════
   deploy:
     name: Deploy to GitHub Pages
-    needs: ci
+    needs: [ci, e2e-main, tauri-smoke-main]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

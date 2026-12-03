@@ -56,30 +56,35 @@ interface Menu {
   isOpen: boolean;
   toggle: () => void;
   close: () => void;
+  /** Closes the sheet and restores focus to the invoking Menu button. */
+  dismiss: () => void;
   /** The button that opens it. */
   button: RefObject<HTMLButtonElement | null>;
 }
 
 /**
- * A menu that Escape, or any other page, closes. After Escape the focus returns to the button, because the
- * menu is hidden then.
+ * A menu that Escape, or any other page, closes. After Escape or explicit dismissal the focus
+ * returns to the invoking button, because the sheet is hidden then.
  */
 export function useMenu(pathname: string): Menu {
   const button = useRef<HTMLButtonElement>(null);
   const [openAt, setOpenAt] = useState<string | null>(null);
   const isOpen = openAt === pathname;
   const close = useCallback(() => setOpenAt(null), []);
+  const dismiss = useCallback(() => {
+    setOpenAt(null);
+    button.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = ({ key }: KeyboardEvent) => {
       if (key !== 'Escape') return;
-      close();
-      button.current?.focus();
+      dismiss();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, close]);
+  }, [isOpen, dismiss]);
 
-  return { isOpen, toggle: () => setOpenAt(isOpen ? null : pathname), close, button };
+  return { isOpen, toggle: () => setOpenAt(isOpen ? null : pathname), close, dismiss, button };
 }

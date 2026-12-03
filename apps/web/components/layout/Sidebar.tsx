@@ -65,22 +65,18 @@ const NavItem: React.FC<NavItemProps> = ({ page, path, Icon, onNavigate }) => {
 };
 
 interface SidebarProps {
-  isOpen: boolean;
-  onNavigate: () => void;
+  readonly onNavigate: () => void;
   /** Only while the browser offers to install the app. */
-  onInstall: (() => void) | null;
+  readonly onInstall: (() => void) | null;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onNavigate, onInstall }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall }) => {
   const { t } = useTranslation();
   return (
     <nav
       id="nav-sidebar"
       aria-label={t('layout.mainNavigation')}
-      className={cn(
-        'fixed inset-y-0 left-0 z-50 w-70 flex-col border-r border-slate-800/70 bg-mystic-dark/80 pt-14 backdrop-blur-xl md:relative md:flex md:w-64 md:pt-0',
-        isOpen ? 'flex' : 'hidden',
-      )}
+      className="relative hidden w-64 shrink-0 flex-col border-r border-slate-800/70 bg-mystic-dark/80 backdrop-blur-xl md:flex"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-accent-cyan/25 to-transparent" />
       <Brand />

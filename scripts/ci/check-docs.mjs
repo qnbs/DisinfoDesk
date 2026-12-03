@@ -144,6 +144,54 @@ function assertionLimit(assertions, key) {
 }
 
 /**
+ * @param {string} kind
+ * @param {string} name
+ * @param {string} expectedLabel
+ * @param {number | undefined} actual
+ * @returns {string}
+ */
+function formatBudgetError(kind, name, expectedLabel, actual) {
+  if (actual === undefined) {
+    return `Missing or disabled Lighthouse assertion for ${kind} "${name}" (${expectedLabel})`;
+  }
+  return `Budget drift for ${kind} "${name}": ${expectedLabel}, lighthouserc.json=${actual}`;
+}
+
+/**
+ * @param {Array<{ metric: string; budget: number }>} timings
+ * @param {Record<string, unknown>} assertions
+ * @returns {string[]}
+ */
+function checkTimingBudgets(timings, assertions) {
+  const errors = [];
+  for (const { metric, budget } of timings) {
+    const actual = assertionLimit(assertions, metric);
+    if (actual !== budget) {
+      errors.push(formatBudgetError('timing', metric, `budget.json=${budget}`, actual));
+    }
+  }
+  return errors;
+}
+
+/**
+ * @param {Array<{ resourceType: string; budget: number }>} resources
+ * @param {Record<string, unknown>} assertions
+ * @returns {string[]}
+ */
+function checkResourceBudgets(resources, assertions) {
+  const errors = [];
+  for (const { resourceType, budget } of resources) {
+    const expected = budget * 1000;
+    const actual = assertionLimit(assertions, `resource-summary:${resourceType}:size`);
+    const mustExist = SYNCED_LHCI_RESOURCES.has(resourceType);
+    if ((mustExist && actual === undefined) || (actual !== undefined && actual !== expected)) {
+      errors.push(formatBudgetError('resource', resourceType, `budget.json=${budget}KB (${expected}B)`, actual));
+    }
+  }
+  return errors;
+}
+
+/**
  * @param {Array<{ timings?: Array<{ metric: string; budget: number }>; resourceSizes?: Array<{ resourceType: string; budget: number }> }>} budgetEntries
  * @param {{ ci?: { assert?: { assertions?: Record<string, unknown> } } }} lhci
  * @returns {string[]}
@@ -151,34 +199,10 @@ function assertionLimit(assertions, key) {
 function checkLighthouseBudgets(budgetEntries, lhci) {
   const assertions = lhci?.ci?.assert?.assertions ?? {};
   const budget = budgetEntries[0];
-  const timingErrors = (budget?.timings ?? [])
-    .map((t) => ({ metric: t.metric, expected: t.budget, actual: assertionLimit(assertions, t.metric) }))
-    .filter(({ expected, actual }) => actual === undefined || actual !== expected)
-    .map(({ metric, expected, actual }) =>
-      actual === undefined
-        ? `Missing or disabled Lighthouse assertion for timing "${metric}" (budget.json=${expected})`
-        : `Budget drift for timing "${metric}": budget.json=${expected}, lighthouserc.json=${actual}`,
-    );
-
-  const resourceErrors = (budget?.resourceSizes ?? [])
-    .map((r) => ({
-      type: r.resourceType,
-      budgetKb: r.budget,
-      expected: r.budget * 1000,
-      actual: assertionLimit(assertions, `resource-summary:${r.resourceType}:size`),
-    }))
-    .filter(({ type, expected, actual }) =>
-      SYNCED_LHCI_RESOURCES.has(type)
-        ? actual === undefined || actual !== expected
-        : actual !== undefined && actual !== expected,
-    )
-    .map(({ type, budgetKb, expected, actual }) =>
-      actual === undefined
-        ? `Missing or disabled Lighthouse assertion for resource "${type}" (budget.json=${budgetKb}KB / ${expected}B)`
-        : `Budget drift for resource "${type}": budget.json=${budgetKb}KB (${expected}B), lighthouserc.json=${actual}B`,
-    );
-
-  return [...timingErrors, ...resourceErrors];
+  return [
+    ...checkTimingBudgets(budget?.timings ?? [], assertions),
+    ...checkResourceBudgets(budget?.resourceSizes ?? [], assertions),
+  ];
 }
 
 /**

@@ -408,9 +408,11 @@ const FAQView: React.FC = () => {
     <div className="animate-fade-in space-y-3 max-w-3xl mx-auto">
       {data.faq.map((item, idx) => (
         <div key={idx} className={`bg-slate-900/50 border rounded-xl overflow-hidden transition-all duration-300 ${expandedFAQ === idx ? 'border-accent-cyan/50 bg-slate-900 shadow-[0_0_20px_rgba(6,182,212,0.1)]' : 'border-slate-800 hover:border-slate-700'}`}>
-          <button 
+          <button
             onClick={() => toggleFAQ(idx)}
-            className="w-full flex justify-between items-center p-5 text-left focus:outline-none group"
+            aria-expanded={expandedFAQ === idx}
+            aria-controls={`faq-answer-${idx}`}
+            className="w-full flex justify-between items-center p-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan group"
           >
             <div className="flex items-center gap-3">
                 <div className={`w-1.5 h-1.5 rounded-full ${expandedFAQ === idx ? 'bg-accent-cyan shadow-[0_0_5px_cyan]' : 'bg-slate-600'}`}></div>
@@ -425,13 +427,19 @@ const FAQView: React.FC = () => {
             </div>
           </button>
           
-          <div className={`
-            overflow-hidden transition-all duration-300 ease-in-out
-            ${expandedFAQ === idx ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}
+          {/* Animating grid rows from 0fr to 1fr opens the panel to the answer's own height, so no answer is cut off. */}
+          <div
+            id={`faq-answer-${idx}`}
+            aria-hidden={expandedFAQ !== idx}
+            className={`
+            grid transition-all duration-300 ease-in-out
+            ${expandedFAQ === idx ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}
           `}>
-             <div className="p-5 pt-0 text-sm text-slate-400 leading-relaxed border-t border-slate-800/50 mt-2 font-medium pl-9">
-               {item.a}
-             </div>
+            <div className="overflow-hidden">
+              <div className="p-5 pt-0 text-sm text-slate-400 leading-relaxed border-t border-slate-800/50 mt-2 font-medium pl-9">
+                {item.a}
+              </div>
+            </div>
           </div>
         </div>
       ))}

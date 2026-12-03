@@ -12,15 +12,16 @@ We pledge to act and interact in ways that contribute to an open, welcoming, div
 
 DisinfoDesk catalogs disinformation, conspiracy theories, and dangerous narratives. Discussion of how to *describe* such material accurately is part of the work. Promoting or amplifying the underlying claims as true, however, is out of scope and will be treated as a Code of Conduct violation.
 
-The dataset style guide ([`data/STYLE_GUIDE.md`](data/STYLE_GUIDE.md)) extends this Code of Conduct into editorial territory: contributions must describe claims and their evidence base without ad-hominem framing of believers and without amplifying targeted hostility against any group.
+The [dataset style guide](apps/web/data/STYLE_GUIDE.md) extends this Code of Conduct into editorial territory: contributions must describe claims and their evidence base without ad-hominem framing of believers and without amplifying targeted hostility against any group.
 
 ## Reporting
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the project maintainer:
+Use the private **Report content** option for abusive, harassing or otherwise unacceptable behavior.
+Choose **Report to repository admins** when available, or report abuse to GitHub Support through
+its private form. [GitHub reporting instructions](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam)
 
-**Contact:** 155236708+qnbs@users.noreply.github.com
-
-All complaints will be reviewed and investigated promptly and fairly. The maintainer is obligated to respect the privacy and security of the reporter.
+The maintainer reviews complaints received promptly and fairly and respects the privacy and
+security of the reporter. Keep sensitive details in the private report.
 
 ## Enforcement Guidelines
 

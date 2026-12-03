@@ -1,344 +1,302 @@
 <!-- markdownlint-disable MD033 MD041 -->
-<!-- MD033/MD041: Absichtlich HTML-Banner und ASCII-Header vor der ersten Markdown-Überschrift -->
+<!-- MD033/MD041: the banner and the badge rows are HTML, before the first heading. -->
 
 <div align="center">
 <pre>
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-░ ╔════════════════════════════════════════════════════════════════════════════════╗ ░
-░ ║ ░▒▓█  D I S I N F O D E S K  ·  M E D I A  L I T E R A C Y  H U B  █▓▒░    ║ ░
-░ ╚════════════════════════════════════════════════════════════════════════════════╝ ░
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░ ╔══════════════════════════════════════════════════════════════════════════════╗ ░
+░ ║ ░▒▓█   D I S I N F O D E S K   //   N A R R A T I V E   I N T E L L I G E N C E ║ ░
+░ ╚══════════════════════════════════════════════════════════════════════════════╝ ░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 </pre>
-</div>
 
-<p align="center">
-  <a href="#-english">🇬🇧 English</a> · <a href="#-deutsch">🇩🇪 Deutsch</a>
+<strong>A local-first research console for conspiracy narratives, disinformation and media literacy.</strong>
+
+Trace a claim through history, culture and evidence. Explore how it spreads, then see the same tricks of framing at work in a fictional artifact from the Generator.
+
+<p>
+  <a href="https://qnbs.github.io/DisinfoDesk/"><img src="https://img.shields.io/badge/▶_Open-the_live_app-00e5ff?style=for-the-badge" alt="Open the live app"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2"><img src="https://img.shields.io/badge/Desktop-2.1.0--rc.2_prerelease-a78bfa?style=for-the-badge" alt="Desktop prerelease 2.1.0-rc.2"></a>
+  <a href="https://deepwiki.com/qnbs/DisinfoDesk"><img src="https://img.shields.io/badge/Ask-DeepWiki-1f6feb" alt="Ask DeepWiki"></a>
 </p>
 
-<p align="center">
+<p>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="CI/CD"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="CodeQL"></a>
   <a href="https://app.codecov.io/gh/qnbs/DisinfoDesk"><img src="https://codecov.io/gh/qnbs/DisinfoDesk/branch/main/graph/badge.svg" alt="Coverage (Codecov)"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/blob/main/LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=00e5ff&style=flat-square" alt="MIT"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/releases"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?include_prereleases&style=flat-square&color=00e5ff" alt="Release"></a>
-  <img src="https://img.shields.io/badge/pnpm-11-f69220?style=flat-square&logo=pnpm" alt="pnpm 11">
-  <img src="https://img.shields.io/badge/React-19-00d8ff?style=flat-square&logo=react" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square&logo=typescript" alt="TypeScript 6.0">
-  <img src="https://img.shields.io/badge/Vite-8.x-646cff?style=flat-square&logo=vite" alt="Vite 8.x">
-  <img src="https://img.shields.io/badge/Tailwind-4.x-06b6d4?style=flat-square&logo=tailwindcss" alt="Tailwind 4.x">
-  <img src="https://img.shields.io/badge/PWA-Offline--Ready-ff6f00?style=flat-square" alt="PWA">
-  <img src="https://img.shields.io/badge/Tauri-Desktop-24c8db?style=flat-square&logo=tauri" alt="Tauri">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=06b6d4&style=flat-square" alt="MIT licence"></a>
 </p>
+</div>
 
-<p align="center">
-  <a href="https://qnbs.github.io/DisinfoDesk/"><img src="https://img.shields.io/badge/▶_Try_it_now-Live_Demo-00e5ff?style=for-the-badge" alt="Try it now"></a>
-</p>
+# DisinfoDesk
 
----
+> **In development.** GitHub Pages serves a pre-release preview: the production build of `main`, published after the [deployment workflow](https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml) succeeds. Desktop downloads are built from tags. Use the unsigned [2.1.0-rc.2 prerelease](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2) for desktop testing. The desktop builds in 2.0.2, currently marked *Latest*, are defective. [Stable release work](https://github.com/qnbs/DisinfoDesk/issues/241)
 
-# 🇬🇧 English
+![Situation Report with the catalog globe, editorial tier gauge, category bars and desktop navigation](docs/assets/readme/situation-report.webp)
 
-## What is DisinfoDesk?
+*The Situation Report on [Pages commit `b2f71c2`](https://github.com/qnbs/DisinfoDesk/commit/b2f71c2cdc02dfa8236e523897bbd2011daa595e),
+shown with the German interface and reduced motion. The globe maps catalog entries and their editorial links.*
 
-A **Progressive Web App** for analyzing disinformation, conspiracy theories, and dangerous narratives using multi-provider AI. Built as an offline-first SPA with client-side encryption and zero server-side storage.
+## Contents
 
-**[▶ Live app (development build) →](https://qnbs.github.io/DisinfoDesk/)** · **[Releases](https://github.com/qnbs/DisinfoDesk/releases)**
+- [What DisinfoDesk is](#what-disinfodesk-is)
+- [A tour of the console](#a-tour-of-the-console)
+- [Screenshots](#screenshots)
+- [Evidence, uncertainty and fiction](#evidence-uncertainty-and-fiction)
+- [AI providers](#ai-providers)
+- [Data and privacy](#data-and-privacy)
+- [Install, update and uninstall](#install-update-and-uninstall)
+- [Architecture](#architecture)
+- [Development](#development)
+- [Quality and releases](#quality-and-releases)
+- [Documentation](#documentation)
+- [Roadmap](#roadmap)
+- [Support, citation and license](#support-citation-and-license)
 
-> **Status: in development, not production-ready.** The source is public and `main` is deployed continuously; neither is a product launch or a statement about the scientific quality of the content, whose independent review has only begun ([#135](https://github.com/qnbs/DisinfoDesk/issues/135)). Do not use release 2.0.2: its desktop builds are defective. Newer desktop packages are unsigned prereleases. AI answers can be wrong and can name sources that do not exist.
+## What DisinfoDesk is
 
-### Table of Contents
+DisinfoDesk is a research and infotainment environment about the stories people tell to explain the world: conspiracy
+narratives, hoaxes, myths, propaganda and the media that carry them. It treats them as subjects of inquiry: where a
+narrative came from, what it borrows from history, psychology and politics, why it spreads, what the evidence says and
+what remains open.
 
-- [Features](#features)
-- [Security Architecture](#security-architecture)
-- [Tech Stack](#tech-stack)
-- [AI Provider Setup](#ai-provider-setup)
-- [Quick Start](#quick-start)
-- [Commands](#commands)
-- [Project Structure](#project-structure)
-- [Build Optimizations](#build-optimizations)
-- [Deployment](#deployment)
-- [Contributing](#contributing) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md)
-- [License](#license)
+The Welcome Agent Intro Console opens onto a Situation Report with a turning Earth, a command deck and linked
+dossiers. The dossiers connect narratives with relevant people, media and sources. The app is available in English
+and German.
 
-> **Screenshots** are tracked separately in [#screenshots](https://github.com/qnbs/DisinfoDesk/issues?q=label%3Ascreenshots) — coming in v2.0.x. The live demo above is the canonical visual reference until then.
+The app runs in your browser or the desktop shell without a DisinfoDesk account. Reading the catalog, exploring the
+globe and working with your local records are available without an AI key.
 
-### Features
+## A tour of the console
 
-| Category | Highlights |
+| Surface | What it does |
 | --- | --- |
-| **Analysis** | 76 hand-curated conspiracy theories across 5 categories, dual-language (EN/DE), custom theory editor, fact-check wizard with PDF export |
-| **AI Providers** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (local LLMs), Chrome Built-in AI (Gemini Nano) |
-| **Chat** | Context-aware debunk chat with Dr. Veritas AI, streaming responses, conversation history, live sessions |
-| **Simulation** | Real-time virality simulation via Web Workers, force-directed network graph (D3.js), undo/redo timeline (50 frames) |
-| **Media Library** | 20+ media references (films, books, series, games) with reliability scoring; 28 author profiles (deceased people only; profiles of living people are hidden until reviewed) with network visualization |
-| **Satire Lab** | AI-powered satirical content generator with classified/darknet/tabloid output formats |
-| **Security** | AES-256-GCM encryption with non-exportable keys ([limits](SECURITY.md)), CSP, age-gate, AI disclaimers, privacy policy |
-| **PWA** | Service Worker with tiered cache strategies, installable, offline-first, responsive mobile-first UI |
+| **Welcome Agent Intro Console** | A skippable terminal sequence reports browser and catalog state. The first-use briefing includes language choice, age confirmation (16+) and privacy acceptance. |
+| **Dashboard / Situation Report** | The catalog globe, tier and category summaries, a status strip, recent saves, and a command deck with the playful **Fabricator** shortcut to the Generator. |
+| **Catalog globe** | Open entries by pointing and clicking, tapping, or using the list below the globe. Points represent places named in entries, arcs show catalog relationships and entries without a single location orbit the Earth. |
+| **The Archive** | Search and filter narrative dossiers, explore related entries, read editorial references where available and request an AI analysis of the claim and its evidence. |
+| **Threats / Consequential Narratives Console** | Browse entries marked high or extreme in the catalog. Tier tiles and category bars filter dossiers, alongside keyword search. Counts come from the catalog and its classifications are editorial. |
+| **Author Library** | Explore profiles and their catalog connections. Published profiles of living people include editorial source checks. |
+| **Media & Culture** | Films, series, books and games that use or examine conspiracy motifs. |
+| **Examine a claim** | A step-by-step check of one claim with an AI provider, ending in a report you can export. |
+| **Debunk-Bot** | A conversation with *Dr. Veritas*, a sceptical AI persona, with streaming answers and saved sessions. |
+| **Virality Simulator** | Explore how parameters affect spread in a synthetic network. The simulator is an educational analogy. The deployed canvas and controls still have known reliability and accessibility gaps. |
+| **💀 Generator** | Select a subject, archetype and distortion level in the Generator Studio. The Printer Bay previews a leaked memo, a forum rant or a tabloid article and stages the reveal of the fictional result. Generation uses the configured provider and saving to the Vault is explicit. |
+| **Theory Lab** | Write your own entries; they stay on your device. |
+| **The Vault** | Inspect and remove saved items such as analyses, chats and satire. Settings provides a readable data export and a separate action to delete the app's local data. |
 
-### Security Architecture
+The mobile bar puts Dashboard, Archive, Authors, Media and Generator within reach. Use the menu for the other
+routes. The desktop sidebar exposes the full navigation. The app includes a reduced-motion setting and follows
+the system preference for effects such as the globe.
 
-DisinfoDesk implements defense-in-depth security:
+## Screenshots
 
-| Layer | Implementation |
+<details>
+<summary>Explore the catalog, Printer Bay and mobile navigation</summary>
+
+| The Archive | Author Library |
 | --- | --- |
-| **API Key Encryption** | AES-256-GCM via Web Crypto in a separate IndexedDB database; the encryption key cannot be exported by scripts if the browser can store such keys. Scripts of the same origin could still use it. On GitHub Pages, other projects of the same account share the origin ([details](SECURITY.md)) |
-| **CSP (Production)** | Strict Content Security Policy injected at build time via Vite plugin |
-| **Permissions Policy** | Container image only: camera, geolocation and payment APIs disabled, microphone limited to voice chat |
-| **HTTP Headers** | Container image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strict referrer. GitHub Pages cannot send custom headers; there the app refuses to run inside other pages |
-| **Age Verification** | Mandatory age-gate (16+) during onboarding — cannot be skipped |
-| **Privacy Consent** | Mandatory privacy policy acceptance before first use |
-| **AI Disclaimers** | Every AI-generated response includes a bilingual disclaimer (education-only, verify independently) |
-| **Data Storage** | 100% client-side — no cookies, no localStorage for sensitive data, no trackers, no analytics |
-| **Input Validation** | Per-provider API key format validation (Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`) |
+| ![Archive search and filters above dossier cards with titles, dates and catalog tier labels](docs/assets/readme/archive.webp) | ![Author Library category filters, a featured dossier and profile cards](docs/assets/readme/author-library.webp) |
 
-### Tech Stack
-
-React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
-
-### AI Provider Setup
-
-| Provider | Key Format | Where to get | Models |
-| --- | --- | --- | --- |
-| **Google Gemini** | `AIza...` | [Google AI Studio](https://aistudio.google.com/apikey) | gemini-3.8-flash, gemini-4-hydrogen, gemini-3.5-flash-lite |
-| **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-4.3, grok-4.7 |
-| **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
-| **Ollama (Local)** | No key needed | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
-| **Chrome Built-in AI** | No key needed | Chrome 138+ with flags | Gemini Nano (on-device) |
-
-All keys are stored encrypted (AES-256-GCM) in a separate IndexedDB database, never in source code, `.env` or localStorage. What this does not protect against is described in [SECURITY.md](SECURITY.md).
-
-### Prerequisites
-
-| Requirement | Detail |
+| Consequential narratives | Media & Culture |
 | --- | --- |
-| **Node.js** | 24 (`.node-version`); also accepted: Node 22 from 22.22.2, Node 24 from 24.15, Node 26 and later (see `package.json` → `devEngines`) |
-| **Package manager** | **pnpm 11.x** (`packageManager` field — enable Corepack: `corepack enable`) |
-| **Install** | `pnpm install --frozen-lockfile` (same as CI) |
+| ![Consequential Narratives Console with the editorial-method notice, tier tiles, category count bars and two dossier cards](docs/assets/readme/consequential-narratives.webp) | ![Media catalog with format filters, a featured television dossier and a row of catalog artwork](docs/assets/readme/media.webp) |
 
-Full contributor workflow, `tsconfig.json` rationale, Lighthouse budgets, and CI matrix: **[`CONTRIBUTING.md`](CONTRIBUTING.md)**.
+![Generator Studio with skull reactor and format controls beside the Printer Bay's memo preview, fabrication order and empty output buffer](docs/assets/readme/printer-bay.webp)
 
-### Quick Start
+The Printer Bay is shown before generation, with the leaked-memo format selected.
+
+<img src="docs/assets/readme/mobile-navigation.webp" width="260" alt="Scrolled mobile Situation Report with the catalog globe above the Dashboard, Archive, Authors, Media and Generator bottom bar">
+
+</details>
+
+The gallery uses real Chromium captures at 1440 × 900 and 390 × 844 from the Pages build shown above. The
+[visual snapshots workflow](.github/workflows/visual-snapshots.yml) captures selected routes and records motion
+on desktop and mobile, including a reduced-motion run.
+
+## Evidence, uncertainty and fiction
+
+Catalog danger levels, from *Harmless* to *Threat to Democracy*, are the authors' estimates of circulation and reach.
+They lack a documented grading method and are not validated harm ratings.
+A source check establishes what a particular reference supports. Coverage is uneven and independent corpus review
+is still open. Simulated spread is illustrative, and the Generator's artifacts and generated images are fictional
+material for media literacy. AI output can omit contrary evidence or introduce inaccurate claims and references.
+Read the source behind a citation before relying on it. [Evidence, provenance and corrections](docs/METHODOLOGY.md)
+
+## AI providers
+
+AI features are optional. Choose the provider and model under **Settings → Neural Configuration**. Enter keys in
+Settings at runtime. Use the provider's own console to create a key.
+
+| Provider | Setup | Capability boundary |
+| --- | --- | --- |
+| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Cloud text and chat, plus the app's Gemini-specific image and voice paths. Model capabilities vary. |
+| xAI Grok | [xAI Console](https://console.x.ai/) | Cloud text and chat. |
+| Anthropic Claude | [Anthropic Console](https://console.anthropic.com/) | Cloud text and chat. |
+| Ollama | Run a local [Ollama](https://ollama.com/) server and configure the endpoint and a pulled model. | Local text and chat. Browser CORS and deployment policy apply. |
+| Chrome Built-in | Use a browser that exposes the Chrome Prompt API and check Gemini Nano availability in Settings. | On-device text and chat when available. Model setup can require a browser download. |
+
+The model picker uses the [checked-in model catalog](apps/web/config/aiModels.ts) and available discovery
+results. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
+provider may incur charges on your account.
+
+## Data and privacy
+
+The app uses local storage for its records and has no DisinfoDesk analytics or account backend. GitHub receives
+ordinary connection data when you load Pages. When you request AI assistance, the app sends the relevant content
+directly to the selected provider or local endpoint. Gemini voice chat also sends microphone audio after browser
+permission. Follow provider terms and review what you submit.
+
+| What | Where and how |
+| --- | --- |
+| Analyses, chats, custom records and settings | IndexedDB in the active browser profile or desktop WebView. Vault records use compression and AES-GCM. |
+| API keys | A separate encrypted IndexedDB KeyVault. It uses a non-extractable wrapping key where the browser supports storing one. |
+| Export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. The export currently has no restore flow. |
+| Deletion | **Delete everything** clears app data, settings, keys and caches. Review the shared-cache limits before using it. |
+
+Other Pages projects under `qnbs.github.io` share the origin. Scripts on that origin and people with access to
+your browser profile can use the stored data and keys. Desktop and a separately hosted container have their own
+origins. [Security policy and storage limits](SECURITY.md)
+
+## Install, update and uninstall
+
+| Way | Status | Notes |
+| --- | --- | --- |
+| **Web / PWA** | [Open the app](https://qnbs.github.io/DisinfoDesk/) | Install from the browser menu where supported. Once precached, the core catalog works offline. Cloud AI and external sources need a connection. |
+| **Desktop** (Tauri 2) | [2.1.0-rc.2 prerelease](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2) | Linux x64 `.deb` and `.AppImage`, Windows x64 setup `.exe`, macOS `.dmg` for Apple silicon and Intel. The installers lack OS signing and the app has no automatic updater. |
+| **Container** | `pnpm run build:root && docker compose up --build` | nginx on port 8080, with security headers that GitHub Pages cannot send. |
+
+The release includes SHA-256 checksums, build provenance and SPDX SBOMs. Download the installer for your platform and
+`SHA256SUMS` to the same folder. For example, on a system with GNU Coreutils and GitHub CLI:
 
 ```bash
-git clone https://github.com/qnbs/DisinfoDesk.git
-cd DisinfoDesk
-pnpm install --frozen-lockfile
-pnpm run dev        # → http://localhost:3000
+installer=DisinfoDesk_2.1.0-rc.2_x64-setup.exe
+awk -v installer="$installer" '$2 == installer' SHA256SUMS | sha256sum --check --strict &&
+  gh attestation verify "$installer" --repo qnbs/DisinfoDesk
 ```
 
-Configure your AI provider API key in **Settings → General or Privacy**.
+Set `installer` to the exact release filename for your platform and confirm that the checksum output names that file.
+Open the browser app online and accept its offered update when available. Update the desktop app by downloading
+and verifying the next installer for your platform. Read the platform smoke results and limitations before
+installing; verification of provenance is separate from OS trust and signing. [rc.2 release notes](docs/releases/2.1.0-rc.2.md)
 
-### Documentation & AI workspace
+To uninstall, remove the PWA through your browser or use the OS uninstall flow for desktop. For AppImage and
+standalone macOS app copies, remove the app file. Use **Delete everything** before uninstalling if you also want
+to remove your local records. Export readable copies first if you need them.
 
-| Resource | Description |
-| --- | --- |
-| [**CONTRIBUTING.md**](CONTRIBUTING.md) | Toolchain, TypeScript/Lighthouse/CI, security, Graphify |
-| [**docs/INDEX.md**](docs/INDEX.md) | Central documentation map |
-| [**docs/GRAPHIFY_MCP.md**](docs/GRAPHIFY_MCP.md) | Knowledge graph & Cursor MCP (`pnpm run graphify:update`) |
-| [**instructions.md**](instructions.md) | Operational delivery norms |
-| [**docs/I18N_MIGRATION.md**](docs/I18N_MIGRATION.md) | i18next namespaces, parity tests, contributor workflow |
-| [**docs/SYSTEM_AUDIT_2026-06-02.md**](docs/SYSTEM_AUDIT_2026-06-02.md) | Current audit, backlog, verification gates |
-| [**AGENTS.md**](AGENTS.md) | Cursor Cloud / agent quickstart |
-| [**CLAUDE.md**](CLAUDE.md) | Claude Code architecture & guardrails |
+If offline use fails, open the exact app URL online and let the service worker finish installing.
+For AI errors, check the selected model, credentials or local endpoint in Settings. Clearing site data
+also clears local work. [Support and reporting](SUPPORT.md)
 
-### Commands
-
-```bash
-pnpm run dev          # Dev server (Vite HMR, port 3000)
-pnpm run build        # Production build (manual chunks, CSP injection)
-pnpm run preview      # Preview production build
-pnpm run lint         # ESLint (0 warnings allowed)
-pnpm run typecheck    # TypeScript strict check
-pnpm run test:ci      # Unit tests (Vitest)
-pnpm run test:e2e     # E2E tests (Playwright)
-pnpm run graphify:update   # Refresh graphify-out/ (requires graphify CLI)
-```
-
-### Project Structure
-
-Die Web-App liegt unter **`apps/web/`**; Root enthält Repo-Tooling (`package.json`, Workflows, Tauri):
+## Architecture
 
 ```text
-DisinfoDesk/
-├── apps/web/
-│   ├── components/        # Routen & UI (+ ConsentGuard, OnboardingTour, …)
-│   ├── services/          # Gemini, Provider-Abstraktion, DB, Keys, Export
-│   ├── store/             # Redux, persist/Migrationen, RTK Query
-│   ├── data/             # Kuratierte Theorien-/Medien-Daten + STYLE_GUIDE.md
-│   ├── i18n/, locales/    # i18next (24 namespaces)
-│   ├── hooks/, config/, contexts/, workers/, types/
-│   ├── e2e/, __tests__/
-│   ├── vite.config.ts
-│   └── index.html / index.tsx
-├── packages/              # Workspace-Stubs (z. B. Theme/AI-Core)
-├── src-tauri/             # Desktop-Build
-├── graphify-out/           # Knowledge-Graph Artefakte (cache/ ignorieren)
-├── docs/
-└── .github/workflows/
+apps/web/           the application (React 19, TypeScript 6, Vite 8)
+  components/       routes and UI; components/dashboard/ holds the Situation Report and the globe
+  services/         AI providers, IndexedDB (dbService), key vault, exports
+  store/            Redux Toolkit with redux-persist on IndexedDB, migrations, RTK Query
+  data/             the curated catalog, authors and media, with their style guide
+  locales/          English and German resources, with key parity checked in tests
+  workers/          the spread simulation
+  e2e/ __tests__/   Playwright and Vitest
+packages/ui/        shared theme tokens
+src-tauri/          the desktop shell (Tauri 2, Rust)
+scripts/            smoke tests, visual snapshots and films, data generators
+docs/               audits, release notes, guides; start at docs/INDEX.md
 ```
 
-### Build Optimizations
+Some decisions that shape the code:
 
-| Topic | Detail |
-| --- | --- |
-| **Vendor code splitting** | Rolldown `codeSplitting.groups` from `config/vendorChunks.ts` — vendor-react, vendor-i18n, vendor-validation, vendor-base, vendor-ai, vendor-charts, vendor-pdf |
-| **Lazy routes** | 20+ routes via `React.lazy()` + `Suspense` |
-| **Tree shaking** | Vite + SWC dead-code elimination |
-| **Assets** | Gzip/Brotli compression; image caching (Cache-First, 120 entries, 60-day TTL) |
-| **CSS** | Tailwind CSS v4 (`@tailwindcss/vite`) |
+- **Providers behind one seam.** Gemini lives in `services/geminiService.ts`; xAI, Anthropic and Ollama in
+  `services/aiProviderService.ts`; orchestration in `services/aiOrchestrationService.ts`. Components never call a
+  provider directly, and answers are parsed defensively and validated with Zod.
+- **Keys only through `services/secureApiKeyService.ts`.** No keys at build time, in `.env`, in source or in `localStorage`.
+- **Persistence through `services/dbService.ts`**, which also serves as redux-persist's storage; every persisted field
+  is versioned and migrated.
+- **Hash routing and target-specific builds.** Pages uses `/DisinfoDesk/`, the container serves a root-path
+  build and Tauri bundles a desktop build without a service worker.
+- **Content Security Policy.** Build targets share a policy source. The container adds HTTP headers that
+  static GitHub Pages hosting cannot set.
 
-### Deployment
+The full rules for contributors and agents are in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 
-Automated via GitHub Actions CI/CD pipeline:
+## Development
 
-| Step | Detail |
-| --- | --- |
-| 1. Lint | ESLint (**fail on warnings**, `--max-warnings 0`) |
-| 2. Typecheck | `tsc --noEmit` (**blocking** on failure) |
-| 3. Tests | Vitest unit tests (coverage artifact) |
-| 4. Build | Production bundle + CSP injection |
-| 5. Lighthouse | LHCI on `./apps/web/dist` — **blocking**; mobile budgets in [`lighthouserc.json`](lighthouserc.json) + [`budget.json`](budget.json) |
-| 6. Deploy | GitHub Pages (`main` only); Docker image push on `main` |
-
-Workflow files: [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), [`e2e.yml`](.github/workflows/e2e.yml), CodeQL default setup (repository settings, extended suite), [`tauri.yml`](.github/workflows/tauri.yml); optional manual graph: [`graphify-graph.yml`](.github/workflows/graphify-graph.yml).
-
-### Contributing
-
-See **[`CONTRIBUTING.md`](CONTRIBUTING.md)** for the full workflow (`tsconfig`/Lighthouse budgets, CI, Graphify, security). Short version:
-
-1. Fork → feature branch (`feat/...`, `fix/...`, …) → focused commits
-2. `pnpm run lint && pnpm run typecheck && pnpm run test:ci` (und bei UI-Flows `pnpm run test:e2e`)
-3. PR with [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, etc.)
-
-For dataset contributions (new theories, bias reports, tone fixes), see **[`apps/web/data/STYLE_GUIDE.md`](apps/web/data/STYLE_GUIDE.md)**.
-
-Project governance: [Code of Conduct](CODE_OF_CONDUCT.md) · [Security Policy](SECURITY.md)
-
-### License
-
-[MIT](LICENSE)
-
----
-
-# 🇩🇪 Deutsch
-
-## Was ist DisinfoDesk?
-
-Eine **Progressive Web App** zur Analyse von Desinformation, Verschwörungstheorien und gefährlichen Narrativen mithilfe mehrerer KI-Anbieter. Offline-first SPA mit clientseitiger Verschlüsselung und ohne serverseitige Datenspeicherung.
-
-**[▶ App (Entwicklungsstand) →](https://qnbs.github.io/DisinfoDesk/)** · **[Veröffentlichungen](https://github.com/qnbs/DisinfoDesk/releases)**
-
-> **Status: in Entwicklung, nicht produktionsreif.** Der Quelltext ist öffentlich und `main` wird laufend ausgeliefert; beides ist weder ein Produktstart noch eine Aussage über die wissenschaftliche Qualität der Inhalte, deren unabhängige Prüfung erst begonnen hat ([#135](https://github.com/qnbs/DisinfoDesk/issues/135)). Version 2.0.2 bitte nicht verwenden: Ihre Desktop-Pakete sind fehlerhaft. Neuere Desktop-Pakete sind nicht signierte Vorabversionen. KI-Antworten können falsch sein und Quellen nennen, die es nicht gibt.
-
-### Funktionen
-
-| Kategorie | Highlights |
-| --- | --- |
-| **Analyse** | 76 hand-kuratierte Verschwörungstheorien in 5 Kategorien, zweisprachig (EN/DE), eigener Theorie-Editor, Faktencheck-Assistent mit PDF-Export |
-| **KI-Anbieter** | Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokale LLMs), Chrome Built-in AI (Gemini Nano) |
-| **Chat** | Kontextbezogener Debunk-Chat mit Dr. Veritas KI, Streaming-Antworten, Konversationsverlauf, Live-Sessions |
-| **Simulation** | Echtzeit-Viralitätssimulation über Web Workers, Force-Directed-Graph (D3.js), Undo/Redo (50 Frames) |
-| **Medienbibliothek** | 20+ Medien-Referenzen (Filme, Bücher, Serien, Spiele) mit Zuverlässigkeitsbewertung; 28 Autorenprofile (nur Verstorbene; Profile lebender Personen sind bis zur Prüfung ausgeblendet) mit Netzwerk-Visualisierung |
-| **Satire-Labor** | KI-gestützter satirischer Content-Generator mit Classified/Darknet/Tabloid-Formaten |
-| **Sicherheit** | AES-256-GCM-Verschlüsselung mit nicht exportierbaren Schlüsseln ([Grenzen](SECURITY.md)), CSP, Age-Gate, KI-Disclaimer, Datenschutzerklärung |
-| **PWA** | Service Worker mit gestaffelten Cache-Strategien, installierbar, offline-first, responsives Mobile-First-UI |
-
-### Sicherheitsarchitektur
-
-| Schicht | Implementierung |
-| --- | --- |
-| **API-Key-Verschlüsselung** | AES-256-GCM mit Web Crypto in einer eigenen IndexedDB-Datenbank; Skripte können den Schlüssel nicht exportieren, sofern der Browser solche Schlüssel speichern kann. Skripte desselben Ursprungs könnten ihn aber benutzen. Auf GitHub Pages teilen sich andere Projekte desselben Kontos den Ursprung ([Details](SECURITY.md)) |
-| **CSP (Produktion)** | Strikte Content Security Policy, Build-Time-Injection via Vite-Plugin |
-| **Permissions Policy** | Nur Container-Image: Kamera, Geolocation und Payment-APIs deaktiviert, Mikrofon nur für den Sprach-Chat |
-| **HTTP-Header** | Container-Image: X-Frame-Options DENY, X-Content-Type-Options nosniff, strikter Referrer. GitHub Pages kann keine eigenen Header senden; dort verweigert die App den Betrieb innerhalb anderer Seiten |
-| **Altersverifikation** | Obligatorisches Age-Gate (16+) im Onboarding — nicht überspringbar |
-| **Datenschutz-Zustimmung** | Obligatorische Akzeptanz der Datenschutzerklärung vor erster Nutzung |
-| **KI-Disclaimer** | Jede KI-generierte Antwort enthält einen zweisprachigen Haftungsausschluss |
-| **Datenspeicherung** | 100% clientseitig — keine Cookies, kein localStorage für sensible Daten, keine Tracker |
-| **Eingabevalidierung** | API-Key-Formate je Anbieter (Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`) |
-
-### Technologie-Stack
-
-React 19 · TypeScript 6 · Vite 8.x (Rolldown) · Tailwind CSS 4.x · Redux Toolkit (RTK Query, redux-persist, redux-undo) · IndexedDB (Web Crypto, Compression Streams) · i18next · Web Workers · D3.js · Recharts · Playwright · Vitest
-
-### KI-Anbieter einrichten
-
-| Anbieter | Key-Format | Bezugsquelle | Modelle |
-| --- | --- | --- | --- |
-| **Google Gemini** | `AIza...` | [Google AI Studio](https://aistudio.google.com/apikey) | gemini-3.8-flash, gemini-4-hydrogen, gemini-3.5-flash-lite |
-| **xAI Grok** | `xai-...` | [xAI Console](https://console.x.ai/) | grok-4.3, grok-4.7 |
-| **Anthropic Claude** | `sk-ant-...` | [Anthropic Console](https://console.anthropic.com/) | claude-sonnet-5-5, claude-opus-5-5, claude-haiku-5-5 |
-| **Ollama (Lokal)** | Kein Key nötig | [ollama.com](https://ollama.com/) | llama3.2, mistral, gemma2, phi3 |
-| **Chrome Built-in AI** | Kein Key nötig | Chrome 138+ mit Flags | Gemini Nano (On-Device) |
-
-Alle Keys werden verschlüsselt (AES-256-GCM) in einer eigenen IndexedDB-Datenbank gespeichert. Wovor das nicht schützt, steht in [SECURITY.md](SECURITY.md).
-
-### Voraussetzungen
-
-| Anforderung | Detail |
-| --- | --- |
-| **Node.js** | 24 (`.node-version`); ebenfalls akzeptiert: Node 22 ab 22.22.2, Node 24 ab 24.15, Node 26 und neuer (siehe `package.json` → `devEngines`) |
-| **Paketmanager** | **pnpm 11.x** (`packageManager` — Corepack: `corepack enable`) |
-| **Installation** | `pnpm install --frozen-lockfile` (wie CI) |
-
-Ausführlicher Ablauf für Mitwirkende: **[`CONTRIBUTING.md`](CONTRIBUTING.md)**.
-
-### Schnellstart
+Use Node 24 as pinned in [`.node-version`](.node-version). The supported Node range is
+`^22.22.2 || ^24.15.0 || >=26.0.0`. Use the pnpm 11 version pinned in [`package.json`](package.json)
+and enable Corepack first if pnpm is unavailable.
 
 ```bash
 git clone https://github.com/qnbs/DisinfoDesk.git
 cd DisinfoDesk
 pnpm install --frozen-lockfile
-pnpm run dev        # → http://localhost:3000
+pnpm run dev            # http://localhost:3000/DisinfoDesk/
 ```
 
-KI-Anbieter-API-Key unter **Einstellungen → Allgemein oder Datenschutz** konfigurieren.
-
-### Dokumentation & KI-Workspace
-
-| Ressource | Beschreibung |
+| Command | What it does |
 | --- | --- |
-| [**CONTRIBUTING.md**](CONTRIBUTING.md) | Toolchain, TypeScript/Lighthouse/CI, Sicherheit, Graphify |
-| [**docs/INDEX.md**](docs/INDEX.md) | Dokumentationsübersicht |
-| [**docs/GRAPHIFY_MCP.md**](docs/GRAPHIFY_MCP.md) | Knowledge-Graph & Cursor MCP (`pnpm run graphify:update`) |
-| [**instructions.md**](instructions.md) | Operative Liefernormen |
-| [**docs/I18N_MIGRATION.md**](docs/I18N_MIGRATION.md) | i18next-Namespaces, Paritätstests |
-| [**docs/SYSTEM_AUDIT_2026-06-02.md**](docs/SYSTEM_AUDIT_2026-06-02.md) | Aktueller Audit & Backlog |
-| [**AGENTS.md**](AGENTS.md) | Cursor Cloud / Agent-Schnellstart |
-| [**CLAUDE.md**](CLAUDE.md) | Claude Code Architektur |
-| [**PRD.md**](PRD.md) | Produktanforderungen |
+| `pnpm run dev` | Development server |
+| `pnpm run build` | Production build for GitHub Pages (CSP injected) |
+| `pnpm run preview` | Serve the built Pages app at `http://localhost:4173/DisinfoDesk/` |
+| `pnpm run build:root` / `pnpm run docker:build` | Build for a root path / build the container image |
+| `pnpm run dev:desktop` / `pnpm run build:desktop` | Web part of the desktop app |
+| `pnpm run lint` | ESLint, no warnings allowed |
+| `pnpm run typecheck` | TypeScript, strict |
+| `pnpm run test:ci` | Vitest, single run without coverage |
+| `pnpm run test:coverage` | Vitest with coverage; enforces the coverage thresholds, as CI does |
+| `pnpm run test:e2e` | Playwright against the production preview. Build first and run `pnpm exec playwright install chromium`. |
+| `pnpm run build:analyze` | Bundle report |
 
-### Befehle
+The desktop app is built by [`tauri.yml`](.github/workflows/tauri.yml); building it locally needs Rust and the Tauri 2
+system dependencies.
 
-```bash
-pnpm run dev          # Dev-Server (Vite HMR, Port 3000)
-pnpm run build        # Produktions-Build (manuelle Chunks, CSP-Injection)
-pnpm run preview      # Produktions-Build Vorschau
-pnpm run lint         # ESLint (0 Warnungen erlaubt)
-pnpm run typecheck    # TypeScript Strict-Check
-pnpm run test:ci      # Unit-Tests (Vitest)
-pnpm run test:e2e     # E2E-Tests (Playwright)
-pnpm run graphify:update   # graphify-out/ aktualisieren (CLI graphify)
-```
+## Quality and releases
 
-### Build & Bereitstellung
-
-| Thema | Detail |
+| Gate | Where |
 | --- | --- |
-| **Vendor-Code-Splitting** | Rolldown `codeSplitting` — vendor-react, vendor-i18n, vendor-validation, vendor-base, vendor-ai, vendor-charts, vendor-pdf |
-| **Lazy Routes** | 20+ Routen mit `React.lazy()` + `Suspense` |
-| **CSS** | Tailwind CSS v4 (`@tailwindcss/vite`) |
-| **CI/CD** | Lint → Typecheck → Tests → Build → Lighthouse → Deploy auf GitHub Pages (`main`); Docker-Push auf `main` — siehe [`.github/workflows/`](.github/workflows/) |
+| Lint (0 warnings), typecheck, unit tests with coverage thresholds, production build, Lighthouse budgets | [`ci-cd.yml`](.github/workflows/ci-cd.yml) on pull requests targeting `main` and pushes to `main` |
+| End-to-end tests, including axe accessibility checks | [`e2e.yml`](.github/workflows/e2e.yml) |
+| CodeQL for TypeScript, Rust and the workflows | [GitHub default code scanning](https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql) |
+| Coverage and test analytics | [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk), informational; the Vitest thresholds stay the gate |
+| Review-time code health | CodeScene PR checks. [Example review disposition](https://github.com/qnbs/DisinfoDesk/pull/413#issuecomment-7357734176) |
+| Selected route screenshots at desktop, laptop and mobile sizes in DE/EN, plus motion and reduced-motion recordings | [`visual-snapshots.yml`](.github/workflows/visual-snapshots.yml) |
+| Desktop builds with install, start and restart checks on Linux and Windows | [`tauri.yml`](.github/workflows/tauri.yml) |
 
-### Mitwirken
+The tag workflow builds release artifacts and prepares a draft for maintainer publication. Use the
+[changelog](CHANGELOG.md) for user-visible changes, the [release checklist](docs/release_checklist.md) for qualification
+and the [Pages deploy job](https://github.com/qnbs/DisinfoDesk/actions/runs/46964734290/job/143764225786) for the
+commit shown in the gallery.
 
-Ausführliche Regeln, TypeScript-/Lighthouse-Konfiguration und CI-Erwartungen: **[`CONTRIBUTING.md`](CONTRIBUTING.md)**. Kurz: dieselben Checks wie CI (`lint`, `typecheck`, `test:ci`), keine Secrets, PRs mit Conventional Commits.
+## Documentation
 
-### Lizenz
+| Document | For |
+| --- | --- |
+| [`docs/INDEX.md`](docs/INDEX.md) | The map of all documentation |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Toolchain, gates, workflows |
+| [`SECURITY.md`](SECURITY.md) | Threat model, limits, how to report a vulnerability |
+| [`docs/SYSTEM_AUDIT_2026-12-01.md`](docs/SYSTEM_AUDIT_2026-12-01.md) | Dated technical audit and work packages |
+| [`docs/CREATIVE_AUDIT_2026-12-02.md`](docs/CREATIVE_AUDIT_2026-12-02.md) | What the console looked like, what was flattened, what returns |
+| [`docs/I18N_MIGRATION.md`](docs/I18N_MIGRATION.md) | How the translations are organised |
+| [DeepWiki](https://deepwiki.com/qnbs/DisinfoDesk) | Derived code documentation. Check current repository source, configuration and audit receipts for authoritative details. |
 
-[MIT](LICENSE)
+## Roadmap
 
----
+The [whole-app maturation programme](https://github.com/qnbs/DisinfoDesk/issues/302) tracks route remasters.
+Generator extensions and the Virality Simulator remaster are proposed in [#415](https://github.com/qnbs/DisinfoDesk/pull/415)
+and [#416](https://github.com/qnbs/DisinfoDesk/pull/416). Source curation, first-class OpenAI and OpenRouter,
+and the Living Knowledge Workspace are open work. [Source curation](https://github.com/qnbs/DisinfoDesk/issues/368) ·
+[OpenAI](https://github.com/qnbs/DisinfoDesk/issues/397) · [OpenRouter](https://github.com/qnbs/DisinfoDesk/issues/320) ·
+[Workspace](https://github.com/qnbs/DisinfoDesk/issues/402)
 
-<p align="center"><sub>DisinfoDesk – Media Literacy Research & Analysis Hub</sub></p>
+## Support, citation and license
+
+For questions, defects and content corrections, see [SUPPORT.md](SUPPORT.md). Contributions follow
+the [contributor workflow](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
+
+When citing DisinfoDesk, include the project name, the release tag or exact commit you used and its URL.
+Cite original sources separately for factual claims. [Software citation metadata](CITATION.cff)
+
+The code is licensed under [MIT](LICENSE). Globe land data is public domain from
+[Natural Earth](https://www.naturalearthdata.com/). Bundled fonts use the SIL Open Font License.
+Find the included notices in **Settings → System Diagnostic → Open-source licenses**.

@@ -86,7 +86,7 @@
         "Alles, was die App in diesem Browser gespeichert hat, lässt sich in den Einstellungen unter Datenschutz löschen: Analysen, Chats, Texte, Einstellungen, API-Schlüssel, Verschlüsselungsschlüssel und Cache; einzelne Einträge in der Datenbank",
         "Browser-Cache und IndexedDB können manuell geleert werden",
         "Kein serverseitiges Backup — gelöschte Daten sind unwiederbringlich entfernt",
-        "Export als lesbare JSON-Datei. Ein Import ist noch nicht möglich"
+        "Der Export ist eine lesbare JSON-Datei. Gespeicherte Theorie-Einträge können Bilddaten oder Bildlinks enthalten. Prüfen Sie die Datei vor der Weitergabe. Ein Import ist nicht verfügbar"
       ]
     },
     {

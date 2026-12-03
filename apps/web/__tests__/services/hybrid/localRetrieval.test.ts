@@ -79,12 +79,17 @@ describe('hybrid localRetrieval DE/EN BM25+ engine (#434)', () => {
     expect(res.hits[0]?.excerpt.toLowerCase()).toContain('lunar reconnaissance orbiter');
     expect(res.limitations[0]).toMatch(/not a truth or credibility/i);
 
+    const natureRef = index.search('Nature', { entityTypes: ['reference'] });
+    expect(natureRef.abstained).toBe(false);
+    expect(natureRef.hits[0]?.id).toBe('ref:t55:0');
+    expect(natureRef.hits[0]?.entityId).toBe('t55');
+
     const missedPhrase = index.search('"definitely never appears anywhere in corpus"');
     expect(missedPhrase.abstained).toBe(true);
     expect(missedPhrase.hits).toEqual([]);
   });
 
-  it('invalidates cached index immediately when user-created theories are added, edited, or deleted', () => {
+  it('invalidates cached index immediately on theory, author, or media content changes', () => {
     const custom: Theory = {
       id: 'user-zephyr-1',
       title: 'Zephyr Quantum Almanac',
@@ -106,6 +111,24 @@ describe('hybrid localRetrieval DE/EN BM25+ engine (#434)', () => {
 
     const afterDelete = getCachedRetrievalIndex(makeSnapshot('en', []));
     expect(afterDelete.search('Solstice Beacon').abstained).toBe(true);
+
+    // Same entity counts & string lengths, different author content -> must invalidate cache
+    const baseAuthor = AUTHORS_FULL[0];
+    const snapAlpha: CorpusSnapshot = {
+      language: 'en',
+      theories: [],
+      authors: [{ ...baseAuthor, id: 'a-swap', name: 'Alpha', bioEn: 'Researcher Alpha', bioDe: 'Alpha' }],
+      media: [],
+    };
+    const snapBravo: CorpusSnapshot = {
+      language: 'en',
+      theories: [],
+      authors: [{ ...baseAuthor, id: 'a-swap', name: 'Bravo', bioEn: 'Researcher Bravo', bioDe: 'Bravo' }],
+      media: [],
+    };
+    expect(getCachedRetrievalIndex(snapAlpha).search('Alpha').hits[0]?.title).toBe('Alpha');
+    expect(getCachedRetrievalIndex(snapBravo).search('Bravo').hits[0]?.title).toBe('Bravo');
+    expect(getCachedRetrievalIndex(snapBravo).search('Alpha').abstained).toBe(true);
   });
 
   it('abstains honestly on empty queries, empty corpora, and unmatched out-of-domain queries', () => {
@@ -150,7 +173,12 @@ describe('hybrid localRetrieval DE/EN BM25+ engine (#434)', () => {
     expect(res.hits.map((h) => h.id)).toEqual(['doc-a', 'doc-b']);
 
     const longText = `${'prefix '.repeat(30)}target keyword${' suffix'.repeat(30)}`;
-    const excerpt = extractMatchedExcerpt(longText, ['target'], [], 80);
+    const excerpt = extractMatchedExcerpt({
+      body: longText,
+      terms: ['target'],
+      phrases: [],
+      maxChars: 80,
+    });
     expect(excerpt.length).toBeLessThanOrEqual(84);
     expect(excerpt).toContain('target keyword');
   });

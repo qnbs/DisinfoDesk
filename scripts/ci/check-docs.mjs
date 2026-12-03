@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -183,8 +183,9 @@ function checkResourceBudgets(resources, assertions) {
   for (const { resourceType, budget } of resources) {
     const expected = budget * 1000;
     const actual = assertionLimit(assertions, `resource-summary:${resourceType}:size`);
-    const mustExist = SYNCED_LHCI_RESOURCES.has(resourceType);
-    if ((mustExist && actual === undefined) || (actual !== undefined && actual !== expected)) {
+    const missingRequired = actual === undefined && SYNCED_LHCI_RESOURCES.has(resourceType);
+    const mismatchedValue = actual !== undefined && actual !== expected;
+    if (missingRequired || mismatchedValue) {
       errors.push(formatBudgetError('resource', resourceType, `budget.json=${budget}KB (${expected}B)`, actual));
     }
   }

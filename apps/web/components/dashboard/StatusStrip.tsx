@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Cpu, Database, KeyRound, Tag, Wifi, WifiOff, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { APP_BUILD_SHA, APP_BUILD_STAMP, APP_VERSION } from '@/config/appInfo';
+import { APP_BUILD_DATE, APP_BUILD_SHA, APP_BUILD_STAMP, APP_VERSION } from '@/config/appInfo';
 import { PROVIDER_NAMES } from '@/config/providerNames';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
 import { useAppSelector } from '../../store/hooks';
@@ -67,7 +67,7 @@ export const StatusStrip: React.FC<{ entries: number }> = ({ entries }) => {
       <Chip Icon={Cpu} label={t('dashboard.status.provider')} value={PROVIDER_NAMES[provider]} tone="text-accent-purple" />
       {key !== undefined && <Chip Icon={KeyRound} label={t('dashboard.status.key')} value={t(`dashboard.status.${keyState}`)} tone={key ? 'text-green-400' : 'text-amber-300'} />}
       <Chip Icon={Database} label={t('dashboard.status.catalog')} value={t('dashboard.status.entries', { count: entries })} tone="text-accent-cyan" />
-      <Chip Icon={Tag} label={t('dashboard.status.version')} value={APP_VERSION} detail={APP_BUILD_SHA} title={APP_BUILD_STAMP} tone="text-slate-200" />
+      <Chip Icon={Tag} label={t('dashboard.status.version')} value={APP_VERSION} detail={`${APP_BUILD_SHA} · ${APP_BUILD_DATE}`} title={APP_BUILD_STAMP} tone="text-slate-200" />
     </ul>
   );
 };

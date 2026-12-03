@@ -21,8 +21,10 @@ function readGitOutput(args: string[]): string | null {
 
 /** Deterministic commit identity for diagnostics and exported reports (no PII or host clock). */
 function resolveBuildMetadata(): { sha: string; date: string } {
-  const envSha = process.env.GITHUB_SHA?.slice(0, 7);
-  const rawSha = envSha || readGitOutput(['rev-parse', '--short=7', 'HEAD']);
+  // Prefer the actual checked-out commit over GITHUB_SHA so workflows building another ref
+  // (e.g. visual-snapshots targeting a historical SHA) identify the bundled source commit.
+  const gitSha = readGitOutput(['rev-parse', '--short=7', 'HEAD']);
+  const rawSha = gitSha || process.env.GITHUB_SHA?.slice(0, 7);
   const sha = rawSha && /^[0-9a-f]{7,12}$/i.test(rawSha) ? rawSha.toLowerCase() : 'dev';
 
   const rawDate = readGitOutput(['show', '-s', '--format=%cs', 'HEAD']);

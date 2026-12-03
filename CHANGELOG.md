@@ -31,6 +31,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- Settings (`/settings`) restores its side-by-side desktop 2-pane control console inside `<Card>` and upgrades category
+  navigation to a WAI-ARIA `tablist`/`tab`/`tabpanel` with roving focus and arrow/Home/End keyboard support; Privacy
+  (`/privacy`) now renders semantic `<h2>` section headings directly under the page `<h1>` ([#423]).
 - The Vault (`/database`) removes the artificial 600 ms decryption delay, fixes the mobile inspector Close button so it
   closes in-place instead of navigating away from `/database`, disables **Delete Selected** when nothing is selected,
   fully localizes its UI and notifications in German and English, and exposes accessible `tablist`/`tab` banks and
@@ -395,3 +398,4 @@ commits is open ([#293]).
 [#419]: https://github.com/qnbs/DisinfoDesk/pull/419
 [#420]: https://github.com/qnbs/DisinfoDesk/pull/420
 [#422]: https://github.com/qnbs/DisinfoDesk/pull/422
+[#423]: https://github.com/qnbs/DisinfoDesk/pull/423

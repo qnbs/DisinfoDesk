@@ -1,4 +1,5 @@
 import type { SourceItem, SourceProvenance } from '@/types';
+import { CATALOG_REFERENCES } from '@/data/references';
 
 /**
  * Attribution rules for references attached to AI output (#147).
@@ -76,10 +77,24 @@ function retrievedFromStore(title: string, source: Partial<SourceItem>): SourceI
   return { title, url, ...snippet, sourceType: 'WEB', provenance: 'RETRIEVED' };
 }
 
+const BUNDLED_CURATED_URLS: ReadonlySet<string> = new Set(
+  Object.values(CATALOG_REFERENCES).flatMap((refs) => refs.map((ref) => ref.url)),
+);
+
+function curatedFromStore(title: string, source: Partial<SourceItem>): SourceItem | null {
+  if (source.provenance !== 'CURATED') return null;
+  const url = toWebUrl(source.url);
+  if (!url || !BUNDLED_CURATED_URLS.has(url)) return null;
+  const snippet = typeof source.snippet === 'string' ? { snippet: source.snippet } : {};
+  return { title, url, ...snippet, sourceType: 'WEB', provenance: 'CURATED' };
+}
+
 function normalizeEntry(entry: unknown): SourceItem[] {
   const title = readTitle(entry);
   if (!title) return [];
   const source = typeof entry === 'string' ? {} : (entry as Partial<SourceItem>);
+  const curated = curatedFromStore(title, source);
+  if (curated) return [curated];
   if (source.sourceType === 'LOCAL') return noticeSources([title]);
   return [retrievedFromStore(title, source) ?? suggestion(title)];
 }

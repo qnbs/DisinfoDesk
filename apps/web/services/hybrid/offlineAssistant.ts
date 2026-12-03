@@ -1,7 +1,13 @@
 import type { Language } from '../../types';
 import { translate } from '../../i18n/translate';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
-import { getCachedRetrievalIndex, type CorpusSnapshot, type RetrievalHit } from './localRetrieval';
+import {
+  MAX_QUERY_CHARS,
+  getCachedRetrievalIndex,
+  tokenizeQueryTerms,
+  type CorpusSnapshot,
+  type RetrievalHit,
+} from './localRetrieval';
 import { buildEvidenceChecklist, extractStructuralSignals } from './evidenceHeuristics';
 import { createAbortError } from './types';
 
@@ -39,11 +45,43 @@ function formatHitBullet(hit: RetrievalHit): string {
   return `- **${hit.title}**${provenance} (\`${hit.link}\`)${excerpt}${urlSuffix}`;
 }
 
+function appendWithinBudget(parts: string[], candidate: string, maxChars: number): boolean {
+  const next = parts.length > 0 ? `${parts.join(' ')} ${candidate}` : candidate;
+  if (next.length > maxChars) return false;
+  parts.push(candidate);
+  return true;
+}
+
+function collectUniqueWithinBudget(params: {
+  parts: string[];
+  seen: Set<string>;
+  candidates: readonly string[];
+}): void {
+  for (const candidate of params.candidates) {
+    if (params.seen.has(candidate)) continue;
+    if (appendWithinBudget(params.parts, candidate, MAX_QUERY_CHARS)) {
+      params.seen.add(candidate);
+    }
+  }
+}
+
+function buildBoundedAssistantQuery(params: { message: string; contextBrief?: string }): string {
+  const combined = params.contextBrief ? `${params.message} ${params.contextBrief}` : params.message;
+  const boundedRaw = combined.slice(0, MAX_ASSISTANT_INPUT_CHARS).trim();
+  if (boundedRaw.length <= MAX_QUERY_CHARS) return boundedRaw;
+
+  const parts: string[] = [];
+  const seen = new Set<string>();
+  collectUniqueWithinBudget({ parts, seen, candidates: boundedRaw.match(/"[^"]{2,80}"/g) ?? [] });
+  collectUniqueWithinBudget({ parts, seen, candidates: tokenizeQueryTerms(boundedRaw) });
+  return parts.join(' ');
+}
+
 /** Compose a deterministic, evidence-grounded bilingual research brief from local catalog records (#436). */
 export function composeOfflineResearchBrief(input: OfflineAssistantInput): OfflineAssistantBrief {
   const { message, language, snapshot, contextBrief } = input;
   const maxHits = Math.max(1, Math.min(input.maxHits ?? 5, 10));
-  const query = contextBrief ? `${message} ${contextBrief}` : message;
+  const query = buildBoundedAssistantQuery({ message, contextBrief });
   const index = getCachedRetrievalIndex(snapshot);
   const searchResult = index.search(query, { limit: maxHits, includeExcerpts: true });
 

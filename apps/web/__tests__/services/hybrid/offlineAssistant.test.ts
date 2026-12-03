@@ -59,6 +59,19 @@ describe('hybrid offlineAssistant (#436)', () => {
     expect(brief.verificationChecklist.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('searches terms and quoted phrases appearing past 512 characters in long messages', () => {
+    const filler = 'background context paragraph repeating harmless filler words. '.repeat(14);
+    expect(filler.length).toBeGreaterThan(600);
+    const brief = composeOfflineResearchBrief({
+      message: `${filler} Please check "Lunar Reconnaissance Orbiter" Apollo evidence.`,
+      language: 'en',
+      snapshot: makeSnapshot('en'),
+    });
+
+    expect(brief.abstained).toBe(false);
+    expect(brief.sourceIds).toContain('t4');
+  });
+
   it('streams chunks cleanly and stops immediately when AbortSignal fires', async () => {
     const input: OfflineAssistantInput = {
       message: 'Lunar Reconnaissance Orbiter Apollo',

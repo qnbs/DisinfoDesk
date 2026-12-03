@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AUTHORS_FULL, THEORIES_EN_FULL } from '@/data/enriched';
 import { CATALOG_REFERENCES } from '@/data/references';
 import { MEDIA_ITEMS } from '@/constants';
+import { normalizeSources } from '@/utils/sourceAttribution';
 import type { Theory } from '@/types';
 import {
   assessTheoryOffline,
@@ -86,6 +87,14 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     const detail = offlineAssessmentToTheoryDetail({ theory: t4, assessment, language: 'en' });
     expect(detail.sources.at(-1)?.provenance).toBe('NOTICE');
     expect(detail.evidenceTier).toBe('LIMITED');
+
+    const normalized = normalizeSources(detail.sources);
+    expect(normalized[0]).toMatchObject({
+      provenance: 'CURATED',
+      sourceType: 'WEB',
+      url: 'https://svs.gsfc.nasa.gov/10818/',
+    });
+    expect(normalized.at(-1)?.provenance).toBe('NOTICE');
   });
 
   it('binds strictly to recordId and revision with zero cross-record leakage on switch (#380)', () => {
@@ -95,12 +104,16 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     const first = assessTheoryOffline({ theory: { ...t4, lastEdited: 101 }, language: 'en' });
     const second = assessTheoryOffline({ theory: { ...t8, lastEdited: 202 }, language: 'en' });
 
+    const hostnames = second.matchedSources
+      .map((s) => (s.url ? new URL(s.url).hostname : null))
+      .filter((host): host is string => host !== null);
+
     expect(first.recordId).toBe('t4');
     expect(first.recordRevision).toBe(101);
     expect(second.recordId).toBe('t8');
     expect(second.recordRevision).toBe(202);
-    expect(second.matchedSources.some((s) => s.url?.includes('nasa.gov'))).toBe(false);
-    expect(second.matchedSources.some((s) => s.url?.includes('nationalgeographic.com'))).toBe(true);
+    expect(hostnames).not.toContain('svs.gsfc.nasa.gov');
+    expect(hostnames).toContain('www.nationalgeographic.com');
   });
 
   it('returns INSUFFICIENT and concrete verification checklist for unbacked or sarcastic/negated claims', () => {
@@ -121,7 +134,8 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     expect(enResult.hasCuratedEvidence).toBe(false);
     expect(enResult.evidenceTier).toBe('INSUFFICIENT');
     expect(enResult.matchedSources).toEqual([]);
-    expect(enResult.verificationChecklist.length).toBeGreaterThanOrEqual(3);
+    expect(enResult.signals.quantities).toContain('40%');
+    expect(enResult.verificationChecklist.length).toBeGreaterThanOrEqual(4);
     expect(deResult.evidenceTier).toBe('INSUFFICIENT');
     expect(deResult.verificationChecklist.length).toBe(enResult.verificationChecklist.length);
   });

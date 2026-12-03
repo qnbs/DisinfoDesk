@@ -49,7 +49,7 @@ export interface OfflineClaimAssessment {
 
 const YEAR_REGEX = /\b(1[6-9]\d{2}|20\d{2})\b/g;
 const QUANTITY_REGEX =
-  /\b\d+(?:[.,]\d+)?\s*(?:%|km|m|mio\.?|million(?:en)?|milliarden|billion|tons|megatons|jahre|years|euro|eur|usd)\b/gi;
+  /\b\d+(?:[.,]\d+)?\s*(?:%|(?:km|m|mio\.?|million(?:en)?|milliarden|billion|tons|megatons|jahre|years|euro|eur|usd)\b)/gi;
 const CITATION_REGEX = /(?:https?:\/\/[^\s)>"']+|10\.\d{4,9}\/[^\s)>"']+)/gi;
 
 function normalizeSentenceForExtraction(raw: string): string {
@@ -104,7 +104,7 @@ function theorySourceToItem(params: { ref: TheorySource; language: Language }): 
     title: meta ? `${title} (${meta})` : title,
     url: ref.url,
     snippet: note || undefined,
-    sourceType: 'LOCAL',
+    sourceType: 'WEB',
     provenance: 'CURATED',
   };
 }
@@ -114,7 +114,7 @@ function retrievalHitToSourceItem(hit: RetrievalHit): SourceItem {
     title: hit.verificationStatus ? `${hit.title} (${hit.verificationStatus})` : hit.title,
     url: hit.sourceUrl,
     snippet: hit.excerpt || undefined,
-    sourceType: 'LOCAL',
+    sourceType: hit.sourceUrl ? 'WEB' : 'LOCAL',
     provenance: 'CURATED',
   };
 }

@@ -26,6 +26,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, clearChat
 } from '../store/slices/uiSlice';
+import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useToast } from '../contexts/ToastContext';
 import { playSound } from '../utils/microInteractions';
 import { ChatEmptyState, ChatSkeleton, TextMessageBubble } from './chat/ChatMessageView';
@@ -79,6 +80,7 @@ const useDebunkChatLogic = () => {
   const input = useAppSelector(state => state.ui.chat.input);
   const loading = useAppSelector(state => state.ui.chat.isThinking);
   const activeContextId = useAppSelector(state => state.ui.chat.activeContextId);
+  const allTheories = useAppSelector(state => (state.theories ? selectAllTheories(state) : undefined));
   
   // LIVE MODE STATE
   const [mode, setMode] = useState<'TEXT' | 'LIVE'>('TEXT');
@@ -286,6 +288,8 @@ const useDebunkChatLogic = () => {
             temperature: settings.aiTemperature,
             thinkingBudget: settings.thinkingBudget,
             ollamaEndpoint: settings.ollamaEndpoint,
+            hybridExecutionMode: settings.hybridExecutionMode,
+            theories: allTheories,
           },
           buildContextBrief(activeContextId, language),
           controller.signal
@@ -316,7 +320,7 @@ const useDebunkChatLogic = () => {
         dispatch(setChatThinking(false));
         if (abortControllerRef.current === controller) abortControllerRef.current = null;
     }
-    }, [input, loading, messages, language, settings.aiProvider, settings.aiModelVersion, settings.aiTemperature, settings.thinkingBudget, settings.ollamaEndpoint, settings.soundEnabled, dispatch, activeContextId, t]);
+    }, [input, loading, messages, language, settings.aiProvider, settings.aiModelVersion, settings.aiTemperature, settings.thinkingBudget, settings.ollamaEndpoint, settings.hybridExecutionMode, settings.soundEnabled, allTheories, dispatch, activeContextId, t]);
 
   const handleStop = useCallback(() => {
     if (abortControllerRef.current) {
@@ -359,6 +363,7 @@ const useDebunkChatLogic = () => {
       messages, input, 
       handleInputChange: (val: string) => dispatch(setChatInput(val)), 
       loading, activeProvider, ollamaEndpoint: settings.ollamaEndpoint,
+      hybridExecutionMode: settings.hybridExecutionMode,
       handleSend, handleStop, handleKeyDown, handleReset, handleSaveSession, 
       chatContainerRef, t, 
       activeContextId,
@@ -437,7 +442,7 @@ export const DebunkChat: React.FC = () => {
     const logic = useDebunkChatLogic();
     const {
       messages, input, handleInputChange, handleKeyDown, handleSend, handleStop,
-      loading, activeProvider, ollamaEndpoint, mode, liveStatus, liveState,
+      loading, activeProvider, ollamaEndpoint, hybridExecutionMode, mode, liveStatus, liveState,
       startLiveSession, stopLiveSession, t, chatContainerRef, activeContextId,
       quickActions, triggerQuickAction
     } = logic;
@@ -463,7 +468,11 @@ export const DebunkChat: React.FC = () => {
                 )}
 
                 <div className="flex-1 flex flex-col relative z-10 texture-weave min-h-0">
-                    <ChatProviderBar provider={activeProvider} ollamaEndpoint={ollamaEndpoint} />
+                    <ChatProviderBar
+                      provider={activeProvider}
+                      ollamaEndpoint={ollamaEndpoint}
+                      hybridExecutionMode={hybridExecutionMode}
+                    />
 
                     <div 
                         ref={chatContainerRef}

@@ -28,7 +28,7 @@ Single machine-checked reference for runtime architecture, toolchain, workflows,
 
 | Key | Version | Whitelist |
 | --- | --- | --- |
-| `root_settings` | `6` | `config`, `language`, `logs`, `activeTab` |
+| `root_settings` | `7` | `config`, `language`, `logs`, `activeTab` |
 | `theory_data` | `5` | `favorites`, `entitiesDe`, `entitiesEn` |
 | `ui_state` | `3` | `chat`, `activeFileId` |
 | `satire_data` | `2` | `data`, `format`, `params` |

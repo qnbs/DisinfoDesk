@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Radio, RefreshCw, Send, Settings as SettingsIcon, StopCircle, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_NAMES } from '../../config/providerNames';
+import { resolveExecutionPlan } from '../../services/hybrid/routingPolicy';
+import type { HybridExecutionMode } from '../../services/hybrid/types';
 import type { AIProvider } from '../../types';
 import { Button } from '../ui/Common';
 
@@ -13,8 +15,15 @@ type ProviderLocality = 'local' | 'remote' | 'cloud';
 const classifyProviderLocality = (
   provider: AIProvider,
   ollamaEndpoint?: string,
+  hybridExecutionMode: HybridExecutionMode = 'selected-provider',
 ): ProviderLocality => {
-  if (provider === 'chrome') return 'local';
+  const plan = resolveExecutionPlan({
+    mode: hybridExecutionMode,
+    provider,
+    hasHeuristic: true,
+    endpoint: ollamaEndpoint,
+  });
+  if (plan.primary !== 'provider' || provider === 'chrome') return 'local';
   if (provider !== 'ollama') return 'cloud';
   try {
     const host = new URL(ollamaEndpoint || 'http://localhost:11434').hostname.toLowerCase();
@@ -39,23 +48,34 @@ const LOCALITY_STYLES: Record<ProviderLocality, { badgeClass: string; labelKey: 
   },
 };
 
-export const ChatProviderBar: React.FC<{ provider: AIProvider; ollamaEndpoint?: string }> = ({
+export const ChatProviderBar: React.FC<{
+  provider: AIProvider;
+  ollamaEndpoint?: string;
+  hybridExecutionMode?: HybridExecutionMode;
+}> = ({
   provider,
   ollamaEndpoint,
+  hybridExecutionMode = 'selected-provider',
 }) => {
   const { t } = useTranslation();
-  const locality = classifyProviderLocality(provider, ollamaEndpoint);
+  const locality = classifyProviderLocality(provider, ollamaEndpoint, hybridExecutionMode);
   const { badgeClass, labelKey } = LOCALITY_STYLES[locality];
   const providerLabel = PROVIDER_NAMES[provider] ?? provider;
+  const showModeBadge = hybridExecutionMode !== 'selected-provider';
 
   return (
     <div className="px-4 py-2 border-b border-slate-800/80 bg-slate-900/70 flex items-center justify-between gap-2 text-[11px] font-mono">
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <span className="text-slate-400 uppercase tracking-wider shrink-0">{t('chat.activeProvider')}:</span>
         <span className="text-white font-semibold truncate">{providerLabel}</span>
         <span className={`px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border ${badgeClass}`}>
           {t(labelKey)}
         </span>
+        {showModeBadge && (
+          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border border-emerald-500/40 bg-emerald-950/30 text-emerald-300">
+            {t(`settings.hybridMode.options.${hybridExecutionMode}.label`)}
+          </span>
+        )}
       </div>
       <Link
         to="/settings"

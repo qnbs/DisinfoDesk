@@ -14,11 +14,27 @@ import { AIDisclaimer, Button } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { useTheoryAnalysis } from './useTheoryAnalysis';
 
+import { resolveExecutionPlan } from '../services/hybrid/routingPolicy';
+import type { HybridExecutionMode } from '../services/hybrid/types';
+
 const PROVIDER_NAMES: Partial<Record<AIProvider, string>> = { gemini: 'Google', xai: 'xAI', anthropic: 'Anthropic' };
 
 /** Said before the button, because afterwards it is too late. */
-export const Destination: React.FC<{ provider: AIProvider }> = ({ provider }) => {
+export const Destination: React.FC<{
+  provider: AIProvider;
+  hybridExecutionMode?: HybridExecutionMode;
+  ollamaEndpoint?: string;
+}> = ({ provider, hybridExecutionMode = 'selected-provider', ollamaEndpoint }) => {
   const { t } = useTranslation();
+  const plan = resolveExecutionPlan({
+    mode: hybridExecutionMode,
+    provider,
+    hasHeuristic: true,
+    endpoint: ollamaEndpoint,
+  });
+  if (plan.primary !== 'provider') {
+    return <p className="text-sm text-slate-400">{t('detail.analysis.onDevice')}</p>;
+  }
   const name = PROVIDER_NAMES[provider];
   if (name) return <p className="text-sm text-slate-400">{t('detail.analysis.sends', { provider: name })}</p>;
   return <p className="text-sm text-slate-400">{t(provider === 'ollama' ? 'detail.analysis.ollama' : 'detail.analysis.onDevice')}</p>;
@@ -102,7 +118,11 @@ export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
       {isRunning && <GenerationHUD mode="ANALYSIS" isVisible className="w-full" />}
       <div className="space-y-3">
         {!result && !isRunning && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}
-        <Destination provider={settings.aiProvider} />
+        <Destination
+          provider={settings.aiProvider}
+          hybridExecutionMode={settings.hybridExecutionMode}
+          ollamaEndpoint={settings.ollamaEndpoint}
+        />
         {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
         <Button variant={result ? 'secondary' : 'primary'} onClick={create} aria-disabled={isRunning} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
           {t(actionLabel(isRunning, result !== null))}

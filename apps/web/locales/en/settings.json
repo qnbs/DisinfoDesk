@@ -174,5 +174,36 @@
   "removed": {
     "incognito": "The \"Incognito\" switch never had an effect: chats and analyses were stored nevertheless. It is removed. You can delete the stored data under \"Database\".",
     "backup": "The \"Backup\" setting never made a backup, not even on request. It is removed. Back up your data with the export under \"Privacy\"."
+  },
+  "hybridMode": {
+    "title": "Execution & Offline Fallback Mode",
+    "subtitle": "Controls whether requests use your chosen AI provider, stay strictly local, or run deterministic catalog heuristics without network calls.",
+    "options": {
+      "selected-provider": {
+        "label": "Selected Provider",
+        "desc": "Uses only the chosen provider; fails transparently instead of silently switching."
+      },
+      "opt-in-hybrid": {
+        "label": "Opt-in Hybrid Fallback",
+        "desc": "Uses the chosen provider and falls back to deterministic local catalog heuristics if offline or unreachable."
+      },
+      "local-only": {
+        "label": "Local Only",
+        "desc": "Blocks cloud APIs and non-loopback endpoints; uses on-device Chrome AI, localhost Ollama, or local heuristics."
+      },
+      "eco": {
+        "label": "Eco Mode",
+        "desc": "Prefers lightweight deterministic catalog heuristics first to save tokens, battery, and bandwidth."
+      },
+      "heuristics-only": {
+        "label": "Heuristics Only (Zero Network)",
+        "desc": "Makes zero AI or network calls; runs only deterministic local retrieval, curated evidence lookup, and checklists."
+      }
+    }
+  },
+  "ollamaLocality": {
+    "loopback": "Loopback (on-device localhost — permitted in Local-Only mode)",
+    "lan-or-remote": "LAN / Remote host (off-device — blocked in Local-Only mode)",
+    "invalid": "Invalid endpoint URL — enter an http:// or https:// address"
   }
 }

@@ -2,6 +2,7 @@
 import { MediaType, TheoryDetail } from './models';
 import { MediaAnalysisResponse } from './api';
 import { Message } from './ui';
+import type { HybridExecutionMode } from '../services/hybrid/types';
 
 // --- Settings ---
 
@@ -17,6 +18,7 @@ export interface AppSettings {
   aiModelVersion: string;
   ollamaEndpoint: string;
   thinkingBudget: number; // Tokens for reasoning
+  hybridExecutionMode: HybridExecutionMode;
 
   // Interface
   highContrast: boolean;

@@ -25,8 +25,12 @@ import { normalizeSources } from '@/utils/sourceAttribution';
 import { toTheoryDetail } from './analysisResult';
 import { enhancePrompt, satirePrompt, theoryPrompt } from './prompts';
 
+import type { HybridExecutionMode } from './hybrid/types';
+
 /** The SDK is large and needed only for a request, so it is not part of the start of the app. */
 const gemini = () => import('./geminiService');
+const hybridRuntime = () => import('./hybrid/routingPolicy');
+const evidenceRuntime = () => import('./hybrid/evidenceHeuristics');
 
 export interface AIRequestConfig {
   provider: AIProvider;
@@ -34,6 +38,7 @@ export interface AIRequestConfig {
   temperature?: number;
   thinkingBudget?: number;
   ollamaEndpoint?: string;
+  hybridExecutionMode?: HybridExecutionMode;
   forceRefresh?: boolean;
   signal?: AbortSignal;
 }
@@ -49,6 +54,7 @@ export function aiConfigFromSettings(
     temperature: settings.aiTemperature,
     thinkingBudget: settings.thinkingBudget,
     ollamaEndpoint: settings.ollamaEndpoint,
+    hybridExecutionMode: settings.hybridExecutionMode,
     ...overrides,
   };
 }
@@ -126,8 +132,63 @@ export async function storedAnalysis(theoryId: string): Promise<StoredResult | n
   return { detail: { ...stored.data, sources: normalizeSources(stored.data.sources) }, language: stored.language };
 }
 
+async function runConfiguredProviderForTheory(
+  theory: Theory,
+  language: Language,
+  config: AIRequestConfig,
+): Promise<TheoryDetail> {
+  if (config.provider === 'gemini') {
+    return (await gemini()).analyzeTheoryWithGemini(theory, language, {
+      model: config.model,
+      thinkingBudget: config.thinkingBudget,
+      forceRefresh: config.forceRefresh,
+    });
+  }
+  const result = await analyzeTheoryViaProviders(theory, language, config);
+  await persistAnalysis(theory, language, result);
+  return result;
+}
+
+async function analyzeTheoryWithHybridPolicy(
+  theory: Theory,
+  language: Language,
+  config: AIRequestConfig,
+): Promise<TheoryDetail> {
+  const [{ executeWithHybridPolicy }, { offlineAssessmentToTheoryDetail }] = await Promise.all([
+    hybridRuntime(),
+    evidenceRuntime(),
+  ]);
+  const mode = config.hybridExecutionMode ?? 'selected-provider';
+  const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+  const envelope = await executeWithHybridPolicy<
+    { theory: Theory; language: Language },
+    TheoryDetail | import('./hybrid/evidenceHeuristics').OfflineClaimAssessment
+  >({
+    taskId: 'analyzeTheory',
+    mode,
+    provider: config.provider,
+    language,
+    input: { theory, language },
+    signal: config.signal,
+    isOnline,
+    endpoint: config.ollamaEndpoint,
+    runProvider: async () => {
+      const detail = await runConfiguredProviderForTheory(theory, language, config);
+      return { data: detail, model: config.model ?? config.provider };
+    },
+  });
+
+  if (envelope.actualEngine === 'deterministic-heuristic' && envelope.data && 'recordId' in envelope.data) {
+    return offlineAssessmentToTheoryDetail({ theory, assessment: envelope.data, language });
+  }
+  if (!envelope.abstained && envelope.data && 'fullDescription' in envelope.data) {
+    return envelope.data;
+  }
+  throw new Error(`HYBRID_EXECUTION_ABSTAINED: ${envelope.fallbackReason ?? 'unavailable'}`);
+}
+
 /**
- * Analyze a theory using the configured AI provider.
+ * Analyze a theory using the configured AI provider and active hybrid execution mode (#437).
  */
 export async function analyzeTheoryRouted(
   theory: Theory,
@@ -139,17 +200,10 @@ export async function analyzeTheoryRouted(
     if (stored?.language === language) return stored.detail;
   }
 
-  if (config.provider === 'gemini') {
-    return (await gemini()).analyzeTheoryWithGemini(theory, language, {
-      model: config.model,
-      thinkingBudget: config.thinkingBudget,
-      forceRefresh: config.forceRefresh,
-    });
+  if (config.hybridExecutionMode && config.hybridExecutionMode !== 'selected-provider') {
+    return analyzeTheoryWithHybridPolicy(theory, language, config);
   }
-
-  const result = await analyzeTheoryViaProviders(theory, language, config);
-  await persistAnalysis(theory, language, result);
-  return result;
+  return runConfiguredProviderForTheory(theory, language, config);
 }
 
 export async function generateSatireRouted(

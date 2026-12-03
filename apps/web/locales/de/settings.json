@@ -174,5 +174,36 @@
   "removed": {
     "incognito": "Der Schalter „Inkognito“ hatte nie eine Wirkung: Chats und Analysen wurden trotzdem gespeichert. Er ist entfernt. Du kannst die gespeicherten Daten unter „Datenbank“ löschen.",
     "backup": "Die Einstellung „Backup“ hat nie eine Sicherung erstellt, auch nicht auf Knopfdruck. Sie ist entfernt. Sichere deine Daten mit dem Export unter „Datenschutz“."
+  },
+  "hybridMode": {
+    "title": "Ausführungs- & Offline-Fallback-Modus",
+    "subtitle": "Steuert, ob Anfragen den gewählten KI-Anbieter nutzen, strikt lokal bleiben oder deterministische Katalog-Heuristiken ohne Netz nutzen.",
+    "options": {
+      "selected-provider": {
+        "label": "Gewählter Anbieter",
+        "desc": "Nutzt ausschließlich den gewählten Anbieter; meldet Fehler transparent statt still zu wechseln."
+      },
+      "opt-in-hybrid": {
+        "label": "Opt-in Hybrid-Fallback",
+        "desc": "Nutzt den gewählten Anbieter und wechselt bei Offline-Status oder Ausfall auf deterministische lokale Heuristiken."
+      },
+      "local-only": {
+        "label": "Nur Lokal",
+        "desc": "Blockiert Cloud-APIs und entfernte Endpunkte; nutzt nur Chrome Built-in AI, Localhost-Ollama oder lokale Heuristiken."
+      },
+      "eco": {
+        "label": "Eco-Modus",
+        "desc": "Bevorzugt ressourcenschonende lokale Katalog-Heuristiken, um Tokens, Akku und Bandbreite zu sparen."
+      },
+      "heuristics-only": {
+        "label": "Nur Heuristiken (Kein Netz)",
+        "desc": "Keine KI- oder Netzwerkanfragen; führt nur deterministische lokale Suche, kuratierte Quellenprüfung und Checklisten aus."
+      }
+    }
+  },
+  "ollamaLocality": {
+    "loopback": "Loopback (lokales Gerät / localhost — im Modus „Nur Lokal“ zulässig)",
+    "lan-or-remote": "LAN / Entfernter Host (nicht lokal — im Modus „Nur Lokal“ blockiert)",
+    "invalid": "Ungültige Endpunkt-URL — bitte eine http://- oder https://-Adresse eingeben"
   }
 }

@@ -95,6 +95,8 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   it('says where the text goes before it is sent', async () => {
     await open(language, { provider: 'anthropic' });
     expect(screen.getByText(texts.analysis.sends.replace('{{provider}}', 'Anthropic'))).toBeInTheDocument();
+    await act(async () => void store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'heuristics-only' })));
+    expect(screen.getByText(texts.analysis.onDevice)).toBeInTheDocument();
     cleanup();
     await open(language, { provider: 'chrome' });
     expect(screen.getByText(texts.analysis.onDevice)).toBeInTheDocument();

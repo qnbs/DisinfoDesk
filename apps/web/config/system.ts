@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     aiModelVersion: DEFAULT_MODELS.gemini,
     ollamaEndpoint: 'http://localhost:11434',
     thinkingBudget: 1024,
+    hybridExecutionMode: 'selected-provider',
 
     highContrast: false,
     reducedMotion: false,

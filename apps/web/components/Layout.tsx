@@ -14,10 +14,11 @@ import { useInstallPrompt, useMenu, useOnline, useSearchShortcut } from './layou
 import { MobileHeader, MobileNavigation } from './layout/MobileBars';
 import { MobileNavSheet } from './layout/MobileNavSheet';
 import { Sidebar } from './layout/Sidebar';
-import { OmniSearch } from './OmniSearch';
 import { OnboardingTour } from './OnboardingTour';
 import { cn } from './ui/Common';
-import { WhatsNewModal } from './ui/WhatsNewModal';
+
+const OmniSearch = React.lazy(() => import('./OmniSearch').then((m) => ({ default: m.OmniSearch })));
+const WhatsNewModal = React.lazy(() => import('./ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal })));
 
 /** The address holds the route after the #, so following the link would leave the page. */
 const SkipLink: React.FC<{ target: React.RefObject<HTMLElement | null> }> = ({ target }) => {
@@ -74,11 +75,17 @@ const News: React.FC = () => {
     if (hasSeenOnboarding && readItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) dispatch(showUpdateModal());
   }, [dispatch, hasSeenOnboarding]);
 
+  if (!isOpen) return null;
+
   const dismiss = () => {
     writeItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     dispatch(dismissUpdateModal(APP_VERSION));
   };
-  return <WhatsNewModal isOpen={isOpen} onClose={() => dispatch(hideUpdateModal())} onDismiss={dismiss} />;
+  return (
+    <Suspense fallback={null}>
+      <WhatsNewModal isOpen={isOpen} onClose={() => dispatch(hideUpdateModal())} onDismiss={dismiss} />
+    </Suspense>
+  );
 };
 
 /** Bars, menu and the page. Nothing here records which pages are visited. */
@@ -115,7 +122,11 @@ export const Layout: React.FC = () => {
       <Ambience />
       <SkipLink target={main} />
       <OnboardingTour />
-      <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />
+        </Suspense>
+      )}
       <News />
       <MobileHeader onSearch={openSearch} inert={menu.isOpen} />
       <Sidebar onNavigate={afterNavigation} onInstall={install} />

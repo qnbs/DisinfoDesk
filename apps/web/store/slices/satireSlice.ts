@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { SatireResponse, SatireOptions, Language, SatireParams } from '../../types';
-import { generateSatireRouted, aiConfigFromSettings } from '../../services/aiOrchestrationService';
 import { dbService } from '../../services/dbService';
 import type { RootState } from '../store';
 
@@ -66,6 +65,7 @@ export const generateSatire = createAsyncThunk(
   ) => {
     try {
       const settings = (getState() as RootState).settings.config;
+      const { generateSatireRouted, aiConfigFromSettings } = await import('../../services/aiOrchestrationService');
       return await generateSatireRouted(language, options, aiConfigFromSettings(settings, { signal }));
     } catch (err) {
       return rejectWithValue((err as Error).message);

@@ -10,10 +10,38 @@
   "reset": "Reset Uplink",
   "save": "Sitzung archivieren",
   "voice": "Sprachausgabe",
+  "send": "Nachricht senden",
+  "stop": "Generierung stoppen",
+  "stoppedNote": "[Generierung abgebrochen]",
+  "messageLog": "Chat-Nachrichten",
+  "copyAnswer": "Antwort kopieren",
+  "copied": "Kopiert",
+  "activeProvider": "Anbieter",
+  "localProvider": "Lokal",
+  "cloudProvider": "Cloud",
+  "configureProvider": "Anbieter-Einstellungen",
+  "startersTitle": "Einstiegsfragen",
+  "starters": {
+    "fallacy": {
+      "label": "Fehlschlüsse erkennen",
+      "prompt": "Welche logischen Fehlschlüsse treten in viralen Verschwörungsbehauptungen am häufigsten auf und wie kann ich sie prüfen?"
+    },
+    "verify": {
+      "label": "Virale Schlagzeile prüfen",
+      "prompt": "Gib mir eine kompakte Schritt-für-Schritt-Checkliste, um eine virale Social-Media-Schlagzeile vor dem Teilen zu prüfen."
+    },
+    "framing": {
+      "label": "Emotionales Framing entschlüsseln",
+      "prompt": "Wie nutzen manipulative Schlagzeilen Angst-Framing und künstliche Dringlichkeit, und welche Primärquellen helfen dagegen?"
+    }
+  },
   "quickActions": {
     "factCheck": "Faktencheck",
     "fallacies": "Fehlschlüsse finden",
-    "sources": "Quellen"
+    "sources": "Quellen",
+    "factCheckPrompt": "Prüfe die vorherige Behauptung streng faktenbasiert und trenne belegte Fakten von offenen Fragen.",
+    "fallaciesPrompt": "Benenne mögliche logische Fehlschlüsse oder rhetorisches Framing in diesem Argument.",
+    "sourcesPrompt": "Welche Primärquellen, wissenschaftlicher Konsens oder amtlichen Belege helfen bei der Prüfung dieses Themas?"
   },
   "live": {
     "establishingUplink": "UPLINK WIRD HERGESTELLT",

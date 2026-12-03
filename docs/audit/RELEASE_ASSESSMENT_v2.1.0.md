@@ -1,10 +1,74 @@
-# `v2.1.0` Release Readiness Assessment — 2026-12-03 Reassessment
+# `v2.1.0` Release Readiness Assessment — Pre-tag Status
 
-**Decision: HOLD before tagging or publication.** Stable `2.1.0` is the selected release candidate under the owner's authorization; tagging and publication remain gated on qualification. The versioned release-preparation change is under review in PR [#455](https://github.com/qnbs/DisinfoDesk/pull/455); it is not merged. No `v2.1.0` tag or release exists.
+**Decision: HOLD for the remaining pre-tag gates.** Stable `2.1.0` is the selected release under the owner's
+authorization. The version preparation is merged; the release is not yet tagged, drafted or published. No `v2.1.0`
+tag or GitHub release exists at the time of writing.
 
-**Current main baseline:** `77e2289e2e9ba1a02b1a8923725c72923214fcb9` (PR #454 merge). The preceding #453 merge is `7014679d8d3fcf3bc47d675b297d09ef0326b308`; its correction head was `18e57da1e39b1652149533b3c0111f1c108538dc`.
+This file records the gate definitions and the evidence that existed when it was last changed. It deliberately does
+not name its own final commit. The exact candidate SHA, the rehearsal run, the tag signature check, the draft assets
+and the publication URL are recorded in the receipts on
+[#241](https://github.com/qnbs/DisinfoDesk/issues/241), [#180](https://github.com/qnbs/DisinfoDesk/issues/180) and
+[#214](https://github.com/qnbs/DisinfoDesk/issues/214), and on the release page once it exists.
 
-## Verified integration and deployment
+## Version preparation (merged)
+
+- PR [#455](https://github.com/qnbs/DisinfoDesk/pull/455) merged as `16f3bec0fbd0e624c8f3c0cbefa58bd97a963fd9`. Its
+  qualified head `b786d64a997f315c9bdc72f27f66e7a3cb0955fd` has the same tree
+  (`5df5409b6e90cd5c5edb4b24056a70bb928020b2`). It aligned `package.json`, `src-tauri/Cargo.toml`, `Cargo.lock` and
+  `src-tauri/tauri.conf.json` at `2.1.0`, cut the changes since `2.1.0-rc.2` into `CHANGELOG.md` and added
+  `docs/releases/2.1.0.md`.
+- Exact-head CI, E2E, Linux Tauri smoke, Docker smoke, visual snapshots, CodeQL, CodeScene, CodeFactor, GitGuardian and
+  Socket passed on `b786d64`; all review threads were resolved.
+- Main [CI/CD run 47206975177](https://github.com/qnbs/DisinfoDesk/actions/runs/47206975177) on `16f3bec` passed CI,
+  E2E (release gate), Linux Tauri smoke (release gate), Docker Build & Push, Pages deploy and Pages retention. Main
+  [CodeQL run 47206974179](https://github.com/qnbs/DisinfoDesk/actions/runs/47206974179) passed.
+- Live Pages then reported build identity `2.1.0+16f3bec (2026-12-03)`. GHCR `ghcr.io/qnbs/disinfodesk:16f3bec` and
+  `:latest` resolved to index digest
+  `sha256:9904ec9ff1f5c60e4e5bc7f1a5d6080f00a0f9d2e15c39daf5a5c10149f24c0c`, with OCI revision label `16f3bec`.
+  These observations prove the deployment path for the version-preparation merge; they are not evidence for the
+  final candidate, which includes this file's correction.
+- `pnpm audit --prod` on `16f3bec` found no known vulnerabilities. Dependabot alerts #152 and #159 remain moderate,
+  development-scope `minimatch` findings.
+
+## Release date
+
+The `CHANGELOG.md` section is dated `2026-12-04`, the planned date of the signed tag. The tag workflow compares this
+heading with the tag's creator date and warns on a difference. If the tag is not created on that date, a bounded
+successor change corrects the date and the new main commit is requalified before tagging. Tags are never backdated.
+
+## Gates
+
+`PASS` means evidence exists for the version-preparation merge and nothing in the final correction affects it.
+`PENDING` means the gate must be run or observed on the final candidate before the tag is created or the draft is
+published.
+
+| Gate | Status | Evidence and remaining work |
+| --- | --- | --- |
+| Scope and changelog | `PASS` | `[Unreleased]` is empty; the `2.1.0` section and release notes describe the merged changes and their limitations. |
+| Security and data integrity | `PASS` | Production audit clean; CodeQL, GitGuardian and Socket passed; KeyVault, CSP and offline checks are covered by the passing CI suite. |
+| Correctness and determinism | `PASS` | Coverage, both type checks, offline checks, E2E and Linux Tauri smoke passed on `16f3bec`. |
+| Settings migration | `PASS` (unit) | The v6-to-v7 migration tests, including preservation of unrelated settings and the Selected Provider default, passed in CI. This is not evidence of an installed-app upgrade. |
+| Installed upgrade from `2.1.0-rc.2` | `PENDING` | Synthetic-data upgrade evidence for the browser/PWA path and the desktop install-over-existing path; record any platform that cannot be exercised as a limitation. |
+| Architecture and maintainability | `PASS` | CodeScene delta gates passed for every merged change. |
+| UX, accessibility and platform behavior | `PASS` with limits | Route, contrast and motion tests passed. The broader all-route accessibility sweep and an owner-run HTTPS Pages-to-Ollama check remain open follow-ups, not release claims. |
+| Performance and stability | `PASS` | Bundle and Lighthouse gates passed within the 1,150,000-byte JavaScript and 200-kB CSS budgets. |
+| Final main CI/CD and deployed identity | `PENDING` | CI, E2E, Linux Tauri smoke, Docker Build & Push, Pages deploy and retention on the final candidate; live Pages identity and GHCR digest and revision label for that commit. |
+| Multi-platform desktop rehearsal | `PENDING` | Manual `tauri.yml` run on the final candidate: Linux DEB/AppImage, Windows NSIS, macOS ARM64 and Intel DMG builds and smokes, web archive and SPDX SBOMs. |
+| Signed immutable tag | `PENDING` | Annotated `v2.1.0` tag signed with the maintainer's SSH signing key on the final candidate. The `release tags` ruleset forbids update, deletion and non-fast-forward. |
+| Draft assets and integrity | `PENDING` | Tag-triggered draft: complete installer matrix, SHA-256 checksums against downloaded bytes, parseable SPDX SBOMs and build provenance attestations for the repository workflow. |
+| Publication | `PENDING` | Publish the verified draft as the latest stable release; verify the public page, tag target, assets, checksums and attestations. |
+
+## Known limitations carried into the release
+
+- Desktop packages are unsigned; there is no automatic updater. Users install updates manually.
+- The chat header names the configured provider and execution mode, not the engine of each response after an eligible
+  hybrid fallback. New theory analyses record their actual engine and rule or model version.
+- An Ollama loopback endpoint describes the first hop only; the daemon may forward inference elsewhere.
+- `v2.0.2` and `v2.1.0-rc.2` and their releases stay unchanged.
+
+## Earlier integration evidence (historical)
+
+Observations for the commits before the version preparation. They remain valid for those commits only.
 
 - PR [#453](https://github.com/qnbs/DisinfoDesk/pull/453) merged after its required checks passed and its applicable review threads were resolved. Exact-head CI, E2E, Linux Tauri smoke, CodeQL, supply-chain checks and the remote CodeScene delta passed.
 - Main [CI/CD run 47187480161](https://github.com/qnbs/DisinfoDesk/actions/runs/47187480161) completed successfully, including CI, E2E and Linux Tauri smoke.
@@ -14,32 +78,6 @@
 - PR [#454](https://github.com/qnbs/DisinfoDesk/pull/454) merged the README, canonical facts, release assessment and documentation consolidation as `77e2289e2e9ba1a02b1a8923725c72923214fcb9`.
 - Main [CI/CD run 47194493378](https://github.com/qnbs/DisinfoDesk/actions/runs/47194493378) passed its CI, E2E, Tauri smoke, Pages and GHCR jobs. The live Pages JavaScript bundle contains build `77e2289`; the deployed application still reports `2.1.0-rc.2`.
 - That run pushed `ghcr.io/qnbs/disinfodesk:latest` and `:77e2289`, with manifest digest `sha256:fbe92c994b8c81807e4d46237696a86146c0af13b978999a7d94e99e7a1a583c`. In the current workflow `latest` follows successful `main` builds; the tag workflow creates GitHub desktop-release drafts and does not publish a second container image.
-
-## Current release gates
-
-| Gate | Status | Evidence and remaining work |
-| --- | --- | --- |
-| Scope and changelog | `PARTIAL` | PR #454 merged the documentation consolidation. The release-preparation branch now contains a draft cut of merged `[Unreleased]` content into `2.1.0`, with an empty `[Unreleased]` section and release notes; the exact candidate has not yet been reviewed or qualified. |
-| Security and data integrity | `PARTIAL` | PR security and supply-chain checks passed. `pnpm audit --prod` on the merged baseline found no known production vulnerabilities. GitHub has two open moderate `minimatch` alerts in development scope only (Dependabot #152 and #159). Recheck the audit on the final versioned candidate and complete migration/upgrade checks using synthetic data. |
-| Correctness and determinism | `PARTIAL` | Current coverage, type checks, offline tests, E2E and Linux desktop smoke passed. Fresh install and upgrade behavior across supported release paths still needs direct evidence. |
-| Architecture and maintainability | `PASS` | Remote CodeScene delta passed all three gates; local review covered the changed production files. |
-| UX, accessibility and platform behavior | `PARTIAL` | The merged mobile fixes and route tests passed. The broader all-route accessibility and visual sweep remains open; HTTPS Pages-to-Ollama behavior has not had an owner-run real-browser check. The chat header names the configured provider and mode, not per-response execution after an eligible hybrid fallback; README documents this limit. |
-| Performance and stability | `PASS` | Main CI passed bundle and Lighthouse gates; measured bundle sizes remain within budget. |
-| Documentation and traceability | `PARTIAL` | README, canonical facts and the release assessment are merged. The dated version section, release notes and synchronized manifests are being prepared in a separate PR; exact-head hosted validation is pending. |
-| CI/CD and desktop distribution | `PARTIAL` | Main CI/CD, Pages deploy, GHCR push and Linux Tauri smoke passed on `77e2289`. The multi-platform desktop workflow has not yet been rehearsed on the exact versioned main SHA. Existing desktop packages are unsigned and there is no automatic updater; release notes state this. |
-
-## Required before tagging or publication
-
-1. Commit and push the focused release-preparation branch, then qualify its exact PR head with required CI and review evidence.
-2. Recheck the production dependency audit against the final versioned candidate and review any new reachable advisories; the merged main lockfile audit is clean for production dependencies.
-3. Use existing migration tests and synthetic records to verify the v6-to-v7 settings migration, preservation of unrelated settings and safe defaults. Record platform coverage; do not imply an automatic desktop upgrade path.
-4. Merge the qualified release-preparation PR, then verify main gates, live Pages identity and GHCR digest/version labels.
-5. Run the existing multi-platform Tauri workflow on the exact versioned main SHA. Inspect every platform job and its artifact inventory before creating a signed tag. Verify package metadata, checksums, SPDX SBOMs, provenance subjects and public asset URLs from the resulting tag draft.
-6. Preserve the existing `v2.0.2` release and all historical tags. Do not replace or relabel immutable releases. Clearly disclose the current absence of desktop code signing and automatic updates.
-7. Carry the documented chat fallback provenance limit into release notes; do not claim the chat header identifies the engine of each response.
-8. Confirm the changelog section date matches the tag creation date; correct it before tagging if qualification finishes on a later date.
-
-The merged main workflow and live deployment are healthy. The current versioned working tree is not a qualified immutable candidate yet. No tag or public release has been created.
 
 ---
 

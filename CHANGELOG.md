@@ -421,6 +421,7 @@ commits is open ([#293]).
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
 [#412]: https://github.com/qnbs/DisinfoDesk/pull/412
 [#413]: https://github.com/qnbs/DisinfoDesk/pull/413
+[#414]: https://github.com/qnbs/DisinfoDesk/pull/414
 [#415]: https://github.com/qnbs/DisinfoDesk/pull/415
 [#416]: https://github.com/qnbs/DisinfoDesk/pull/416
 [#417]: https://github.com/qnbs/DisinfoDesk/pull/417
@@ -431,5 +432,12 @@ commits is open ([#293]).
 [#423]: https://github.com/qnbs/DisinfoDesk/pull/423
 [#424]: https://github.com/qnbs/DisinfoDesk/pull/424
 [#426]: https://github.com/qnbs/DisinfoDesk/pull/426
+[#427]: https://github.com/qnbs/DisinfoDesk/pull/427
+[#428]: https://github.com/qnbs/DisinfoDesk/pull/428
+[#447]: https://github.com/qnbs/DisinfoDesk/pull/447
+[#448]: https://github.com/qnbs/DisinfoDesk/pull/448
+[#450]: https://github.com/qnbs/DisinfoDesk/pull/450
+[#451]: https://github.com/qnbs/DisinfoDesk/pull/451
+[#452]: https://github.com/qnbs/DisinfoDesk/pull/452
 
 [#453]: https://github.com/qnbs/DisinfoDesk/pull/453

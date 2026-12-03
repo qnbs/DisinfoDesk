@@ -1,6 +1,6 @@
 # `v2.1.0` Release Readiness Assessment — 2026-12-03 Reassessment
 
-**Decision: HOLD before tagging or publication.** The owner authorized a qualified release. The versioned release-preparation change is under review in PR [#455](https://github.com/qnbs/DisinfoDesk/pull/455) at candidate `aa86a48`; it is not merged. No `v2.1.0` tag or release exists.
+**Decision: HOLD before tagging or publication.** Stable `2.1.0` is the selected release candidate under the owner's authorization; tagging and publication remain gated on qualification. The versioned release-preparation change is under review in PR [#455](https://github.com/qnbs/DisinfoDesk/pull/455) at candidate `2d796f0`; it is not merged. No `v2.1.0` tag or release exists.
 
 **Current main baseline:** `77e2289e2e9ba1a02b1a8923725c72923214fcb9` (PR #454 merge). The preceding #453 merge is `7014679d8d3fcf3bc47d675b297d09ef0326b308`; its correction head was `18e57da1e39b1652149533b3c0111f1c108538dc`.
 

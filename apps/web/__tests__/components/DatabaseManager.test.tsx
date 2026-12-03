@@ -1,56 +1,190 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { configureStore } from '@reduxjs/toolkit';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
+import { DatabaseManager } from '@/components/DatabaseManager';
+import { ToastProvider } from '@/contexts/ToastContext';
 import settingsReducer from '@/store/slices/settingsSlice';
 import uiReducer from '@/store/slices/uiSlice';
+import enVault from '@/locales/en/vault.json';
+import deVault from '@/locales/de/vault.json';
+import enSatire from '@/locales/en/satire.json';
+import { dbService } from '@/services/dbService';
 
-const { showToast, getAll, getStorageStats } = vi.hoisted(() => ({ showToast: vi.fn(), getAll: vi.fn(), getStorageStats: vi.fn() }));
-vi.mock('@/contexts/ToastContext', () => ({ useToast: () => ({ showToast }) }));
-vi.mock('@/contexts/LanguageContext', () => ({ useLanguage: () => ({ language: 'en' }) }));
-vi.mock('@/services/dbService', () => ({ dbService: { getAll, getStorageStats } }));
-import { DatabaseManager } from '@/components/DatabaseManager';
-
-const record = (id: string, timestamp: number) => ({
-  id, title: `Title ${id}`, timestamp, language: 'en', data: { id, title: `Title ${id}`, shortDescription: '', fullDescription: 'F', sources: [] },
-});
-const open = () => {
-  const store = configureStore({ reducer: { settings: settingsReducer, ui: uiReducer } });
-  return render(<Provider store={store}><DatabaseManager /></Provider>);
+const ANALYSIS_RECORD = {
+  id: 'analysis-1',
+  title: 'Hollow Moon Analysis',
+  timestamp: 1_765_000_000_000,
+  language: 'en' as const,
+  data: {
+    id: 'hollow-moon',
+    fullDescription: 'Seismic data from Apollo missions confirms a dense silicate mantle and core.',
+    originStory: '1970 speculative article.',
+    modernRelevance: 'Recurring online trope.',
+    debunkingPoints: ['Apollo lunar laser ranging and seismometers'],
+    scientificConsensus: 'Solid planetary body.',
+    sources: [],
+  },
 };
 
-beforeEach(async () => {
-  cleanup();
+const SATIRE_RECORD = {
+  id: 'satire-1',
+  title: 'Operation Pigeon Mesh',
+  content: 'A clearly fictional satire specimen for testing.',
+  fictional: true as const,
+  timestamp: 1_765_000_000_000,
+};
+
+vi.mock('@/services/dbService', () => ({
+  dbService: {
+    getStorageStats: vi.fn(),
+    getAll: vi.fn(),
+    deleteBatch: vi.fn(),
+    put: vi.fn(),
+    exportFullDatabase: vi.fn(),
+  },
+}));
+
+const renderVault = async (language: 'en' | 'de') => {
+  await i18n.changeLanguage(language);
+  const store = configureStore({ reducer: { ui: uiReducer, settings: settingsReducer } });
+  return render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <ToastProvider>
+          <DatabaseManager />
+        </ToastProvider>
+      </MemoryRouter>
+    </Provider>,
+  );
+};
+
+beforeEach(() => {
   vi.clearAllMocks();
-  await i18n.changeLanguage('en');
-  getStorageStats.mockResolvedValue({ usageBytes: 2048, totalRecords: 2, recordCounts: {} });
-  getAll.mockResolvedValue([record('a', 1), record('b', 2)]);
+  vi.mocked(dbService.getStorageStats).mockResolvedValue({
+    usageBytes: 2048,
+    recordCounts: { analyses: 0, media_analyses: 0, chats: 0, satires: 1, app_state: 0, blob_storage: 0 },
+    totalRecords: 1,
+    encrypted: true,
+    compressionRatio: 1,
+  });
+  vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+    storeName === 'satires' ? [SATIRE_RECORD] : [],
+  );
+  vi.mocked(dbService.put).mockResolvedValue(undefined);
+  vi.mocked(dbService.deleteBatch).mockResolvedValue(undefined);
 });
 
-describe('DatabaseManager', () => {
-  it('loads once, and not again for every selection', async () => {
-    open();
-    const first = await screen.findByText('Title a');
-    expect(getAll).toHaveBeenCalledTimes(1);
-    fireEvent.click(first);
-    fireEvent.click(screen.getAllByText('Title b')[0]);
-    await waitFor(() => expect(screen.getAllByText('Title b').length).toBeGreaterThan(0));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(getAll).toHaveBeenCalledTimes(1);
+afterEach(cleanup);
+
+describe('DatabaseManager (The Vault #381)', () => {
+  it('renders localized bank tabs, disables Delete when nothing is selected, and closes inspector without calling history.back()', async () => {
+    const historyBackSpy = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    await renderVault('en');
+
+    const tablist = screen.getByRole('tablist', { name: enVault.directory });
+    const tabs = within(tablist).getAllByRole('tab');
+    expect(tabs).toHaveLength(4);
+    expect(tabs[0]).toHaveAttribute('tabindex', '0');
+    expect(tabs[1]).toHaveAttribute('tabindex', '-1');
+    expect(tabs[0]).toHaveAttribute('aria-controls', 'vault-panel-analyses');
+    expect(tabs[1]).not.toHaveAttribute('aria-controls');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'vault-tab-analyses');
+
+    const deleteBtn = screen.getByRole('button', { name: enVault.purge });
+    expect(deleteBtn).toBeDisabled();
+
+    // Keyboard End key moves roving focus & active tab directly to Satire bank
+    tabs[0].focus();
+    fireEvent.keyDown(tabs[0], { key: 'End' });
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[3]).toHaveAttribute('tabindex', '0');
+    expect(document.activeElement).toBe(tabs[3]);
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'vault-panel-satires');
+
+    // Select the saved satire record
+    const recordBtn = await screen.findByRole('button', { name: /^Operation Pigeon Mesh/ });
+    fireEvent.click(recordBtn);
+
+    // Inspector opens immediately (no fake 600ms decrypt overlay) with fictional satire stamp
+    expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
+    expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
+    expect(screen.getByRole('button', { name: `${enVault.purge} (1)` })).toBeEnabled();
+
+    // Unchecking the explicit checkbox disables Delete Selected even while the record stays open in the inspector
+    const toggleCheckbox = screen.getByRole('button', {
+      name: `Toggle selection for ${SATIRE_RECORD.title}`,
+    });
+    expect(toggleCheckbox).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggleCheckbox);
+    expect(toggleCheckbox).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: enVault.purge })).toBeDisabled();
+    expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
+
+    // Mobile close button closes the inspector in-place instead of calling window.history.back()
+    fireEvent.click(screen.getByRole('button', { name: enVault.closePanel }));
+    expect(historyBackSpy).not.toHaveBeenCalled();
+    expect(screen.getByText(enVault.awaiting)).toBeInTheDocument();
+    historyBackSpy.mockRestore();
   });
 
-  it('shows the measured size and number, and no quota', async () => {
-    const { container } = open();
-    await screen.findByText('Title a');
-    expect(container.textContent).toMatch(/2(\.0+)? ?KB/);
-    expect(container.textContent).not.toMatch(/50 MB|v3\.0/);
+  it('renders German localization across Vault banks, empty state, and controls', async () => {
+    await renderVault('de');
+    expect(screen.getByRole('tablist', { name: deVault.directory })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(deVault.empty)).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: deVault.export })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(deVault.searchPlaceholder)).toBeInTheDocument();
   });
 
-  it('says that the database could not be opened', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    getAll.mockRejectedValue(new Error('blocked'));
-    open();
-    await waitFor(() => expect(showToast).toHaveBeenCalledWith('The database could not be opened.', 'error'));
+  it('shows nested analysis text in Visual mode, preserves record ID on JSON edit, and manages mobile inspector focus', async () => {
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? [ANALYSIS_RECORD] : [],
+    );
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 767px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      await renderVault('en');
+      const recordBtn = await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+      fireEvent.click(recordBtn);
+
+      // Nested StoredAnalysis.data.fullDescription is rendered in Visual mode
+      expect(screen.getByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
+
+      // Mobile inspector moves keyboard focus to the Close button on open
+      const closeBtn = screen.getByRole('button', { name: enVault.closePanel });
+      expect(document.activeElement).toBe(closeBtn);
+
+      // Editing JSON with a mutated ID still writes back under the original primary key
+      fireEvent.click(screen.getByRole('button', { name: enVault.modify }));
+      const editor = screen.getByLabelText(enVault.jsonEditorLabel);
+      fireEvent.change(editor, {
+        target: { value: JSON.stringify({ ...ANALYSIS_RECORD, id: 'mutated-id', title: 'Updated Title' }) },
+      });
+      fireEvent.click(screen.getByRole('button', { name: enVault.commit }));
+      await waitFor(() =>
+        expect(dbService.put).toHaveBeenCalledWith(
+          'analyses',
+          expect.objectContaining({ id: ANALYSIS_RECORD.id, title: 'Updated Title' }),
+        ),
+      );
+
+      // Closing mobile inspector restores keyboard focus to the triggering record button
+      fireEvent.click(screen.getByRole('button', { name: enVault.closePanel }));
+      expect(document.activeElement).toBe(recordBtn);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

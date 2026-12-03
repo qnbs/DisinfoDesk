@@ -43,7 +43,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     await page.getByRole('button', { name: /^(Speichern|Save)$/ }).click();
     await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
     await page.goto('./#/database');
-    await page.getByRole('button', { name: /Satire/i }).first().click();
+    await page.getByRole('tab', { name: /Satire/i }).first().click();
     await page.getByText(/NACHTFREQUENZ|MIDNIGHT FREQUENCY/i).first().click();
     await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
   });

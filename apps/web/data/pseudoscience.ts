@@ -50,7 +50,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't12',
     title: 'Elektrisches Universum',
-    shortDescription: 'Velikovsky-inspirierte Kosmologie: Elektromagnetismus statt Gravitation als dominierende kosmische Kraft, erklärt Mythen als Plasma-Ereignisse. Widerspricht fundamentaler Physik (keine Peer-Review-Akzeptanz seit 50 Jahren). Faszination durch alternative Erklärungen für Sonnenprozesse. Nischenpublikum, wissenschaftlich irrelevant.',
+    shortDescription: 'Velikovsky-inspirierte Kosmologie: Elektromagnetismus statt Gravitation als dominierende kosmische Kraft, erklärt Mythen als Plasma-Ereignisse. Widerspricht fundamentaler Physik (keine Peer-Review-Akzeptanz seit den 1970er-Jahren). Faszination durch alternative Erklärungen für Sonnenprozesse. Nischenpublikum, wissenschaftlich irrelevant.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 38,
@@ -198,7 +198,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't12',
     title: 'Electric Universe',
-    shortDescription: 'Velikovsky-inspired cosmology: electromagnetism instead of gravity as dominant cosmic force, explains myths as plasma events. Contradicts fundamental physics (no peer-review acceptance for 50 years). Fascination through alternative solar process explanations. Niche audience, scientifically irrelevant.',
+    shortDescription: 'Velikovsky-inspired cosmology: electromagnetism instead of gravity as dominant cosmic force, explains myths as plasma events. Contradicts fundamental physics (no peer-review acceptance since the 1970s). Fascination through alternative solar process explanations. Niche audience, scientifically irrelevant.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 38,

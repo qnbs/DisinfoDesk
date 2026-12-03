@@ -10,10 +10,39 @@
   "reset": "Reset Uplink",
   "save": "Archive Session",
   "voice": "Voice Output",
+  "send": "Send message",
+  "stop": "Stop generating",
+  "stoppedNote": "[Generation stopped]",
+  "messageLog": "Chat messages",
+  "copyAnswer": "Copy response",
+  "copied": "Copied",
+  "activeProvider": "Provider",
+  "localProvider": "Local",
+  "remoteProvider": "Remote",
+  "cloudProvider": "Cloud",
+  "configureProvider": "Provider settings",
+  "startersTitle": "Research starters",
+  "starters": {
+    "fallacy": {
+      "label": "Spot logical fallacies",
+      "prompt": "Which logical fallacies appear most often in viral conspiracy claims, and how can I test for them?"
+    },
+    "verify": {
+      "label": "Verify a viral headline",
+      "prompt": "Give me a concise step-by-step checklist for verifying a viral social-media headline before sharing."
+    },
+    "framing": {
+      "label": "Decode emotional framing",
+      "prompt": "How do manipulative headlines use fear framing and false urgency, and what primary-source signals counter them?"
+    }
+  },
   "quickActions": {
     "factCheck": "Fact Check",
     "fallacies": "Find Fallacies",
-    "sources": "Sources"
+    "sources": "Sources",
+    "factCheckPrompt": "Fact check the previous claim strictly and separate verified facts from open questions.",
+    "fallaciesPrompt": "Identify any logical fallacies or rhetorical framing devices in this argument.",
+    "sourcesPrompt": "What primary sources, scientific consensus, or official records would help verify this topic?"
   },
   "live": {
     "establishingUplink": "ESTABLISHING UPLINK",

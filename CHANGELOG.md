@@ -16,8 +16,8 @@ packages were checked. Entries describe what a change does for users; purely int
 - Settings offers five execution modes for supported AI operations, with Selected Provider as the default. Local-only
   and Eco block unverified off-device inference; Heuristics Only uses deterministic methods without model inference or
   provider requests. New theory analyses record their actual engine and rule or model version ([#453]).
-- Archive search includes bilingual local lexical retrieval for bundled entries and user drafts, with no model request
-  required ([#451]).
+- The global command-search overlay ranks bundled catalog entries and user drafts with bilingual local retrieval,
+  without a model request ([#451]).
 - Theory analysis can use deterministic evidence assessment, and Debunk-Bot can give a bounded, bilingual offline
   research response with catalog references ([#452]).
 - The Help page and theory reports expose the build commit and date to identify the running app version ([#448]).
@@ -40,6 +40,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The initial app load now defers the AI runtime and shell dialogs, and removes unused CSS. The current JavaScript and
+  CSS budgets remain enforced by CI ([#427]).
 - Claim assessment (`/factcheck`), Saved Analyses (`/analyses`), and Shared Records (`/shared`) add session draft
   recovery without automatic AI calls, prevent billable AI requests when switching theories after navigating back,
   add optional researcher notes, Markdown (`.md`) and clipboard summary exports, failure recovery actions (Retry,
@@ -103,11 +105,6 @@ packages were checked. Entries describe what a change does for users; purely int
   test); arcs with travelling lights join related entries; the entries without one place circle in orbit. Pointing at
   a place shows the entry, a click opens it, and a list links every place. The original placed its points at invented
   coordinates and loaded its map from Wikimedia ([#358]).
-
-### Performance
-
-- The initial app load now defers the AI runtime and shell dialogs, and removes unused CSS. The current JavaScript and
-  CSS budgets remain enforced by CI ([#427]).
 
 ### Fixed
 

@@ -165,14 +165,16 @@ provider available for theory text may not be available for media analysis, imag
 | **Eco** | Prefers basic deterministic catalog methods for supported theory analysis and chat, and can use an installed browser model for other supported text tasks. It blocks off-device inference. |
 | **Heuristics Only** | Uses deterministic catalog methods where available, with no model inference or provider network request. Unsupported actions report that they are unavailable. |
 
-The offline **Archive** search uses bilingual lexical retrieval across the bundled catalog and user-created drafts. Theory
-analysis and Debunk-Bot can use deterministic evidence and catalog methods. These are separate from language-model
-inference. Local methods can abstain when the catalog does not support an answer. Curated fictional Generator samples
-and procedural illustrations are available offline.
+The global command-search overlay uses bilingual BM25+ retrieval for bundled catalog entries and user-created drafts.
+The Archive page's own filters match dossier fields. Both work without model inference. Theory analysis and Debunk-Bot
+can use deterministic evidence and catalog methods. These are separate from language-model inference. Local methods
+can abstain when the catalog does not support an answer. Curated fictional Generator samples and procedural
+illustrations are available offline.
 
 A newly created theory analysis records its actual engine, execution mode, and model or rule version. Saved analyses
-keep their original provenance when settings change. The chat header names the configured provider and shows when a
-request is deterministic.
+keep their original provenance when settings change. The chat header identifies the configured provider and selected
+execution mode, not the engine for each response. In Opt-in Hybrid, an eligible provider failure before output can
+produce a deterministic offline reply.
 
 ## Data and privacy
 

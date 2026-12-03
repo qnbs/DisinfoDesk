@@ -13,14 +13,25 @@ const CORE_STYLE: Record<CoreMode, { rgb: string; speed: number; radius: number 
   THINKING: { rgb: '168, 85, 247', speed: 4, radius: 60 },
 };
 
-const drawWaveBars = (
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  t: number,
-  rgb: string,
-) => {
+interface CoreDrawContext {
+  ctx: CanvasRenderingContext2D;
+  cx: number;
+  cy: number;
+  radius: number;
+  t: number;
+  rgb: string;
+}
+
+interface ReactiveFrameInput {
+  ctx: CanvasRenderingContext2D;
+  width: number;
+  height: number;
+  mode: CoreMode;
+  t: number;
+  reducedMotion: boolean;
+}
+
+const drawWaveBars = ({ ctx, cx, cy, radius, t, rgb }: CoreDrawContext) => {
   const bars = 30;
   const angleStep = (Math.PI * 2) / bars;
   ctx.lineWidth = 3;
@@ -35,13 +46,7 @@ const drawWaveBars = (
   }
 };
 
-const drawThinkingParticles = (
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  t: number,
-) => {
+const drawThinkingParticles = ({ ctx, cx, cy, radius, t }: CoreDrawContext) => {
   ctx.fillStyle = '#fff';
   for (let i = 0; i < 8; i++) {
     const angle = t * 2 + i * (Math.PI / 4);
@@ -52,20 +57,13 @@ const drawThinkingParticles = (
   }
 };
 
-const drawReactiveFrame = (
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  mode: CoreMode,
-  t: number,
-  reducedMotion: boolean,
-) => {
+const drawReactiveFrame = ({ ctx, width, height, mode, t, reducedMotion }: ReactiveFrameInput) => {
   const { rgb, speed, radius: radiusBase } = CORE_STYLE[mode];
-  const cx = w / 2;
-  const cy = h / 2;
+  const cx = width / 2;
+  const cy = height / 2;
   const radius = radiusBase + (reducedMotion ? 0 : Math.sin(t * speed) * 5);
 
-  ctx.clearRect(0, 0, w, h);
+  ctx.clearRect(0, 0, width, height);
   const gradient = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius);
   gradient.addColorStop(0, `rgba(${rgb}, 0.8)`);
   gradient.addColorStop(0.6, `rgba(${rgb}, 0.2)`);
@@ -87,12 +85,9 @@ const drawReactiveFrame = (
   ctx.arc(cx, cy, radius + 35, -t * 0.5, -t * 0.5 + Math.PI);
   ctx.stroke();
 
-  if (mode === 'SPEAKING' || mode === 'LISTENING') {
-    drawWaveBars(ctx, cx, cy, radius, t, rgb);
-  }
-  if (mode === 'THINKING') {
-    drawThinkingParticles(ctx, cx, cy, radius, t);
-  }
+  const drawCtx: CoreDrawContext = { ctx, cx, cy, radius, t, rgb };
+  if (mode === 'SPEAKING' || mode === 'LISTENING') drawWaveBars(drawCtx);
+  if (mode === 'THINKING') drawThinkingParticles(drawCtx);
 };
 
 const ReactiveCore: React.FC<{ active: boolean; mode: CoreMode }> = ({ active, mode }) => {
@@ -129,7 +124,7 @@ const ReactiveCore: React.FC<{ active: boolean; mode: CoreMode }> = ({ active, m
         return;
       }
       t += 0.05;
-      drawReactiveFrame(ctx, rect.width, rect.height, mode, t, reducedMotion);
+      drawReactiveFrame({ ctx, width: rect.width, height: rect.height, mode, t, reducedMotion });
       if (!reducedMotion) animationFrame = requestAnimationFrame(render);
     };
 

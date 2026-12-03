@@ -382,6 +382,48 @@ let chatSessionKey: string | null = null;
 const chatHistory = (history: string[]) => history.map((text, i) =>
     i % 2 === 0 ? { role: 'user', parts: [{ text: chatMessage(text) }] } : { role: 'model', parts: [{ text }] });
 
+interface SkepticSessionInput {
+  ai: Awaited<ReturnType<typeof getAiClient>>;
+  modelName: string;
+  language: Language;
+  history: string[];
+  thinkingBudget?: number;
+  contextBrief?: string;
+}
+
+const getOrCreateSkepticSession = ({
+  ai,
+  modelName,
+  language,
+  history,
+  thinkingBudget,
+  contextBrief,
+}: SkepticSessionInput) => {
+  const thinking = thinkingFor(modelName, thinkingBudget);
+  const sessionKey = JSON.stringify([modelName, language, contextBrief ?? '', thinking]);
+  if (chatSession && chatSessionKey !== sessionKey) {
+    chatSession = null;
+  }
+  if (!chatSession) {
+    chatSessionKey = sessionKey;
+    chatSession = ai.chats.create({
+      model: modelName,
+      config: {
+        systemInstruction: chatInstruction(language, contextBrief),
+        safetySettings: SAFETY_SETTINGS,
+        ...thinking,
+      },
+      history: chatHistory(history),
+    });
+  }
+  return chatSession;
+};
+
+const buildSkepticStreamParams = (message: string, signal?: AbortSignal) =>
+  signal
+    ? { message: chatMessage(message), config: { abortSignal: signal } }
+    : { message: chatMessage(message) };
+
 export const streamChatWithSkeptic = async function* (
   history: string[],
   message: string,
@@ -390,7 +432,6 @@ export const streamChatWithSkeptic = async function* (
   contextBrief?: string,
   signal?: AbortSignal
 ) {
-  // Guard the user message against prompt injection
   const guardedMessage = guardPromptInput(message, 4000);
   if (!guardedMessage.safe && import.meta.env.DEV) {
     console.warn('[AI Guard] Chat injection attempt:', guardedMessage.threats);
@@ -399,42 +440,24 @@ export const streamChatWithSkeptic = async function* (
   try {
     const ai = await getAiClient();
     const modelName = resolveModel('gemini', configOverride?.model);
+    const session = getOrCreateSkepticSession({
+      ai,
+      modelName,
+      language,
+      history,
+      thinkingBudget: configOverride?.thinkingBudget,
+      contextBrief,
+    });
 
-    const systemInstruction = chatInstruction(language, contextBrief);
-
-    // A session keeps its model, language, context and effort, so a change of one of them needs a new one.
-    const thinking = thinkingFor(modelName, configOverride?.thinkingBudget);
-    const sessionKey = JSON.stringify([modelName, language, contextBrief ?? '', thinking]);
-    if (chatSession && chatSessionKey !== sessionKey) {
-        chatSession = null;
-    }
-
-    if (!chatSession) {
-        chatSessionKey = sessionKey;
-        chatSession = ai.chats.create({
-            model: modelName,
-            config: { 
-                systemInstruction: systemInstruction,
-                safetySettings: SAFETY_SETTINGS,
-                ...thinking
-            },
-            history: chatHistory(history)
-        });
-    }
-
-    const requestParams = signal
-      ? { message: chatMessage(message), config: { abortSignal: signal } }
-      : { message: chatMessage(message) };
-    const result = await chatSession.sendMessageStream(requestParams);
+    const result = await session.sendMessageStream(buildSkepticStreamParams(message, signal));
     let fullResponse = '';
     let end: GeminiEnd = {};
     for await (const chunk of result) {
-        if (signal?.aborted) return;
-        end = chunk;
-        // The last chunk often carries only the reason of the end; its missing text is not a missing answer.
-        if (!chunk.text) continue;
-        fullResponse += chunk.text;
-        yield validateChatResponse(chunk.text);
+      if (signal?.aborted) return;
+      end = chunk;
+      if (!chunk.text) continue;
+      fullResponse += chunk.text;
+      yield validateChatResponse(chunk.text);
     }
     if (signal?.aborted) return;
     trackCost({ provider: 'gemini', model: modelName, input: message, output: fullResponse, endpoint: 'chat' });

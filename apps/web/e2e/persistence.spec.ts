@@ -107,7 +107,7 @@ test.describe('persistence', () => {
     expect(await countRecords(page, 'DisinfoDesk_KeyVault', 'secure_secrets')).toBe(1);
 
     await page.goto(`${baseURL}#/settings`);
-    await page.getByRole('button', { name: /Privatsphäre|Datenschutz|Privacy/i }).first().click();
+    await page.getByRole('tab', { name: /Privatsphäre|Datenschutz|Privacy/i }).first().click();
     const questions: string[] = [];
     page.on('dialog', (dialog) => {
       questions.push(dialog.message());

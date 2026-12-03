@@ -50,7 +50,7 @@ const PrivacySummary: React.FC = () => {
       </ul>
       <details className="rounded-lg border border-slate-700 p-4">
         <summary className="cursor-pointer text-sm font-medium text-slate-200">{t('onboarding.privacy.read')}</summary>
-        <div className="mt-4"><PrivacySections /></div>
+        <div className="mt-4"><PrivacySections headingLevel="h3" /></div>
       </details>
     </>
   );

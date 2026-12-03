@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { analyzeMediaRouted } from '../services/aiOrchestrationService';
+import { dbService } from '../services/dbService';
 import { executionSignal, planForTask } from '../services/hybrid/executionAccess';
 import type { AppSettings, Language, MediaAnalysisResponse, MediaItem } from '../types';
 
@@ -10,6 +11,24 @@ interface Result {
   analysis: MediaAnalysisResponse | null;
 }
 
+function useSavedMediaAnalysis(itemId: string | undefined, language: Language, created: MediaAnalysisResponse | null) {
+  const request = JSON.stringify([itemId, language]);
+  const [saved, setSaved] = useState<Result | null>(null);
+
+  useEffect(() => {
+    if (!itemId) return undefined;
+    let current = true;
+    void dbService.getMediaAnalysis(itemId).then((record) => {
+      if (!current) return;
+      const analysis = record?.id === itemId && record.language === language ? record.data : null;
+      setSaved(analysis ? { request, analysis } : null);
+    }).catch(() => undefined);
+    return () => { current = false; };
+  }, [created, itemId, language, request]);
+
+  return saved?.request === request ? saved.analysis : null;
+}
+
 /** Media inference starts from the explicit action and belongs to that entry and configuration. */
 export function useMediaAnalysis(item: MediaItem | null, language: Language, settings: Settings) {
   const { aiProvider: provider, aiModelVersion: model, thinkingBudget, hybridExecutionMode } = settings;
@@ -18,6 +37,8 @@ export function useMediaAnalysis(item: MediaItem | null, language: Language, set
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState<{ request: string; signal: AbortSignal }>();
   const controllerRef = useRef<AbortController | null>(null);
+  const created = result?.request === request ? result.analysis : null;
+  const historical = useSavedMediaAnalysis(item?.id, language, created);
 
   useEffect(() => {
     return () => { controllerRef.current?.abort(); };
@@ -42,7 +63,8 @@ export function useMediaAnalysis(item: MediaItem | null, language: Language, set
   };
 
   return {
-    analysis: available && result?.request === request ? result.analysis : null,
+    analysis: created ?? historical,
+    isHistorical: created === null && historical !== null,
     loading: pending?.request === request && !pending.signal.aborted,
     available,
     create,

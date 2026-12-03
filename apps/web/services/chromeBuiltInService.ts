@@ -112,15 +112,20 @@ export async function testChromeBuiltInConnection(
   language: Language = 'en',
   modelId: ChromeModelId = 'chrome-gemini-nano',
   allowDownload = false,
+  callerSignal?: AbortSignal,
 ): Promise<{ ok: boolean; error?: string }> {
+  const lifecycle = executionSignal(callerSignal);
+  // An explicit model download follows the Settings action and policy revision.
+  // The short timeout applies only to checking an already available model.
+  const signal = allowDownload ? lifecycle : combineSignals([lifecycle, AbortSignal.timeout(30000)]);
   const caps = await inspectChromeBuiltInCapabilities(language, modelId);
   if (!caps.supported) return { ok: false, error: 'API_NOT_SUPPORTED' };
   if (caps.availability === 'unavailable' || caps.availability === 'no-api') {
     return { ok: false, error: 'MODEL_UNAVAILABLE' };
   }
   try {
-    const signal = requireProvider('enhanceTheory', { provider: 'chrome', signal: AbortSignal.timeout(30000) });
-    await createChromeSession(language, modelId, signal, allowDownload);
+    const permitted = requireProvider('enhanceTheory', { provider: 'chrome', signal });
+    await createChromeSession(language, modelId, permitted, allowDownload);
     return { ok: true };
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'UNKNOWN';
@@ -147,6 +152,7 @@ async function initializeChromeSession(
       topK: 40,
       monitor(monitor) {
         monitor.addEventListener('downloadprogress', (event) => {
+          if (requestSignal.aborted) return;
           const { loaded, total } = event;
           const percent = Math.round((total ? loaded / total : loaded) * 100);
           notifyProgress({ loaded, total: total ?? null, percent: Number.isFinite(percent) ? percent : null });

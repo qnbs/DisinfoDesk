@@ -17,7 +17,7 @@
   "loadMoreEntries": "Mehr Einträge laden",
   "detail": {
     "runAnalysis": "Mit Google Gemini analysieren",
-    "analysisDestination": "Der ausgewählte Katalogeintrag wird an Google Gemini gesendet.",
+    "analysisDestination": "Eine neue Analyse sendet den ausgewählten Katalogeintrag an Google Gemini.",
     "databaseTitle": "MEDIA DATENBANK",
     "filePrefix": "DATEI",
     "decoding": "DECODIERE...",

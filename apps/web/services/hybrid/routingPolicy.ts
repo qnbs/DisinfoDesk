@@ -45,7 +45,7 @@ const FALLBACK_MODES: ReadonlySet<HybridExecutionMode> = new Set([
 const FAILURE_MATCHERS: ReadonlyArray<readonly [RegExp, HybridFailureCategory]> = [
   [/\b(abort|cancelled|canceled)\b/, 'user-abort'],
   [/\b(401|403|api[_ ]?key|unauthorized|invalid[_ ]?key|auth)\b/, 'auth'],
-  [/\b(429|quota|rate[_ ]?limit|insufficient[_ ]?quota|billing)\b/, 'quota'],
+  [/\b(429|quota|rate[_ ]?limit|rate_limit_exceeded|insufficient[_ ]?quota|billing)\b/, 'quota'],
   [/\b(timeout|timed out|etimedout|504|408)\b/, 'timeout'],
   [/\b(network|failed to fetch|offline|enotfound|econnrefused)\b/, 'offline'],
   [/\b(invalid[_ ]?input|too large|validation failed|bad request|400)\b/, 'invalid-input'],

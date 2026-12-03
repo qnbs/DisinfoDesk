@@ -71,6 +71,25 @@ export const downloadFactCheckReport = (report: FactCheckReport) => {
 const escapeMarkdownText = (value: string): string =>
   value.replace(/[\r\n]+/g, ' ').replace(/[\\[\]]/g, '\\$&').trim();
 
+const PROVENANCE_FIELDS = {
+  provider: 'Provider',
+  model: 'Model',
+  actualEngine: 'Execution Engine',
+  executionMode: 'Execution Mode',
+  modelOrRuleVersion: 'Model or Rule Version',
+  retrievalMode: 'Retrieval Mode',
+  analysisId: 'Analysis ID',
+};
+
+function formatProvenanceFields(metadata?: Record<string, unknown>): string[] {
+  return Object.entries(PROVENANCE_FIELDS).flatMap(([key, label]) => {
+    const value = metadata?.[key];
+    if (typeof value !== 'string') return [];
+    const formatted = escapeMarkdownText(value);
+    return formatted ? [`- **${label}:** ${formatted}`] : [];
+  });
+}
+
 const MARKDOWN_URL_ESCAPES: Record<string, string> = {
   '(': '%28',
   ')': '%29',
@@ -102,19 +121,7 @@ export const formatFactCheckMarkdown = (report: FactCheckReport): string => {
   ];
 
   const meta = report.metadata;
-  const provenanceFields = {
-    provider: 'Provider',
-    model: 'Model',
-    actualEngine: 'Execution Engine',
-    executionMode: 'Execution Mode',
-    modelOrRuleVersion: 'Model or Rule Version',
-    retrievalMode: 'Retrieval Mode',
-    analysisId: 'Analysis ID',
-  };
-  for (const [key, label] of Object.entries(provenanceFields)) {
-    const value = meta?.[key];
-    if (typeof value === 'string' && value.trim()) lines.push(`- **${label}:** ${escapeMarkdownText(value)}`);
-  }
+  lines.push(...formatProvenanceFields(meta));
 
   if (report.summary?.trim()) {
     lines.push('', '## Summary', '', report.summary.trim());

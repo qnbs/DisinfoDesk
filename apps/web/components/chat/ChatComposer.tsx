@@ -3,25 +3,32 @@ import { Link } from 'react-router-dom';
 import { Radio, RefreshCw, Send, Settings as SettingsIcon, StopCircle, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_NAMES } from '../../config/providerNames';
+import { planForTask } from '../../services/hybrid/executionAccess';
 import { classifyEndpointLocality } from '../../services/hybrid/executionPlan';
 import type { HybridExecutionMode } from '../../services/hybrid/types';
 import type { AIProvider } from '../../types';
 import { Button } from '../ui/Common';
 
-type ProviderLocality = 'local' | 'remote' | 'cloud' | 'invalid';
+type ProviderLocality = 'browser' | 'loopback' | 'remote' | 'cloud' | 'invalid';
 
 function classifyProviderLocality(provider: AIProvider, endpoint?: string): ProviderLocality {
-  if (provider === 'chrome') return 'local';
+  if (provider === 'chrome') return 'browser';
   if (provider !== 'ollama') return 'cloud';
   const locality = classifyEndpointLocality(endpoint);
   if (locality === 'invalid') return 'invalid';
-  return locality === 'loopback' ? 'local' : 'remote';
+  return locality === 'loopback' ? 'loopback' : 'remote';
 }
 
-const LOCALITY_STYLES: Record<ProviderLocality, { badgeClass: string; labelKey: string }> = {
-  local: {
+const LOCALITY_STYLES: Record<ProviderLocality, { badgeClass: string; labelKey: string; hintKey?: string }> = {
+  browser: {
     badgeClass: 'border-green-500/40 bg-green-950/30 text-green-400',
-    labelKey: 'chat.localProvider',
+    labelKey: 'chat.browserProvider',
+    hintKey: 'chat.browserProviderHint',
+  },
+  loopback: {
+    badgeClass: 'border-yellow-500/40 bg-yellow-950/30 text-yellow-400',
+    labelKey: 'chat.loopbackProvider',
+    hintKey: 'settings.ollamaLocality.loopback',
   },
   remote: {
     badgeClass: 'border-yellow-500/40 bg-yellow-950/30 text-yellow-400',
@@ -48,21 +55,27 @@ export const ChatProviderBar: React.FC<{
 }) => {
   const { t } = useTranslation();
   const locality = classifyProviderLocality(provider, ollamaEndpoint);
-  const { badgeClass, labelKey } = LOCALITY_STYLES[locality];
+  const { badgeClass, labelKey, hintKey } = LOCALITY_STYLES[locality];
   const providerLabel = PROVIDER_NAMES[provider] ?? provider;
   const showModeBadge = hybridExecutionMode !== 'selected-provider';
+  const chatPlan = planForTask('debunkChat', { provider, ollamaEndpoint, hybridExecutionMode }, true);
 
   return (
     <div className="px-4 py-2 border-b border-slate-800/80 bg-slate-900/70 flex items-center justify-between gap-2 text-[11px] font-mono">
       <div className="flex flex-wrap items-center gap-2 min-w-0">
         <span className="text-slate-400 uppercase tracking-wider shrink-0">{t('chat.activeProvider')}:</span>
         <span className="text-white font-semibold truncate">{providerLabel}</span>
-        <span className={`px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border ${badgeClass}`}>
+        <span
+          className={`px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border ${badgeClass}`}
+          title={hintKey ? t(hintKey) : undefined}
+        >
           {t(labelKey)}
+          {hintKey && <span className="sr-only">. {t(hintKey)}</span>}
         </span>
         {showModeBadge && (
           <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border border-emerald-500/40 bg-emerald-950/30 text-emerald-300">
             {t(`settings.hybridMode.options.${hybridExecutionMode}.label`)}
+            {chatPlan.primary === 'heuristic' && <> · {t('chat.deterministicAssistant')}</>}
           </span>
         )}
       </div>

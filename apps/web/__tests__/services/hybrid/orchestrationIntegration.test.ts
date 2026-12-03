@@ -124,6 +124,23 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
     fetchSpy.mockRestore();
   });
 
+  it('falls back before transport when the app quota is reached in opt-in hybrid', async () => {
+    const cost = await import('@/services/aiCostService');
+    vi.spyOn(cost, 'checkRateLimit').mockImplementation(() => { throw new Error('RATE_LIMIT_EXCEEDED: hourly limit'); });
+    const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, aiProvider: 'xai', hybridExecutionMode: 'opt-in-hybrid' });
+    const theory = THEORIES_EN_FULL.find(({ id }) => id === 't42')!;
+    const config = { provider: 'xai', hybridExecutionMode: 'opt-in-hybrid' } as const;
+    const record = await orchestration.analyzeTheoryRecord(theory, 'en', config);
+    expect(record.execution).toMatchObject({ actualEngine: 'deterministic-heuristic', fallbackReason: 'quota' });
+    let output = '';
+    for await (const chunk of streamRoutedChat([], 'Area 51', 'en', config)) output += chunk;
+    expect(output).toContain('/archive/t42');
+    await expect(analyzeTheoryRouted(theory, 'en', { ...config, hybridExecutionMode: 'selected-provider' }))
+      .rejects.toThrow('RATE_LIMIT_EXCEEDED');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('includes user-created theories passed via config.theories in offline Debunk-Bot retrieval', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
     let output = '';
@@ -306,6 +323,43 @@ describe('app-wide execution policy', () => {
     expect(destroy).toHaveBeenCalledOnce();
   });
 
+  it('allows an explicit Chrome download to finish after 30 seconds', async () => {
+    const { testChromeBuiltInConnection } = await import('@/services/chromeBuiltInService');
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, aiProvider: 'chrome' });
+    vi.useFakeTimers();
+    try {
+      let finish!: (session: { destroy: () => void }) => void;
+      const create = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+      vi.stubGlobal('LanguageModel', { availability: vi.fn().mockResolvedValue('downloadable'), create });
+      const download = testChromeBuiltInConnection('en', 'chrome-gemini-nano', true);
+      await vi.advanceTimersByTimeAsync(31_000);
+      expect(create).toHaveBeenCalledOnce();
+      finish({ destroy: vi.fn() });
+      await expect(download).resolves.toEqual({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancels a pending Chrome download on a mode change and disposes any late session', async () => {
+    const { testChromeBuiltInConnection } = await import('@/services/chromeBuiltInService');
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, aiProvider: 'chrome' });
+    let finish!: (session: { destroy: () => void }) => void;
+    const create = vi.fn((_options: { signal: AbortSignal }) => new Promise((resolve) => { finish = resolve; }));
+    vi.stubGlobal('LanguageModel', { availability: vi.fn().mockResolvedValue('downloadable'), create });
+    const connect = () => testChromeBuiltInConnection('en', 'chrome-gemini-nano', true);
+    const download = connect();
+    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, aiProvider: 'chrome', hybridExecutionMode: 'local-only' });
+    expect(create.mock.lastCall?.[0].signal.aborted).toBe(true);
+    const destroy = vi.fn();
+    finish({ destroy });
+    await expect(download).resolves.toMatchObject({ ok: false });
+    expect(destroy).toHaveBeenCalledOnce();
+    await expect(connect()).resolves.toMatchObject({ ok: false, error: 'MODEL_UNAVAILABLE' });
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it('invalidates an in-flight Gemini analysis before a late result can be saved', async () => {
     const { secureApiKeyService } = await import('@/services/secureApiKeyService');
     const { dbService } = await import('@/services/dbService');
@@ -321,6 +375,30 @@ describe('app-wide execution policy', () => {
     finish({ text: '{}', candidates: [{ finishReason: 'STOP' }] });
     await aborted;
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('cancels a superseded Ollama temperature without canceling for unrelated settings', async () => {
+    const { dbService } = await import('@/services/dbService');
+    const save = vi.spyOn(dbService, 'saveAnalysis');
+    const settings = { ...DEFAULT_SETTINGS, aiProvider: 'ollama', aiTemperature: 0.3 } as const;
+    updateExecutionSettings(settings);
+    let finish!: (value: Response) => void;
+    const fetch = vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    const theory = THEORIES_EN_FULL[0];
+    const request = analyzeTheoryRouted(theory, 'en', orchestration.aiConfigFromSettings(settings, { forceRefresh: true }));
+    const aborted = expect(request).rejects.toHaveProperty('name', 'AbortError');
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+    const signal = fetch.mock.calls[0][1]?.signal;
+    expect(signal?.aborted).toBe(false);
+
+    updateExecutionSettings({ ...settings, soundEnabled: !settings.soundEnabled });
+    expect(signal?.aborted).toBe(false);
+    updateExecutionSettings({ ...settings, aiTemperature: 0.8 });
+    expect(signal?.aborted).toBe(true);
+    finish(Response.json({ message: { content: '{}' } }));
+    await aborted;
+    expect(save).not.toHaveBeenCalled();
+    await expect(storedAnalysis(theory.id)).resolves.toBeNull();
   });
 
   it('uses the heuristic cache only for equivalent requests and leaves older results readable', async () => {
@@ -343,6 +421,24 @@ describe('app-wide execution policy', () => {
     expect(write).toHaveBeenCalledOnce();
     await analyzeTheoryRouted(t4, 'en', { ...config, forceRefresh: true });
     expect(write).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes a saved heuristic assessment when catalog origin or tags change at the same revision', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
+    const theory = { ...THEORIES_EN_FULL[0], originYear: '1901' };
+    const config = { provider: 'gemini', hybridExecutionMode: 'heuristics-only' } as const;
+    const initial = await orchestration.analyzeTheoryRecord(theory, 'en', config);
+    const changedOrigin = { ...theory, originYear: '1902' };
+    const updated = await orchestration.analyzeTheoryRecord(changedOrigin, 'en', config);
+    expect(initial.detail.originStory).toContain('1901');
+    expect(updated.detail.originStory).toContain('1902');
+    expect(updated.execution?.analysisId).not.toBe(initial.execution?.analysisId);
+
+    const changedTags = { ...changedOrigin, tags: ['Tunguska', ...changedOrigin.tags] };
+    const retagged = await orchestration.analyzeTheoryRecord(changedTags, 'en', config);
+    expect(retagged.execution?.analysisId).not.toBe(updated.execution?.analysisId);
+    expect((await orchestration.analyzeTheoryRecord(changedTags, 'en', config)).execution?.analysisId).toBe(retagged.execution?.analysisId);
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('reports an IndexedDB write failure for a successful heuristic calculation', async () => {

@@ -18,6 +18,7 @@ import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/sett
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
 import uiReducer, { addChatMessage } from '@/store/slices/uiSlice';
 import type { AIProvider, Language, TheoryDetail as Detail } from '@/types';
+import * as reportUtils from '@/utils/factCheckReport';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
@@ -120,6 +121,30 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     await act(async () => void fireEvent.click(button(texts.analysis.refresh)));
     expect(vi.mocked(analyzeTheoryRecord).mock.calls[0][2]).toMatchObject({ forceRefresh: true });
     expect(screen.getByText('NEW TEXT')).toBeInTheDocument();
+  });
+
+  it('exports a saved deterministic assessment with its engine and a catalog disclaimer', async () => {
+    const download = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => undefined);
+    vi.mocked(storedAnalysis).mockResolvedValue({
+      detail: detailOf(language), language,
+      execution: {
+        schemaVersion: 1, taskId: 'analyzeTheory', requestedMode: 'heuristics-only',
+        requestedEngine: 'deterministic-heuristic', actualEngine: 'deterministic-heuristic', providerId: 'heuristic',
+        modelOrRuleVersion: 'evidence-claim-adv-v1', retrievalMode: 'local-lexical',
+        sourceIds: [theory.id], abstained: false, limitations: [], timestamp: 1, analysisId: 'assessment-1', cacheKey: 'internal-cache-key',
+      },
+    });
+    try {
+      await open(language);
+      fireEvent.click(button(texts.report));
+      expect(download).toHaveBeenCalledWith(expect.objectContaining({
+        disclaimer: texts.deterministicReportDisclaimer,
+        metadata: expect.objectContaining({ actualEngine: 'deterministic-heuristic', analysisId: 'assessment-1' }),
+      }));
+      expect(analyzeTheoryRecord).not.toHaveBeenCalled();
+    } finally {
+      download.mockRestore();
+    }
   });
 
   it('keeps a stored analysis if repeating it fails', async () => {

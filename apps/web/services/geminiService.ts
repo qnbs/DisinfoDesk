@@ -164,9 +164,6 @@ export const enhanceTheoryContent = async (
 
 export const analyzeMediaWithGemini = async (item: MediaItem, language: Language, configOverride?: AIConfig): Promise<MediaAnalysisResponse> => {
   const signal = requireProvider('analyzeMedia', { provider: 'gemini', signal: configOverride?.signal });
-  const cached = await dbService.getMediaAnalysis(item.id).catch(() => undefined);
-  signal.throwIfAborted();
-  if (cached?.language === language) return cached.data;
 
   try {
     rateLimiter.check();

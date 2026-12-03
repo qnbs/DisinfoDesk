@@ -82,7 +82,8 @@ const report = (theory: Theory, { detail, language, execution }: StoredResult, t
     summary: detail.fullDescription,
     findings: analysisFindings(detail, t),
     references: toReportReferences(detail.sources),
-    disclaimer: t('detail.reportDisclaimer'),
+    disclaimer: t(execution?.actualEngine === 'deterministic-heuristic'
+      ? 'detail.deterministicReportDisclaimer' : 'detail.reportDisclaimer'),
     metadata: { category: theory.category, ...buildTheoryReportMetadata(detail.origin, undefined, execution) },
   });
 

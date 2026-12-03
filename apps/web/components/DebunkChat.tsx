@@ -37,6 +37,10 @@ import { ChatComposer, ChatProviderBar, ChatQuickActions } from './chat/ChatComp
 type LiveSession = Awaited<ReturnType<typeof connectLiveSession>>;
 type LiveActivity = 'LISTENING' | 'SPEAKING' | 'IDLE';
 
+function audioContextConstructor(): typeof AudioContext | undefined {
+  return window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+}
+
 function voiceActivity(rms: number, previous: LiveActivity): LiveActivity {
   if (previous === 'SPEAKING') return previous;
   if (rms > 0.02) return 'LISTENING';
@@ -140,7 +144,7 @@ const useDebunkChatLogic = () => {
 
   const initAudioContext = () => {
       if (!audioContextRef.current) {
-          const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          const AudioCtx = audioContextConstructor();
           if (!AudioCtx) return;
           audioContextRef.current = new AudioCtx({ sampleRate: 24000 });
       }
@@ -187,7 +191,9 @@ const useDebunkChatLogic = () => {
   };
 
   const connectMicrophone = (stream: MediaStream, session: LiveSession, signal: AbortSignal) => {
-      const context = new AudioContext({ sampleRate: 16000 });
+      const AudioCtx = audioContextConstructor();
+      if (!AudioCtx) throw new Error('BROWSER_AUDIO_UNAVAILABLE');
+      const context = new AudioCtx({ sampleRate: 16000 });
       inputContextRef.current = context;
       const source = context.createMediaStreamSource(stream);
       const processor = context.createScriptProcessor(4096, 1, 1);

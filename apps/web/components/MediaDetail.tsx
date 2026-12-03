@@ -32,7 +32,7 @@ const useMediaDetailLogic = () => {
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
 
-    const { analysis, loading, available, create } = useMediaAnalysis(item, language, settings);
+    const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
 
     const onBack = () => navigate('/media');
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
@@ -48,6 +48,7 @@ const useMediaDetailLogic = () => {
         loading,
         analysisAvailable: available,
         createAnalysis: create,
+        isHistorical,
         language,
         t,
         isReferencesOpen,
@@ -215,7 +216,7 @@ const MediaDetailHero: React.FC = () => {
 };
 
 const MediaDetailAnalysis: React.FC = () => {
-    const { item, analysis, loading, analysisAvailable, createAnalysis, t } = useMediaDetail();
+    const { item, analysis, loading, analysisAvailable, createAnalysis, isHistorical, t } = useMediaDetail();
     if (!item) return null;
 
     if (loading) {
@@ -234,6 +235,7 @@ const MediaDetailAnalysis: React.FC = () => {
                     <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis')}</Button>
                 </div>
             ) : <p className="text-sm text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+            {isHistorical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
             {/* Plot / Narrative */}
             <Card className="p-6 relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">

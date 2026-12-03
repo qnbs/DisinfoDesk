@@ -17,7 +17,7 @@
   "loadMoreEntries": "Load More Entries",
   "detail": {
     "runAnalysis": "Analyze with Google Gemini",
-    "analysisDestination": "This sends the selected catalog entry to Google Gemini.",
+    "analysisDestination": "Creating a new analysis sends the selected catalog entry to Google Gemini.",
     "databaseTitle": "MEDIA DATABASE",
     "filePrefix": "FILE",
     "decoding": "DECODING...",

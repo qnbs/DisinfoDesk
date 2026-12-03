@@ -12,6 +12,8 @@ import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/sett
 import uiReducer from '@/store/slices/uiSlice';
 import enChat from '@/locales/en/chat.json';
 import deChat from '@/locales/de/chat.json';
+import enSettings from '@/locales/en/settings.json';
+import deSettings from '@/locales/de/settings.json';
 import { streamRoutedChat } from '@/services/chatRoutingService';
 import { connectLiveSession } from '@/services/geminiService';
 import { DEFAULT_SETTINGS } from '@/constants';
@@ -43,7 +45,7 @@ vi.mock('@/services/pdfExportService', () => ({
 
 const renderChat = async (
   language: 'en' | 'de',
-  aiProvider: 'gemini' | 'ollama' = 'gemini',
+  aiProvider: 'gemini' | 'ollama' | 'chrome' = 'gemini',
   ollamaEndpoint?: string,
 ) => {
   await i18n.changeLanguage(language);
@@ -90,7 +92,7 @@ describe('DebunkChat (#378)', () => {
     expect(screen.getByRole('button', { name: enChat.reset })).toBeDisabled();
 
     expect(screen.getByText('Ollama')).toBeInTheDocument();
-    expect(screen.getByText(enChat.localProvider)).toBeInTheDocument();
+    expect(screen.getByText(enChat.loopbackProvider)).toBeInTheDocument();
     expect(screen.getByRole('log', { name: enChat.messageLog })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: enChat.voice })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.send })).toBeDisabled();
@@ -103,7 +105,56 @@ describe('DebunkChat (#378)', () => {
     cleanup();
     await renderChat('en', 'ollama', 'https://ollama.example.com');
     expect(screen.getByText(enChat.remoteProvider)).toBeInTheDocument();
-    expect(screen.queryByText(enChat.localProvider)).toBeNull();
+    expect(screen.queryByText(enChat.loopbackProvider)).toBeNull();
+  });
+
+  it.each([
+    ['en', enChat, enSettings],
+    ['de', deChat, deSettings],
+  ] as const)('distinguishes configured provider, destination and deterministic chat in %s', async (language, chat, settingsText) => {
+    const { store } = await renderChat(language, 'ollama', 'http://127.0.0.1:11434');
+    expect(screen.getByText(chat.loopbackProvider)).toBeInTheDocument();
+    expect(screen.getByText(settingsText.ollamaLocality.loopback, { exact: false })).not.toHaveAttribute('aria-hidden');
+    act(() => store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'local-only' })));
+    expect(screen.getByText(chat.deterministicAssistant, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(chat.loopbackProvider)).toBeInTheDocument();
+
+    act(() => store.dispatch(updateSetting({ key: 'aiProvider', value: 'chrome' })));
+    expect(screen.getByText(chat.browserProvider)).toBeInTheDocument();
+    expect(screen.getByText(chat.browserProviderHint, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText(chat.loopbackProvider)).not.toBeInTheDocument();
+  });
+
+  it('uses the WebKit AudioContext fallback for playback and microphone capture', async () => {
+    const stop = vi.fn();
+    const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [{ stop }] });
+    const close = vi.fn().mockResolvedValue(undefined);
+    const processor = { connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null };
+    const source = { connect: vi.fn() };
+    const AudioCtx = vi.fn(function AudioContextMock() {
+      return {
+        close, state: 'running',
+        createMediaStreamSource: () => source,
+        createScriptProcessor: () => processor,
+      };
+    });
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', AudioCtx);
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    vi.mocked(connectLiveSession).mockResolvedValueOnce({ sendRealtimeInput: vi.fn(), close: vi.fn() });
+    const { unmount } = await renderChat('en');
+
+    fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
+    await waitFor(() => expect(source.connect).toHaveBeenCalledWith(processor));
+    expect(AudioCtx).toHaveBeenNthCalledWith(1, { sampleRate: 24000 });
+    expect(AudioCtx).toHaveBeenNthCalledWith(2, { sampleRate: 16000 });
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    expect(connectLiveSession).toHaveBeenCalledOnce();
+
+    unmount();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(processor.disconnect).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledTimes(2);
   });
 
   it('prevents microphone permission and Gemini Live in a restrictive mode', async () => {

@@ -65,6 +65,26 @@ describe('factCheckReport', () => {
     expect(isSafeHttpUrl(undefined)).toBe(false);
   });
 
+  it('formats available provenance in order, escapes it and omits empty or nonstring fields', () => {
+    const markdown = formatFactCheckMarkdown({
+      generatedAt: '2026-12-03T00:00:00.000Z', reportType: 'THEORY', id: 't1', title: 'Catalog',
+      language: 'en', findings: [], references: [],
+      metadata: {
+        provider: '  ', model: 42, actualEngine: 'deterministic-heuristic', executionMode: 'heuristics-only',
+        modelOrRuleVersion: 'rule [tag]\nnext', retrievalMode: 'curated-catalog', analysisId: 'snapshot-1',
+      },
+    });
+    expect(markdown).toContain([
+      '- **Execution Engine:** deterministic-heuristic',
+      '- **Execution Mode:** heuristics-only',
+      '- **Model or Rule Version:** rule \\[tag\\] next',
+      '- **Retrieval Mode:** curated-catalog',
+      '- **Analysis ID:** snapshot-1',
+      '',
+    ].join('\n'));
+    expect(markdown).not.toMatch(/\*\*(Provider|Model):\*\*|## References|## Findings/);
+  });
+
   it('formats Markdown with metadata, notes, safe/unsafe references, and disclaimer', () => {
     const md = formatFactCheckMarkdown({
       generatedAt: '2026-12-03T00:00:00.000Z',

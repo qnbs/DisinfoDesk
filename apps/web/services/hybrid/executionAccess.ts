@@ -24,8 +24,8 @@ let revision = new AbortController();
 
 /** Called synchronously by the store, including during settings rehydration. */
 export function updateExecutionSettings(settings: AppSettings): void {
-  const { hybridExecutionMode, aiProvider, aiModelVersion, ollamaEndpoint } = settings;
-  const key = JSON.stringify([hybridExecutionMode, aiProvider, aiModelVersion, ollamaEndpoint]);
+  const { hybridExecutionMode, aiProvider, aiModelVersion, ollamaEndpoint, aiTemperature, thinkingBudget } = settings;
+  const key = JSON.stringify([hybridExecutionMode, aiProvider, aiModelVersion, ollamaEndpoint, aiTemperature, thinkingBudget]);
   if (key === settingsKey) return;
   settingsKey = key;
   activeMode = hybridExecutionMode;

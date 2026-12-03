@@ -59,7 +59,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't36',
     title: 'Die Jesuiten-Verschwörung',
-    shortDescription: 'Societas Jesu (1540, Ignatius von Loyola): Mächtigster katholischer Orden wird als päpstlicher Geheimdienst gedeutet. „Schwarzer Papst“ (Generaloberer) als angeblicher Schattenherrscher über den Vatikan. Historisch: Jesuiten leiteten Gegenreformation, unterwanderten Monarchien (Confessores), wurden 1773–1814 selbst verboten. Heute: Papst Franziskus ist erster Jesuiten-Papst — nährt Narrativ.',
+    shortDescription: 'Societas Jesu (1540, Ignatius von Loyola): Mächtigster katholischer Orden wird als päpstlicher Geheimdienst gedeutet. „Schwarzer Papst“ (Generaloberer) als angeblicher Schattenherrscher über den Vatikan. Historisch: Jesuiten leiteten Gegenreformation, unterwanderten Monarchien (Confessores), wurden 1773–1814 selbst verboten. 2013–2025 war Papst Franziskus der erste Jesuiten-Papst — was das Narrativ neu belebte.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 40,
@@ -205,7 +205,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't36',
     title: 'The Jesuit Conspiracy',
-    shortDescription: 'Societas Jesu (1540, Ignatius of Loyola): Most powerful Catholic order interpreted as papal intelligence service. "Black Pope" (Superior General) as alleged shadow ruler over the Vatican. Historically: Jesuits led Counter-Reformation, infiltrated monarchies (confessors), were themselves banned 1773–1814. Today: Pope Francis is first Jesuit pope — nourishes narrative.',
+    shortDescription: 'Societas Jesu (1540, Ignatius of Loyola): Most powerful Catholic order interpreted as papal intelligence service. "Black Pope" (Superior General) as alleged shadow ruler over the Vatican. Historically: Jesuits led Counter-Reformation, infiltrated monarchies (confessors), were themselves banned 1773–1814. From 2013 to 2025, Pope Francis was the first Jesuit pope — renewing the narrative.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 40,

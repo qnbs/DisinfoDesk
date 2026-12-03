@@ -72,6 +72,36 @@ describe('hybrid offlineAssistant (#436)', () => {
     expect(brief.sourceIds).toContain('t4');
   });
 
+  it('includes primary-source guidance when lexical hits lack supporting references', () => {
+    const customSnapshot: CorpusSnapshot = {
+      language: 'en',
+      theories: [
+        {
+          id: 'user-draft-apollo-99',
+          title: 'Draft Apollo Telemetry Rumor',
+          shortDescription: 'Unverified user note about Apollo telemetry tapes with no attached citations.',
+          category: 'MODERN_MYTHS',
+          dangerLevel: 'Low',
+          popularity: 10,
+          tags: ['apollo', 'telemetry'],
+          isUserCreated: true,
+        },
+      ],
+      authors: [],
+      media: [],
+    };
+
+    const brief = composeOfflineResearchBrief({
+      message: 'What about the Apollo telemetry rumor?',
+      language: 'en',
+      snapshot: customSnapshot,
+    });
+
+    expect(brief.abstained).toBe(false);
+    expect(brief.sourceIds).toEqual(['user-draft-apollo-99']);
+    expect(brief.verificationChecklist.some((item) => /independent primary document/i.test(item))).toBe(true);
+  });
+
   it('streams chunks cleanly and stops immediately when AbortSignal fires', async () => {
     const input: OfflineAssistantInput = {
       message: 'Lunar Reconnaissance Orbiter Apollo',

@@ -1,4 +1,5 @@
 import type { Language } from '../../types';
+import { CATALOG_REFERENCES } from '../../data/references';
 import { translate } from '../../i18n/translate';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
 import {
@@ -77,6 +78,20 @@ function buildBoundedAssistantQuery(params: { message: string; contextBrief?: st
   return parts.join(' ');
 }
 
+function theoryHasReferences(entityId: string, snapshot: CorpusSnapshot): boolean {
+  if ((CATALOG_REFERENCES[entityId]?.length ?? 0) > 0) return true;
+  const matched = snapshot.theories.find((theory) => theory.id === entityId);
+  return (matched?.references?.length ?? 0) > 0;
+}
+
+function hasSupportingReferences(hits: readonly RetrievalHit[], snapshot: CorpusSnapshot): boolean {
+  return hits.some(
+    (hit) =>
+      hit.entityType === 'reference' ||
+      (hit.entityType === 'theory' && theoryHasReferences(hit.entityId, snapshot)),
+  );
+}
+
 /** Compose a deterministic, evidence-grounded bilingual research brief from local catalog records (#436). */
 export function composeOfflineResearchBrief(input: OfflineAssistantInput): OfflineAssistantBrief {
   const { message, language, snapshot, contextBrief } = input;
@@ -88,8 +103,9 @@ export function composeOfflineResearchBrief(input: OfflineAssistantInput): Offli
   const header = translate('services.hybrid.assistantHeader', {}, language);
   const limitation = translate('services.hybrid.assistantLimitation', {}, language);
   const hasMatches = !searchResult.abstained && searchResult.hits.length > 0;
+  const hasCuratedEvidence = hasMatches && hasSupportingReferences(searchResult.hits, snapshot);
   const signals = extractStructuralSignals({ text: message, maxClaims: 3 });
-  const checklist = buildEvidenceChecklist({ signals, hasCuratedEvidence: hasMatches, language });
+  const checklist = buildEvidenceChecklist({ signals, hasCuratedEvidence, language });
 
   const lines: string[] = [header, ''];
   if (hasMatches) {

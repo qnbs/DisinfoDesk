@@ -50,7 +50,8 @@ function createAbortError(): Error {
 /** Combine the per-request timeout with an optional caller AbortSignal (#373). */
 function requestSignal(timeoutMs: number, callerSignal?: AbortSignal): AbortSignal {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
-  return callerSignal ? AbortSignal.any([timeoutSignal, callerSignal]) : timeoutSignal;
+  if (!callerSignal) return timeoutSignal;
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([timeoutSignal, callerSignal]) : callerSignal;
 }
 
 async function requireKey(provider: keyof typeof KEY_OWNER): Promise<string> {

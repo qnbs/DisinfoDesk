@@ -251,7 +251,11 @@ export async function generateChromeBuiltInText(
   const guarded = guardPromptInput(prompt, 8000);
   const session = await createChromeSession(language, modelId);
   const timeoutSignal = AbortSignal.timeout(120000);
-  const promptSignal = signal ? AbortSignal.any([timeoutSignal, signal]) : timeoutSignal;
+  const promptSignal = signal
+    ? typeof AbortSignal.any === 'function'
+      ? AbortSignal.any([timeoutSignal, signal])
+      : signal
+    : timeoutSignal;
   const text = await session.prompt(guarded.sanitized, { signal: promptSignal });
   trackCost({ provider: 'chrome', model: modelId, input: prompt, output: text, endpoint: 'chrome-generate' });
   return sanitizeAIOutput(text);

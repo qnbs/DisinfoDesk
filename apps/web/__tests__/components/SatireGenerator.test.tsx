@@ -296,9 +296,16 @@ describe('Generator', () => {
   });
 
   it('exports a watermarked .txt file for the displayed artifact', async () => {
-    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-satire');
+    let exportedBlob: Blob | null = null;
+    let downloadedFilename = '';
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation((obj) => {
+      exportedBlob = obj as Blob;
+      return 'blob:mock-satire';
+    });
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      downloadedFilename = this.download;
+    });
 
     try {
       show();
@@ -308,6 +315,18 @@ describe('Generator', () => {
       fireEvent.click(screen.getByRole('button', { name: en.ui.exportTxt }));
       expect(createObjectURL).toHaveBeenCalledTimes(1);
       expect(anchorClick).toHaveBeenCalledTimes(1);
+      expect(downloadedFilename).toBe('disinfodesk-satire-leak.txt');
+      expect(exportedBlob).toBeInstanceOf(Blob);
+      const text = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(exportedBlob!);
+      });
+      expect(text).toContain(en.export.banner);
+      expect(text).toContain(en.export.footer);
+      expect(text).toContain(en.specimens.LEAK.title);
+      expect(text).toContain(en.specimens.LEAK.content);
       expect(await screen.findByText(en.ui.exported)).toBeInTheDocument();
     } finally {
       createObjectURL.mockRestore();

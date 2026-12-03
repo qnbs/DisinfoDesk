@@ -298,5 +298,25 @@ describe('aiProviderService', () => {
       expect(result.ok).toBe(false);
       expect(result.error).toBe('NETWORK_ERROR');
     });
+
+    it('falls back to caller AbortSignal when AbortSignal.any is unavailable', async () => {
+      const originalAny = AbortSignal.any;
+      Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true });
+      try {
+        const controller = new AbortController();
+        const fetchSpy = vi
+          .spyOn(globalThis, 'fetch')
+          .mockResolvedValue(Response.json({ choices: [{ message: { content: 'ok' } }] }));
+        const out = await callProvider(
+          'ollama',
+          [{ role: 'user', content: 'hi' }],
+          { model: 'llama3.2', ollamaEndpoint: 'http://localhost:11434', signal: controller.signal },
+        );
+        expect(out.text).toBe('ok');
+        expect(fetchSpy.mock.calls[0][1]?.signal).toBe(controller.signal);
+      } finally {
+        Object.defineProperty(AbortSignal, 'any', { value: originalAny, configurable: true });
+      }
+    });
   });
 });

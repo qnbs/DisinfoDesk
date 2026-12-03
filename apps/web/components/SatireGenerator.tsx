@@ -70,7 +70,20 @@ const useSatireLogic = () => {
   const [archetype, setArchetype] = useState('CYBER');
   const [format, setFormat] = useState<SatireFormat>('LEAK');
   const [paranoia, setParanoia] = useState(75);
-  const [copied, setCopied] = useState(false);
+  const [copiedGen, setCopiedGen] = useState<number | null>(null);
+  const generationRef = useRef(generation);
+  const copyTimerRef = useRef<number | null>(null);
+  const copied = copiedGen === generation && generation > 0;
+
+  useEffect(() => {
+    generationRef.current = generation;
+  }, [generation]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const subjects: SatireSubject[] = useMemo(
     () => SUBJECT_META.map(({ id, icon }) => ({ id, label: t(`satire.subjects.${id}`), icon })),
@@ -121,10 +134,16 @@ const useSatireLogic = () => {
 
   const handleCopy = async () => {
     if (!result) return;
+    const targetGen = generation;
     try {
       await navigator.clipboard.writeText(watermarkedExport());
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (generationRef.current !== targetGen) return;
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      setCopiedGen(targetGen);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedGen((prev) => (prev === targetGen ? null : prev));
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       showToast(t('satire.ui.copyFailed'), 'error');
     }
@@ -454,7 +473,14 @@ const ResultViewer: React.FC = () => {
 
 export const SatireGenerator: React.FC = () => {
   const logic = useSatireLogic();
+  const still = useReducedMotion();
+  const alertRef = useRef<HTMLDivElement>(null);
   const hasOutput = Boolean(logic.result || logic.error);
+
+  useEffect(() => {
+    if (!logic.error || logic.isFabricating) return;
+    alertRef.current?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  }, [logic.error, logic.isFabricating, still]);
 
   return (
     <SatireContext.Provider value={logic}>
@@ -474,7 +500,7 @@ export const SatireGenerator: React.FC = () => {
 
           <div className={`relative min-w-0 ${hasOutput ? 'order-first lg:order-none' : ''}`}>
             {logic.error && !logic.isFabricating && (
-              <div role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
+              <div ref={alertRef} role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
                 <p className="flex items-center gap-2 font-display font-bold tracking-wider text-red-300 uppercase">
                   <TriangleAlert size={18} aria-hidden="true" /> {logic.t('satire.ui.failed')}
                 </p>

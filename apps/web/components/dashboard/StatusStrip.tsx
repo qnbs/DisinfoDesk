@@ -32,11 +32,11 @@ function useKeyStored(provider: AIProvider): boolean | null | undefined {
 }
 
 const Chip: React.FC<{ Icon: LucideIcon; label: string; value: string; tone: string; live?: boolean }> = ({ Icon, label, value, tone, live }) => (
-  <li className="flex items-center gap-2 rounded-md border border-slate-800 bg-slate-950/60 px-2.5 py-1.5">
-    <Icon size={12} aria-hidden="true" className={tone} />
+  <li className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/90 bg-slate-900/70 px-3 py-1.5">
+    <Icon size={12} aria-hidden="true" className={cn('shrink-0', tone)} />
     <span className="text-slate-400">{label}</span>
-    <span className={cn('font-semibold', tone)}>{value}</span>
-    {live && <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.9)]" />}
+    <span className={cn('truncate font-semibold', tone)}>{value}</span>
+    {live && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.9)] motion-reduce:animate-none" />}
   </li>
 );
 
@@ -49,7 +49,11 @@ export const StatusStrip: React.FC<{ entries: number }> = ({ entries }) => {
   const keyState = key === null ? 'checking' : key ? 'stored' : 'missing';
   return (
     // Polite live region: going offline and the settled key check are announced.
-    <ul aria-label={t('dashboard.status.label')} aria-live="polite" className="mb-6 flex animate-fade-in flex-wrap gap-2 font-mono text-[11px] tracking-wider uppercase">
+    <ul
+      aria-label={t('dashboard.status.label')}
+      aria-live="polite"
+      className="flex animate-fade-in flex-wrap items-center gap-2 rounded-2xl border border-slate-800/80 bg-slate-950/65 p-3 font-mono text-[11px] tracking-wider uppercase backdrop-blur-md motion-reduce:animate-none"
+    >
       <Chip Icon={online ? Wifi : WifiOff} label={t('dashboard.status.network')} value={t(online ? 'dashboard.status.online' : 'dashboard.status.offline')} tone={online ? 'text-green-400' : 'text-amber-300'} live={online} />
       <Chip Icon={Cpu} label={t('dashboard.status.provider')} value={PROVIDER_NAMES[provider]} tone="text-accent-purple" />
       {key !== undefined && <Chip Icon={KeyRound} label={t('dashboard.status.key')} value={t(`dashboard.status.${keyState}`)} tone={key ? 'text-green-400' : 'text-amber-300'} />}

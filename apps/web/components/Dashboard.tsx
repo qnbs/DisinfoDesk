@@ -99,7 +99,6 @@ export const Dashboard: React.FC = () => {
   return (
     <PageFrame>
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} icon={Radar} />
-      <StatusStrip entries={catalog.length} />
       <div className="space-y-6">
         {/* Three columns only where the side panels have room; below that the globe takes the full width. */}
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -107,6 +106,7 @@ export const Dashboard: React.FC = () => {
           <SeverityGauge tiers={tiers} />
           <CategoryBars theories={catalog} />
         </div>
+        <StatusStrip entries={catalog.length} />
         <ConsolePanel title={t('dashboard.deck.title')} Icon={Terminal} delay={400}>
           <CommandDeck />
         </ConsolePanel>

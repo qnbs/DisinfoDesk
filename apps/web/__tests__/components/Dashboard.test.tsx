@@ -64,6 +64,16 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
     expect(await strip.findByText(texts.status.stored)).toBeInTheDocument();
   });
 
+  it('places the runtime status summary after the Catalog Globe and before the Command Deck in reading order (#383)', async () => {
+    await show(language);
+    const globe = screen.getByRole('region', { name: texts.globe.title });
+    const status = screen.getByRole('list', { name: texts.status.label });
+    const deck = screen.getByRole('region', { name: texts.deck.title });
+
+    expect(globe.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(status.compareDocumentPosition(deck) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('colours the globe by the levels of the data and counts the severe share from them', async () => {
     await show(language);
     const theories = getStaticTheories(language);

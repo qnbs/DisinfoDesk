@@ -49,6 +49,9 @@ jobs:
       - name: TypeScript type check
         run: pnpm run typecheck
 
+      - name: TypeScript type check (tests)
+        run: pnpm run typecheck:tests
+
       - name: Run unit tests with coverage
         # JUnit as well, for Codecov's test analytics (#298); the default reporter keeps the log readable.
         run: pnpm run test:coverage --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/junit.xml"

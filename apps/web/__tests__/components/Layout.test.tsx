@@ -35,7 +35,7 @@ const Page = () => {
   return <p>page content</p>;
 };
 
-const PAGES = NAV_GROUPS.flatMap(({ pages }) => pages);
+const PAGES = NAV_GROUPS.flatMap(({ pages }) => [...pages]);
 const makeStore = () => configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
 let store: ReturnType<typeof makeStore>;
 

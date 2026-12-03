@@ -187,5 +187,23 @@
     "Bribing digital witnesses…",
     "Compiling reality distortion…",
     "Recalibrating the tinfoil array…"
-  ]
+  ],
+  "specimens": {
+    "LEAK": {
+      "title": "PROJECT PURR-NET: FELINES CONTROL RESIDENTIAL WI-FI",
+      "content": "INTERNAL MEMO // EYES ONLY.\n\nSub-Committee 42B has confirmed that household cats do not sit on warm routers for thermal comfort. Field telemetry shows rhythmic tail swishes modulate 5 GHz packets whenever a human tries to cancel a subscription.\n\nRECOMMENDATION: Maintain normal kibble distribution until firmware patch v9.2 (\"Laser Dot Distraction\") completes peer review. Do not make eye contact with ginger tabbies near fiber cabinets."
+    },
+    "FORUM": {
+      "title": "WAKE UP: The Single-Sock Quota Is Written Into Appliance Law",
+      "content": "Think about it. Have you EVER seen two matching socks leave a spin cycle without paying the Lint Tax? Every washing machine shipped since 1998 contains a tiny bureaucratic valve regulated by the Federal Haberdashery Board.\n\nI measured my laundry basket for six months. Eleven left socks vanished on Tuesdays. Coincidence? Ask yourself who benefits when you buy a fresh 12-pack every autumn."
+    },
+    "ARTICLE": {
+      "title": "CUMULUS CARTEL CAUGHT RECYCLING MEDIEVAL WEATHER",
+      "content": "SHOCKING DISCOVERY: Amateur skywatchers with vintage binoculars report that the exact same anvil-shaped cloud seen over York in 1412 reappeared above a municipal car park last Thursday.\n\nInsiders whisper that an ancient guild of barometer keepers has been renting out a fleet of seven reusable clouds to save on atmospheric condensation fees. Official meteorologists declined to comment while suspiciously adjusting their umbrellas."
+    },
+    "BROADCAST": {
+      "title": "MIDNIGHT FREQUENCY: WHERE DID THE MISSING HOUR GO?",
+      "content": "[HOST — 02:14 LOCAL]: You are tuned to Sub-Harmonic 108.4. Every spring they tell you to spring forward — one whole hour, gone like mist.\n\n[CALLER #4 — \"CLOCKSMITH\"]: Check the houseplants, man! My fern grew two extra leaves during Daylight Saving shift. They are siphoning sixty minutes of human sleep to speed-grow ornamental moss in subterranean greenhouses.\n\n[HOST]: Stay awake, folks. Keep an analog pocket watch under your pillow."
+    }
+  }
 }

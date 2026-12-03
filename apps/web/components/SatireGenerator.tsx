@@ -95,7 +95,7 @@ const useSatireLogic = () => {
   /** Loads a curated, harmless offline fictional specimen for the selected genre without any network call (#372). */
   const handleLoadSpecimen = () => {
     if (isFabricating) return;
-    const specimen = getOfflineSpecimen(language, format);
+    const specimen = getOfflineSpecimen(format, t);
     dispatch(loadOfflineSpecimen(specimen));
     setSubject(specimen.params.subject);
     setArchetype(specimen.params.archetype);

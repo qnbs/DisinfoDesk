@@ -20,7 +20,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
 
     const specimenBtn = page.getByRole('button', { name: /Fiktives Muster laden|Load fictional specimen/i });
     const formats: Array<[RegExp, RegExp]> = [
-      [/Geleaktes Memo|Leaked Memo/i, /TOP SECRET/],
+      [/Geleaktes Memo|Leaked Memo/i, /TOP SECRET|STRENG GEHEIM/],
       [/Foren-Rant|Forum Rant/i, /TruthSeeker_99/],
       [/Zeitungsartikel|News Article/i, /THE DAILY TRUTH/],
       [/Piratensender|Pirate Radio/i, /SUB-HARMONI[CE]/i],
@@ -38,6 +38,14 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // Save specimen to Vault and verify persistent fictional label in Vault DeepInspector
+    await page.getByRole('button', { name: /^(Speichern|Save)$/ }).click();
+    await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
+    await page.goto('./#/database');
+    await page.getByRole('button', { name: /Satire/i }).first().click();
+    await page.getByText(/NACHTFREQUENZ|MIDNIGHT FREQUENCY/i).first().click();
+    await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
   });
 
   test('aborts an in-flight Ollama HTTP request via AbortSignal when cancelled', async ({ page }) => {

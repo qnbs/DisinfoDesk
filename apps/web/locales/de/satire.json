@@ -187,5 +187,23 @@
     "Besteche digitale Zeugen…",
     "Kompiliere Realitätsverzerrung…",
     "Kalibriere das Aluhut-Array neu…"
-  ]
+  ],
+  "specimens": {
+    "LEAK": {
+      "title": "PROJEKT SCHNURR-NET: KATZEN STEUERN DAS HEIM-WLAN",
+      "content": "INTERNES MEMO // NUR FÜR DEN DIENSTGEBRAUCH.\n\nUnterausschuss 42B bestätigt: Hauskatzen sitzen nicht aus Wärmebedarf auf Routern. Feldmessungen zeigen, dass rhythmisches Schwanzwedeln 5-GHz-Pakete drosselt, sobald Menschen ein Abo kündigen wollen.\n\nEMPFEHLUNG: Reguläre Futterausgabe fortsetzen, bis Firmware-Patch v9.2 („Laserpunkt-Ablenkung“) freigegeben ist. Direkten Blickkontakt mit getigerten Exemplaren nahe Glasfaserverteilern vermeiden."
+    },
+    "FORUM": {
+      "title": "WACHT AUF: Die Einzelsocken-Quote steht in der Geräteverordnung",
+      "content": "Denkt doch mal nach. Habt ihr JEMALS erlebt, dass zwei passende Socken den Schleudergang ohne Flusensteuer überstehen? Jede Waschmaschine seit 1998 besitzt ein winziges Behördenventil der Bundesstelle für Textilsymmetrie.\n\nIch habe sechs Monate lang Buch geführt: Elf linke Socken verschwanden ausgerechnet dienstags. Zufall? Fragt euch, wer profitiert, wenn ihr jeden Herbst ein frisches Zwölferpack kauft."
+    },
+    "ARTICLE": {
+      "title": "KUMULUS-KARTELL RECYCELT MITTELALTERLICHES WETTER!",
+      "content": "ENTHÜLLUNG: Hobby-Himmelsbeobachter mit Fernglas berichten, dass exakt dieselbe Amboss-Wolke aus dem Jahr 1412 am vergangenen Donnerstag erneut über einem Baumarktparkplatz schwebte.\n\nInsider flüstern, eine uralte Gilde der Barometerwächter vermiete eine Flotte aus sieben Mehrweg-Wolken, um Kondensationsgebühren zu sparen. Offizielle Wetterdienste schwiegen auffällig und spannten demonstrativ ihre Schirme auf."
+    },
+    "BROADCAST": {
+      "title": "NACHTFREQUENZ: WO BLEIBT DIE GESTOHLENE STUNDE?",
+      "content": "[MODERATION — 02:14 ORTSZEIT]: Ihr hört Sub-Harmonie 108,4. Jeden Frühling heißt es: Uhr vorstellen — eine ganze Stunde einfach verschwunden.\n\n[ANRUFER #4 — „UHRENMACHER“]: Schaut euch die Zimmerpflanzen an! Mein Farn hat in der Zeitumstellungsnacht zwei neue Wedel getrieben. Sie zapfen sechzig Minuten Schlaf ab, um unterirdisches Ziermoos im Zeitraffer zu züchten.\n\n[MODERATION]: Bleibt wach, Leute. Legt eine mechanische Taschenuhr unters Kopfkissen."
+    }
+  }
 }

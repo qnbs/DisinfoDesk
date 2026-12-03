@@ -83,6 +83,7 @@ export const saveSatireToVault = createAsyncThunk(
         content: satire.content,
         timestamp: Date.now(),
         params: { ...params },
+        fictional: true,
       });
       return true;
     } catch (err) {

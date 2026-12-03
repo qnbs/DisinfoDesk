@@ -224,8 +224,9 @@ describe('satireSlice', () => {
         ),
       ]);
       expect(savedRecords.size).toBe(2);
-      const titles = [...savedRecords.values()].map((r) => (r as { title: string }).title);
-      expect(titles).toEqual(expect.arrayContaining(['First', 'Second']));
+      const records = [...savedRecords.values()] as Array<{ title: string; fictional?: boolean }>;
+      expect(records.map((r) => r.title)).toEqual(expect.arrayContaining(['First', 'Second']));
+      expect(records.every((r) => r.fictional === true)).toBe(true);
     });
 
     it('saveSatireToVault rejects when db save fails', async () => {

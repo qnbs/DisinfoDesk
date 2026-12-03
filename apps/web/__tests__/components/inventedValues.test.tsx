@@ -29,7 +29,6 @@ const RANDOM_CALLS: Record<string, number> = {
   // The scrambling characters of the Generator and the vault: decoration, shared by both (#349).
   ScrambleText: 1,
   TheoryEditor: 1,
-  ViralAnalysis: 9,
 };
 
 afterEach(() => {

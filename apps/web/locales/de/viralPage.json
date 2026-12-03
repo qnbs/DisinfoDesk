@@ -1,41 +1,70 @@
 {
   "title": "VIRALE MECHANIK",
-  "subtitle": "Simulations-Engine",
+  "subtitle": "Interaktive SEIR-Ausbreitungs-Sandbox",
+  "modelNotice": "Didaktisches Modell: Diese SEIR-inspirierte Netzwerksimulation veranschaulicht, wie Empörung, Neuheitsreiz und Echokammern die Ausbreitung in einem abstrakten Graphen verstärken. Kennzahlen wie die Modell-Reproduktionszahl (R0) bilden ausschließlich deine Regler ab und sind keine empirische Prognose.",
   "sim": {
     "core": "Simulation Core",
     "infected": "Infiziert",
+    "incubating": "Inkubierend",
     "recovered": "Genesen",
     "susceptible": "Anfällig",
     "velocity": "Geschwindigkeit",
-    "rValue": "Reproduktionszahl",
-    "projected": "PROGNOSE",
+    "rValue": "Modell-Reproduktionszahl (R0)",
+    "projected": "5-GEN.-MODELLREICHWEITE",
+    "projectedUnit": "Knoten (illustrativ)",
+    "canvasLabel": "Interaktive SEIR-Netzwerksimulation mit anfälligen, inkubierenden, infizierten und genesenen Knoten",
+    "reducedMotionHint": "Reduzierte Bewegung aktiv — Simulation startet pausiert. Nutze Schritt oder Start zum Fortschalten.",
     "params": {
-      "title": "Vektor Parameter",
+      "title": "Vektor-Parameter",
       "emotional": "Emotionale Ladung",
       "novelty": "Neuheitswert (Schock)",
       "visual": "Visuelle \"Beweise\"",
       "echo": "Echokammer-Dichte"
     },
     "scenarios": {
+      "title": "Szenario-Vorlagen",
       "echo": "Echokammer",
-      "bot": "Bot Angriff",
+      "bot": "Bot-Welle",
       "organic": "Organisch",
-      "lockdown": "Lockdown"
+      "lockdown": "Hohe Resilienz"
+    },
+    "modes": {
+      "network": "Netzwerkgraph",
+      "heatmap": "Ausbreitungs-Heatmap"
     },
     "actions": {
       "factCheck": "Faktencheck",
       "ban": "Cluster Bann",
       "observe": "Beobachten",
       "cure": "Wahrheit (Heilung)",
-      "infect": "Desinfo (Infektion)"
+      "infect": "Desinfo (Infektion)",
+      "play": "Simulation starten",
+      "pause": "Simulation pausieren",
+      "step": "Schritt +10 Ticks",
+      "undo": "Parameter-Änderung rückgängig",
+      "redo": "Parameter-Änderung wiederherstellen",
+      "applyCure": "Wahrheitsimpuls auf den nächsten infizierten Cluster anwenden",
+      "applyInfect": "Desinfo-Impuls auf den nächsten anfälligen Cluster anwenden",
+      "applyCureShort": "Heilung anwenden",
+      "applyInfectShort": "Infektion anwenden"
+    },
+    "legend": {
+      "susceptible": "Anfällig",
+      "incubating": "Inkubierend",
+      "infected": "Infiziert",
+      "recovered": "Genesen",
+      "skeptic": "Skeptiker-Ring",
+      "influencer": "Hub / Influencer"
     },
     "hud": {
       "title": "VEKTOR_SIM_V4",
       "mode": "MODUS",
-      "tool": "WERKZEUG"
+      "tool": "WERKZEUG",
+      "clickHint": "Klicke auf die Fläche oder nutze die Anwenden-Taste"
     },
     "charts": {
-      "telemetry": "Echtzeit-Telemetrie"
+      "telemetry": "Populationsverlauf",
+      "waiting": "Erfasse Populationszustände…"
     }
   }
 }

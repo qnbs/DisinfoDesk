@@ -1,14 +1,19 @@
 {
   "title": "VIRAL MECHANICS",
-  "subtitle": "Analytics Engine",
+  "subtitle": "Interactive SEIR Propagation Sandbox",
+  "modelNotice": "Educational toy model: this SEIR-inspired network simulation illustrates how outrage, novelty, and echo chambers amplify spread in an abstract graph. Figures such as the model reproduction rate (R0) reflect your sliders only and are not empirical epidemiological forecasts.",
   "sim": {
     "core": "Simulation Core",
     "infected": "Infected",
+    "incubating": "Incubating",
     "recovered": "Recovered",
     "susceptible": "Susceptible",
     "velocity": "Velocity",
-    "rValue": "Reproduction Rate",
-    "projected": "PROJECTED",
+    "rValue": "Model Reproduction Rate (R0)",
+    "projected": "5-GEN MODEL REACH",
+    "projectedUnit": "nodes (illustrative)",
+    "canvasLabel": "Interactive SEIR network propagation simulation showing susceptible, incubating, infected, and recovered nodes",
+    "reducedMotionHint": "Reduced motion active — simulation starts paused. Use Step or Play to advance.",
     "params": {
       "title": "Vector Parameters",
       "emotional": "Emotional Payload",
@@ -17,25 +22,49 @@
       "echo": "Echo Chamber Density"
     },
     "scenarios": {
+      "title": "Scenario Presets",
       "echo": "Echo Chamber",
-      "bot": "Bot Attack",
+      "bot": "Bot Surge",
       "organic": "Organic Spread",
-      "lockdown": "Total Containment"
+      "lockdown": "High Resilience"
+    },
+    "modes": {
+      "network": "Network Graph",
+      "heatmap": "Contagion Heatmap"
     },
     "actions": {
       "factCheck": "Fact Check",
       "ban": "Ban Cluster",
       "observe": "Observe",
       "cure": "Truth (Cure)",
-      "infect": "Disinfo (Infect)"
+      "infect": "Disinfo (Infect)",
+      "play": "Play simulation",
+      "pause": "Pause simulation",
+      "step": "Step +10 ticks",
+      "undo": "Undo parameter change",
+      "redo": "Redo parameter change",
+      "applyCure": "Apply truth burst to the nearest infected cluster",
+      "applyInfect": "Apply disinfo burst to the nearest susceptible cluster",
+      "applyCureShort": "Apply cure",
+      "applyInfectShort": "Apply infect"
+    },
+    "legend": {
+      "susceptible": "Susceptible",
+      "incubating": "Incubating",
+      "infected": "Infected",
+      "recovered": "Recovered",
+      "skeptic": "Skeptic ring",
+      "influencer": "Hub / Influencer"
     },
     "hud": {
       "title": "VECTOR_SIM_V4",
       "mode": "MODE",
-      "tool": "TOOL"
+      "tool": "TOOL",
+      "clickHint": "Click the canvas or use the apply button"
     },
     "charts": {
-      "telemetry": "Live Telemetry"
+      "telemetry": "Population Curve",
+      "waiting": "Sampling population states…"
     }
   }
 }

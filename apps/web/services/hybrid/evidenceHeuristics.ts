@@ -198,6 +198,22 @@ export function assessTheoryOffline(input: OfflineAssessmentInput): OfflineClaim
   };
 }
 
+function assertAssessmentMatchesTheory(theory: Theory, assessment: OfflineClaimAssessment): void {
+  const expectedRevision = theory.lastEdited ?? 0;
+  if (assessment.recordId !== theory.id || assessment.recordRevision !== expectedRevision) {
+    throw new Error(
+      `STALE_ASSESSMENT_MISMATCH: assessment (${assessment.recordId}@${assessment.recordRevision}) does not match theory (${theory.id}@${expectedRevision}).`,
+    );
+  }
+}
+
+function formatCounterEvidenceSummary(theory: Theory, language: Language): string {
+  const counterArgs = language === 'de' ? theory.counterArgumentsDe : theory.counterArgumentsEn;
+  return counterArgs?.length
+    ? `${translate('services.hybrid.counterEvidenceNote', {}, language)} ${counterArgs.join(' ')}`
+    : translate('services.hybrid.noCounterEvidenceNote', {}, language);
+}
+
 /** Convert an `OfflineClaimAssessment` into a `TheoryDetail` preserving honest curated/notice provenance. */
 export function offlineAssessmentToTheoryDetail(params: {
   theory: Theory;
@@ -205,14 +221,8 @@ export function offlineAssessmentToTheoryDetail(params: {
   language: Language;
 }): TheoryDetail {
   const { theory, assessment, language } = params;
-  const expectedRevision = theory.lastEdited ?? 0;
-  if (assessment.recordId !== theory.id || assessment.recordRevision !== expectedRevision) {
-    throw new Error(
-      `STALE_ASSESSMENT_MISMATCH: assessment (${assessment.recordId}@${assessment.recordRevision}) does not match theory (${theory.id}@${expectedRevision}).`,
-    );
-  }
+  assertAssessmentMatchesTheory(theory, assessment);
   const count = assessment.directReferenceCount;
-  const counterArgs = language === 'de' ? theory.counterArgumentsDe : theory.counterArgumentsEn;
   const noticeSource: SourceItem = {
     title: translate('services.hybrid.disclosureNotice', {}, language),
     sourceType: 'LOCAL',
@@ -229,9 +239,7 @@ export function offlineAssessmentToTheoryDetail(params: {
     evidenceFor: assessment.hasCuratedEvidence
       ? translate('services.hybrid.evidencePresentSummary', { count }, language)
       : translate('services.hybrid.evidenceMissingSummary', {}, language),
-    debunking: counterArgs?.length
-      ? `${translate('services.hybrid.counterEvidenceNote', {}, language)} ${counterArgs.join(' ')}`
-      : translate('services.hybrid.noCounterEvidenceNote', {}, language),
+    debunking: formatCounterEvidenceSummary(theory, language),
     scientificConsensus: translate('services.hybrid.consensusOfflineNote', {}, language),
     uncertainty: assessment.hasCuratedEvidence
       ? translate('services.hybrid.uncertaintyWithSources', { count }, language)

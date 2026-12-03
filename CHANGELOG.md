@@ -31,6 +31,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Dashboard places the runtime status summary (`StatusStrip`) directly below the Catalog Globe hero grid and above
+  the Command Interface across mobile, tablet, and desktop viewports, keeping the Catalog Globe first in visual and DOM
+  reading order while styling the status bar as a compact secondary telemetry strip ([#419]).
 - The mobile bottom bar now uses six equal-width ergonomic slots — preserving Dashboard, Archive (scroll), Authors
   (feather), Media, and Generator (💀) in order — plus a sixth localized **Menu / Menü** control that opens a
   thumb-reachable modal bottom sheet exposing every route and group with keyboard focus trapping, Escape/backdrop
@@ -381,3 +384,4 @@ commits is open ([#293]).
 [#416]: https://github.com/qnbs/DisinfoDesk/pull/416
 [#417]: https://github.com/qnbs/DisinfoDesk/pull/417
 [#418]: https://github.com/qnbs/DisinfoDesk/pull/418
+[#419]: https://github.com/qnbs/DisinfoDesk/pull/419

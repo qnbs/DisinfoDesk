@@ -53,17 +53,23 @@ const QUANTITY_REGEX =
 const CITATION_REGEX = /(?:https?:\/\/[^\s)>"']+|10\.\d{4,9}\/[^\s)>"']+)/gi;
 
 function normalizeSentenceForExtraction(raw: string): string {
-  // Strip repeated exclamation/question emphasis and collapse whitespace so tone never alters extraction.
+  // Strip repeated exclamation/question emphasis and collapse horizontal whitespace while preserving newlines.
   return raw
+    .replace(/\r\n?/g, '\n')
     .replace(/[!?]+/g, '.')
     .replace(/\.{2,}/g, '.')
-    .replace(/\s+/g, ' ')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ *\n */g, '\n')
     .trim()
     .replace(/\.+$/g, '');
 }
 
 function uniqueSorted(values: readonly string[]): string[] {
   return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
+}
+
+function stripTrailingCitationPunctuation(raw: string): string {
+  return raw.replace(/[.,!?;:]+$/g, '');
 }
 
 /** Extract structural, sentiment-blind claim sentences, dates, quantities, and explicit citations. */
@@ -90,7 +96,9 @@ export function extractStructuralSignals(input: { text: string; maxClaims?: numb
 
   const years = uniqueSorted(bounded.match(YEAR_REGEX) ?? []);
   const quantities = uniqueSorted((bounded.match(QUANTITY_REGEX) ?? []).map((q) => q.trim().toLowerCase()));
-  const explicitCitations = uniqueSorted(bounded.match(CITATION_REGEX) ?? []);
+  const explicitCitations = uniqueSorted(
+    (bounded.match(CITATION_REGEX) ?? []).map(stripTrailingCitationPunctuation).filter(Boolean),
+  );
 
   return { extractedClaims, years, quantities, explicitCitations };
 }
@@ -105,16 +113,6 @@ function theorySourceToItem(params: { ref: TheorySource; language: Language }): 
     url: ref.url,
     snippet: note || undefined,
     sourceType: 'WEB',
-    provenance: 'CURATED',
-  };
-}
-
-function retrievalHitToSourceItem(hit: RetrievalHit): SourceItem {
-  return {
-    title: hit.verificationStatus ? `${hit.title} (${hit.verificationStatus})` : hit.title,
-    url: hit.sourceUrl,
-    snippet: hit.excerpt || undefined,
-    sourceType: hit.sourceUrl ? 'WEB' : 'LOCAL',
     provenance: 'CURATED',
   };
 }
@@ -152,13 +150,9 @@ function collectRelatedCuratedHits(input: OfflineAssessmentInput): RetrievalHit[
   return result.hits.filter((hit) => hit.entityId !== input.theory.id);
 }
 
-function deriveOfflineEvidenceTier(params: {
-  directRefCount: number;
-  relatedRefCount: number;
-}): EvidenceTier {
-  if (params.directRefCount > 0) return 'LIMITED';
-  if (params.relatedRefCount > 0) return 'LIMITED';
-  return 'INSUFFICIENT';
+/** Only references directly linked to this record upgrade offline evidence above INSUFFICIENT. */
+function deriveOfflineEvidenceTier(directRefCount: number): EvidenceTier {
+  return directRefCount > 0 ? 'LIMITED' : 'INSUFFICIENT';
 }
 
 /** Run evidence-first offline claim assessment strictly bound to the supplied record ID/revision (#435). */
@@ -176,14 +170,9 @@ export function assessTheoryOffline(input: OfflineAssessmentInput): OfflineClaim
   const directRefs = theory.references ?? CATALOG_REFERENCES[theory.id] ?? [];
   const directSources = directRefs.map((ref) => theorySourceToItem({ ref, language }));
   const relatedHits = collectRelatedCuratedHits(input);
-  const relatedSources = relatedHits.map(retrievalHitToSourceItem);
 
-  const matchedSources = [...directSources, ...relatedSources];
-  const hasCuratedEvidence = matchedSources.length > 0;
-  const evidenceTier = deriveOfflineEvidenceTier({
-    directRefCount: directSources.length,
-    relatedRefCount: relatedSources.length,
-  });
+  const hasCuratedEvidence = directSources.length > 0;
+  const evidenceTier = deriveOfflineEvidenceTier(directSources.length);
 
   const verificationChecklist = buildEvidenceChecklist({ signals, hasCuratedEvidence, language });
   const sourceIds = uniqueSorted([
@@ -200,7 +189,7 @@ export function assessTheoryOffline(input: OfflineAssessmentInput): OfflineClaim
     hasCuratedEvidence,
     evidenceTier,
     directReferenceCount: directSources.length,
-    matchedSources,
+    matchedSources: directSources,
     relatedHits,
     verificationChecklist,
     sourceIds,
@@ -216,7 +205,13 @@ export function offlineAssessmentToTheoryDetail(params: {
   language: Language;
 }): TheoryDetail {
   const { theory, assessment, language } = params;
-  const count = assessment.matchedSources.length;
+  const expectedRevision = theory.lastEdited ?? 0;
+  if (assessment.recordId !== theory.id || assessment.recordRevision !== expectedRevision) {
+    throw new Error(
+      `STALE_ASSESSMENT_MISMATCH: assessment (${assessment.recordId}@${assessment.recordRevision}) does not match theory (${theory.id}@${expectedRevision}).`,
+    );
+  }
+  const count = assessment.directReferenceCount;
   const counterArgs = language === 'de' ? theory.counterArgumentsDe : theory.counterArgumentsEn;
   const noticeSource: SourceItem = {
     title: translate('services.hybrid.disclosureNotice', {}, language),

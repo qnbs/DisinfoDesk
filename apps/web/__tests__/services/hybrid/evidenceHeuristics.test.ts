@@ -54,13 +54,29 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     const emphaticResult = assessTheoryOffline({ theory: emphatic, language: 'en' });
 
     expect(neutralResult.signals.years).toEqual(['1969']);
+    expect(neutralResult.signals.explicitCitations).toEqual(['https://svs.gsfc.nasa.gov/10818/']);
+    expect(emphaticResult.signals.explicitCitations).toEqual(neutralResult.signals.explicitCitations);
     expect(emphaticResult.signals.years).toEqual(neutralResult.signals.years);
     expect(emphaticResult.signals.quantities).toEqual(neutralResult.signals.quantities);
     expect(emphaticResult.evidenceTier).toBe(neutralResult.evidenceTier);
+    expect(emphaticResult.abstained).toBe(neutralResult.abstained);
     expect(emphaticResult.matchedSources).toEqual(neutralResult.matchedSources);
+    expect(emphaticResult.signals.extractedClaims).toHaveLength(neutralResult.signals.extractedClaims.length);
+    // Original source casing is intentionally retained for display while claim identity is case-insensitive.
     expect(emphaticResult.signals.extractedClaims.map((c) => c.toLowerCase())).toEqual(
       neutralResult.signals.extractedClaims.map((c) => c.toLowerCase()),
     );
+  });
+
+  it('preserves newline-separated claims without periods and strips trailing punctuation from citations', () => {
+    const signals = extractStructuralSignals({
+      text: 'First claim about 1969 telemetry tapes\nSecond claim citing https://svs.gsfc.nasa.gov/10818/!!!',
+    });
+
+    expect(signals.extractedClaims).toHaveLength(2);
+    expect(signals.extractedClaims[0]).toBe('First claim about 1969 telemetry tapes');
+    expect(signals.extractedClaims[1]).toContain('Second claim citing');
+    expect(signals.explicitCitations).toEqual(['https://svs.gsfc.nasa.gov/10818/']);
   });
 
   it('never fabricates URLs and preserves strict CURATED/NOTICE provenance on bundled records', () => {
@@ -97,7 +113,7 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     expect(normalized.at(-1)?.provenance).toBe('NOTICE');
   });
 
-  it('binds strictly to recordId and revision with zero cross-record leakage on switch (#380)', () => {
+  it('binds strictly to recordId and revision and rejects stale cross-record conversion (#380)', () => {
     const t4 = getCatalogTheory('t4');
     const t8 = getCatalogTheory('t8');
 
@@ -114,6 +130,39 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     expect(second.recordRevision).toBe(202);
     expect(hostnames).not.toContain('svs.gsfc.nasa.gov');
     expect(hostnames).toContain('www.nationalgeographic.com');
+
+    expect(() =>
+      offlineAssessmentToTheoryDetail({ theory: { ...t8, lastEdited: 202 }, assessment: first, language: 'en' }),
+    ).toThrow(/STALE_ASSESSMENT_MISMATCH/);
+    expect(() =>
+      offlineAssessmentToTheoryDetail({ theory: { ...t4, lastEdited: 999 }, assessment: first, language: 'en' }),
+    ).toThrow(/STALE_ASSESSMENT_MISMATCH/);
+  });
+
+  it('does not upgrade INSUFFICIENT to LIMITED from related lexical hits of other records', () => {
+    const draftWithoutRefs: Theory = {
+      id: 'user-draft-apollo-unreferenced',
+      title: 'Apollo 11 Lunar Reconnaissance Orbiter note',
+      shortDescription: 'Unreferenced user draft mentioning Apollo landing sites.',
+      category: 'Modern Myths & Urban Legends',
+      dangerLevel: 'Harmless',
+      popularity: 5,
+      tags: ['Apollo', 'NASA'],
+      isUserCreated: true,
+    };
+
+    const result = assessTheoryOffline({
+      theory: draftWithoutRefs,
+      language: 'en',
+      snapshot: makeEnSnapshot(),
+      includeRelatedRetrieval: true,
+    });
+
+    expect(result.relatedHits.length).toBeGreaterThan(0);
+    expect(result.directReferenceCount).toBe(0);
+    expect(result.hasCuratedEvidence).toBe(false);
+    expect(result.evidenceTier).toBe('INSUFFICIENT');
+    expect(result.matchedSources).toEqual([]);
   });
 
   it('returns INSUFFICIENT and concrete verification checklist for unbacked or sarcastic/negated claims', () => {

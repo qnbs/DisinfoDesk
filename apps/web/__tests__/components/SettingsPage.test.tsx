@@ -42,6 +42,8 @@ describe('settings page', () => {
     const tablist = screen.getByRole('tablist', { name: en.sidebarConfig });
     const tabs = within(tablist).getAllByRole('tab');
     expect(tabs).toHaveLength(SETTINGS_TABS.length);
+    expect(tablist.children).toHaveLength(SETTINGS_TABS.length);
+    expect(tablist).toHaveAttribute('aria-orientation', 'horizontal');
     for (const tab of SETTINGS_TABS) expect(within(tablist).getByRole('tab', { name: en.tabs[tab] })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /backup|advanced|performance/i })).toBeNull();
     expect(tabs[0]).toHaveAttribute('tabindex', '0');
@@ -51,10 +53,14 @@ describe('settings page', () => {
     expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'settings-tab-general');
   });
 
-  it('supports arrow, Home, and End keyboard navigation with roving focus', () => {
+  it('supports orientation-matched arrow, Home, and End keyboard navigation with roving focus', () => {
     const tabs = screen.getAllByRole('tab');
     tabs[0].focus();
+    // On horizontal mobile tablist, ArrowDown does not hijack scroll or switch tabs
     fireEvent.keyDown(tabs[0], { key: 'ArrowDown' });
+    expect(store.getState().settings.activeTab).toBe('GENERAL');
+
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
     expect(store.getState().settings.activeTab).toBe('INTELLIGENCE');
     expect(document.activeElement).toBe(tabs[1]);
     expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'settings-panel-intelligence');

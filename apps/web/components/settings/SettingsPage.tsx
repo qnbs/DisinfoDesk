@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   Settings as SettingsIcon,
   Cpu,
@@ -25,17 +25,29 @@ const TAB_LOOK: Record<SettingsTab, { icon: React.ReactNode; color: string }> = 
   SYSTEM: { icon: <Activity size={16} aria-hidden="true" />, color: 'text-red-400' },
 };
 
-const TAB_KEY_OFFSET: Record<string, number> = {
-  ArrowRight: 1,
-  ArrowDown: 1,
-  ArrowLeft: -1,
-  ArrowUp: -1,
+const DESKTOP_MEDIA = '(min-width: 768px)';
+
+const subscribeDesktop = (onChange: () => void) => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => undefined;
+  const mq = window.matchMedia(DESKTOP_MEDIA);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
 };
 
-const getNextSettingsTab = (current: SettingsTab, key: string): SettingsTab | null => {
+const getIsDesktop = () => {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia(DESKTOP_MEDIA).matches;
+};
+
+const HORIZONTAL_KEY_OFFSET: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
+const VERTICAL_KEY_OFFSET: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+
+const getNextSettingsTab = (current: SettingsTab, key: string, vertical: boolean): SettingsTab | null => {
   if (key === 'Home') return SETTINGS_TABS[0];
   if (key === 'End') return SETTINGS_TABS[SETTINGS_TABS.length - 1];
-  const offset = TAB_KEY_OFFSET[key];
+  const map = vertical ? VERTICAL_KEY_OFFSET : HORIZONTAL_KEY_OFFSET;
+  const offset = map[key];
   if (offset === undefined) return null;
   const idx = SETTINGS_TABS.indexOf(current);
   return SETTINGS_TABS[(idx + offset + SETTINGS_TABS.length) % SETTINGS_TABS.length];
@@ -44,10 +56,11 @@ const getNextSettingsTab = (current: SettingsTab, key: string): SettingsTab | nu
 const SettingsSidebar: React.FC = () => {
   const { activeTab, handleSetActiveTab } = useSettingsPage();
   const { t } = useTranslation();
+  const isDesktop = useSyncExternalStore(subscribeDesktop, getIsDesktop, () => false);
   const tabRefs = useRef<Partial<Record<SettingsTab, HTMLButtonElement | null>>>({});
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, current: SettingsTab) => {
-    const next = getNextSettingsTab(current, e.key);
+    const next = getNextSettingsTab(current, e.key, isDesktop);
     if (!next) return;
     e.preventDefault();
     handleSetActiveTab(next);
@@ -55,14 +68,16 @@ const SettingsSidebar: React.FC = () => {
   };
 
   return (
-    <div
-      role="tablist"
-      aria-label={t('settings.sidebarConfig')}
-      className="flex md:flex-col overflow-x-auto md:overflow-x-visible gap-2 pb-2 md:pb-0 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent"
-    >
+    <div>
       <div className="hidden md:block mb-4 pl-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
         {t('settings.sidebarConfig')}
       </div>
+      <div
+        role="tablist"
+        aria-label={t('settings.sidebarConfig')}
+        aria-orientation={isDesktop ? 'vertical' : 'horizontal'}
+        className="flex md:flex-col overflow-x-auto md:overflow-x-visible gap-2 pb-2 md:pb-0 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent"
+      >
       {SETTINGS_TABS.map((tab) => {
         const isActive = activeTab === tab;
         const tabKey = tab.toLowerCase();
@@ -94,6 +109,7 @@ const SettingsSidebar: React.FC = () => {
           </button>
         );
       })}
+      </div>
     </div>
   );
 };

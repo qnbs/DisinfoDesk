@@ -33,7 +33,8 @@ pnpm run test:ci                      # Vitest single run (verbose)
 pnpm run test:coverage                # Vitest with v8 coverage
 pnpm run test:e2e                     # Playwright (requires `pnpm exec playwright install chromium` first)
 pnpm run test:e2e:ui                  # Playwright UI mode
-pnpm run predeploy                    # lint + typecheck + build (gate before deploy)
+pnpm run ci:local                     # Local CI parity: lint + typecheck + coverage + builds + bundle/offline checks
+pnpm run predeploy                    # ci:local + lighthouse:ci (gate before deploy)
 pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist/bundle-stats.html)
 ```
 

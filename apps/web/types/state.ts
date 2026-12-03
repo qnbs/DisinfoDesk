@@ -47,6 +47,7 @@ export interface StoredAnalysis {
   timestamp: number;
   data: TheoryDetail;
   language: 'de' | 'en';
+  notes?: string;
 }
 
 export interface StoredMediaAnalysis {

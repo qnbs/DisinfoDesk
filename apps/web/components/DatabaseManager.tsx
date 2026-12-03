@@ -50,6 +50,17 @@ const formatBytes = (bytes: number): string => {
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${['B', 'KB', 'MB', 'GB'][i]}`;
 };
 
+const isMobileViewport = (): boolean =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
+
+const getRecordSummary = (record: StoredAnalysis | StoredMediaAnalysis): string | null => {
+    const { data } = record;
+    if (!data || typeof data !== 'object') return null;
+    if ('fullDescription' in data && data.fullDescription) return data.fullDescription;
+    if ('plotSummary' in data && data.plotSummary) return data.plotSummary;
+    return null;
+};
+
 // --- 1. LOGIC HOOK ---
 
 const useVaultLogic = () => {
@@ -70,6 +81,7 @@ const useVaultLogic = () => {
     // Editing State
     const [editMode, setEditMode] = useState(false);
     const [editedContent, setEditedContent] = useState('');
+    const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
     // Load Data
     const refreshData = useCallback(async () => {
@@ -106,9 +118,12 @@ const useVaultLogic = () => {
     const closeInspector = useCallback(() => {
         setSelectedId(null);
         setEditMode(false);
+        if (isMobileViewport() && lastTriggerRef.current?.isConnected) {
+            lastTriggerRef.current.focus();
+        }
     }, []);
 
-    const handleSelect = (id: string, multi: boolean) => {
+    const handleSelect = (id: string, multi: boolean, trigger?: HTMLButtonElement | null) => {
         if (multi) {
             const newSet = new Set(selectedIds);
             if (newSet.has(id)) newSet.delete(id);
@@ -116,6 +131,7 @@ const useVaultLogic = () => {
             setSelectedIds(newSet);
             return;
         }
+        if (trigger) lastTriggerRef.current = trigger;
         if (selectedId === id) return;
         setSelectedId(id);
         setEditMode(false);
@@ -143,7 +159,12 @@ const useVaultLogic = () => {
     const handleSaveEdit = async () => {
         if (!selectedId) return;
         try {
-            const updatedItem = JSON.parse(editedContent) as DatabaseRecord;
+            const parsed: unknown = JSON.parse(editedContent);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                showToast(t('vault.invalidJsonToast'), 'error');
+                return;
+            }
+            const updatedItem = { ...(parsed as Record<string, unknown>), id: selectedId } as DatabaseRecord;
             await dbService.put(STORE_NAME_MAP[activeTab], updatedItem);
             setEditMode(false);
             showToast(t('vault.savedToast'), 'success');
@@ -347,7 +368,7 @@ const HoloGrid: React.FC = () => {
                                 >
                                     <button
                                         type="button"
-                                        onClick={() => handleSelect(item.id, false)}
+                                        onClick={(e) => handleSelect(item.id, false, e.currentTarget)}
                                         aria-current={isSelected ? 'true' : undefined}
                                         className="w-full p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
                                     >
@@ -415,6 +436,7 @@ const RecordPreview: React.FC<{ record: DatabaseRecord }> = ({ record }) => {
             </div>
         );
     }
+    const summary = getRecordSummary(record);
     return (
         <div className="space-y-4">
             <div className="bg-slate-950 border border-slate-800 p-4 rounded-lg">
@@ -426,9 +448,9 @@ const RecordPreview: React.FC<{ record: DatabaseRecord }> = ({ record }) => {
                     <div><div className="text-[9px] text-slate-400">{t('vault.size')}</div><div className="text-xs font-mono text-slate-300">{JSON.stringify(record).length} B</div></div>
                 </div>
             </div>
-            {'fullDescription' in record && (
+            {summary && (
                 <div className="bg-slate-950/50 border border-slate-800/50 p-4 rounded-lg">
-                    <div className="text-xs text-slate-300 leading-relaxed font-sans">{String((record as Record<string, unknown>).fullDescription ?? '')}</div>
+                    <div className="text-xs text-slate-300 leading-relaxed font-sans whitespace-pre-wrap">{summary}</div>
                 </div>
             )}
         </div>
@@ -441,6 +463,13 @@ const DeepInspector: React.FC = () => {
         selectedRecord, closeInspector, inspectorMode, setInspectorMode, 
         editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit 
     } = useVault();
+    const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+    useEffect(() => {
+        if (selectedRecord && isMobileViewport()) {
+            closeBtnRef.current?.focus();
+        }
+    }, [selectedRecord]);
 
     if (!selectedRecord) {
         return (
@@ -488,6 +517,7 @@ const DeepInspector: React.FC = () => {
                         />
                     )}
                     <Button
+                        ref={closeBtnRef}
                         size="sm"
                         variant="ghost"
                         onClick={closeInspector}

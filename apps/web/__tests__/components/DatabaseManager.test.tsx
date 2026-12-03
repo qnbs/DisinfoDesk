@@ -13,6 +13,22 @@ import deVault from '@/locales/de/vault.json';
 import enSatire from '@/locales/en/satire.json';
 import { dbService } from '@/services/dbService';
 
+const ANALYSIS_RECORD = {
+  id: 'analysis-1',
+  title: 'Hollow Moon Analysis',
+  timestamp: 1_765_000_000_000,
+  language: 'en' as const,
+  data: {
+    id: 'hollow-moon',
+    fullDescription: 'Seismic data from Apollo missions confirms a dense silicate mantle and core.',
+    originStory: '1970 speculative article.',
+    modernRelevance: 'Recurring online trope.',
+    debunkingPoints: ['Apollo lunar laser ranging and seismometers'],
+    scientificConsensus: 'Solid planetary body.',
+    sources: [],
+  },
+};
+
 const SATIRE_RECORD = {
   id: 'satire-1',
   title: 'Operation Pigeon Mesh',
@@ -120,5 +136,55 @@ describe('DatabaseManager (The Vault #381)', () => {
     await waitFor(() => expect(screen.getByText(deVault.empty)).toBeInTheDocument());
     expect(screen.getByRole('button', { name: deVault.export })).toBeInTheDocument();
     expect(screen.getByPlaceholderText(deVault.searchPlaceholder)).toBeInTheDocument();
+  });
+
+  it('shows nested analysis text in Visual mode, preserves record ID on JSON edit, and manages mobile inspector focus', async () => {
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? [ANALYSIS_RECORD] : [],
+    );
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 767px)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      await renderVault('en');
+      const recordBtn = await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+      fireEvent.click(recordBtn);
+
+      // Nested StoredAnalysis.data.fullDescription is rendered in Visual mode
+      expect(screen.getByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
+
+      // Mobile inspector moves keyboard focus to the Close button on open
+      const closeBtn = screen.getByRole('button', { name: enVault.closePanel });
+      expect(document.activeElement).toBe(closeBtn);
+
+      // Editing JSON with a mutated ID still writes back under the original primary key
+      fireEvent.click(screen.getByRole('button', { name: enVault.modify }));
+      const editor = screen.getByLabelText(enVault.jsonEditorLabel);
+      fireEvent.change(editor, {
+        target: { value: JSON.stringify({ ...ANALYSIS_RECORD, id: 'mutated-id', title: 'Updated Title' }) },
+      });
+      fireEvent.click(screen.getByRole('button', { name: enVault.commit }));
+      await waitFor(() =>
+        expect(dbService.put).toHaveBeenCalledWith(
+          'analyses',
+          expect.objectContaining({ id: ANALYSIS_RECORD.id, title: 'Updated Title' }),
+        ),
+      );
+
+      // Closing mobile inspector restores keyboard focus to the triggering record button
+      fireEvent.click(screen.getByRole('button', { name: enVault.closePanel }));
+      expect(document.activeElement).toBe(recordBtn);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

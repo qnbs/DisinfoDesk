@@ -105,6 +105,7 @@ const useWizardLogic = (): FactCheckContextValue => {
       temp: settings.aiTemperature,
       budget: settings.thinkingBudget,
       ollamaEndpoint: settings.ollamaEndpoint,
+      hybridExecutionMode: settings.hybridExecutionMode,
     },
     { skip: !state.analysisTriggered || !selectedTheory },
   );

@@ -1,6 +1,7 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 import { Theory, Language, AppError, SatireOptions, AIProvider, TheoryDetail } from '../../types';
 import type { AIRequestConfig } from '../../services/aiOrchestrationService';
+import type { HybridExecutionMode } from '../../services/hybrid/types';
 
 export const TAGS = {
   ANALYSIS: 'Analysis' as const,
@@ -16,6 +17,7 @@ export interface AnalyzeTheoryArgs {
   temp: number;
   budget?: number;
   ollamaEndpoint?: string;
+  hybridExecutionMode?: HybridExecutionMode;
   forceRefresh?: boolean;
 }
 
@@ -42,6 +44,7 @@ function toOrchestrationConfig(args: AnalyzeTheoryArgs): AIRequestConfig {
     temperature: args.temp,
     thinkingBudget: args.budget,
     ollamaEndpoint: args.ollamaEndpoint,
+    hybridExecutionMode: args.hybridExecutionMode,
     forceRefresh: args.forceRefresh,
   };
 }
@@ -73,9 +76,9 @@ export const aiApi = createApi({
           return mapAiError(error);
         }
       },
-      providesTags: (result, _error, { theory, language, provider }) =>
+      providesTags: (result, _error, { theory, language, provider, hybridExecutionMode }) =>
         result
-          ? [{ type: TAGS.ANALYSIS, id: `${theory.id}_${language}_${provider}` }]
+          ? [{ type: TAGS.ANALYSIS, id: `${theory.id}_${language}_${provider}_${hybridExecutionMode ?? 'selected-provider'}` }]
           : [{ type: TAGS.ANALYSIS, id: 'LIST' }],
       keepUnusedDataFor: 600,
     }),

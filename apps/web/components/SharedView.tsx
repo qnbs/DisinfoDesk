@@ -48,7 +48,7 @@ const CatalogEntry: React.FC<{ content: Extract<SharedContent, { kind: 'catalog'
   return (
     <>
       <Heading title={theory.title} subtitle={t('shared.catalogSubtitle')} />
-      <Card variant="glass" className="p-5 sm:p-6 space-y-4">
+      <Card variant="glass" className="p-5 sm:p-6" contentClassName="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
           <span className="inline-flex items-center gap-1.5 text-accent-cyan">
             <BookOpen size={13} aria-hidden="true" />

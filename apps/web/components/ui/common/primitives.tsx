@@ -4,8 +4,8 @@ import { useAppSelector } from '../../../store/hooks';
 import { playSound, haptic } from '../../../utils/microInteractions';
 import { cn } from './cn';
 
-interface CardProps extends React.HTMLAttributes<HTMLElement> { variant?: 'glass' | 'cyber' | 'solid' | 'elevated'; as?: React.ElementType; glow?: boolean; }
-export const Card = React.memo(forwardRef<HTMLElement, CardProps>(({ children, className = '', onClick, variant = 'glass', glow = false, as: Component = 'div', ...props }, ref) => {
+interface CardProps extends React.HTMLAttributes<HTMLElement> { variant?: 'glass' | 'cyber' | 'solid' | 'elevated'; as?: React.ElementType; glow?: boolean; contentClassName?: string; }
+export const Card = React.memo(forwardRef<HTMLElement, CardProps>(({ children, className = '', contentClassName = '', onClick, variant = 'glass', glow = false, as: Component = 'div', ...props }, ref) => {
   const soundEnabled = useAppSelector(s => s.settings.config.soundEnabled);
   const variants = {
     glass: "bg-slate-900/50 backdrop-blur-xl border-white/[0.08] hover:border-white/[0.15] hover:shadow-2xl hover:bg-slate-900/60 shadow-[0_4px_24px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.04)]",
@@ -47,7 +47,7 @@ export const Card = React.memo(forwardRef<HTMLElement, CardProps>(({ children, c
     >
       <div className="absolute inset-0 bg-noise opacity-[0.03] pointer-events-none mix-blend-overlay" />
       {glow && <div className="absolute -inset-px bg-gradient-to-r from-accent-cyan/20 via-purple-500/10 to-accent-cyan/20 rounded-xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 pointer-events-none blur-sm" />}
-      <div className="relative z-10 h-full">{children}</div>
+      <div className={cn("relative z-10 h-full", contentClassName)}>{children}</div>
     </Component>
   );
 }));

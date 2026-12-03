@@ -314,7 +314,7 @@ const DangerMatrixView: React.FC = () => {
         </div>
 
         {/* Dynamic Protocol Monitor */}
-        <Card className="min-h-[140px] flex items-center justify-center p-8 border-t-4 transition-all duration-300 relative overflow-hidden bg-slate-950" style={{ borderColor: activeKey ? '#3b82f6' : '#1e293b' }}>
+        <Card className="min-h-[140px] flex flex-col p-6 sm:p-8 border-t-4 transition-all duration-300 relative overflow-hidden bg-slate-950" contentClassName="flex flex-1 items-center justify-center" style={{ borderColor: activeKey ? '#3b82f6' : '#1e293b' }}>
             <div className="absolute inset-0 texture-weave opacity-5"></div>
             {activeProtocol ? (
                 <div role="status" aria-live="polite" className="relative z-10 text-center animate-fade-in max-w-2xl">

@@ -40,7 +40,7 @@ export const EvidenceSummary: React.FC<{ detail: TheoryDetail; language?: Langua
   const { t } = useTranslation();
   const { claims = [], evidenceTier } = detail;
   return (
-    <Card className="p-5 space-y-4">
+    <Card className="p-5" contentClassName="space-y-4">
       <Claims claims={claims} language={language} />
       {evidenceTier && (
         <dl>

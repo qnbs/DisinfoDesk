@@ -139,7 +139,7 @@ export const SimulationSidebar: React.FC<SimulationSidebarProps> = ({
       <ParameterSliders params={params} onChange={onParamChange} />
 
       {/* Live Population Curve */}
-      <Card className="flex h-48 flex-col border-slate-800 bg-slate-950/80 p-0">
+      <Card className="flex h-48 flex-col border-slate-800 bg-slate-950/80 p-0" contentClassName="flex min-h-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5">
           <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-widest text-slate-300 uppercase">
             <BarChart3 size={12} aria-hidden="true" className="text-accent-cyan" />

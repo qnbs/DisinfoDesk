@@ -2,28 +2,45 @@
   "headerTitle": "Meine Analysen",
   "headerSubtitle": "Gespeicherte Faktenchecks und Analysen",
   "searchPlaceholder": "Analysen durchsuchen...",
+  "searchLabel": "Gespeicherte Analysen durchsuchen",
+  "badge": {
+    "theory": "Theorie",
+    "media": "Medien"
+  },
   "filter": {
     "all": "Alle",
     "theory": "Theorien",
-    "media": "Media"
+    "media": "Medien",
+    "groupLabel": "Analysen nach Typ filtern"
   },
   "sort": {
     "date": "Datum",
     "title": "Titel",
+    "fieldLabel": "Analysen sortieren nach",
     "newestFirst": "Neueste zuerst",
     "oldestFirst": "Älteste zuerst"
   },
   "empty": {
     "title": "Keine Analysen gefunden",
     "description": "Starten Sie einen Faktencheck oder analysieren Sie eine Theorie.",
-    "action": "Faktencheck starten"
+    "action": "Faktencheck starten",
+    "noMatchesTitle": "Keine passenden Analysen",
+    "noMatchesDescription": "Passen Sie die Suche oder den Typ-Filter an.",
+    "resetFilters": "Filter zurücksetzen"
   },
   "stats": {
-    "total": "Gesamt"
+    "total": "Gesamt",
+    "showing": "{{shown}} von {{total}} angezeigt",
+    "theories": "Theorien",
+    "media": "Medien"
   },
   "actions": {
     "newCheck": "Neuer Check",
-    "export": "Exportieren",
-    "delete": "Löschen"
+    "export": "JSON exportieren",
+    "exportMarkdown": "Markdown exportieren",
+    "delete": "Löschen",
+    "confirmDelete": "Löschen bestätigen",
+    "cancelDelete": "Abbrechen",
+    "clearSearch": "Suche löschen"
   }
 }

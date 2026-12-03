@@ -2,28 +2,45 @@
   "headerTitle": "My Analyses",
   "headerSubtitle": "Saved fact-checks and analyses",
   "searchPlaceholder": "Search analyses...",
+  "searchLabel": "Search saved analyses",
+  "badge": {
+    "theory": "Theory",
+    "media": "Media"
+  },
   "filter": {
     "all": "All",
     "theory": "Theories",
-    "media": "Media"
+    "media": "Media",
+    "groupLabel": "Filter analyses by type"
   },
   "sort": {
     "date": "Date",
     "title": "Title",
+    "fieldLabel": "Sort analyses by",
     "newestFirst": "Newest first",
     "oldestFirst": "Oldest first"
   },
   "empty": {
     "title": "No analyses found",
     "description": "Start a fact-check or analyze a theory.",
-    "action": "Start Fact-Check"
+    "action": "Start Fact-Check",
+    "noMatchesTitle": "No matching analyses",
+    "noMatchesDescription": "Try adjusting your search query or type filter.",
+    "resetFilters": "Reset filters"
   },
   "stats": {
-    "total": "Total"
+    "total": "Total",
+    "showing": "Showing {{shown}} of {{total}}",
+    "theories": "Theories",
+    "media": "Media"
   },
   "actions": {
     "newCheck": "New Check",
-    "export": "Export",
-    "delete": "Delete"
+    "export": "Export JSON",
+    "exportMarkdown": "Export Markdown",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "cancelDelete": "Cancel",
+    "clearSearch": "Clear search"
   }
 }

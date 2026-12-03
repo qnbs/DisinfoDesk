@@ -13,7 +13,25 @@ export interface FactCheckReport {
   metadata?: Record<string, unknown>;
 }
 
-const safeFilePart = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '');
+const safeFilePart = (value: string) =>
+  value.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/(^-|-$)/g, '') || 'record';
+
+export const isSafeHttpUrl = (url?: string): url is string =>
+  typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+
+const triggerDownload = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+export const downloadSafeJson = (filenameBase: string, payload: unknown) => {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  triggerDownload(blob, `${safeFilePart(filenameBase)}.json`);
+};
 
 export const downloadFactCheckReport = (report: FactCheckReport) => {
   const payload = {
@@ -22,10 +40,66 @@ export const downloadFactCheckReport = (report: FactCheckReport) => {
   };
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `fact-check-report-${safeFilePart(report.reportType)}-${safeFilePart(report.id)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+  triggerDownload(blob, `fact-check-report-${safeFilePart(report.reportType)}-${safeFilePart(report.id)}.json`);
+};
+
+const formatReferenceLine = (ref: ReportReference, idx: number): string => {
+  const provenance = ref.provenance ? ` [${ref.provenance}]` : '';
+  if (isSafeHttpUrl(ref.url)) {
+    return `${idx + 1}. [${ref.title}](${ref.url.trim()})${provenance}`;
+  }
+  return `${idx + 1}. ${ref.title}${provenance}`;
+};
+
+export const formatFactCheckMarkdown = (report: FactCheckReport): string => {
+  const lines: string[] = [
+    `# ${report.title}`,
+    '',
+    `- **Type:** ${report.reportType}`,
+    `- **ID:** ${report.id}`,
+    `- **Language:** ${report.language.toUpperCase()}`,
+    `- **Generated:** ${report.generatedAt || new Date().toISOString()}`,
+  ];
+
+  const meta = report.metadata;
+  if (meta && typeof meta.provider === 'string' && meta.provider.trim()) {
+    lines.push(`- **Provider:** ${meta.provider.trim()}`);
+  }
+  if (meta && typeof meta.model === 'string' && meta.model.trim()) {
+    lines.push(`- **Model:** ${meta.model.trim()}`);
+  }
+
+  if (report.summary?.trim()) {
+    lines.push('', '## Summary', '', report.summary.trim());
+  }
+
+  if (report.findings.length > 0) {
+    lines.push('', '## Findings', '');
+    for (const finding of report.findings) {
+      lines.push(`- ${finding}`);
+    }
+  }
+
+  if (meta && typeof meta.notes === 'string' && meta.notes.trim()) {
+    lines.push('', '## Researcher Notes', '', meta.notes.trim());
+  }
+
+  if (report.references.length > 0) {
+    lines.push('', '## References', '');
+    report.references.forEach((ref, idx) => {
+      lines.push(formatReferenceLine(ref, idx));
+    });
+  }
+
+  if (report.disclaimer?.trim()) {
+    lines.push('', '---', '', `> ${report.disclaimer.trim()}`);
+  }
+
+  return `${lines.join('\n')}\n`;
+};
+
+export const downloadFactCheckMarkdown = (report: FactCheckReport) => {
+  const markdown = formatFactCheckMarkdown(report);
+  const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+  triggerDownload(blob, `fact-check-report-${safeFilePart(report.reportType)}-${safeFilePart(report.id)}.md`);
 };

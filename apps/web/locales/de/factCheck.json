@@ -3,21 +3,35 @@
   "headerSubtitle": "Geführter Faktencheck in 4 Schritten",
   "reportDisclaimer": "Automatisch generiert. Keine journalistische Quelle.",
   "steps": {
+    "ariaLabel": "Fortschritt des Faktenchecks",
     "input": "Theorie auswählen",
     "analysis": "KI-Analyse",
     "verdict": "Urteil",
     "export": "Export"
   },
+  "draft": {
+    "restored": "Vorheriger Entwurf wiederhergestellt (keine automatische KI-Anfrage gesendet).",
+    "clear": "Entwurf verwerfen"
+  },
   "input": {
     "title": "Theorie auswählen",
     "description": "Wählen Sie eine Theorie für den Faktencheck.",
-    "searchPlaceholder": "Theorie suchen..."
+    "searchPlaceholder": "Theorie suchen...",
+    "searchLabel": "Theorien im Archiv durchsuchen",
+    "clearSearch": "Suche zurücksetzen",
+    "noMatches": "Keine Theorien passen zur Suche.",
+    "notesLabel": "Eigene Recherche-Notizen (optional)",
+    "notesPlaceholder": "Kontext, konkrete Behauptungen oder Quellenhinweise für den Bericht ergänzen...",
+    "providerNotice": "Aktiver KI-Anbieter: {{provider}}. Erst beim Wechsel zu Schritt 2 wird eine Anfrage gesendet."
   },
   "analysis": {
     "running": "KI-Analyse läuft",
     "searchingSources": "Warte auf die Antwort des Anbieters …",
     "failed": "Analyse fehlgeschlagen",
     "apiKeyHint": "Bitte prüfen Sie Ihren API-Key in den Einstellungen.",
+    "retry": "Analyse wiederholen",
+    "openSettings": "KI-Einstellungen öffnen",
+    "openArchive": "Archiveintrag prüfen",
     "summary": "ZUSAMMENFASSUNG",
     "findings": "BEFUNDE"
   },
@@ -25,15 +39,25 @@
     "label": "ERGEBNIS DER KI-ANALYSE",
     "complete": "NICHT GEPRÜFT",
     "factCheck": "WAS DAGEGEN SPRICHT",
-    "sources": "QUELLEN"
+    "sources": "QUELLEN",
+    "sourceCount": "{{count}} aufgeführt",
+    "noSafeUrl": "Nicht verlinkte Quelle"
   },
   "export": {
     "complete": "Analyse abgeschlossen",
     "jsonTitle": "JSON exportieren",
-    "jsonDescription": "Standardformat für weitere Analyse",
+    "jsonDescription": "Strukturierter Bericht mit Befunden, Herkunft und Notizen",
+    "markdownTitle": "Markdown exportieren",
+    "markdownDescription": "Lesbares .md-Dossier zur Dokumentation oder Archivierung",
+    "copyTitle": "Zusammenfassung kopieren",
+    "copied": "Zusammenfassung kopiert ✓",
+    "copyDescription": "Markdown-Bericht in die Zwischenablage kopieren",
     "saved": "Gespeichert ✓",
+    "saving": "Speichert …",
+    "saveFailed": "Konnte nicht im lokalen Tresor gespeichert werden",
     "saveToAnalyses": "In Meine Analysen speichern",
     "vaultHint": "Lokal verschlüsselt im Tresor",
+    "backToVerdict": "Zurück zum Urteil",
     "newCheck": "Neuer Check",
     "myAnalyses": "Meine Analysen"
   },

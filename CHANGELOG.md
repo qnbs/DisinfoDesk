@@ -31,6 +31,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- Claim assessment (`/factcheck`), Saved Analyses (`/analyses`), and Shared Records (`/shared`) add session draft
+  recovery without automatic AI calls, prevent billable AI requests when switching theories after navigating back,
+  add optional researcher notes, Markdown (`.md`) and clipboard summary exports, failure recovery actions (Retry,
+  Settings, Archive), `https?://` link guards on AI sources, Back navigation from Export, touch- and keyboard-visible
+  saved-analysis actions with inline delete confirmation, description search with filter-reset empty states, and
+  cohesive responsive framing on shared links ([#426]).
 - Debunk-Bot (`/chat`) adds real in-flight stream cancellation (Stop button aborting the active request and cleanly
   finalizing partial responses), disables `PDF`, `Archive Session`, and `Reset` when empty, displays the active AI
   provider (`Local` vs. `Cloud`) with a shortcut to Settings, provides three localized research starter prompts and
@@ -405,3 +411,4 @@ commits is open ([#293]).
 [#422]: https://github.com/qnbs/DisinfoDesk/pull/422
 [#423]: https://github.com/qnbs/DisinfoDesk/pull/423
 [#424]: https://github.com/qnbs/DisinfoDesk/pull/424
+[#426]: https://github.com/qnbs/DisinfoDesk/pull/426

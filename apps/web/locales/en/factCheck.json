@@ -3,21 +3,35 @@
   "headerSubtitle": "Guided fact-check in 4 steps",
   "reportDisclaimer": "Auto-generated. Not a journalistic source.",
   "steps": {
+    "ariaLabel": "Fact-check progress",
     "input": "Select Theory",
     "analysis": "AI Analysis",
     "verdict": "Verdict",
     "export": "Export"
   },
+  "draft": {
+    "restored": "Previous draft restored (no AI request was sent automatically).",
+    "clear": "Clear draft"
+  },
   "input": {
     "title": "Select a Theory",
     "description": "Choose a theory for fact-checking.",
-    "searchPlaceholder": "Search theories..."
+    "searchPlaceholder": "Search theories...",
+    "searchLabel": "Search theories in archive",
+    "clearSearch": "Clear search",
+    "noMatches": "No theories match your search.",
+    "notesLabel": "Researcher Notes (optional)",
+    "notesPlaceholder": "Add context, specific claims to verify, or source notes for your report...",
+    "providerNotice": "Active AI provider: {{provider}}. No request is sent until you proceed to Step 2."
   },
   "analysis": {
     "running": "AI Analysis Running",
     "searchingSources": "Waiting for the answer of the provider …",
     "failed": "Analysis Failed",
     "apiKeyHint": "Please check your API key in settings.",
+    "retry": "Retry Analysis",
+    "openSettings": "Open AI Settings",
+    "openArchive": "Inspect Archive Entry",
     "summary": "SUMMARY",
     "findings": "FINDINGS"
   },
@@ -25,15 +39,25 @@
     "label": "RESULT OF THE AI ANALYSIS",
     "complete": "NOT VERIFIED",
     "factCheck": "WHAT SPEAKS AGAINST IT",
-    "sources": "SOURCES"
+    "sources": "SOURCES",
+    "sourceCount": "{{count}} referenced",
+    "noSafeUrl": "Unlinked reference"
   },
   "export": {
     "complete": "Analysis Complete",
     "jsonTitle": "Export JSON",
-    "jsonDescription": "Standard format for further analysis",
+    "jsonDescription": "Structured report with findings, provenance, and notes",
+    "markdownTitle": "Export Markdown",
+    "markdownDescription": "Readable .md dossier for documentation or archiving",
+    "copyTitle": "Copy Summary",
+    "copied": "Summary Copied ✓",
+    "copyDescription": "Plain-text Markdown report to clipboard",
     "saved": "Saved ✓",
+    "saving": "Saving …",
+    "saveFailed": "Could not save to local vault",
     "saveToAnalyses": "Save to My Analyses",
     "vaultHint": "Locally encrypted in vault",
+    "backToVerdict": "Back to Verdict",
     "newCheck": "New Check",
     "myAnalyses": "My Analyses"
   },

@@ -14,7 +14,7 @@ import {
   Card, Button, Badge, PageHeader
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
-import { APP_VERSION } from '@/config/appInfo';
+import { APP_BUILD_DATE, APP_BUILD_SHA, APP_VERSION } from '@/config/appInfo';
 
 // --- 1. Logic Hook ---
 
@@ -145,6 +145,7 @@ const DocumentationView: React.FC = () => {
               <Binary size={10} />
           </div>
           <div>v{APP_VERSION}</div>
+          <div className="mt-1 text-slate-400">{APP_BUILD_SHA} · {APP_BUILD_DATE}</div>
         </div>
       </div>
 

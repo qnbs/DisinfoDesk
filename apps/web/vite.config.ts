@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { execFileSync } from 'node:child_process';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
@@ -9,6 +10,28 @@ import { buildContentSecurityPolicy } from './config/csp';
 import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
 import { manifest, workbox } from './config/pwa';
 import { vendorGroups } from './config/vendorChunks';
+
+function readGitOutput(args: string[]): string | null {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Deterministic commit identity for diagnostics and exported reports (no PII or host clock). */
+function resolveBuildMetadata(): { sha: string; date: string } {
+  // Prefer the actual checked-out commit over GITHUB_SHA so workflows building another ref
+  // (e.g. visual-snapshots targeting a historical SHA) identify the bundled source commit.
+  const gitSha = readGitOutput(['rev-parse', '--short=7', 'HEAD']);
+  const rawSha = gitSha || process.env.GITHUB_SHA?.slice(0, 7);
+  const sha = rawSha && /^[0-9a-f]{7,12}$/i.test(rawSha) ? rawSha.toLowerCase() : 'dev';
+
+  const rawDate = readGitOutput(['show', '-s', '--format=%cs', 'HEAD']);
+  const date = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : 'unknown';
+
+  return { sha, date };
+}
 
 /** Inject Content-Security-Policy meta tag in production builds only */
 function cspPlugin(target: BuildTarget): Plugin {
@@ -46,9 +69,14 @@ function copyStaticAssetsPlugin(target: BuildTarget): Plugin {
 
 export default defineConfig(({ mode }) => {
     const target = resolveBuildTarget(mode);
+    const buildMeta = resolveBuildMetadata();
     return {
       root: path.resolve(import.meta.dirname),
       base: target.base,
+      define: {
+        __APP_BUILD_SHA__: JSON.stringify(buildMeta.sha),
+        __APP_BUILD_DATE__: JSON.stringify(buildMeta.date),
+      },
       server: {
         port: 3000,
         host: '0.0.0.0',

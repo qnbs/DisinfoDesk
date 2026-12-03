@@ -83,6 +83,7 @@ describe('factCheckReport', () => {
     });
 
     expect(md).toContain('# Test Narrative');
+    expect(md).toContain('- **Build:** ');
     expect(md).toContain('- **Provider:** gemini');
     expect(md).toContain('## Researcher Notes');
     expect(md).toContain('Check primary archive.');

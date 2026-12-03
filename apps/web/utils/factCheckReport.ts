@@ -1,8 +1,10 @@
 import type { AnalysisOrigin } from '../types';
+import { APP_BUILD_STAMP } from '../config/appInfo';
 import type { ReportReference } from './sourceAttribution';
 
 export interface FactCheckReport {
   generatedAt: string;
+  appBuild?: string;
   reportType: 'THEORY' | 'MEDIA';
   id: string;
   title: string;
@@ -49,6 +51,7 @@ export const downloadSafeJson = (filenameBase: string, payload: unknown) => {
 export const downloadFactCheckReport = (report: FactCheckReport) => {
   const payload = {
     ...report,
+    appBuild: report.appBuild || APP_BUILD_STAMP,
     generatedAt: report.generatedAt || new Date().toISOString(),
   };
 
@@ -85,6 +88,7 @@ export const formatFactCheckMarkdown = (report: FactCheckReport): string => {
     `- **Type:** ${report.reportType}`,
     `- **ID:** ${report.id}`,
     `- **Language:** ${report.language.toUpperCase()}`,
+    `- **Build:** ${report.appBuild || APP_BUILD_STAMP}`,
     `- **Generated:** ${report.generatedAt || new Date().toISOString()}`,
   ];
 

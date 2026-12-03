@@ -31,6 +31,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Vault (`/database`) removes the artificial 600 ms decryption delay, fixes the mobile inspector Close button so it
+  closes in-place instead of navigating away from `/database`, disables **Delete Selected** when nothing is selected,
+  fully localizes its UI and notifications in German and English, and exposes accessible `tablist`/`tab` banks and
+  keyboard-focusable record cards ([#422]).
 - The Help page (`/help`) now shows readable localized tab labels at all mobile widths (fixing icon-only mobile tabs),
   implements WAI-ARIA `tablist`/`tab`/`tabpanel` keyboard navigation, and converts Guide steps and Threat Matrix cards
   into semantic toggle buttons usable by touch and keyboard without mouse hover; Settings language buttons also stack
@@ -390,3 +394,4 @@ commits is open ([#293]).
 [#418]: https://github.com/qnbs/DisinfoDesk/pull/418
 [#419]: https://github.com/qnbs/DisinfoDesk/pull/419
 [#420]: https://github.com/qnbs/DisinfoDesk/pull/420
+[#422]: https://github.com/qnbs/DisinfoDesk/pull/422

@@ -55,12 +55,25 @@ export function classifyEndpointLocality(endpoint?: string): EndpointLocality {
   }
 }
 
+const PROVIDER_ENGINE_MAP: Readonly<Record<ExtendedProviderId, HybridEngineKind>> = {
+  heuristic: 'deterministic-heuristic',
+  chrome: 'browser-builtin',
+  ollama: 'local-endpoint',
+  gemini: 'cloud-api',
+  xai: 'cloud-api',
+  anthropic: 'cloud-api',
+  openai: 'cloud-api',
+  openrouter: 'cloud-api',
+};
+
+const FALLBACK_MODES: ReadonlySet<HybridExecutionMode> = new Set([
+  'opt-in-hybrid',
+  'local-only',
+  'eco',
+]);
+
 export function classifyEngineKind(provider: ExtendedProviderId): HybridEngineKind {
-  if (provider === 'heuristic') return 'deterministic-heuristic';
-  if (provider === 'chrome') return 'browser-builtin';
-  if (provider === 'ollama') return 'local-endpoint';
-  if (CLOUD_PROVIDERS.has(provider)) return 'cloud-api';
-  return 'unavailable';
+  return PROVIDER_ENGINE_MAP[provider] ?? 'unavailable';
 }
 
 export function isCloudProvider(provider: ExtendedProviderId): boolean {
@@ -92,11 +105,7 @@ export function shouldFallbackToHeuristic(
   mode: HybridExecutionMode,
   failure: HybridFailureCategory,
 ): boolean {
-  if (failure === 'user-abort' || failure === 'invalid-input') return false;
-  if (mode === 'opt-in-hybrid' || mode === 'local-only' || mode === 'eco') {
-    return FALLBACK_ELIGIBLE_FAILURES.has(failure);
-  }
-  return false;
+  return FALLBACK_MODES.has(mode) && FALLBACK_ELIGIBLE_FAILURES.has(failure);
 }
 
 export interface ExecutionPlan {
@@ -283,6 +292,26 @@ function resolveProviderError<TInput, TOutput>(
   return buildUnavailableEnvelope(options, plan, failure);
 }
 
+function assertNotAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+}
+
+async function invokeProvider<TInput, TOutput>(
+  options: ExecuteHybridPolicyOptions<TInput, TOutput>,
+  registry: HeuristicRegistry,
+  plan: ExecutionPlan,
+): Promise<HybridResultEnvelope<TOutput>> {
+  try {
+    const providerResult = await options.runProvider(options.signal);
+    assertNotAborted(options.signal);
+    return buildProviderEnvelope(options, plan, providerResult);
+  } catch (error) {
+    return resolveProviderError(options, registry, plan, error);
+  }
+}
+
 /**
  * Unified policy execution seam for `aiOrchestrationService` and `chatRoutingService` (#433).
  * Throws `AbortError` on user cancellation; otherwise returns a typed `HybridResultEnvelope`.
@@ -290,9 +319,7 @@ function resolveProviderError<TInput, TOutput>(
 export async function executeWithHybridPolicy<TInput, TOutput>(
   options: ExecuteHybridPolicyOptions<TInput, TOutput>,
 ): Promise<HybridResultEnvelope<TOutput>> {
-  if (options.signal?.aborted) {
-    throw createAbortError();
-  }
+  assertNotAborted(options.signal);
   const registry = options.registry ?? heuristicRegistry;
   const plan = resolveExecutionPlan({
     mode: options.mode,
@@ -305,14 +332,5 @@ export async function executeWithHybridPolicy<TInput, TOutput>(
   if (plan.primary !== 'provider') {
     return runHeuristicForPlan(options, registry, plan, plan.policyReason);
   }
-
-  try {
-    const providerResult = await options.runProvider(options.signal);
-    if (options.signal?.aborted) {
-      throw createAbortError();
-    }
-    return buildProviderEnvelope(options, plan, providerResult);
-  } catch (error) {
-    return resolveProviderError(options, registry, plan, error);
-  }
+  return invokeProvider(options, registry, plan);
 }

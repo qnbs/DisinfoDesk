@@ -1,6 +1,7 @@
 import {
   HYBRID_SCHEMA_VERSION,
   createAbortError,
+  isAbortError,
   type HeuristicExecutionContext,
   type HeuristicTaskDefinition,
   type HeuristicTier,
@@ -22,7 +23,8 @@ const DEFAULT_LIMITATION_NOTE =
 function defaultEstimateInputChars(input: unknown): number {
   if (typeof input === 'string') return input.length;
   try {
-    return JSON.stringify(input ?? '').length;
+    const serialized = JSON.stringify(input ?? '');
+    return typeof serialized === 'string' ? serialized.length : Number.POSITIVE_INFINITY;
   } catch {
     return Number.POSITIVE_INFINITY;
   }
@@ -128,6 +130,32 @@ function preflightHandler<TInput, TOutput>(
   return null;
 }
 
+function safeExecuteHandler<TInput, TOutput>(
+  taskId: HybridTaskId,
+  input: TInput,
+  ctx: HeuristicExecutionContext,
+  handler: HeuristicTaskDefinition,
+): HybridResultEnvelope<TOutput> {
+  try {
+    const outcome = handler.execute(input, ctx);
+    if (ctx.signal?.aborted) {
+      throw createAbortError();
+    }
+    return buildOutcomeEnvelope<TOutput>(taskId, ctx, handler, outcome);
+  } catch (error) {
+    if (ctx.signal?.aborted || isAbortError(error)) {
+      throw createAbortError();
+    }
+    return buildAbstentionEnvelope<TOutput>(
+      taskId,
+      ctx,
+      'unsupported',
+      `Deterministic heuristic "${taskId}" (${handler.ruleVersion}) failed safely and abstained.`,
+      handler.ruleVersion,
+    );
+  }
+}
+
 class DeterministicHeuristicRegistry implements HeuristicRegistry {
   private readonly store = new Map<HybridTaskId, Map<HeuristicTier, HeuristicTaskDefinition>>();
 
@@ -192,11 +220,7 @@ class DeterministicHeuristicRegistry implements HeuristicRegistry {
     if (rejected) {
       return rejected;
     }
-    const outcome = handler.execute(input, ctx);
-    if (ctx.signal?.aborted) {
-      throw createAbortError();
-    }
-    return buildOutcomeEnvelope<TOutput>(taskId, ctx, handler, outcome);
+    return safeExecuteHandler<TInput, TOutput>(taskId, input, ctx, handler);
   }
 }
 

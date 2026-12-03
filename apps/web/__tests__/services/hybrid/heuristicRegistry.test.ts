@@ -161,4 +161,30 @@ describe('heuristicRegistry & hybrid contracts (#432, #433)', () => {
     registry.unregister('analyzeMedia', 'advanced');
     expect(registry.has('analyzeMedia')).toBe(false);
   });
+
+  it('abstains safely on non-serializable inputs (functions/symbols) and unexpected handler throws', () => {
+    const registry = createHeuristicRegistry();
+    registry.register<unknown, string>({
+      taskId: 'analyzeTheory',
+      tier: 'basic',
+      ruleVersion: 'throw-v1',
+      maxInputChars: 100,
+      supportedLocales: ['de', 'en'],
+      execute: () => {
+        throw new Error('unexpected internal rule bug');
+      },
+    });
+
+    const fnInput = registry.run('analyzeTheory', () => 'noop', { language: 'en' });
+    expect(fnInput.abstained).toBe(true);
+    expect(fnInput.fallbackReason).toBe('invalid-input');
+    expect(validateHybridEnvelope(fnInput)).toEqual([]);
+
+    const thrown = registry.run('analyzeTheory', 'valid input', { language: 'en' });
+    expect(thrown.abstained).toBe(true);
+    expect(thrown.actualEngine).toBe('unavailable');
+    expect(thrown.fallbackReason).toBe('unsupported');
+    expect(thrown.data).toBeNull();
+    expect(validateHybridEnvelope(thrown)).toEqual([]);
+  });
 });

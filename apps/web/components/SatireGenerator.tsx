@@ -471,16 +471,36 @@ const ResultViewer: React.FC = () => {
   );
 };
 
-export const SatireGenerator: React.FC = () => {
-  const logic = useSatireLogic();
+const FabricationErrorAlert: React.FC = () => {
+  const { error, isFabricating, t, handleGenerate } = useSatire();
   const still = useReducedMotion();
   const alertRef = useRef<HTMLDivElement>(null);
-  const hasOutput = Boolean(logic.result || logic.error);
 
   useEffect(() => {
-    if (!logic.error || logic.isFabricating) return;
+    if (!error || isFabricating) return;
     alertRef.current?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
-  }, [logic.error, logic.isFabricating, still]);
+  }, [error, isFabricating, still]);
+
+  if (!error || isFabricating) return null;
+
+  return (
+    <div ref={alertRef} role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
+      <p className="flex items-center gap-2 font-display font-bold tracking-wider text-red-300 uppercase">
+        <TriangleAlert size={18} aria-hidden="true" /> {t('satire.ui.failed')}
+      </p>
+      <p className="mt-2 break-words font-mono text-xs text-slate-300">{error}</p>
+      <Button variant="secondary" size="sm" className="mt-4" onClick={handleGenerate} icon={<RefreshCw size={14} aria-hidden="true" />}>
+        {t('satire.ui.retry')}
+      </Button>
+    </div>
+  );
+};
+
+export const SatireGenerator: React.FC = () => {
+  const logic = useSatireLogic();
+  const hasOutput = Boolean(logic.result || logic.error);
+  const subjectLabel = logic.subjects.find(({ id }) => id === logic.subject)?.label ?? '';
+  const archetypeLabel = logic.archetypes.find(({ id }) => id === logic.archetype)?.label ?? '';
 
   return (
     <SatireContext.Provider value={logic}>
@@ -499,22 +519,12 @@ export const SatireGenerator: React.FC = () => {
           </div>
 
           <div className={`relative min-w-0 ${hasOutput ? 'order-first lg:order-none' : ''}`}>
-            {logic.error && !logic.isFabricating && (
-              <div ref={alertRef} role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
-                <p className="flex items-center gap-2 font-display font-bold tracking-wider text-red-300 uppercase">
-                  <TriangleAlert size={18} aria-hidden="true" /> {logic.t('satire.ui.failed')}
-                </p>
-                <p className="mt-2 break-words font-mono text-xs text-slate-300">{logic.error}</p>
-                <Button variant="secondary" size="sm" className="mt-4" onClick={logic.handleGenerate} icon={<RefreshCw size={14} aria-hidden="true" />}>
-                  {logic.t('satire.ui.retry')}
-                </Button>
-              </div>
-            )}
-            {!logic.result && !logic.error && (
+            <FabricationErrorAlert />
+            {!hasOutput && (
               <ArtifactStage
                 format={logic.format}
-                subject={logic.subjects.find(({ id }) => id === logic.subject)?.label ?? ''}
-                archetype={logic.archetypes.find(({ id }) => id === logic.archetype)?.label ?? ''}
+                subject={subjectLabel}
+                archetype={archetypeLabel}
                 distortion={logic.paranoia}
               />
             )}

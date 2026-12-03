@@ -1,3 +1,4 @@
+import { executionSignal } from '@/services/hybrid/executionAccess';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
@@ -38,7 +39,7 @@ import {
 interface WizardState {
   step: WizardStep;
   theoryId: string | null;
-  analysisTriggered: boolean;
+  analysisRequest: { key: string; signal: AbortSignal } | null;
 }
 
 const STEPS: WizardStep[] = ['INPUT', 'ANALYSIS', 'VERDICT', 'EXPORT'];
@@ -55,7 +56,7 @@ const useWizardLogic = (): FactCheckContextValue => {
   const [state, setState] = useState<WizardState>(() => ({
     step: 'INPUT',
     theoryId: initialDraft?.theoryId ?? null,
-    analysisTriggered: false,
+    analysisRequest: null,
   }));
   const [searchQuery, setSearchQuery] = useState(() => initialDraft?.searchQuery ?? '');
   const [notes, setNotes] = useState(() => initialDraft?.notes ?? '');
@@ -96,28 +97,29 @@ const useWizardLogic = (): FactCheckContextValue => {
       .slice(0, 12);
   }, [theories, searchQuery]);
 
-  const queryResult = useAnalyzeTheoryQuery(
-    {
-      theory: selectedTheory!,
-      language,
-      provider: settings.aiProvider,
-      model: settings.aiModelVersion,
-      temp: settings.aiTemperature,
-      budget: settings.thinkingBudget,
-      ollamaEndpoint: settings.ollamaEndpoint,
-    },
-    { skip: !state.analysisTriggered || !selectedTheory },
-  );
+  const queryArgs = {
+    theory: selectedTheory!,
+    language,
+    provider: settings.aiProvider,
+    model: settings.aiModelVersion,
+    temp: settings.aiTemperature,
+    budget: settings.thinkingBudget,
+    ollamaEndpoint: settings.ollamaEndpoint,
+    hybridExecutionMode: settings.hybridExecutionMode,
+  };
+  const requestKey = JSON.stringify(queryArgs);
+  const analysisTriggered = state.analysisRequest?.key === requestKey && !state.analysisRequest.signal.aborted;
+  const queryResult = useAnalyzeTheoryQuery(queryArgs, { skip: !analysisTriggered || !selectedTheory });
   const analysisLoading = Boolean(queryResult.isLoading || queryResult.isFetching);
   const candidateAnalysis =
-    state.analysisTriggered && !queryResult.isFetching && !queryResult.error
+    analysisTriggered && !queryResult.isFetching && !queryResult.error
       ? queryResult.currentData
       : undefined;
   const analysis =
     candidateAnalysis && selectedTheory && candidateAnalysis.id === selectedTheory.id
       ? candidateAnalysis
       : undefined;
-  const analysisError = queryResult.error;
+  const analysisError = analysisTriggered ? queryResult.error : undefined;
   const { refetch } = queryResult;
 
   const updateNotes = useCallback((nextNotes: string) => {
@@ -151,14 +153,15 @@ const useWizardLogic = (): FactCheckContextValue => {
   const goNext = useCallback(() => {
     if (currentStepIndex >= STEPS.length - 1) return;
     const nextStep = STEPS[currentStepIndex + 1];
+    const request = { key: requestKey, signal: executionSignal() };
     setState(prev => ({
       ...prev,
       step: nextStep,
-      analysisTriggered: nextStep === 'ANALYSIS' && selectedTheory ? true : prev.analysisTriggered,
+      analysisRequest: nextStep === 'ANALYSIS' && selectedTheory ? request : prev.analysisRequest,
     }));
     playSound('click', settings.soundEnabled);
     haptic('light');
-  }, [currentStepIndex, selectedTheory, settings.soundEnabled]);
+  }, [currentStepIndex, selectedTheory, requestKey, settings.soundEnabled]);
 
   const goBack = useCallback(() => {
     if (currentStepIndex <= 0) return;
@@ -172,7 +175,7 @@ const useWizardLogic = (): FactCheckContextValue => {
         ...prev,
         theoryId: id,
         // Never fire an automatic billable AI request when switching theories in Step 1.
-        analysisTriggered: prev.theoryId === id ? prev.analysisTriggered : false,
+        analysisRequest: prev.theoryId === id ? prev.analysisRequest : null,
       }));
       setSavedId(null);
       setSaveError(false);
@@ -184,9 +187,10 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const retryAnalysis = useCallback(() => {
     if (!selectedTheory) return;
-    setState(prev => ({ ...prev, analysisTriggered: true }));
-    void refetch();
-  }, [refetch, selectedTheory]);
+    const request = { key: requestKey, signal: executionSignal() };
+    setState(prev => ({ ...prev, analysisRequest: request }));
+    if (analysisTriggered) void refetch();
+  }, [analysisTriggered, refetch, requestKey, selectedTheory]);
 
   const canGoNext = useMemo(() => {
     if (state.step === 'INPUT') return Boolean(selectedTheory);
@@ -197,7 +201,8 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const buildReport = useCallback((): FactCheckReport | null => {
     if (!analysis || !selectedTheory) return null;
-    const metadata = buildTheoryReportMetadata(analysis.origin, notes);
+    const metadata = buildTheoryReportMetadata(analysis.origin, notes, analysis.execution);
+    const deterministic = analysis.execution?.actualEngine === 'deterministic-heuristic';
     return {
       generatedAt: new Date().toISOString(),
       reportType: 'THEORY',
@@ -207,7 +212,7 @@ const useWizardLogic = (): FactCheckContextValue => {
       summary: analysis.fullDescription,
       findings: analysisFindings(analysis, t),
       references: toReportReferences(analysis.sources),
-      disclaimer: t('factCheck.reportDisclaimer'),
+      disclaimer: t(deterministic ? 'services.hybrid.disclosureNotice' : 'factCheck.reportDisclaimer'),
       ...(metadata ? { metadata } : {}),
     };
   }, [analysis, selectedTheory, notes, language, t]);
@@ -247,11 +252,13 @@ const useWizardLogic = (): FactCheckContextValue => {
     try {
       const id = `fc_${selectedTheory.id}_${Date.now()}`;
       const trimmedNotes = notes.trim();
+      const { execution, ...detail } = analysis;
       await dbService.saveAnalysis({
         id,
         title: selectedTheory.title,
         timestamp: Date.now(),
-        data: analysis,
+        data: detail,
+        execution,
         language,
         ...(trimmedNotes ? { notes: trimmedNotes } : {}),
       });
@@ -268,7 +275,7 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const handleReset = useCallback(() => {
     clearFactCheckDraft();
-    setState({ step: 'INPUT', theoryId: null, analysisTriggered: false });
+    setState({ step: 'INPUT', theoryId: null, analysisRequest: null });
     setSavedId(null);
     setSaveError(false);
     setCopiedSummary(false);

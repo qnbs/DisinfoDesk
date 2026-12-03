@@ -1,3 +1,5 @@
+import { executionSignal } from '../../services/hybrid/executionAccess';
+import { isAbortError } from '../../services/hybrid/types';
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
 import { SatireResponse, SatireOptions, Language, SatireParams } from '../../types';
 import { dbService } from '../../services/dbService';
@@ -65,9 +67,11 @@ export const generateSatire = createAsyncThunk(
   ) => {
     try {
       const settings = (getState() as RootState).settings.config;
+      const requestSignal = executionSignal(signal);
       const { generateSatireRouted, aiConfigFromSettings } = await import('../../services/aiOrchestrationService');
-      return await generateSatireRouted(language, options, aiConfigFromSettings(settings, { signal }));
+      return await generateSatireRouted(language, options, aiConfigFromSettings(settings, { signal: requestSignal }));
     } catch (err) {
+      if (isAbortError(err)) throw err;
       return rejectWithValue((err as Error).message);
     }
   },

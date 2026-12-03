@@ -11,6 +11,7 @@ vi.mock('@/services/aiProviderService', () => ({ listAvailableModels }));
 import { ModelPicker } from '@/components/settings/ModelPicker';
 
 const look = { icon: null, color: '', border: '', bg: '' };
+const discover = () => fireEvent.click(screen.getByRole('button', { name: en.neural.discoverModels }));
 const open = (selected = 'claude-sonnet-5-5') => {
   const onSelect = vi.fn();
   const store = configureStore({ reducer: { settings: settingsReducer } });
@@ -41,11 +42,13 @@ describe('ModelPicker', () => {
     await Promise.resolve();
     expect(screen.queryByText(en.neural.notAvailable)).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
+    expect(listAvailableModels).not.toHaveBeenCalled();
   });
 
   it('marks models that the key does not offer, and offers the others', async () => {
     listAvailableModels.mockResolvedValue(['claude-sonnet-5-5', 'claude-future-9']);
     const onSelect = open();
+    discover();
     fireEvent.change(await screen.findByRole('combobox'), { target: { value: 'claude-future-9' } });
     expect(onSelect).toHaveBeenCalledWith('claude-future-9');
     expect(screen.getAllByText(en.neural.notAvailable)).toHaveLength(2);
@@ -54,6 +57,7 @@ describe('ModelPicker', () => {
   it('does not let the user choose a model that the key does not offer', async () => {
     listAvailableModels.mockResolvedValue(['claude-sonnet-5-5']);
     const onSelect = open();
+    discover();
     await waitFor(() => expect(screen.getAllByText(en.neural.notAvailable)).toHaveLength(2));
     fireEvent.click(screen.getByRole('button', { name: /Opus/ }));
     expect(onSelect).not.toHaveBeenCalled();
@@ -61,7 +65,7 @@ describe('ModelPicker', () => {
     expect(onSelect).toHaveBeenCalledWith('claude-sonnet-5-5');
   });
 
-  it('forgets the models of another endpoint at once, and asks only for the endpoint that stays', async () => {
+  it('forgets the models of another endpoint and queries only after an explicit request', async () => {
     const store = configureStore({ reducer: { settings: settingsReducer } });
     const picker = (ollamaEndpoint: string) => (
       <Provider store={store}>
@@ -70,11 +74,14 @@ describe('ModelPicker', () => {
     );
     listAvailableModels.mockResolvedValue(['llama3.2', 'only-on-a']);
     const { rerender } = render(picker('http://a'));
+    discover();
     expect(await screen.findByRole('option', { name: 'only-on-a' })).toBeTruthy();
 
     listAvailableModels.mockResolvedValue(['only-on-b']);
     for (const endpoint of ['http://', 'http://b', 'http://b:1']) rerender(picker(endpoint));
     expect(screen.queryByRole('option', { name: 'only-on-a' })).toBeNull();
+    expect(listAvailableModels).toHaveBeenCalledOnce();
+    discover();
     expect(await screen.findByRole('option', { name: 'only-on-b' })).toBeTruthy();
     expect(listAvailableModels.mock.calls.map(([, endpoint]) => endpoint)).toEqual(['http://a', 'http://b:1']);
   });

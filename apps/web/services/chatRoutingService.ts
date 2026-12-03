@@ -1,7 +1,9 @@
 /**
  * Routes debunk chat (and similar streaming UIs) to the configured AI provider.
  */
-import type { AIProvider, Language } from '../types';
+import type { AIProvider, Language, Theory } from '../types';
+import { ExecutionUnavailableError, executionMode, executionSignal, planForTask } from './hybrid/executionAccess';
+import type { HybridExecutionMode } from './hybrid/types';
 import { streamChatWithSkeptic, resetChatSession } from './geminiService';
 import { callProvider, type ProviderChatMessage } from './aiProviderService';
 import { streamChromeBuiltInChat, resetChromeSession, type ChromeModelId } from './chromeBuiltInService';
@@ -17,6 +19,10 @@ export interface ChatRouteConfig {
   temperature?: number;
   thinkingBudget?: number;
   ollamaEndpoint?: string;
+  hybridExecutionMode?: HybridExecutionMode;
+  theories?: readonly Theory[];
+  offlineContextId?: string | null;
+  recentUserTurns?: readonly string[];
 }
 
 function isChromeModelId(model?: string): model is ChromeModelId {
@@ -51,13 +57,108 @@ async function* yieldChunked(text: string, chunkSize = 24, signal?: AbortSignal)
   }
 }
 
+async function* streamOfflineCatalogAssistant(params: {
+  message: string;
+  language: Language;
+  signal?: AbortSignal;
+  maxHits: number;
+  contextId?: string | null;
+  recentUserTurns?: readonly string[];
+  theories?: readonly Theory[];
+}): AsyncGenerator<string> {
+  resetChatSession();
+  const [{ streamOfflineAssistantResponse }, { AUTHORS_FULL }, { MEDIA_ITEMS }, { getStaticTheories }] =
+    await Promise.all([
+      import('./hybrid/offlineAssistant'),
+      import('../data/enriched'),
+      import('../constants'),
+      import('../utils/theoryCatalog'),
+    ]);
+  const snapshot = {
+    language: params.language,
+    theories: params.theories ?? getStaticTheories(params.language),
+    authors: AUTHORS_FULL,
+    media: MEDIA_ITEMS,
+  };
+  yield* streamOfflineAssistantResponse({
+    input: {
+      message: params.message,
+      language: params.language,
+      snapshot,
+      contextId: params.contextId,
+      recentUserTurns: params.recentUserTurns,
+      maxHits: params.maxHits,
+    },
+    signal: params.signal,
+  });
+}
+
+async function* streamSelectedProviderChat(params: {
+  history: string[];
+  message: string;
+  sanitized: string;
+  language: Language;
+  config: ChatRouteConfig;
+  contextBrief?: string;
+  signal?: AbortSignal;
+}): AsyncGenerator<string> {
+  const { history, message, sanitized, language, config, contextBrief, signal } = params;
+  switch (config.provider) {
+    case 'gemini':
+      yield* streamChatWithSkeptic(
+        history,
+        message,
+        language,
+        { model: config.model, thinkingBudget: config.thinkingBudget },
+        contextBrief,
+        signal,
+      );
+      return;
+    case 'chrome': {
+      const chromeModel = isChromeModelId(config.model) ? config.model : 'chrome-gemini-nano';
+      yield* streamChromeBuiltInChat(history, message, language, chromeModel, contextBrief, signal);
+      return;
+    }
+    case 'xai':
+    case 'anthropic':
+    case 'ollama': {
+      const messages = historyToMessages(history, sanitized, language, contextBrief);
+      const result = await callProvider(config.provider, messages, {
+        model: config.model,
+        temperature: config.temperature,
+        maxTokens: 2048,
+        task: 'debunkChat',
+        thinkingBudget: config.thinkingBudget,
+        ollamaEndpoint: config.ollamaEndpoint,
+        signal,
+      });
+      if (signal?.aborted) return;
+      yield* yieldChunked(validateChatResponse(result.text), 24, signal);
+    }
+  }
+}
+
 export function resetChatSessionsForProvider(provider: AIProvider): void {
   if (provider === 'gemini') resetChatSession();
   if (provider === 'chrome') resetChromeSession();
 }
 
+async function canFallbackAfterProviderFailure(params: {
+  mode: HybridExecutionMode;
+  allowHeuristicFallback: boolean;
+  yieldedAny: boolean;
+  error: unknown;
+  signal?: AbortSignal;
+}): Promise<boolean> {
+  if (params.signal?.aborted || params.yieldedAny || !params.allowHeuristicFallback) return false;
+  const { classifyProviderFailure, shouldFallbackToHeuristic } = await import('./hybrid/routingPolicy');
+  const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+  const failure = classifyProviderFailure(params.error, isOnline);
+  return shouldFallbackToHeuristic(params.mode, failure);
+}
+
 /**
- * Unified streaming entry for Dr. Veritas chat.
+ * Unified streaming entry for Dr. Veritas chat with hybrid execution policy support (#436, #437).
  */
 export async function* streamRoutedChat(
   history: string[],
@@ -65,54 +166,58 @@ export async function* streamRoutedChat(
   language: Language,
   config: ChatRouteConfig,
   contextBrief?: string,
-  signal?: AbortSignal
+  callerSignal?: AbortSignal
 ): AsyncGenerator<string> {
+  const signal = executionSignal(callerSignal);
+  signal.throwIfAborted();
   const guarded = guardPromptInput(message, 4000);
+  const mode = executionMode(config.hybridExecutionMode);
+  const plan = planForTask('debunkChat', { ...config, hybridExecutionMode: mode }, true);
+  if (plan.primary === 'abstain') throw new ExecutionUnavailableError('debunkChat');
+  const providerParams = {
+    history,
+    message,
+    sanitized: guarded.sanitized,
+    language,
+    config,
+    contextBrief,
+    signal,
+  };
 
-  switch (config.provider) {
-    case 'gemini':
-      yield* streamChatWithSkeptic(
-        history,
-        message,
-        language,
-        {
-          model: config.model,
-          thinkingBudget: config.thinkingBudget,
-        },
-        contextBrief,
-        signal
-      );
-      return;
+  const historyStart = Math.max(0, history.length - 8);
+  const offlineParams = {
+    message: guarded.sanitized,
+    language,
+    contextId: config.offlineContextId,
+    recentUserTurns: config.recentUserTurns ?? history.slice(historyStart).filter((_, i) => (historyStart + i) % 2 === 0),
+    signal,
+    maxHits: plan.preferredTier === 'basic' ? 2 : 5,
+    theories: config.theories,
+  };
 
-    case 'chrome': {
-      const chromeModel = isChromeModelId(config.model) ? config.model : 'chrome-gemini-nano';
-      yield* streamChromeBuiltInChat(
-        history,
-        message,
-        language,
-        chromeModel,
-        contextBrief,
-        signal
-      );
-      return;
+  if (plan.primary !== 'provider') {
+    yield* streamOfflineCatalogAssistant(offlineParams);
+    return;
+  }
+
+  let yieldedAny = false;
+  try {
+    for await (const chunk of streamSelectedProviderChat(providerParams)) {
+      signal.throwIfAborted();
+      yieldedAny = true;
+      yield chunk;
     }
-
-    case 'xai':
-    case 'anthropic':
-    case 'ollama': {
-      const messages = historyToMessages(history, guarded.sanitized, language, contextBrief);
-      const result = await callProvider(config.provider, messages, {
-        model: config.model,
-        temperature: config.temperature,
-        maxTokens: 2048,
-        thinkingBudget: config.thinkingBudget,
-        ollamaEndpoint: config.ollamaEndpoint,
-        signal,
-      });
-      if (signal?.aborted) return;
-      const validated = validateChatResponse(result.text);
-      yield* yieldChunked(validated, 24, signal);
-    }
+    signal.throwIfAborted();
+  } catch (error) {
+    const fallbackAllowed = await canFallbackAfterProviderFailure({
+      mode,
+      allowHeuristicFallback: plan.allowHeuristicFallback,
+      yieldedAny,
+      error,
+      signal,
+    });
+    if (!fallbackAllowed) throw error;
+    yield* streamOfflineCatalogAssistant(offlineParams);
   }
 }
 

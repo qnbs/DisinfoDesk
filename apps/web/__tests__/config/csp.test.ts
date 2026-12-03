@@ -9,6 +9,7 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain('generativelanguage.googleapis.com');
+    expect(csp.match(/wss:\/\/[^\s;]+/g)).toEqual(['wss://generativelanguage.googleapis.com']);
     expect(csp).toContain('api.x.ai');
     expect(csp).toContain('api.anthropic.com');
     // Every host here is one that a script in the app could send data to.

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { rootPersistConfig, uiPersistConfig, satirePersistConfig } from '../../store/store';
 
 describe('redux-persist whitelists', () => {
-  it('persists settings activeTab in root_settings v6', () => {
-    expect(rootPersistConfig.version).toBe(6);
+  it('persists settings activeTab in root_settings v7', () => {
+    expect(rootPersistConfig.version).toBe(7);
     expect(rootPersistConfig.whitelist).toContain('activeTab');
     expect(rootPersistConfig.whitelist).toEqual(
       expect.arrayContaining(['config', 'language', 'logs', 'activeTab'])

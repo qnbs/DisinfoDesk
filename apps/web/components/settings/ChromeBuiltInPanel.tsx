@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Globe, Download, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -6,54 +6,80 @@ import {
   subscribeChromeDownloadProgress,
   testChromeBuiltInConnection,
   type ChromeBuiltInCapabilities,
+  type ChromeModelId,
 } from '../../services/chromeBuiltInService';
 import { useLanguage } from '../../contexts/LanguageContext';
+import type { HybridExecutionMode } from '../../services/hybrid/types';
+import type { Language } from '../../types';
 import { Button } from '../ui/Common';
 
 interface ChromeBuiltInPanelProps {
   modelId: string;
+  mode?: HybridExecutionMode;
 }
 
-export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId }) => {
-  const { t } = useTranslation();
-  const { language } = useLanguage();
+function useChromeConnection(language: Language, model: ChromeModelId, mode: HybridExecutionMode) {
   const [caps, setCaps] = useState<ChromeBuiltInCapabilities | null>(null);
   const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
   const [testing, setTesting] = useState(false);
   const [testOk, setTestOk] = useState<boolean | null>(null);
+  const view = useRef<AbortController | null>(null);
+  const setup = useRef<AbortController | null>(null);
 
-  const chromeModel =
-    modelId === 'chrome-gemini-nano-multilingual'
-      ? 'chrome-gemini-nano-multilingual'
-      : 'chrome-gemini-nano';
+  const refresh = useCallback(async () => {
+    const signal = view.current?.signal;
+    const result = await inspectChromeBuiltInCapabilities(language, model);
+    if (signal?.aborted === false) setCaps(result);
+  }, [language, model]);
 
   useEffect(() => {
-    let cancelled = false;
-    inspectChromeBuiltInCapabilities(language, chromeModel).then((result) => {
-      if (!cancelled) setCaps(result);
-    });
-    const unsub = subscribeChromeDownloadProgress((p) => {
-      setDownloadPercent(p.percent);
-    });
+    const scope = new AbortController();
+    view.current = scope;
+    void refresh();
     return () => {
-      cancelled = true;
-      unsub();
+      scope.abort();
+      view.current = null;
+      setup.current?.abort();
     };
-  }, [language, chromeModel, modelId]);
+  }, [mode, refresh]);
 
-  const refresh = async () => {
-    const result = await inspectChromeBuiltInCapabilities(language, chromeModel);
-    setCaps(result);
-  };
-
-  const handleTest = async () => {
+  const test = async (needsDownload: boolean) => {
+    setup.current?.abort();
+    const request = new AbortController();
+    setup.current = request;
     setTesting(true);
     setTestOk(null);
-    const result = await testChromeBuiltInConnection(language);
-    setTestOk(result.ok);
-    setTesting(false);
-    void refresh();
+    const unsubscribe = subscribeChromeDownloadProgress(({ percent }) => {
+      if (!request.signal.aborted) setDownloadPercent(percent);
+    });
+    try {
+      const result = await testChromeBuiltInConnection(language, model, needsDownload, request.signal);
+      if (request.signal.aborted) return;
+      setTestOk(result.ok);
+      void refresh();
+    } finally {
+      unsubscribe();
+      if (setup.current === request) {
+        setup.current = null;
+        if (view.current) {
+          setTesting(false);
+          setDownloadPercent(null);
+        }
+      }
+    }
   };
+
+  return { caps, downloadPercent, testing, testOk, refresh, test };
+}
+
+export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId, mode = 'selected-provider' }) => {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const model = modelId === 'chrome-gemini-nano-multilingual' ? modelId : 'chrome-gemini-nano';
+  const { caps, downloadPercent, testing, testOk, refresh, test } = useChromeConnection(language, model, mode);
+  const allowsDownload = mode === 'selected-provider' || mode === 'opt-in-hybrid';
+  const needsDownload = caps?.availability === 'downloadable';
+  const canTest = mode !== 'heuristics-only' && (caps?.availability === 'available' || (allowsDownload && needsDownload));
 
   return (
     <div className="bg-gradient-to-br from-sky-950/30 to-slate-950/30 border border-sky-500/30 rounded-xl p-5 space-y-4">
@@ -100,8 +126,8 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId 
         >
           {t('settings.chrome.checkStatus')}
         </Button>
-        <Button variant="primary" size="sm" onClick={() => void handleTest()} disabled={testing}>
-          {t('settings.chrome.testConnection')}
+        <Button variant="primary" size="sm" onClick={() => void test(needsDownload)} disabled={testing || !canTest}>
+          {t(needsDownload ? 'settings.chrome.downloadModel' : 'settings.chrome.testConnection')}
         </Button>
       </div>
 

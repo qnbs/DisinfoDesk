@@ -1,6 +1,6 @@
 
 import {
-  GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, Modality
+  GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, type LiveSendRealtimeInputParameters, Modality
 } from "@google/genai";
 import {
   Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions
@@ -14,16 +14,18 @@ import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { validateMediaAnalysis, validateSatireResponse, validateEnhanceTags, validateEnhanceText, validateChatResponse } from './aiValidationSchemas';
-import { normalizeSources, retrievedSources } from '@/utils/sourceAttribution';
+import { retrievedSources } from '@/utils/sourceAttribution';
 import { toTheoryDetail } from './analysisResult';
 import {
   chatInstruction, chatMessage, enhancePrompt, imagePrompt, liveInstruction, mediaPrompt, satirePrompt, theoryPrompt,
 } from './prompts';
 
+import { requireProvider, type ExecutionTarget } from './hybrid/executionAccess';
+
 interface AIConfig {
     model?: string;
     thinkingBudget?: number;
-    forceRefresh?: boolean;
+    signal?: AbortSignal;
 }
 
 const THINKING_LEVELS = { low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, high: ThinkingLevel.HIGH };
@@ -41,12 +43,20 @@ const withModelCause = (error: unknown) =>
 /** The API version that the models of `config/aiModels.ts` and the Live API need. */
 export const GEMINI_API_VERSION = 'v1beta';
 
-const getAiClient = async () => {
+const getGeminiKey = async (signal: AbortSignal) => {
+  signal.throwIfAborted();
   const apiKey = await secureApiKeyService.getApiKey();
+  signal.throwIfAborted();
   if (!apiKey) {
     throw new Error("MISSING_GEMINI_API_KEY: Please add your Gemini API key in Settings > Privacy.");
   }
-  // SDK 3 defaults to v1, where the Live API and preview models are missing (changelog of 3.0.0, 2026-11-06).
+  return apiKey;
+};
+
+const getAiClient = async (signal: AbortSignal) => {
+  const apiKey = await getGeminiKey(signal);
+  signal.throwIfAborted();
+  // SDK 3 defaults to v1, where preview models are missing.
   return new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
 };
 
@@ -72,18 +82,10 @@ const rateLimiter = {
  * Analyzes a theory using Google Search Grounding & Thinking Models.
  */
 export const analyzeTheoryWithGemini = async (theory: Theory, language: Language, configOverride?: AIConfig): Promise<TheoryDetail> => {
-  if (!configOverride?.forceRefresh) {
-    try {
-      const cached = await dbService.getAnalysis(theory.id);
-      if (cached && cached.language === language) {
-        return { ...cached.data, sources: normalizeSources(cached.data.sources) };
-      }
-    } catch { /* ignore cache errors */ }
-  }
-
+  const signal = requireProvider('analyzeTheory', { provider: 'gemini', signal: configOverride?.signal });
   try {
     rateLimiter.check();
-    const ai = await getAiClient();
+    const ai = await getAiClient(signal);
     const model = resolveModel('gemini', configOverride?.model);
 
     const prompt = theoryPrompt(theory, language, 'retrievalOn');
@@ -92,12 +94,14 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
       model: model,
       contents: prompt,
       config: {
+        abortSignal: signal,
         tools: [{ googleSearch: {} }],
         safetySettings: SAFETY_SETTINGS,
         ...thinkingFor(model, configOverride?.thinkingBudget)
       }
     });
 
+    signal.throwIfAborted();
     assertComplete(response);
     const responseText = response.text || "{}";
 
@@ -107,16 +111,6 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks as unknown as GroundingChunk[]) || [];
     const sources = retrievedSources(groundingChunks.map(chunk => chunk.web ?? {}));
     const result = toTheoryDetail(theory, { text: responseText, provider: 'gemini', model, sources });
-
-    dbService.saveAnalysis({
-      id: theory.id,
-      title: theory.title,
-      timestamp: Date.now(),
-      data: result,
-      language
-    }).catch((err) => {
-        if (import.meta.env.DEV) console.error(err);
-    });
 
     return result;
 
@@ -130,10 +124,12 @@ export const enhanceTheoryContent = async (
     currentTitle: string, 
     currentDesc: string, 
     mode: 'EXPAND' | 'RED_TEAM' | 'TAGS', 
-    language: Language
+    language: Language,
+    callerSignal?: AbortSignal,
 ): Promise<string | string[]> => {
+    const signal = requireProvider('enhanceTheory', { provider: 'gemini', signal: callerSignal });
     rateLimiter.check();
-    const ai = await getAiClient();
+    const ai = await getAiClient(signal);
     const prompt = enhancePrompt(mode, { title: currentTitle, draft: currentDesc }, language);
     const schema: Schema | undefined = mode === 'TAGS'
         ? { type: Type.OBJECT, properties: { tags: { type: Type.ARRAY, items: { type: Type.STRING } } }, required: ["tags"] }
@@ -144,12 +140,14 @@ export const enhanceTheoryContent = async (
         contents: prompt,
         config: {
             responseMimeType: schema ? "application/json" : "text/plain",
-            responseSchema: schema
+            responseSchema: schema,
+            abortSignal: signal
         }
     }).catch((error: unknown) => {
         throw withModelCause(error);
     });
 
+    signal.throwIfAborted();
     assertComplete(response);
     const responseText = response.text || "";
     trackCost({ provider: 'gemini', model: DEFAULT_MODELS.gemini, input: prompt, output: responseText, endpoint: `enhance-${mode}` });
@@ -165,16 +163,11 @@ export const enhanceTheoryContent = async (
 };
 
 export const analyzeMediaWithGemini = async (item: MediaItem, language: Language, configOverride?: AIConfig): Promise<MediaAnalysisResponse> => {
-  if (!configOverride?.forceRefresh) {
-    try {
-      const cached = await dbService.getMediaAnalysis(item.id);
-      if (cached && cached.language === language) return cached.data;
-    } catch { /* ignore */ }
-  }
+  const signal = requireProvider('analyzeMedia', { provider: 'gemini', signal: configOverride?.signal });
 
   try {
     rateLimiter.check();
-    const ai = await getAiClient();
+    const ai = await getAiClient(signal);
     const model = resolveModel('gemini', configOverride?.model);
 
     const schema: Schema = {
@@ -197,10 +190,12 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
         safetySettings: SAFETY_SETTINGS,
         responseMimeType: "application/json",
         responseSchema: schema,
+        abortSignal: signal,
         ...thinkingFor(model, configOverride?.thinkingBudget)
       }
     });
 
+    signal.throwIfAborted();
     assertComplete(response);
     const responseText = response.text || '{}';
     trackCost({ provider: 'gemini', model, input: prompt, output: responseText, endpoint: 'analyzeMedia' });
@@ -208,17 +203,18 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
     // Validate with Zod + sanitize with DOMPurify
     const rawData = validateMediaAnalysis(JSON.parse(responseText));
 
-    dbService.saveMediaAnalysis({
+    await dbService.saveMediaAnalysis({
         id: item.id,
         title: item.title,
         timestamp: Date.now(),
         data: rawData,
         language,
         mediaType: item.type
-    }).catch((err) => {
+    }, signal).catch((err) => {
         if (import.meta.env.DEV) console.error(err);
     });
 
+    signal.throwIfAborted();
     return rawData;
 
   } catch (error) {
@@ -241,14 +237,12 @@ const SATIRE_SCHEMA: Schema = {
 export const generateSatireTheory = async (
   language: Language,
   options?: SatireOptions,
-  signal?: AbortSignal,
+  callerSignal?: AbortSignal,
 ): Promise<SatireResponse> => {
-  if (signal?.aborted) {
-    throw new DOMException('The operation was aborted.', 'AbortError');
-  }
+  const signal = requireProvider('generateSatire', { provider: 'gemini', signal: callerSignal });
   try {
     rateLimiter.check();
-    const ai = await getAiClient();
+    const ai = await getAiClient(signal);
     const prompt = satirePrompt(language, options);
     const response = await ai.models.generateContent({
       model: DEFAULT_MODELS.gemini,
@@ -260,6 +254,7 @@ export const generateSatireTheory = async (
         abortSignal: signal,
       },
     });
+    signal.throwIfAborted();
     assertComplete(response);
     const responseText = response.text ?? '{}';
     trackCost({ provider: 'gemini', model: DEFAULT_MODELS.gemini, input: prompt, output: responseText, endpoint: 'generateSatire' });
@@ -269,18 +264,20 @@ export const generateSatireTheory = async (
   }
 };
 
-export const generateTheoryImage = async (theory: Theory, language: Language, customPrompt?: string): Promise<string | null> => {
+export const generateTheoryImage = async (theory: Theory, language: Language, customPrompt?: string, callerSignal?: AbortSignal): Promise<string | null> => {
+  const signal = requireProvider('generateImage', { provider: 'gemini', signal: callerSignal });
   try {
     rateLimiter.check();
-    const ai = await getAiClient();
+    const ai = await getAiClient(signal);
     const prompt = imagePrompt(theory, language, customPrompt);
 
     const response = await ai.models.generateContent({
       model: GEMINI_IMAGE_MODEL,
       contents: prompt,
-      config: { safetySettings: SAFETY_SETTINGS }
+      config: { safetySettings: SAFETY_SETTINGS, abortSignal: signal }
     });
 
+    signal.throwIfAborted();
     trackCost({ provider: 'gemini', model: GEMINI_IMAGE_MODEL, input: prompt, output: '(image)', endpoint: 'generateImage' });
     assertComplete(response);
 
@@ -300,50 +297,84 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
 
 // --- LIVE API IMPLEMENTATION ---
 
+interface GeminiLiveSession {
+  sendRealtimeInput(params: LiveSendRealtimeInputParameters): void;
+  close(): void;
+}
+
+/** Own the browser socket so a policy change can close it even before Gemini acknowledges setup. */
 export const connectLiveSession = async (
-    onAudioData: (base64: string) => void,
-    onClose: () => void,
+  onAudioData: (base64: string) => void,
+  onClose: () => void,
   language: Language,
-  contextBrief?: string
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-): Promise<any> => {
-    const ai = await getAiClient();
-    
-    const config = {
-        model: GEMINI_LIVE_MODEL,
-        config: {
-            responseModalities: [Modality.AUDIO],
-            speechConfig: {
-                voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
-            },
-            systemInstruction: liveInstruction(language, contextBrief)
-        }
+  contextBrief?: string,
+  target: ExecutionTarget = { provider: 'gemini' },
+): Promise<GeminiLiveSession> => {
+  const signal = requireProvider('liveAudioSession', target);
+  const key = await getGeminiKey(signal);
+  signal.throwIfAborted();
+  const url = new URL(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${GEMINI_API_VERSION}.GenerativeService.BidiGenerateContent`);
+  url.searchParams.set('key', key);
+  const socket = new WebSocket(url);
+  socket.binaryType = 'arraybuffer';
+
+  return new Promise((resolve, reject) => {
+    let connected = false;
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', abort);
+      if (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN) socket.close();
     };
-
-    const session = await ai.live.connect({
-        ...config,
-        callbacks: {
-            onopen: () => {
-                if (import.meta.env.DEV) console.warn('[Live] Session Connected');
-            },
-            onmessage: (msg: LiveServerMessage) => {
-                const audioData = msg.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
-                if (audioData) onAudioData(audioData);
-            },
-            onclose: () => {
-                if (import.meta.env.DEV) console.warn('[Live] Session Closed');
-                onClose();
-            },
-            onerror: (err) => {
-                if (import.meta.env.DEV) {
-                    console.error('[Live] Error', err);
-                }
-                onClose();
-            }
-        }
+    const fail = () => {
+      if (closed) return;
+      close();
+      if (connected) onClose();
+      else reject(new Error('LIVE_CONNECTION_FAILED'));
+    };
+    const abort = () => {
+      close();
+      reject(signal.reason);
+    };
+    const send = (payload: unknown) => {
+      if (closed || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify(payload));
+    };
+    const timeout = setTimeout(fail, 15000);
+    signal.addEventListener('abort', abort, { once: true });
+    socket.onopen = () => send({
+      setup: {
+        model: `models/${GEMINI_LIVE_MODEL}`,
+        generationConfig: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } },
+        },
+        systemInstruction: { parts: [{ text: liveInstruction(language, contextBrief) }] },
+      },
     });
-
-    return session;
+    socket.onmessage = ({ data }) => {
+      if (closed || signal.aborted) return;
+      try {
+        const text = typeof data === 'string' ? data : new TextDecoder().decode(data as ArrayBuffer);
+        const message = JSON.parse(text) as LiveServerMessage;
+        if (message.setupComplete && !connected) {
+          connected = true;
+          clearTimeout(timeout);
+          resolve({ sendRealtimeInput: (realtimeInput) => send({ realtimeInput }), close });
+        }
+        if (!connected) return;
+        for (const part of message.serverContent?.modelTurn?.parts ?? []) {
+          if (part.inlineData?.data) onAudioData(part.inlineData.data);
+        }
+      } catch {
+        fail();
+      }
+    };
+    socket.onerror = fail;
+    socket.onclose = fail;
+  });
 };
 
 // --- AUDIO UTILITIES ---
@@ -468,14 +499,16 @@ export const streamChatWithSkeptic = async function* (
   language: Language,
   configOverride?: AIConfig,
   contextBrief?: string,
-  signal?: AbortSignal
+  callerSignal?: AbortSignal
 ) {
+  const signal = requireProvider('debunkChat', { provider: 'gemini', signal: callerSignal });
+  signal.addEventListener('abort', resetChatSession, { once: true });
   const payload: SkepticPromptPayload = { message, signal };
   logChatInjectionWarning(payload);
   const { model, thinkingBudget } = configOverride ?? {};
 
   try {
-    const ai = await getAiClient();
+    const ai = await getAiClient(signal);
     const modelName = resolveModel('gemini', model);
     const session = getOrCreateSkepticSession({
       ai,
@@ -491,6 +524,8 @@ export const streamChatWithSkeptic = async function* (
     if (isAborted(signal)) return;
     if (import.meta.env.DEV) console.error("Stream Error:", error);
     throw withModelCause(error);
+  } finally {
+    signal.removeEventListener('abort', resetChatSession);
   }
 };
 

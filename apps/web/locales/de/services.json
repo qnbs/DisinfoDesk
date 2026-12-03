@@ -23,6 +23,8 @@
     "enhanceTagsFormat": "Return only a JSON object: { \"tags\": [\"...\", \"...\"] }"
   },
   "routing": {
+    "policyUnavailable": "Dieser Vorgang ist mit den aktuellen KI-Einstellungen nicht verfügbar.",
+    "analysisSaveFailed": "Die Analyse konnte nicht gespeichert werden.",
     "missingGeminiKey": "⚠️ **Kein Gemini API-Key.** Einstellungen → Datenschutz → BYOK.",
     "missingProviderKey": "⚠️ **API-Key fehlt** für den gewählten Provider in den Einstellungen.",
     "chromeUnavailable": "⚠️ **Chrome Built-in AI** ist in diesem Browser nicht verfügbar. Chrome 138+ Desktop und `chrome://flags/#prompt-api-for-gemini-nano` erforderlich.",
@@ -52,6 +54,7 @@
     "defaultSatireTitle": "The {{topic}} Conspiracy"
   },
   "hybrid": {
+    "assistantClarify": "Auf welchen Katalogeintrag oder welche Behauptung beziehst du dich? Nenne ihn oder sie, damit ich passende lokale Quellen suchen kann.",
     "disclosureNotice": "Deterministische lokale Analyse (keine KI-Inferenz) — basiert ausschließlich auf gebündelten Katalogeinträgen und kuratierten Quellen.",
     "evidencePresentSummary": "Für diesen Eintrag liegen {{count}} kuratierte lokale Katalogquelle(n) vor. Prüfe die verlinkten Primärquellen direkt.",
     "evidenceMissingSummary": "Keine kuratierten lokalen Quellen zu dieser Behauptung gefunden. Die Offline-Beleglage ist unzureichend; bitte über Primärquellen prüfen.",

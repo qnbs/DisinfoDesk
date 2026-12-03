@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,8 @@ import { SETTINGS_TABS } from '@/config/settingsTabs';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import en from '@/locales/en/settings.json';
-import settingsReducer, { setActiveTab, setLanguage } from '@/store/slices/settingsSlice';
+import de from '@/locales/de/settings.json';
+import settingsReducer, { setActiveTab, setLanguage, updateSetting } from '@/store/slices/settingsSlice';
 
 vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
 vi.mock('@/services/dbService', () => ({
@@ -109,5 +110,22 @@ describe('settings page', () => {
     fireEvent.click(deBtn);
     expect(store.getState().settings.language).toBe('de');
     expect(deBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('associates the Ollama endpoint label and validation message in both languages', async () => {
+    act(() => store.dispatch(updateSetting({ key: 'aiProvider', value: 'ollama' })));
+    fireEvent.click(screen.getByRole('tab', { name: en.tabs.INTELLIGENCE }));
+    const input = screen.getByRole('textbox', { name: en.ollamaLocality.label });
+    input.focus();
+    expect(input).toHaveFocus();
+    expect(input).toHaveAccessibleDescription(en.ollamaLocality.loopback);
+    fireEvent.change(input, { target: { value: 'not an endpoint' } });
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription(en.ollamaLocality.invalid);
+    await act(async () => {
+      store.dispatch(setLanguage('de'));
+      await i18n.changeLanguage('de');
+    });
+    expect(screen.getByLabelText(de.ollamaLocality.label)).toHaveAccessibleDescription(de.ollamaLocality.invalid);
   });
 });

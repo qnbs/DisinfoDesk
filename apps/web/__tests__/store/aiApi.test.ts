@@ -4,7 +4,7 @@ import type { Theory } from '../../types';
 
 const { analyze, satire, image } = vi.hoisted(() => ({ analyze: vi.fn(), satire: vi.fn(), image: vi.fn() }));
 vi.mock('../../services/aiOrchestrationService', () => ({
-  analyzeTheoryRouted: analyze, generateSatireRouted: satire, generateTheoryImageRouted: image,
+  analyzeTheoryRecord: analyze, generateSatireRouted: satire, generateTheoryImageRouted: image,
 }));
 import { aiApi } from '../../store/api/aiApi';
 
@@ -30,8 +30,13 @@ describe('aiApi', () => {
   );
 
   it('cleans the answer', async () => {
-    analyze.mockResolvedValue({ ...args.theory, fullDescription: 'ok<script>alert(1)</script>', originStory: '', debunking: '', scientificConsensus: '', sources: [] });
+    const execution = { actualEngine: 'deterministic-heuristic', requestedMode: 'heuristics-only' };
+    analyze.mockResolvedValue({
+      detail: { ...args.theory, fullDescription: 'ok<script>alert(1)</script>', originStory: '', debunking: '', scientificConsensus: '', sources: [] },
+      language: 'en', execution,
+    });
     const { data } = await ask();
     expect(data?.fullDescription).toBe('ok');
+    expect(data?.execution).toEqual(execution);
   });
 });

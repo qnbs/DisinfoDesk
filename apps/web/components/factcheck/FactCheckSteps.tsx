@@ -5,7 +5,7 @@ import {
   ChevronRight, RotateCcw, Settings, Copy, Check, X, BookOpen,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Language, Theory, TheoryDetail } from '../../types';
+import type { AnalysisExecution, Language, Theory, TheoryDetail } from '../../types';
 import { Button, Card, Badge, AIDisclaimer } from '../ui/Common';
 import { EvidenceParts } from '../EvidenceParts';
 import { EvidenceSummary } from '../EvidenceSummary';
@@ -16,13 +16,14 @@ import { PROVIDER_NAMES } from '@/config/providerNames';
 import type { AIProvider } from '../../types';
 
 export type WizardStep = 'INPUT' | 'ANALYSIS' | 'VERDICT' | 'EXPORT';
+type WizardAnalysis = TheoryDetail & { execution?: AnalysisExecution };
 
 export interface FactCheckContextValue {
   step: WizardStep;
   theoryId: string | null;
   selectedTheory: Theory | null;
   filteredTheories: Theory[];
-  analysis: TheoryDetail | undefined;
+  analysis: WizardAnalysis | undefined;
   analysisLoading: boolean;
   analysisError: unknown;
   steps: WizardStep[];
@@ -377,7 +378,7 @@ const AnalysisErrorState: React.FC<{
   );
 };
 
-const AnalysisResultView: React.FC<{ analysis: TheoryDetail; theory: Theory | null }> = ({ analysis, theory }) => {
+const AnalysisResultView: React.FC<{ analysis: WizardAnalysis; theory: Theory | null }> = ({ analysis, theory }) => {
   const { t } = useTranslation();
   const summaryText = analysis.fullDescription;
   const findings = [analysis.originStory].filter(Boolean);
@@ -414,12 +415,15 @@ const AnalysisResultView: React.FC<{ analysis: TheoryDetail; theory: Theory | nu
         </Card>
       )}
 
-      <AIDisclaimer />
+      {analysis.execution?.actualEngine === 'deterministic-heuristic'
+        ? <p className="text-xs text-slate-300">{t('detail.analysis.deterministic')}</p>
+        : <AIDisclaimer />}
     </div>
   );
 };
 
 export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
+  const { t } = useTranslation();
   const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate } = wizard;
 
   if (analysisLoading) return <AnalysisLoadingState />;
@@ -434,7 +438,7 @@ export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wiza
       />
     );
   }
-  if (!analysis) return null;
+  if (!analysis) return <Button onClick={retryAnalysis}>{t('factCheck.analysis.retry')}</Button>;
 
   return <AnalysisResultView analysis={analysis} theory={selectedTheory} />;
 };
@@ -445,6 +449,7 @@ export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
   if (!analysis) return null;
 
   const sources = analysis.sources ?? [];
+  const deterministic = analysis.execution?.actualEngine === 'deterministic-heuristic';
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -463,7 +468,7 @@ export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
         <h3 className="text-sm text-slate-300 font-mono">{selectedTheory?.title}</h3>
       </div>
 
-      <EvidenceSummary detail={analysis} />
+      <EvidenceSummary detail={analysis} deterministic={deterministic} />
       <EvidenceParts detail={analysis} />
 
       {sources.length > 0 && (
@@ -504,7 +509,7 @@ export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
         </Card>
       )}
 
-      <AIDisclaimer />
+      {!deterministic && <AIDisclaimer />}
     </div>
   );
 };

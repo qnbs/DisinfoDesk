@@ -4,6 +4,7 @@ import { translate } from '../../i18n/translate';
 import { pickLocalized } from '../../utils/localizedContent';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
 import { getCachedRetrievalIndex, type CorpusSnapshot, type RetrievalHit } from './localRetrieval';
+import { EVIDENCE_RULE_VERSIONS } from './types';
 
 /**
  * Evidence-first deterministic offline claim assessment (#435, #152, #444).
@@ -272,7 +273,7 @@ export function registerEvidenceHeuristicTasks(registry: HeuristicRegistry = heu
   registry.register<OfflineAssessmentInput, OfflineClaimAssessment>({
     taskId: 'analyzeTheory',
     tier: 'basic',
-    ruleVersion: 'evidence-claim-basic-v1',
+    ruleVersion: EVIDENCE_RULE_VERSIONS.basic,
     maxInputChars: MAX_ASSESSMENT_INPUT_CHARS,
     supportedLocales: ['de', 'en'],
     estimateInputChars: (input) => input.theory.title.length + input.theory.shortDescription.length,
@@ -282,7 +283,7 @@ export function registerEvidenceHeuristicTasks(registry: HeuristicRegistry = heu
   registry.register<OfflineAssessmentInput, OfflineClaimAssessment>({
     taskId: 'analyzeTheory',
     tier: 'advanced',
-    ruleVersion: 'evidence-claim-adv-v1',
+    ruleVersion: EVIDENCE_RULE_VERSIONS.advanced,
     maxInputChars: MAX_ASSESSMENT_INPUT_CHARS,
     supportedLocales: ['de', 'en'],
     estimateInputChars: (input) => input.theory.title.length + input.theory.shortDescription.length,

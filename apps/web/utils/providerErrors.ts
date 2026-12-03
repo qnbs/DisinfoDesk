@@ -2,6 +2,9 @@ import { translate } from '../i18n/translate';
 import type { Language } from '../types';
 
 const NAMED_ERRORS: Record<string, string> = {
+  AI_POLICY_UNAVAILABLE: 'services.routing.policyUnavailable',
+  ANALYSIS_SAVE_FAILED: 'services.routing.analysisSaveFailed',
+  OLLAMA_ENDPOINT_INVALID: 'settings.ollamaLocality.invalid',
   PROVIDER_MODEL_NOT_FOUND: 'services.routing.modelNotFound',
   PROVIDER_REFUSED: 'services.routing.refused',
   PROVIDER_TRUNCATED: 'services.routing.truncated',
@@ -10,7 +13,7 @@ const NAMED_ERRORS: Record<string, string> = {
 /** Causes that must be reported: a substitute result would hide what the user has to change. */
 export function mustBeReported(error: unknown): boolean {
   const message = error instanceof Error ? error.message : '';
-  return /MISSING_|RATE_LIMIT|CHROME_AI|PROVIDER_(MODEL_NOT_FOUND|REFUSED|TRUNCATED)/.test(message);
+  return /AI_POLICY_UNAVAILABLE|MISSING_|RATE_LIMIT|CHROME_AI|PROVIDER_(MODEL_NOT_FOUND|REFUSED|TRUNCATED)/.test(message);
 }
 
 /** The text for a cause that the user can act on, or null. */

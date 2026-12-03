@@ -105,8 +105,10 @@ describe('chatRoutingService', () => {
       expect(callProvider).toHaveBeenCalledWith(
         'xai',
         expect.any(Array),
-        expect.objectContaining({ model: 'grok', signal: controller.signal })
+        expect.objectContaining({ model: 'grok', task: 'debunkChat', signal: expect.any(AbortSignal) })
       );
+      controller.abort();
+      expect(vi.mocked(callProvider).mock.lastCall?.[2]?.signal?.aborted).toBe(true);
       expect(result).toContain('provider answer');
     });
 
@@ -121,8 +123,10 @@ describe('chatRoutingService', () => {
         'en',
         expect.objectContaining({ model: 'gemini-2.5-flash' }),
         'ctx',
-        controller.signal
+        expect.any(AbortSignal)
       );
+      controller.abort();
+      expect(vi.mocked(streamChatWithSkeptic).mock.lastCall?.[5]?.aborted).toBe(true);
       expect(result).toContain('gemini-chunk');
     });
   });

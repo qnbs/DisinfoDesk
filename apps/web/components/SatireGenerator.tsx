@@ -1,3 +1,4 @@
+import { planForTask } from '../services/hybrid/executionAccess';
 import React, {
   useState, createContext, useContext, useEffect, useMemo, useRef,
 } from 'react';
@@ -62,7 +63,12 @@ const useSatireLogic = () => {
   const { data: result, error, status, format: resultFormat, params: resultParams, generation } = useAppSelector(
     (state) => state.satire,
   );
-  const provider = useAppSelector((state) => state.settings.config.aiProvider);
+  const settings = useAppSelector((state) => state.settings.config);
+  const provider = settings.aiProvider;
+  const canGenerate = planForTask('generateSatire', {
+    provider, model: settings.aiModelVersion, ollamaEndpoint: settings.ollamaEndpoint,
+    hybridExecutionMode: settings.hybridExecutionMode,
+  }).primary === 'provider';
   const isFabricating = status === 'loading';
   const isRetainedAfterError = status === 'failed' && Boolean(result);
 
@@ -97,7 +103,7 @@ const useSatireLogic = () => {
 
   // One request at a time; the button is disabled meanwhile, and cancel/reset aborts the request (#373).
   const handleGenerate = () => {
-    if (isFabricating) return;
+    if (isFabricating || !canGenerate) return;
     const subjItem = subjects.find((s) => s.id === subject);
     const archItem = archetypes.find((a) => a.id === archetype);
     const params: SatireParams = { subject, archetype, paranoia, format };
@@ -176,7 +182,7 @@ const useSatireLogic = () => {
     copied, isFabricating, isRetainedAfterError, generation,
     providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
     result, resultFormat: activeFormat, resultParams, error,
-    handleGenerate, handleLoadSpecimen, handleCancel, handleCopy, handleExportTxt, handleSave, handleReset,
+    canGenerate, handleGenerate, handleLoadSpecimen, handleCancel, handleCopy, handleExportTxt, handleSave, handleReset,
   };
 };
 
@@ -359,7 +365,7 @@ const ConfigDeck: React.FC = () => {
     subject, setSubject,
     archetype, setArchetype,
     isFabricating,
-    handleGenerate, handleLoadSpecimen, t,
+    canGenerate, handleGenerate, handleLoadSpecimen, t,
   } = useSatire();
 
   return (
@@ -390,7 +396,7 @@ const ConfigDeck: React.FC = () => {
       <div className="space-y-2.5">
         <Button
           onClick={handleGenerate}
-          disabled={isFabricating}
+          disabled={isFabricating || !canGenerate}
           variant="primary"
           size="lg"
           icon={<Skull size={20} aria-hidden="true" />}
@@ -398,6 +404,7 @@ const ConfigDeck: React.FC = () => {
         >
           {t('satire.ui.initiateFabrication')}
         </Button>
+        {!canGenerate && <p className="text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
 
         <Button
           onClick={handleLoadSpecimen}
@@ -472,7 +479,7 @@ const ResultViewer: React.FC = () => {
 };
 
 const FabricationErrorAlert: React.FC = () => {
-  const { error, isFabricating, t, handleGenerate } = useSatire();
+  const { error, isFabricating, canGenerate, t, handleGenerate } = useSatire();
   const still = useReducedMotion();
   const alertRef = useRef<HTMLDivElement>(null);
 
@@ -489,7 +496,7 @@ const FabricationErrorAlert: React.FC = () => {
         <TriangleAlert size={18} aria-hidden="true" /> {t('satire.ui.failed')}
       </p>
       <p className="mt-2 break-words font-mono text-xs text-slate-300">{error}</p>
-      <Button variant="secondary" size="sm" className="mt-4" onClick={handleGenerate} icon={<RefreshCw size={14} aria-hidden="true" />}>
+      <Button variant="secondary" size="sm" className="mt-4" disabled={!canGenerate} onClick={handleGenerate} icon={<RefreshCw size={14} aria-hidden="true" />}>
         {t('satire.ui.retry')}
       </Button>
     </div>

@@ -23,8 +23,9 @@ const retrievalText = (origin: TheoryDetail['origin']): string => {
 };
 
 /** Says what the assessment is and where it comes from, before anybody can take it for a verdict. */
-const Origin: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
+const Origin: React.FC<{ detail: TheoryDetail; deterministic?: boolean }> = ({ detail, deterministic }) => {
   const { t } = useTranslation();
+  if (deterministic) return <p className="text-xs text-slate-300">{t('detail.analysis.deterministic')}</p>;
   const { origin } = detail;
   return (
     <div className="text-xs text-slate-300 space-y-1">
@@ -36,7 +37,7 @@ const Origin: React.FC<{ detail: TheoryDetail }> = ({ detail }) => {
 };
 
 /** The claims of a narrative, how strong the evidence is said to be, and by whom. */
-export const EvidenceSummary: React.FC<{ detail: TheoryDetail; language?: Language }> = ({ detail, language }) => {
+export const EvidenceSummary: React.FC<{ detail: TheoryDetail; language?: Language; deterministic?: boolean }> = ({ detail, language, deterministic }) => {
   const { t } = useTranslation();
   const { claims = [], evidenceTier } = detail;
   return (
@@ -50,7 +51,7 @@ export const EvidenceSummary: React.FC<{ detail: TheoryDetail; language?: Langua
           </dd>
         </dl>
       )}
-      <Origin detail={detail} />
+      <Origin detail={detail} deterministic={deterministic} />
     </Card>
   );
 };

@@ -3,35 +3,40 @@ import { Link } from 'react-router-dom';
 import { Radio, RefreshCw, Send, Settings as SettingsIcon, StopCircle, Zap } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PROVIDER_NAMES } from '../../config/providerNames';
+import { planForTask } from '../../services/hybrid/executionAccess';
+import { classifyEndpointLocality } from '../../services/hybrid/executionPlan';
+import type { HybridExecutionMode } from '../../services/hybrid/types';
 import type { AIProvider } from '../../types';
 import { Button } from '../ui/Common';
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+type ProviderLocality = 'browser' | 'loopback' | 'remote' | 'cloud' | 'invalid';
 
-type ProviderLocality = 'local' | 'remote' | 'cloud';
-
-const classifyProviderLocality = (
-  provider: AIProvider,
-  ollamaEndpoint?: string,
-): ProviderLocality => {
-  if (provider === 'chrome') return 'local';
+function classifyProviderLocality(provider: AIProvider, endpoint?: string): ProviderLocality {
+  if (provider === 'chrome') return 'browser';
   if (provider !== 'ollama') return 'cloud';
-  try {
-    const host = new URL(ollamaEndpoint || 'http://localhost:11434').hostname.toLowerCase();
-    return LOOPBACK_HOSTS.has(host) ? 'local' : 'remote';
-  } catch {
-    return 'remote';
-  }
-};
+  const locality = classifyEndpointLocality(endpoint);
+  if (locality === 'invalid') return 'invalid';
+  return locality === 'loopback' ? 'loopback' : 'remote';
+}
 
-const LOCALITY_STYLES: Record<ProviderLocality, { badgeClass: string; labelKey: string }> = {
-  local: {
+const LOCALITY_STYLES: Record<ProviderLocality, { badgeClass: string; labelKey: string; hintKey?: string }> = {
+  browser: {
     badgeClass: 'border-green-500/40 bg-green-950/30 text-green-400',
-    labelKey: 'chat.localProvider',
+    labelKey: 'chat.browserProvider',
+    hintKey: 'chat.browserProviderHint',
+  },
+  loopback: {
+    badgeClass: 'border-yellow-500/40 bg-yellow-950/30 text-yellow-400',
+    labelKey: 'chat.loopbackProvider',
+    hintKey: 'settings.ollamaLocality.loopback',
   },
   remote: {
     badgeClass: 'border-yellow-500/40 bg-yellow-950/30 text-yellow-400',
     labelKey: 'chat.remoteProvider',
+  },
+  invalid: {
+    badgeClass: 'border-red-500/40 text-red-300',
+    labelKey: 'settings.ollamaLocality.invalid',
   },
   cloud: {
     badgeClass: 'border-accent-cyan/40 bg-slate-950 text-accent-cyan',
@@ -39,23 +44,40 @@ const LOCALITY_STYLES: Record<ProviderLocality, { badgeClass: string; labelKey: 
   },
 };
 
-export const ChatProviderBar: React.FC<{ provider: AIProvider; ollamaEndpoint?: string }> = ({
+export const ChatProviderBar: React.FC<{
+  provider: AIProvider;
+  ollamaEndpoint?: string;
+  hybridExecutionMode?: HybridExecutionMode;
+}> = ({
   provider,
   ollamaEndpoint,
+  hybridExecutionMode = 'selected-provider',
 }) => {
   const { t } = useTranslation();
   const locality = classifyProviderLocality(provider, ollamaEndpoint);
-  const { badgeClass, labelKey } = LOCALITY_STYLES[locality];
+  const { badgeClass, labelKey, hintKey } = LOCALITY_STYLES[locality];
   const providerLabel = PROVIDER_NAMES[provider] ?? provider;
+  const showModeBadge = hybridExecutionMode !== 'selected-provider';
+  const chatPlan = planForTask('debunkChat', { provider, ollamaEndpoint, hybridExecutionMode }, true);
 
   return (
     <div className="px-4 py-2 border-b border-slate-800/80 bg-slate-900/70 flex items-center justify-between gap-2 text-[11px] font-mono">
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <span className="text-slate-400 uppercase tracking-wider shrink-0">{t('chat.activeProvider')}:</span>
         <span className="text-white font-semibold truncate">{providerLabel}</span>
-        <span className={`px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border ${badgeClass}`}>
+        <span
+          className={`px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border ${badgeClass}`}
+          title={hintKey ? t(hintKey) : undefined}
+        >
           {t(labelKey)}
+          {hintKey && <span className="sr-only">. {t(hintKey)}</span>}
         </span>
+        {showModeBadge && (
+          <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border border-emerald-500/40 bg-emerald-950/30 text-emerald-300">
+            {t(`settings.hybridMode.options.${hybridExecutionMode}.label`)}
+            {chatPlan.primary === 'heuristic' && <> · {t('chat.deterministicAssistant')}</>}
+          </span>
+        )}
       </div>
       <Link
         to="/settings"
@@ -96,6 +118,7 @@ interface ChatComposerProps {
   input: string;
   loading: boolean;
   isLive: boolean;
+  voiceAvailable: boolean;
   onInputChange: (val: string) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onSend: () => void;
@@ -107,6 +130,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   input,
   loading,
   isLive,
+  voiceAvailable,
   onInputChange,
   onKeyDown,
   onSend,
@@ -122,10 +146,16 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         aria-hidden="true"
         className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/30 to-transparent pointer-events-none"
       />
+      {voiceAvailable ? (
+        <p id="chat-voice-destination" className="sr-only">{t('chat.voiceDestination')}</p>
+      ) : (
+        <p id="chat-voice-unavailable" className="mb-2 text-xs text-slate-400">{t('chat.voiceUnavailable')}</p>
+      )}
       <div className="flex gap-2 md:gap-3 items-end max-w-5xl mx-auto">
         <Button
           type="button"
-          disabled={loading}
+          disabled={loading || !voiceAvailable}
+          aria-describedby={!voiceAvailable ? 'chat-voice-unavailable' : 'chat-voice-destination'}
           onClick={onStartLive}
           aria-label={t('chat.voice')}
           className="bg-red-500/10 border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white h-[50px] w-[50px] flex items-center justify-center p-0 rounded-lg shrink-0 transition-all hover:shadow-[0_0_15px_rgba(239,68,68,0.4)]"

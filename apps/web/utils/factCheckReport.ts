@@ -19,10 +19,19 @@ export interface FactCheckReport {
 export function buildTheoryReportMetadata(
   origin?: AnalysisOrigin,
   notes?: string,
+  execution?: import('../types').AnalysisExecution,
 ): Record<string, unknown> | undefined {
   const metadata: Record<string, unknown> = {};
   if (origin?.provider) metadata.provider = origin.provider;
   if (origin?.model) metadata.model = origin.model;
+  if (execution) {
+    metadata.analysisId = execution.analysisId;
+    metadata.executionMode = execution.requestedMode;
+    metadata.actualEngine = execution.actualEngine;
+    metadata.modelOrRuleVersion = execution.modelOrRuleVersion;
+    metadata.retrievalMode = execution.retrievalMode;
+    metadata.sourceIds = execution.sourceIds;
+  }
   const trimmedNotes = notes?.trim();
   if (trimmedNotes) metadata.notes = trimmedNotes;
   return Object.keys(metadata).length > 0 ? metadata : undefined;
@@ -62,6 +71,25 @@ export const downloadFactCheckReport = (report: FactCheckReport) => {
 const escapeMarkdownText = (value: string): string =>
   value.replace(/[\r\n]+/g, ' ').replace(/[\\[\]]/g, '\\$&').trim();
 
+const PROVENANCE_FIELDS = {
+  provider: 'Provider',
+  model: 'Model',
+  actualEngine: 'Execution Engine',
+  executionMode: 'Execution Mode',
+  modelOrRuleVersion: 'Model or Rule Version',
+  retrievalMode: 'Retrieval Mode',
+  analysisId: 'Analysis ID',
+};
+
+function formatProvenanceFields(metadata?: Record<string, unknown>): string[] {
+  return Object.entries(PROVENANCE_FIELDS).flatMap(([key, label]) => {
+    const value = metadata?.[key];
+    if (typeof value !== 'string') return [];
+    const formatted = escapeMarkdownText(value);
+    return formatted ? [`- **${label}:** ${formatted}`] : [];
+  });
+}
+
 const MARKDOWN_URL_ESCAPES: Record<string, string> = {
   '(': '%28',
   ')': '%29',
@@ -93,12 +121,7 @@ export const formatFactCheckMarkdown = (report: FactCheckReport): string => {
   ];
 
   const meta = report.metadata;
-  if (meta && typeof meta.provider === 'string' && meta.provider.trim()) {
-    lines.push(`- **Provider:** ${meta.provider.trim()}`);
-  }
-  if (meta && typeof meta.model === 'string' && meta.model.trim()) {
-    lines.push(`- **Model:** ${meta.model.trim()}`);
-  }
+  lines.push(...formatProvenanceFields(meta));
 
   if (report.summary?.trim()) {
     lines.push('', '## Summary', '', report.summary.trim());

@@ -1,5 +1,5 @@
 import React, {
-  useState, useEffect, useMemo, createContext, useContext
+  useState, useEffect, useMemo, useRef, createContext, useContext
 } from 'react';
 import { Theory } from '../types';
 import {
@@ -30,6 +30,8 @@ import {
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
+import { executionSignal, planForTask } from '../services/hybrid/executionAccess';
+import { namedProviderError } from '../utils/providerErrors';
 
 // --- 1. Logic Hook ---
 
@@ -42,6 +44,20 @@ const useTheoryEditorLogic = () => {
     const { theoryId } = useParams<{ theoryId: string }>();
     const allTheories = useAppSelector(selectAllTheories);
     const settings = useAppSelector((state) => state.settings.config);
+    const config = aiConfigFromSettings(settings);
+    const canEnhance = planForTask('enhanceTheory', config).primary === 'provider';
+    const canGenerateImage = planForTask('generateImage', config).primary === 'provider';
+    const requestRef = useRef<AbortController | null>(null);
+    useEffect(() => {
+        return () => { requestRef.current?.abort(); };
+    }, [theoryId]);
+
+    const startRequest = () => {
+        requestRef.current?.abort();
+        const request = new AbortController();
+        requestRef.current = request;
+        return { request, signal: executionSignal(request.signal) };
+    };
     
     const existingTheory = useMemo(() => 
         theoryId ? allTheories.find(t => t.id === theoryId) : null,
@@ -165,6 +181,10 @@ const useTheoryEditorLogic = () => {
     // --- AI FUNCTIONS ---
 
     const handleAiEnhance = async (mode: 'EXPAND' | 'RED_TEAM' | 'TAGS') => {
+        if (!canEnhance) {
+            showToast(t('services.routing.policyUnavailable'), 'error');
+            return;
+        }
         if (!formState.title || !formState.shortDescription) {
             showToast('Input vectors incomplete. Title and draft required.', 'warning');
             return;
@@ -172,6 +192,7 @@ const useTheoryEditorLogic = () => {
 
         setAiMode(mode === 'RED_TEAM' ? 'ANALYSIS' : 'CREATIVE');
         setAiAction(mode);
+        const { request, signal } = startRequest();
 
         try {
             const result = await enhanceTheoryContentRouted(
@@ -179,8 +200,9 @@ const useTheoryEditorLogic = () => {
                 formState.shortDescription,
                 mode,
                 language,
-                aiConfigFromSettings(settings)
+                { ...config, signal }
             );
+            signal.throwIfAborted();
             
             if (mode === 'EXPAND' && typeof result === 'string') {
                 setFormState(prev => ({ ...prev, shortDescription: result }));
@@ -192,41 +214,54 @@ const useTheoryEditorLogic = () => {
                 setRedTeamAnalysis(result);
             }
             showToast(`Neural Operation [${mode}] Complete.`, 'success');
-        } catch {
-            showToast('Neural Uplink Failed.', 'error');
+        } catch (error) {
+            if (!signal.aborted) showToast(namedProviderError((error as Error).message, language) ?? 'Neural Uplink Failed.', 'error');
         } finally {
-            setAiMode(null);
-            setAiAction(null);
+            if (requestRef.current === request) {
+                requestRef.current = null;
+                setAiMode(null);
+                setAiAction(null);
+            }
         }
     };
 
     // Art Function: Real Generative AI
     const handleGenerateImage = async () => {
         if (!formState.title) return;
+        if (!canGenerateImage) {
+            showToast(t('services.routing.policyUnavailable'), 'error');
+            return;
+        }
         setAiMode('IMAGE');
+        const { request, signal } = startRequest();
         try {
             // Use custom prompt if typed, otherwise default
             const promptToUse = imagePrompt || undefined; 
             const art = await generateTheoryImageRouted(
                 formState,
                 language,
-                aiConfigFromSettings(settings),
+                { ...config, signal },
                 promptToUse
             );
+            signal.throwIfAborted();
             if (art) {
                 setFormState(prev => ({ ...prev, imageUrl: art }));
                 setTouched(true);
-                showToast('Visual evidence synthesized.', 'success');
+                showToast(t('detail.image.mark'), 'success');
             } else {
                 // Fallback
                 const procArt = generateArt(formState.id, formState.category, formState.title);
                 setFormState(prev => ({ ...prev, imageUrl: procArt }));
                 showToast('GenAI busy. Fallback protocol engaged.', 'warning');
             }
-        } catch {
-            showToast('Image synthesis failed.', 'error');
+        } catch (error) {
+            if (!signal.aborted) showToast(namedProviderError((error as Error).message, language) ?? 'Image synthesis failed.', 'error');
         } finally {
-            setAiMode(null);
+            if (requestRef.current === request) {
+                requestRef.current = null;
+                setAiMode(null);
+                setAiAction(null);
+            }
         }
     };
 
@@ -282,6 +317,8 @@ const useTheoryEditorLogic = () => {
         touched,
         aiMode,
         aiAction,
+        canEnhance,
+        canGenerateImage,
         redTeamAnalysis,
         imagePrompt, setImagePrompt,
         relatedAuthors,
@@ -341,7 +378,7 @@ const EditorHeader: React.FC = () => {
 };
 
 const MainInfoForm: React.FC = () => {
-    const { formState, handleChange, handleAiEnhance, aiMode, aiAction, t } = useTheoryEditor();
+    const { formState, handleChange, handleAiEnhance, canEnhance, aiMode, aiAction, t } = useTheoryEditor();
     
     return (
         <Card className="p-6 bg-slate-900/50 border-slate-800 relative flex flex-col h-full" contentClassName="flex flex-1 flex-col space-y-6">
@@ -374,6 +411,7 @@ const MainInfoForm: React.FC = () => {
                     </label>
                     <div className="flex gap-1 flex-wrap">
                         <button 
+                            disabled={!canEnhance || Boolean(aiMode)}
                             onClick={() => handleAiEnhance('EXPAND')}
                             className="px-2.5 py-2 sm:px-2 sm:py-1 bg-accent-purple/10 hover:bg-accent-purple/20 text-accent-purple text-[10px] font-bold uppercase rounded border border-accent-purple/30 flex items-center gap-1 transition-all min-h-[44px] sm:min-h-0"
                             title="Expand short text into full narrative"
@@ -381,6 +419,7 @@ const MainInfoForm: React.FC = () => {
                             <Wand2 size={10} /> Expand
                         </button>
                         <button 
+                            disabled={!canEnhance || Boolean(aiMode)}
                             onClick={() => handleAiEnhance('TAGS')}
                             className="px-2.5 py-2 sm:px-2 sm:py-1 bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan text-[10px] font-bold uppercase rounded border border-accent-cyan/30 flex items-center gap-1 transition-all min-h-[44px] sm:min-h-0"
                             title="Auto-extract tags"
@@ -389,6 +428,7 @@ const MainInfoForm: React.FC = () => {
                         </button>
                     </div>
                 </div>
+                {!canEnhance && <p className="mb-2 text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
                 <div className="relative flex-1">
                     <textarea 
                         value={formState.shortDescription}
@@ -406,7 +446,7 @@ const MainInfoForm: React.FC = () => {
 };
 
 const VulnerabilityAssessment: React.FC = () => {
-    const { redTeamAnalysis, handleAiEnhance } = useTheoryEditor();
+    const { redTeamAnalysis, handleAiEnhance, canEnhance, aiMode } = useTheoryEditor();
 
     if (!redTeamAnalysis) {
         return (
@@ -414,7 +454,7 @@ const VulnerabilityAssessment: React.FC = () => {
                 <ShieldAlert size={32} className="mx-auto mb-3 text-slate-400" />
                 <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">Red Team Module Offline</h3>
                 <p className="text-xs text-slate-400 mb-4">Run AI logic check to identify narrative gaps.</p>
-                <Button variant="secondary" size="sm" onClick={() => handleAiEnhance('RED_TEAM')} icon={<Play size={12}/>} className="text-[10px]">
+                <Button variant="secondary" size="sm" disabled={!canEnhance || Boolean(aiMode)} onClick={() => handleAiEnhance('RED_TEAM')} icon={<Play size={12}/>} className="text-[10px]">
                     Run Logic Scan
                 </Button>
             </div>
@@ -430,7 +470,7 @@ const VulnerabilityAssessment: React.FC = () => {
                 <pre className="whitespace-pre-wrap font-sans">{redTeamAnalysis}</pre>
             </div>
             <div className="mt-3 text-right">
-                <button onClick={() => handleAiEnhance('RED_TEAM')} className="text-[10px] text-red-400 hover:text-white underline">Re-Scan</button>
+                <button disabled={!canEnhance || Boolean(aiMode)} onClick={() => handleAiEnhance('RED_TEAM')} className="text-[10px] text-red-400 hover:text-white underline">Re-Scan</button>
             </div>
         </div>
     );
@@ -557,7 +597,7 @@ const MetadataPanel: React.FC = () => {
 };
 
 const CoverArtTerminal: React.FC = () => {
-    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode } = useTheoryEditor();
+    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, t } = useTheoryEditor();
 
     return (
         <Card className="p-0 overflow-hidden border-slate-800 bg-black relative group">
@@ -593,6 +633,7 @@ const CoverArtTerminal: React.FC = () => {
                                     className="flex-1 bg-slate-800/80 border border-slate-600 rounded px-2 py-1.5 text-xs text-white outline-none focus:border-accent-purple"
                                 />
                                 <button 
+                                    disabled={!canGenerateImage || Boolean(aiMode)}
                                     onClick={handleGenerateImage}
                                     className="bg-accent-purple hover:bg-purple-400 text-slate-950 p-1.5 rounded"
                                     title="Generate with Gemini Imagen"
@@ -602,7 +643,7 @@ const CoverArtTerminal: React.FC = () => {
                             </div>
                         </div>
                         <div className="flex justify-between items-center border-t border-white/10 pt-2">
-                            <span className="text-[9px] text-slate-400">PROVIDER: GEMINI-2.5-FLASH-IMAGE</span>
+                            <span className="text-[9px] text-slate-400">{canGenerateImage ? 'Google Gemini' : t('services.routing.policyUnavailable')}</span>
                             <button onClick={handleProceduralArt} className="text-[9px] text-accent-cyan hover:underline flex items-center gap-1">
                                 <RefreshCw size={10} /> Reset to Procedural
                             </button>

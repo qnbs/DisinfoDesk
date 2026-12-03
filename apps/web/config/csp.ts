@@ -7,6 +7,7 @@ export function buildContentSecurityPolicy(
   const connectSrc = [
     "'self'",
     'https://generativelanguage.googleapis.com',
+    'wss://generativelanguage.googleapis.com',
     'https://api.x.ai',
     'https://api.anthropic.com',
     // Ollama (local LLM) — user-configured endpoint, typically localhost

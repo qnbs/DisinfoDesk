@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { generateContent, createChat, connect, created } = vi.hoisted(() => ({ generateContent: vi.fn(), createChat: vi.fn(), connect: vi.fn(), created: vi.fn() }));
+const { generateContent, createChat, created } = vi.hoisted(() => ({ generateContent: vi.fn(), createChat: vi.fn(), created: vi.fn() }));
 vi.mock('@google/genai', async (original) => ({
   ...(await original<typeof import('@google/genai')>()),
   GoogleGenAI: class {
@@ -9,7 +9,6 @@ vi.mock('@google/genai', async (original) => ({
     }
     models = { generateContent };
     chats = { create: createChat };
-    live = { connect };
   },
 }));
 vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { getApiKey: vi.fn().mockResolvedValue('test-key') } }));
@@ -19,7 +18,7 @@ vi.mock('../../services/dbService', () => ({
 const saved = vi.hoisted(() => vi.fn());
 
 import {
-  analyzeMediaWithGemini, analyzeTheoryWithGemini, connectLiveSession, enhanceTheoryContent, generateSatireTheory,
+  analyzeMediaWithGemini, analyzeTheoryWithGemini, enhanceTheoryContent, generateSatireTheory,
   generateTheoryImage, resetChatSession, streamChatWithSkeptic,
 } from '../../services/geminiService';
 import { MEDIA_ITEMS } from '../../data/media';
@@ -36,8 +35,8 @@ const chat = async (model?: string) => {
   return text;
 };
 const calls: Record<string, () => Promise<unknown>> = {
-  analysis: () => analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-3.1-flash', forceRefresh: true }),
-  media: () => analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { model: 'claude-opus-5-5', forceRefresh: true }),
+  analysis: () => analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-3.1-flash' }),
+  media: () => analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { model: 'claude-opus-5-5' }),
   satire: () => generateSatireTheory('en', { topic: 'x' }),
   tags: () => enhanceTheoryContent(theory.title, theory.shortDescription, 'TAGS', 'en'),
   image: () => generateTheoryImage(theory, 'en'),
@@ -60,17 +59,17 @@ describe('requests to Gemini', () => {
   });
 
   it('turns the stored budget into a documented level', async () => {
-    await analyzeTheoryWithGemini(theory, 'en', { thinkingBudget: 8192, forceRefresh: true });
+    await analyzeTheoryWithGemini(theory, 'en', { thinkingBudget: 8192 });
     expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
   });
 
   it('uses the effort for media as well', async () => {
-    await analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { thinkingBudget: 8192, forceRefresh: true });
+    await analyzeMediaWithGemini(MEDIA_ITEMS[0], 'en', { thinkingBudget: 8192 });
     expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });
   });
 
   it('sends no level to a model that the catalog does not know', async () => {
-    await analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-future', forceRefresh: true });
+    await analyzeTheoryWithGemini(theory, 'en', { model: 'gemini-future' });
     expect(generateContent.mock.calls[0][0]).toMatchObject({ model: 'gemini-future' });
     expect(generateContent.mock.calls[0][0].config).not.toHaveProperty('thinkingConfig');
   });
@@ -108,11 +107,7 @@ describe('requests to Gemini', () => {
     expect(instructions).toHaveLength(2);
   });
 
-  it('opens a live session with a current model', async () => {
-    connect.mockResolvedValue({});
-    await connectLiveSession(vi.fn(), vi.fn(), 'en');
-    expect(connect.mock.calls[0][0].model).toBe('gemini-3.8-live');
-  });
+
 });
 
 describe('a model that does not exist', () => {

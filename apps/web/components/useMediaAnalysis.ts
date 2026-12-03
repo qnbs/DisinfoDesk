@@ -1,34 +1,72 @@
-import { useEffect, useState } from 'react';
-import { analyzeMediaWithGemini } from '../services/geminiService';
+import { useEffect, useRef, useState } from 'react';
+import { analyzeMediaRouted } from '../services/aiOrchestrationService';
+import { dbService } from '../services/dbService';
+import { executionSignal, planForTask } from '../services/hybrid/executionAccess';
 import type { AppSettings, Language, MediaAnalysisResponse, MediaItem } from '../types';
 
-type Settings = Pick<AppSettings, 'aiModelVersion' | 'thinkingBudget'>;
+type Settings = Pick<AppSettings, 'aiProvider' | 'aiModelVersion' | 'thinkingBudget' | 'hybridExecutionMode'>;
 
 interface Result {
-  /** What was requested. A result that belongs to an earlier request is not shown. */
   request: string;
   analysis: MediaAnalysisResponse | null;
 }
 
-/** The analysis of a media item for the current settings. `analysis` is null while loading and after an error. */
-export function useMediaAnalysis(item: MediaItem | null, language: Language, settings: Settings) {
-  const { aiModelVersion: model, thinkingBudget } = settings;
-  const request = JSON.stringify([item?.id, language, model, thinkingBudget]);
-  const [result, setResult] = useState<Result | null>(null);
+function useSavedMediaAnalysis(itemId: string | undefined, language: Language, created: MediaAnalysisResponse | null) {
+  const request = JSON.stringify([itemId, language]);
+  const [saved, setSaved] = useState<Result | null>(null);
 
   useEffect(() => {
-    if (!item) return undefined;
+    if (!itemId) return undefined;
     let current = true;
-    const load = async () => {
-      const analysis = await analyzeMediaWithGemini(item, language, { model, thinkingBudget }).catch(() => null);
-      if (current) setResult({ request, analysis });
-    };
-    void load();
-    return () => {
-      current = false;
-    };
-  }, [item, language, model, thinkingBudget, request]);
+    void dbService.getMediaAnalysis(itemId).then((record) => {
+      if (!current) return;
+      const analysis = record?.id === itemId && record.language === language ? record.data : null;
+      setSaved(analysis ? { request, analysis } : null);
+    }).catch(() => undefined);
+    return () => { current = false; };
+  }, [created, itemId, language, request]);
 
-  const ready = result?.request === request;
-  return { analysis: ready ? result.analysis : null, loading: item !== null && !ready };
+  return saved?.request === request ? saved.analysis : null;
+}
+
+/** Media inference starts from the explicit action and belongs to that entry and configuration. */
+export function useMediaAnalysis(item: MediaItem | null, language: Language, settings: Settings) {
+  const { aiProvider: provider, aiModelVersion: model, thinkingBudget, hybridExecutionMode } = settings;
+  const available = item !== null && planForTask('analyzeMedia', { provider, hybridExecutionMode }).primary === 'provider';
+  const request = JSON.stringify([item?.id, language, provider, model, thinkingBudget, hybridExecutionMode]);
+  const [result, setResult] = useState<Result | null>(null);
+  const [pending, setPending] = useState<{ request: string; signal: AbortSignal }>();
+  const controllerRef = useRef<AbortController | null>(null);
+  const created = result?.request === request ? result.analysis : null;
+  const historical = useSavedMediaAnalysis(item?.id, language, created);
+
+  useEffect(() => {
+    return () => { controllerRef.current?.abort(); };
+  }, [request]);
+
+  const create = () => {
+    if (!item || !available) return;
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const signal = executionSignal(controller.signal);
+    setResult(null);
+    setPending({ request, signal });
+    void analyzeMediaRouted(item, language, { provider, model, thinkingBudget, hybridExecutionMode, signal })
+      .catch(() => null)
+      .then((analysis) => {
+        if (signal.aborted) return;
+        setResult({ request, analysis });
+        setPending(undefined);
+        controllerRef.current = null;
+      });
+  };
+
+  return {
+    analysis: created ?? historical,
+    isHistorical: created === null && historical !== null,
+    loading: pending?.request === request && !pending.signal.aborted,
+    available,
+    create,
+  };
 }

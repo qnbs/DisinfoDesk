@@ -1,3 +1,4 @@
+import { updateExecutionSettings } from '../services/hybrid/executionAccess';
 import { configureStore, combineReducers, UnknownAction, Reducer } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import {
@@ -11,6 +12,7 @@ import {
 import undoable, { excludeAction } from 'redux-undo';
 import { migrateSettingsV3ToV4 } from './migrations/settingsV4';
 import { migrateSettingsV5ToV6 } from './migrations/settingsV6';
+import { migrateSettingsV6ToV7 } from './migrations/settingsV7';
 import { migrateV4ToV5 } from './migrations/v5';
 
 // Slices
@@ -42,6 +44,7 @@ const settingsMigrations: MigrationManifest = {
   4: migrateSettingsV3ToV4,
   5: migrateSettingsV3ToV4,
   6: migrateSettingsV5ToV6,
+  7: migrateSettingsV6ToV7,
 };
 
 const theoriesMigrations: MigrationManifest = {
@@ -90,7 +93,7 @@ const migrateOpts = { debug: false } as const;
 
 const rootPersistConfig = {
   key: 'root_settings',
-  version: 6,
+  version: 7,
   storage: dbService.reduxStorage,
   whitelist: ['config', 'language', 'logs', 'activeTab'],
   migrate: createMigrate(settingsMigrations, migrateOpts),
@@ -170,6 +173,15 @@ export const store = configureStore({
     trace: true,
     traceLimit: 25,
   } : false,
+});
+
+let lastConfig = store.getState().settings.config;
+updateExecutionSettings(lastConfig);
+store.subscribe(() => {
+  const config = store.getState().settings.config;
+  if (config === lastConfig) return;
+  lastConfig = config;
+  updateExecutionSettings(config);
 });
 
 export const persistor = persistStore(store);

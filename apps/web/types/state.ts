@@ -1,7 +1,9 @@
+import type { HybridResultEnvelope } from '../services/hybrid/types';
 
 import { MediaType, TheoryDetail } from './models';
 import { MediaAnalysisResponse } from './api';
 import { Message } from './ui';
+import type { HybridExecutionMode } from '../services/hybrid/types';
 
 // --- Settings ---
 
@@ -17,6 +19,7 @@ export interface AppSettings {
   aiModelVersion: string;
   ollamaEndpoint: string;
   thinkingBudget: number; // Tokens for reasoning
+  hybridExecutionMode: HybridExecutionMode;
 
   // Interface
   highContrast: boolean;
@@ -41,6 +44,12 @@ export interface SystemLog {
 
 // --- Storage / Vault ---
 
+export type AnalysisExecution = Omit<HybridResultEnvelope<never>, 'data'> & {
+  analysisId: string;
+  /** Identity of the inputs and configuration under which this record is reusable. */
+  cacheKey: string;
+};
+
 export interface StoredAnalysis {
   id: string;
   title: string;
@@ -48,6 +57,7 @@ export interface StoredAnalysis {
   data: TheoryDetail;
   language: 'de' | 'en';
   notes?: string;
+  execution?: AnalysisExecution;
 }
 
 export interface StoredMediaAnalysis {

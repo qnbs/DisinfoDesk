@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,12 @@ import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/sett
 import uiReducer from '@/store/slices/uiSlice';
 import enChat from '@/locales/en/chat.json';
 import deChat from '@/locales/de/chat.json';
+import enSettings from '@/locales/en/settings.json';
+import deSettings from '@/locales/de/settings.json';
 import { streamRoutedChat } from '@/services/chatRoutingService';
+import { connectLiveSession } from '@/services/geminiService';
+import { DEFAULT_SETTINGS } from '@/constants';
+import { updateExecutionSettings } from '@/services/hybrid/executionAccess';
 
 vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
 
@@ -40,7 +45,7 @@ vi.mock('@/services/pdfExportService', () => ({
 
 const renderChat = async (
   language: 'en' | 'de',
-  aiProvider: 'gemini' | 'ollama' = 'gemini',
+  aiProvider: 'gemini' | 'ollama' | 'chrome' = 'gemini',
   ollamaEndpoint?: string,
 ) => {
   await i18n.changeLanguage(language);
@@ -72,7 +77,11 @@ beforeEach(() => {
   Element.prototype.scrollTo = vi.fn();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  updateExecutionSettings(DEFAULT_SETTINGS);
+  vi.unstubAllGlobals();
+});
 
 describe('DebunkChat (#378)', () => {
   it('disables PDF, Save, and Reset when empty, enables Reset on draft input, and classifies loopback vs remote Ollama honestly', async () => {
@@ -83,9 +92,9 @@ describe('DebunkChat (#378)', () => {
     expect(screen.getByRole('button', { name: enChat.reset })).toBeDisabled();
 
     expect(screen.getByText('Ollama')).toBeInTheDocument();
-    expect(screen.getByText(enChat.localProvider)).toBeInTheDocument();
+    expect(screen.getByText(enChat.loopbackProvider)).toBeInTheDocument();
     expect(screen.getByRole('log', { name: enChat.messageLog })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: enChat.voice })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: enChat.voice })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.send })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.starters.fallacy.label })).toBeInTheDocument();
 
@@ -96,7 +105,113 @@ describe('DebunkChat (#378)', () => {
     cleanup();
     await renderChat('en', 'ollama', 'https://ollama.example.com');
     expect(screen.getByText(enChat.remoteProvider)).toBeInTheDocument();
-    expect(screen.queryByText(enChat.localProvider)).toBeNull();
+    expect(screen.queryByText(enChat.loopbackProvider)).toBeNull();
+  });
+
+  it.each([
+    ['en', enChat, enSettings],
+    ['de', deChat, deSettings],
+  ] as const)('distinguishes configured provider, destination and deterministic chat in %s', async (language, chat, settingsText) => {
+    const { store } = await renderChat(language, 'ollama', 'http://127.0.0.1:11434');
+    expect(screen.getByText(chat.loopbackProvider)).toBeInTheDocument();
+    expect(screen.getByText(settingsText.ollamaLocality.loopback, { exact: false })).not.toHaveAttribute('aria-hidden');
+    act(() => store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'local-only' })));
+    expect(screen.getByText(chat.deterministicAssistant, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(chat.loopbackProvider)).toBeInTheDocument();
+
+    act(() => store.dispatch(updateSetting({ key: 'aiProvider', value: 'chrome' })));
+    expect(screen.getByText(chat.browserProvider)).toBeInTheDocument();
+    expect(screen.getByText(chat.browserProviderHint, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText(chat.loopbackProvider)).not.toBeInTheDocument();
+  });
+
+  it('uses the WebKit AudioContext fallback for playback and microphone capture', async () => {
+    const stop = vi.fn();
+    const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [{ stop }] });
+    const close = vi.fn().mockResolvedValue(undefined);
+    const processor = { connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null };
+    const source = { connect: vi.fn() };
+    const AudioCtx = vi.fn(function AudioContextMock() {
+      return {
+        close, state: 'running',
+        createMediaStreamSource: () => source,
+        createScriptProcessor: () => processor,
+      };
+    });
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', AudioCtx);
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    vi.mocked(connectLiveSession).mockResolvedValueOnce({ sendRealtimeInput: vi.fn(), close: vi.fn() });
+    const { unmount } = await renderChat('en');
+
+    fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
+    await waitFor(() => expect(source.connect).toHaveBeenCalledWith(processor));
+    expect(AudioCtx).toHaveBeenNthCalledWith(1, { sampleRate: 24000 });
+    expect(AudioCtx).toHaveBeenNthCalledWith(2, { sampleRate: 16000 });
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    expect(connectLiveSession).toHaveBeenCalledOnce();
+
+    unmount();
+    expect(stop).toHaveBeenCalledOnce();
+    expect(processor.disconnect).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledTimes(2);
+  });
+
+  it('prevents microphone permission and Gemini Live in a restrictive mode', async () => {
+    const getUserMedia = vi.fn();
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    const { store } = await renderChat('en');
+    act(() => store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'heuristics-only' })));
+    const voice = screen.getByRole('button', { name: enChat.voice });
+    expect(voice).toBeDisabled();
+    expect(voice).toHaveAccessibleDescription(enChat.voiceUnavailable);
+    fireEvent.click(voice);
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(connectLiveSession).not.toHaveBeenCalled();
+  });
+
+  it('stops a microphone stream that arrives after execution switches to local only', async () => {
+    let provideStream!: (stream: unknown) => void;
+    const getUserMedia = vi.fn(() => new Promise((resolve) => { provideStream = resolve; }));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    await renderChat('en');
+    fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    const stop = vi.fn();
+    await act(async () => {
+      updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'local-only' });
+      provideStream({ getTracks: () => [{ stop }] });
+    });
+    expect(stop).toHaveBeenCalledOnce();
+    expect(connectLiveSession).not.toHaveBeenCalled();
+  });
+
+  it('keeps roles aligned and removes partial provider output when settings cancel the stream', async () => {
+    let release!: () => void;
+    vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () {
+      yield 'Partial cloud output';
+      await new Promise<void>((resolve) => { release = resolve; });
+      yield 'Late cloud output';
+    });
+    vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () { yield 'New response'; });
+    const { store } = await renderChat('en');
+    const send = (text: string) => {
+      fireEvent.change(screen.getByPlaceholderText(enChat.placeholder), { target: { value: text } });
+      fireEvent.click(screen.getByRole('button', { name: enChat.send }));
+    };
+    send('First question');
+    await screen.findByText('Partial cloud output');
+    await act(async () => {
+      store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'local-only' }));
+      updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'local-only' });
+      release();
+    });
+    expect(store.getState().ui.chat.messages).toMatchObject([
+      { role: 'user', text: 'First question' }, { role: 'model', text: enChat.stoppedNote, isStreaming: false },
+    ]);
+    send('Second question');
+    await screen.findByText('New response');
+    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[0]).toEqual(['First question', enChat.stoppedNote]);
   });
 
   it('aborts an in-flight stream via the Stop button, appends the stopped note to partial output, and cleanly exits loading state', async () => {

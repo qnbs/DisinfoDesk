@@ -139,6 +139,8 @@
     }
   },
   "neural": {
+    "discoverModels": "Verfügbare Modelle beim Anbieter abfragen",
+    "discoveryUnavailable": "Der Anbieter hat keine Modellliste geliefert.",
     "noApiKey": "Kein API-Key",
     "modelReplaced": "Das Modell {{from}} wird vom Anbieter nicht mehr angeboten und wurde durch {{to}} ersetzt.",
     "price": "{{input}} $ Eingabe, {{output}} $ Ausgabe je Million Token (Stand {{date}})",
@@ -153,6 +155,7 @@
     "onDeviceRemoved": "Die KI auf dem Gerät (Transformers.js) wurde entfernt, weil sie nicht funktionierte. Als Anbieter ist jetzt „Chrome Built-in“ ausgewählt, das ebenfalls nichts überträgt. Cloud-Anbieter werden nie von selbst ausgewählt."
   },
   "chrome": {
+    "downloadModel": "Browser-Modell herunterladen",
     "title": "Chrome Built-in AI (Gemini Nano)",
     "desc": "Läuft vollständig on-device über die Prompt API (LanguageModel). Kein API-Key, keine Cloud-Verbindung. Chrome 138+ Desktop; Flag: chrome://flags/#prompt-api-for-gemini-nano",
     "modelDownload": "Modell-Download",
@@ -174,5 +177,38 @@
   "removed": {
     "incognito": "Der Schalter „Inkognito“ hatte nie eine Wirkung: Chats und Analysen wurden trotzdem gespeichert. Er ist entfernt. Du kannst die gespeicherten Daten unter „Datenbank“ löschen.",
     "backup": "Die Einstellung „Backup“ hat nie eine Sicherung erstellt, auch nicht auf Knopfdruck. Sie ist entfernt. Sichere deine Daten mit dem Export unter „Datenschutz“."
+  },
+  "hybridMode": {
+    "configuration": "Modellsuche und Schlüsselprüfung kontaktieren den Anbieter in erlaubten Modi. Schlüssel lassen sich in jedem Modus lokal speichern.",
+    "title": "Ausführungs- & Offline-Fallback-Modus",
+    "subtitle": "Steuert, ob Anfragen den gewählten KI-Anbieter nutzen, strikt lokal bleiben oder deterministische Katalog-Heuristiken ohne Netz nutzen.",
+    "options": {
+      "selected-provider": {
+        "label": "Gewählter Anbieter",
+        "desc": "Nutzt ausschließlich den gewählten Anbieter; meldet Fehler transparent statt still zu wechseln."
+      },
+      "opt-in-hybrid": {
+        "label": "Opt-in Hybrid-Fallback",
+        "desc": "Nutzt den gewählten Anbieter und wechselt bei Offline-Status oder Ausfall auf deterministische lokale Heuristiken."
+      },
+      "local-only": {
+        "label": "Nur Lokal",
+        "desc": "Nutzt ein installiertes Browser-Modell oder lokale Heuristiken. Ollama-Inferenz erfordert einen Modus, der externe Anfragen zulässt."
+      },
+      "eco": {
+        "label": "Eco-Modus",
+        "desc": "Nutzt zuerst einfache Katalog-Heuristiken und bei unterstützten Vorgängen ein installiertes Browser-Modell. Blockiert externe Inferenz."
+      },
+      "heuristics-only": {
+        "label": "Nur Heuristiken (Kein Netz)",
+        "desc": "Führt deterministische KI-Funktionen ohne Modell-Inferenz oder Netzwerkanfragen an Anbieter aus."
+      }
+    }
+  },
+  "ollamaLocality": {
+    "label": "Ollama-Endpunkt",
+    "loopback": "Loopback-Adresse. Der Dienst kann Inferenz trotzdem weiterleiten.",
+    "lan-or-remote": "LAN / Entfernter Host (nicht lokal — im Modus „Nur Lokal“ blockiert)",
+    "invalid": "Ungültige Endpunkt-URL — bitte eine http://- oder https://-Adresse eingeben"
   }
 }

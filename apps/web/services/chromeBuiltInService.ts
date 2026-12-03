@@ -1,3 +1,4 @@
+import type { HybridTaskId } from './hybrid/types';
 /**
  * Chrome Built-in AI (Prompt API / Gemini Nano on-device).
  * All browser AI access for this provider lives here — never import @google/genai.
@@ -11,6 +12,7 @@ import type {
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { translate } from '../i18n/translate';
+import { combineSignals, executionMode, executionSignal, requireProvider } from './hybrid/executionAccess';
 import { chatInstruction, chatMessage } from './prompts';
 
 export type ChromeModelId = 'chrome-gemini-nano' | 'chrome-gemini-nano-multilingual';
@@ -31,7 +33,8 @@ export interface ChromeDownloadProgress {
 type ProgressListener = (progress: ChromeDownloadProgress) => void;
 
 let activeSession: LanguageModelSession | null = null;
-let activeSessionModel: ChromeModelId | null = null;
+let activeSessionKey: string | null = null;
+let detachSessionPolicy: (() => void) | undefined;
 const progressListeners = new Set<ProgressListener>();
 
 export function subscribeChromeDownloadProgress(listener: ProgressListener): () => void {
@@ -106,79 +109,114 @@ export async function inspectChromeBuiltInCapabilities(
 }
 
 export async function testChromeBuiltInConnection(
-  language: Language = 'en'
+  language: Language = 'en',
+  modelId: ChromeModelId = 'chrome-gemini-nano',
+  allowDownload = false,
+  callerSignal?: AbortSignal,
 ): Promise<{ ok: boolean; error?: string }> {
-  const caps = await inspectChromeBuiltInCapabilities(language);
+  const lifecycle = executionSignal(callerSignal);
+  // An explicit model download follows the Settings action and policy revision.
+  // The short timeout applies only to checking an already available model.
+  const signal = allowDownload ? lifecycle : combineSignals([lifecycle, AbortSignal.timeout(30000)]);
+  const caps = await inspectChromeBuiltInCapabilities(language, modelId);
   if (!caps.supported) return { ok: false, error: 'API_NOT_SUPPORTED' };
   if (caps.availability === 'unavailable' || caps.availability === 'no-api') {
     return { ok: false, error: 'MODEL_UNAVAILABLE' };
   }
   try {
-    const session = await createChromeSession(language, 'chrome-gemini-nano');
-    const reply = await session.prompt('Reply with exactly: OK', { signal: AbortSignal.timeout(30000) });
-    session.destroy();
-    resetChromeSession();
-    return reply.toUpperCase().includes('OK') ? { ok: true } : { ok: true };
+    const permitted = requireProvider('enhanceTheory', { provider: 'chrome', signal });
+    await createChromeSession(language, modelId, permitted, allowDownload);
+    return { ok: true };
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'UNKNOWN';
     return { ok: false, error: msg.slice(0, 80) };
   }
 }
 
+async function initializeChromeSession(
+  lm: LanguageModelStatic,
+  options: ReturnType<typeof availabilityOptions>,
+  requestSignal: AbortSignal,
+): Promise<LanguageModelSession> {
+  // Chrome binds create()'s signal to the lifetime of the resulting session. The
+  // request can cancel initialization, and only the session owner can destroy it after setup.
+  const setup = new AbortController();
+  const cancelSetup = () => setup.abort(requestSignal.reason);
+  requestSignal.throwIfAborted();
+  requestSignal.addEventListener('abort', cancelSetup, { once: true });
+  try {
+    return await lm.create({
+      ...options,
+      signal: setup.signal,
+      temperature: 0.7,
+      topK: 40,
+      monitor(monitor) {
+        monitor.addEventListener('downloadprogress', (event) => {
+          if (requestSignal.aborted) return;
+          const { loaded, total } = event;
+          const percent = Math.round((total ? loaded / total : loaded) * 100);
+          notifyProgress({ loaded, total: total ?? null, percent: Number.isFinite(percent) ? percent : null });
+        });
+      },
+    });
+  } finally {
+    requestSignal.removeEventListener('abort', cancelSetup);
+  }
+}
+
+function cachedChromeSession(key: string): LanguageModelSession | null {
+  return activeSessionKey === key ? activeSession : null;
+}
+
 async function createChromeSession(
   language: Language,
-  modelId: ChromeModelId
+  modelId: ChromeModelId,
+  signal: AbortSignal,
+  allowDownload = false,
 ): Promise<LanguageModelSession> {
   const lm = getLanguageModel();
-  if (!lm) {
-    throw new Error('CHROME_AI_UNSUPPORTED: LanguageModel API is not available in this browser.');
-  }
+  if (!lm) throw new Error('CHROME_AI_UNSUPPORTED: LanguageModel API is not available in this browser.');
+  const key = `${language}:${modelId}`;
+  const cached = cachedChromeSession(key);
+  if (cached) return cached;
 
-  if (activeSession && activeSessionModel === modelId) {
-    return activeSession;
-  }
-
-  if (activeSession) {
-    activeSession.destroy();
-    activeSession = null;
-    activeSessionModel = null;
-  }
-
+  const options = availabilityOptions(language, modelId);
+  const availability = await lm.availability(options);
+  signal.throwIfAborted();
+  const canDownload = allowDownload && ['selected-provider', 'opt-in-hybrid'].includes(executionMode());
+  if (availability !== 'available' && !canDownload) throw new Error('MODEL_UNAVAILABLE');
   checkRateLimit('chrome');
+  const session = await initializeChromeSession(lm, options, signal);
+  if (signal.aborted) {
+    session.destroy();
+    signal.throwIfAborted();
+  }
 
-  const session = await lm.create({
-    expectedInputs: availabilityOptions(language, modelId).expectedInputs,
-    expectedOutputs: availabilityOptions(language, modelId).expectedOutputs,
-    temperature: 0.7,
-    topK: 40,
-    monitor(monitor) {
-      monitor.addEventListener('downloadprogress', (e) => {
-        const percent =
-          e.total && e.total > 0 ? Math.round((e.loaded / e.total) * 100) : Math.round(e.loaded * 100);
-        notifyProgress({
-          loaded: e.loaded,
-          total: e.total ?? null,
-          percent: Number.isFinite(percent) ? percent : null,
-        });
-      });
-    },
-  });
-
+  const concurrent = cachedChromeSession(key);
+  if (concurrent) {
+    session.destroy();
+    return concurrent;
+  }
+  resetChromeSession();
   activeSession = session;
-  activeSessionModel = modelId;
+  activeSessionKey = key;
+  const policySignal = executionSignal();
+  policySignal.addEventListener('abort', resetChromeSession, { once: true });
+  detachSessionPolicy = () => policySignal.removeEventListener('abort', resetChromeSession);
   return session;
 }
 
 export function resetChromeSession(): void {
-  if (activeSession) {
-    try {
-      activeSession.destroy();
-    } catch {
-      /* ignore */
-    }
-  }
+  detachSessionPolicy?.();
+  detachSessionPolicy = undefined;
+  const session = activeSession;
   activeSession = null;
-  activeSessionModel = null;
+  activeSessionKey = null;
+  try {
+    session?.destroy();
+  } catch {
+    // Chrome may have already disposed of an unavailable model.
+  }
 }
 
 function buildConversationPrompt(
@@ -208,14 +246,15 @@ export async function* streamChromeBuiltInChat(
   language: Language,
   modelId: ChromeModelId = 'chrome-gemini-nano',
   contextBrief?: string,
-  signal?: AbortSignal
+  callerSignal?: AbortSignal
 ): AsyncGenerator<string> {
+  const signal = requireProvider('debunkChat', { provider: 'chrome', signal: callerSignal });
   const guarded = guardPromptInput(message, 4000);
   if (!guarded.safe && import.meta.env.DEV) {
     console.warn('[AI Guard] Chrome chat injection attempt:', guarded.threats);
   }
 
-  const session = await createChromeSession(language, modelId);
+  const session = await createChromeSession(language, modelId, signal);
   const prompt = buildConversationPrompt(history, guarded.sanitized, language, contextBrief);
 
   let fullResponse = '';
@@ -231,11 +270,12 @@ export async function* streamChromeBuiltInChat(
       }
     } else {
       const text = await session.prompt(prompt, { signal });
+      signal.throwIfAborted();
       fullResponse = text;
       yield sanitizeAIOutput(text);
     }
   } finally {
-    trackCost({ provider: 'chrome', model: modelId, input: message, output: fullResponse, endpoint: 'chrome-chat' });
+    if (!signal.aborted) trackCost({ provider: 'chrome', model: modelId, input: message, output: fullResponse, endpoint: 'chrome-chat' });
   }
 }
 
@@ -243,20 +283,15 @@ export async function generateChromeBuiltInText(
   prompt: string,
   language: Language,
   modelId: ChromeModelId = 'chrome-gemini-nano',
-  signal?: AbortSignal,
+  callerSignal?: AbortSignal,
+  task: HybridTaskId = 'enhanceTheory',
 ): Promise<string> {
-  if (signal?.aborted) {
-    throw new DOMException('The operation was aborted.', 'AbortError');
-  }
+  const signal = requireProvider(task, { provider: 'chrome', signal: callerSignal });
   const guarded = guardPromptInput(prompt, 8000);
-  const session = await createChromeSession(language, modelId);
-  const timeoutSignal = AbortSignal.timeout(120000);
-  const promptSignal = signal
-    ? typeof AbortSignal.any === 'function'
-      ? AbortSignal.any([timeoutSignal, signal])
-      : signal
-    : timeoutSignal;
+  const promptSignal = combineSignals([signal, AbortSignal.timeout(120000)]);
+  const session = await createChromeSession(language, modelId, promptSignal);
   const text = await session.prompt(guarded.sanitized, { signal: promptSignal });
+  promptSignal.throwIfAborted();
   trackCost({ provider: 'chrome', model: modelId, input: prompt, output: text, endpoint: 'chrome-generate' });
   return sanitizeAIOutput(text);
 }

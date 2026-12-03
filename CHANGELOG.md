@@ -11,7 +11,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
-## [2.1.0] - 2026-12-03
+## [2.1.0] - 2026-12-04
 
 ### Added
 

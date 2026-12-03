@@ -360,6 +360,7 @@ const HoloGrid: React.FC = () => {
 
 // Right Panel: Deep Inspector
 const DeepInspector: React.FC = () => {
+    const { t } = useTranslation();
     const { 
         selectedRecord, isDecrypting, inspectorMode, setInspectorMode, 
         editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit 
@@ -452,6 +453,9 @@ const DeepInspector: React.FC = () => {
                             </div>
                         ) : 'content' in selectedRecord ? (
                             <div className="bg-[#f4f4f5] text-black p-6 font-serif shadow-xl rounded-sm transform rotate-1">
+                                <div className="inline-block mb-3 bg-black text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest">
+                                    {t('satire.ui.fictionalStamp')}
+                                </div>
                                 <h2 className="font-black text-xl mb-4 uppercase border-b-2 border-black pb-2">{selectedRecord.title}</h2>
                                 <div className="text-sm leading-relaxed whitespace-pre-wrap">{selectedRecord.content}</div>
                             </div>

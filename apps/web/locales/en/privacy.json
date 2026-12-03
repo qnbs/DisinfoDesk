@@ -86,7 +86,7 @@
         "Everything that the app has stored in this browser can be deleted in the settings under Privacy: analyses, chats, texts, settings, API keys, encryption keys and cache; single entries in the database",
         "Browser cache and IndexedDB can be cleared manually",
         "No server-side backup — deleted data is permanently removed",
-        "Export as a readable JSON file. An import is not possible yet"
+        "The export is a readable JSON file. Saved theory records can contain image data or links. Review the file before sharing it. Import is unavailable"
       ]
     },
     {

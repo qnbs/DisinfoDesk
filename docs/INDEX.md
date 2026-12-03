@@ -1,7 +1,17 @@
 # DisinfoDesk — Documentation index
 
-Central entry points for people and agents (in addition to `README.md`, `PRD.md`, `instructions.md`).
-Documentation is written in English; German appears only in the German part of `README.md` and in the German locales.
+Start with the [README](../README.md) for the application, installation and development. Repository documentation
+is in English. The app's English and German copy lives in [the locale resources](../apps/web/locales/).
+
+## Using and citing DisinfoDesk
+
+| Document | Topic |
+| --- | --- |
+| [SUPPORT.md](../SUPPORT.md) | Troubleshooting, content corrections and reporting channels |
+| [METHODOLOGY.md](METHODOLOGY.md) | How to interpret catalog references, editorial labels, AI analysis, simulation and fiction |
+| [CITATION.cff](../CITATION.cff) | Software attribution. Record the tag or exact commit you used. |
+| [SECURITY.md](../SECURITY.md) | Supported versions, private reports and security boundaries |
+| [Dataset style guide](../apps/web/data/STYLE_GUIDE.md) | Editorial rules for the English and German catalog |
 
 ## Contributing and releases
 
@@ -26,7 +36,7 @@ Documentation is written in English; German appears only in the German part of `
 | Document | Topic |
 | --- | --- |
 | [CHANGELOG.md](../CHANGELOG.md) | Notable changes per version; source of the release notes |
-| [SYSTEM_AUDIT_2026-12-01.md](./SYSTEM_AUDIT_2026-12-01.md) | Current verified findings, baseline and work packages |
+| [SYSTEM_AUDIT_2026-12-01.md](./SYSTEM_AUDIT_2026-12-01.md) | Dated technical baseline and work packages. See linked issues for current dispositions. |
 | [CREATIVE_AUDIT_2026-12-02.md](./CREATIVE_AUDIT_2026-12-02.md) | What de-slopping removed, classified, and the plan to restore the creative identity |
 | [SYSTEM_AUDIT_2026-06-02.md](./SYSTEM_AUDIT_2026-06-02.md) | Historical, superseded: its assessment was wrong |
 | [SYSTEM_AUDIT_2026-05-07.md](./SYSTEM_AUDIT_2026-05-07.md) | Historical master plan (P2 hardening) |
@@ -40,9 +50,28 @@ Documentation is written in English; German appears only in the German part of `
 | [../CLAUDE.md](../CLAUDE.md) | Claude Code: architecture, guardrails, commands |
 | [../instructions.md](../instructions.md) | Delivery priorities (security > correctness > PRD) |
 | [../PRD.md](../PRD.md) | Product requirements and vision |
-| `.cursor/rules/*.mdc` | Cursor rules (security, AI, IndexedDB, UI, testing, graphify) |
-| `.cursor/mcp.json` | graphify MCP |
+| [Cursor rules](../.cursor/rules/) and [manifest](../.cursor/index.mdc) | Scoped rules for security, AI, IndexedDB, UI, testing and Graphify |
+| [Cursor setup](../.cursor/README.md) and [MCP configuration](../.cursor/mcp.json) | IDE tooling and paths |
 
 ## Copilot (GitHub)
 
-- [../.github/copilot-instructions.md](../.github/copilot-instructions.md) — aligned to the `apps/web/` layout (2026-06-02)
+- [Copilot instructions](../.github/copilot-instructions.md) describe the application layout and boundaries.
+
+## Inventory and review triggers
+
+The inventory starts at [`b2f71c2`](https://github.com/qnbs/DisinfoDesk/tree/b2f71c2cdc02dfa8236e523897bbd2011daa595e).
+The documents listed above and the groups below cover root and nested Markdown and the scoped Cursor rules.
+The [documentation epic](https://github.com/qnbs/DisinfoDesk/issues/194) owns the ongoing work, with scope and
+dispositions tracked in [#286](https://github.com/qnbs/DisinfoDesk/issues/286).
+
+| Documents | Audience and maintenance | Status, authority and review trigger |
+| --- | --- | --- |
+| README, SUPPORT, CODE_OF_CONDUCT, SECURITY, CITATION | Users, contributors and maintainers | Public entry points. README tracks deployed capabilities and checked-in scripts, Security and Conduct own reporting policy, and CFF owns citation metadata. Review with capability, distribution or policy changes. |
+| CONTRIBUTING, instructions, AGENTS, CLAUDE, Copilot instructions, Cursor manifest and rules | Contributors and agents | Operational guidance with intentional overlap. Link to the authoritative policy and code instead of maintaining separate workflow or provider tables in each guide. Review changes in commands, architecture and policy with the scoped owner. |
+| PRD and the [Cursor plans](../.cursor/plans/) | Maintainers and agents | PRD records product intent. The two Cursor plans cover past toolchain work. Preserve them as history and consult current manifests, CONTRIBUTING and linked issues for status. |
+| CHANGELOG, [release notes](releases/), checklist, [release template](../.github/RELEASE_TEMPLATE.md) | Users and release maintainers | CHANGELOG owns change history. Version notes derive from it and record checks for their tags. Review the checklist and template when the real release gates change, and preserve the historical receipts. |
+| INDEX, INDEXEDDB, I18N_MIGRATION, GRAPHIFY_MCP | Contributors and maintainers | Current navigation and technical references. Storage code, locale tests and the MCP configuration are authoritative for behavior. Review with schema, toolchain and routing changes. |
+| CONTENT_SCHEMA, CONTENT_AUDIT, METHODOLOGY and dataset style guide | Researchers, editors and maintainers | Schema code defines accepted records, the audit records an inventory, and methodology and the style guide explain interpretation and editorial policy. Regenerate inventory from the audit script when catalog data changes. |
+| System and creative audits | Maintainers and reviewers | Dated evidence. Keep superseded conclusions visible as historical; record current findings and delivery evidence in their canonical issues. |
+| [Graph report](../graphify-out/GRAPH_REPORT.md) | Contributors and agents | Generated from source. Regenerate for code changes under the graph's guidance. |
+| [PR template](../.github/PULL_REQUEST_TEMPLATE.md) and [issue forms](../.github/ISSUE_TEMPLATE/) | Contributors and reviewers | Review and reporting entry points. Review if validation, ownership or routing changes. |

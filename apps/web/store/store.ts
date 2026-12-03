@@ -18,7 +18,7 @@ import settingsReducer from './slices/settingsSlice';
 import theoriesReducer from './slices/theoriesSlice';
 import authorsReducer from './slices/authorsSlice';
 import simulationReducer, { resetParams } from './slices/simulationSlice';
-import satireReducer from './slices/satireSlice';
+import satireReducer, { SATIRE_FORMATS } from './slices/satireSlice';
 import uiReducer from './slices/uiSlice';
 
 // API & Services
@@ -65,7 +65,7 @@ const uiMigrations: MigrationManifest = {
 };
 
 const isSatireFormat = (value: unknown): boolean =>
-  value === 'LEAK' || value === 'FORUM' || value === 'ARTICLE';
+  typeof value === 'string' && (SATIRE_FORMATS as readonly string[]).includes(value);
 
 /** v1 persisted only `data`; v2 adds `format` and `params` with safe defaults for legacy records (#373). */
 const migrateSatireV1ToV2 = (state: PersistedState): PersistedState => {

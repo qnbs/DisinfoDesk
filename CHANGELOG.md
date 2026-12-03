@@ -13,6 +13,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- Generator Studio adds a fourth fictional genre — **Pirate Radio** (`BROADCAST`, complete with shortwave tuner,
+  waveform bars with a calm reduced-motion fallback, and Printer Bay silhouette) — alongside curated offline fictional
+  specimens for all four genres, a collapsible deterministic **Rhetorical Mechanics Breakdown** explaining framing
+  devices and real-world spotting cues, watermarked Copy / `.txt` export, mobile result-first reveal, and
+  provider-level `AbortSignal` cancellation for in-flight requests ([#415]).
 - Catalog entries can carry sources, and the first four do: the Moon landings (NASA's LRO images of 2011), Bielefeld
   (National Geographic on the origin of the joke and the city's 2019 prize), Area 51 (the CIA history released in
   2013) and Tunguska (Chyba, Thomas and Zahnle in Nature, 1993). The theory page lists them under "Sources and further
@@ -63,6 +68,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- Help names the danger levels as the catalog shows them, from Harmless to Threat to Democracy, and explains
+  that they are the authors' estimates of reach without a documented method, not validated harm ratings. FAQ
+  answers open to their full length on small screens instead of being cut off ([#417]).
 - The Generator works with keyboard and touch: it no longer waits for mouse movement to fill an entropy bar, which
   never fed the result. The field is the skull's reactor now, play that changes nothing. While the provider writes, the
   log tells its jokes in both languages, names the provider it waits for, and lets you cancel. Failures (including
@@ -365,4 +373,6 @@ commits is open ([#293]).
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
 [#412]: https://github.com/qnbs/DisinfoDesk/pull/412
 [#413]: https://github.com/qnbs/DisinfoDesk/pull/413
+[#415]: https://github.com/qnbs/DisinfoDesk/pull/415
 [#416]: https://github.com/qnbs/DisinfoDesk/pull/416
+[#417]: https://github.com/qnbs/DisinfoDesk/pull/417

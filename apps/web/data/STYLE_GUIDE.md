@@ -89,6 +89,6 @@ That's the template. The same prose, neutral and sourced, in both EN and DE.
 
 ## Reporting violations
 
-Existing entries that violate any rule above should be reported via the **Bias / tone report** issue template. Provide the entry id, the problematic sentence(s), a suggested rewrite, and which rule applies. See [`.github/ISSUE_TEMPLATE/bias_report.yml`](../.github/ISSUE_TEMPLATE/bias_report.yml).
+Existing entries that violate any rule above should be reported via the **Bias / tone report** issue template. Provide the entry id, the problematic sentence(s), a suggested rewrite, and which rule applies. See [`.github/ISSUE_TEMPLATE/bias_report.yml`](../../../.github/ISSUE_TEMPLATE/bias_report.yml).
 
 PRs that rewrite entries to comply with this guide are welcome and should reference the rule(s) addressed in the commit message.

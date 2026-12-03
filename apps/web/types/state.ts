@@ -79,6 +79,8 @@ export interface StoredSatire {
   timestamp: number;
   content: string;
   params: SatireParams;
+  /** Persistent marker so saved Generator outputs stay labeled as fictional satire in Vault and exports (#372). */
+  fictional?: true;
 }
 
 export interface VaultBackup {

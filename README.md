@@ -75,12 +75,12 @@ globe and working with your local records are available without an AI key.
 | **Welcome Agent Intro Console** | A skippable terminal sequence reports browser and catalog state. The first-use briefing includes language choice, age confirmation (16+) and privacy acceptance. |
 | **Dashboard / Situation Report** | The catalog globe, tier and category summaries, a status strip, recent saves, and a command deck with the playful **Fabricator** shortcut to the Generator. |
 | **Catalog globe** | Open entries by pointing and clicking, tapping, or using the list below the globe. Points represent places named in entries, arcs show catalog relationships and entries without a single location orbit the Earth. |
-| **The Archive** | Search and filter narrative dossiers, explore related entries, read editorial references where available and request an AI analysis of the claim and its evidence. |
+| **The Archive** | Search and filter narrative dossiers, explore related entries, read editorial references where available and request claim-and-evidence analysis using the selected execution mode. |
 | **Threats / Consequential Narratives Console** | Browse entries marked high or extreme in the catalog. Tier tiles and category bars filter dossiers, alongside keyword search. Counts come from the catalog and its classifications are editorial. |
 | **Author Library** | Explore profiles and their catalog connections. Published profiles of living people include editorial source checks. |
 | **Media & Culture** | Films, series, books and games that use or examine conspiracy motifs. |
-| **Examine a claim** | A step-by-step check of one claim with an AI provider, ending in a report you can export. |
-| **Debunk-Bot** | A conversation with *Dr. Veritas*, a sceptical AI persona, with streaming answers and saved sessions. |
+| **Examine a claim** | A step-by-step claim assessment using the selected provider or a supported deterministic method, ending in a report with execution provenance that you can export. |
+| **Debunk-Bot** | A conversation with *Dr. Veritas*, a sceptical research assistant. The selected mode can use a provider or bounded offline retrieval and deterministic methods; streaming is available when supported. Sessions can be saved. |
 | **Virality Simulator** | Explore how parameters affect spread in an interactive DPR canvas SEIR network simulation with Network Graph and Contagion Heatmap modes, scenario presets, a 3-curve population chart, explicit reduced-motion step controls, and an honest educational model notice. |
 | **💀 Generator** | Select a subject, archetype, distortion level and one of four fictional formats (**Leaked Memo**, **Forum Rant**, **Tabloid Article**, or **Pirate Radio Broadcast**) in the Generator Studio. The Printer Bay previews the chosen artifact, supports offline fictional specimens without an API key, pairs output with a collapsible **Rhetorical Mechanics Breakdown** and watermarked export, and saves explicitly to the Vault. |
 | **Theory Lab** | Write your own entries; they stay on your device. |
@@ -135,24 +135,55 @@ Read the source behind a citation before relying on it. [Evidence, provenance an
 AI features are optional. Choose the provider and model under **Settings → Neural Configuration**. Enter keys in
 Settings at runtime. Use the provider's own console to create a key.
 
-| Provider | Setup | Capability boundary |
+| Provider | Setup | Supported work |
 | --- | --- | --- |
-| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Cloud text and chat, plus the app's Gemini-specific image and voice paths. Model capabilities vary. |
-| xAI Grok | [xAI Console](https://console.x.ai/) | Cloud text and chat. |
-| Anthropic Claude | [Anthropic Console](https://console.anthropic.com/) | Cloud text and chat. |
-| Ollama | Run a local [Ollama](https://ollama.com/) server and configure the endpoint and a pulled model. | Local text and chat. Browser CORS and deployment policy apply. |
-| Chrome Built-in | Use a browser that exposes the Chrome Prompt API and check Gemini Nano availability in Settings. | On-device text and chat when available. Model setup can require a browser download. |
+| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Cloud text and chat, media analysis, image generation and live voice. Model capabilities vary. |
+| xAI Grok | [xAI Console](https://console.x.ai/) | Cloud text, chat, theory enhancement and satire generation. |
+| Anthropic Claude | [Anthropic Console](https://console.anthropic.com/) | Cloud text, chat, theory enhancement and satire generation. |
+| Ollama | Run [Ollama](https://ollama.com/) and configure its endpoint and a pulled model. | Text, chat, theory enhancement and satire generation through the configured endpoint. |
+| Chrome Built-in | Use a browser with the Chrome Prompt API and check model availability in Settings. | Browser-native text tasks when a compatible model is installed. A download starts only from the explicit Settings action. |
+
+An Ollama loopback address such as `localhost` describes the first connection hop. The Ollama daemon can forward
+inference elsewhere. LAN and remote endpoints send requests off the device. Browser CORS and deployment policy
+also affect whether an endpoint can be reached.
 
 The model picker uses the [checked-in model catalog](apps/web/config/aiModels.ts) and available discovery
 results. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
-provider may incur charges on your account.
+provider may incur charges on your account. Media analysis, image generation and live voice use Gemini-specific
+paths. Unsupported operation and mode combinations report that they are unavailable.
+
+### Execution modes
+
+The default is **Selected Provider**. Settings also offers four execution policies. They apply by operation, so a
+provider available for theory text may not be available for media analysis, image generation or voice.
+
+| Mode | What happens |
+| --- | --- |
+| **Selected Provider** | Uses the configured provider for each supported action. It does not switch automatically to another provider. |
+| **Opt-in Hybrid** | Tries the configured provider first for supported theory analysis and chat. An eligible failure can use a deterministic catalog method before any response is produced. Cancellation, invalid input and a partial stream do not trigger fallback. |
+| **Local Only** | Blocks cloud APIs and unverified off-device inference. Supported theory analysis and chat can use an installed browser model or deterministic catalog methods. Ollama loopback is not treated as verified on-device inference. |
+| **Eco** | Prefers basic deterministic catalog methods for supported theory analysis and chat, and can use an installed browser model for other supported text tasks. It blocks off-device inference. |
+| **Heuristics Only** | Uses deterministic catalog methods where available, with no model inference or provider network request. Unsupported actions report that they are unavailable. |
+
+The global command-search overlay uses bilingual BM25+ retrieval for bundled catalog entries and user-created drafts.
+The Archive page's own filters match dossier fields. Both work without model inference. Theory analysis and Debunk-Bot
+can use deterministic evidence and catalog methods. These are separate from language-model inference. Local methods
+can abstain when the catalog does not support an answer. Curated fictional Generator samples and procedural
+illustrations are available offline.
+
+A newly created theory analysis records its actual engine, execution mode, and model or rule version. Saved analyses
+keep their original provenance when settings change. The chat header identifies the configured provider and selected
+execution mode, not the engine for each response. In Opt-in Hybrid, an eligible provider failure before output can
+produce a deterministic offline reply.
 
 ## Data and privacy
 
-The app uses local storage for its records and has no DisinfoDesk analytics or account backend. GitHub receives
-ordinary connection data when you load Pages. When you request AI assistance, the app sends the relevant content
-directly to the selected provider or local endpoint. Gemini voice chat also sends microphone audio after browser
-permission. Follow provider terms and review what you submit.
+The app stores records locally and has no DisinfoDesk account backend or analytics. GitHub receives ordinary
+connection data when you load Pages. The selected execution mode and operation determine whether a request uses a
+provider, an installed browser model, a deterministic catalog method, or an unavailable result. Provider requests
+send the relevant content to the configured endpoint; an Ollama daemon may forward it beyond that endpoint. Gemini
+live voice sends microphone audio after browser permission. Settings discovery and key validation are explicit
+configuration actions. Follow provider terms and review what you submit.
 
 | What | Where and how |
 | --- | --- |
@@ -269,10 +300,12 @@ system dependencies.
 | Selected route screenshots at desktop, laptop and mobile sizes in DE/EN, plus motion and reduced-motion recordings | [`visual-snapshots.yml`](.github/workflows/visual-snapshots.yml) |
 | Desktop builds with install, start and restart checks on Linux and Windows | [`tauri.yml`](.github/workflows/tauri.yml) |
 
-The tag workflow builds release artifacts and prepares a draft for maintainer publication. Use the
-[changelog](CHANGELOG.md) for user-visible changes, the [release checklist](docs/release_checklist.md) for qualification
-and the [Pages deploy job](https://github.com/qnbs/DisinfoDesk/actions/runs/47016080462/job/143947045559) for the
-commit shown in the gallery.
+The desktop workflow builds and smoke-tests every supported platform when run manually, then publishes nothing.
+A version tag runs the same builds and prepares a draft release for review. The current desktop packages are unsigned
+and the app has no automatic updater. Published desktop releases include SHA-256 checksums, SPDX SBOMs and build
+provenance attestations. Use the [release index](https://github.com/qnbs/DisinfoDesk/releases), the
+[changelog](CHANGELOG.md), the [release checklist](docs/release_checklist.md) and the
+[Pages deployment workflow](.github/workflows/ci-cd.yml) for current status.
 
 ## Documentation
 
@@ -292,8 +325,11 @@ The [whole-app maturation programme](https://github.com/qnbs/DisinfoDesk/issues/
 Generator Studio ([#415](https://github.com/qnbs/DisinfoDesk/pull/415)), the Virality Simulator remaster
 ([#416](https://github.com/qnbs/DisinfoDesk/pull/416)), the 6-slot mobile bottom-sheet navigation
 ([#418](https://github.com/qnbs/DisinfoDesk/pull/418)) and Dashboard status placement
-([#419](https://github.com/qnbs/DisinfoDesk/pull/419)) are merged and live on GitHub Pages. Remaining route remasters,
-source curation, first-class OpenAI and OpenRouter, and the Living Knowledge Workspace are open work.
+([#419](https://github.com/qnbs/DisinfoDesk/pull/419)) are merged. Hybrid Intelligence now includes shared execution
+policy, bilingual BM25+ retrieval, deterministic theory assessment, guided offline chat and settings controls
+([#449](https://github.com/qnbs/DisinfoDesk/pull/449), [#451](https://github.com/qnbs/DisinfoDesk/pull/451),
+[#452](https://github.com/qnbs/DisinfoDesk/pull/452), [#453](https://github.com/qnbs/DisinfoDesk/pull/453)). Remaining
+route remasters, source curation, first-class OpenAI and OpenRouter, and the Living Knowledge Workspace are open work.
 [Source curation](https://github.com/qnbs/DisinfoDesk/issues/368) ·
 [OpenAI](https://github.com/qnbs/DisinfoDesk/issues/397) · [OpenRouter](https://github.com/qnbs/DisinfoDesk/issues/320) ·
 [Workspace](https://github.com/qnbs/DisinfoDesk/issues/402)

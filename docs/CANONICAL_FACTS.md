@@ -19,6 +19,22 @@ Single machine-checked reference for runtime architecture, toolchain, workflows,
 - `AIProvider` union (`apps/web/types/state.ts`): `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome'` (5 providers).
 - On-device Transformers.js / `local` provider was removed (owner decision D-2).
 
+## AI Execution Policy
+
+| Fact | Value | Source of Truth |
+| --- | --- | --- |
+| Execution modes | `selected-provider`, `opt-in-hybrid`, `local-only`, `eco`, `heuristics-only` | `apps/web/services/hybrid/types.ts` |
+| Default mode | `selected-provider` | `apps/web/config/system.ts` |
+| Offline lexical retrieval | Bilingual BM25+ over bundled catalog records and user drafts; no model inference | `apps/web/services/hybrid/localRetrieval.ts` |
+| Deterministic theory and chat methods | Registered only for supported theory-analysis and chat tasks | `apps/web/services/hybrid/heuristicRegistry.ts` |
+| Ollama locality | Loopback identifies the first hop; the daemon may forward inference. Local-only and Eco block unverified Ollama inference. | `apps/web/services/hybrid/executionPlan.ts`, ADR-0012 §5 |
+| New theory provenance | Stores actual engine, mode, provider, model or rule version, source IDs, and input/configuration cache identity | `apps/web/services/aiOrchestrationService.ts`, `apps/web/types/state.ts` |
+
+The operation-by-mode capability matrix and fallback rules are documented in
+[`docs/adr/ADR-0012-local-first-hybrid-intelligence.md`](adr/ADR-0012-local-first-hybrid-intelligence.md) §5.
+Unsupported operations return an unavailable result. They do not gain model or network capabilities through a mode
+change.
+
 ## Localization
 
 - Locales: `apps/web/locales/de/` and `apps/web/locales/en/`.
@@ -48,3 +64,9 @@ Single machine-checked reference for runtime architecture, toolchain, workflows,
 - `visual-snapshots.yml`
 
 CodeQL runs via GitHub default setup (`Analyze (actions)`, `Analyze (javascript-typescript)`, `Analyze (rust)`) — there is no `.github/workflows/codeql.yml` file.
+
+## Desktop Distribution
+
+- `tauri.yml` builds and smoke-tests Linux x64 `.deb` and `.AppImage`, Windows x64 setup `.exe`, macOS x64 and ARM64 `.dmg`, and a root-path web archive. The current workflow has no OS code-signing credentials configured.
+- A tag build prepares a draft release with SHA-256 checksums, JavaScript and Rust SPDX SBOMs, and provenance attestations. Manual workflow dispatch publishes nothing.
+- Tauri automatic updates are not configured. Desktop users install the next release manually after checking its package and release notes.

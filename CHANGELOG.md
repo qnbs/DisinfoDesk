@@ -13,8 +13,14 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
-- Choose how AI features run in Settings, including local-only and deterministic modes. The app checks the mode
-  before sending data and records how each new theory analysis was produced ([#453]).
+- Settings offers five execution modes for supported AI operations, with Selected Provider as the default. Local-only
+  and Eco block unverified off-device inference; Heuristics Only uses deterministic methods without model inference or
+  provider requests. New theory analyses record their actual engine and rule or model version ([#453]).
+- The global command-search overlay ranks bundled catalog entries and user drafts with bilingual local retrieval,
+  without a model request ([#451]).
+- Theory analysis can use deterministic evidence assessment, and Debunk-Bot can give a bounded, bilingual offline
+  research response with catalog references ([#452]).
+- The Help page and theory reports expose the build commit and date to identify the running app version ([#448]).
 
 - Generator Studio adds a fourth fictional genre — **Pirate Radio** (`BROADCAST`, complete with shortwave tuner,
   waveform bars with a calm reduced-motion fallback, and Printer Bay silhouette) — alongside curated offline fictional
@@ -34,6 +40,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The initial app load now defers the AI runtime and shell dialogs, and removes unused CSS. The current JavaScript and
+  CSS budgets remain enforced by CI ([#427]).
 - Claim assessment (`/factcheck`), Saved Analyses (`/analyses`), and Shared Records (`/shared`) add session draft
   recovery without automatic AI calls, prevent billable AI requests when switching theories after navigating back,
   add optional researcher notes, Markdown (`.md`) and clipboard summary exports, failure recovery actions (Retry,
@@ -100,6 +108,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- Mobile updates the What's New modal at 320px and narrow-card layouts no longer overflow their containers ([#450]).
+- Theory result reuse now follows the claim and execution inputs, including language, model settings, catalog tags and
+  origin year. A result for an earlier claim or catalog revision cannot replace the current one ([#428], [#453]).
+- The catalog uses dated wording for events that had been described as current. An unreviewed author profile was
+  removed from the living-person catalogue ([#414], [#447]).
 - Help names the danger levels as the catalog shows them, from Harmless to Threat to Democracy, and explains
   that they are the authors' estimates of reach without a documented method, not validated harm ratings. FAQ
   answers open to their full length on small screens instead of being cut off ([#417]).
@@ -405,6 +418,7 @@ commits is open ([#293]).
 [#411]: https://github.com/qnbs/DisinfoDesk/pull/411
 [#412]: https://github.com/qnbs/DisinfoDesk/pull/412
 [#413]: https://github.com/qnbs/DisinfoDesk/pull/413
+[#414]: https://github.com/qnbs/DisinfoDesk/pull/414
 [#415]: https://github.com/qnbs/DisinfoDesk/pull/415
 [#416]: https://github.com/qnbs/DisinfoDesk/pull/416
 [#417]: https://github.com/qnbs/DisinfoDesk/pull/417
@@ -415,5 +429,12 @@ commits is open ([#293]).
 [#423]: https://github.com/qnbs/DisinfoDesk/pull/423
 [#424]: https://github.com/qnbs/DisinfoDesk/pull/424
 [#426]: https://github.com/qnbs/DisinfoDesk/pull/426
+[#427]: https://github.com/qnbs/DisinfoDesk/pull/427
+[#428]: https://github.com/qnbs/DisinfoDesk/pull/428
+[#447]: https://github.com/qnbs/DisinfoDesk/pull/447
+[#448]: https://github.com/qnbs/DisinfoDesk/pull/448
+[#450]: https://github.com/qnbs/DisinfoDesk/pull/450
+[#451]: https://github.com/qnbs/DisinfoDesk/pull/451
+[#452]: https://github.com/qnbs/DisinfoDesk/pull/452
 
 [#453]: https://github.com/qnbs/DisinfoDesk/pull/453

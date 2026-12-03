@@ -419,12 +419,17 @@ const getOrCreateSkepticSession = ({
   return chatSession;
 };
 
-const buildSkepticStreamParams = (message: string, signal?: AbortSignal) =>
+interface SkepticPromptPayload {
+  message: string;
+  signal?: AbortSignal;
+}
+
+const buildSkepticStreamParams = ({ message, signal }: SkepticPromptPayload) =>
   signal
     ? { message: chatMessage(message), config: { abortSignal: signal } }
     : { message: chatMessage(message) };
 
-const logChatInjectionWarning = (message: string) => {
+const logChatInjectionWarning = ({ message }: SkepticPromptPayload) => {
   const guardedMessage = guardPromptInput(message, 4000);
   if (!guardedMessage.safe && import.meta.env.DEV) {
     console.warn('[AI Guard] Chat injection attempt:', guardedMessage.threats);
@@ -465,7 +470,8 @@ export const streamChatWithSkeptic = async function* (
   contextBrief?: string,
   signal?: AbortSignal
 ) {
-  logChatInjectionWarning(message);
+  const payload: SkepticPromptPayload = { message, signal };
+  logChatInjectionWarning(payload);
   const { model, thinkingBudget } = configOverride ?? {};
 
   try {
@@ -479,7 +485,7 @@ export const streamChatWithSkeptic = async function* (
       thinkingBudget,
       contextBrief,
     });
-    const result = await session.sendMessageStream(buildSkepticStreamParams(message, signal));
+    const result = await session.sendMessageStream(buildSkepticStreamParams(payload));
     yield* consumeSkepticStream(result, { modelName, message, signal });
   } catch (error) {
     if (isAborted(signal)) return;

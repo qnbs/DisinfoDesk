@@ -239,12 +239,12 @@ const GuideView: React.FC = () => {
                 </div>
                 
                 <div className="flex-1 relative z-10 min-w-0">
-                    <h3 className={`text-base sm:text-lg font-bold mb-1 transition-colors ${isComplete ? 'text-green-400 line-through decoration-green-500/50' : 'text-white group-hover:text-accent-cyan'}`}>
+                    <span className={`block text-base sm:text-lg font-bold mb-1 transition-colors ${isComplete ? 'text-green-400 line-through decoration-green-500/50' : 'text-white group-hover:text-accent-cyan'}`}>
                         {step.title}
-                    </h3>
-                    <p className={`text-sm leading-relaxed transition-opacity ${isComplete ? 'text-green-400/80' : 'text-slate-400'}`}>
+                    </span>
+                    <span className={`block text-sm leading-relaxed transition-opacity ${isComplete ? 'text-green-400/80' : 'text-slate-400'}`}>
                         {step.desc}
-                    </p>
+                    </span>
                 </div>
 
                 <div className={`shrink-0 text-xs font-bold uppercase tracking-widest font-mono ${isComplete ? 'text-green-500' : 'text-slate-400 group-hover:text-slate-400'}`}>
@@ -298,10 +298,10 @@ const DangerMatrixView: React.FC = () => {
                     ${isActive ? `${info.border} ${info.bg} scale-[1.02] z-10 shadow-2xl` : 'bg-slate-900/50 border-slate-800 hover:border-slate-600'}
                 `}
             >
-                <div className={`text-xs font-bold mb-2 uppercase tracking-widest ${info.color} flex items-center gap-2`}>
+                <span className={`text-xs font-bold mb-2 uppercase tracking-widest ${info.color} flex items-center gap-2`}>
                     <Shield size={14} aria-hidden="true" className={isActive ? 'animate-pulse motion-reduce:animate-none' : ''} /> {key}
-                </div>
-                <h3 className="text-xl font-black text-white mb-4">{info.label}</h3>
+                </span>
+                <span className="block text-xl font-black text-white mb-4">{info.label}</span>
                 <div className={`h-1 w-full rounded-full bg-current opacity-20 ${info.color}`}>
                     <div className={`h-full bg-current ${isActive ? 'w-full' : 'w-1/2'} transition-all duration-500 motion-reduce:transition-none`}></div>
                 </div>

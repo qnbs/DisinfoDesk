@@ -73,7 +73,7 @@ export const HelpNavigation: React.FC<HelpNavigationProps> = ({
               role="tab"
               id={`help-tab-${tab.id}`}
               aria-selected={isActive}
-              aria-controls={`help-panel-${tab.id}`}
+              aria-controls={isActive ? `help-panel-${tab.id}` : undefined}
               tabIndex={isActive ? 0 : -1}
               onClick={() => onSelect(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}

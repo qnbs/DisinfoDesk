@@ -37,6 +37,7 @@
 5. Run the existing multi-platform Tauri workflow on the exact versioned main SHA. Inspect every platform job and its artifact inventory before creating a signed tag. Verify package metadata, checksums, SPDX SBOMs, provenance subjects and public asset URLs from the resulting tag draft.
 6. Preserve the existing `v2.0.2` release and all historical tags. Do not replace or relabel immutable releases. Clearly disclose the current absence of desktop code signing and automatic updates.
 7. Carry the documented chat fallback provenance limit into release notes; do not claim the chat header identifies the engine of each response.
+8. Confirm the changelog section date matches the tag creation date; correct it before tagging if qualification finishes on a later date.
 
 The merged main workflow and live deployment are healthy. The current versioned working tree is not a qualified immutable candidate yet. No tag or public release has been created.
 

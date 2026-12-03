@@ -75,12 +75,12 @@ globe and working with your local records are available without an AI key.
 | **Welcome Agent Intro Console** | A skippable terminal sequence reports browser and catalog state. The first-use briefing includes language choice, age confirmation (16+) and privacy acceptance. |
 | **Dashboard / Situation Report** | The catalog globe, tier and category summaries, a status strip, recent saves, and a command deck with the playful **Fabricator** shortcut to the Generator. |
 | **Catalog globe** | Open entries by pointing and clicking, tapping, or using the list below the globe. Points represent places named in entries, arcs show catalog relationships and entries without a single location orbit the Earth. |
-| **The Archive** | Search and filter narrative dossiers, explore related entries, read editorial references where available and request an AI analysis of the claim and its evidence. |
+| **The Archive** | Search and filter narrative dossiers, explore related entries, read editorial references where available and request claim-and-evidence analysis using the selected execution mode. |
 | **Threats / Consequential Narratives Console** | Browse entries marked high or extreme in the catalog. Tier tiles and category bars filter dossiers, alongside keyword search. Counts come from the catalog and its classifications are editorial. |
 | **Author Library** | Explore profiles and their catalog connections. Published profiles of living people include editorial source checks. |
 | **Media & Culture** | Films, series, books and games that use or examine conspiracy motifs. |
-| **Examine a claim** | A step-by-step check of one claim with an AI provider, ending in a report you can export. |
-| **Debunk-Bot** | A conversation with *Dr. Veritas*, a sceptical AI persona, with streaming answers and saved sessions. |
+| **Examine a claim** | A step-by-step claim assessment using the selected provider or a supported deterministic method, ending in a report with execution provenance that you can export. |
+| **Debunk-Bot** | A conversation with *Dr. Veritas*, a sceptical research assistant. The selected mode can use a provider or bounded offline retrieval and deterministic methods; streaming is available when supported. Sessions can be saved. |
 | **Virality Simulator** | Explore how parameters affect spread in an interactive DPR canvas SEIR network simulation with Network Graph and Contagion Heatmap modes, scenario presets, a 3-curve population chart, explicit reduced-motion step controls, and an honest educational model notice. |
 | **💀 Generator** | Select a subject, archetype, distortion level and one of four fictional formats (**Leaked Memo**, **Forum Rant**, **Tabloid Article**, or **Pirate Radio Broadcast**) in the Generator Studio. The Printer Bay previews the chosen artifact, supports offline fictional specimens without an API key, pairs output with a collapsible **Rhetorical Mechanics Breakdown** and watermarked export, and saves explicitly to the Vault. |
 | **Theory Lab** | Write your own entries; they stay on your device. |

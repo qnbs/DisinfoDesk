@@ -12,6 +12,7 @@ import { ConsentGuard } from './ConsentGuard';
 import { Ambience } from './layout/Ambience';
 import { useInstallPrompt, useMenu, useOnline, useSearchShortcut } from './layout/hooks';
 import { MobileHeader, MobileNavigation } from './layout/MobileBars';
+import { MobileNavSheet } from './layout/MobileNavSheet';
 import { Sidebar } from './layout/Sidebar';
 import { OmniSearch } from './OmniSearch';
 import { OnboardingTour } from './OnboardingTour';
@@ -96,7 +97,7 @@ export const Layout: React.FC = () => {
     closeMenu();
     dispatch(setSearchOpen(true));
   }, [closeMenu, dispatch]);
-  // On small screens the menu disappears together with the link that had the focus.
+  // On small screens the sheet disappears together with the link that had the focus.
   const afterNavigation = () => {
     if (menu.isOpen) main.current?.focus();
     closeMenu();
@@ -116,19 +117,41 @@ export const Layout: React.FC = () => {
       <OnboardingTour />
       <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />
       <News />
-      <MobileHeader isMenuOpen={menu.isOpen} onToggleMenu={menu.toggle} onSearch={openSearch} menuButton={menu.button} />
-      <Sidebar isOpen={menu.isOpen} onNavigate={afterNavigation} onInstall={install} />
+      <MobileHeader onSearch={openSearch} inert={menu.isOpen} />
+      <Sidebar onNavigate={afterNavigation} onInstall={install} />
       {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page.
-          The page keeps exactly the height of the bottom bar free: its 4rem row, its 1px border and the safe-area inset. */}
-      <main ref={main} id="main-content" tabIndex={-1} className="flex min-h-0 w-full min-w-0 flex-1 flex-col pt-14 outline-none md:pt-0">
+          The page keeps the height of the bottom dock free: its 58px row, its 1px border and the safe-area inset. */}
+      <main
+        ref={main}
+        id="main-content"
+        tabIndex={-1}
+        aria-hidden={menu.isOpen || undefined}
+        className={cn(
+          'flex min-h-0 w-full min-w-0 flex-1 flex-col pt-14 outline-none md:pt-0',
+          menu.isOpen && 'pointer-events-none select-none md:pointer-events-auto md:select-auto',
+        )}
+      >
         <OfflineNotice />
-        <div ref={page} className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
+        <div
+          ref={page}
+          className={cn(
+            'custom-scrollbar flex-1 overscroll-contain pb-[calc(3.75rem+1px+env(safe-area-inset-bottom))] md:pb-0',
+            menu.isOpen ? 'overflow-hidden md:overflow-y-auto' : 'overflow-y-auto',
+          )}
+        >
           <Suspense fallback={<Loading />}>
             <ConsentGuard><Outlet /></ConsentGuard>
           </Suspense>
         </div>
       </main>
-      <MobileNavigation />
+      <MobileNavigation isMenuOpen={menu.isOpen} onToggleMenu={menu.toggle} menuButton={menu.button} />
+      <MobileNavSheet
+        isOpen={menu.isOpen}
+        onClose={menu.dismiss}
+        onNavigate={afterNavigation}
+        onSearch={openSearch}
+        onInstall={install}
+      />
     </div>
   );
 };

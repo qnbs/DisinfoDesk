@@ -144,14 +144,29 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     expect(screen.queryByText(layout.offline)).toBeNull();
   });
 
-  it('hides the menu of small screens from everybody while it is closed', async () => {
+  it('hides the bottom sheet while closed and exposes a 6th Menu trigger in the bottom bar with no top hamburger', async () => {
     await open(language);
-    const toggle = screen.getByRole('button', { name: layout.openMenu });
+    const bar = within(screen.getByRole('navigation', { name: layout.quickNavigation }));
+    const toggle = bar.getByRole('button', { name: layout.openMenu });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(toggle).toHaveTextContent(nav.short.menu);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Only one Menu trigger exists (the redundant top-right header hamburger is retired).
+    expect(screen.getAllByRole('button', { name: layout.openMenu })).toHaveLength(1);
+
     fireEvent.click(toggle);
-    expect(screen.getByRole('button', { name: layout.closeMenu })).toHaveAttribute('aria-expanded', 'true');
+    const dialog = screen.getByRole('dialog', { name: layout.mainNavigation });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(bar.getByRole('button', { name: layout.closeMenu })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('main', { hidden: true })).toHaveAttribute('aria-hidden', 'true');
+    // Focus moves into the sheet close button when opened.
+    const closeBtn = within(dialog).getByRole('button', { name: language === 'de' ? 'Schließen' : 'Close' });
+    expect(closeBtn).toHaveFocus();
+
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.getByRole('button', { name: layout.openMenu })).toHaveFocus();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(bar.getByRole('button', { name: layout.openMenu })).toHaveFocus();
   });
 
   describe('the menu of small screens', () => {
@@ -159,16 +174,58 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
       await open(language);
       fireEvent.click(screen.getByRole('button', { name: layout.openMenu }));
     });
-    const isClosed = () => expect(screen.getByRole('button', { name: layout.openMenu })).toHaveAttribute('aria-expanded', 'false');
+    const isClosed = () => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('button', { name: layout.openMenu })).toHaveAttribute('aria-expanded', 'false');
+    };
 
-    it('closes after a choice, and the focus moves to the page', async () => {
-      await act(async () => void fireEvent.click(main(language).getByRole('link', { name: nav.archive })));
-      isClosed();
-      expect(screen.getByRole('main')).toHaveFocus();
+    it('exposes every destination grouped by category inside the bottom sheet', () => {
+      const dialog = within(screen.getByRole('dialog', { name: layout.mainNavigation }));
+      for (const { id, pages } of NAV_GROUPS) {
+        const group = dialog.getByRole('group', { name: layout.groups[id] });
+        const links = within(group).getAllByRole('link');
+        expect(links).toHaveLength(pages.length);
+        pages.forEach((page, index) => expect(links[index]).toHaveAccessibleName(nav[page.id]));
+      }
     });
 
-    it('closes when the page changes in another way', async () => {
+    it('closes after a choice inside the bottom sheet, and moves focus to the page', async () => {
+      const dialog = within(screen.getByRole('dialog', { name: layout.mainNavigation }));
+      await act(async () => void fireEvent.click(dialog.getByRole('link', { name: nav.virality })));
+      isClosed();
+      expect(screen.getByRole('main')).toHaveFocus();
+      // Secondary routes highlight the Menu slot in the bottom bar.
+      const bar = within(screen.getByRole('navigation', { name: layout.quickNavigation }));
+      expect(bar.getByRole('button', { name: layout.openMenu }).className).toContain('text-accent-cyan');
+    });
+
+    it('traps Tab focus inside the open bottom sheet and restores focus on backdrop or close click', () => {
+      const dialog = screen.getByRole('dialog', { name: layout.mainNavigation });
+      const focusables = dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+
+      first.focus();
+      fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+      expect(last).toHaveFocus();
+
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(first).toHaveFocus();
+
+      // Stray focus outside the dialog is pulled back inside on Tab
+      document.body.focus();
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(first).toHaveFocus();
+
+      fireEvent.click(screen.getByTestId('mobile-nav-backdrop'));
+      isClosed();
+      expect(screen.getByRole('button', { name: layout.openMenu })).toHaveFocus();
+    });
+
+    it('closes when the page changes in another way and does not reopen when returning', async () => {
       await act(async () => void go('/help'));
+      isClosed();
+      await act(async () => void go('/'));
       isClosed();
     });
 

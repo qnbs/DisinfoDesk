@@ -19,6 +19,7 @@
     "archive": "Archive",
     "authors": "Authors",
     "media": "Media",
-    "generator": "Generator"
+    "generator": "Generator",
+    "menu": "Menu"
   }
 }

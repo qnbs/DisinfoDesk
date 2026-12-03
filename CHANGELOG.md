@@ -34,6 +34,10 @@ packages were checked. Entries describe what a change does for users; purely int
 - The Dashboard places the runtime status summary (`StatusStrip`) directly below the Catalog Globe hero grid and above
   the Command Interface across mobile, tablet, and desktop viewports, keeping the Catalog Globe first in visual and DOM
   reading order while styling the status bar as a compact secondary telemetry strip ([#419]).
+- The mobile bottom bar now uses six equal-width ergonomic slots — preserving Dashboard, Archive (scroll), Authors
+  (feather), Media, and Generator (💀) in order — plus a sixth localized **Menu / Menü** control that opens a
+  thumb-reachable modal bottom sheet exposing every route and group with keyboard focus trapping, Escape/backdrop
+  dismissal, safe-area support, and reduced-motion handling, retiring the redundant top-right hamburger button ([#418]).
 - The Virality Simulator (`/virality`) is remastered around a reliable DPR canvas SEIR engine (`seirEngine.ts`), fixing
   the frozen black OffscreenCanvas bug on slider/pause/mode updates and the initial `R0` formula mismatch (`0.50` →
   `4.10`). It now pairs an honest educational model notice with live SEIR population chips, Network Graph and Contagion
@@ -379,4 +383,5 @@ commits is open ([#293]).
 [#415]: https://github.com/qnbs/DisinfoDesk/pull/415
 [#416]: https://github.com/qnbs/DisinfoDesk/pull/416
 [#417]: https://github.com/qnbs/DisinfoDesk/pull/417
+[#418]: https://github.com/qnbs/DisinfoDesk/pull/418
 [#419]: https://github.com/qnbs/DisinfoDesk/pull/419

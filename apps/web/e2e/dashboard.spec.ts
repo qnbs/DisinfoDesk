@@ -24,7 +24,13 @@ test.describe('Dashboard Status Placement (#383)', () => {
       await expect(statusList).toBeVisible();
       await expect(deckRegion).toBeVisible();
 
-      const overflowX = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      const overflowX = await page.evaluate(() => {
+        const scroller = document.querySelector<HTMLElement>('#main-content .overflow-y-auto');
+        return (
+          document.documentElement.scrollWidth > window.innerWidth ||
+          (scroller !== null && scroller.scrollWidth > scroller.clientWidth)
+        );
+      });
       const globeBox = await globeRegion.boundingBox();
       const statusBox = await statusList.boundingBox();
       const deckBox = await deckRegion.boundingBox();

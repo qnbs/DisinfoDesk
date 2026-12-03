@@ -52,6 +52,20 @@ export function useSearchShortcut(open: () => void): void {
   }, [open]);
 }
 
+const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';
+
+function subscribeToDesktopMedia(listener: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => undefined;
+  const media = window.matchMedia(DESKTOP_MEDIA_QUERY);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
+
+const isDesktopViewport = (): boolean =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(DESKTOP_MEDIA_QUERY).matches
+    : false;
+
 interface Menu {
   isOpen: boolean;
   toggle: () => void;
@@ -63,16 +77,27 @@ interface Menu {
 }
 
 /**
- * A menu that Escape, or any other page, closes. After Escape or explicit dismissal the focus
- * returns to the invoking button, because the sheet is hidden then.
+ * A mobile sheet menu closed by Escape, route changes, or crossing into the desktop breakpoint.
+ * After Escape or explicit dismissal, focus returns to the invoking Menu button.
  */
 export function useMenu(pathname: string): Menu {
   const button = useRef<HTMLButtonElement>(null);
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const isOpen = openAt === pathname;
-  const close = useCallback(() => setOpenAt(null), []);
+  const [open, setOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  const isDesktop = useSyncExternalStore(subscribeToDesktopMedia, isDesktopViewport, () => false);
+
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    if (open) setOpen(false);
+  }
+  if (isDesktop && open) {
+    setOpen(false);
+  }
+
+  const isOpen = open && !isDesktop;
+  const close = useCallback(() => setOpen(false), []);
   const dismiss = useCallback(() => {
-    setOpenAt(null);
+    setOpen(false);
     button.current?.focus();
   }, []);
 
@@ -86,5 +111,5 @@ export function useMenu(pathname: string): Menu {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, dismiss]);
 
-  return { isOpen, toggle: () => setOpenAt(isOpen ? null : pathname), close, dismiss, button };
+  return { isOpen, toggle: () => setOpen((current) => !current), close, dismiss, button };
 }

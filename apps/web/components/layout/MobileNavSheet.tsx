@@ -31,8 +31,12 @@ function trapSheetFocus(container: HTMLElement, event: KeyboardEvent): void {
   const first = items[0];
   const last = items[items.length - 1];
   const active = document.activeElement;
+  const isInside = active instanceof HTMLElement && items.includes(active);
 
-  if (event.shiftKey && active === first) {
+  if (!isInside) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && active === first) {
     event.preventDefault();
     last.focus();
   } else if (!event.shiftKey && active === last) {
@@ -168,7 +172,10 @@ export const MobileNavSheet: React.FC<MobileNavSheetProps> = ({
           {onInstall && (
             <button
               type="button"
-              onClick={onInstall}
+              onClick={() => {
+                onInstall();
+                closeButtonRef.current?.focus();
+              }}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-accent-cyan/35 bg-gradient-to-r from-accent-cyan/15 to-accent-purple/15 px-4 text-xs font-bold tracking-wider text-slate-100 uppercase outline-none transition-colors hover:border-accent-cyan/60 focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
               <Download size={16} aria-hidden="true" className="text-accent-cyan" />

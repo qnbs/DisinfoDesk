@@ -17,21 +17,23 @@ test.describe('Mobile Navigation & Bottom Sheet (#224)', () => {
     const dock = page.getByRole('navigation', { name: /Schnellzugriff|Quick access/i });
     await expect(dock).toBeVisible();
 
-    // 5 primary links + 1 Menu button, zero overflow, >= 44px touch targets
-    const metrics = await dock.evaluate((nav) => {
-      const controls = Array.from(nav.querySelectorAll<HTMLElement>('a, button'));
-      const rects = controls.map((el) => el.getBoundingClientRect());
-      return {
-        count: controls.length,
-        minWidth: Math.min(...rects.map((r) => r.width)),
-        minHeight: Math.min(...rects.map((r) => r.height)),
-        overflowX: document.documentElement.scrollWidth > window.innerWidth,
-      };
-    });
-    expect(metrics.count).toBe(6);
-    expect(metrics.minWidth).toBeGreaterThanOrEqual(48);
-    expect(metrics.minHeight).toBeGreaterThanOrEqual(48);
-    expect(metrics.overflowX).toBe(false);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const metrics = await dock.evaluate((nav) => {
+        const controls = Array.from(nav.querySelectorAll<HTMLElement>('a, button'));
+        const rects = controls.map((el) => el.getBoundingClientRect());
+        return {
+          count: controls.length,
+          minWidth: Math.min(...rects.map((r) => r.width)),
+          minHeight: Math.min(...rects.map((r) => r.height)),
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      expect(metrics.count).toBe(6);
+      expect(metrics.minWidth).toBeGreaterThanOrEqual(48);
+      expect(metrics.minHeight).toBeGreaterThanOrEqual(48);
+      expect(metrics.overflowX).toBe(false);
+    }
 
     // Open thumb-reachable bottom sheet, verify dialog & navigate to a secondary route (Settings)
     const menuTrigger = dock.getByRole('button', { name: /Menü öffnen|Open menu/i });
@@ -47,7 +49,7 @@ test.describe('Mobile Navigation & Bottom Sheet (#224)', () => {
     await expect(sheet).toBeHidden();
     await expect(menuTrigger).toBeFocused();
 
-    // Reopen, navigate to Settings, verify sheet closes and browser Back returns cleanly
+    // Reopen, navigate to Settings, verify sheet closes and browser Back does NOT reopen the sheet
     await menuTrigger.click();
     await expect(sheet).toBeVisible();
     await sheet.getByRole('link', { name: /Einstellungen|Settings/i }).click();
@@ -56,7 +58,15 @@ test.describe('Mobile Navigation & Bottom Sheet (#224)', () => {
 
     await page.goBack();
     await expect(page).toHaveURL(/(#\/?|\/DisinfoDesk\/)$/);
+    await expect(sheet).toBeHidden();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    // Opening the sheet and resizing to desktop closes the sheet and keeps #main-content accessible
+    await menuTrigger.click();
+    await expect(sheet).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect(sheet).toBeHidden();
+    await expect(page.locator('#main-content')).not.toHaveAttribute('aria-hidden', 'true');
   });
 
   test('preserves desktop sidebar and hides mobile bottom dock at 1024px', async ({ page }) => {

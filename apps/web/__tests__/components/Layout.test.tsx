@@ -212,13 +212,20 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
       fireEvent.keyDown(document, { key: 'Tab' });
       expect(first).toHaveFocus();
 
+      // Stray focus outside the dialog is pulled back inside on Tab
+      document.body.focus();
+      fireEvent.keyDown(document, { key: 'Tab' });
+      expect(first).toHaveFocus();
+
       fireEvent.click(screen.getByTestId('mobile-nav-backdrop'));
       isClosed();
       expect(screen.getByRole('button', { name: layout.openMenu })).toHaveFocus();
     });
 
-    it('closes when the page changes in another way', async () => {
+    it('closes when the page changes in another way and does not reopen when returning', async () => {
       await act(async () => void go('/help'));
+      isClosed();
+      await act(async () => void go('/'));
       isClosed();
     });
 

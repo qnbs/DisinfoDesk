@@ -59,12 +59,12 @@ test.describe('Navigation & Shell', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
     await dismissOnboarding(page);
-    const sidebar = page.locator('#nav-sidebar');
-    await expect(sidebar).toBeHidden();
-    await page.locator('button[aria-controls="nav-sidebar"]').click();
-    await expect(sidebar).toBeVisible();
-    await sidebar.locator('a[href$="#/archive"]').click();
-    await expect(sidebar).toBeHidden();
+    const sheet = page.locator('#mobile-nav-sheet');
+    await expect(sheet).toBeHidden();
+    await page.locator('button[aria-controls="mobile-nav-sheet"]').click();
+    await expect(sheet).toBeVisible();
+    await sheet.locator('a[href$="#/archive"]').click();
+    await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/#\/archive$/);
     // Nothing may be wider than the screen.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -126,22 +126,22 @@ test.describe('Chat (DebunkChat)', () => {
   });
 
   test('chat page renders with input field and send button', async ({ page }) => {
-    const input = page.locator('input[type="text"]');
+    const input = page.locator('#main-content input[type="text"]');
     await expect(input).toBeVisible();
-    const sendBtn = page.locator('button').filter({ has: page.locator('svg') }).last();
+    const sendBtn = page.locator('#main-content button').filter({ has: page.locator('svg') }).last();
     await expect(sendBtn).toBeVisible();
   });
 
   test('can type in chat input', async ({ page }) => {
-    const input = page.locator('input[type="text"]');
+    const input = page.locator('#main-content input[type="text"]');
     await input.fill('Was ist die Flache-Erde-Theorie?');
     await expect(input).toHaveValue('Was ist die Flache-Erde-Theorie?');
   });
 
   test('send button is disabled when input is empty', async ({ page }) => {
-    const input = page.locator('input[type="text"]');
+    const input = page.locator('#main-content input[type="text"]');
     await input.fill('');
-    const sendBtn = page.locator('button:has(svg)').filter({ hasText: '' }).last();
+    const sendBtn = page.locator('#main-content button:has(svg)').filter({ hasText: '' }).last();
     await expect(sendBtn).toBeDisabled();
   });
 

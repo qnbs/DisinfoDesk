@@ -3,11 +3,12 @@ import React, {
   useState, useMemo, createContext, useContext
 } from 'react';
 import { useHelpContent, type HelpTab } from './help/useHelpContent';
+import { HelpNavigation } from './help/HelpNavigation';
 
 import { useTranslation } from 'react-i18next';
 import {
-  HelpCircle, Book, ChevronDown, Shield, Activity, Brain, Network, Search,
-  FileText, FileCode, Layers, CheckCircle2, ArrowUpRight, Binary,
+  ChevronDown, Shield, Activity, Brain, Network, Search,
+  Layers, CheckCircle2, ArrowUpRight, Binary,
 } from 'lucide-react';
 import {
   Card, Button, Badge, PageHeader
@@ -31,8 +32,9 @@ const useHelpLogic = () => {
   // Guide State
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
 
-  // Threat Matrix State
+  // Threat Matrix State (supports hover preview + persistent tap/keyboard selection)
   const [hoveredThreat, setHoveredThreat] = useState<string | null>(null);
+  const [selectedThreat, setSelectedThreat] = useState<string | null>(null);
 
   const filteredGlossary = useMemo(() => {
     return data.glossary.filter(item => 
@@ -67,6 +69,8 @@ const useHelpLogic = () => {
     toggleStep,
     hoveredThreat, 
     setHoveredThreat,
+    selectedThreat,
+    setSelectedThreat,
     navigateTo
   };
 };
@@ -91,39 +95,15 @@ const HelpProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
 // --- 4. Sub-Components ---
 
-const HelpNavigation: React.FC = () => {
-  const { activeTab, setActiveTab, data } = useHelp();
-  
-  const tabs: { id: HelpTab; icon: React.ReactNode }[] = [
-    { id: 'GUIDE', icon: <Book size={16} /> },
-    { id: 'DANGER_LEVELS', icon: <Shield size={16} /> },
-    { id: 'GLOSSARY', icon: <FileText size={16} /> },
-    { id: 'DOCS', icon: <FileCode size={16} /> },
-    { id: 'FAQ', icon: <HelpCircle size={16} /> },
-  ];
-
+const ConnectedHelpNavigation: React.FC = () => {
+  const { activeTab, setActiveTab, data, t } = useHelp();
   return (
-    <div className="relative">
-    <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-slate-950 to-transparent pointer-events-none md:hidden z-10" />
-    <div className="flex gap-1 md:gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide border-b border-slate-800/50">
-      {tabs.map(tab => (
-        <button
-          key={tab.id}
-          onClick={() => setActiveTab(tab.id)}
-          className={`
-            flex items-center gap-1.5 md:gap-2 px-2.5 sm:px-3 md:px-5 py-2.5 md:py-3 rounded-t-lg text-[10px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider transition-all whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan relative group shrink-0
-            ${activeTab === tab.id 
-              ? 'bg-slate-900/80 text-accent-cyan border-b-2 border-accent-cyan' 
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/30'}
-          `}
-        >
-          <span className={`relative z-10 ${activeTab === tab.id ? 'scale-110' : ''} transition-transform`}>{tab.icon}</span>
-          <span className="relative z-10 hidden sm:inline">{data.tabs[tab.id]}</span>
-          {activeTab === tab.id && <div className="absolute inset-0 bg-accent-cyan/5 animate-pulse-slow"></div>}
-        </button>
-      ))}
-    </div>
-    </div>
+    <HelpNavigation
+      activeTab={activeTab}
+      labels={data.tabs}
+      tablistLabel={t('help.pageTitle')}
+      onSelect={setActiveTab}
+    />
   );
 };
 
@@ -237,11 +217,13 @@ const GuideView: React.FC = () => {
         {data.guide.steps.map((step) => {
           const isComplete = completedSteps.includes(step.id);
           return (
-            <div 
+            <button 
                 key={step.id} 
+                type="button"
+                aria-pressed={isComplete}
                 onClick={() => toggleStep(step.id)}
                 className={`
-                    relative flex items-center gap-6 p-6 rounded-xl border transition-all duration-300 cursor-pointer group select-none overflow-hidden
+                    relative flex w-full items-center gap-4 sm:gap-6 p-5 sm:p-6 rounded-xl border text-left transition-all duration-300 cursor-pointer group select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan
                     ${isComplete 
                         ? 'bg-green-950/10 border-green-500/30' 
                         : 'bg-slate-900/60 border-slate-800 hover:border-accent-cyan/50 hover:bg-slate-900 hover:shadow-[0_0_20px_rgba(6,182,212,0.1)]'}
@@ -253,11 +235,11 @@ const GuideView: React.FC = () => {
                         ? 'bg-green-500 text-black border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.5)]' 
                         : 'bg-slate-950 border-slate-700 text-slate-400 group-hover:text-accent-cyan group-hover:border-accent-cyan'}
                 `}>
-                    {isComplete ? <CheckCircle2 size={24} /> : step.icon}
+                    {isComplete ? <CheckCircle2 size={24} aria-hidden="true" /> : step.icon}
                 </div>
                 
-                <div className="flex-1 relative z-10">
-                    <h3 className={`text-lg font-bold mb-1 transition-colors ${isComplete ? 'text-green-400 line-through decoration-green-500/50' : 'text-white group-hover:text-accent-cyan'}`}>
+                <div className="flex-1 relative z-10 min-w-0">
+                    <h3 className={`text-base sm:text-lg font-bold mb-1 transition-colors ${isComplete ? 'text-green-400 line-through decoration-green-500/50' : 'text-white group-hover:text-accent-cyan'}`}>
                         {step.title}
                     </h3>
                     <p className={`text-sm leading-relaxed transition-opacity ${isComplete ? 'text-green-400/80' : 'text-slate-400'}`}>
@@ -265,22 +247,22 @@ const GuideView: React.FC = () => {
                     </p>
                 </div>
 
-                <div className={`text-xs font-bold uppercase tracking-widest font-mono ${isComplete ? 'text-green-500' : 'text-slate-400 group-hover:text-slate-400'}`}>
+                <div className={`shrink-0 text-xs font-bold uppercase tracking-widest font-mono ${isComplete ? 'text-green-500' : 'text-slate-400 group-hover:text-slate-400'}`}>
                   {isComplete ? t('help.guide.verified') : `STEP_0${step.id}`}
                 </div>
                 
                 {/* Progress bar line for uncompleted */}
                 {!isComplete && (
-                    <div className="absolute bottom-0 left-0 h-0.5 bg-accent-cyan/50 w-0 group-hover:w-full transition-all duration-700 ease-out"></div>
+                    <div aria-hidden="true" className="absolute bottom-0 left-0 h-0.5 bg-accent-cyan/50 w-0 group-hover:w-full transition-all duration-700 ease-out motion-reduce:transition-none"></div>
                 )}
-            </div>
+            </button>
           )
         })}
       </div>
 
       {allComplete && (
           <div className="text-center p-8 border border-green-500/30 bg-green-500/5 rounded-xl animate-fade-in-up backdrop-blur-sm">
-              <h3 className="text-green-400 font-bold text-lg mb-2 flex items-center justify-center gap-2"><CheckCircle2/> {t('help.guide.trainingComplete')}</h3>
+              <h3 className="text-green-400 font-bold text-lg mb-2 flex items-center justify-center gap-2"><CheckCircle2 aria-hidden="true"/> {t('help.guide.trainingComplete')}</h3>
               <p className="text-slate-400 text-sm font-mono">{t('help.guide.trainingCompleteDesc')}</p>
           </div>
       )}
@@ -289,55 +271,60 @@ const GuideView: React.FC = () => {
 };
 
 const DangerMatrixView: React.FC = () => {
-  const { data, hoveredThreat, setHoveredThreat, t } = useHelp();
-  
-  // Logic to get the description of the currently hovered item (or null)
-  const activeProtocol = hoveredThreat ? data.dangerProtocols[hoveredThreat as keyof typeof data.dangerProtocols] : null;
+  const { data, hoveredThreat, setHoveredThreat, selectedThreat, setSelectedThreat, t } = useHelp();
+  const activeKey = hoveredThreat ?? selectedThreat;
+  const activeProtocol = activeKey ? data.dangerProtocols[activeKey as keyof typeof data.dangerProtocols] : null;
 
   return (
     <div className="space-y-8 animate-fade-in">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {(Object.keys(data.dangerProtocols) as Array<keyof typeof data.dangerProtocols>).map((key) => {
             const info = data.dangerProtocols[key];
-            const isHovered = hoveredThreat === key;
+            const isSelected = selectedThreat === key;
+            const isActive = activeKey === key;
             
             return (
-            <div 
+            <button 
                 key={key} 
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedThreat(isSelected ? null : key)}
                 onMouseEnter={() => setHoveredThreat(key)}
                 onMouseLeave={() => setHoveredThreat(null)}
+                onFocus={() => setHoveredThreat(key)}
+                onBlur={() => setHoveredThreat(null)}
                 className={`
-                    p-6 rounded-xl border transition-all cursor-crosshair relative overflow-hidden group
-                    ${isHovered ? `${info.border} ${info.bg} scale-105 z-10 shadow-2xl` : 'bg-slate-900/50 border-slate-800 hover:border-slate-600'}
+                    p-6 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden group outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan
+                    ${isActive ? `${info.border} ${info.bg} scale-[1.02] z-10 shadow-2xl` : 'bg-slate-900/50 border-slate-800 hover:border-slate-600'}
                 `}
             >
                 <div className={`text-xs font-bold mb-2 uppercase tracking-widest ${info.color} flex items-center gap-2`}>
-                    <Shield size={14} className={isHovered ? 'animate-pulse' : ''} /> {key}
+                    <Shield size={14} aria-hidden="true" className={isActive ? 'animate-pulse motion-reduce:animate-none' : ''} /> {key}
                 </div>
                 <h3 className="text-xl font-black text-white mb-4">{info.label}</h3>
                 <div className={`h-1 w-full rounded-full bg-current opacity-20 ${info.color}`}>
-                    <div className={`h-full bg-current ${isHovered ? 'w-full' : 'w-1/2'} transition-all duration-500`}></div>
+                    <div className={`h-full bg-current ${isActive ? 'w-full' : 'w-1/2'} transition-all duration-500 motion-reduce:transition-none`}></div>
                 </div>
                 
-                {isHovered && <div className="absolute inset-0 bg-white/5 animate-pulse-slow pointer-events-none"></div>}
-            </div>
+                {isActive && <div aria-hidden="true" className="absolute inset-0 bg-white/5 animate-pulse-slow motion-reduce:animate-none pointer-events-none"></div>}
+            </button>
             )
         })}
         </div>
 
         {/* Dynamic Protocol Monitor */}
-        <Card className="min-h-[140px] flex items-center justify-center p-8 border-t-4 transition-all duration-300 relative overflow-hidden bg-slate-950" style={{ borderColor: hoveredThreat ? '#3b82f6' : '#1e293b' }}>
+        <Card className="min-h-[140px] flex items-center justify-center p-8 border-t-4 transition-all duration-300 relative overflow-hidden bg-slate-950" style={{ borderColor: activeKey ? '#3b82f6' : '#1e293b' }}>
             <div className="absolute inset-0 texture-weave opacity-5"></div>
             {activeProtocol ? (
-                <div className="relative z-10 text-center animate-fade-in max-w-2xl">
+                <div role="status" aria-live="polite" className="relative z-10 text-center animate-fade-in max-w-2xl">
                     <div className={`text-xs font-mono uppercase tracking-[0.2em] mb-3 ${activeProtocol.color} border border-current px-2 py-1 inline-block rounded`}>
                       {t('help.protocol.activeProtocol')}: {activeProtocol.protocol}
                     </div>
                     <p className="text-lg text-slate-200 font-medium leading-relaxed">{activeProtocol.desc}</p>
                 </div>
             ) : (
-                <div className="relative z-10 text-slate-400 font-mono text-xs uppercase tracking-widest flex items-center gap-2 animate-pulse">
-                  <Activity size={16} /> {t('help.protocol.awaitingInput')}
+                <div className="relative z-10 text-slate-400 font-mono text-xs uppercase tracking-widest flex items-center gap-2 animate-pulse motion-reduce:animate-none">
+                  <Activity size={16} aria-hidden="true" /> {t('help.protocol.awaitingInput')}
                 </div>
             )}
         </Card>
@@ -353,13 +340,14 @@ const GlossaryView: React.FC = () => {
       <div className="relative max-w-2xl mx-auto group">
         <div className="absolute -inset-0.5 bg-gradient-to-r from-accent-cyan to-accent-purple rounded-xl opacity-30 group-hover:opacity-70 blur transition duration-500"></div>
         <div className="relative">
-            <Search className="absolute left-4 top-3.5 text-slate-400" size={16} />
+            <Search aria-hidden="true" className="absolute left-4 top-3.5 text-slate-400" size={16} />
             <input 
             type="text" 
+            aria-label={t('help.glossary.filterTerminology')}
             placeholder={t('help.glossary.filterTerminology')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 text-white pl-12 pr-4 py-3 rounded-xl focus:outline-none focus:ring-0 transition-all text-sm font-mono shadow-xl placeholder-slate-400"
+            className="w-full bg-slate-950 border border-slate-800 text-white pl-12 pr-4 py-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan transition-all text-sm font-mono shadow-xl placeholder-slate-400"
             />
         </div>
       </div>
@@ -480,11 +468,9 @@ export const Help: React.FC = () => {
             icon={Network}
         />
         
-        <HelpNavigation />
+        <ConnectedHelpNavigation />
         
-        <div className="min-h-[500px]">
-          <ContentSwitcher />
-        </div>
+        <ContentSwitcher />
         
         <div className="mt-16 text-center border-t border-slate-800 pt-8 opacity-50 hover:opacity-100 transition-opacity">
            <p className="text-[10px] text-slate-400 font-mono uppercase tracking-[0.2em]">
@@ -498,14 +484,26 @@ export const Help: React.FC = () => {
 
 const ContentSwitcher: React.FC = () => {
   const { activeTab } = useHelp();
-  switch (activeTab) {
-    case 'GUIDE': return <GuideView />;
-    case 'DANGER_LEVELS': return <DangerMatrixView />;
-    case 'GLOSSARY': return <GlossaryView />;
-    case 'FAQ': return <FAQView />;
-    case 'DOCS': return <DocumentationView />;
-    default: return <GuideView />;
-  }
+  const renderPanel = () => {
+    switch (activeTab) {
+      case 'GUIDE': return <GuideView />;
+      case 'DANGER_LEVELS': return <DangerMatrixView />;
+      case 'GLOSSARY': return <GlossaryView />;
+      case 'FAQ': return <FAQView />;
+      case 'DOCS': return <DocumentationView />;
+      default: return <GuideView />;
+    }
+  };
+  return (
+    <div
+      role="tabpanel"
+      id={`help-panel-${activeTab}`}
+      aria-labelledby={`help-tab-${activeTab}`}
+      className="min-h-[500px]"
+    >
+      {renderPanel()}
+    </div>
+  );
 };
 
 export default Help;

@@ -27,7 +27,7 @@
   },
   "protocol": {
     "activeProtocol": "Active Protocol",
-    "awaitingInput": "Awaiting Input... Hover over a threat level to inspect protocols"
+    "awaitingInput": "Awaiting Input... Select or hover over a threat level to inspect protocols"
   },
   "quote": "\"The truth is rarely pure and never simple.\" — O. Wilde",
   "content": {

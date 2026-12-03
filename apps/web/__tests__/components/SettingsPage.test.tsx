@@ -68,4 +68,15 @@ describe('settings page', () => {
     expect(large).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.style.fontSize).toBe('18px');
   });
+
+  it('exposes pressed state on the interface language selector buttons', () => {
+    fireEvent.click(screen.getByRole('button', { name: en.tabs.INTERFACE }));
+    const deBtn = screen.getByRole('button', { name: new RegExp(en.labels.languageGerman) });
+    const enBtn = screen.getByRole('button', { name: new RegExp(en.labels.languageEnglish) });
+    expect(enBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(deBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(deBtn);
+    expect(store.getState().settings.language).toBe('de');
+    expect(deBtn).toHaveAttribute('aria-pressed', 'true');
+  });
 });

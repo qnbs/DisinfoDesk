@@ -30,6 +30,8 @@ dev-dist
 # Playwright
 /test-results/
 /playwright-report/
+apps/web/test-results/
+apps/web/playwright-report/
 /blob-report/
 /playwright/.cache/
 

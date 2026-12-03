@@ -5,6 +5,7 @@ const externalBaseURL = process.env.E2E_BASE_URL?.replace(/\/*$/, '/');
 
 export default defineConfig({
   testDir: './e2e',
+  outputDir: 'test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

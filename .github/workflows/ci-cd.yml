@@ -40,17 +40,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
 
       - name: Lint codebase
         run: pnpm run lint
@@ -118,11 +109,7 @@ jobs:
 
       # The app expects its base path. Served from the root, nothing of it loads, and Lighthouse measured an empty page.
       - name: Put the Pages build under its base path for Lighthouse
-        run: |
-          mkdir -p apps/web/.lighthouse
-          cp -r apps/web/dist apps/web/.lighthouse/DisinfoDesk
-          base="$(grep -oE '(src|href)="/[^"]+\.js"' apps/web/dist/index.html | head -1)"
-          case "$base" in *'"/DisinfoDesk/'*) ;; *) echo "unexpected base: $base"; exit 1 ;; esac
+        run: node scripts/ci/stage-lighthouse.mjs
 
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
@@ -248,17 +235,11 @@ jobs:
       - name: Verify statuses, MIME types and security headers
         run: scripts/smoke/container-headers.sh http://localhost:8080
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: 'pnpm'
-
-      - name: Install dependencies and browser
-        run: pnpm install --frozen-lockfile && pnpm exec playwright install chromium --with-deps
+      - name: Install Playwright browser
+        run: pnpm exec playwright install chromium --with-deps
 
       - name: Run the app from the container in a browser
         env:

@@ -66,7 +66,7 @@ To inspect the production bundle after the build, run `pnpm run preview`. It ser
 Before pushing:
 
 ```bash
-pnpm run lint && pnpm run typecheck && pnpm run test:ci
+pnpm run ci:local     # lint, typecheck, test:coverage, build, check:bundle, build:root, check:offline
 ```
 
 For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible. Build the production bundle first and
@@ -143,14 +143,15 @@ Workflows under [`.github/workflows/`](.github/workflows/):
 
 | Workflow | Trigger | Role |
 | --- | --- | --- |
-| **`ci-cd.yml`** | `push`/`pull_request` to `main` | Lint (**0 warnings**), **typecheck**, unit tests + coverage, **production build**, Lighthouse, Docker push + Pages deploy on `main`. |
-| **`e2e.yml`** | same | Playwright E2E. |
+| **`ci-cd.yml`** | `push`/`pull_request` to `main` | Lint (**0 warnings**), **typecheck**, unit tests + coverage, **production build**, bundle/offline checks, Lighthouse, PR `docker-smoke`, Docker push + Pages deploy on `main`. |
+| **`e2e.yml`** | same | Playwright E2E; uploads `apps/web/playwright-report/` and (on failure) `apps/web/test-results/`. |
+| **`tauri-smoke.yml`** | same + manual | Linux Tauri build, Rust tests, and desktop WebDriver smoke check. |
 | **CodeQL default setup** | same + weekly | Static analysis for Actions, JS/TS and Rust (extended suite). Configured in repository settings; there is no workflow file. |
 | **`tauri.yml`** | tags `v*` / manual | Desktop builds. |
 | **`pages-retention.yml`** | after each Pages deployment / manual (dry run by default) | Keeps the newest three `github-pages` deployment records. |
 | **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact — see Graphify docs. |
 
-Typecheck in **`ci-cd.yml`** is **blocking** (exit code must be 0).
+Cached CI jobs share [`.github/actions/setup-node-pnpm`](.github/actions/setup-node-pnpm/action.yml). Typecheck and coverage thresholds in **`ci-cd.yml`** are **blocking** (exit code must be 0); use `pnpm run ci:local` to run the local parity gate before pushing.
 
 ---
 

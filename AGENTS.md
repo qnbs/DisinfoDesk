@@ -35,6 +35,8 @@ pnpm run test:ci
 pnpm run build
 ```
 
+Or run the combined local CI parity check (lint, typecheck, coverage, both web builds, bundle budget, and offline checks): `pnpm run ci:local`.
+
 E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 
 ### Changelog

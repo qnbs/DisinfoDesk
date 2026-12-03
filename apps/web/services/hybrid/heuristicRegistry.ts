@@ -130,6 +130,12 @@ function preflightHandler<TInput, TOutput>(
   return null;
 }
 
+function assertNotAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+}
+
 function safeExecuteHandler<TInput, TOutput>(
   taskId: HybridTaskId,
   input: TInput,
@@ -138,12 +144,11 @@ function safeExecuteHandler<TInput, TOutput>(
 ): HybridResultEnvelope<TOutput> {
   try {
     const outcome = handler.execute(input, ctx);
-    if (ctx.signal?.aborted) {
-      throw createAbortError();
-    }
+    assertNotAborted(ctx.signal);
     return buildOutcomeEnvelope<TOutput>(taskId, ctx, handler, outcome);
   } catch (error) {
-    if (ctx.signal?.aborted || isAbortError(error)) {
+    assertNotAborted(ctx.signal);
+    if (isAbortError(error)) {
       throw createAbortError();
     }
     return buildAbstentionEnvelope<TOutput>(

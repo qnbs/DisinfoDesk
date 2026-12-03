@@ -206,7 +206,7 @@ export function parseSearchQuery(rawQuery: string): ParsedSearchQuery {
 
   const phrases: string[] = [];
   const remainder = rawTrimmed.replace(/"([^"]+)"/g, (_, inner: string) => {
-    const normalizedPhrase = normalizeSearchText(inner).replace(/\s+/g, ' ').trim();
+    const normalizedPhrase = normalizeSearchText(inner).replace(TOKEN_SPLIT_PATTERN, ' ').trim();
     if (normalizedPhrase.length >= 2) phrases.push(normalizedPhrase);
     return ' ';
   });
@@ -257,11 +257,12 @@ function indexSingleDocument(doc: RetrievalDocument): IndexedEntry {
   docLength += addWeightedTokens({ freq, text: doc.body, weight: BODY_WEIGHT });
 
   const searchable = `${doc.title} ${doc.subtitle} ${doc.tags.join(' ')} ${doc.aliases.join(' ')} ${doc.body}`;
+  const normalizedSearchable = ` ${normalizeSearchText(searchable).replace(TOKEN_SPLIT_PATTERN, ' ').trim()} `;
   return {
     doc,
     normalizedId: normalizeSearchText(doc.id),
     normalizedTitle: normalizeSearchText(doc.title),
-    normalizedSearchable: normalizeSearchText(searchable),
+    normalizedSearchable,
     weightedTermFreq: freq,
     docLength: Math.max(docLength, 1),
   };
@@ -296,7 +297,7 @@ function scoreEntryBm25Plus(
   parsed: ParsedSearchQuery,
   stats: Bm25CorpusStats,
 ): ScoredMatch {
-  const matchedPhrases = parsed.phrases.filter((phrase) => entry.normalizedSearchable.includes(phrase));
+  const matchedPhrases = parsed.phrases.filter((phrase) => entry.normalizedSearchable.includes(` ${phrase} `));
   if (parsed.phrases.length > 0 && matchedPhrases.length === 0) {
     return { score: 0, matchedTerms: [], matchedPhrases: [] };
   }

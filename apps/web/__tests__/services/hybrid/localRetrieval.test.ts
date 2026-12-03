@@ -66,27 +66,32 @@ describe('hybrid localRetrieval DE/EN BM25+ engine (#434)', () => {
     expect(topEntityIds).toContain(expectedEntityId);
   });
 
-  it('supports quoted exact phrase matching and curated reference provenance without conflating relevance with truth', () => {
+  it('supports quoted exact phrase matching with word boundaries and provenance metadata', () => {
     const index = getCachedRetrievalIndex(makeSnapshot('en'));
     const res = index.search('"Lunar Reconnaissance Orbiter"', { entityTypes: ['reference'] });
+    const [top] = res.hits;
 
     expect(res.abstained).toBe(false);
-    expect(res.hits[0]?.id).toBe('ref:t4:0');
-    expect(res.hits[0]?.entityId).toBe('t4');
-    expect(res.hits[0]?.verificationStatus).toBe('PRIMARY');
-    expect(res.hits[0]?.sourceUrl).toBe('https://svs.gsfc.nasa.gov/10818/');
-    expect(res.hits[0]?.matchedPhrases).toEqual(['lunar reconnaissance orbiter']);
-    expect(res.hits[0]?.excerpt.toLowerCase()).toContain('lunar reconnaissance orbiter');
+    expect(top).toMatchObject({
+      id: 'ref:t4:0',
+      entityId: 't4',
+      verificationStatus: 'PRIMARY',
+      sourceUrl: 'https://svs.gsfc.nasa.gov/10818/',
+      matchedPhrases: ['lunar reconnaissance orbiter'],
+    });
+    expect(top.excerpt.toLowerCase()).toContain('lunar reconnaissance orbiter');
     expect(res.limitations[0]).toMatch(/not a truth or credibility/i);
+  });
 
+  it('indexes reference subtitles and rejects partial-word quoted phrase matches', () => {
+    const index = getCachedRetrievalIndex(makeSnapshot('en'));
     const natureRef = index.search('Nature', { entityTypes: ['reference'] });
     expect(natureRef.abstained).toBe(false);
-    expect(natureRef.hits[0]?.id).toBe('ref:t55:0');
-    expect(natureRef.hits[0]?.entityId).toBe('t55');
+    expect(natureRef.hits[0]).toMatchObject({ id: 'ref:t55:0', entityId: 't55' });
 
-    const missedPhrase = index.search('"definitely never appears anywhere in corpus"');
-    expect(missedPhrase.abstained).toBe(true);
-    expect(missedPhrase.hits).toEqual([]);
+    // Quoted phrase must match whole word boundaries, not inside "Reconnaissance"
+    expect(index.search('"connaiss"', { entityTypes: ['reference'] }).abstained).toBe(true);
+    expect(index.search('"definitely never appears anywhere in corpus"').abstained).toBe(true);
   });
 
   it('invalidates cached index immediately on theory, author, or media content changes', () => {

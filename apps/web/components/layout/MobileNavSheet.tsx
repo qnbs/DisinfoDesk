@@ -32,16 +32,11 @@ function trapSheetFocus(container: HTMLElement, event: KeyboardEvent): void {
   const last = items[items.length - 1];
   const active = document.activeElement;
   const isInside = active instanceof HTMLElement && items.includes(active);
+  const boundary = event.shiftKey ? first : last;
 
-  if (!isInside) {
+  if (!isInside || active === boundary) {
     event.preventDefault();
     (event.shiftKey ? last : first).focus();
-  } else if (event.shiftKey && active === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && active === last) {
-    event.preventDefault();
-    first.focus();
   }
 }
 

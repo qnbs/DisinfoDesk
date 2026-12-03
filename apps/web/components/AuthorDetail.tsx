@@ -118,7 +118,7 @@ const DetailContent: React.FC = () => {
                                     {author.focusAreas.map(area => <Badge key={area} label={area} className="bg-slate-800 border-slate-700 text-slate-400" />)}
                                 </div>
                             </Card>
-                            <Card className="p-6 bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800 flex items-center justify-center">
+                            <Card className="p-6 bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800 flex flex-col" contentClassName="flex flex-1 items-center justify-center">
                                 <Button variant="secondary" size="sm" icon={<Search size={14} />} className="text-xs" onClick={onSearchRelated}>{t('authors.detail.searchDatabaseForAuthor')}</Button>
                             </Card>
                         </div>

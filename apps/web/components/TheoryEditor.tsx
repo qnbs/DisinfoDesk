@@ -344,7 +344,7 @@ const MainInfoForm: React.FC = () => {
     const { formState, handleChange, handleAiEnhance, aiMode, aiAction, t } = useTheoryEditor();
     
     return (
-        <Card className="p-6 space-y-6 bg-slate-900/50 border-slate-800 relative flex flex-col h-full">
+        <Card className="p-6 bg-slate-900/50 border-slate-800 relative flex flex-col h-full" contentClassName="flex flex-1 flex-col space-y-6">
             {aiMode && aiMode !== 'IMAGE' && (
                 <div className="absolute inset-0 bg-slate-950/90 backdrop-blur-sm z-20 flex flex-col items-center justify-center rounded-xl animate-fade-in">
                     <GenerationHUD mode={aiMode} isVisible={true} className="w-3/4 max-w-sm" />

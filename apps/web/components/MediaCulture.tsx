@@ -346,13 +346,13 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
 });
 
 const StatsCard: React.FC<{ label: string, value: string | number, icon: React.ReactNode, color: string }> = ({ label, value, icon, color }) => (
-    <Card className="p-4 flex items-center gap-4 bg-slate-900/50 border-slate-800">
-        <div className={`p-3 rounded-xl bg-slate-900 border border-slate-800 ${color}`}>
+    <Card className="p-4 bg-slate-900/50 border-slate-800" contentClassName="flex items-center gap-3 sm:gap-4 min-w-0">
+        <div className={`shrink-0 p-3 rounded-xl bg-slate-900 border border-slate-800 ${color}`}>
             {icon}
         </div>
-        <div>
-            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">{label}</div>
-            <div className="text-2xl font-black text-white font-display">{value}</div>
+        <div className="min-w-0">
+            <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold truncate">{label}</div>
+            <div className="text-xl sm:text-2xl font-black text-white font-display truncate">{value}</div>
         </div>
     </Card>
 );
@@ -387,7 +387,7 @@ const MediaAnalytics: React.FC = () => {
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="min-h-[400px] flex flex-col">
+                <Card className="min-h-[400px] p-5 flex flex-col" contentClassName="flex flex-1 flex-col">
                     <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
                         <Activity size={16} className="text-accent-cyan" /> {t('mediaPage.charts.fictionReality')}
                     </h3>
@@ -403,7 +403,7 @@ const MediaAnalytics: React.FC = () => {
                     </div>
                 </Card>
 
-                <Card className="min-h-[400px] flex flex-col">
+                <Card className="min-h-[400px] p-5 flex flex-col" contentClassName="flex flex-1 flex-col">
                     <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
                         <PieChart size={16} className="text-accent-purple" /> {t('mediaPage.charts.distribution')}
                     </h3>

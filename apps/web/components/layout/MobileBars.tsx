@@ -9,7 +9,7 @@ const HEADER_BUTTON =
   'flex h-11 w-11 items-center justify-center rounded-xl border border-transparent text-slate-300 outline-none transition-colors hover:border-slate-700/80 hover:bg-slate-900/60 hover:text-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan';
 
 const DOCK_SLOT =
-  'group relative flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-1.5 text-center text-[10px] leading-tight font-medium outline-none transition-colors active:bg-slate-800/50 focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-inset';
+  'group relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0 py-1 text-center text-[9.5px] leading-tight font-medium tracking-[-0.025em] outline-none transition-colors active:bg-slate-800/50 focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-inset min-[360px]:gap-1 min-[360px]:text-[10.5px] min-[360px]:tracking-normal';
 
 interface MobileHeaderProps {
   readonly onSearch: () => void;
@@ -90,8 +90,8 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isMenuOpen, 
               {isActive && <span aria-hidden="true" className="absolute top-0 left-1/2 h-[2px] w-7 -translate-x-1/2 rounded-full bg-accent-cyan shadow-[0_0_10px_rgba(6,182,212,0.75)]" />}
               {NAV_EMOJI[id]
                 ? <span aria-hidden="true" className={cn('inline-block text-[18px] leading-none', ICON_FLOURISH[id])}>{NAV_EMOJI[id]}</span>
-                : <Icon size={19} strokeWidth={isActive ? 2.25 : 1.85} aria-hidden="true" className={cn('shrink-0 transition-transform', isActive && 'drop-shadow-[0_0_6px_rgba(6,182,212,0.75)]')} />}
-              <span className="max-w-full truncate px-0.5 text-inherit">{t(`nav.short.${id}`)}</span>
+                : <Icon size={18} strokeWidth={isActive ? 2.25 : 1.85} aria-hidden="true" className={cn('shrink-0 transition-transform', isActive && 'drop-shadow-[0_0_6px_rgba(6,182,212,0.75)]')} />}
+              <span className="max-w-full truncate text-inherit">{t(`nav.short.${id}`)}</span>
             </>
           )}
         </NavLink>
@@ -107,8 +107,8 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ isMenuOpen, 
         className={cn(DOCK_SLOT, menuActive ? 'text-accent-cyan' : 'text-slate-300 hover:text-white')}
       >
         {menuActive && <span aria-hidden="true" className="absolute top-0 left-1/2 h-[2px] w-7 -translate-x-1/2 rounded-full bg-accent-cyan shadow-[0_0_10px_rgba(6,182,212,0.75)]" />}
-        <MenuIcon size={19} strokeWidth={menuActive ? 2.25 : 1.85} aria-hidden="true" className={cn('shrink-0 transition-transform', menuActive && 'drop-shadow-[0_0_6px_rgba(6,182,212,0.75)]')} />
-        <span aria-hidden="true" className="max-w-full truncate px-0.5 text-inherit">{t('nav.short.menu')}</span>
+        <MenuIcon size={18} strokeWidth={menuActive ? 2.25 : 1.85} aria-hidden="true" className={cn('shrink-0 transition-transform', menuActive && 'drop-shadow-[0_0_6px_rgba(6,182,212,0.75)]')} />
+        <span aria-hidden="true" className="max-w-full truncate text-inherit">{t('nav.short.menu')}</span>
       </button>
     </nav>
   );

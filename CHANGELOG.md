@@ -31,6 +31,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- Debunk-Bot (`/chat`) adds real in-flight stream cancellation (Stop button aborting the active request and cleanly
+  finalizing partial responses), disables `PDF`, `Archive Session`, and `Reset` when empty, displays the active AI
+  provider (`Local` vs. `Cloud`) with a shortcut to Settings, provides three localized research starter prompts and
+  localized German/English follow-up quick-action payloads, adds a Copy action on completed AI responses, and improves
+  keyboard/screen-reader labels and reduced-motion behavior ([#424]).
 - Settings (`/settings`) restores its side-by-side desktop 2-pane control console inside `<Card>` and upgrades category
   navigation to a WAI-ARIA `tablist`/`tab`/`tabpanel` with roving focus and arrow/Home/End keyboard support; Privacy
   (`/privacy`) now renders semantic `<h2>` section headings directly under the page `<h1>` ([#423]).
@@ -399,3 +404,4 @@ commits is open ([#293]).
 [#420]: https://github.com/qnbs/DisinfoDesk/pull/420
 [#422]: https://github.com/qnbs/DisinfoDesk/pull/422
 [#423]: https://github.com/qnbs/DisinfoDesk/pull/423
+[#424]: https://github.com/qnbs/DisinfoDesk/pull/424

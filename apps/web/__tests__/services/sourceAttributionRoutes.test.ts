@@ -27,7 +27,7 @@ vi.mock('@/services/dbService', () => ({
   dbService: { getAnalysis: vi.fn(), saveAnalysis: vi.fn() },
 }));
 
-import { analyzeTheoryRouted } from '@/services/aiOrchestrationService';
+import { analyzeTheoryRouted, storedAnalysis } from '@/services/aiOrchestrationService';
 import { analyzeTheoryWithGemini } from '@/services/geminiService';
 import { callProvider } from '@/services/aiProviderService';
 import { generateChromeBuiltInText } from '@/services/chromeBuiltInService';
@@ -74,15 +74,17 @@ describe.each(modelRoutes)('source attribution via %s', (provider) => {
     expect(result.origin).toMatchObject({ provider, retrieved: false });
   });
 
-  it('reclassifies legacy cached ACADEMIC entries on read', async () => {
+  it('reclassifies legacy ACADEMIC entries in history and keeps them out of fresh results', async () => {
     vi.mocked(dbService.getAnalysis).mockResolvedValue({
       id: theory.id, title: theory.title, timestamp: 1, language: 'en',
       data: { ...theory, sources: [{ title: FABRICATED, sourceType: 'ACADEMIC' }] },
     } as never);
-    const result = await runRoute(provider, payload([]));
-    expect(result.sources).toEqual([
+    const historical = await storedAnalysis(theory.id);
+    expect(historical?.detail.sources).toEqual([
       { title: FABRICATED, sourceType: 'UNKNOWN', provenance: 'SUGGESTED' },
     ]);
+    const result = await runRoute(provider, payload([]));
+    expect(result.sources).toEqual([]);
   });
 });
 
@@ -104,11 +106,13 @@ describe('Gemini grounding', () => {
     expect(result.sources).toEqual([]);
   });
 
-  it('normalizes the cache when the Gemini service is called directly', async () => {
+  it('avoids the legacy cache when the Gemini service is called directly', async () => {
     vi.mocked(dbService.getAnalysis).mockResolvedValue({
       language: 'en', data: { ...theory, sources: [{ title: FABRICATED, sourceType: 'ACADEMIC' }] },
     } as never);
+    generateContent.mockResolvedValue({ text: payload([]) });
     const result = await analyzeTheoryWithGemini(theory, 'en');
-    expect(result.sources[0]?.provenance).toBe('SUGGESTED');
+    expect(result.sources).toEqual([]);
+    expect(dbService.getAnalysis).not.toHaveBeenCalled();
   });
 });

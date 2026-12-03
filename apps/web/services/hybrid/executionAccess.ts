@@ -71,15 +71,16 @@ export function planForTask(task: HybridTaskId, target: ExecutionTarget, hasHeur
   });
 }
 
+const TASKS_WITH_HEURISTICS = new Set<HybridTaskId>(['analyzeTheory', 'debunkChat']);
+
 /** Check the current policy as well as the request's snapshot before opening a transport. */
 export function requireProvider(task: HybridTaskId, target: ExecutionTarget): AbortSignal {
   const signal = executionSignal(target.signal);
   signal.throwIfAborted();
-  const mode = executionMode(target.hybridExecutionMode);
-  if ((activeProvider && activeProvider !== target.provider) ||
-      planForTask(task, { ...target, hybridExecutionMode: mode }, task === 'analyzeTheory' || task === 'debunkChat').primary !== 'provider') {
-    throw new ExecutionUnavailableError(task);
-  }
+  if (activeProvider && activeProvider !== target.provider) throw new ExecutionUnavailableError(task);
+  const hybridExecutionMode = executionMode(target.hybridExecutionMode);
+  const plan = planForTask(task, { ...target, hybridExecutionMode }, TASKS_WITH_HEURISTICS.has(task));
+  if (plan.primary !== 'provider') throw new ExecutionUnavailableError(task);
   return signal;
 }
 

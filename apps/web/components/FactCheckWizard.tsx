@@ -201,7 +201,8 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const buildReport = useCallback((): FactCheckReport | null => {
     if (!analysis || !selectedTheory) return null;
-    const metadata = buildTheoryReportMetadata(analysis.origin, notes);
+    const metadata = buildTheoryReportMetadata(analysis.origin, notes, analysis.execution);
+    const deterministic = analysis.execution?.actualEngine === 'deterministic-heuristic';
     return {
       generatedAt: new Date().toISOString(),
       reportType: 'THEORY',
@@ -211,7 +212,7 @@ const useWizardLogic = (): FactCheckContextValue => {
       summary: analysis.fullDescription,
       findings: analysisFindings(analysis, t),
       references: toReportReferences(analysis.sources),
-      disclaimer: t('factCheck.reportDisclaimer'),
+      disclaimer: t(deterministic ? 'services.hybrid.disclosureNotice' : 'factCheck.reportDisclaimer'),
       ...(metadata ? { metadata } : {}),
     };
   }, [analysis, selectedTheory, notes, language, t]);
@@ -251,11 +252,13 @@ const useWizardLogic = (): FactCheckContextValue => {
     try {
       const id = `fc_${selectedTheory.id}_${Date.now()}`;
       const trimmedNotes = notes.trim();
+      const { execution, ...detail } = analysis;
       await dbService.saveAnalysis({
         id,
         title: selectedTheory.title,
         timestamp: Date.now(),
-        data: analysis,
+        data: detail,
+        execution,
         language,
         ...(trimmedNotes ? { notes: trimmedNotes } : {}),
       });

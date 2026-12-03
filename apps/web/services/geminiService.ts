@@ -342,7 +342,8 @@ export const connectLiveSession = async (
       reject(signal.reason);
     };
     const send = (payload: unknown) => {
-      if (!closed && !signal.aborted && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
+      if (closed || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify(payload));
     };
     const timeout = setTimeout(fail, 15000);
     signal.addEventListener('abort', abort, { once: true });

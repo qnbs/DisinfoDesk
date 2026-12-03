@@ -262,7 +262,7 @@ export class DatabaseService extends DatabaseServiceCore {
   // === CONVENIENCE METHODS ===
 
   async saveAnalysis(item: StoredAnalysis, signal?: AbortSignal): Promise<void> {
-    return this.put('analyses', item, signal);
+    return signal ? this.put('analyses', item, signal) : this.put('analyses', item);
   }
 
   async getAnalysis(id: string): Promise<StoredAnalysis | undefined> {
@@ -270,7 +270,7 @@ export class DatabaseService extends DatabaseServiceCore {
   }
 
   async saveMediaAnalysis(item: StoredMediaAnalysis, signal?: AbortSignal): Promise<void> {
-    return this.put('media_analyses', item, signal);
+    return signal ? this.put('media_analyses', item, signal) : this.put('media_analyses', item);
   }
 
   async getMediaAnalysis(id: string): Promise<StoredMediaAnalysis | undefined> {

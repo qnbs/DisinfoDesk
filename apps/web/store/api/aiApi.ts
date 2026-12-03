@@ -67,13 +67,13 @@ export const aiApi = createApi({
       queryFn: async (args: AnalyzeTheoryArgs, api) => {
         const signal = executionSignal(api.signal);
         try {
-          const [{ analyzeTheoryRouted }, { sanitizeAIOutput }] = await loadAiRuntime();
-          const data = await analyzeTheoryRouted(
+          const [{ analyzeTheoryRecord }, { sanitizeAIOutput }] = await loadAiRuntime();
+          const { detail, execution } = await analyzeTheoryRecord(
             args.theory,
             args.language,
             { ...toOrchestrationConfig(args), signal }
           );
-          return { data: sanitizeTheoryDetail(data, sanitizeAIOutput) };
+          return { data: { ...sanitizeTheoryDetail(detail, sanitizeAIOutput), execution } };
         } catch (error) {
           return mapAiError(error);
         }

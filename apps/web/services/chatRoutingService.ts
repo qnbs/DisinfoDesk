@@ -66,6 +66,7 @@ async function* streamOfflineCatalogAssistant(params: {
   recentUserTurns?: readonly string[];
   theories?: readonly Theory[];
 }): AsyncGenerator<string> {
+  resetChatSession();
   const [{ streamOfflineAssistantResponse }, { AUTHORS_FULL }, { MEDIA_ITEMS }, { getStaticTheories }] =
     await Promise.all([
       import('./hybrid/offlineAssistant'),

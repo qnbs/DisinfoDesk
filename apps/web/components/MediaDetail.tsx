@@ -215,7 +215,8 @@ const MediaDetailHero: React.FC = () => {
 };
 
 const MediaDetailAnalysis: React.FC = () => {
-    const { analysis, loading, analysisAvailable, createAnalysis, t } = useMediaDetail();
+    const { item, analysis, loading, analysisAvailable, createAnalysis, t } = useMediaDetail();
+    if (!item) return null;
 
     if (loading) {
         return (

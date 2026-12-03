@@ -12,7 +12,7 @@ import type {
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
 import { translate } from '../i18n/translate';
-import { combineSignals, executionMode, requireProvider } from './hybrid/executionAccess';
+import { combineSignals, executionMode, executionSignal, requireProvider } from './hybrid/executionAccess';
 import { chatInstruction, chatMessage } from './prompts';
 
 export type ChromeModelId = 'chrome-gemini-nano' | 'chrome-gemini-nano-multilingual';
@@ -33,7 +33,8 @@ export interface ChromeDownloadProgress {
 type ProgressListener = (progress: ChromeDownloadProgress) => void;
 
 let activeSession: LanguageModelSession | null = null;
-let activeSessionModel: ChromeModelId | null = null;
+let activeSessionKey: string | null = null;
+let detachSessionPolicy: (() => void) | undefined;
 const progressListeners = new Set<ProgressListener>();
 
 export function subscribeChromeDownloadProgress(listener: ProgressListener): () => void {
@@ -127,6 +128,40 @@ export async function testChromeBuiltInConnection(
   }
 }
 
+async function initializeChromeSession(
+  lm: LanguageModelStatic,
+  options: ReturnType<typeof availabilityOptions>,
+  requestSignal: AbortSignal,
+): Promise<LanguageModelSession> {
+  // Chrome binds create()'s signal to the lifetime of the resulting session. The
+  // request can cancel initialization, and only the session owner can destroy it after setup.
+  const setup = new AbortController();
+  const cancelSetup = () => setup.abort(requestSignal.reason);
+  requestSignal.throwIfAborted();
+  requestSignal.addEventListener('abort', cancelSetup, { once: true });
+  try {
+    return await lm.create({
+      ...options,
+      signal: setup.signal,
+      temperature: 0.7,
+      topK: 40,
+      monitor(monitor) {
+        monitor.addEventListener('downloadprogress', (event) => {
+          const { loaded, total } = event;
+          const percent = Math.round((total ? loaded / total : loaded) * 100);
+          notifyProgress({ loaded, total: total ?? null, percent: Number.isFinite(percent) ? percent : null });
+        });
+      },
+    });
+  } finally {
+    requestSignal.removeEventListener('abort', cancelSetup);
+  }
+}
+
+function cachedChromeSession(key: string): LanguageModelSession | null {
+  return activeSessionKey === key ? activeSession : null;
+}
+
 async function createChromeSession(
   language: Language,
   modelId: ChromeModelId,
@@ -134,66 +169,48 @@ async function createChromeSession(
   allowDownload = false,
 ): Promise<LanguageModelSession> {
   const lm = getLanguageModel();
-  if (!lm) {
-    throw new Error('CHROME_AI_UNSUPPORTED: LanguageModel API is not available in this browser.');
-  }
+  if (!lm) throw new Error('CHROME_AI_UNSUPPORTED: LanguageModel API is not available in this browser.');
+  const key = `${language}:${modelId}`;
+  const cached = cachedChromeSession(key);
+  if (cached) return cached;
 
-  if (activeSession && activeSessionModel === modelId) {
-    return activeSession;
-  }
-
-  if (activeSession) {
-    activeSession.destroy();
-    activeSession = null;
-    activeSessionModel = null;
-  }
-
-  const availability = await lm.availability(availabilityOptions(language, modelId));
+  const options = availabilityOptions(language, modelId);
+  const availability = await lm.availability(options);
   signal.throwIfAborted();
-  const mode = executionMode();
-  if (availability !== 'available' && (!allowDownload || !['selected-provider', 'opt-in-hybrid'].includes(mode))) {
-    throw new Error('MODEL_UNAVAILABLE');
-  }
+  const canDownload = allowDownload && ['selected-provider', 'opt-in-hybrid'].includes(executionMode());
+  if (availability !== 'available' && !canDownload) throw new Error('MODEL_UNAVAILABLE');
   checkRateLimit('chrome');
-
-  const session = await lm.create({
-    signal,
-    expectedInputs: availabilityOptions(language, modelId).expectedInputs,
-    expectedOutputs: availabilityOptions(language, modelId).expectedOutputs,
-    temperature: 0.7,
-    topK: 40,
-    monitor(monitor) {
-      monitor.addEventListener('downloadprogress', (e) => {
-        const percent =
-          e.total && e.total > 0 ? Math.round((e.loaded / e.total) * 100) : Math.round(e.loaded * 100);
-        notifyProgress({
-          loaded: e.loaded,
-          total: e.total ?? null,
-          percent: Number.isFinite(percent) ? percent : null,
-        });
-      });
-    },
-  });
-
+  const session = await initializeChromeSession(lm, options, signal);
   if (signal.aborted) {
     session.destroy();
     signal.throwIfAborted();
   }
+
+  const concurrent = cachedChromeSession(key);
+  if (concurrent) {
+    session.destroy();
+    return concurrent;
+  }
+  resetChromeSession();
   activeSession = session;
-  activeSessionModel = modelId;
+  activeSessionKey = key;
+  const policySignal = executionSignal();
+  policySignal.addEventListener('abort', resetChromeSession, { once: true });
+  detachSessionPolicy = () => policySignal.removeEventListener('abort', resetChromeSession);
   return session;
 }
 
 export function resetChromeSession(): void {
-  if (activeSession) {
-    try {
-      activeSession.destroy();
-    } catch {
-      /* ignore */
-    }
-  }
+  detachSessionPolicy?.();
+  detachSessionPolicy = undefined;
+  const session = activeSession;
   activeSession = null;
-  activeSessionModel = null;
+  activeSessionKey = null;
+  try {
+    session?.destroy();
+  } catch {
+    // Chrome may have already disposed of an unavailable model.
+  }
 }
 
 function buildConversationPrompt(

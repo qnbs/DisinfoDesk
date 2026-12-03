@@ -23,8 +23,6 @@
       "desc": "Language."
     },
     "neural": {
-    "discoverModels": "Request available models from provider",
-    "discoveryUnavailable": "The provider did not return a model list.",
       "title": "Neural Configuration",
       "desc": "Provider, model and key."
     },
@@ -141,6 +139,8 @@
     }
   },
   "neural": {
+    "discoverModels": "Request available models from provider",
+    "discoveryUnavailable": "The provider did not return a model list.",
     "noApiKey": "No API Key",
     "modelReplaced": "The model {{from}} is no longer offered by its provider and was replaced by {{to}}.",
     "price": "${{input}} input, ${{output}} output per million tokens (as of {{date}})",

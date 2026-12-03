@@ -23,8 +23,6 @@
       "desc": "Sprache für Interface und KI."
     },
     "neural": {
-    "discoverModels": "Verfügbare Modelle beim Anbieter abfragen",
-    "discoveryUnavailable": "Der Anbieter hat keine Modellliste geliefert.",
       "title": "Neurale Konfiguration",
       "desc": "Anbieter, Modell und Schlüssel."
     },
@@ -141,6 +139,8 @@
     }
   },
   "neural": {
+    "discoverModels": "Verfügbare Modelle beim Anbieter abfragen",
+    "discoveryUnavailable": "Der Anbieter hat keine Modellliste geliefert.",
     "noApiKey": "Kein API-Key",
     "modelReplaced": "Das Modell {{from}} wird vom Anbieter nicht mehr angeboten und wurde durch {{to}} ersetzt.",
     "price": "{{input}} $ Eingabe, {{output}} $ Ausgabe je Million Token (Stand {{date}})",

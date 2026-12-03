@@ -102,11 +102,18 @@ export const formatFactCheckMarkdown = (report: FactCheckReport): string => {
   ];
 
   const meta = report.metadata;
-  if (meta && typeof meta.provider === 'string' && meta.provider.trim()) {
-    lines.push(`- **Provider:** ${meta.provider.trim()}`);
-  }
-  if (meta && typeof meta.model === 'string' && meta.model.trim()) {
-    lines.push(`- **Model:** ${meta.model.trim()}`);
+  const provenanceFields = {
+    provider: 'Provider',
+    model: 'Model',
+    actualEngine: 'Execution Engine',
+    executionMode: 'Execution Mode',
+    modelOrRuleVersion: 'Model or Rule Version',
+    retrievalMode: 'Retrieval Mode',
+    analysisId: 'Analysis ID',
+  };
+  for (const [key, label] of Object.entries(provenanceFields)) {
+    const value = meta?.[key];
+    if (typeof value === 'string' && value.trim()) lines.push(`- **${label}:** ${escapeMarkdownText(value)}`);
   }
 
   if (report.summary?.trim()) {

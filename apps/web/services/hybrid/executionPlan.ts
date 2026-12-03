@@ -18,7 +18,8 @@ export function parseOllamaEndpoint(endpoint?: string): URL | null {
   if (!/^https?:\/\/[^/\\]/i.test(value) || /[\s\\?#]/.test(value)) return null;
   try {
     const parsed = new URL(value);
-    if (parsed.username || parsed.password || parsed.port === '0' || value.split('/')[2].includes('@')) return null;
+    if (value.split('/')[2].includes('@')) return null;
+    if (parsed.port === '0') return null;
     parsed.pathname = parsed.pathname.replace(/\/+$/, '');
     return parsed;
   } catch {
@@ -118,37 +119,45 @@ function planBlockedOffDevice(requestedEngine: HybridEngineKind, hasHeuristic: b
   };
 }
 
+function isUnverifiedOllama({ provider, taskId, model }: ResolveExecutionPlanParams): boolean {
+  if (provider !== 'ollama') return false;
+  // Loopback proves the first hop only. Ollama can forward locally named models to the cloud.
+  return Boolean(taskId) || /(?:[-:]cloud)(?:$|[-:])/i.test(model ?? '');
+}
+
+function allowsTask({ provider, endpoint, taskId }: ResolveExecutionPlanParams): boolean {
+  if (provider === 'ollama' && !parseOllamaEndpoint(endpoint)) return false;
+  return !taskId || providerCapability(provider, endpoint).supportedTasks.includes(taskId);
+}
+
+function planUnsupported(mode: HybridExecutionMode, requestedEngine: HybridEngineKind, hasHeuristic: boolean): ExecutionPlan {
+  return {
+    primary: hasHeuristic && mode !== 'selected-provider' ? 'heuristic' : 'abstain',
+    requestedEngine,
+    allowHeuristicFallback: false,
+    preferredTier: 'advanced',
+    policyReason: 'unsupported',
+  };
+}
+
 export function resolveExecutionPlan(params: ResolveExecutionPlanParams): ExecutionPlan {
-  const { taskId, model, mode, provider, hasHeuristic, endpoint, endpointLocality } = params;
+  const { mode, provider, hasHeuristic, endpoint, endpointLocality } = params;
   const requestedEngine = classifyEngineKind(provider);
-  // Loopback proves the first hop only. Ollama can forward inference from the daemon,
-  // including when a locally named model points to a remote model.
-  const unverifiedDaemon = Boolean(taskId && provider === 'ollama');
-  const cloudModel = provider === 'ollama' && /(?:[-:]cloud)(?:$|[-:])/i.test(model ?? '');
-  const offDevice = unverifiedDaemon || cloudModel || isOffDeviceTarget(provider, endpoint, endpointLocality);
+  const offDevice = isUnverifiedOllama(params) || isOffDeviceTarget(provider, endpoint, endpointLocality);
 
   if (mode === 'heuristics-only') return planHeuristicsOnly(hasHeuristic);
   if (mode === 'local-only' && offDevice) return planBlockedOffDevice(requestedEngine, hasHeuristic);
-
-  if ((taskId && !providerCapability(provider, endpoint).supportedTasks.includes(taskId)) ||
-      (provider === 'ollama' && !parseOllamaEndpoint(endpoint))) {
-    return {
-      primary: hasHeuristic && mode !== 'selected-provider' ? 'heuristic' : 'abstain',
-      requestedEngine,
-      allowHeuristicFallback: false,
-      preferredTier: 'advanced',
-      policyReason: 'unsupported',
-    };
-  }
-
+  if (!allowsTask(params)) return planUnsupported(mode, requestedEngine, hasHeuristic);
   if (mode === 'eco') return planEco(requestedEngine, hasHeuristic, offDevice);
   return {
     primary: 'provider',
     requestedEngine,
-    allowHeuristicFallback: (mode === 'opt-in-hybrid' || mode === 'local-only') && hasHeuristic,
+    allowHeuristicFallback: hasHeuristic && FALLBACK_PROVIDER_MODES.has(mode),
     preferredTier: 'advanced',
   };
 }
+
+const FALLBACK_PROVIDER_MODES = new Set<HybridExecutionMode>(['opt-in-hybrid', 'local-only']);
 
 const TEXT_TASKS: readonly HybridTaskId[] = ['analyzeTheory', 'debunkChat', 'enhanceTheory', 'generateSatire'];
 const GEMINI_TASKS: readonly HybridTaskId[] = [...TEXT_TASKS, 'analyzeMedia', 'generateImage', 'liveAudioSession'];

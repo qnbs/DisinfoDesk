@@ -96,6 +96,8 @@ function hasSupportingReferences(hits: readonly RetrievalHit[], snapshot: Corpus
 
 const REFERENTIAL = /\b(?:its|their|that theory|this claim|about it|about that|dessen|deren|dazu|darüber|diese theorie|diese behauptung)\b/iu;
 
+const GENERIC_EVIDENCE_REQUEST = /^(?:what (?:evidence|proof|sources) (?:is|are) there|which sources are there|welche (?:belege|nachweise|quellen) gibt es|was gibt es für belege)[?! .]*$/iu;
+
 function mentionedTheories(text: string, snapshot: CorpusSnapshot) {
   const words = ` ${text.toLocaleLowerCase().replace(/[^\p{L}\p{N}-]+/gu, ' ')} `;
   return snapshot.theories.filter(({ id, title }) => [id, title].some((value) => {
@@ -106,13 +108,17 @@ function mentionedTheories(text: string, snapshot: CorpusSnapshot) {
 
 function resolveAssistantContext(input: OfflineAssistantInput): string | null | undefined {
   const { message, snapshot } = input;
-  if (!REFERENTIAL.test(message) || mentionedTheories(message, snapshot).length) return undefined;
+  const activeTheory = snapshot.theories.find(({ id }) => id === input.contextId);
+  if (!REFERENTIAL.test(message)) {
+    return GENERIC_EVIDENCE_REQUEST.test(message.trim()) ? activeTheory?.title : undefined;
+  }
+  if (mentionedTheories(message, snapshot).length) return undefined;
   for (const turn of (input.recentUserTurns ?? []).slice(-3).reverse()) {
     const matches = mentionedTheories(turn.slice(0, 500), snapshot);
     if (matches.length) return matches.length === 1 ? matches[0].title : null;
     if (!REFERENTIAL.test(turn.slice(0, 500))) break;
   }
-  return snapshot.theories.find(({ id }) => id === input.contextId)?.title ?? null;
+  return activeTheory?.title ?? null;
 }
 
 /** Compose a deterministic, evidence-grounded bilingual research brief from local catalog records (#436). */

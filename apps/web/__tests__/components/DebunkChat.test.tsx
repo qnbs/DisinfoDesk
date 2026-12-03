@@ -135,6 +135,34 @@ describe('DebunkChat (#378)', () => {
     expect(connectLiveSession).not.toHaveBeenCalled();
   });
 
+  it('keeps roles aligned and removes partial provider output when settings cancel the stream', async () => {
+    let release!: () => void;
+    vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () {
+      yield 'Partial cloud output';
+      await new Promise<void>((resolve) => { release = resolve; });
+      yield 'Late cloud output';
+    });
+    vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () { yield 'New response'; });
+    const { store } = await renderChat('en');
+    const send = (text: string) => {
+      fireEvent.change(screen.getByPlaceholderText(enChat.placeholder), { target: { value: text } });
+      fireEvent.click(screen.getByRole('button', { name: enChat.send }));
+    };
+    send('First question');
+    await screen.findByText('Partial cloud output');
+    await act(async () => {
+      store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'local-only' }));
+      updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'local-only' });
+      release();
+    });
+    expect(store.getState().ui.chat.messages).toMatchObject([
+      { role: 'user', text: 'First question' }, { role: 'model', text: enChat.stoppedNote, isStreaming: false },
+    ]);
+    send('Second question');
+    await screen.findByText('New response');
+    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[0]).toEqual(['First question', enChat.stoppedNote]);
+  });
+
   it('aborts an in-flight stream via the Stop button, appends the stopped note to partial output, and cleanly exits loading state', async () => {
     let capturedSignal: AbortSignal | undefined;
     let releaseStream: (() => void) | undefined;

@@ -7,7 +7,7 @@ import { streamRoutedChat } from '@/services/chatRoutingService';
 import { updateExecutionSettings } from '@/services/hybrid/executionAccess';
 import type { StoredAnalysis } from '@/types';
 
-const sdk = vi.hoisted(() => ({ generate: vi.fn() }));
+const sdk = vi.hoisted(() => ({ generate: vi.fn(), createChat: vi.fn() }));
 const analyses = vi.hoisted(() => new Map<string, StoredAnalysis>());
 vi.mock('@/services/dbService', () => ({
   dbService: {
@@ -22,6 +22,7 @@ vi.mock('@google/genai', async (importOriginal) => ({
   ...await importOriginal<typeof import('@google/genai')>(),
   GoogleGenAI: class {
     models = { generateContent: sdk.generate };
+    chats = { create: sdk.createChat };
   },
 }));
 
@@ -29,13 +30,14 @@ afterEach(() => {
   updateExecutionSettings(DEFAULT_SETTINGS);
   vi.restoreAllMocks();
   sdk.generate.mockReset();
+  sdk.createChat.mockReset();
   analyses.clear();
   vi.unstubAllGlobals();
 });
 
 describe('hybrid orchestration & chat routing integration (#435, #436, #437)', () => {
   it('runs analyzeTheoryRouted in heuristics-only mode with ZERO fetch calls and CURATED/NOTICE provenance', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
     const t4 = THEORIES_EN_FULL.find((t) => t.id === 't4');
     if (!t4) throw new Error('Missing t4');
 
@@ -60,7 +62,7 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
   });
 
   it('blocks LAN/remote Ollama endpoints in local-only mode without transmitting off-device', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
     const t8 = THEORIES_EN_FULL.find((t) => t.id === 't8');
     if (!t8) throw new Error('Missing t8');
 
@@ -78,7 +80,7 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
   });
 
   it('streams offline Debunk-Bot research brief in heuristics-only mode with ZERO network calls', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
     let output = '';
 
     for await (const chunk of streamRoutedChat(
@@ -123,7 +125,7 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
   });
 
   it('includes user-created theories passed via config.theories in offline Debunk-Bot retrieval', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
     let output = '';
 
     for await (const chunk of streamRoutedChat(
@@ -176,6 +178,31 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
     })) output += chunk;
     expect(output).toContain('Which catalog entry or claim');
     expect(output).not.toContain('/archive/');
+  });
+
+  it.each([['en', 'What evidence is there?'], ['de', 'Welche Belege gibt es?']] as const)(
+    'uses the active catalog entry for a generic evidence question in %s', async (language, message) => {
+      let output = '';
+      for await (const chunk of streamRoutedChat([], message, language, {
+        provider: 'gemini', hybridExecutionMode: 'heuristics-only', offlineContextId: 't42',
+      })) output += chunk;
+      expect(output).toContain('/archive/t42');
+    },
+  );
+
+  it('rebuilds the selected Gemini session from displayed history after an offline answer', async () => {
+    const { secureApiKeyService } = await import('@/services/secureApiKeyService');
+    vi.spyOn(secureApiKeyService, 'getApiKey').mockResolvedValue(`AIza${'x'.repeat(35)}`);
+    sdk.createChat.mockReturnValue({ sendMessageStream: async () => [{ text: 'Model reply' }] });
+    for await (const _ of streamRoutedChat([], 'First question', 'en', { provider: 'gemini' })) void _;
+    for await (const _ of streamRoutedChat([], 'Area 51', 'en', {
+      provider: 'gemini', hybridExecutionMode: 'heuristics-only',
+    })) void _;
+    for await (const _ of streamRoutedChat(['First question', 'Model reply', 'Area 51', 'Local reply'], 'Next', 'en', {
+      provider: 'gemini',
+    })) void _;
+    expect(sdk.createChat).toHaveBeenCalledTimes(2);
+    expect(sdk.createChat.mock.lastCall?.[0].history.at(-1)).toEqual({ role: 'model', parts: [{ text: 'Local reply' }] });
   });
 
   it('does not append an offline brief after a provider stream has already yielded partial chunks', async () => {
@@ -262,6 +289,23 @@ describe('app-wide execution policy', () => {
     expect(prompt).toHaveBeenCalledOnce();
   });
 
+  it('keeps an initialized Chrome session usable after its first caller is cancelled', async () => {
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, aiProvider: 'chrome', hybridExecutionMode: 'local-only' });
+    const controller = new AbortController();
+    const destroy = vi.fn();
+    const prompt = vi.fn().mockResolvedValue('On-device revision');
+    const create = vi.fn().mockResolvedValue({ prompt, destroy });
+    vi.stubGlobal('LanguageModel', { availability: vi.fn().mockResolvedValue('available'), create });
+    const config = { provider: 'chrome', hybridExecutionMode: 'local-only' } as const;
+    await orchestration.enhanceTheoryContentRouted('Title', 'Draft', 'EXPAND', 'en', { ...config, signal: controller.signal });
+    controller.abort();
+    expect(create.mock.lastCall?.[0].signal.aborted).toBe(false);
+    await expect(orchestration.enhanceTheoryContentRouted('Title', 'Draft', 'EXPAND', 'en', config)).resolves.toBe('On-device revision');
+    expect(create).toHaveBeenCalledOnce();
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'heuristics-only' });
+    expect(destroy).toHaveBeenCalledOnce();
+  });
+
   it('invalidates an in-flight Gemini analysis before a late result can be saved', async () => {
     const { secureApiKeyService } = await import('@/services/secureApiKeyService');
     const { dbService } = await import('@/services/dbService');
@@ -328,6 +372,24 @@ describe('app-wide execution policy', () => {
     expect(second.fullDescription).toContain('Newer result');
     expect((await storedAnalysis(theory.id))?.detail).toEqual(second);
     expect(save).toHaveBeenCalledOnce();
+  });
+
+  it('allows a cache read without cancelling an already running refresh', async () => {
+    const { secureApiKeyService } = await import('@/services/secureApiKeyService');
+    vi.spyOn(secureApiKeyService, 'getApiKey').mockResolvedValue(`AIza${'x'.repeat(35)}`);
+    const theory = THEORIES_EN_FULL[0];
+    const config = { provider: 'gemini' } as const;
+    let finish!: (value: unknown) => void;
+    sdk.generate
+      .mockResolvedValueOnce({ text: '{"fullDescription":"Original analysis"}' })
+      .mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    const original = await analyzeTheoryRouted(theory, 'en', config);
+    const refresh = analyzeTheoryRouted(theory, 'en', { ...config, forceRefresh: true });
+    await vi.waitFor(() => expect(sdk.generate).toHaveBeenCalledTimes(2));
+    expect(await analyzeTheoryRouted(theory, 'en', config)).toEqual(original);
+    expect(sdk.generate.mock.lastCall?.[0].config.abortSignal.aborted).toBe(false);
+    finish({ text: '{"fullDescription":"Refreshed analysis"}' });
+    expect((await refresh).fullDescription).toContain('Refreshed analysis');
   });
 
   it.each([false, true])('closes the live socket on mode change (setup confirmed: %s)', async (confirmed) => {

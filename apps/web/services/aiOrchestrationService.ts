@@ -192,13 +192,12 @@ export async function analyzeTheoryRecord(
   const hybridExecutionMode = executionMode(config.hybridExecutionMode);
   const cacheKey = analysisRequestKey(theory, language, { ...config, hybridExecutionMode });
   const plan = planForTask('analyzeTheory', { ...config, hybridExecutionMode }, true);
-  const callerSignal = executionSignal(config.signal);
-  callerSignal.throwIfAborted();
   const request = new AbortController();
-  const signal = combineSignals([request.signal, callerSignal]);
-  activeAnalyses.get(theory.id)?.abort();
-  activeAnalyses.set(theory.id, request);
+  const signals = [request.signal, executionSignal()];
+  if (config.signal) signals.push(config.signal);
+  const signal = combineSignals(signals);
   try {
+    signal.throwIfAborted();
     if (!config.forceRefresh && plan.primary !== 'abstain') {
       const stored = await storedAnalysis(theory.id).catch(() => null);
       signal.throwIfAborted();
@@ -209,6 +208,8 @@ export async function analyzeTheoryRecord(
       }
     }
 
+    activeAnalyses.get(theory.id)?.abort();
+    activeAnalyses.set(theory.id, request);
     const envelope = await runAnalysis(theory, language, { ...config, hybridExecutionMode, signal });
     const detail = await analysisDetail(envelope, theory, language);
     signal.throwIfAborted();
@@ -225,6 +226,7 @@ export async function analyzeTheoryRecord(
     return { detail, language, execution };
   } finally {
     if (activeAnalyses.get(theory.id) === request) activeAnalyses.delete(theory.id);
+    request.abort();
   }
 }
 

@@ -223,6 +223,37 @@ describe('FactCheckWizard (#380)', () => {
     expect(saveBtn.disabled).toBe(false);
   });
 
+  it('discloses the deterministic engine and carries it into JSON, Markdown, and the saved record', async () => {
+    const first = getStaticTheories('en')[0];
+    const execution = {
+      analysisId: 'local-assessment', actualEngine: 'deterministic-heuristic', requestedMode: 'heuristics-only',
+      modelOrRuleVersion: 'evidence-claim-adv-v1', retrievalMode: 'curated-catalog', sourceIds: [first.id],
+      cacheKey: 'internal-request-metadata',
+    };
+    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
+      currentData: opts.skip ? undefined : { ...first, fullDescription: 'Local assessment', sources: [], execution },
+    }));
+    const json = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => {});
+    const markdown = vi.spyOn(reportUtils, 'downloadFactCheckMarkdown').mockImplementation(() => {});
+    renderWizard();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText('Deterministic catalog assessment')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText('Deterministic catalog assessment')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Export JSON/i }));
+    const exported = json.mock.lastCall?.[0];
+    expect(exported?.metadata).toMatchObject({ actualEngine: 'deterministic-heuristic', executionMode: 'heuristics-only' });
+    expect(exported?.metadata).not.toHaveProperty('cacheKey');
+    fireEvent.click(screen.getByRole('button', { name: /Export Markdown/i }));
+    const markdownReport = markdown.mock.lastCall?.[0];
+    if (!markdownReport) throw new Error('Expected an exported Markdown report');
+    expect(reportUtils.formatFactCheckMarkdown(markdownReport)).toContain('**Execution Engine:** deterministic-heuristic');
+    fireEvent.click(screen.getByRole('button', { name: /Save to My Analyses/i }));
+    await waitFor(() => expect(mockSaveAnalysis).toHaveBeenCalledWith(expect.objectContaining({ execution })));
+  });
+
   it('trims leading/trailing whitespace in search and blocks Next while refetching stale data', () => {
     const first = getStaticTheories('en')[0];
     mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({

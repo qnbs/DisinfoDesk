@@ -4,7 +4,7 @@ import React, {
 } from 'react';
 import { executionSignal, planForTask, requireProvider } from '../services/hybrid/executionAccess';
 import { aiConfigFromSettings } from '../services/aiOrchestrationService';
-import { connectLiveSession, base64ToUint8Array } from '../services/geminiService';
+import { connectLiveSession, base64ToUint8Array, blobToB64 } from '../services/geminiService';
 import {
   streamRoutedChat,
   resetChatSessionsForProvider,
@@ -26,7 +26,7 @@ import { Message } from '../types';
 import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
-  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, discardStreamingReply, clearChat
+  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, cancelStreamingReply, clearChat
 } from '../store/slices/uiSlice';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useToast } from '../contexts/ToastContext';
@@ -35,6 +35,20 @@ import { ChatEmptyState, ChatSkeleton, TextMessageBubble } from './chat/ChatMess
 import { ChatLiveOverlay } from './chat/ChatLiveOverlay';
 import { ChatComposer, ChatProviderBar, ChatQuickActions } from './chat/ChatComposer';
 type LiveSession = Awaited<ReturnType<typeof connectLiveSession>>;
+type LiveActivity = 'LISTENING' | 'SPEAKING' | 'IDLE';
+
+function voiceActivity(rms: number, previous: LiveActivity): LiveActivity {
+  if (previous === 'SPEAKING') return previous;
+  if (rms > 0.02) return 'LISTENING';
+  return rms < 0.01 ? 'IDLE' : previous;
+}
+
+async function sendMicrophoneSamples(samples: Float32Array, session: LiveSession, signal: AbortSignal) {
+  const pcm16 = Int16Array.from(samples, (sample) => sample * 0x7fff);
+  const data = await blobToB64(new Blob([pcm16.buffer], { type: 'audio/pcm' }));
+  if (signal.aborted) return;
+  session.sendRealtimeInput({ audio: { mimeType: 'audio/pcm;rate=16000', data } });
+}
 
 const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
     if (!contextId) return undefined;
@@ -86,11 +100,10 @@ const useDebunkChatLogic = () => {
   // LIVE MODE STATE
   const [mode, setMode] = useState<'TEXT' | 'LIVE'>('TEXT');
   const [liveStatus, setLiveStatus] = useState<'IDLE' | 'CONNECTING' | 'CONNECTED'>('IDLE');
-  const [liveState, setLiveState] = useState<'LISTENING' | 'SPEAKING' | 'IDLE'>('IDLE');
+  const [liveState, setLiveState] = useState<LiveActivity>('IDLE');
   
   const abortControllerRef = useRef<AbortController | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const liveSessionRef = useRef<LiveSession | null>(null);
   const liveRequestRef = useRef<AbortController | null>(null);
   const inputContextRef = useRef<AudioContext | null>(null);
   const voiceAvailable = planForTask('liveAudioSession', aiConfigFromSettings(settings)).primary === 'provider';
@@ -107,9 +120,9 @@ const useDebunkChatLogic = () => {
       stopLiveSession();
       abortControllerRef.current?.abort();
       abortControllerRef.current = null;
-      dispatch(discardStreamingReply());
+      dispatch(cancelStreamingReply(t('chat.stoppedNote')));
     };
-  }, [dispatch, activeContextId]);
+  }, [dispatch, activeContextId, t]);
 
   // Scroll to bottom on new message (Internal Container only)
   useEffect(() => {
@@ -134,44 +147,60 @@ const useDebunkChatLogic = () => {
   };
 
   const playAudioChunk = async (base64Data: string, signal: AbortSignal) => {
-      if (!audioContextRef.current || signal.aborted) return;
-      
-      // Critical fix: Ensure context is running (browsers suspend it by default until interaction)
-      if (audioContextRef.current.state === 'suspended') {
-          await audioContextRef.current.resume();
-      }
-      if (signal.aborted || !audioContextRef.current) return;
-      
+      const context = audioContextRef.current;
+      if (!context) return;
       try {
-          const arrayBuffer = base64ToUint8Array(base64Data).buffer;
-          const dataInt16 = new Int16Array(arrayBuffer);
-          const float32 = new Float32Array(dataInt16.length);
-          for(let i=0; i<dataInt16.length; i++) {
-              float32[i] = dataInt16[i] / 32768;
-          }
-
-          const buffer = audioContextRef.current.createBuffer(1, float32.length, 24000);
-          buffer.copyToChannel(float32, 0);
-
-          const source = audioContextRef.current.createBufferSource();
+          signal.throwIfAborted();
+          if (context.state === 'suspended') await context.resume();
+          signal.throwIfAborted();
+          const bytes = base64ToUint8Array(base64Data);
+          const samples = Float32Array.from(new Int16Array(bytes.buffer), (sample) => sample / 32768);
+          const buffer = context.createBuffer(1, samples.length, 24000);
+          buffer.copyToChannel(samples, 0);
+          const source = context.createBufferSource();
           source.buffer = buffer;
-          source.connect(audioContextRef.current.destination);
-          
-          const now = audioContextRef.current.currentTime;
-          const start = Math.max(now, nextStartTimeRef.current);
+          source.connect(context.destination);
+          const start = Math.max(context.currentTime, nextStartTimeRef.current);
           source.start(start);
           nextStartTimeRef.current = start + buffer.duration;
-          
           setLiveState('SPEAKING');
           source.onended = () => {
-              if (!signal.aborted && audioContextRef.current && audioContextRef.current.currentTime >= nextStartTimeRef.current - 0.1) {
-                  setLiveState('IDLE');
-              }
+              if (signal.aborted) return;
+              if (context.currentTime >= nextStartTimeRef.current - 0.1) setLiveState('IDLE');
           };
-
-      } catch (e) {
-          console.error("Audio Decode Error", e);
+      } catch (error) {
+          if (signal.aborted) return;
+          if (import.meta.env.DEV) console.error('Audio playback failed', error);
       }
+  };
+
+  const openMicrophone = async (signal: AbortSignal) => {
+      initAudioContext();
+      const context = audioContextRef.current;
+      if (context?.state === 'suspended') await context.resume();
+      signal.throwIfAborted();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (signal.aborted) stream.getTracks().forEach((track) => track.stop());
+      signal.throwIfAborted();
+      streamRef.current = stream;
+      return stream;
+  };
+
+  const connectMicrophone = (stream: MediaStream, session: LiveSession, signal: AbortSignal) => {
+      const context = new AudioContext({ sampleRate: 16000 });
+      inputContextRef.current = context;
+      const source = context.createMediaStreamSource(stream);
+      const processor = context.createScriptProcessor(4096, 1, 1);
+      processorRef.current = processor;
+      processor.onaudioprocess = ({ inputBuffer }) => {
+          if (signal.aborted) return;
+          const samples = inputBuffer.getChannelData(0);
+          const rms = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
+          setLiveState((previous) => voiceActivity(rms, previous));
+          void sendMicrophoneSamples(samples, session, signal).catch(() => undefined);
+      };
+      source.connect(processor);
+      processor.connect(context.destination);
   };
 
   const startLiveSession = async () => {
@@ -191,15 +220,7 @@ const useDebunkChatLogic = () => {
       setLiveStatus('CONNECTING');
 
       try {
-          initAudioContext();
-          if (audioContextRef.current?.state === 'suspended') await audioContextRef.current.resume();
-          signal.throwIfAborted();
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          if (signal.aborted) {
-              stream.getTracks().forEach((track) => track.stop());
-              return;
-          }
-          streamRef.current = stream;
+          const stream = await openMicrophone(signal);
           const session = await connectLiveSession(
               (audio) => { void playAudioChunk(audio, signal); },
               () => { if (!signal.aborted) stopLiveSession(); },
@@ -208,40 +229,7 @@ const useDebunkChatLogic = () => {
               { ...target, signal },
           );
           signal.throwIfAborted();
-          liveSessionRef.current = session;
-
-          // Audio Input Setup
-          const ctx = new AudioContext({ sampleRate: 16000 });
-          inputContextRef.current = ctx;
-          const source = ctx.createMediaStreamSource(streamRef.current);
-          processorRef.current = ctx.createScriptProcessor(4096, 1, 1);
-          
-          processorRef.current.onaudioprocess = (e) => {
-              if (signal.aborted) return;
-              const inputData = e.inputBuffer.getChannelData(0);
-              // Basic VAD (Voice Activity Detection) visual trigger
-              let sum = 0;
-              for(let i=0; i<inputData.length; i++) sum += inputData[i] * inputData[i];
-              const rms = Math.sqrt(sum / inputData.length);
-              if (rms > 0.02 && liveState !== 'SPEAKING') setLiveState('LISTENING');
-              else if (liveState === 'LISTENING' && rms < 0.01) setLiveState('IDLE');
-
-              const pcm16 = new Int16Array(inputData.length);
-              for (let i = 0; i < inputData.length; i++) pcm16[i] = inputData[i] * 0x7FFF;
-              const blob = new Blob([pcm16.buffer], { type: 'audio/pcm' });
-              
-              const reader = new FileReader();
-              reader.onload = () => {
-                  const b64 = (reader.result as string).split(',')[1];
-                  if (!signal.aborted && liveSessionRef.current === session) {
-                      session.sendRealtimeInput({ audio: { mimeType: "audio/pcm;rate=16000", data: b64 } });
-                  }
-              };
-              reader.readAsDataURL(blob);
-          };
-
-          source.connect(processorRef.current);
-          processorRef.current.connect(ctx.destination);
+          connectMicrophone(stream, session, signal);
           setLiveStatus('CONNECTED');
 
       } catch (e) {
@@ -257,7 +245,6 @@ const useDebunkChatLogic = () => {
       liveRequestRef.current = null;
       if (!request) return;
       request.abort();
-      liveSessionRef.current = null;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       if (processorRef.current) {
@@ -292,7 +279,7 @@ const useDebunkChatLogic = () => {
         if (abortControllerRef.current !== controller) return;
         abortControllerRef.current = null;
         controller.abort();
-        dispatch(discardStreamingReply());
+        dispatch(cancelStreamingReply(t('chat.stoppedNote')));
     };
     policySignal.addEventListener('abort', cancelForPolicy, { once: true });
 

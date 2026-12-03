@@ -85,7 +85,7 @@ describe.each([['de', de], ['en', en]] as const)('narratives (%s)', (language, t
     fireEvent.click(categoryBtn);
     expect(categoryBtn).toHaveAttribute('aria-pressed', 'true');
     const expectedInCategory = getStaticTheories(language)
-      .filter(({ dangerLevel, category }) => [HIGH, EXTREME].includes(dangerLevel) && category === sampleCategory)
+      .filter(({ dangerLevel, category }) => (dangerLevel === HIGH || dangerLevel === EXTREME) && category === sampleCategory)
       .map(({ title }) => title)
       .sort(new Intl.Collator(language).compare);
     expect(titles()).toEqual(expectedInCategory);

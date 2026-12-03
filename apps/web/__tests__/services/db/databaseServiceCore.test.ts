@@ -139,7 +139,7 @@ function createVaultIndexedDBMock() {
     };
 
     queueMicrotask(() => {
-      request.onupgradeneeded?.({ target: request, oldVersion: 0 } as IDBVersionChangeEvent);
+      request.onupgradeneeded?.({ target: request, oldVersion: 0 } as unknown as IDBVersionChangeEvent);
       (['analyses', 'media_analyses', 'chats', 'satires', 'app_state', 'blob_storage'] as StoreName[]).forEach(
         (storeName) => ensureStore(storeName),
       );
@@ -168,12 +168,13 @@ describe('DatabaseServiceCore', () => {
     vi.spyOn(CryptoGuard.prototype, 'encrypt').mockImplementation(async (data) => ({
       ...(data as object),
       isEncrypted: true,
+      iv: new Uint8Array(12).buffer,
       cipher: new Uint8Array([1, 2, 3]).buffer,
     }));
     vi.spyOn(CryptoGuard.prototype, 'decrypt').mockImplementation(async (data) => {
       const record = data as Record<string, unknown>;
       if (record.isEncrypted) {
-        const { isEncrypted: _e, cipher: _c, ...rest } = record;
+        const { isEncrypted: _e, iv: _iv, cipher: _c, ...rest } = record;
         return rest;
       }
       return data;
@@ -333,7 +334,14 @@ describe('DatabaseServiceCore', () => {
 
   it('rejects all batch ops when transaction fails', async () => {
     const { BATCH_MAX_SIZE } = await import('../../../services/db/constants');
-    vi.spyOn(service, 'executeTransaction').mockRejectedValue(new Error('tx failed'));
+    const internal = service as unknown as {
+      executeTransaction: (
+        stores: StoreName | StoreName[],
+        mode: IDBTransactionMode,
+        callback: (stores: IDBObjectStore[]) => Promise<unknown>,
+      ) => Promise<unknown>;
+    };
+    vi.spyOn(internal, 'executeTransaction').mockRejectedValue(new Error('tx failed'));
 
     const pending = Array.from({ length: BATCH_MAX_SIZE }, (_, i) =>
       service.putBatch('analyses', { id: `tx-${i}`, title: `Tx ${i}`, timestamp: i }),

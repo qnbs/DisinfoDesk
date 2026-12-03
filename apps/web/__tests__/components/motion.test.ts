@@ -19,7 +19,7 @@ describe('motion', () => {
   });
 
   it('gives the Generator its skull, which rattles when its link is pointed at or focused', () => {
-    const generator = NAV_GROUPS.flatMap(({ pages }) => pages).find(({ id }) => id === 'generator');
+    const generator = NAV_GROUPS.flatMap(({ pages }) => [...pages]).find(({ id }) => id === 'generator');
     expect(generator?.Icon).toBe(Skull);
     expect(ICON_FLOURISH.generator).toBe('nav-rattle');
     expect(NAV_EMOJI.generator).toBe('💀');

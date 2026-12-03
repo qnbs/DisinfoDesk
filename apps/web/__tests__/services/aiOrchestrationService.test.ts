@@ -71,7 +71,7 @@ describe('aiOrchestrationService', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     const { dbService } = await import('../../services/dbService');
-    vi.mocked(dbService.getAnalysis).mockResolvedValue(null);
+    vi.mocked(dbService.getAnalysis).mockResolvedValue(undefined);
     vi.mocked(dbService.saveAnalysis).mockResolvedValue(undefined);
   });
 
@@ -114,6 +114,7 @@ describe('aiOrchestrationService', () => {
           sources: [],
         }),
         model: 'grok-2',
+        provider: 'xai',
       });
 
       const result = await analyzeTheoryRouted(
@@ -148,6 +149,7 @@ describe('aiOrchestrationService', () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: JSON.stringify({ title: 'Ollama Satire', content: 'Generated locally' }),
         model: 'llama3',
+        provider: 'ollama',
       });
 
       const result = await generateSatireRouted(
@@ -181,6 +183,7 @@ describe('aiOrchestrationService', () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: 'XAI expanded narrative',
         model: 'grok-2',
+        provider: 'xai',
       });
 
       const result = await enhanceTheoryContentRouted(
@@ -199,6 +202,7 @@ describe('aiOrchestrationService', () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: JSON.stringify({ tags: ['alpha', 'beta'] }),
         model: 'llama3',
+        provider: 'ollama',
       });
 
       const result = await enhanceTheoryContentRouted(
@@ -272,6 +276,9 @@ describe('aiOrchestrationService', () => {
         sources: [],
       };
       vi.mocked(dbService.getAnalysis).mockResolvedValue({
+        id: `${mockTheory.id}_en`,
+        title: mockTheory.title,
+        timestamp: Date.now(),
         language: 'en',
         data: cachedDetail,
       });
@@ -313,6 +320,7 @@ describe('aiOrchestrationService', () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: 'not valid json at all',
         model: 'grok-2',
+        provider: 'xai',
       });
 
       const result = await analyzeTheoryRouted(
@@ -330,6 +338,7 @@ describe('aiOrchestrationService', () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: 'Red team critique',
         model: 'grok-2',
+        provider: 'xai',
       });
 
       const result = await enhanceTheoryContentRouted(
@@ -364,6 +373,7 @@ describe('aiOrchestrationService', () => {
       vi.mocked(callProvider).mockResolvedValue({
         text: 'broken',
         model: 'llama3',
+        provider: 'ollama',
       });
 
       const result = await enhanceTheoryContentRouted(

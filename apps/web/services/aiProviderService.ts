@@ -48,10 +48,23 @@ function createAbortError(): Error {
 }
 
 /** Combine the per-request timeout with an optional caller AbortSignal (#373). */
-function requestSignal(timeoutMs: number, callerSignal?: AbortSignal): AbortSignal {
+function createRequestAbort(timeoutMs: number, callerSignal?: AbortSignal): { signal: AbortSignal; cleanup: () => void } {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
-  if (!callerSignal) return timeoutSignal;
-  return typeof AbortSignal.any === 'function' ? AbortSignal.any([timeoutSignal, callerSignal]) : callerSignal;
+  if (!callerSignal) return { signal: timeoutSignal, cleanup: () => {} };
+  if (typeof AbortSignal.any === 'function') {
+    return { signal: AbortSignal.any([timeoutSignal, callerSignal]), cleanup: () => {} };
+  }
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, timeoutMs);
+  callerSignal.addEventListener('abort', abort, { once: true });
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      callerSignal.removeEventListener('abort', abort);
+    },
+  };
 }
 
 async function requireKey(provider: keyof typeof KEY_OWNER): Promise<string> {
@@ -72,15 +85,20 @@ async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig):
 }
 
 async function postJson({ url, headers }: Target, body: unknown, callerSignal?: AbortSignal) {
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
-    body: JSON.stringify(body),
-    signal: requestSignal(TIMEOUT_MS, callerSignal),
-  });
-  if (resp.ok) return await resp.json();
-  const detail = (await resp.text().catch(() => '')).substring(0, 200);
-  throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
+  const { signal, cleanup } = createRequestAbort(TIMEOUT_MS, callerSignal);
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal,
+    });
+    if (resp.ok) return await resp.json();
+    const detail = (await resp.text().catch(() => '')).substring(0, 200);
+    throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
+  } finally {
+    cleanup();
+  }
 }
 
 async function requestText(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig, model: string) {

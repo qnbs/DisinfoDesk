@@ -9,7 +9,7 @@ import { RangeSlider } from '../SettingsPrimitives';
 import { AIProvider } from '../../../types';
 import { acceptsEffort, getDefaultModel, resolveModel } from '../../../config/aiModels';
 import { HYBRID_EXECUTION_MODES, type EndpointLocality, type HybridExecutionMode } from '../../../services/hybrid/types';
-import { classifyEndpointLocality } from '../../../services/hybrid/routingPolicy';
+import { classifyEndpointLocality } from '../../../services/hybrid/executionPlan';
 import { EffortPicker } from '../EffortPicker';
 import { ModelPicker } from '../ModelPicker';
 
@@ -25,19 +25,23 @@ const OllamaEndpointPanel: React.FC<{
 }> = ({ endpoint, onChange }) => {
   const { t } = useTranslation();
   const locality = classifyEndpointLocality(endpoint);
+  const endpointId = React.useId();
   return (
     <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
-      <label className="text-xs font-bold text-green-400 uppercase tracking-widest block flex items-center gap-2">
-        <Server size={14} aria-hidden="true" /> Ollama Endpoint
+      <label htmlFor={endpointId} className="text-xs font-bold text-green-400 uppercase tracking-widest block flex items-center gap-2">
+        <Server size={14} aria-hidden="true" /> {t('settings.ollamaLocality.label')}
       </label>
       <input
         type="url"
+        id={endpointId}
+        aria-invalid={locality === 'invalid'}
+        aria-describedby={`${endpointId}-locality`}
         value={endpoint}
         onChange={(e) => onChange(e.target.value)}
         placeholder="http://localhost:11434"
         className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white placeholder:text-slate-400 font-mono focus:border-green-400 focus:ring-1 focus:ring-green-400/30 transition-colors"
       />
-      <div className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-mono ${LOCALITY_STYLES[locality]}`}>
+      <div id={`${endpointId}-locality`} className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-mono ${LOCALITY_STYLES[locality]}`}>
         {t(`settings.ollamaLocality.${locality}`)}
       </div>
     </div>
@@ -57,6 +61,7 @@ const HybridModeSelector: React.FC<{
           {t('settings.hybridMode.title')}
         </h4>
         <p className="text-xs text-slate-400 leading-relaxed">{t('settings.hybridMode.subtitle')}</p>
+        <p className="text-xs text-slate-400 leading-relaxed">{t('settings.hybridMode.configuration')}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {HYBRID_EXECUTION_MODES.map((mode) => {
@@ -217,18 +222,19 @@ export const NeuralEngineConfig: React.FC = () => {
         selected={settings.aiModelVersion}
         look={meta}
         ollamaEndpoint={settings.ollamaEndpoint}
+        hybridExecutionMode={settings.hybridExecutionMode}
         onSelect={(id) => handleUpdate('aiModelVersion', id)}
       />
 
       {currentProvider === 'ollama' && (
         <OllamaEndpointPanel
-          endpoint={settings.ollamaEndpoint || 'http://localhost:11434'}
+          endpoint={settings.ollamaEndpoint ?? 'http://localhost:11434'}
           onChange={(value) => handleUpdate('ollamaEndpoint', value)}
         />
       )}
 
       {currentProvider === 'chrome' && (
-        <ChromeBuiltInPanel modelId={settings.aiModelVersion} />
+        <ChromeBuiltInPanel modelId={settings.aiModelVersion} mode={settings.hybridExecutionMode} />
       )}
 
       <HybridModeSelector

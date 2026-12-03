@@ -16,6 +16,8 @@
   "noMediaRecords": "Keine Medieneinträge passend zur Suche gefunden.",
   "loadMoreEntries": "Mehr Einträge laden",
   "detail": {
+    "runAnalysis": "Mit Google Gemini analysieren",
+    "analysisDestination": "Der ausgewählte Katalogeintrag wird an Google Gemini gesendet.",
     "databaseTitle": "MEDIA DATENBANK",
     "filePrefix": "DATEI",
     "decoding": "DECODIERE...",

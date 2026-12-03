@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { analyzeMediaWithGemini } from '../services/geminiService';
+import { analyzeMediaRouted } from '../services/aiOrchestrationService';
+import { planForTask } from '../services/hybrid/executionAccess';
 import type { AppSettings, Language, MediaAnalysisResponse, MediaItem } from '../types';
 
-type Settings = Pick<AppSettings, 'aiModelVersion' | 'thinkingBudget'>;
+type Settings = Pick<AppSettings, 'aiProvider' | 'aiModelVersion' | 'thinkingBudget' | 'hybridExecutionMode'>;
 
 interface Result {
   /** What was requested. A result that belongs to an earlier request is not shown. */
@@ -12,23 +13,32 @@ interface Result {
 
 /** The analysis of a media item for the current settings. `analysis` is null while loading and after an error. */
 export function useMediaAnalysis(item: MediaItem | null, language: Language, settings: Settings) {
-  const { aiModelVersion: model, thinkingBudget } = settings;
-  const request = JSON.stringify([item?.id, language, model, thinkingBudget]);
+  const { aiProvider: provider, aiModelVersion: model, thinkingBudget, hybridExecutionMode } = settings;
+  const available = planForTask('analyzeMedia', { provider, hybridExecutionMode }).primary === 'provider';
+  const request = JSON.stringify([item?.id, language, provider, model, thinkingBudget, hybridExecutionMode]);
   const [result, setResult] = useState<Result | null>(null);
+  const [requested, setRequested] = useState<{ key: string }>();
 
   useEffect(() => {
-    if (!item) return undefined;
-    let current = true;
+    if (!item || !available || requested?.key !== request) return undefined;
+    const controller = new AbortController();
     const load = async () => {
-      const analysis = await analyzeMediaWithGemini(item, language, { model, thinkingBudget }).catch(() => null);
-      if (current) setResult({ request, analysis });
+      const analysis = await analyzeMediaRouted(item, language, {
+        provider, model, thinkingBudget, hybridExecutionMode, signal: controller.signal,
+      }).catch(() => null);
+      if (!controller.signal.aborted) setResult({ request, analysis });
     };
     void load();
     return () => {
-      current = false;
+      controller.abort();
     };
-  }, [item, language, model, thinkingBudget, request]);
+  }, [item, language, provider, model, thinkingBudget, hybridExecutionMode, request, available, requested]);
 
   const ready = result?.request === request;
-  return { analysis: ready ? result.analysis : null, loading: item !== null && !ready };
+  return {
+    analysis: available && ready ? result.analysis : null,
+    loading: available && requested?.key === request && !ready,
+    available,
+    create: () => { setResult(null); setRequested({ key: request }); },
+  };
 }

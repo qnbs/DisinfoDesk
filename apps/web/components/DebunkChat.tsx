@@ -2,6 +2,8 @@
 import React, {
   useState, useRef, useEffect, useCallback, createContext, useContext
 } from 'react';
+import { executionSignal, planForTask, requireProvider } from '../services/hybrid/executionAccess';
+import { aiConfigFromSettings } from '../services/aiOrchestrationService';
 import { connectLiveSession, base64ToUint8Array } from '../services/geminiService';
 import {
   streamRoutedChat,
@@ -24,7 +26,7 @@ import { Message } from '../types';
 import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
-  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, clearChat
+  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, discardStreamingReply, clearChat
 } from '../store/slices/uiSlice';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useToast } from '../contexts/ToastContext';
@@ -32,8 +34,7 @@ import { playSound } from '../utils/microInteractions';
 import { ChatEmptyState, ChatSkeleton, TextMessageBubble } from './chat/ChatMessageView';
 import { ChatLiveOverlay } from './chat/ChatLiveOverlay';
 import { ChatComposer, ChatProviderBar, ChatQuickActions } from './chat/ChatComposer';
-// LiveSession type is not exported in current @google/genai version; use inline type
-type LiveSession = { sendRealtimeInput: (data: unknown[]) => void; close: () => void };
+type LiveSession = Awaited<ReturnType<typeof connectLiveSession>>;
 
 const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
     if (!contextId) return undefined;
@@ -76,7 +77,7 @@ const useDebunkChatLogic = () => {
   const dispatch = useAppDispatch();
   const { showToast } = useToast();
   
-  const messages = useAppSelector(state => state.ui.chat.messages);
+  const messages: Message[] = useAppSelector(state => state.ui.chat.messages);
   const input = useAppSelector(state => state.ui.chat.input);
   const loading = useAppSelector(state => state.ui.chat.isThinking);
   const activeContextId = useAppSelector(state => state.ui.chat.activeContextId);
@@ -90,6 +91,9 @@ const useDebunkChatLogic = () => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const liveSessionRef = useRef<LiveSession | null>(null);
+  const liveRequestRef = useRef<AbortController | null>(null);
+  const inputContextRef = useRef<AudioContext | null>(null);
+  const voiceAvailable = planForTask('liveAudioSession', aiConfigFromSettings(settings)).primary === 'provider';
   
   // Audio Context Refs for Live Mode
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -101,9 +105,11 @@ const useDebunkChatLogic = () => {
   useEffect(() => {
     return () => {
       stopLiveSession();
-      if (abortControllerRef.current) abortControllerRef.current.abort();
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      dispatch(discardStreamingReply());
     };
-  }, []);
+  }, [dispatch, activeContextId]);
 
   // Scroll to bottom on new message (Internal Container only)
   useEffect(() => {
@@ -127,13 +133,14 @@ const useDebunkChatLogic = () => {
       }
   };
 
-  const playAudioChunk = async (base64Data: string) => {
-      if (!audioContextRef.current) return;
+  const playAudioChunk = async (base64Data: string, signal: AbortSignal) => {
+      if (!audioContextRef.current || signal.aborted) return;
       
       // Critical fix: Ensure context is running (browsers suspend it by default until interaction)
       if (audioContextRef.current.state === 'suspended') {
           await audioContextRef.current.resume();
       }
+      if (signal.aborted || !audioContextRef.current) return;
       
       try {
           const arrayBuffer = base64ToUint8Array(base64Data).buffer;
@@ -157,7 +164,7 @@ const useDebunkChatLogic = () => {
           
           setLiveState('SPEAKING');
           source.onended = () => {
-              if (audioContextRef.current && audioContextRef.current.currentTime >= nextStartTimeRef.current - 0.1) {
+              if (!signal.aborted && audioContextRef.current && audioContextRef.current.currentTime >= nextStartTimeRef.current - 0.1) {
                   setLiveState('IDLE');
               }
           };
@@ -168,32 +175,49 @@ const useDebunkChatLogic = () => {
   };
 
   const startLiveSession = async () => {
+      if (liveRequestRef.current) return;
+      const request = new AbortController();
+      const target = aiConfigFromSettings(settings, { signal: request.signal });
+      let signal: AbortSignal;
+      try {
+          signal = requireProvider('liveAudioSession', target);
+      } catch {
+          showToast(t('services.routing.policyUnavailable'), 'error');
+          return;
+      }
+      liveRequestRef.current = request;
+      signal.addEventListener('abort', stopLiveSession, { once: true });
       setMode('LIVE');
       setLiveStatus('CONNECTING');
-      initAudioContext();
-
-      // Ensure AudioContext is active immediately on user interaction
-      if (audioContextRef.current?.state === 'suspended') {
-          await audioContextRef.current.resume();
-      }
 
       try {
-          streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
-          
+          initAudioContext();
+          if (audioContextRef.current?.state === 'suspended') await audioContextRef.current.resume();
+          signal.throwIfAborted();
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (signal.aborted) {
+              stream.getTracks().forEach((track) => track.stop());
+              return;
+          }
+          streamRef.current = stream;
           const session = await connectLiveSession(
-              (audio) => playAudioChunk(audio),
-              () => stopLiveSession(),
+              (audio) => { void playAudioChunk(audio, signal); },
+              () => { if (!signal.aborted) stopLiveSession(); },
               language,
-              buildContextBrief(activeContextId, language)
+              buildContextBrief(activeContextId, language),
+              { ...target, signal },
           );
+          signal.throwIfAborted();
           liveSessionRef.current = session;
-          
+
           // Audio Input Setup
           const ctx = new AudioContext({ sampleRate: 16000 });
+          inputContextRef.current = ctx;
           const source = ctx.createMediaStreamSource(streamRef.current);
           processorRef.current = ctx.createScriptProcessor(4096, 1, 1);
           
           processorRef.current.onaudioprocess = (e) => {
+              if (signal.aborted) return;
               const inputData = e.inputBuffer.getChannelData(0);
               // Basic VAD (Voice Activity Detection) visual trigger
               let sum = 0;
@@ -209,8 +233,8 @@ const useDebunkChatLogic = () => {
               const reader = new FileReader();
               reader.onload = () => {
                   const b64 = (reader.result as string).split(',')[1];
-                  if (liveSessionRef.current) {
-                      liveSessionRef.current.sendRealtimeInput([{ inlineData: { mimeType: "audio/pcm;rate=16000", data: b64 }}]);
+                  if (!signal.aborted && liveSessionRef.current === session) {
+                      session.sendRealtimeInput({ audio: { mimeType: "audio/pcm;rate=16000", data: b64 } });
                   }
               };
               reader.readAsDataURL(blob);
@@ -221,37 +245,32 @@ const useDebunkChatLogic = () => {
           setLiveStatus('CONNECTED');
 
       } catch (e) {
-          console.error("Live Init Failed", e);
-          setMode('TEXT');
-          showToast(t('chat.micDenied', { defaultValue: 'Microphone access denied.' }), 'error');
+          if (signal.aborted) return;
+          stopLiveSession();
+          if (import.meta.env.DEV) console.error('Live session failed', e);
+          showToast(t('chat.liveFailed'), 'error');
       }
   };
 
   function stopLiveSession() {
-      // 1. Immediate local state cleanup
-      const session = liveSessionRef.current;
-      liveSessionRef.current = null; // Prevent re-entrancy loops
-
-      // 2. Close session if active
-      if (session) {
-          try {
-              session.close();
-          } catch (e) {
-              console.warn("Error closing live session:", e);
-          }
-      }
-
-      // 3. Release Media Resources
-      if (streamRef.current) {
-          streamRef.current.getTracks().forEach(t => t.stop());
-          streamRef.current = null;
-      }
+      const request = liveRequestRef.current;
+      liveRequestRef.current = null;
+      if (!request) return;
+      request.abort();
+      liveSessionRef.current = null;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
       if (processorRef.current) {
+          processorRef.current.onaudioprocess = null;
           processorRef.current.disconnect();
           processorRef.current = null;
       }
-
-      // 4. UI Reset
+      for (const context of [inputContextRef.current, audioContextRef.current]) {
+          if (context && context.state !== 'closed') void context.close().catch(() => undefined);
+      }
+      inputContextRef.current = null;
+      audioContextRef.current = null;
+      nextStartTimeRef.current = 0;
       setLiveStatus('IDLE');
       setLiveState('IDLE');
       setMode('TEXT');
@@ -268,6 +287,14 @@ const useDebunkChatLogic = () => {
     if (abortControllerRef.current) abortControllerRef.current.abort();
     const controller = new AbortController();
     abortControllerRef.current = controller;
+    const policySignal = executionSignal();
+    const cancelForPolicy = () => {
+        if (abortControllerRef.current !== controller) return;
+        abortControllerRef.current = null;
+        controller.abort();
+        dispatch(discardStreamingReply());
+    };
+    policySignal.addEventListener('abort', cancelForPolicy, { once: true });
 
     dispatch(setChatInput(''));
     dispatch(addChatMessage({ role: 'user', text: textToSend }));
@@ -290,6 +317,8 @@ const useDebunkChatLogic = () => {
             ollamaEndpoint: settings.ollamaEndpoint,
             hybridExecutionMode: settings.hybridExecutionMode,
             theories: allTheories,
+            offlineContextId: activeContextId,
+            recentUserTurns: messages.slice(-8).filter(({ role }) => role === 'user').map(({ text }) => text),
           },
           buildContextBrief(activeContextId, language),
           controller.signal
@@ -311,6 +340,8 @@ const useDebunkChatLogic = () => {
             dispatch(updateLastChatMessage(fullResponse));
         }
     } finally {
+        policySignal.removeEventListener('abort', cancelForPolicy);
+        if (abortControllerRef.current === controller) {
         const stoppedNote = t('chat.stoppedNote');
         const stoppedText = fullResponse.trim() ? `${fullResponse.trimEnd()}\n\n${stoppedNote}` : stoppedNote;
         const finalSource = controller.signal.aborted ? stoppedText : fullResponse;
@@ -318,7 +349,8 @@ const useDebunkChatLogic = () => {
         dispatch(finalizeLastChatMessage({ text: cleanText, verdict }));
         if (!controller.signal.aborted) playSound('receive', settings.soundEnabled);
         dispatch(setChatThinking(false));
-        if (abortControllerRef.current === controller) abortControllerRef.current = null;
+        abortControllerRef.current = null;
+        }
     }
     }, [input, loading, messages, language, settings.aiProvider, settings.aiModelVersion, settings.aiTemperature, settings.thinkingBudget, settings.ollamaEndpoint, settings.hybridExecutionMode, settings.soundEnabled, allTheories, dispatch, activeContextId, t]);
 
@@ -331,7 +363,9 @@ const useDebunkChatLogic = () => {
   const handleKeyDown = (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSend(); } };
   
   const handleReset = useCallback(() => { 
-      if (abortControllerRef.current) abortControllerRef.current.abort();
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      stopLiveSession();
       dispatch(clearChat()); 
       resetChatSessionsForProvider(settings.aiProvider || 'gemini');
   }, [dispatch, settings.aiProvider]);
@@ -367,7 +401,7 @@ const useDebunkChatLogic = () => {
       handleSend, handleStop, handleKeyDown, handleReset, handleSaveSession, 
       chatContainerRef, t, 
       activeContextId,
-      mode, liveStatus, liveState, startLiveSession, stopLiveSession,
+      mode, liveStatus, liveState, voiceAvailable, startLiveSession, stopLiveSession,
       quickActions, triggerQuickAction
   };
 };
@@ -443,7 +477,7 @@ export const DebunkChat: React.FC = () => {
     const {
       messages, input, handleInputChange, handleKeyDown, handleSend, handleStop,
       loading, activeProvider, ollamaEndpoint, hybridExecutionMode, mode, liveStatus, liveState,
-      startLiveSession, stopLiveSession, t, chatContainerRef, activeContextId,
+      voiceAvailable, startLiveSession, stopLiveSession, t, chatContainerRef, activeContextId,
       quickActions, triggerQuickAction
     } = logic;
 
@@ -496,6 +530,7 @@ export const DebunkChat: React.FC = () => {
                         input={input}
                         loading={loading}
                         isLive={mode === 'LIVE'}
+                        voiceAvailable={voiceAvailable}
                         onInputChange={handleInputChange}
                         onKeyDown={handleKeyDown}
                         onSend={() => { void handleSend(); }}

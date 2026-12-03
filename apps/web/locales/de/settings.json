@@ -23,6 +23,8 @@
       "desc": "Sprache für Interface und KI."
     },
     "neural": {
+    "discoverModels": "Verfügbare Modelle beim Anbieter abfragen",
+    "discoveryUnavailable": "Der Anbieter hat keine Modellliste geliefert.",
       "title": "Neurale Konfiguration",
       "desc": "Anbieter, Modell und Schlüssel."
     },
@@ -153,6 +155,7 @@
     "onDeviceRemoved": "Die KI auf dem Gerät (Transformers.js) wurde entfernt, weil sie nicht funktionierte. Als Anbieter ist jetzt „Chrome Built-in“ ausgewählt, das ebenfalls nichts überträgt. Cloud-Anbieter werden nie von selbst ausgewählt."
   },
   "chrome": {
+    "downloadModel": "Browser-Modell herunterladen",
     "title": "Chrome Built-in AI (Gemini Nano)",
     "desc": "Läuft vollständig on-device über die Prompt API (LanguageModel). Kein API-Key, keine Cloud-Verbindung. Chrome 138+ Desktop; Flag: chrome://flags/#prompt-api-for-gemini-nano",
     "modelDownload": "Modell-Download",
@@ -176,6 +179,7 @@
     "backup": "Die Einstellung „Backup“ hat nie eine Sicherung erstellt, auch nicht auf Knopfdruck. Sie ist entfernt. Sichere deine Daten mit dem Export unter „Datenschutz“."
   },
   "hybridMode": {
+    "configuration": "Modellsuche und Schlüsselprüfung kontaktieren den Anbieter in erlaubten Modi. Schlüssel lassen sich in jedem Modus lokal speichern.",
     "title": "Ausführungs- & Offline-Fallback-Modus",
     "subtitle": "Steuert, ob Anfragen den gewählten KI-Anbieter nutzen, strikt lokal bleiben oder deterministische Katalog-Heuristiken ohne Netz nutzen.",
     "options": {
@@ -189,20 +193,21 @@
       },
       "local-only": {
         "label": "Nur Lokal",
-        "desc": "Blockiert Cloud-APIs und entfernte Endpunkte; nutzt nur Chrome Built-in AI, Localhost-Ollama oder lokale Heuristiken."
+        "desc": "Nutzt ein installiertes Browser-Modell oder lokale Heuristiken. Ollama-Inferenz erfordert einen Modus, der externe Anfragen zulässt."
       },
       "eco": {
         "label": "Eco-Modus",
-        "desc": "Bevorzugt ressourcenschonende lokale Katalog-Heuristiken, um Tokens, Akku und Bandbreite zu sparen."
+        "desc": "Nutzt zuerst einfache Katalog-Heuristiken und bei unterstützten Vorgängen ein installiertes Browser-Modell. Blockiert externe Inferenz."
       },
       "heuristics-only": {
         "label": "Nur Heuristiken (Kein Netz)",
-        "desc": "Keine KI- oder Netzwerkanfragen; führt nur deterministische lokale Suche, kuratierte Quellenprüfung und Checklisten aus."
+        "desc": "Führt deterministische KI-Funktionen ohne Modell-Inferenz oder Netzwerkanfragen an Anbieter aus."
       }
     }
   },
   "ollamaLocality": {
-    "loopback": "Loopback (lokales Gerät / localhost — im Modus „Nur Lokal“ zulässig)",
+    "label": "Ollama-Endpunkt",
+    "loopback": "Loopback-Adresse. Der Dienst kann Inferenz trotzdem weiterleiten.",
     "lan-or-remote": "LAN / Entfernter Host (nicht lokal — im Modus „Nur Lokal“ blockiert)",
     "invalid": "Ungültige Endpunkt-URL — bitte eine http://- oder https://-Adresse eingeben"
   }

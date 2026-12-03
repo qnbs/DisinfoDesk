@@ -23,6 +23,8 @@
     "enhanceTagsFormat": "Return only a JSON object: { \"tags\": [\"...\", \"...\"] }"
   },
   "routing": {
+    "policyUnavailable": "This operation is unavailable with the current AI settings.",
+    "analysisSaveFailed": "The analysis could not be saved.",
     "missingGeminiKey": "⚠️ **No Gemini API key.** Settings → Privacy → BYOK.",
     "missingProviderKey": "⚠️ **API key missing** for the selected provider in Settings.",
     "chromeUnavailable": "⚠️ **Chrome Built-in AI** is unavailable. Requires Chrome 138+ desktop and the Gemini Nano flag enabled.",
@@ -52,6 +54,7 @@
     "defaultSatireTitle": "The {{topic}} Conspiracy"
   },
   "hybrid": {
+    "assistantClarify": "Which catalog entry or claim are you referring to? Name it and I can look for relevant local records.",
     "disclosureNotice": "Deterministic local analysis (not AI inference) — based only on bundled catalog entries and curated references.",
     "evidencePresentSummary": "Curated local catalog references are linked for this record ({{count}}). Inspect the primary sources below directly.",
     "evidenceMissingSummary": "No curated local references matched this claim. Evidence is insufficient offline; verify with primary sources.",

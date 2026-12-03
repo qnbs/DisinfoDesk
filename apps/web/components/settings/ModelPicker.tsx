@@ -1,6 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PRICES_CHECKED_ON, PROVIDER_MODEL_OPTIONS, priceOf, resolveModel, type ModelOption } from '../../config/aiModels';
+import { configurationNetworkAllowed, executionSignal } from '../../services/hybrid/executionAccess';
+import type { HybridExecutionMode } from '../../services/hybrid/types';
+import { Button } from '../ui/Common';
 import { listAvailableModels } from '../../services/aiProviderService';
 import { useAppSelector } from '../../store/hooks';
 import { MODEL_REPLACED_LOG_ID } from '../../store/migrations/settingsV4';
@@ -11,32 +14,6 @@ interface ProviderLook {
   color: string;
   border: string;
   bg: string;
-}
-
-/** The endpoint is typed letter by letter; only the one that stays is asked. */
-const SETTLE_MS = 400;
-
-/** What the provider offers for the stored key; null until known, or if it cannot be known. */
-function useAvailableModels(provider: AIProvider, ollamaEndpoint?: string) {
-  const source = `${provider} ${provider === 'ollama' ? ollamaEndpoint : ''}`;
-  const [answer, setAnswer] = useState<{ source: string; models: string[] | null } | null>(null);
-  const settled = useRef(false);
-
-  useEffect(() => {
-    let current = true;
-    const ask = async () => {
-      const models = await listAvailableModels(provider, ollamaEndpoint);
-      if (current) setAnswer({ source, models });
-    };
-    const timer = window.setTimeout(() => void ask(), settled.current ? SETTLE_MS : 0);
-    settled.current = true;
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [provider, ollamaEndpoint, source]);
-
-  return answer?.source === source ? answer.models : null;
 }
 
 const ModelNote: React.FC<{ model: ModelOption; missing: boolean }> = ({ model, missing }) => {
@@ -116,11 +93,24 @@ interface ModelPickerProps {
   selected: string;
   look: ProviderLook;
   ollamaEndpoint?: string;
+  hybridExecutionMode?: HybridExecutionMode;
   onSelect: (id: string) => void;
 }
 
-export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, look, ollamaEndpoint, onSelect }) => {
-  const available = useAvailableModels(provider, ollamaEndpoint);
+export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, look, ollamaEndpoint, hybridExecutionMode, onSelect }) => {
+  const { t } = useTranslation();
+  const [discovery, setDiscovery] = useState<{ key: string; models: string[] | null; pending: boolean }>();
+  const key = JSON.stringify([provider, ollamaEndpoint, hybridExecutionMode]);
+  const currentDiscovery = discovery?.key === key ? discovery : undefined;
+  const available = currentDiscovery?.models ?? null;
+  const canDiscover = configurationNetworkAllowed(provider, ollamaEndpoint, hybridExecutionMode);
+  const discover = async () => {
+    const signal = executionSignal();
+    const request = { key, pending: true, models: null };
+    setDiscovery(request);
+    const models = await listAvailableModels(provider, ollamaEndpoint).catch(() => null);
+    setDiscovery((current) => current === request ? { key, pending: false, models: signal.aborted ? null : models } : current);
+  };
   const replaced = useAppSelector(({ settings }) => (settings.logs as SystemLog[]).find(({ id }) => id === MODEL_REPLACED_LOG_ID));
   const models = PROVIDER_MODEL_OPTIONS[provider];
   const known = models.map(({ id }) => id);
@@ -141,6 +131,14 @@ export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, lo
           />
         ))}
       </div>
+      {canDiscover && (
+        <Button size="sm" variant="secondary" disabled={currentDiscovery?.pending} onClick={() => void discover()}>
+          {t('settings.neural.discoverModels')}
+        </Button>
+      )}
+      {currentDiscovery && !currentDiscovery.pending && !available && (
+        <p role="status" className="text-xs text-slate-400">{t('settings.neural.discoveryUnavailable')}</p>
+      )}
       <OtherModels ids={(available ?? []).filter((id) => !known.includes(id))} selected={current} onSelect={onSelect} />
     </div>
   );

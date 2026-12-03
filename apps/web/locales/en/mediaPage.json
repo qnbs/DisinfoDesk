@@ -16,6 +16,8 @@
   "noMediaRecords": "No media records found matching your query.",
   "loadMoreEntries": "Load More Entries",
   "detail": {
+    "runAnalysis": "Analyze with Google Gemini",
+    "analysisDestination": "This sends the selected catalog entry to Google Gemini.",
     "databaseTitle": "MEDIA DATABASE",
     "filePrefix": "FILE",
     "decoding": "DECODING...",

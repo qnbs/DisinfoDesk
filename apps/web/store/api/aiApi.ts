@@ -1,3 +1,4 @@
+import { combineSignals, executionSignal } from '../../services/hybrid/executionAccess';
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
 import { Theory, Language, AppError, SatireOptions, AIProvider, TheoryDetail } from '../../types';
 import type { AIRequestConfig } from '../../services/aiOrchestrationService';
@@ -63,13 +64,14 @@ export const aiApi = createApi({
 
   endpoints: (builder) => ({
     analyzeTheory: builder.query({
-      queryFn: async (args: AnalyzeTheoryArgs) => {
+      queryFn: async (args: AnalyzeTheoryArgs, api) => {
+        const signal = executionSignal(api.signal);
         try {
           const [{ analyzeTheoryRouted }, { sanitizeAIOutput }] = await loadAiRuntime();
           const data = await analyzeTheoryRouted(
             args.theory,
             args.language,
-            toOrchestrationConfig(args)
+            { ...toOrchestrationConfig(args), signal }
           );
           return { data: sanitizeTheoryDetail(data, sanitizeAIOutput) };
         } catch (error) {
@@ -92,10 +94,11 @@ export const aiApi = createApi({
         theory: Theory;
         language: Language;
         config: AIRequestConfig;
-      }) => {
+      }, api) => {
+        const signal = executionSignal(config.signal ? combineSignals([api.signal, config.signal]) : api.signal);
         try {
           const { generateTheoryImageRouted } = await import('../../services/aiOrchestrationService');
-          const data = await generateTheoryImageRouted(theory, language, config);
+          const data = await generateTheoryImageRouted(theory, language, { ...config, signal });
           return { data };
         } catch (error) {
           return mapAiError(error);
@@ -115,10 +118,11 @@ export const aiApi = createApi({
         language: Language;
         options: SatireOptions;
         config: AIRequestConfig;
-      }) => {
+      }, api) => {
+        const signal = executionSignal(config.signal ? combineSignals([api.signal, config.signal]) : api.signal);
         try {
           const [{ generateSatireRouted }, { sanitizeAIOutput }] = await loadAiRuntime();
-          const data = await generateSatireRouted(language, options, config);
+          const data = await generateSatireRouted(language, options, { ...config, signal });
           return {
             data: {
               ...data,

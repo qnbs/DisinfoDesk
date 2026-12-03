@@ -13,7 +13,7 @@ import deCommon from '@/locales/de/common.json';
 import de from '@/locales/de/detail.json';
 import enCommon from '@/locales/en/common.json';
 import en from '@/locales/en/detail.json';
-import { analyzeTheoryRouted, generateTheoryImageRouted, storedAnalysis, type StoredResult } from '@/services/aiOrchestrationService';
+import { analyzeTheoryRecord, generateTheoryImageRouted, storedAnalysis, type StoredResult } from '@/services/aiOrchestrationService';
 import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
 import uiReducer, { addChatMessage } from '@/store/slices/uiSlice';
@@ -24,7 +24,7 @@ vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() 
 vi.mock('@/services/dbService', () => ({ dbService: { onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn() } }));
 vi.mock('@/services/aiOrchestrationService', async (original) => ({
   ...(await original<typeof import('@/services/aiOrchestrationService')>()),
-  analyzeTheoryRouted: vi.fn(), generateTheoryImageRouted: vi.fn(), storedAnalysis: vi.fn(),
+  analyzeTheoryRecord: vi.fn(), generateTheoryImageRouted: vi.fn(), storedAnalysis: vi.fn(),
 }));
 
 const TEXTS = { de, en };
@@ -57,7 +57,7 @@ async function open(language: Language, { id = theoryOf(language).id, provider =
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 beforeEach(() => {
-  vi.mocked(analyzeTheoryRouted).mockReset();
+  vi.mocked(analyzeTheoryRecord).mockReset();
   vi.mocked(generateTheoryImageRouted).mockReset();
   vi.mocked(storedAnalysis).mockReset().mockResolvedValue(null);
 });
@@ -89,7 +89,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   it('asks no provider when it is opened', async () => {
     await open(language);
     expect(storedAnalysis).toHaveBeenCalledWith(theory.id);
-    expect(analyzeTheoryRouted).not.toHaveBeenCalled();
+    expect(analyzeTheoryRecord).not.toHaveBeenCalled();
   });
 
   it('says where the text goes before it is sent', async () => {
@@ -103,10 +103,10 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   });
 
   it('creates an analysis on request and shows it', async () => {
-    vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+    vi.mocked(analyzeTheoryRecord).mockResolvedValue({ detail: detailOf(language), language });
     await open(language);
     await act(async () => void fireEvent.click(button(texts.analysis.create)));
-    expect(analyzeTheoryRouted).toHaveBeenCalledOnce();
+    expect(analyzeTheoryRecord).toHaveBeenCalledOnce();
     for (const text of ['FULL TEXT', 'ORIGIN TEXT', 'FOR', 'AGAINST', 'EXPERTS', 'UNKNOWN', 'CLAIM']) expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Page' })).toHaveAttribute('href', 'https://example.org/page');
   });
@@ -115,16 +115,16 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language });
     await open(language);
     expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
-    expect(analyzeTheoryRouted).not.toHaveBeenCalled();
-    vi.mocked(analyzeTheoryRouted).mockResolvedValue({ ...detailOf(language), fullDescription: 'NEW TEXT' });
+    expect(analyzeTheoryRecord).not.toHaveBeenCalled();
+    vi.mocked(analyzeTheoryRecord).mockResolvedValue({ detail: { ...detailOf(language), fullDescription: 'NEW TEXT' }, language });
     await act(async () => void fireEvent.click(button(texts.analysis.refresh)));
-    expect(vi.mocked(analyzeTheoryRouted).mock.calls[0][2]).toMatchObject({ forceRefresh: true });
+    expect(vi.mocked(analyzeTheoryRecord).mock.calls[0][2]).toMatchObject({ forceRefresh: true });
     expect(screen.getByText('NEW TEXT')).toBeInTheDocument();
   });
 
   it('keeps a stored analysis if repeating it fails', async () => {
     vi.mocked(storedAnalysis).mockResolvedValue({ detail: detailOf(language), language });
-    vi.mocked(analyzeTheoryRouted).mockRejectedValue(new Error('NETWORK'));
+    vi.mocked(analyzeTheoryRecord).mockRejectedValue(new Error('NETWORK'));
     await open(language);
     await act(async () => void fireEvent.click(button(texts.analysis.refresh)));
     expect(screen.getByRole('alert')).toHaveTextContent(texts.analysis.failed);
@@ -132,7 +132,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   });
 
   it('shows a failure as a failure, and names the cause if it can be acted on', async () => {
-    vi.mocked(analyzeTheoryRouted).mockRejectedValue(new Error('PROVIDER_MODEL_NOT_FOUND'));
+    vi.mocked(analyzeTheoryRecord).mockRejectedValue(new Error('PROVIDER_MODEL_NOT_FOUND'));
     await open(language);
     await act(async () => void fireEvent.click(button(texts.analysis.create)));
     expect(screen.getByRole('alert').textContent).toMatch(/Modell|model/);
@@ -150,7 +150,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   it('does not let a slow storage replace a new analysis', async () => {
     let finish!: (stored: StoredResult) => void;
     vi.mocked(storedAnalysis).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
-    vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+    vi.mocked(analyzeTheoryRecord).mockResolvedValue({ detail: detailOf(language), language });
     await open(language);
     await act(async () => void fireEvent.click(button(texts.analysis.create)));
     await act(async () => finish({ detail: { ...detailOf(language), fullDescription: 'OLD TEXT' }, language }));
@@ -162,7 +162,10 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     let finish!: (detail: Detail) => void;
     let fail!: (error: Error) => void;
     beforeEach(async () => {
-      vi.mocked(analyzeTheoryRouted).mockReturnValue(new Promise((resolve, reject) => { finish = resolve; fail = reject; }));
+      vi.mocked(analyzeTheoryRecord).mockReturnValue(new Promise((resolve, reject) => {
+        finish = (detail) => resolve({ detail, language });
+        fail = reject;
+      }));
       await open(language);
       button(texts.analysis.create).focus();
       await act(async () => void fireEvent.click(button(texts.analysis.create)));
@@ -181,7 +184,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
       cleanup();
       await open(language);
       fireEvent.click(button(texts.analysis.running));
-      expect(analyzeTheoryRouted).toHaveBeenCalledOnce();
+      expect(analyzeTheoryRecord).toHaveBeenCalledOnce();
       await act(async () => finish(detailOf(language)));
       expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
     });
@@ -189,7 +192,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     it('can be started again after it has failed', async () => {
       await act(async () => fail(new Error('NETWORK')));
       expect(screen.getByRole('alert')).toBeInTheDocument();
-      vi.mocked(analyzeTheoryRouted).mockResolvedValue(detailOf(language));
+      vi.mocked(analyzeTheoryRecord).mockResolvedValue({ detail: detailOf(language), language });
       await act(async () => void fireEvent.click(button(texts.analysis.create)));
       expect(screen.getByText('FULL TEXT')).toBeInTheDocument();
     });

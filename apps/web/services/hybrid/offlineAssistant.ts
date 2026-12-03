@@ -27,6 +27,8 @@ export interface OfflineAssistantInput {
   language: Language;
   snapshot: CorpusSnapshot;
   contextBrief?: string;
+  contextId?: string | null;
+  recentUserTurns?: readonly string[];
   maxHits?: number;
 }
 
@@ -92,17 +94,39 @@ function hasSupportingReferences(hits: readonly RetrievalHit[], snapshot: Corpus
   );
 }
 
+const REFERENTIAL = /\b(?:its|their|that theory|this claim|about it|about that|dessen|deren|dazu|darüber|diese theorie|diese behauptung)\b/iu;
+
+function mentionedTheories(text: string, snapshot: CorpusSnapshot) {
+  const words = ` ${text.toLocaleLowerCase().replace(/[^\p{L}\p{N}-]+/gu, ' ')} `;
+  return snapshot.theories.filter(({ id, title }) => [id, title].some((value) => {
+    const mention = value.toLocaleLowerCase().replace(/[^\p{L}\p{N}-]+/gu, ' ').trim();
+    return mention.length >= 2 && words.includes(` ${mention} `);
+  }));
+}
+
+function resolveAssistantContext(input: OfflineAssistantInput): string | null | undefined {
+  const { message, snapshot } = input;
+  if (!REFERENTIAL.test(message) || mentionedTheories(message, snapshot).length) return undefined;
+  for (const turn of (input.recentUserTurns ?? []).slice(-3).reverse()) {
+    const matches = mentionedTheories(turn.slice(0, 500), snapshot);
+    if (matches.length) return matches.length === 1 ? matches[0].title : null;
+    if (!REFERENTIAL.test(turn.slice(0, 500))) break;
+  }
+  return snapshot.theories.find(({ id }) => id === input.contextId)?.title ?? null;
+}
+
 /** Compose a deterministic, evidence-grounded bilingual research brief from local catalog records (#436). */
 export function composeOfflineResearchBrief(input: OfflineAssistantInput): OfflineAssistantBrief {
   const { message, language, snapshot, contextBrief } = input;
   const maxHits = Math.max(1, Math.min(input.maxHits ?? 5, 10));
-  const query = buildBoundedAssistantQuery({ message, contextBrief });
+  const context = resolveAssistantContext(input);
+  const query = buildBoundedAssistantQuery({ message, contextBrief: context ? `"${context}"` : contextBrief });
   const index = getCachedRetrievalIndex(snapshot);
   const searchResult = index.search(query, { limit: maxHits, includeExcerpts: true });
 
   const header = translate('services.hybrid.assistantHeader', {}, language);
   const limitation = translate('services.hybrid.assistantLimitation', {}, language);
-  const hasMatches = !searchResult.abstained && searchResult.hits.length > 0;
+  const hasMatches = context !== null && !searchResult.abstained && searchResult.hits.length > 0;
   const hasCuratedEvidence = hasMatches && hasSupportingReferences(searchResult.hits, snapshot);
   const signals = extractStructuralSignals({ text: message, maxClaims: 3 });
   const checklist = buildEvidenceChecklist({ signals, hasCuratedEvidence, language });
@@ -112,7 +136,7 @@ export function composeOfflineResearchBrief(input: OfflineAssistantInput): Offli
     lines.push(`**${translate('services.hybrid.assistantMatchedHeading', {}, language)}**`);
     lines.push(...searchResult.hits.map(formatHitBullet), '');
   } else {
-    lines.push(translate('services.hybrid.assistantNoMatch', {}, language), '');
+    lines.push(translate(context === null ? 'services.hybrid.assistantClarify' : 'services.hybrid.assistantNoMatch', {}, language), '');
   }
 
   lines.push(`**${translate('services.hybrid.assistantChecklistHeading', {}, language)}**`);
@@ -120,9 +144,9 @@ export function composeOfflineResearchBrief(input: OfflineAssistantInput): Offli
 
   return {
     markdown: lines.join('\n'),
-    matchedHits: searchResult.hits,
+    matchedHits: hasMatches ? searchResult.hits : [],
     verificationChecklist: checklist,
-    sourceIds: Array.from(new Set(searchResult.hits.map((hit) => hit.entityId))),
+    sourceIds: hasMatches ? Array.from(new Set(searchResult.hits.map((hit) => hit.entityId))) : [],
     abstained: !hasMatches,
     limitations: [limitation],
   };

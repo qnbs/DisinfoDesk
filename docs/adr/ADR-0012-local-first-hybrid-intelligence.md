@@ -49,3 +49,18 @@
 - `#203`–`#207` & `#398`: shared provider contracts, whole-app operation coverage, and local runtime coordination (`#206`).
 - `#150` & `#152`: epistemic provenance envelope (`#443`) and non-sentiment evaluation invariants (`#435`, `#444`).
 - `#397` & `#320`–`#330`: direct OpenAI and OpenRouter cloud adapters sharing `HybridFailureCategory`, `EngineCapability`, and `HybridResultEnvelope`.
+
+## 5. Execution boundaries in PR #453
+
+| Operation | Selected provider | Opt-in hybrid | Local only | Eco | Heuristics only |
+| --- | --- | --- | --- | --- | --- |
+| Theory analysis, text chat | Configured text provider | Configured text provider with deterministic fallback on eligible failure before output | Installed browser model with eligible fallback, otherwise deterministic | Basic deterministic | Advanced deterministic |
+| Editor enhancement, generated satire | Configured text provider | Configured text provider | Installed browser model | Installed browser model | Unavailable |
+| Media analysis, generated image, live voice | Gemini when selected | Gemini when selected | Unavailable | Unavailable | Unavailable |
+| Catalog search, curated Generator specimens, procedural illustrations | Local app features | Local app features | Local app features | Local app features | Local app features |
+
+The provider adapters check policy again before constructing a client or reading a stored key. A settings change cancels requests from the previous configuration in the current app instance. Live voice releases the microphone, audio contexts and Gemini session. Data already sent remains with its destination. Saved records remain readable in their original provenance. A fresh request reuses an analysis only when its input, language, execution configuration and engine match.
+
+An Ollama loopback address identifies the first network hop. A daemon can forward a model invocation to a cloud backend, including for a locally named model. Until the app can verify local inference, Local Only and Eco use an installed browser model or a registered heuristic. Selected Provider and Opt-in Hybrid accept an explicit Ollama destination and reject HTTP redirects. Deployment CSP can further limit reachable endpoints. Settings badges describe the address and cannot establish reachability or model location.
+
+Model discovery and cloud key verification are explicit Settings actions. They query provider model lists without inference. Local Only and Eco allow loopback Ollama discovery only. Heuristics Only disables network discovery. The browser checks model availability locally and starts a model download only through the dedicated Settings action in a permissive mode. Opening a media entry does not start Gemini inference.

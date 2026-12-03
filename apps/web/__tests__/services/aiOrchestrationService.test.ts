@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   aiConfigFromSettings,
   analyzeTheoryRouted,
+  analyzeTheoryRecord,
   generateSatireRouted,
   enhanceTheoryContentRouted,
   generateTheoryImageRouted,
   storedAnalysis,
 } from '../../services/aiOrchestrationService';
-import type { AppSettings, Theory } from '../../types';
+import type { AnalysisExecution, AppSettings, Theory } from '../../types';
 
 vi.mock('../../services/geminiService', () => ({
   analyzeTheoryWithGemini: vi.fn(),
@@ -175,7 +176,7 @@ describe('aiOrchestrationService', () => {
         aiConfigFromSettings(baseSettings)
       );
 
-      expect(enhanceTheoryContent).toHaveBeenCalledWith('Title', 'Draft', 'EXPAND', 'en');
+      expect(enhanceTheoryContent).toHaveBeenCalledWith('Title', 'Draft', 'EXPAND', 'en', expect.any(AbortSignal));
       expect(result).toBe('Expanded dossier');
     });
 
@@ -275,8 +276,13 @@ describe('aiOrchestrationService', () => {
         scientificConsensus: 'S',
         sources: [],
       };
+      vi.mocked(analyzeTheoryWithGemini).mockResolvedValue(cachedDetail);
+      const config = aiConfigFromSettings(baseSettings);
+      const { execution } = await analyzeTheoryRecord(mockTheory, 'en', config);
+      vi.mocked(analyzeTheoryWithGemini).mockClear();
       vi.mocked(dbService.getAnalysis).mockResolvedValue({
-        id: `${mockTheory.id}_en`,
+        id: mockTheory.id,
+        execution,
         title: mockTheory.title,
         timestamp: Date.now(),
         language: 'en',
@@ -432,8 +438,8 @@ describe('storedAnalysis', () => {
   beforeEach(() => void vi.clearAllMocks());
 
   const detail = { ...mockTheory, fullDescription: 'Stored', sources: ['Title without an address'] };
-  const store = (language: string) =>
-    vi.mocked(dbService.getAnalysis).mockResolvedValue({ id: 'test-theory', title: 'T', timestamp: 1, language, data: detail } as never);
+  const store = (language: string, execution?: AnalysisExecution) =>
+    vi.mocked(dbService.getAnalysis).mockResolvedValue({ id: 'test-theory', title: 'T', timestamp: 1, language, data: detail, execution } as never);
 
   it.each(['en', 'de'])('returns the analysis with its language (%s), and sources in the current form', async (language) => {
     store(language);
@@ -449,9 +455,10 @@ describe('storedAnalysis', () => {
 
   it('is reused for a request in the same language only', async () => {
     vi.mocked(analyzeTheoryWithGemini).mockResolvedValue({ ...detail, fullDescription: 'New' } as never);
-    store('en');
+    const { execution } = await analyzeTheoryRecord(mockTheory, 'en', { provider: 'gemini', forceRefresh: true });
+    store('en', execution);
     await expect(analyzeTheoryRouted(mockTheory, 'en', { provider: 'gemini' })).resolves.toMatchObject({ fullDescription: 'Stored' });
-    store('de');
+    store('de', execution);
     await expect(analyzeTheoryRouted(mockTheory, 'en', { provider: 'gemini' })).resolves.toMatchObject({ fullDescription: 'New' });
   });
 

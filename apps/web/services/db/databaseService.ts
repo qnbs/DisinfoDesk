@@ -261,16 +261,16 @@ export class DatabaseService extends DatabaseServiceCore {
 
   // === CONVENIENCE METHODS ===
 
-  async saveAnalysis(item: StoredAnalysis): Promise<void> {
-    return this.put('analyses', item);
+  async saveAnalysis(item: StoredAnalysis, signal?: AbortSignal): Promise<void> {
+    return this.put('analyses', item, signal);
   }
 
   async getAnalysis(id: string): Promise<StoredAnalysis | undefined> {
     return this.get<StoredAnalysis>('analyses', id);
   }
 
-  async saveMediaAnalysis(item: StoredMediaAnalysis): Promise<void> {
-    return this.put('media_analyses', item);
+  async saveMediaAnalysis(item: StoredMediaAnalysis, signal?: AbortSignal): Promise<void> {
+    return this.put('media_analyses', item, signal);
   }
 
   async getMediaAnalysis(id: string): Promise<StoredMediaAnalysis | undefined> {

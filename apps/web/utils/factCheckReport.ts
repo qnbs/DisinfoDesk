@@ -19,10 +19,19 @@ export interface FactCheckReport {
 export function buildTheoryReportMetadata(
   origin?: AnalysisOrigin,
   notes?: string,
+  execution?: import('../types').AnalysisExecution,
 ): Record<string, unknown> | undefined {
   const metadata: Record<string, unknown> = {};
   if (origin?.provider) metadata.provider = origin.provider;
   if (origin?.model) metadata.model = origin.model;
+  if (execution) {
+    metadata.analysisId = execution.analysisId;
+    metadata.executionMode = execution.requestedMode;
+    metadata.actualEngine = execution.actualEngine;
+    metadata.modelOrRuleVersion = execution.modelOrRuleVersion;
+    metadata.retrievalMode = execution.retrievalMode;
+    metadata.sourceIds = execution.sourceIds;
+  }
   const trimmedNotes = notes?.trim();
   if (trimmedNotes) metadata.notes = trimmedNotes;
   return Object.keys(metadata).length > 0 ? metadata : undefined;

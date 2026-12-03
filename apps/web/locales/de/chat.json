@@ -1,4 +1,7 @@
 {
+  "voiceUnavailable": "Der Sprachmodus erfordert Google Gemini und einen Modus, der Cloud-KI erlaubt.",
+  "voiceDestination": "Beim Start werden Mikrofondaten an Google Gemini gesendet.",
+  "liveFailed": "Die Gemini-Sprachsitzung konnte nicht gestartet werden.",
   "botName": "Dr. Veritas",
   "botStatus": "Skeptiker-KI • Online",
   "welcome": "Hallo. Ich bin Dr. Veritas.",
@@ -16,7 +19,7 @@
   "messageLog": "Chat-Nachrichten",
   "copyAnswer": "Antwort kopieren",
   "copied": "Kopiert",
-  "activeProvider": "Anbieter",
+  "activeProvider": "Konfigurierter Anbieter",
   "localProvider": "Lokal",
   "remoteProvider": "Extern",
   "cloudProvider": "Cloud",

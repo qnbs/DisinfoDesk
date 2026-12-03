@@ -13,6 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- Choose how AI features run in Settings, including local-only and deterministic modes. The app checks the mode
+  before sending data and records how each new theory analysis was produced ([#453]).
+
 - Generator Studio adds a fourth fictional genre — **Pirate Radio** (`BROADCAST`, complete with shortwave tuner,
   waveform bars with a calm reduced-motion fallback, and Printer Bay silhouette) — alongside curated offline fictional
   specimens for all four genres, a collapsible deterministic **Rhetorical Mechanics Breakdown** explaining framing
@@ -412,3 +415,5 @@ commits is open ([#293]).
 [#423]: https://github.com/qnbs/DisinfoDesk/pull/423
 [#424]: https://github.com/qnbs/DisinfoDesk/pull/424
 [#426]: https://github.com/qnbs/DisinfoDesk/pull/426
+
+[#453]: https://github.com/qnbs/DisinfoDesk/pull/453

@@ -6,7 +6,7 @@ import { useSettings } from '../contexts/SettingsContext';
 import type { StoredResult } from '../services/aiOrchestrationService';
 import type { AIProvider, Language, Theory, TheoryDetail } from '../types';
 import { analysisFindings } from '../utils/analysisFindings';
-import { downloadFactCheckReport } from '../utils/factCheckReport';
+import { buildTheoryReportMetadata, downloadFactCheckReport } from '../utils/factCheckReport';
 import { toReportReferences } from '../utils/sourceAttribution';
 import { EvidenceParts } from './EvidenceParts';
 import { EvidenceSummary } from './EvidenceSummary';
@@ -14,7 +14,7 @@ import { AIDisclaimer, Button } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { useTheoryAnalysis } from './useTheoryAnalysis';
 
-import { resolveExecutionPlan } from '../services/hybrid/routingPolicy';
+import { resolveExecutionPlan } from '../services/hybrid/executionPlan';
 import type { HybridExecutionMode } from '../services/hybrid/types';
 
 const PROVIDER_NAMES: Partial<Record<AIProvider, string>> = { gemini: 'Google', xai: 'xAI', anthropic: 'Anthropic' };
@@ -28,11 +28,15 @@ export const Destination: React.FC<{
   const { t } = useTranslation();
   const plan = resolveExecutionPlan({
     mode: hybridExecutionMode,
+    taskId: 'analyzeTheory',
     provider,
     hasHeuristic: true,
     endpoint: ollamaEndpoint,
   });
-  if (plan.primary !== 'provider') {
+  if (plan.primary === 'abstain') {
+    return <p className="text-sm text-slate-400">{t('services.routing.policyUnavailable')}</p>;
+  }
+  if (plan.primary === 'heuristic') {
     return <p className="text-sm text-slate-400">{t('detail.analysis.onDevice')}</p>;
   }
   const name = PROVIDER_NAMES[provider];
@@ -68,7 +72,7 @@ const Sources: React.FC<{ detail: TheoryDetail }> = ({ detail: { sources } }) =>
   );
 };
 
-const report = (theory: Theory, detail: TheoryDetail, language: Language, t: (key: string) => string) =>
+const report = (theory: Theory, { detail, language, execution }: StoredResult, t: (key: string) => string) =>
   downloadFactCheckReport({
     generatedAt: new Date().toISOString(),
     reportType: 'THEORY',
@@ -79,22 +83,26 @@ const report = (theory: Theory, detail: TheoryDetail, language: Language, t: (ke
     findings: analysisFindings(detail, t),
     references: toReportReferences(detail.sources),
     disclaimer: t('detail.reportDisclaimer'),
-    metadata: { category: theory.category },
+    metadata: { category: theory.category, ...buildTheoryReportMetadata(detail.origin, undefined, execution) },
   });
 
-const Result: React.FC<{ theory: Theory; result: StoredResult }> = ({ theory, result: { detail, language } }) => {
+const Result: React.FC<{ theory: Theory; result: StoredResult; historical: boolean }> = ({ theory, result, historical }) => {
+  const { detail, language, execution } = result;
   const { t } = useTranslation();
   const isForeign = useLanguage().language !== language;
+  const isDeterministic = execution?.actualEngine === 'deterministic-heuristic';
   return (
     <div className="space-y-6">
+      {historical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
+      {!execution && !detail.origin && <p className="text-sm text-slate-400">{t('detail.analysis.legacy')}</p>}
       {isForeign && <p className="text-sm text-amber-200">{t('detail.analysis.otherLanguage')}</p>}
-      <EvidenceSummary detail={detail} language={language} />
+      <EvidenceSummary detail={detail} language={language} deterministic={isDeterministic} />
       <Text title={t('detail.description')} text={detail.fullDescription} language={language} />
       <Text title={t('detail.origin')} text={detail.originStory} language={language} />
       <EvidenceParts detail={detail} language={language} />
       <Sources detail={detail} />
-      <Button variant="ghost" size="sm" onClick={() => report(theory, detail, language, t)} icon={<Download size={16} />}>{t('detail.report')}</Button>
-      <AIDisclaimer />
+      <Button variant="ghost" size="sm" onClick={() => report(theory, result, t)} icon={<Download size={16} />}>{t('detail.report')}</Button>
+      {!isDeterministic && <AIDisclaimer />}
     </div>
   );
 };
@@ -108,13 +116,13 @@ const actionLabel = (isRunning: boolean, hasResult: boolean): string => {
 export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
-  const { result, isRunning, error, create } = useTheoryAnalysis(theory);
+  const { result, isHistorical, isRunning, error, create } = useTheoryAnalysis(theory);
 
   return (
     <section aria-labelledby="analysis" className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
       <h2 id="analysis" className="text-lg font-semibold text-white">{t('detail.analysis.title')}</h2>
       {error && <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">{error}</p>}
-      {result && <Result theory={theory} result={result} />}
+      {result && <Result theory={theory} result={result} historical={isHistorical} />}
       {isRunning && <GenerationHUD mode="ANALYSIS" isVisible className="w-full" />}
       <div className="space-y-3">
         {!result && !isRunning && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}

@@ -1,3 +1,4 @@
+import { configurationNetworkAllowed, executionSignal } from './hybrid/executionAccess';
 import { KeyDatabase } from './keyVault/keyDatabase';
 import { ProtectedKey, type KeySlot } from './keyVault/protectedKey';
 import { modelIds } from './providerMessages';
@@ -90,13 +91,19 @@ export const secureApiKeyService = {
   },
 
   async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: string[] }> {
+    if (!configurationNetworkAllowed('gemini')) return { ok: false, error: 'AI_POLICY_UNAVAILABLE' };
+    const signal = executionSignal(AbortSignal.timeout(10000));
     try {
       const resp = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
         // A header, because URLs end up in logs.
-        { method: 'GET', headers: { 'x-goog-api-key': apiKey.trim() }, signal: AbortSignal.timeout(10000) }
+        { method: 'GET', headers: { 'x-goog-api-key': apiKey.trim() }, signal, redirect: 'error' }
       );
-      if (resp.ok) return { ok: true, models: modelIds('gemini', await resp.json()) };
+      if (resp.ok) {
+        const models = modelIds('gemini', await resp.json());
+        signal.throwIfAborted();
+        return { ok: true, models };
+      }
       if ([400, 401, 403].includes(resp.status)) return { ok: false, error: 'INVALID_KEY' };
       return { ok: false, error: `HTTP_${resp.status}` };
     } catch {

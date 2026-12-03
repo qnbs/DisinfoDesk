@@ -1,4 +1,7 @@
 {
+  "voiceUnavailable": "Voice requires Google Gemini and a mode that allows cloud AI.",
+  "voiceDestination": "Starting voice sends microphone audio to Google Gemini.",
+  "liveFailed": "The Gemini voice session could not be started.",
   "botName": "Dr. Veritas",
   "botStatus": "Skeptical AI • Online",
   "welcome": "Hello. I am Dr. Veritas.",
@@ -16,7 +19,7 @@
   "messageLog": "Chat messages",
   "copyAnswer": "Copy response",
   "copied": "Copied",
-  "activeProvider": "Provider",
+  "activeProvider": "Configured provider",
   "localProvider": "Local",
   "remoteProvider": "Remote",
   "cloudProvider": "Cloud",

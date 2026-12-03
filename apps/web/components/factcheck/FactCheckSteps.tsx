@@ -420,6 +420,7 @@ const AnalysisResultView: React.FC<{ analysis: TheoryDetail; theory: Theory | nu
 };
 
 export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
+  const { t } = useTranslation();
   const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate } = wizard;
 
   if (analysisLoading) return <AnalysisLoadingState />;
@@ -434,7 +435,7 @@ export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wiza
       />
     );
   }
-  if (!analysis) return null;
+  if (!analysis) return <Button onClick={retryAnalysis}>{t('factCheck.analysis.retry')}</Button>;
 
   return <AnalysisResultView analysis={analysis} theory={selectedTheory} />;
 };

@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +13,9 @@ import uiReducer from '@/store/slices/uiSlice';
 import enChat from '@/locales/en/chat.json';
 import deChat from '@/locales/de/chat.json';
 import { streamRoutedChat } from '@/services/chatRoutingService';
+import { connectLiveSession } from '@/services/geminiService';
+import { DEFAULT_SETTINGS } from '@/constants';
+import { updateExecutionSettings } from '@/services/hybrid/executionAccess';
 
 vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
 
@@ -72,7 +75,11 @@ beforeEach(() => {
   Element.prototype.scrollTo = vi.fn();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  updateExecutionSettings(DEFAULT_SETTINGS);
+  vi.unstubAllGlobals();
+});
 
 describe('DebunkChat (#378)', () => {
   it('disables PDF, Save, and Reset when empty, enables Reset on draft input, and classifies loopback vs remote Ollama honestly', async () => {
@@ -85,7 +92,7 @@ describe('DebunkChat (#378)', () => {
     expect(screen.getByText('Ollama')).toBeInTheDocument();
     expect(screen.getByText(enChat.localProvider)).toBeInTheDocument();
     expect(screen.getByRole('log', { name: enChat.messageLog })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: enChat.voice })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: enChat.voice })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.send })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.starters.fallacy.label })).toBeInTheDocument();
 
@@ -97,6 +104,35 @@ describe('DebunkChat (#378)', () => {
     await renderChat('en', 'ollama', 'https://ollama.example.com');
     expect(screen.getByText(enChat.remoteProvider)).toBeInTheDocument();
     expect(screen.queryByText(enChat.localProvider)).toBeNull();
+  });
+
+  it('prevents microphone permission and Gemini Live in a restrictive mode', async () => {
+    const getUserMedia = vi.fn();
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    const { store } = await renderChat('en');
+    act(() => store.dispatch(updateSetting({ key: 'hybridExecutionMode', value: 'heuristics-only' })));
+    const voice = screen.getByRole('button', { name: enChat.voice });
+    expect(voice).toBeDisabled();
+    expect(voice).toHaveAccessibleDescription(enChat.voiceUnavailable);
+    fireEvent.click(voice);
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(connectLiveSession).not.toHaveBeenCalled();
+  });
+
+  it('stops a microphone stream that arrives after execution switches to local only', async () => {
+    let provideStream!: (stream: unknown) => void;
+    const getUserMedia = vi.fn(() => new Promise((resolve) => { provideStream = resolve; }));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    await renderChat('en');
+    fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
+    expect(getUserMedia).toHaveBeenCalledOnce();
+    const stop = vi.fn();
+    await act(async () => {
+      updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'local-only' });
+      provideStream({ getTracks: () => [{ stop }] });
+    });
+    expect(stop).toHaveBeenCalledOnce();
+    expect(connectLiveSession).not.toHaveBeenCalled();
   });
 
   it('aborts an in-flight stream via the Stop button, appends the stopped note to partial output, and cleanly exits loading state', async () => {

@@ -1,3 +1,7 @@
+import { resolveExecutionPlan, type ExecutionPlan } from './executionPlan';
+export { classifyEndpointLocality, classifyEngineKind, isCloudProvider, isOffDeviceTarget, resolveExecutionPlan } from './executionPlan';
+export type { ExecutionPlan, ResolveExecutionPlanParams } from './executionPlan';
+
 import type { Language } from '../../types';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
 import {
@@ -6,8 +10,6 @@ import {
   isAbortError,
   type EndpointLocality,
   type ExtendedProviderId,
-  type HeuristicTier,
-  type HybridEngineKind,
   type HybridExecutionMode,
   type HybridFailureCategory,
   type HybridResultEnvelope,
@@ -25,14 +27,6 @@ import {
  * - Honest locality distinction between loopback and LAN/remote endpoints (never mislabels remote Ollama as on-device).
  */
 
-const CLOUD_PROVIDERS: ReadonlySet<ExtendedProviderId> = new Set([
-  'gemini',
-  'xai',
-  'anthropic',
-  'openai',
-  'openrouter',
-]);
-
 const FALLBACK_ELIGIBLE_FAILURES: ReadonlySet<HybridFailureCategory> = new Set([
   'offline',
   'timeout',
@@ -42,43 +36,11 @@ const FALLBACK_ELIGIBLE_FAILURES: ReadonlySet<HybridFailureCategory> = new Set([
   'auth',
 ]);
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
-
-export function classifyEndpointLocality(endpoint?: string): EndpointLocality {
-  if (!endpoint?.trim()) return 'invalid';
-  try {
-    const parsed = new URL(endpoint.trim());
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'invalid';
-    return LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase()) ? 'loopback' : 'lan-or-remote';
-  } catch {
-    return 'invalid';
-  }
-}
-
-const PROVIDER_ENGINE_MAP: Readonly<Record<ExtendedProviderId, HybridEngineKind>> = {
-  heuristic: 'deterministic-heuristic',
-  chrome: 'browser-builtin',
-  ollama: 'local-endpoint',
-  gemini: 'cloud-api',
-  xai: 'cloud-api',
-  anthropic: 'cloud-api',
-  openai: 'cloud-api',
-  openrouter: 'cloud-api',
-};
-
 const FALLBACK_MODES: ReadonlySet<HybridExecutionMode> = new Set([
   'opt-in-hybrid',
   'local-only',
   'eco',
 ]);
-
-export function classifyEngineKind(provider: ExtendedProviderId): HybridEngineKind {
-  return PROVIDER_ENGINE_MAP[provider] ?? 'unavailable';
-}
-
-export function isCloudProvider(provider: ExtendedProviderId): boolean {
-  return CLOUD_PROVIDERS.has(provider);
-}
 
 const FAILURE_MATCHERS: ReadonlyArray<readonly [RegExp, HybridFailureCategory]> = [
   [/\b(abort|cancelled|canceled)\b/, 'user-abort'],
@@ -88,7 +50,7 @@ const FAILURE_MATCHERS: ReadonlyArray<readonly [RegExp, HybridFailureCategory]> 
   [/\b(network|failed to fetch|offline|enotfound|econnrefused)\b/, 'offline'],
   [/\b(invalid[_ ]?input|too large|validation failed|bad request|400)\b/, 'invalid-input'],
   [/\b(json|parse|schema|malformed|unexpected token)\b/, 'malformed-output'],
-  [/\b(unsupported|not supported|gemini_only|unavailable|not available)\b/, 'unsupported'],
+  [/\b(unsupported|not supported|image_gemini_only|provider_model_not_found|model_unavailable|unavailable|not available)\b/, 'unsupported'],
 ];
 
 /** Classify provider errors deterministically without leaking secrets or raw payloads. */
@@ -98,7 +60,7 @@ export function classifyProviderFailure(error: unknown, isOnline = true): Hybrid
   const matched = FAILURE_MATCHERS.find(([pattern]) => pattern.test(lower))?.[1];
   if (matched === 'user-abort' || matched === 'invalid-input') return matched;
   if (!isOnline) return 'offline';
-  return matched ?? 'unsupported';
+  return matched ?? 'unknown';
 }
 
 export function shouldFallbackToHeuristic(
@@ -106,87 +68,6 @@ export function shouldFallbackToHeuristic(
   failure: HybridFailureCategory,
 ): boolean {
   return FALLBACK_MODES.has(mode) && FALLBACK_ELIGIBLE_FAILURES.has(failure);
-}
-
-export interface ExecutionPlan {
-  primary: 'provider' | 'heuristic' | 'abstain';
-  requestedEngine: HybridEngineKind;
-  allowHeuristicFallback: boolean;
-  preferredTier: HeuristicTier;
-  policyReason?: HybridResultEnvelope<unknown>['fallbackReason'];
-}
-
-export interface ResolveExecutionPlanParams {
-  mode: HybridExecutionMode;
-  provider: ExtendedProviderId;
-  hasHeuristic: boolean;
-  /** Optional configured endpoint URL (e.g. Ollama) used to enforce loopback locality. */
-  endpoint?: string;
-  /** Optional pre-classified locality overriding URL inspection. */
-  endpointLocality?: EndpointLocality;
-}
-
-export function isOffDeviceTarget(
-  provider: ExtendedProviderId,
-  endpoint?: string,
-  endpointLocality?: EndpointLocality,
-): boolean {
-  if (isCloudProvider(provider)) return true;
-  if (provider !== 'ollama') return false;
-  const locality = endpointLocality ?? classifyEndpointLocality(endpoint);
-  return locality !== 'loopback';
-}
-
-function planHeuristicsOnly(hasHeuristic: boolean): ExecutionPlan {
-  return {
-    primary: hasHeuristic ? 'heuristic' : 'abstain',
-    requestedEngine: 'deterministic-heuristic',
-    allowHeuristicFallback: false,
-    preferredTier: 'advanced',
-    policyReason: 'policy-heuristics-only',
-  };
-}
-
-function planEco(
-  requestedEngine: HybridEngineKind,
-  hasHeuristic: boolean,
-  offDevice: boolean,
-): ExecutionPlan {
-  const fallbackPrimary = offDevice ? 'abstain' : 'provider';
-  return {
-    primary: hasHeuristic ? 'heuristic' : fallbackPrimary,
-    requestedEngine: hasHeuristic ? 'deterministic-heuristic' : requestedEngine,
-    allowHeuristicFallback: hasHeuristic,
-    preferredTier: 'basic',
-    policyReason: 'policy-eco',
-  };
-}
-
-function planBlockedOffDevice(requestedEngine: HybridEngineKind, hasHeuristic: boolean): ExecutionPlan {
-  return {
-    primary: hasHeuristic ? 'heuristic' : 'abstain',
-    requestedEngine,
-    allowHeuristicFallback: false,
-    preferredTier: 'advanced',
-    policyReason: 'policy-local-only',
-  };
-}
-
-export function resolveExecutionPlan(params: ResolveExecutionPlanParams): ExecutionPlan {
-  const { mode, provider, hasHeuristic, endpoint, endpointLocality } = params;
-  const requestedEngine = classifyEngineKind(provider);
-  const offDevice = isOffDeviceTarget(provider, endpoint, endpointLocality);
-
-  if (mode === 'heuristics-only') return planHeuristicsOnly(hasHeuristic);
-  if (mode === 'eco') return planEco(requestedEngine, hasHeuristic, offDevice);
-  if (mode === 'local-only' && offDevice) return planBlockedOffDevice(requestedEngine, hasHeuristic);
-
-  return {
-    primary: 'provider',
-    requestedEngine,
-    allowHeuristicFallback: (mode === 'opt-in-hybrid' || mode === 'local-only') && hasHeuristic,
-    preferredTier: 'advanced',
-  };
 }
 
 export interface ProviderExecutionResult<TOutput> {
@@ -206,6 +87,7 @@ export interface ExecuteHybridPolicyOptions<TInput, TOutput> {
   signal?: AbortSignal;
   isOnline?: boolean;
   endpoint?: string;
+  model?: string;
   endpointLocality?: EndpointLocality;
   registry?: HeuristicRegistry;
   runProvider: (signal?: AbortSignal) => Promise<ProviderExecutionResult<TOutput>>;
@@ -322,6 +204,8 @@ export async function executeWithHybridPolicy<TInput, TOutput>(
   assertNotAborted(options.signal);
   const registry = options.registry ?? heuristicRegistry;
   const plan = resolveExecutionPlan({
+    taskId: options.taskId,
+    model: options.model,
     mode: options.mode,
     provider: options.provider,
     hasHeuristic: registry.has(options.taskId),

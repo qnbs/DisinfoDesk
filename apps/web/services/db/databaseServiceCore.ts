@@ -143,11 +143,13 @@ export class DatabaseServiceCore {
   protected async executeTransaction<T>(
     storeNames: StoreName[],
     mode: IDBTransactionMode,
-    callback: (stores: IDBObjectStore[]) => Promise<T>
+    callback: (stores: IDBObjectStore[]) => Promise<T>,
+    signal?: AbortSignal,
   ): Promise<T> {
     const db = await this.ensureDBOpen();
     // From its creation on, IndexedDB orders this transaction against a clear.
     if (mode === 'readwrite') this.assertWritable();
+    signal?.throwIfAborted();
     const tx = db.transaction(storeNames, mode);
     const stores = storeNames.map(name => tx.objectStore(name));
 
@@ -163,9 +165,17 @@ export class DatabaseServiceCore {
 
     // Callbacks must only await requests of this transaction. Awaiting anything else
     // (encryption, compression) lets the transaction finish underneath them.
-    const result = await callback(stores);
-    await completed;
-    return result;
+    const abort = () => {
+      try { tx.abort(); } catch { /* IndexedDB may already have committed. */ }
+    };
+    signal?.addEventListener('abort', abort, { once: true });
+    try {
+      const result = await callback(stores);
+      await completed;
+      return result;
+    } finally {
+      signal?.removeEventListener('abort', abort);
+    }
   }
 
   // === RETRY LOGIC (Exponential Backoff) ===
@@ -173,13 +183,14 @@ export class DatabaseServiceCore {
   protected async retryTransaction<T>(
     fn: () => Promise<T>,
     maxRetries = 3,
-    baseDelay = 100
+    baseDelay = 100,
+    signal?: AbortSignal,
   ): Promise<T> {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
         return await fn();
       } catch (error) {
-        if (attempt === maxRetries - 1 || this.writesBlocked) throw error;
+        if (attempt === maxRetries - 1 || this.writesBlocked || signal?.aborted) throw error;
         
         const delay = baseDelay * Math.pow(2, attempt);
         console.warn(`Transaction retry ${attempt + 1}/${maxRetries} in ${delay}ms`, error);
@@ -319,13 +330,15 @@ export class DatabaseServiceCore {
     return toStoredRecord(storeName, withTTL, await this.cryptoGuard.encrypt(withTTL));
   }
 
-  async put<T>(storeName: StoreName, data: T): Promise<void> {
+  async put<T>(storeName: StoreName, data: T, signal?: AbortSignal): Promise<void> {
     const key = keyOf(storeName, data); // fails at once; retrying cannot add a key
-    await this.retryTransaction(async () => {
+    const write = async () => {
+      signal?.throwIfAborted();
       const stored = await this.seal(storeName, data);
       await this.measureTransaction(`put_${storeName}`, () =>
-        this.executeTransaction([storeName], 'readwrite', ([store]) => requestResult(store.put(stored))));
-    });
+        this.executeTransaction([storeName], 'readwrite', ([store]) => requestResult(store.put(stored)), signal));
+    };
+    await this.retryTransaction(write, undefined, undefined, signal);
 
     this.invalidateCache(storeName, key);
 

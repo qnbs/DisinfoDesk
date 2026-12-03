@@ -69,6 +69,10 @@ export const uiSlice = createSlice({
          if (!lastMsg.timestamp) lastMsg.timestamp = Date.now();
        }
     },
+    discardStreamingReply: (state) => {
+      if (state.chat.messages.at(-1)?.isStreaming) state.chat.messages.pop();
+      state.chat.isThinking = false;
+    },
     setChatInput: (state, action: PayloadAction<string>) => {
       state.chat.input = action.payload;
     },
@@ -133,7 +137,7 @@ export const selectActiveFile = (state: RootState) => state.ui.activeFileId;
 
 export const { 
   setSearchOpen, setActiveFile,
-  setChatMessages, addChatMessage, updateLastChatMessage, finalizeLastChatMessage,
+  setChatMessages, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, discardStreamingReply,
   setChatInput, setChatThinking, clearChat, injectChatContext,
   resetTransientState,
   showUpdateModal, hideUpdateModal, dismissUpdateModal

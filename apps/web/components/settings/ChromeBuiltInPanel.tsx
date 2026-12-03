@@ -8,13 +8,15 @@ import {
   type ChromeBuiltInCapabilities,
 } from '../../services/chromeBuiltInService';
 import { useLanguage } from '../../contexts/LanguageContext';
+import type { HybridExecutionMode } from '../../services/hybrid/types';
 import { Button } from '../ui/Common';
 
 interface ChromeBuiltInPanelProps {
   modelId: string;
+  mode?: HybridExecutionMode;
 }
 
-export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId }) => {
+export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId, mode = 'selected-provider' }) => {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const [caps, setCaps] = useState<ChromeBuiltInCapabilities | null>(null);
@@ -46,10 +48,14 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId 
     setCaps(result);
   };
 
+  const allowsDownload = mode === 'selected-provider' || mode === 'opt-in-hybrid';
+  const needsDownload = caps?.availability === 'downloadable';
+  const canTest = mode !== 'heuristics-only' && (caps?.availability === 'available' || (allowsDownload && needsDownload));
+
   const handleTest = async () => {
     setTesting(true);
     setTestOk(null);
-    const result = await testChromeBuiltInConnection(language);
+    const result = await testChromeBuiltInConnection(language, chromeModel, needsDownload);
     setTestOk(result.ok);
     setTesting(false);
     void refresh();
@@ -100,8 +106,8 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId 
         >
           {t('settings.chrome.checkStatus')}
         </Button>
-        <Button variant="primary" size="sm" onClick={() => void handleTest()} disabled={testing}>
-          {t('settings.chrome.testConnection')}
+        <Button variant="primary" size="sm" onClick={() => void handleTest()} disabled={testing || !canTest}>
+          {t(needsDownload ? 'settings.chrome.downloadModel' : 'settings.chrome.testConnection')}
         </Button>
       </div>
 

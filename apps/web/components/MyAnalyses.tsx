@@ -42,7 +42,7 @@ interface AnalysisItem {
 function buildTheoryReport(item: AnalysisItem): FactCheckReport {
   const stored = item.raw as StoredAnalysis;
   const t = i18n.getFixedT(item.language);
-  const metadata = buildTheoryReportMetadata(stored.data?.origin, stored.notes);
+  const metadata = buildTheoryReportMetadata(stored.data?.origin, stored.notes, stored.execution);
   return {
     generatedAt: new Date(item.timestamp).toISOString(),
     reportType: 'THEORY',

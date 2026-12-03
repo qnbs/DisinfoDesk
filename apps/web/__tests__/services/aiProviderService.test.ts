@@ -217,7 +217,10 @@ describe('aiProviderService', () => {
       vi.mocked(generateChromeBuiltInText).mockResolvedValueOnce('on-device reply');
       const res = await callProvider('chrome', [{ role: 'user', content: 'hello nano' }], { signal: active.signal });
       expect(res.text).toBe('on-device reply');
-      expect(generateChromeBuiltInText).toHaveBeenCalledWith(expect.any(String), 'en', expect.any(String), active.signal);
+      const signal = vi.mocked(generateChromeBuiltInText).mock.lastCall?.[3];
+      expect(signal?.aborted).toBe(false);
+      active.abort();
+      expect(signal?.aborted).toBe(true);
     });
   });
 

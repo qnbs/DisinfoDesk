@@ -2,6 +2,7 @@
  * Routes debunk chat (and similar streaming UIs) to the configured AI provider.
  */
 import type { AIProvider, Language, Theory } from '../types';
+import { ExecutionUnavailableError, executionMode, executionSignal, planForTask } from './hybrid/executionAccess';
 import type { HybridExecutionMode } from './hybrid/types';
 import { streamChatWithSkeptic, resetChatSession } from './geminiService';
 import { callProvider, type ProviderChatMessage } from './aiProviderService';
@@ -20,6 +21,8 @@ export interface ChatRouteConfig {
   ollamaEndpoint?: string;
   hybridExecutionMode?: HybridExecutionMode;
   theories?: readonly Theory[];
+  offlineContextId?: string | null;
+  recentUserTurns?: readonly string[];
 }
 
 function isChromeModelId(model?: string): model is ChromeModelId {
@@ -57,9 +60,10 @@ async function* yieldChunked(text: string, chunkSize = 24, signal?: AbortSignal)
 async function* streamOfflineCatalogAssistant(params: {
   message: string;
   language: Language;
-  contextBrief?: string;
   signal?: AbortSignal;
   maxHits: number;
+  contextId?: string | null;
+  recentUserTurns?: readonly string[];
   theories?: readonly Theory[];
 }): AsyncGenerator<string> {
   const [{ streamOfflineAssistantResponse }, { AUTHORS_FULL }, { MEDIA_ITEMS }, { getStaticTheories }] =
@@ -80,7 +84,8 @@ async function* streamOfflineCatalogAssistant(params: {
       message: params.message,
       language: params.language,
       snapshot,
-      contextBrief: params.contextBrief,
+      contextId: params.contextId,
+      recentUserTurns: params.recentUserTurns,
       maxHits: params.maxHits,
     },
     signal: params.signal,
@@ -121,6 +126,7 @@ async function* streamSelectedProviderChat(params: {
         model: config.model,
         temperature: config.temperature,
         maxTokens: 2048,
+        task: 'debunkChat',
         thinkingBudget: config.thinkingBudget,
         ollamaEndpoint: config.ollamaEndpoint,
         signal,
@@ -159,10 +165,14 @@ export async function* streamRoutedChat(
   language: Language,
   config: ChatRouteConfig,
   contextBrief?: string,
-  signal?: AbortSignal
+  callerSignal?: AbortSignal
 ): AsyncGenerator<string> {
+  const signal = executionSignal(callerSignal);
+  signal.throwIfAborted();
   const guarded = guardPromptInput(message, 4000);
-  const mode = config.hybridExecutionMode ?? 'selected-provider';
+  const mode = executionMode(config.hybridExecutionMode);
+  const plan = planForTask('debunkChat', { ...config, hybridExecutionMode: mode }, true);
+  if (plan.primary === 'abstain') throw new ExecutionUnavailableError('debunkChat');
   const providerParams = {
     history,
     message,
@@ -173,22 +183,12 @@ export async function* streamRoutedChat(
     signal,
   };
 
-  if (mode === 'selected-provider') {
-    yield* streamSelectedProviderChat(providerParams);
-    return;
-  }
-
-  const { resolveExecutionPlan } = await import('./hybrid/routingPolicy');
-  const plan = resolveExecutionPlan({
-    mode,
-    provider: config.provider,
-    hasHeuristic: true,
-    endpoint: config.ollamaEndpoint,
-  });
+  const historyStart = Math.max(0, history.length - 8);
   const offlineParams = {
     message: guarded.sanitized,
     language,
-    contextBrief,
+    contextId: config.offlineContextId,
+    recentUserTurns: config.recentUserTurns ?? history.slice(historyStart).filter((_, i) => (historyStart + i) % 2 === 0),
     signal,
     maxHits: plan.preferredTier === 'basic' ? 2 : 5,
     theories: config.theories,
@@ -202,9 +202,11 @@ export async function* streamRoutedChat(
   let yieldedAny = false;
   try {
     for await (const chunk of streamSelectedProviderChat(providerParams)) {
+      signal.throwIfAborted();
       yieldedAny = true;
       yield chunk;
     }
+    signal.throwIfAborted();
   } catch (error) {
     const fallbackAllowed = await canFallbackAfterProviderFailure({
       mode,

@@ -1,3 +1,4 @@
+import { updateExecutionSettings } from '../services/hybrid/executionAccess';
 import { configureStore, combineReducers, UnknownAction, Reducer } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import {
@@ -172,6 +173,15 @@ export const store = configureStore({
     trace: true,
     traceLimit: 25,
   } : false,
+});
+
+let lastConfig = store.getState().settings.config;
+updateExecutionSettings(lastConfig);
+store.subscribe(() => {
+  const config = store.getState().settings.config;
+  if (config === lastConfig) return;
+  lastConfig = config;
+  updateExecutionSettings(config);
 });
 
 export const persistor = persistStore(store);

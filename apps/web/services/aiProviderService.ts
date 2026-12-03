@@ -1,3 +1,6 @@
+import { configurationNetworkAllowed, requireProvider, executionSignal } from './hybrid/executionAccess';
+import { parseOllamaEndpoint } from './hybrid/executionPlan';
+import type { HybridTaskId } from './hybrid/types';
 /**
  * AI Provider Abstraction Layer
  * Routes AI calls to the correct backend: Gemini SDK, xAI, Anthropic Claude, or local Ollama.
@@ -26,9 +29,14 @@ export interface ProviderResponse {
 // --- HTTP providers ---
 
 type HttpProvider = 'xai' | 'anthropic' | 'ollama';
-type CallConfig = ProviderConfig & { ollamaEndpoint?: string; signal?: AbortSignal };
+type CallConfig = ProviderConfig & { ollamaEndpoint?: string; signal?: AbortSignal; task?: HybridTaskId };
 
-const DEFAULT_OLLAMA = 'http://localhost:11434';
+function ollamaUrl(endpoint: string | undefined, path: string): string {
+  const url = parseOllamaEndpoint(endpoint);
+  if (!url) throw new Error('OLLAMA_ENDPOINT_INVALID');
+  url.pathname = `${url.pathname.replace(/\/$/, '')}${path}`;
+  return url.href;
+}
 const TIMEOUT_MS = 120_000;
 const KEY_OWNER = { xai: 'xAI', anthropic: 'Anthropic' } as const;
 
@@ -76,7 +84,7 @@ async function requireKey(provider: keyof typeof KEY_OWNER): Promise<string> {
 async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig): Promise<Target> {
   switch (provider) {
     case 'ollama':
-      return { url: `${ollamaEndpoint || DEFAULT_OLLAMA}/v1/chat/completions`, headers: {} };
+      return { url: ollamaUrl(ollamaEndpoint, '/v1/chat/completions'), headers: {} };
     case 'anthropic':
       return { url: 'https://api.anthropic.com/v1/messages', headers: anthropicHeaders(await requireKey('anthropic')) };
     case 'xai':
@@ -84,11 +92,13 @@ async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig):
   }
 }
 
-async function postJson({ url, headers }: Target, body: unknown, callerSignal?: AbortSignal) {
+async function postJson({ url, headers }: Target, body: unknown, callerSignal?: AbortSignal, localEndpoint = false) {
+  callerSignal?.throwIfAborted();
   const { signal, cleanup } = createRequestAbort(TIMEOUT_MS, callerSignal);
   try {
     const resp = await fetch(url, {
       method: 'POST',
+      ...(localEndpoint ? { redirect: 'error' } : {}),
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
       signal,
@@ -105,12 +115,13 @@ async function requestText(provider: HttpProvider, messages: ProviderChatMessage
   if (config.signal?.aborted) throw createAbortError();
   const target = await targetOf(provider, config);
   if (provider === 'anthropic') return anthropicText(await postJson(target, anthropicBody(messages, config, model), config.signal));
-  return openAIText(await postJson(target, openAIBody(provider, messages, config, model), config.signal));
+  return openAIText(await postJson(target, openAIBody(provider, messages, config, model), config.signal, provider === 'ollama'));
 }
 
 async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
   const model = resolveModel(provider, config.model);
   const text = await requestText(provider, messages, config, model);
+  config.signal?.throwIfAborted();
   trackCost({ provider, model, input: messages.map(({ content }) => content).join('\n'), output: text, endpoint: 'callProvider' });
   const response: ProviderResponse = { text: sanitizeAIOutput(text), provider, model };
   return validateProviderResponse(response) || response;
@@ -123,7 +134,7 @@ const asPrompt = (messages: ProviderChatMessage[]) => messages.map(({ role, cont
 async function callChrome(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
   if (config.signal?.aborted) throw createAbortError();
   const model = resolveModel('chrome', config.model);
-  const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId, config.signal);
+  const text = await generateChromeBuiltInText(asPrompt(messages), 'en', model as ChromeModelId, config.signal, config.task);
   return { text: sanitizeAIOutput(text), provider: 'chrome', model };
 }
 
@@ -138,10 +149,11 @@ export async function callProvider(
   messages: ProviderChatMessage[],
   config: CallConfig = {}
 ): Promise<ProviderResponse> {
+  if (provider === 'gemini') throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
+  config = { ...config, signal: requireProvider(config.task ?? 'enhanceTheory', { ...config, provider }) };
   checkRateLimit(provider);
   const guarded = messages.map(guardMessage);
   switch (provider) {
-    case 'gemini': throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
     case 'chrome': return callChrome(guarded, config);
     default: return callHttp(provider, guarded, config);
   }
@@ -163,7 +175,7 @@ interface Credentials {
 
 function modelListOf(provider: HttpProvider, { apiKey = '', ollamaEndpoint }: Credentials): Target {
   switch (provider) {
-    case 'ollama': return { url: `${ollamaEndpoint || DEFAULT_OLLAMA}/api/tags`, headers: {} };
+    case 'ollama': return { url: ollamaUrl(ollamaEndpoint, '/api/tags'), headers: {} };
     case 'xai': return { url: 'https://api.x.ai/v1/models', headers: { Authorization: `Bearer ${apiKey}` } };
     case 'anthropic': return { url: 'https://api.anthropic.com/v1/models?limit=1000', headers: anthropicHeaders(apiKey) };
   }
@@ -171,10 +183,16 @@ function modelListOf(provider: HttpProvider, { apiKey = '', ollamaEndpoint }: Cr
 
 /** Listing the models proves that a key works, without naming a model and without costs. */
 async function testHttpProvider(provider: HttpProvider, credentials: Credentials): Promise<ConnectionResult> {
+  if (!configurationNetworkAllowed(provider, credentials.ollamaEndpoint)) return { ok: false, error: 'AI_POLICY_UNAVAILABLE' };
   if (provider !== 'ollama' && !credentials.apiKey) return { ok: false, error: 'NO_KEY' };
   const { url, headers } = modelListOf(provider, credentials);
-  const resp = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(10000) });
-  if (resp.ok) return { ok: true, models: modelIds(provider, await resp.json()) };
+  const signal = executionSignal(AbortSignal.timeout(10000));
+  const resp = await fetch(url, { method: 'GET', headers, redirect: 'error', signal });
+  if (resp.ok) {
+    const models = modelIds(provider, await resp.json());
+    signal.throwIfAborted();
+    return { ok: true, models };
+  }
   return { ok: false, error: resp.status === 401 ? 'INVALID_KEY' : `HTTP_${resp.status}` };
 }
 
@@ -207,8 +225,9 @@ async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Cred
 
 /** The models available to the user right now, or null if that is not known. */
 export async function listAvailableModels(provider: AIProvider, ollamaEndpoint?: string): Promise<string[] | null> {
-  if (provider === 'chrome') return null;
+  if (provider === 'chrome' || !configurationNetworkAllowed(provider, ollamaEndpoint)) return null;
+  const signal = executionSignal();
   if (provider === 'ollama') return listModels(provider, { ollamaEndpoint });
   const apiKey = await storedKey[provider]();
-  return apiKey ? listModels(provider, { apiKey }) : null;
+  return apiKey && !signal.aborted ? listModels(provider, { apiKey }) : null;
 }

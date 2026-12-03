@@ -26,6 +26,9 @@
   "report": "Bericht herunterladen",
   "reportDisclaimer": "Erstellt mit einem KI-Modell und von niemandem geprüft. Kein medizinischer, rechtlicher oder psychologischer Rat.",
   "analysis": {
+    "historical": "Gespeicherte Analyse aus einer früheren Anfrage.",
+    "deterministic": "Deterministische Katalogbewertung",
+    "legacy": "Für diese gespeicherte Analyse sind keine Angaben zur Ausführung verfügbar.",
     "title": "Analyse durch eine KI",
     "offer": "Ein KI-Modell kann die Behauptungen dieser Erzählung zusammenstellen und angeben, was dafür und dagegen spricht. Das Ergebnis kann falsch sein und wird von niemandem geprüft.",
     "sends": "Dabei geht der Text dieses Eintrags an {{provider}}. Je nach Vertrag entstehen dir Kosten.",

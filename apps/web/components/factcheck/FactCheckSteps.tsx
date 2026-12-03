@@ -512,9 +512,10 @@ export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
 export const ExportStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
   const {
     handleExportJSON, handleExportMarkdown, handleCopySummary, handleSaveAnalysis,
-    handleReset, goBack, savedId, isSaving, saveError, copiedSummary, selectedTheory, navigate,
+    handleReset, goBack, savedId, isSaving, saveError, copiedSummary, selectedTheory, analysis, navigate,
   } = wizard;
   const { t } = useTranslation();
+  const canExport = Boolean(analysis && selectedTheory && analysis.id === selectedTheory.id);
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -532,7 +533,8 @@ export const ExportStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard
         <button
           type="button"
           onClick={handleExportJSON}
-          className="p-5 rounded-xl border border-slate-700 bg-slate-900/50 hover:border-accent-cyan hover:bg-accent-cyan/5 transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          disabled={!canExport}
+          className="p-5 rounded-xl border border-slate-700 bg-slate-900/50 hover:border-accent-cyan hover:bg-accent-cyan/5 transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <Download size={22} aria-hidden="true" className="text-accent-cyan mb-3 group-hover:scale-110 transition-transform" />
           <div className="text-sm font-bold text-white mb-1">{t('factCheck.export.jsonTitle')}</div>
@@ -542,7 +544,8 @@ export const ExportStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard
         <button
           type="button"
           onClick={handleExportMarkdown}
-          className="p-5 rounded-xl border border-slate-700 bg-slate-900/50 hover:border-accent-cyan hover:bg-accent-cyan/5 transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          disabled={!canExport}
+          className="p-5 rounded-xl border border-slate-700 bg-slate-900/50 hover:border-accent-cyan hover:bg-accent-cyan/5 transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <FileText size={22} aria-hidden="true" className="text-accent-cyan mb-3 group-hover:scale-110 transition-transform" />
           <div className="text-sm font-bold text-white mb-1">{t('factCheck.export.markdownTitle')}</div>
@@ -552,7 +555,8 @@ export const ExportStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard
         <button
           type="button"
           onClick={() => void handleCopySummary()}
-          className="p-5 rounded-xl border border-slate-700 bg-slate-900/50 hover:border-accent-cyan hover:bg-accent-cyan/5 transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          disabled={!canExport}
+          className="p-5 rounded-xl border border-slate-700 bg-slate-900/50 hover:border-accent-cyan hover:bg-accent-cyan/5 transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {copiedSummary ? (
             <Check size={22} aria-hidden="true" className="text-green-400 mb-3" />
@@ -568,11 +572,11 @@ export const ExportStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard
         <button
           type="button"
           onClick={() => void handleSaveAnalysis()}
-          disabled={!!savedId || isSaving}
+          disabled={!canExport || !!savedId || isSaving}
           className={`p-5 rounded-xl border transition-all group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
             savedId
               ? 'border-green-500/30 bg-green-500/5 cursor-default'
-              : 'border-slate-700 bg-slate-900/50 hover:border-accent-purple hover:bg-accent-purple/5 disabled:opacity-60'
+              : 'border-slate-700 bg-slate-900/50 hover:border-accent-purple hover:bg-accent-purple/5 disabled:opacity-60 disabled:cursor-not-allowed'
           }`}
         >
           {savedId ? (

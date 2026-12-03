@@ -109,12 +109,14 @@ const useWizardLogic = (): FactCheckContextValue => {
     { skip: !state.analysisTriggered || !selectedTheory },
   );
   const analysisLoading = Boolean(queryResult.isLoading || queryResult.isFetching);
-  const analysis =
-    queryResult.currentData !== undefined
+  const candidateAnalysis =
+    state.analysisTriggered && !queryResult.isFetching && !queryResult.error
       ? queryResult.currentData
-      : queryResult.isFetching
-        ? undefined
-        : queryResult.data;
+      : undefined;
+  const analysis =
+    candidateAnalysis && selectedTheory && candidateAnalysis.id === selectedTheory.id
+      ? candidateAnalysis
+      : undefined;
   const analysisError = queryResult.error;
   const { refetch } = queryResult;
 

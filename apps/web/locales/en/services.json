@@ -50,5 +50,27 @@
     "debunkUnavailable": "Analysis not possible (offline mode)",
     "consensusNotAvailable": "Not available",
     "defaultSatireTitle": "The {{topic}} Conspiracy"
+  },
+  "hybrid": {
+    "disclosureNotice": "Deterministic local analysis (not AI inference) — based only on bundled catalog entries and curated references.",
+    "evidencePresentSummary": "Curated local catalog references are linked for this record ({{count}}). Inspect the primary sources below directly.",
+    "evidenceMissingSummary": "No curated local references matched this claim. Evidence is insufficient offline; verify with primary sources.",
+    "originLocalNote": "Origin details come from the bundled catalog entry ({{year}}); no live web verification was performed.",
+    "originUnknownNote": "No curated origin timeline is stored locally for this entry.",
+    "counterEvidenceNote": "Curated catalog counter-arguments and reference excerpts are listed below without automated truth judgment.",
+    "noCounterEvidenceNote": "No curated counter-evidence is stored locally for this claim.",
+    "consensusOfflineNote": "Offline deterministic mode does not generate scientific consensus summaries beyond linked curated references.",
+    "uncertaintyWithSources": "Offline inspection covers only local catalog records and {{count}} linked curated reference(s); newer external evidence is not checked.",
+    "uncertaintyNoSources": "No curated local references support or refute this claim yet. Independent primary documentation is required.",
+    "checkPrimarySource": "Locate at least one independent primary document, official archive, or peer-reviewed publication for the core claim.",
+    "checkVerifyDates": "Cross-check the referenced year(s) ({{years}}) against dated primary records or contemporaneous archives.",
+    "checkVerifyQuantities": "Verify the stated figures ({{quantities}}) against raw datasets or published methodology.",
+    "checkInspectUrls": "Inspect the cited URL/DOI reference(s) directly to verify publication context and exact wording.",
+    "checkSeparateFact": "Separate verifiable factual claims from motive attribution, speculation, or rhetorical framing.",
+    "assistantHeader": "[Offline Research Assistant · Deterministic local retrieval, not AI inference]",
+    "assistantMatchedHeading": "Matched local catalog & curated references:",
+    "assistantChecklistHeading": "Verification checklist:",
+    "assistantNoMatch": "No local catalog entry or curated reference matched this question. Try concrete names, years, or quoted phrases from the Archive, or verify against external primary sources.",
+    "assistantLimitation": "Deterministic local lookup only — no live web search and no AI model inference."
   }
 }

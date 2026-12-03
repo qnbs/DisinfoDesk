@@ -50,5 +50,27 @@
     "debunkUnavailable": "Keine Analyse möglich (Offline-Modus)",
     "consensusNotAvailable": "Nicht verfügbar",
     "defaultSatireTitle": "The {{topic}} Conspiracy"
+  },
+  "hybrid": {
+    "disclosureNotice": "Deterministische lokale Analyse (keine KI-Inferenz) — basiert ausschließlich auf gebündelten Katalogeinträgen und kuratierten Quellen.",
+    "evidencePresentSummary": "Für diesen Eintrag liegen {{count}} kuratierte lokale Katalogquelle(n) vor. Prüfe die verlinkten Primärquellen direkt.",
+    "evidenceMissingSummary": "Keine kuratierten lokalen Quellen zu dieser Behauptung gefunden. Die Offline-Beleglage ist unzureichend; bitte über Primärquellen prüfen.",
+    "originLocalNote": "Herkunftsangaben stammen aus dem gebündelten Katalogeintrag ({{year}}); es erfolgte keine Live-Webprüfung.",
+    "originUnknownNote": "Für diesen Eintrag liegt lokal keine kuratierte Entstehungschronologie vor.",
+    "counterEvidenceNote": "Kuratierte Gegenargumente und Quellenauszüge sind unten aufgeführt — ohne automatisches Wahrheitsurteil.",
+    "noCounterEvidenceNote": "Lokal liegen keine kuratierten Gegenbelege zu dieser Behauptung vor.",
+    "consensusOfflineNote": "Der deterministische Offline-Modus erzeugt keine wissenschaftlichen Konsens-Zusammenfassungen jenseits verlinkter kuratierter Quellen.",
+    "uncertaintyWithSources": "Die Offline-Prüfung deckt nur lokale Katalogeinträge und {{count}} verlinkte kuratierte Quelle(n) ab; neuere externe Belege wurden nicht geprüft.",
+    "uncertaintyNoSources": "Bisher stützen oder widerlegen keine kuratierten lokalen Quellen diese Behauptung. Unabhängige Primärdokumentation ist erforderlich.",
+    "checkPrimarySource": "Mindestens ein unabhängiges Primärdokument, offizielles Archiv oder eine begutachtete Publikation zur Kernbehauptung suchen.",
+    "checkVerifyDates": "Die genannten Jahreszahlen ({{years}}) mit datierten Primärquellen oder zeitgenössischen Archiven abgleichen.",
+    "checkVerifyQuantities": "Die genannten Zahlenwerte ({{quantities}}) anhand von Rohdaten oder publizierter Methodik überprüfen.",
+    "checkInspectUrls": "Die angegebenen URL-/DOI-Verweise direkt auf Publikationskontext und exakten Wortlaut prüfen.",
+    "checkSeparateFact": "Überprüfbare Tatsachenbehauptungen klar von Motivzuschreibungen, Spekulationen oder rhetorischer Rahmung trennen.",
+    "assistantHeader": "[Offline-Recherche-Assistent · Deterministische lokale Suche, keine KI-Inferenz]",
+    "assistantMatchedHeading": "Passende lokale Katalogeinträge & kuratierte Quellen:",
+    "assistantChecklistHeading": "Prüf-Checkliste:",
+    "assistantNoMatch": "Kein lokaler Katalogeintrag und keine kuratierte Quelle passte zu dieser Frage. Nutze konkrete Namen, Jahreszahlen oder Zitate aus dem Archiv oder prüfe externe Primärquellen.",
+    "assistantLimitation": "Nur deterministische lokale Suche — keine Live-Websuche und keine KI-Modellinferenz."
   }
 }

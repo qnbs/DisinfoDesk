@@ -10,6 +10,7 @@ import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
 import { dbService } from '../services/dbService';
 import { playSound, haptic } from '../utils/microInteractions';
 import {
+  buildTheoryReportMetadata,
   downloadFactCheckMarkdown,
   downloadFactCheckReport,
   FactCheckReport,
@@ -184,7 +185,7 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const buildReport = useCallback((): FactCheckReport | null => {
     if (!analysis || !selectedTheory) return null;
-    const trimmedNotes = notes.trim();
+    const metadata = buildTheoryReportMetadata(analysis.origin, notes);
     return {
       generatedAt: new Date().toISOString(),
       reportType: 'THEORY',
@@ -195,13 +196,9 @@ const useWizardLogic = (): FactCheckContextValue => {
       findings: analysisFindings(analysis, t),
       references: toReportReferences(analysis.sources),
       disclaimer: t('factCheck.reportDisclaimer'),
-      metadata: {
-        provider: settings.aiProvider,
-        model: settings.aiModelVersion,
-        ...(trimmedNotes ? { notes: trimmedNotes } : {}),
-      },
+      ...(metadata ? { metadata } : {}),
     };
-  }, [analysis, selectedTheory, notes, language, t, settings.aiProvider, settings.aiModelVersion]);
+  }, [analysis, selectedTheory, notes, language, t]);
 
   const handleExportJSON = useCallback(() => {
     const report = buildReport();
@@ -237,12 +234,14 @@ const useWizardLogic = (): FactCheckContextValue => {
     setSaveError(false);
     try {
       const id = `fc_${selectedTheory.id}_${Date.now()}`;
+      const trimmedNotes = notes.trim();
       await dbService.saveAnalysis({
         id,
         title: selectedTheory.title,
         timestamp: Date.now(),
         data: analysis,
         language,
+        ...(trimmedNotes ? { notes: trimmedNotes } : {}),
       });
       setSavedId(id);
       clearFactCheckDraft();
@@ -253,7 +252,7 @@ const useWizardLogic = (): FactCheckContextValue => {
     } finally {
       setIsSaving(false);
     }
-  }, [analysis, selectedTheory, savedId, isSaving, language, settings.soundEnabled]);
+  }, [analysis, selectedTheory, notes, savedId, isSaving, language, settings.soundEnabled]);
 
   const handleReset = useCallback(() => {
     clearFactCheckDraft();

@@ -15,6 +15,7 @@ import { dbService } from '../services/dbService';
 import type { Language, StoredAnalysis, StoredMediaAnalysis } from '../types';
 import { playSound, haptic } from '../utils/microInteractions';
 import {
+  buildTheoryReportMetadata,
   downloadFactCheckMarkdown,
   downloadFactCheckReport,
   downloadSafeJson,
@@ -41,6 +42,7 @@ interface AnalysisItem {
 function buildTheoryReport(item: AnalysisItem): FactCheckReport {
   const stored = item.raw as StoredAnalysis;
   const t = i18n.getFixedT(item.language);
+  const metadata = buildTheoryReportMetadata(stored.data?.origin, stored.notes);
   return {
     generatedAt: new Date(item.timestamp).toISOString(),
     reportType: 'THEORY',
@@ -51,6 +53,7 @@ function buildTheoryReport(item: AnalysisItem): FactCheckReport {
     findings: analysisFindings(stored.data ?? {}, t),
     references: toReportReferences(stored.data?.sources),
     disclaimer: t('factCheck.reportDisclaimer'),
+    ...(metadata ? { metadata } : {}),
   };
 }
 

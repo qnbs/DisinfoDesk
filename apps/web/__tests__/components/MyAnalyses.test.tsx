@@ -25,6 +25,7 @@ const sampleTheory: StoredAnalysis = {
   title: 'Moon Landing Hoax',
   timestamp: Date.now() - 3600_000,
   language: 'en',
+  notes: 'Cross-checked NASA LRO imagery.',
   data: {
     id: 'moon',
     fullDescription: 'Apollo retroreflector evidence disproves studio staging claims.',
@@ -32,6 +33,7 @@ const sampleTheory: StoredAnalysis = {
     claims: ['No stars visible'],
     debunking: 'Camera exposure physics.',
     scientificConsensus: 'Confirmed by independent lunar orbiters.',
+    origin: { provider: 'xai', model: 'grok-3', promptVersion: 2, retrieved: false },
     sources: [],
   },
 };
@@ -128,6 +130,11 @@ describe('MyAnalyses (#380)', () => {
       expect.objectContaining({
         id: 'moon',
         disclaimer: expect.stringContaining('Auto-generated'),
+        metadata: {
+          provider: 'xai',
+          model: 'grok-3',
+          notes: 'Cross-checked NASA LRO imagery.',
+        },
       }),
     );
 

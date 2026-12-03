@@ -5,10 +5,28 @@ export interface FactCheckDraft {
   savedAt: number;
 }
 
+export const MAX_DRAFT_SEARCH_LENGTH = 200;
+export const MAX_DRAFT_NOTES_LENGTH = 2000;
+
 const DRAFT_STORAGE_KEY = 'disinfodesk_factcheck_draft_v1';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
+
+const readCappedString = (value: unknown, maxLength: number): string =>
+  typeof value === 'string' ? value.slice(0, maxLength) : '';
+
+const readTheoryId = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+};
+
+const readTimestamp = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : Date.now();
+
+const hasDraftContent = (draft: Pick<FactCheckDraft, 'theoryId' | 'searchQuery' | 'notes'>): boolean =>
+  draft.theoryId !== null || draft.searchQuery.trim().length > 0 || draft.notes.trim().length > 0;
 
 export function loadFactCheckDraft(): FactCheckDraft | null {
   try {
@@ -17,13 +35,14 @@ export function loadFactCheckDraft(): FactCheckDraft | null {
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed)) return null;
 
-    const theoryId = typeof parsed.theoryId === 'string' && parsed.theoryId.trim() ? parsed.theoryId : null;
-    const searchQuery = typeof parsed.searchQuery === 'string' ? parsed.searchQuery.slice(0, 200) : '';
-    const notes = typeof parsed.notes === 'string' ? parsed.notes.slice(0, 2000) : '';
-    const savedAt = typeof parsed.savedAt === 'number' && Number.isFinite(parsed.savedAt) ? parsed.savedAt : Date.now();
+    const draft: FactCheckDraft = {
+      theoryId: readTheoryId(parsed.theoryId),
+      searchQuery: readCappedString(parsed.searchQuery, MAX_DRAFT_SEARCH_LENGTH),
+      notes: readCappedString(parsed.notes, MAX_DRAFT_NOTES_LENGTH),
+      savedAt: readTimestamp(parsed.savedAt),
+    };
 
-    if (!theoryId && !searchQuery.trim() && !notes.trim()) return null;
-    return { theoryId, searchQuery, notes, savedAt };
+    return hasDraftContent(draft) ? draft : null;
   } catch {
     return null;
   }
@@ -31,15 +50,14 @@ export function loadFactCheckDraft(): FactCheckDraft | null {
 
 export function saveFactCheckDraft(draft: Omit<FactCheckDraft, 'savedAt'>): void {
   try {
-    const hasContent = Boolean(draft.theoryId || draft.searchQuery.trim() || draft.notes.trim());
-    if (!hasContent) {
+    if (!hasDraftContent(draft)) {
       window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
       return;
     }
     const payload: FactCheckDraft = {
       theoryId: draft.theoryId,
-      searchQuery: draft.searchQuery.slice(0, 200),
-      notes: draft.notes.slice(0, 2000),
+      searchQuery: draft.searchQuery.slice(0, MAX_DRAFT_SEARCH_LENGTH),
+      notes: draft.notes.slice(0, MAX_DRAFT_NOTES_LENGTH),
       savedAt: Date.now(),
     };
     window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));

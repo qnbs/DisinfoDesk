@@ -1,3 +1,4 @@
+import type { AnalysisOrigin } from '../types';
 import type { ReportReference } from './sourceAttribution';
 
 export interface FactCheckReport {
@@ -11,6 +12,18 @@ export interface FactCheckReport {
   references: ReportReference[];
   disclaimer?: string;
   metadata?: Record<string, unknown>;
+}
+
+export function buildTheoryReportMetadata(
+  origin?: AnalysisOrigin,
+  notes?: string,
+): Record<string, unknown> | undefined {
+  const metadata: Record<string, unknown> = {};
+  if (origin?.provider) metadata.provider = origin.provider;
+  if (origin?.model) metadata.model = origin.model;
+  const trimmedNotes = notes?.trim();
+  if (trimmedNotes) metadata.notes = trimmedNotes;
+  return Object.keys(metadata).length > 0 ? metadata : undefined;
 }
 
 const safeFilePart = (value: string) =>

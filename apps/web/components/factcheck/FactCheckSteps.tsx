@@ -11,6 +11,7 @@ import { EvidenceParts } from '../EvidenceParts';
 import { EvidenceSummary } from '../EvidenceSummary';
 import { namedProviderError } from '@/utils/providerErrors';
 import { isSafeHttpUrl } from '@/utils/factCheckReport';
+import { MAX_DRAFT_NOTES_LENGTH, MAX_DRAFT_SEARCH_LENGTH } from '@/utils/factCheckDraft';
 import { PROVIDER_NAMES } from '@/config/providerNames';
 import type { AIProvider } from '../../types';
 
@@ -138,6 +139,93 @@ export const ProgressBar: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
   );
 };
 
+const DraftRestoredBanner: React.FC<{ onClear: () => void; onDismiss: () => void }> = ({ onClear, onDismiss }) => {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent-cyan/30 bg-accent-cyan/10 px-4 py-2.5 text-xs text-slate-200"
+    >
+      <span className="font-mono">{t('factCheck.draft.restored')}</span>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onClear}
+          className="text-accent-cyan hover:underline font-mono uppercase text-[11px]"
+        >
+          {t('factCheck.draft.clear')}
+        </button>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={t('common.close')}
+          className="p-1 text-slate-400 hover:text-white"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const TheorySelectionGrid: React.FC<{
+  theories: Theory[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onClearSearch: () => void;
+}> = ({ theories, selectedId, onSelect, onClearSearch }) => {
+  const { t } = useTranslation();
+  if (theories.length === 0) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center space-y-3">
+        <p className="text-sm text-slate-300 font-mono">{t('factCheck.input.noMatches')}</p>
+        <Button variant="ghost" size="sm" onClick={onClearSearch}>
+          {t('factCheck.input.clearSearch')}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-800">
+      {theories.map(theory => {
+        const isSelected = selectedId === theory.id;
+        return (
+          <button
+            key={theory.id}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => onSelect(theory.id)}
+            className={`text-left p-4 rounded-xl border transition-all group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+              isSelected
+                ? 'bg-accent-cyan/10 border-accent-cyan ring-1 ring-accent-cyan/30 shadow-[0_0_20px_rgba(6,182,212,0.1)]'
+                : 'bg-slate-900/50 border-slate-800 hover:border-slate-600 hover:bg-slate-900'
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <div className={`p-2 rounded-lg flex-shrink-0 ${isSelected ? 'bg-accent-cyan/20 text-accent-cyan' : 'bg-slate-800 text-slate-400'}`}>
+                <FileText size={14} aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-bold text-white truncate mb-1">{theory.title}</div>
+                <div className="text-[10px] text-slate-400 font-mono line-clamp-2">{theory.shortDescription}</div>
+                <div className="flex gap-1 mt-2 flex-wrap">
+                  {theory.tags.slice(0, 3).map(tag => (
+                    <Badge key={tag} label={tag} className="text-[8px] py-0 px-1.5" />
+                  ))}
+                </div>
+              </div>
+              {isSelected && (
+                <CheckCircle2 size={16} aria-hidden="true" className="text-accent-cyan flex-shrink-0 mt-0.5" />
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
 export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
   const {
     filteredTheories, searchQuery, setSearchQuery, notes, setNotes,
@@ -158,36 +246,10 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
         <h2 className="text-xl font-black text-white uppercase tracking-tight mb-2">
           {t('factCheck.input.title')}
         </h2>
-        <p className="text-sm text-slate-400 font-mono">
-          {t('factCheck.input.description')}
-        </p>
+        <p className="text-sm text-slate-400 font-mono">{t('factCheck.input.description')}</p>
       </div>
 
-      {draftRestored && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent-cyan/30 bg-accent-cyan/10 px-4 py-2.5 text-xs text-slate-200"
-        >
-          <span className="font-mono">{t('factCheck.draft.restored')}</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              className="text-accent-cyan hover:underline font-mono uppercase text-[11px]"
-            >
-              {t('factCheck.draft.clear')}
-            </button>
-            <button
-              type="button"
-              onClick={dismissDraftBanner}
-              aria-label={t('common.close')}
-              className="p-1 text-slate-400 hover:text-white"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
+      {draftRestored && <DraftRestoredBanner onClear={handleReset} onDismiss={dismissDraftBanner} />}
 
       <div className="relative">
         <Search size={16} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -195,6 +257,7 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
           ref={inputRef}
           type="text"
           value={searchQuery}
+          maxLength={MAX_DRAFT_SEARCH_LENGTH}
           onChange={e => setSearchQuery(e.target.value)}
           aria-label={t('factCheck.input.searchLabel')}
           placeholder={t('factCheck.input.searchPlaceholder')}
@@ -212,61 +275,28 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
         )}
       </div>
 
-      {filteredTheories.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center space-y-3">
-          <p className="text-sm text-slate-300 font-mono">{t('factCheck.input.noMatches')}</p>
-          <Button variant="ghost" size="sm" onClick={() => setSearchQuery('')}>
-            {t('factCheck.input.clearSearch')}
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-800">
-          {filteredTheories.map(theory => {
-            const isSelected = theoryId === theory.id;
-            return (
-              <button
-                key={theory.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => selectTheory(theory.id)}
-                className={`text-left p-4 rounded-xl border transition-all group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
-                  isSelected
-                    ? 'bg-accent-cyan/10 border-accent-cyan ring-1 ring-accent-cyan/30 shadow-[0_0_20px_rgba(6,182,212,0.1)]'
-                    : 'bg-slate-900/50 border-slate-800 hover:border-slate-600 hover:bg-slate-900'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={`p-2 rounded-lg flex-shrink-0 ${isSelected ? 'bg-accent-cyan/20 text-accent-cyan' : 'bg-slate-800 text-slate-400'}`}>
-                    <FileText size={14} aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white truncate mb-1">{theory.title}</div>
-                    <div className="text-[10px] text-slate-400 font-mono line-clamp-2">{theory.shortDescription}</div>
-                    <div className="flex gap-1 mt-2 flex-wrap">
-                      {theory.tags.slice(0, 3).map(tag => (
-                        <Badge key={tag} label={tag} className="text-[8px] py-0 px-1.5" />
-                      ))}
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <CheckCircle2 size={16} aria-hidden="true" className="text-accent-cyan flex-shrink-0 mt-0.5" />
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <TheorySelectionGrid
+        theories={filteredTheories}
+        selectedId={theoryId}
+        onSelect={selectTheory}
+        onClearSearch={() => setSearchQuery('')}
+      />
 
       <div className="space-y-2 pt-2 border-t border-slate-800/60">
-        <label htmlFor="factcheck-notes" className="block text-[11px] font-mono uppercase tracking-wider text-slate-300">
-          {t('factCheck.input.notesLabel')}
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="factcheck-notes" className="block text-[11px] font-mono uppercase tracking-wider text-slate-300">
+            {t('factCheck.input.notesLabel')}
+          </label>
+          <span className="text-[10px] font-mono text-slate-400">
+            {notes.length}/{MAX_DRAFT_NOTES_LENGTH}
+          </span>
+        </div>
         <textarea
           id="factcheck-notes"
           rows={2}
+          maxLength={MAX_DRAFT_NOTES_LENGTH}
           value={notes}
-          onChange={e => setNotes(e.target.value)}
+          onChange={e => setNotes(e.target.value.slice(0, MAX_DRAFT_NOTES_LENGTH))}
           placeholder={t('factCheck.input.notesPlaceholder')}
           className="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-all font-mono"
         />
@@ -278,71 +308,90 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
   );
 };
 
+const extractErrorMessage = (error: unknown): string | undefined => {
+  if (typeof error !== 'object' || error === null || !('message' in error)) return undefined;
+  return String((error as { message?: unknown }).message ?? '');
+};
+
+const AnalysisLoadingState: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="animate-fade-in flex flex-col items-center justify-center py-16 gap-6"
+    >
+      <div className="relative">
+        <div className="w-20 h-20 border-2 border-slate-800 rounded-full" />
+        <div className="absolute inset-0 border-t-2 border-accent-cyan rounded-full animate-spin motion-reduce:animate-none" />
+        <div className="absolute inset-2 border-t border-accent-purple/50 rounded-full animate-spin-reverse motion-reduce:animate-none" />
+        <Brain size={24} aria-hidden="true" className="absolute inset-0 m-auto text-accent-cyan animate-pulse motion-reduce:animate-none" />
+      </div>
+      <div className="text-center">
+        <div className="text-sm font-bold text-white uppercase tracking-widest mb-2">
+          {t('factCheck.analysis.running')}
+        </div>
+        <div className="text-[10px] text-slate-400 font-mono">
+          {t('factCheck.analysis.searchingSources')}
+        </div>
+      </div>
+      <div className="flex gap-2" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map(i => (
+          <div key={i} className="h-1.5 w-8 rounded-full shimmer-loading motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const AnalysisErrorState: React.FC<{
+  error: unknown;
+  language: Language;
+  theoryId?: string;
+  onRetry: () => void;
+  onNavigate: (to: string) => void;
+}> = ({ error, language, theoryId, onRetry, onNavigate }) => {
+  const { t } = useTranslation();
+  const detailText = namedProviderError(extractErrorMessage(error), language) ?? t('factCheck.analysis.apiKeyHint');
+
+  return (
+    <div role="alert" className="animate-fade-in flex flex-col items-center justify-center py-12 gap-4 text-center">
+      <AlertTriangle size={48} aria-hidden="true" className="text-red-400" />
+      <div className="text-sm font-bold text-red-400 uppercase">{t('factCheck.analysis.failed')}</div>
+      <p className="text-xs text-slate-300 font-mono max-w-md">{detailText}</p>
+      <div className="flex flex-wrap justify-center gap-2 pt-2">
+        <Button variant="primary" size="sm" onClick={onRetry} icon={<RotateCcw size={14} />}>
+          {t('factCheck.analysis.retry')}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => onNavigate('/settings')} icon={<Settings size={14} />}>
+          {t('factCheck.analysis.openSettings')}
+        </Button>
+        {theoryId && (
+          <Button variant="ghost" size="sm" onClick={() => onNavigate(`/archive/${theoryId}`)} icon={<BookOpen size={14} />}>
+            {t('factCheck.analysis.openArchive')}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
   const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate } = wizard;
   const { t } = useTranslation();
 
-  if (analysisLoading) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="animate-fade-in flex flex-col items-center justify-center py-16 gap-6"
-      >
-        <div className="relative">
-          <div className="w-20 h-20 border-2 border-slate-800 rounded-full" />
-          <div className="absolute inset-0 border-t-2 border-accent-cyan rounded-full animate-spin motion-reduce:animate-none" />
-          <div className="absolute inset-2 border-t border-accent-purple/50 rounded-full animate-spin-reverse motion-reduce:animate-none" />
-          <Brain size={24} aria-hidden="true" className="absolute inset-0 m-auto text-accent-cyan animate-pulse motion-reduce:animate-none" />
-        </div>
-        <div className="text-center">
-          <div className="text-sm font-bold text-white uppercase tracking-widest mb-2">
-            {t('factCheck.analysis.running')}
-          </div>
-          <div className="text-[10px] text-slate-400 font-mono">
-            {t('factCheck.analysis.searchingSources')}
-          </div>
-        </div>
-        <div className="flex gap-2" aria-hidden="true">
-          {[0, 1, 2, 3, 4].map(i => (
-            <div key={i} className="h-1.5 w-8 rounded-full shimmer-loading motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
+  if (analysisLoading) return <AnalysisLoadingState />;
   if (analysisError) {
-    const errorMsg = typeof analysisError === 'object' && analysisError !== null && 'message' in analysisError
-      ? String((analysisError as { message?: unknown }).message ?? '')
-      : undefined;
-
     return (
-      <div role="alert" className="animate-fade-in flex flex-col items-center justify-center py-12 gap-4 text-center">
-        <AlertTriangle size={48} aria-hidden="true" className="text-red-400" />
-        <div className="text-sm font-bold text-red-400 uppercase">
-          {t('factCheck.analysis.failed')}
-        </div>
-        <p className="text-xs text-slate-300 font-mono max-w-md">
-          {namedProviderError(errorMsg, language) ?? t('factCheck.analysis.apiKeyHint')}
-        </p>
-        <div className="flex flex-wrap justify-center gap-2 pt-2">
-          <Button variant="primary" size="sm" onClick={retryAnalysis} icon={<RotateCcw size={14} />}>
-            {t('factCheck.analysis.retry')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/settings')} icon={<Settings size={14} />}>
-            {t('factCheck.analysis.openSettings')}
-          </Button>
-          {selectedTheory && (
-            <Button variant="ghost" size="sm" onClick={() => navigate(`/archive/${selectedTheory.id}`)} icon={<BookOpen size={14} />}>
-              {t('factCheck.analysis.openArchive')}
-            </Button>
-          )}
-        </div>
-      </div>
+      <AnalysisErrorState
+        error={analysisError}
+        language={language}
+        theoryId={selectedTheory?.id}
+        onRetry={retryAnalysis}
+        onNavigate={navigate}
+      />
     );
   }
-
   if (!analysis) return null;
 
   const summaryText = analysis.fullDescription;

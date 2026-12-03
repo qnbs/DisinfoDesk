@@ -122,7 +122,7 @@ describe('FactCheckWizard (#380)', () => {
     expect(refetch).toHaveBeenCalledOnce();
   });
 
-  it('guards unsafe source URLs, exports JSON/Markdown with researcher notes, and allows returning from Export', async () => {
+  it('guards unsafe source URLs, attributes reports to analysis.origin, persists notes on save, and allows returning from Export', async () => {
     const first = getStaticTheories('en')[0];
     const jsonSpy = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => {});
     const mdSpy = vi.spyOn(reportUtils, 'downloadFactCheckMarkdown').mockImplementation(() => {});
@@ -135,6 +135,7 @@ describe('FactCheckWizard (#380)', () => {
         claims: ['Claim 1'],
         debunking: 'Counter-evidence.',
         scientificConsensus: 'Scientific consensus.',
+        origin: { provider: 'anthropic', model: 'claude-3-5-sonnet', promptVersion: 2, retrieved: true },
         sources: [
           { title: 'Trusted Paper', url: 'https://example.org/paper', sourceType: 'PAPER', provenance: 'GROUNDED' },
           { title: 'Malicious Link', url: 'javascript:alert(1)', sourceType: 'WEB', provenance: 'SUGGESTED' },
@@ -148,7 +149,9 @@ describe('FactCheckWizard (#380)', () => {
     renderWizard();
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
-    fireEvent.change(screen.getByLabelText(/Researcher Notes/i), { target: { value: 'Double-check archive ref' } });
+    const notesInput = screen.getByLabelText(/Researcher Notes/i) as HTMLTextAreaElement;
+    expect(notesInput.maxLength).toBe(2000);
+    fireEvent.change(notesInput, { target: { value: 'Double-check archive ref' } });
 
     // Step 1 -> Step 2 (Analysis) -> Step 3 (Verdict)
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
@@ -166,7 +169,11 @@ describe('FactCheckWizard (#380)', () => {
     expect(jsonSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         id: first.id,
-        metadata: expect.objectContaining({ notes: 'Double-check archive ref' }),
+        metadata: {
+          provider: 'anthropic',
+          model: 'claude-3-5-sonnet',
+          notes: 'Double-check archive ref',
+        },
       }),
     );
 
@@ -174,7 +181,14 @@ describe('FactCheckWizard (#380)', () => {
     expect(mdSpy).toHaveBeenCalledOnce();
 
     fireEvent.click(screen.getByRole('button', { name: /Save to My Analyses/i }));
-    await waitFor(() => expect(mockSaveAnalysis).toHaveBeenCalledOnce());
+    await waitFor(() =>
+      expect(mockSaveAnalysis).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: first.title,
+          notes: 'Double-check archive ref',
+        }),
+      ),
+    );
 
     // User can navigate back from Step 4 to Verdict (never trapped).
     fireEvent.click(screen.getByRole('button', { name: /Back to Verdict/i }));

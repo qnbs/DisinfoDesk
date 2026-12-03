@@ -11,19 +11,46 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
+import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { dbService } from '../services/dbService';
+import { getCachedRetrievalIndex, type RetrievalHit } from '../services/hybrid/localRetrieval';
 import { Badge } from './ui/Common';
-import { pickLocalized } from '../utils/localizedContent';
-import { getStaticTheories } from '../utils/theoryCatalog';
 
 interface SearchResult {
   id: string;
-  type: 'THEORY' | 'AUTHOR' | 'MEDIA' | 'NAV' | 'ACTION';
+  type: 'THEORY' | 'AUTHOR' | 'MEDIA' | 'REFERENCE' | 'NAV' | 'ACTION';
   title: string;
   subtitle: string;
   link?: string;
   action?: () => void;
   icon: React.ReactNode;
+}
+
+const HIT_TYPE_MAP: Readonly<Record<RetrievalHit['entityType'], SearchResult['type']>> = {
+  theory: 'THEORY',
+  author: 'AUTHOR',
+  media: 'MEDIA',
+  reference: 'REFERENCE',
+};
+
+function hitIcon(entityType: RetrievalHit['entityType']): React.ReactNode {
+  if (entityType === 'author') return <User size={14} />;
+  if (entityType === 'media') return <Film size={14} />;
+  return <FileText size={14} />;
+}
+
+function retrievalHitToSearchResult(hit: RetrievalHit): SearchResult {
+  const subtitle = hit.verificationStatus
+    ? `${hit.subtitle} · ${hit.verificationStatus}`
+    : hit.subtitle;
+  return {
+    id: hit.id,
+    type: HIT_TYPE_MAP[hit.entityType],
+    title: hit.title,
+    subtitle,
+    link: hit.link,
+    icon: hitIcon(hit.entityType),
+  };
 }
 
 // --- 1. Logic Hook ---
@@ -37,6 +64,7 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const settings = useAppSelector(state => state.settings.config);
+  const theories = useAppSelector(selectAllTheories);
 
   // Focus input on open
   useEffect(() => {
@@ -124,12 +152,6 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
       }
     };
 
-    const matchedTheoryIds = new Set<string>();
-    const matchedTheoryTags = new Set<string>();
-    const matchedAuthorIds = new Set<string>();
-    const matchedMediaIds = new Set<string>();
-    const theories = getStaticTheories(language);
-
     // Filter Nav & Actions
     [...navItems, ...actionItems].forEach(item => {
         if (item.title.toLowerCase().includes(lowerQ) || item.subtitle.toLowerCase().includes(lowerQ)) {
@@ -137,112 +159,18 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
         }
     });
 
-    // Filter Theories
-    theories.forEach(t => {
-      if (
-        t.title.toLowerCase().includes(lowerQ) ||
-        t.shortDescription.toLowerCase().includes(lowerQ) ||
-        t.tags.some(tag => tag.toLowerCase().includes(lowerQ))
-      ) {
-        matchedTheoryIds.add(t.id);
-        t.tags.forEach((tag) => matchedTheoryTags.add(tag.toLowerCase()));
-        pushUnique({
-          id: t.id,
-          type: 'THEORY',
-          title: t.title,
-          subtitle: t.category,
-          link: `/archive/${t.id}`,
-          icon: <FileText size={14} />
-        });
-      }
+    // Offline DE/EN BM25+ ranking over curated + user theories, authors, media, and references (#434)
+    const retrievalIndex = getCachedRetrievalIndex({
+      language,
+      theories,
+      authors: AUTHORS_FULL,
+      media: MEDIA_ITEMS,
     });
+    const ranked = retrievalIndex.search(query, { limit: 20, includeExcerpts: false });
+    ranked.hits.forEach((hit) => pushUnique(retrievalHitToSearchResult(hit)));
 
-    // Filter Authors
-    AUTHORS_FULL.forEach(a => {
-      const authorText = [
-        a.name,
-        a.nationality,
-        ...(a.focusAreas || []),
-        ...(a.keyWorks || []),
-        pickLocalized(language, a.bioDe, a.bioEn)
-      ].join(' ').toLowerCase();
-
-      if (authorText.includes(lowerQ)) {
-        matchedAuthorIds.add(a.id);
-        pushUnique({
-          id: a.id,
-          type: 'AUTHOR',
-          title: a.name,
-          subtitle: a.nationality,
-          link: `/authors/${a.id}`,
-          icon: <User size={14} />
-        });
-      }
-    });
-
-    // Filter Media
-    MEDIA_ITEMS.forEach(m => {
-      const mediaText = [
-        m.title,
-        m.type,
-        String(m.year),
-        m.creator,
-        pickLocalized(language, m.descriptionDe, m.descriptionEn),
-        ...(m.tags || []),
-        ...(m.relatedTheoryTags || []),
-        ...(m.linkedAuthorIds || []),
-        m.factCheckVerdict || ''
-      ].join(' ').toLowerCase();
-
-      if (mediaText.includes(lowerQ)) {
-        matchedMediaIds.add(m.id);
-        pushUnique({
-          id: m.id,
-          type: 'MEDIA',
-          title: m.title,
-          subtitle: `${m.type} (${m.year})${m.factCheckVerdict ? ` · ${m.factCheckVerdict}` : ''}`,
-          link: `/media/${m.id}`,
-          icon: <Film size={14} />
-        });
-      }
-    });
-
-    // Auto-link related media for matched authors/theory tags
-    MEDIA_ITEMS.forEach((m) => {
-      const linkedByAuthor = (m.linkedAuthorIds || []).some((authorId) => matchedAuthorIds.has(authorId));
-      const linkedByTheory = (m.relatedTheoryTags || []).some((tag) => matchedTheoryTags.has(tag.toLowerCase()));
-
-      if (linkedByAuthor || linkedByTheory) {
-        matchedMediaIds.add(m.id);
-        pushUnique({
-          id: m.id,
-          type: 'MEDIA',
-          title: m.title,
-          subtitle: t('search.autoLinkAuthor'),
-          link: `/media/${m.id}`,
-          icon: <Film size={14} />
-        });
-      }
-    });
-
-    // Auto-link related authors for matched media/theory tags
-    AUTHORS_FULL.forEach((a) => {
-      const linkedByTheory = (a.focusAreas || []).some((focus) => matchedTheoryTags.has(focus.toLowerCase()));
-
-      if (linkedByTheory) {
-        pushUnique({
-          id: a.id,
-          type: 'AUTHOR',
-          title: a.name,
-          subtitle: t('search.autoLinkMedia'),
-          link: `/authors/${a.id}`,
-          icon: <User size={14} />
-        });
-      }
-    });
-
-    return res.slice(0, 24); // Limit results
-  }, [query, t, language, settings.highContrast, handleToggleLanguage, handleToggleContrast, handleExport]);
+    return res.slice(0, 24);
+  }, [query, t, language, theories, settings.highContrast, handleToggleLanguage, handleToggleContrast, handleExport]);
 
   // Group Results for Display
   const groupedResults = useMemo((): Record<string, SearchResult[]> => {
@@ -251,7 +179,9 @@ const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
       }
 
       const system = flatResults.filter(r => r.type === 'NAV' || r.type === 'ACTION');
-      const database = flatResults.filter(r => r.type === 'THEORY' || r.type === 'MEDIA' || r.type === 'AUTHOR');
+      const database = flatResults.filter(
+        r => r.type === 'THEORY' || r.type === 'MEDIA' || r.type === 'AUTHOR' || r.type === 'REFERENCE',
+      );
 
       const groups: Record<string, SearchResult[]> = {};
       

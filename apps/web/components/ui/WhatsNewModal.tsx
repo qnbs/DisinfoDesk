@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Sparkles, CheckCircle2, AlertCircle, Zap, Terminal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Language } from '../../types';
@@ -20,6 +20,8 @@ interface WhatsNewModalProps {
   onDismiss: () => void;
 }
 
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const BADGE_STYLES: Readonly<Record<ChangelogBadge, string>> = {
   new: 'bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/40',
   improved: 'bg-accent-purple/20 text-accent-purple border border-accent-purple/40',
@@ -40,18 +42,49 @@ function renderBadgeIcon(badge: ChangelogBadge): React.ReactNode {
   }
 }
 
+function trapDialogFocus(container: HTMLElement | null, event: KeyboardEvent): void {
+  if (!container || event.key !== 'Tab') return;
+  const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  if (items.length === 0) return;
+
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  const isInside = active instanceof HTMLElement && items.includes(active);
+  const boundary = event.shiftKey ? first : last;
+
+  if (!isInside || active === boundary) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
 export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, onDismiss }) => {
   const { t, i18n } = useTranslation();
   const [selectedVersion, setSelectedVersion] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const animate = isOpen;
 
   useEffect(() => {
     if (!isOpen) return;
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      trapDialogFocus(panelRef.current, e);
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused?.isConnected) {
+        previouslyFocused.focus();
+      }
+    };
   }, [isOpen, onClose]);
 
   const changelogEntries = useMemo(
@@ -85,7 +118,10 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
         }`}
         onClick={(e) => e.target === e.currentTarget && onClose()}
       >
-        <div className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/50 bg-[#020617] shadow-2xl ring-1 ring-white/5">
+        <div
+          ref={panelRef}
+          className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/50 bg-[#020617] shadow-2xl ring-1 ring-white/5"
+        >
           <div className="absolute inset-0 bg-cyber-grid bg-[length:40px_40px] opacity-[0.03] pointer-events-none" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_50%,rgba(0,0,0,0.15)_50%)] bg-[length:100%_4px] pointer-events-none opacity-20 z-[1]" />
 
@@ -109,6 +145,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
                 </div>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 className="shrink-0 flex min-h-[44px] min-w-[44px] items-center justify-center hover:bg-slate-800/80 rounded-lg transition-colors text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none border border-transparent hover:border-slate-700/50"

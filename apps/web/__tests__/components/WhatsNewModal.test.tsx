@@ -8,23 +8,23 @@ import { Card } from '@/components/ui/common/primitives';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    i18n: { language: 'de' },
+    i18n: { language: 'en' },
     t: (key: string, opts?: { returnObjects?: boolean }) => {
       if (key === 'whatsNew.entries' && opts?.returnObjects) {
         return [
           {
-            version: '2.1.0',
+            version: '2.1.0-rc.2',
             date: '2026-12-02',
-            title: 'Erweiterte Sicherheits- und Transparenz-Updates',
+            title: 'Extended Security and Transparency Updates',
             badge: 'new',
-            items: ['Deterministische Build-Identität im Status-Strip.'],
+            items: ['Deterministic build identity surfaced in StatusStrip.'],
           },
           {
             version: '2.0.0',
             date: '2026-10-01',
-            title: 'Lokales Analyse-Archiv',
+            title: 'Local Analysis Vault',
             badge: 'improved',
-            items: ['IndexedDB KeyVault integriert.'],
+            items: ['IndexedDB KeyVault integrated.'],
           },
         ];
       }
@@ -34,11 +34,19 @@ vi.mock('react-i18next', () => ({
 }));
 
 describe('WhatsNewModal & Card contentClassName', () => {
-  it('renders accessible dialog semantics, dismisses on Escape, and preserves shrink-0 close button', () => {
+  it('moves, traps, and restores focus while preserving shrink-0 close control and Escape dismissal', () => {
     const onClose = vi.fn();
     const onDismiss = vi.fn();
 
-    render(<WhatsNewModal isOpen={true} onClose={onClose} onDismiss={onDismiss} />);
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Open Changelog';
+    document.body.appendChild(trigger);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    const { rerender } = render(
+      <WhatsNewModal isOpen={true} onClose={onClose} onDismiss={onDismiss} />,
+    );
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
@@ -46,14 +54,29 @@ describe('WhatsNewModal & Card contentClassName', () => {
     expect(dialog.className).toContain('max-w-none');
 
     const closeButtons = screen.getAllByRole('button', { name: 'common.close' });
-    expect(closeButtons[0].className).toContain('shrink-0');
-    expect(closeButtons[0].className).toContain('min-w-[44px]');
+    const headerClose = closeButtons[0];
+    expect(headerClose.className).toContain('shrink-0');
+    expect(headerClose.className).toContain('min-w-[44px]');
+    expect(document.activeElement).toBe(headerClose);
+
+    // Shift+Tab from first focusable wraps to the last button inside the modal
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    const gotItButton = screen.getByRole('button', { name: 'whatsNew.gotIt' });
+    expect(document.activeElement).toBe(gotItButton);
+
+    // Tab from last focusable wraps back to the first button
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: false });
+    expect(document.activeElement).toBe(headerClose);
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
 
-    fireEvent.click(screen.getByRole('button', { name: 'whatsNew.gotIt' }));
+    fireEvent.click(gotItButton);
     expect(onDismiss).toHaveBeenCalledOnce();
+
+    rerender(<WhatsNewModal isOpen={false} onClose={onClose} onDismiss={onDismiss} />);
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
   });
 
   it('applies Card contentClassName to the inner z-10 content wrapper', () => {

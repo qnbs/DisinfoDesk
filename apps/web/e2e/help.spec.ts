@@ -10,11 +10,13 @@ test.describe('Help FAQ', () => {
   test('shows every expanded answer in full on a 320 px screen', async ({ page }) => {
     // Onboarding plus one transition per answer: allow more than the default 30 s on slow runners.
     test.slow();
+    await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/#/help');
     await dismissOnboarding(page);
-    // The tab labels are hidden below the sm breakpoint, so open the FAQ tab first.
-    await page.locator('#main-content').getByRole('button', { name: /FAQ/ }).click();
-    await page.setViewportSize({ width: 320, height: 720 });
+    // All Help tabs keep visible localized labels below the sm breakpoint (#382).
+    const faqTab = page.locator('#main-content').getByRole('tab', { name: /FAQ/ });
+    await expect(faqTab).toBeVisible();
+    await faqTab.click();
 
     const toggles = page.locator('#main-content button[aria-controls^="faq-answer-"]');
     const count = await toggles.count();

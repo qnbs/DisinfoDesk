@@ -31,6 +31,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
+- The Help page (`/help`) now shows readable localized tab labels at all mobile widths (fixing icon-only mobile tabs),
+  implements WAI-ARIA `tablist`/`tab`/`tabpanel` keyboard navigation, and converts Guide steps and Threat Matrix cards
+  into semantic toggle buttons usable by touch and keyboard without mouse hover; Settings language buttons also stack
+  cleanly on narrow screens with `aria-pressed` state ([#420]).
 - The Dashboard places the runtime status summary (`StatusStrip`) directly below the Catalog Globe hero grid and above
   the Command Interface across mobile, tablet, and desktop viewports, keeping the Catalog Globe first in visual and DOM
   reading order while styling the status bar as a compact secondary telemetry strip ([#419]).
@@ -385,3 +389,4 @@ commits is open ([#293]).
 [#417]: https://github.com/qnbs/DisinfoDesk/pull/417
 [#418]: https://github.com/qnbs/DisinfoDesk/pull/418
 [#419]: https://github.com/qnbs/DisinfoDesk/pull/419
+[#420]: https://github.com/qnbs/DisinfoDesk/pull/420

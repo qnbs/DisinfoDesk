@@ -58,33 +58,37 @@ export const InterfaceMatrix: React.FC = () => {
         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
           {t('settings.labels.localization')}
         </h4>
-        <div className="flex gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
           <button
+            type="button"
+            aria-pressed={language === 'de'}
             onClick={() => handleSetLanguage('de')}
-            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all ${language === 'de' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
+            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${language === 'de' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'}`}
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🇩🇪</span>{' '}
+              <span aria-hidden="true" className="text-2xl">🇩🇪</span>{' '}
               <span className="font-mono font-bold text-sm">
                 {t('settings.labels.languageGerman')}
               </span>
             </div>
             {language === 'de' && (
-              <div className="w-2 h-2 rounded-full bg-accent-cyan shadow-[0_0_8px_cyan]" />
+              <div aria-hidden="true" className="w-2 h-2 rounded-full bg-accent-cyan shadow-[0_0_8px_cyan]" />
             )}
           </button>
           <button
+            type="button"
+            aria-pressed={language === 'en'}
             onClick={() => handleSetLanguage('en')}
-            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all ${language === 'en' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-400'}`}
+            className={`flex-1 p-4 border rounded-xl flex items-center justify-between transition-all outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${language === 'en' ? 'bg-accent-cyan/10 border-accent-cyan text-white' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'}`}
           >
             <div className="flex items-center gap-3">
-              <span className="text-2xl">🇺🇸</span>{' '}
+              <span aria-hidden="true" className="text-2xl">🇺🇸</span>{' '}
               <span className="font-mono font-bold text-sm">
                 {t('settings.labels.languageEnglish')}
               </span>
             </div>
             {language === 'en' && (
-              <div className="w-2 h-2 rounded-full bg-accent-cyan shadow-[0_0_8px_cyan]" />
+              <div aria-hidden="true" className="w-2 h-2 rounded-full bg-accent-cyan shadow-[0_0_8px_cyan]" />
             )}
           </button>
         </div>

@@ -27,7 +27,7 @@
   },
   "protocol": {
     "activeProtocol": "Aktives Protokoll",
-    "awaitingInput": "Warte auf Eingabe... Bewege den Mauszeiger über eine Bedrohungsstufe, um Protokolle zu prüfen"
+    "awaitingInput": "Warte auf Eingabe... Wähle eine Bedrohungsstufe aus oder bewege den Mauszeiger darüber, um Protokolle zu prüfen"
   },
   "quote": "\"Die Wahrheit ist selten rein und niemals einfach.\" — O. Wilde",
   "content": {

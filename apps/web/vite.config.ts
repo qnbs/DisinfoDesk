@@ -6,10 +6,10 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { buildContentSecurityPolicy } from './config/csp';
-import { resolveBuildTarget, type BuildTarget } from './config/buildTarget';
-import { manifest, workbox } from './config/pwa';
-import { vendorGroups } from './config/vendorChunks';
+import { buildContentSecurityPolicy } from './config/csp.ts';
+import { resolveBuildTarget, type BuildTarget } from './config/buildTarget.ts';
+import { manifest, workbox } from './config/pwa.ts';
+import { vendorGroups } from './config/vendorChunks.ts';
 
 function readGitOutput(args: string[]): string | null {
   try {

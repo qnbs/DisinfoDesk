@@ -3,7 +3,7 @@
  * offer it to the user otherwise and the content is lost (checked by `__tests__/pwa/pwa.test.ts`).
  */
 import type { ManifestOptions, VitePWAOptions } from 'vite-plugin-pwa';
-import { IMAGE_CACHE } from './storageNames';
+import { IMAGE_CACHE } from './storageNames.ts';
 
 const SHORTCUT_ICONS = [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }];
 

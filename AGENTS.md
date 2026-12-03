@@ -82,8 +82,9 @@ language. In particular:
 
 ### Language
 
-Documentation, code comments, scripts and agent rules are written in English. German appears only in the German part
-of `README.md` and in the German locales (`apps/web/locales/de/`).
+Documentation, code comments, scripts, root `README.md`, and agent rules are written in English. German appears only
+in the German locales (`apps/web/locales/de/`) and German catalog data (`apps/web/data/`). See
+[`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) for the machine-checked repository facts table.
 
 ### Optional (out of default cloud scope)
 

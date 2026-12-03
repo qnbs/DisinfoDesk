@@ -28,6 +28,14 @@ const sampleTheory: StoredAnalysis = {
   notes: 'Cross-checked NASA LRO imagery.',
   data: {
     id: 'moon',
+    title: 'Moon Landing Hoax',
+    shortDescription: 'Claims that the Apollo Moon landings were staged.',
+    category: 'Space & Aviation',
+    dangerLevel: 'Low',
+    popularity: 85,
+    originYear: '1970s',
+    tags: ['apollo', 'space'],
+    imageUrl: '',
     fullDescription: 'Apollo retroreflector evidence disproves studio staging claims.',
     originStory: '1970s pamphlet.',
     claims: ['No stars visible'],
@@ -43,7 +51,7 @@ const sampleMedia: StoredMediaAnalysis = {
   title: 'Capricorn One',
   timestamp: Date.now() - 7200_000,
   language: 'en',
-  mediaType: 'Movie',
+  mediaType: 'MOVIE',
   data: {
     plotSummary: 'Satirical thriller about a staged Mars mission.',
     hiddenSymbolism: 'Media skepticism.',

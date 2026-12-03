@@ -217,7 +217,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   it('asks before it replaces a conversation on another subject', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await open(language);
-    act(() => void store.dispatch(addChatMessage({ id: '1', role: 'user', text: 'Mine', timestamp: 1 })));
+    act(() => void store.dispatch(addChatMessage({ role: 'user', text: 'Mine', timestamp: 1 })));
     fireEvent.click(button(texts.discuss));
     expect(store.getState().ui.chat.messages).toHaveLength(1);
     expect(screen.queryByText('elsewhere')).toBeNull();

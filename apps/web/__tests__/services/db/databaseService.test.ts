@@ -103,11 +103,18 @@ describe('DatabaseService', () => {
   });
 
   it('cleanupExpiredRecords returns zero when no expired rows exist', async () => {
-    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+    const internal = service as unknown as {
+      executeTransaction: <T>(
+        stores: string | string[],
+        mode: IDBTransactionMode,
+        callback: (stores: IDBObjectStore[]) => Promise<T>,
+      ) => Promise<T>;
+    };
+    vi.spyOn(internal, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
       const mockStore = {
         indexNames: { contains: () => false },
       };
-      await callback([mockStore as never]);
+      return callback([mockStore as never]);
     });
 
     const removed = await service.cleanupExpiredRecords();
@@ -116,7 +123,14 @@ describe('DatabaseService', () => {
 
   it('cleanupExpiredRecords deletes expired rows and broadcasts count', async () => {
     const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
-    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+    const internal = service as unknown as {
+      executeTransaction: <T>(
+        stores: string | string[],
+        mode: IDBTransactionMode,
+        callback: (stores: IDBObjectStore[]) => Promise<T>,
+      ) => Promise<T>;
+    };
+    vi.spyOn(internal, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
       let deleted = false;
       const mockStore = {
         indexNames: { contains: (name: string) => name === 'expiresAt' },
@@ -146,7 +160,7 @@ describe('DatabaseService', () => {
           },
         }),
       };
-      await callback([mockStore as never]);
+      return callback([mockStore as never]);
     });
 
     const removed = await service.cleanupExpiredRecords();
@@ -187,8 +201,16 @@ describe('DatabaseService', () => {
     const mockDb = {
       objectStoreNames: ['analyses', 'chats'] as unknown as DOMStringList,
     };
-    vi.spyOn(service, 'ensureDBOpen').mockResolvedValue(mockDb as unknown as IDBDatabase);
-    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+    const internal = service as unknown as {
+      ensureDBOpen: () => Promise<IDBDatabase>;
+      executeTransaction: <T>(
+        stores: string | string[],
+        mode: IDBTransactionMode,
+        callback: (stores: IDBObjectStore[]) => Promise<T>,
+      ) => Promise<T>;
+    };
+    vi.spyOn(internal, 'ensureDBOpen').mockResolvedValue(mockDb as unknown as IDBDatabase);
+    vi.spyOn(internal, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
       const mockStore = {
         count: () => {
           const req = {
@@ -234,7 +256,14 @@ describe('DatabaseService', () => {
 
   it('clear wipes store and broadcasts', async () => {
     const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
-    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+    const internal = service as unknown as {
+      executeTransaction: <T>(
+        stores: string | string[],
+        mode: IDBTransactionMode,
+        callback: (stores: IDBObjectStore[]) => Promise<T>,
+      ) => Promise<T>;
+    };
+    vi.spyOn(internal, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
       const mockStore = {
         clear: () => {
           const req = { onsuccess: null as (() => void) | null, onerror: null as (() => void) | null };
@@ -242,7 +271,7 @@ describe('DatabaseService', () => {
           return req;
         },
       };
-      await callback([mockStore as never]);
+      return callback([mockStore as never]);
     });
 
     await service.clear('analyses');
@@ -251,7 +280,14 @@ describe('DatabaseService', () => {
 
   it('deleteBatch removes ids and broadcasts count', async () => {
     const postSpy = vi.spyOn(service['broadcastChannel'], 'postMessage');
-    vi.spyOn(service, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
+    const internal = service as unknown as {
+      executeTransaction: <T>(
+        stores: string | string[],
+        mode: IDBTransactionMode,
+        callback: (stores: IDBObjectStore[]) => Promise<T>,
+      ) => Promise<T>;
+    };
+    vi.spyOn(internal, 'executeTransaction').mockImplementation(async (_stores, _mode, callback) => {
       const mockStore = {
         delete: (_id: string) => {
           const req = { onsuccess: null as (() => void) | null, onerror: null as (() => void) | null };
@@ -259,7 +295,7 @@ describe('DatabaseService', () => {
           return req;
         },
       };
-      await callback([mockStore as never]);
+      return callback([mockStore as never]);
     });
 
     await service.deleteBatch('chats', ['c1', 'c2']);

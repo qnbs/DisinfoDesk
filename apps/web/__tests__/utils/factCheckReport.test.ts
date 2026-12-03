@@ -75,7 +75,7 @@ describe('factCheckReport', () => {
       summary: 'Summary text.',
       findings: ['Claim 1'],
       references: [
-        { title: 'Safe [Source]\nLine2', url: 'https://example.org/a(1)', sourceType: 'WEB', provenance: 'GROUNDED' },
+        { title: 'Safe [Source]\nLine2', url: 'https://example.org/a(1)', sourceType: 'WEB', provenance: 'RETRIEVED' },
         { title: 'Unsafe Source', url: 'javascript:alert(1)', sourceType: 'WEB', provenance: 'SUGGESTED' },
       ],
       disclaimer: 'Auto-generated.',
@@ -86,7 +86,7 @@ describe('factCheckReport', () => {
     expect(md).toContain('- **Provider:** gemini');
     expect(md).toContain('## Researcher Notes');
     expect(md).toContain('Check primary archive.');
-    expect(md).toContain('1. [Safe \\[Source\\] Line2](https://example.org/a%281%29) [GROUNDED]');
+    expect(md).toContain('1. [Safe \\[Source\\] Line2](https://example.org/a%281%29) [RETRIEVED]');
     expect(md).toContain('2. Unsafe Source [SUGGESTED]');
     expect(md).not.toContain('javascript:');
     expect(md).toContain('> Auto-generated.');

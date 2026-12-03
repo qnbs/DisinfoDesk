@@ -13,8 +13,14 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
-- Choose how AI features run in Settings, including local-only and deterministic modes. The app checks the mode
-  before sending data and records how each new theory analysis was produced ([#453]).
+- Settings offers five execution modes for supported AI operations, with Selected Provider as the default. Local-only
+  and Eco block unverified off-device inference; Heuristics Only uses deterministic methods without model inference or
+  provider requests. New theory analyses record their actual engine and rule or model version ([#453]).
+- Archive search includes bilingual local lexical retrieval for bundled entries and user drafts, with no model request
+  required ([#451]).
+- Theory analysis can use deterministic evidence assessment, and Debunk-Bot can give a bounded, bilingual offline
+  research response with catalog references ([#452]).
+- The Help page and theory reports expose the build commit and date to identify the running app version ([#448]).
 
 - Generator Studio adds a fourth fictional genre — **Pirate Radio** (`BROADCAST`, complete with shortwave tuner,
   waveform bars with a calm reduced-motion fallback, and Printer Bay silhouette) — alongside curated offline fictional
@@ -98,8 +104,18 @@ packages were checked. Entries describe what a change does for users; purely int
   a place shows the entry, a click opens it, and a list links every place. The original placed its points at invented
   coordinates and loaded its map from Wikimedia ([#358]).
 
+### Performance
+
+- The initial app load now defers the AI runtime and shell dialogs, and removes unused CSS. The current JavaScript and
+  CSS budgets remain enforced by CI ([#427]).
+
 ### Fixed
 
+- Mobile updates the What's New modal at 320px and narrow-card layouts no longer overflow their containers ([#450]).
+- Theory result reuse now follows the claim and execution inputs, including language, model settings, catalog tags and
+  origin year. A result for an earlier claim or catalog revision cannot replace the current one ([#428], [#453]).
+- The catalog uses dated wording for events that had been described as current. An unreviewed author profile was
+  removed from the living-person catalogue ([#414], [#447]).
 - Help names the danger levels as the catalog shows them, from Harmless to Threat to Democracy, and explains
   that they are the authors' estimates of reach without a documented method, not validated harm ratings. FAQ
   answers open to their full length on small screens instead of being cut off ([#417]).

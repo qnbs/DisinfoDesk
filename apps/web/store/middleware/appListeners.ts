@@ -59,10 +59,11 @@ startAppListening({
   }
 });
 
-// 3. Satire Generation Success Log
+// 3. Satire Generation Success Log (skip stale/cancelled completions dropped by satireSlice, #373)
 startAppListening({
   actionCreator: generateSatire.fulfilled,
   effect: async (action, listenerApi) => {
+    if (listenerApi.getOriginalState().satire.requestId !== action.meta.requestId) return;
     listenerApi.dispatch(addLog({
         message: `Generator: New narrative synthesized "${action.payload.title}"`,
         type: 'success'

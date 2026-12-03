@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { callProvider, listAvailableModels, testProviderConnection } from '../../services/aiProviderService';
-import { testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
+import { generateChromeBuiltInText, testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
 
 vi.mock('../../services/secureApiKeyService', () => ({
   secureApiKeyService: {
@@ -174,6 +174,51 @@ describe('aiProviderService', () => {
       const body = JSON.parse(String(fetchSpy.mock.calls[0][1]?.body));
       expect(body.response_format).toEqual({ type: 'json_object' });
     });
+
+    it('rejects immediately without calling fetch when caller signal is already aborted', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      const controller = new AbortController();
+      controller.abort();
+
+      await expect(
+        callProvider('ollama', [{ role: 'user', content: 'abort me' }], { signal: controller.signal }),
+      ).rejects.toMatchObject({ name: 'AbortError' });
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('propagates caller AbortSignal into fetch so in-flight HTTP calls abort on cancel', async () => {
+      const controller = new AbortController();
+      let observedSignal: AbortSignal | null | undefined;
+      vi.spyOn(globalThis, 'fetch').mockImplementation((_url, init) => {
+        observedSignal = init?.signal;
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        });
+      });
+
+      const pending = callProvider('ollama', [{ role: 'user', content: 'cancel mid-flight' }], {
+        signal: controller.signal,
+      });
+      await Promise.resolve();
+      expect(observedSignal?.aborted).toBe(false);
+      controller.abort();
+      await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+      expect(observedSignal?.aborted).toBe(true);
+    });
+
+    it('forwards caller AbortSignal to Chrome built-in AI and rejects already-aborted Chrome calls', async () => {
+      const aborted = new AbortController();
+      aborted.abort();
+      await expect(
+        callProvider('chrome', [{ role: 'user', content: 'cancel chrome' }], { signal: aborted.signal }),
+      ).rejects.toMatchObject({ name: 'AbortError' });
+
+      const active = new AbortController();
+      vi.mocked(generateChromeBuiltInText).mockResolvedValueOnce('on-device reply');
+      const res = await callProvider('chrome', [{ role: 'user', content: 'hello nano' }], { signal: active.signal });
+      expect(res.text).toBe('on-device reply');
+      expect(generateChromeBuiltInText).toHaveBeenCalledWith(expect.any(String), 'en', expect.any(String), active.signal);
+    });
   });
 
   describe('testProviderConnection', () => {
@@ -252,6 +297,32 @@ describe('aiProviderService', () => {
       const result = await testProviderConnection('ollama', undefined, 'http://localhost:11434');
       expect(result.ok).toBe(false);
       expect(result.error).toBe('NETWORK_ERROR');
+    });
+
+    it('preserves caller cancellation and timeout when AbortSignal.any is unavailable', async () => {
+      const originalAny = AbortSignal.any;
+      Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true });
+      try {
+        const controller = new AbortController();
+        let capturedSignal: AbortSignal | undefined;
+        vi.spyOn(globalThis, 'fetch').mockImplementation((_url, init) => {
+          capturedSignal = init?.signal ?? undefined;
+          return new Promise<Response>((_resolve, reject) => {
+            capturedSignal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+            controller.abort();
+          });
+        });
+        await expect(
+          callProvider(
+            'ollama',
+            [{ role: 'user', content: 'hi' }],
+            { model: 'llama3.2', ollamaEndpoint: 'http://localhost:11434', signal: controller.signal },
+          ),
+        ).rejects.toThrow();
+        expect(capturedSignal?.aborted).toBe(true);
+      } finally {
+        Object.defineProperty(AbortSignal, 'any', { value: originalAny, configurable: true });
+      }
     });
   });
 });

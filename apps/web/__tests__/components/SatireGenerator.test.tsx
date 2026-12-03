@@ -238,4 +238,100 @@ describe('Generator', () => {
     expect(secondReveal).not.toBeNull();
     expect(secondReveal).not.toBe(firstReveal);
   });
+
+  it('previews and renders the fourth BROADCAST genre offline without calling any provider', async () => {
+    show();
+    fireEvent.click(format(en.formats.broadcast));
+    expect(screen.getByText('108.4 MHz')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+    expect(generate).not.toHaveBeenCalled();
+    expect(screen.getByText(en.broadcast.station)).toBeInTheDocument();
+    expect(screen.getByText(en.broadcast.onAir)).toBeInTheDocument();
+    expect(screen.getByText(en.literacy.heading)).toBeInTheDocument();
+    expect(screen.getByText(en.literacy.formats.broadcast.title)).toBeInTheDocument();
+  });
+
+  it('toggles the deterministic rhetorical mechanics breakdown and omits aria-controls when collapsed', () => {
+    show();
+    fireEvent.click(format(en.formats.leak));
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+
+    const toggle = screen.getByRole('button', { name: en.literacy.heading });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveAttribute('aria-controls', 'rhetoric-breakdown-panel');
+    expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).not.toHaveAttribute('aria-controls');
+    expect(screen.queryByText(en.literacy.formats.leak.title)).toBeNull();
+  });
+
+  it('omits archetype and distortion explanations when legacy rehydrated params are null', () => {
+    show({
+      data: { title: 'Legacy Artifact', content: 'Migrated from v1.' },
+      format: 'LEAK',
+      params: null,
+    });
+    expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
+    expect(screen.queryByText(en.literacy.archetypes.CYBER.title)).toBeNull();
+    expect(screen.queryByText(en.literacy.tiers.mid.title)).toBeNull();
+  });
+
+  it('wraps copied Generator text in a fictional satire watermark', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    show();
+    fireEvent.click(format(en.formats.leak));
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+
+    fireEvent.click(screen.getByRole('button', { name: en.copy }));
+    expect(await screen.findByText(en.copied)).toBeInTheDocument();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedText = writeText.mock.calls[0][0] as string;
+    expect(copiedText).toContain(en.export.banner);
+    expect(copiedText).toContain(en.export.footer);
+  });
+
+  it('exports a watermarked .txt file for the displayed artifact', async () => {
+    let exportedBlob: Blob | null = null;
+    let downloadedFilename = '';
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation((obj) => {
+      exportedBlob = obj as Blob;
+      return 'blob:mock-satire';
+    });
+    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      downloadedFilename = this.download;
+    });
+
+    try {
+      show();
+      fireEvent.click(format(en.formats.leak));
+      fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+
+      fireEvent.click(screen.getByRole('button', { name: en.ui.exportTxt }));
+      expect(createObjectURL).toHaveBeenCalledTimes(1);
+      expect(anchorClick).toHaveBeenCalledTimes(1);
+      expect(downloadedFilename).toBe('disinfodesk-satire-leak.txt');
+      expect(exportedBlob).toBeInstanceOf(Blob);
+      const text = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(exportedBlob!);
+      });
+      expect(text).toContain(en.export.banner);
+      expect(text).toContain(en.export.footer);
+      expect(text).toContain(en.specimens.LEAK.title);
+      expect(text).toContain(en.specimens.LEAK.content);
+      expect(await screen.findByText(en.ui.exported)).toBeInTheDocument();
+    } finally {
+      createObjectURL.mockRestore();
+      revokeObjectURL.mockRestore();
+      anchorClick.mockRestore();
+    }
+  });
 });

@@ -39,6 +39,9 @@ export const NoiseField: React.FC<{ busy: boolean }> = ({ busy }) => {
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
     observer?.observe(element);
     fit();
+    const rootStyle = typeof getComputedStyle === 'function' ? getComputedStyle(document.documentElement) : null;
+    const accentCyan = rootStyle?.getPropertyValue('--color-accent-cyan').trim() || '#06b6d4';
+    const accentPurple = rootStyle?.getPropertyValue('--color-accent-purple').trim() || '#a78bfa';
     let frame = 0;
     const tick = () => {
       const { w, h } = size.current;
@@ -50,7 +53,7 @@ export const NoiseField: React.FC<{ busy: boolean }> = ({ busy }) => {
         s.y += s.vy;
         s.life -= 0.012;
         ctx.globalAlpha = Math.max(0, s.life);
-        ctx.fillStyle = s.violet ? '#a78bfa' : '#22d3ee';
+        ctx.fillStyle = s.violet ? accentPurple : accentCyan;
         ctx.fillRect(s.x, s.y, 1.6, 1.6);
       }
       ctx.globalAlpha = 1;

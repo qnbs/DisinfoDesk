@@ -35,6 +35,7 @@ export interface AIRequestConfig {
   thinkingBudget?: number;
   ollamaEndpoint?: string;
   forceRefresh?: boolean;
+  signal?: AbortSignal;
 }
 
 /** Map persisted app settings to orchestration config. */
@@ -54,6 +55,12 @@ export function aiConfigFromSettings(
 
 function isChromeModel(model?: string): model is ChromeModelId {
   return model === 'chrome-gemini-nano' || model === 'chrome-gemini-nano-multilingual';
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError');
+  }
 }
 
 async function persistAnalysis(
@@ -79,12 +86,13 @@ async function analyzeTheoryViaProviders(
   language: Language,
   config: AIRequestConfig
 ): Promise<TheoryDetail> {
+  throwIfAborted(config.signal);
   const prompt = theoryPrompt(theory, language, 'retrievalOff');
   checkRateLimit(config.provider);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-    const text = await generateChromeBuiltInText(prompt, language, modelId);
+    const text = await generateChromeBuiltInText(prompt, language, modelId, config.signal);
     return toTheoryDetail(theory, { text, provider: 'chrome', model: modelId });
   }
 
@@ -98,6 +106,7 @@ async function analyzeTheoryViaProviders(
       responseFormat: 'json',
       thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
+      signal: config.signal,
     }
   );
 
@@ -148,8 +157,9 @@ export async function generateSatireRouted(
   options: SatireOptions | undefined,
   config: AIRequestConfig
 ): Promise<SatireResponse> {
+  throwIfAborted(config.signal);
   if (config.provider === 'gemini') {
-    return await (await gemini()).generateSatireTheory(language, options);
+    return await (await gemini()).generateSatireTheory(language, options, config.signal);
   }
 
   checkRateLimit(config.provider);
@@ -157,7 +167,7 @@ export async function generateSatireRouted(
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-    const text = await generateChromeBuiltInText(prompt, language, modelId);
+    const text = await generateChromeBuiltInText(prompt, language, modelId, config.signal);
     return validateSatireResponse(JSON.parse(cleanJsonOutput(text)));
   }
 
@@ -171,6 +181,7 @@ export async function generateSatireRouted(
       responseFormat: 'json',
       thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
+      signal: config.signal,
     }
   );
   return validateSatireResponse(JSON.parse(cleanJsonOutput(result.text)));
@@ -183,6 +194,7 @@ export async function enhanceTheoryContentRouted(
   language: Language,
   config: AIRequestConfig
 ): Promise<string | string[]> {
+  throwIfAborted(config.signal);
   if (config.provider === 'gemini') {
     return await (await gemini()).enhanceTheoryContent(currentTitle, currentDesc, mode, language);
   }
@@ -193,7 +205,7 @@ export async function enhanceTheoryContentRouted(
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
-    const text = await generateChromeBuiltInText(prompt, language, modelId);
+    const text = await generateChromeBuiltInText(prompt, language, modelId, config.signal);
     if (mode === 'TAGS') {
       try {
         const json = JSON.parse(cleanJsonOutput(text));
@@ -215,6 +227,7 @@ export async function enhanceTheoryContentRouted(
       responseFormat: mode === 'TAGS' ? 'json' : 'text',
       thinkingBudget: config.thinkingBudget,
       ollamaEndpoint: config.ollamaEndpoint,
+      signal: config.signal,
     }
   );
 

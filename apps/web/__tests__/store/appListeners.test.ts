@@ -83,17 +83,23 @@ describe('appListeners', () => {
     expect(messages.some((msg) => msg.includes('Emotional Payload at max capacity'))).toBe(true);
   });
 
-  it('logs satire generation success', async () => {
+  it('logs satire generation success only for the active request and ignores dropped stale responses', async () => {
     const store = createListenerStore();
-    store.dispatch(generateSatire.fulfilled(
-      { title: 'Test Narrative', content: 'Satire body' },
-      '',
-      { language: 'de', options: {}, format: 'LEAK' },
-    ));
+    const arg = { language: 'de' as const, options: {}, format: 'LEAK' as const };
+
+    // A stale fulfillment whose requestId does not match the active request must not log
+    store.dispatch(generateSatire.fulfilled({ title: 'Stale Narrative', content: 'Ignored' }, 'stale-req', arg));
+    await flushListeners();
+    expect(store.getState().settings.logs).toHaveLength(0);
+
+    // Active pending -> fulfilled logs normally
+    store.dispatch(generateSatire.pending('active-req', arg));
+    store.dispatch(generateSatire.fulfilled({ title: 'Test Narrative', content: 'Satire body' }, 'active-req', arg));
     await flushListeners();
 
     const logs = store.getState().settings.logs;
     expect(logs.some((log) => log.message.includes('Generator: New narrative synthesized "Test Narrative"'))).toBe(true);
+    expect(logs.some((log) => log.message.includes('Stale Narrative'))).toBe(false);
     expect(logs.some((log) => log.type === 'success')).toBe(true);
   });
 });

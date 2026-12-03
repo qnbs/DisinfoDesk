@@ -123,31 +123,47 @@ const VALID_TASK_SET: ReadonlySet<string> = new Set(HYBRID_TASK_IDS);
 const VALID_ENGINE_SET: ReadonlySet<string> = new Set(HYBRID_ENGINE_KINDS);
 const VALID_MODE_SET: ReadonlySet<string> = new Set(HYBRID_EXECUTION_MODES);
 
+const ENVELOPE_RULES: ReadonlyArray<{
+  invalid: (envelope: HybridResultEnvelope<unknown>) => boolean;
+  message: (envelope: HybridResultEnvelope<unknown>) => string;
+}> = [
+  {
+    invalid: (e) => e.schemaVersion !== HYBRID_SCHEMA_VERSION,
+    message: (e) => `Unsupported schemaVersion: ${String(e.schemaVersion)}`,
+  },
+  {
+    invalid: (e) => !VALID_TASK_SET.has(e.taskId),
+    message: (e) => `Unknown taskId: ${String(e.taskId)}`,
+  },
+  {
+    invalid: (e) => !VALID_MODE_SET.has(e.requestedMode),
+    message: (e) => `Unknown requestedMode: ${String(e.requestedMode)}`,
+  },
+  {
+    invalid: (e) => !VALID_ENGINE_SET.has(e.requestedEngine),
+    message: () => 'Invalid requestedEngine',
+  },
+  {
+    invalid: (e) => !VALID_ENGINE_SET.has(e.actualEngine),
+    message: () => 'Invalid actualEngine',
+  },
+  {
+    invalid: (e) => e.abstained && e.data !== null,
+    message: () => 'Abstained result envelope must have data === null',
+  },
+  {
+    invalid: (e) => !e.abstained && e.actualEngine === 'unavailable',
+    message: () => 'Unavailable engine must set abstained === true',
+  },
+  {
+    invalid: (e) => e.actualEngine === 'deterministic-heuristic' && e.limitations.length === 0,
+    message: () => 'Deterministic heuristic results must disclose at least one limitation',
+  },
+];
+
 /** Runtime contract check rejecting invalid task/engine/abstention combinations (#432). */
 export function validateHybridEnvelope<T>(envelope: HybridResultEnvelope<T>): string[] {
-  const errors: string[] = [];
-  if (envelope.schemaVersion !== HYBRID_SCHEMA_VERSION) {
-    errors.push(`Unsupported schemaVersion: ${String(envelope.schemaVersion)}`);
-  }
-  if (!VALID_TASK_SET.has(envelope.taskId)) {
-    errors.push(`Unknown taskId: ${String(envelope.taskId)}`);
-  }
-  if (!VALID_MODE_SET.has(envelope.requestedMode)) {
-    errors.push(`Unknown requestedMode: ${String(envelope.requestedMode)}`);
-  }
-  if (!VALID_ENGINE_SET.has(envelope.requestedEngine) || !VALID_ENGINE_SET.has(envelope.actualEngine)) {
-    errors.push('Invalid requestedEngine or actualEngine');
-  }
-  if (envelope.abstained && envelope.data !== null) {
-    errors.push('Abstained result envelope must have data === null');
-  }
-  if (!envelope.abstained && envelope.actualEngine === 'unavailable') {
-    errors.push('Unavailable engine must set abstained === true');
-  }
-  if (envelope.actualEngine === 'deterministic-heuristic' && envelope.limitations.length === 0) {
-    errors.push('Deterministic heuristic results must disclose at least one limitation');
-  }
-  return errors;
+  return ENVELOPE_RULES.filter((rule) => rule.invalid(envelope)).map((rule) => rule.message(envelope));
 }
 
 export function createAbortError(message = 'Operation aborted by user'): Error {

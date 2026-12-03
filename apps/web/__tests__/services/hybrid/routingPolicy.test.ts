@@ -9,41 +9,56 @@ import {
   resolveExecutionPlan,
   shouldFallbackToHeuristic,
   validateHybridEnvelope,
+  type ExecuteHybridPolicyOptions,
+  type HeuristicTier,
   type HybridExecutionMode,
   type HybridFailureCategory,
 } from '@/services/hybrid';
 
+function registerTier(
+  registry: ReturnType<typeof createHeuristicRegistry>,
+  tier: HeuristicTier,
+  ruleVersion: string,
+  sourceIds: string[],
+) {
+  registry.register<string, string>({
+    taskId: 'analyzeTheory',
+    tier,
+    ruleVersion,
+    maxInputChars: 1000,
+    supportedLocales: ['de', 'en'],
+    execute: (input) => ({
+      data: `${tier}-heuristic:${input}`,
+      abstained: false,
+      sourceIds,
+      retrievalMode: 'curated-catalog',
+      limitations: [`Deterministic ${tier} heuristic; not AI inference.`],
+    }),
+  });
+}
+
 function buildTestRegistry() {
   const registry = createHeuristicRegistry();
-  registry.register<string, string>({
-    taskId: 'analyzeTheory',
-    tier: 'basic',
-    ruleVersion: 'theory-basic-v1',
-    maxInputChars: 1000,
-    supportedLocales: ['de', 'en'],
-    execute: (input) => ({
-      data: `basic-heuristic:${input}`,
-      abstained: false,
-      sourceIds: ['t1'],
-      retrievalMode: 'curated-catalog',
-      limitations: ['Deterministic basic heuristic; not AI inference.'],
-    }),
-  });
-  registry.register<string, string>({
-    taskId: 'analyzeTheory',
-    tier: 'advanced',
-    ruleVersion: 'theory-adv-v1',
-    maxInputChars: 1000,
-    supportedLocales: ['de', 'en'],
-    execute: (input) => ({
-      data: `advanced-heuristic:${input}`,
-      abstained: false,
-      sourceIds: ['t1', 'ref-1'],
-      retrievalMode: 'curated-catalog',
-      limitations: ['Deterministic evidence-first heuristic; not AI inference.'],
-    }),
-  });
+  registerTier(registry, 'basic', 'theory-basic-v1', ['t1']);
+  registerTier(registry, 'advanced', 'theory-adv-v1', ['t1', 'ref-1']);
   return registry;
+}
+
+async function runPolicy(
+  overrides: Partial<ExecuteHybridPolicyOptions<string, string>> & { mode: HybridExecutionMode },
+) {
+  const registry = overrides.registry ?? buildTestRegistry();
+  const runProvider = overrides.runProvider ?? vi.fn();
+  const result = await executeWithHybridPolicy<string, string>({
+    taskId: 'analyzeTheory',
+    provider: 'gemini',
+    language: 'en',
+    input: 'sample-topic',
+    registry,
+    runProvider,
+    ...overrides,
+  });
+  return { result, runProvider };
 }
 
 describe('hybrid routingPolicy (#432, #433)', () => {
@@ -76,6 +91,7 @@ describe('hybrid routingPolicy (#432, #433)', () => {
     [new Error('Request timed out (504)'), true, 'timeout'],
     [new Error('Failed to fetch'), true, 'offline'],
     [new Error('Validation failed: invalid_input'), true, 'invalid-input'],
+    [new Error('Validation failed: invalid_input'), false, 'invalid-input'],
     [new Error('Unexpected token in JSON'), true, 'malformed-output'],
     [new Error('IMAGE_GEMINI_ONLY unsupported'), true, 'unsupported'],
   ])('classifies failure %s (online=%s) as %s', (err, isOnline, expected) => {
@@ -103,17 +119,10 @@ describe('hybrid routingPolicy (#432, #433)', () => {
   });
 
   it('makes ZERO provider/network calls in heuristics-only mode', async () => {
-    const registry = buildTestRegistry();
-    const runProvider = vi.fn();
-
-    const result = await executeWithHybridPolicy({
-      taskId: 'analyzeTheory',
+    const { result, runProvider } = await runPolicy({
       mode: 'heuristics-only',
-      provider: 'gemini',
       language: 'de',
       input: 'moon-landing',
-      registry,
-      runProvider,
     });
 
     expect(runProvider).not.toHaveBeenCalled();
@@ -123,40 +132,28 @@ describe('hybrid routingPolicy (#432, #433)', () => {
     expect(validateHybridEnvelope(result)).toEqual([]);
   });
 
-  it('never escalates to cloud providers in local-only mode', async () => {
-    const registry = buildTestRegistry();
-    const runProvider = vi.fn();
+  it('blocks cloud and LAN/remote Ollama endpoints in local-only mode without transmitting off-device', async () => {
+    const cloud = await runPolicy({ mode: 'local-only', provider: 'openai', input: 'chemtrails' });
+    expect(cloud.runProvider).not.toHaveBeenCalled();
+    expect(cloud.result.requestedEngine).toBe('cloud-api');
+    expect(cloud.result.actualEngine).toBe('deterministic-heuristic');
+    expect(cloud.result.fallbackReason).toBe('policy-local-only');
+    expect(validateHybridEnvelope(cloud.result)).toEqual([]);
 
-    const result = await executeWithHybridPolicy({
-      taskId: 'analyzeTheory',
+    const lanOllama = await runPolicy({
       mode: 'local-only',
-      provider: 'openai',
-      language: 'en',
+      provider: 'ollama',
+      endpoint: 'http://192.168.1.42:11434',
       input: 'chemtrails',
-      registry,
-      runProvider,
     });
-
-    expect(runProvider).not.toHaveBeenCalled();
-    expect(result.requestedEngine).toBe('cloud-api');
-    expect(result.actualEngine).toBe('deterministic-heuristic');
-    expect(result.fallbackReason).toBe('policy-local-only');
-    expect(validateHybridEnvelope(result)).toEqual([]);
+    expect(lanOllama.runProvider).not.toHaveBeenCalled();
+    expect(lanOllama.result.actualEngine).toBe('deterministic-heuristic');
+    expect(lanOllama.result.fallbackReason).toBe('policy-local-only');
+    expect(validateHybridEnvelope(lanOllama.result)).toEqual([]);
   });
 
   it('uses lightweight basic tier without cloud calls in eco mode', async () => {
-    const registry = buildTestRegistry();
-    const runProvider = vi.fn();
-
-    const result = await executeWithHybridPolicy({
-      taskId: 'analyzeTheory',
-      mode: 'eco',
-      provider: 'gemini',
-      language: 'en',
-      input: 'flat-earth',
-      registry,
-      runProvider,
-    });
+    const { result, runProvider } = await runPolicy({ mode: 'eco', input: 'flat-earth' });
 
     expect(runProvider).not.toHaveBeenCalled();
     expect(result.tier).toBe('basic');
@@ -165,17 +162,10 @@ describe('hybrid routingPolicy (#432, #433)', () => {
   });
 
   it('falls back to heuristic on provider timeout in opt-in-hybrid mode and exposes fallbackReason', async () => {
-    const registry = buildTestRegistry();
-    const runProvider = vi.fn().mockRejectedValue(new Error('Request timed out'));
-
-    const result = await executeWithHybridPolicy({
-      taskId: 'analyzeTheory',
+    const { result, runProvider } = await runPolicy({
       mode: 'opt-in-hybrid',
-      provider: 'gemini',
-      language: 'en',
       input: 'roswell',
-      registry,
-      runProvider,
+      runProvider: vi.fn().mockRejectedValue(new Error('Request timed out')),
     });
 
     expect(runProvider).toHaveBeenCalledOnce();
@@ -186,8 +176,21 @@ describe('hybrid routingPolicy (#432, #433)', () => {
     expect(validateHybridEnvelope(result)).toEqual([]);
   });
 
+  it('preserves invalid-input abstention even when offline (never falls back to heuristic)', async () => {
+    const { result } = await runPolicy({
+      mode: 'opt-in-hybrid',
+      isOnline: false,
+      runProvider: vi.fn().mockRejectedValue(new Error('Validation failed: invalid_input')),
+    });
+
+    expect(result.abstained).toBe(true);
+    expect(result.actualEngine).toBe('unavailable');
+    expect(result.fallbackReason).toBe('invalid-input');
+    expect(result.data).toBeNull();
+    expect(validateHybridEnvelope(result)).toEqual([]);
+  });
+
   it('never falls back after user abort — rethrows AbortError without running heuristic', async () => {
-    const registry = buildTestRegistry();
     const controller = new AbortController();
     const runProvider = vi.fn().mockImplementation(async () => {
       controller.abort();
@@ -195,31 +198,15 @@ describe('hybrid routingPolicy (#432, #433)', () => {
     });
 
     await expect(
-      executeWithHybridPolicy({
-        taskId: 'analyzeTheory',
-        mode: 'opt-in-hybrid',
-        provider: 'gemini',
-        language: 'en',
-        input: 'roswell',
-        signal: controller.signal,
-        registry,
-        runProvider,
-      }),
+      runPolicy({ mode: 'opt-in-hybrid', signal: controller.signal, runProvider }),
     ).rejects.toThrow(/aborted/i);
   });
 
   it('abstains honestly in selected-provider mode on failure instead of silently switching providers', async () => {
-    const registry = buildTestRegistry();
-    const runProvider = vi.fn().mockRejectedValue(new Error('HTTP 401 unauthorized'));
-
-    const result = await executeWithHybridPolicy({
-      taskId: 'analyzeTheory',
+    const { result } = await runPolicy({
       mode: 'selected-provider',
       provider: 'anthropic',
-      language: 'en',
-      input: 'moon',
-      registry,
-      runProvider,
+      runProvider: vi.fn().mockRejectedValue(new Error('HTTP 401 unauthorized')),
     });
 
     expect(result.abstained).toBe(true);
@@ -229,13 +216,40 @@ describe('hybrid routingPolicy (#432, #433)', () => {
     expect(validateHybridEnvelope(result)).toEqual([]);
   });
 
-  it('plans local-only cleanly for local endpoints (ollama) and blocks cloud without heuristic', () => {
-    expect(resolveExecutionPlan({ mode: 'local-only', provider: 'ollama', hasHeuristic: true })).toMatchObject({
+  it('plans local-only cleanly for verified loopback Ollama and blocks unverified/LAN/cloud targets', () => {
+    expect(
+      resolveExecutionPlan({
+        mode: 'local-only',
+        provider: 'ollama',
+        endpoint: 'http://localhost:11434',
+        hasHeuristic: true,
+      }),
+    ).toMatchObject({
       primary: 'provider',
       requestedEngine: 'local-endpoint',
       allowHeuristicFallback: true,
     });
-    expect(resolveExecutionPlan({ mode: 'local-only', provider: 'gemini', hasHeuristic: false })).toMatchObject({
+    expect(
+      resolveExecutionPlan({
+        mode: 'local-only',
+        provider: 'ollama',
+        endpoint: 'http://192.168.1.42:11434',
+        hasHeuristic: false,
+      }),
+    ).toMatchObject({
+      primary: 'abstain',
+      requestedEngine: 'local-endpoint',
+      policyReason: 'policy-local-only',
+    });
+    expect(
+      resolveExecutionPlan({ mode: 'local-only', provider: 'ollama', hasHeuristic: false }),
+    ).toMatchObject({
+      primary: 'abstain',
+      policyReason: 'policy-local-only',
+    });
+    expect(
+      resolveExecutionPlan({ mode: 'local-only', provider: 'gemini', hasHeuristic: false }),
+    ).toMatchObject({
       primary: 'abstain',
       requestedEngine: 'cloud-api',
       policyReason: 'policy-local-only',

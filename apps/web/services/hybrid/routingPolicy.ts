@@ -81,9 +81,11 @@ const FAILURE_MATCHERS: ReadonlyArray<readonly [RegExp, HybridFailureCategory]> 
 /** Classify provider errors deterministically without leaking secrets or raw payloads. */
 export function classifyProviderFailure(error: unknown, isOnline = true): HybridFailureCategory {
   if (isAbortError(error)) return 'user-abort';
-  if (!isOnline) return 'offline';
   const lower = (error instanceof Error ? error.message : String(error ?? '')).toLowerCase();
-  return FAILURE_MATCHERS.find(([pattern]) => pattern.test(lower))?.[1] ?? 'unsupported';
+  const matched = FAILURE_MATCHERS.find(([pattern]) => pattern.test(lower))?.[1];
+  if (matched === 'user-abort' || matched === 'invalid-input') return matched;
+  if (!isOnline) return 'offline';
+  return matched ?? 'unsupported';
 }
 
 export function shouldFallbackToHeuristic(
@@ -91,8 +93,9 @@ export function shouldFallbackToHeuristic(
   failure: HybridFailureCategory,
 ): boolean {
   if (failure === 'user-abort' || failure === 'invalid-input') return false;
-  if (mode === 'opt-in-hybrid') return FALLBACK_ELIGIBLE_FAILURES.has(failure);
-  if (mode === 'local-only' || mode === 'eco') return FALLBACK_ELIGIBLE_FAILURES.has(failure);
+  if (mode === 'opt-in-hybrid' || mode === 'local-only' || mode === 'eco') {
+    return FALLBACK_ELIGIBLE_FAILURES.has(failure);
+  }
   return false;
 }
 
@@ -104,43 +107,70 @@ export interface ExecutionPlan {
   policyReason?: HybridResultEnvelope<unknown>['fallbackReason'];
 }
 
-export function resolveExecutionPlan(params: {
+export interface ResolveExecutionPlanParams {
   mode: HybridExecutionMode;
   provider: ExtendedProviderId;
   hasHeuristic: boolean;
-}): ExecutionPlan {
-  const { mode, provider, hasHeuristic } = params;
+  /** Optional configured endpoint URL (e.g. Ollama) used to enforce loopback locality. */
+  endpoint?: string;
+  /** Optional pre-classified locality overriding URL inspection. */
+  endpointLocality?: EndpointLocality;
+}
+
+export function isOffDeviceTarget(
+  provider: ExtendedProviderId,
+  endpoint?: string,
+  endpointLocality?: EndpointLocality,
+): boolean {
+  if (isCloudProvider(provider)) return true;
+  if (provider !== 'ollama') return false;
+  const locality = endpointLocality ?? classifyEndpointLocality(endpoint);
+  return locality !== 'loopback';
+}
+
+function planHeuristicsOnly(hasHeuristic: boolean): ExecutionPlan {
+  return {
+    primary: hasHeuristic ? 'heuristic' : 'abstain',
+    requestedEngine: 'deterministic-heuristic',
+    allowHeuristicFallback: false,
+    preferredTier: 'advanced',
+    policyReason: 'policy-heuristics-only',
+  };
+}
+
+function planEco(
+  requestedEngine: HybridEngineKind,
+  hasHeuristic: boolean,
+  offDevice: boolean,
+): ExecutionPlan {
+  const fallbackPrimary = offDevice ? 'abstain' : 'provider';
+  return {
+    primary: hasHeuristic ? 'heuristic' : fallbackPrimary,
+    requestedEngine: hasHeuristic ? 'deterministic-heuristic' : requestedEngine,
+    allowHeuristicFallback: hasHeuristic,
+    preferredTier: 'basic',
+    policyReason: 'policy-eco',
+  };
+}
+
+function planBlockedOffDevice(requestedEngine: HybridEngineKind, hasHeuristic: boolean): ExecutionPlan {
+  return {
+    primary: hasHeuristic ? 'heuristic' : 'abstain',
+    requestedEngine,
+    allowHeuristicFallback: false,
+    preferredTier: 'advanced',
+    policyReason: 'policy-local-only',
+  };
+}
+
+export function resolveExecutionPlan(params: ResolveExecutionPlanParams): ExecutionPlan {
+  const { mode, provider, hasHeuristic, endpoint, endpointLocality } = params;
   const requestedEngine = classifyEngineKind(provider);
+  const offDevice = isOffDeviceTarget(provider, endpoint, endpointLocality);
 
-  if (mode === 'heuristics-only') {
-    return {
-      primary: hasHeuristic ? 'heuristic' : 'abstain',
-      requestedEngine: 'deterministic-heuristic',
-      allowHeuristicFallback: false,
-      preferredTier: 'advanced',
-      policyReason: 'policy-heuristics-only',
-    };
-  }
-
-  if (mode === 'eco') {
-    return {
-      primary: hasHeuristic ? 'heuristic' : !isCloudProvider(provider) ? 'provider' : 'abstain',
-      requestedEngine: hasHeuristic ? 'deterministic-heuristic' : requestedEngine,
-      allowHeuristicFallback: hasHeuristic,
-      preferredTier: 'basic',
-      policyReason: 'policy-eco',
-    };
-  }
-
-  if (mode === 'local-only' && isCloudProvider(provider)) {
-    return {
-      primary: hasHeuristic ? 'heuristic' : 'abstain',
-      requestedEngine,
-      allowHeuristicFallback: false,
-      preferredTier: 'advanced',
-      policyReason: 'policy-local-only',
-    };
-  }
+  if (mode === 'heuristics-only') return planHeuristicsOnly(hasHeuristic);
+  if (mode === 'eco') return planEco(requestedEngine, hasHeuristic, offDevice);
+  if (mode === 'local-only' && offDevice) return planBlockedOffDevice(requestedEngine, hasHeuristic);
 
   return {
     primary: 'provider',
@@ -148,6 +178,14 @@ export function resolveExecutionPlan(params: {
     allowHeuristicFallback: (mode === 'opt-in-hybrid' || mode === 'local-only') && hasHeuristic,
     preferredTier: 'advanced',
   };
+}
+
+export interface ProviderExecutionResult<TOutput> {
+  data: TOutput;
+  model: string;
+  sourceIds?: string[];
+  retrievalMode?: RetrievalMode;
+  limitations?: string[];
 }
 
 export interface ExecuteHybridPolicyOptions<TInput, TOutput> {
@@ -158,14 +196,91 @@ export interface ExecuteHybridPolicyOptions<TInput, TOutput> {
   input: TInput;
   signal?: AbortSignal;
   isOnline?: boolean;
+  endpoint?: string;
+  endpointLocality?: EndpointLocality;
   registry?: HeuristicRegistry;
-  runProvider: (signal?: AbortSignal) => Promise<{
-    data: TOutput;
-    model: string;
-    sourceIds?: string[];
-    retrievalMode?: RetrievalMode;
-    limitations?: string[];
-  }>;
+  runProvider: (signal?: AbortSignal) => Promise<ProviderExecutionResult<TOutput>>;
+}
+
+function buildProviderEnvelope<TInput, TOutput>(
+  options: ExecuteHybridPolicyOptions<TInput, TOutput>,
+  plan: ExecutionPlan,
+  result: ProviderExecutionResult<TOutput>,
+): HybridResultEnvelope<TOutput> {
+  return {
+    schemaVersion: HYBRID_SCHEMA_VERSION,
+    taskId: options.taskId,
+    requestedMode: options.mode,
+    requestedEngine: plan.requestedEngine,
+    actualEngine: plan.requestedEngine,
+    providerId: options.provider,
+    modelOrRuleVersion: result.model,
+    retrievalMode: result.retrievalMode ?? 'none',
+    sourceIds: [...(result.sourceIds ?? [])],
+    abstained: false,
+    limitations: [...(result.limitations ?? [])],
+    timestamp: Date.now(),
+    data: result.data,
+  };
+}
+
+function buildUnavailableEnvelope<TInput, TOutput>(
+  options: ExecuteHybridPolicyOptions<TInput, TOutput>,
+  plan: ExecutionPlan,
+  failure: HybridFailureCategory,
+): HybridResultEnvelope<TOutput> {
+  return {
+    schemaVersion: HYBRID_SCHEMA_VERSION,
+    taskId: options.taskId,
+    requestedMode: options.mode,
+    requestedEngine: plan.requestedEngine,
+    actualEngine: 'unavailable',
+    providerId: options.provider,
+    modelOrRuleVersion: 'unavailable',
+    retrievalMode: 'none',
+    sourceIds: [],
+    fallbackReason: failure,
+    abstained: true,
+    limitations: [`Execution failed (${failure}); no silent escalation was performed.`],
+    timestamp: Date.now(),
+    data: null,
+  };
+}
+
+function runHeuristicForPlan<TInput, TOutput>(
+  options: ExecuteHybridPolicyOptions<TInput, TOutput>,
+  registry: HeuristicRegistry,
+  plan: ExecutionPlan,
+  fallbackReason: HybridResultEnvelope<unknown>['fallbackReason'],
+): HybridResultEnvelope<TOutput> {
+  return registry.run<TInput, TOutput>(
+    options.taskId,
+    options.input,
+    {
+      language: options.language,
+      signal: options.signal,
+      requestedMode: options.mode,
+      requestedEngine: plan.requestedEngine,
+      fallbackReason,
+    },
+    plan.preferredTier,
+  );
+}
+
+function resolveProviderError<TInput, TOutput>(
+  options: ExecuteHybridPolicyOptions<TInput, TOutput>,
+  registry: HeuristicRegistry,
+  plan: ExecutionPlan,
+  error: unknown,
+): HybridResultEnvelope<TOutput> {
+  if (options.signal?.aborted || isAbortError(error)) {
+    throw createAbortError();
+  }
+  const failure = classifyProviderFailure(error, options.isOnline ?? true);
+  if (plan.allowHeuristicFallback && shouldFallbackToHeuristic(options.mode, failure)) {
+    return runHeuristicForPlan(options, registry, plan, failure);
+  }
+  return buildUnavailableEnvelope(options, plan, failure);
 }
 
 /**
@@ -175,93 +290,29 @@ export interface ExecuteHybridPolicyOptions<TInput, TOutput> {
 export async function executeWithHybridPolicy<TInput, TOutput>(
   options: ExecuteHybridPolicyOptions<TInput, TOutput>,
 ): Promise<HybridResultEnvelope<TOutput>> {
-  const {
-    taskId,
-    mode,
-    provider,
-    language,
-    input,
-    signal,
-    isOnline = true,
-    registry = heuristicRegistry,
-    runProvider,
-  } = options;
-
-  if (signal?.aborted) {
+  if (options.signal?.aborted) {
     throw createAbortError();
   }
+  const registry = options.registry ?? heuristicRegistry;
+  const plan = resolveExecutionPlan({
+    mode: options.mode,
+    provider: options.provider,
+    hasHeuristic: registry.has(options.taskId),
+    endpoint: options.endpoint,
+    endpointLocality: options.endpointLocality,
+  });
 
-  const plan = resolveExecutionPlan({ mode, provider, hasHeuristic: registry.has(taskId) });
-
-  if (plan.primary === 'heuristic' || plan.primary === 'abstain') {
-    return registry.run<TInput, TOutput>(
-      taskId,
-      input,
-      {
-        language,
-        signal,
-        requestedMode: mode,
-        requestedEngine: plan.requestedEngine,
-        fallbackReason: plan.policyReason,
-      },
-      plan.preferredTier,
-    );
+  if (plan.primary !== 'provider') {
+    return runHeuristicForPlan(options, registry, plan, plan.policyReason);
   }
 
   try {
-    const providerResult = await runProvider(signal);
-    if (signal?.aborted) {
+    const providerResult = await options.runProvider(options.signal);
+    if (options.signal?.aborted) {
       throw createAbortError();
     }
-    return {
-      schemaVersion: HYBRID_SCHEMA_VERSION,
-      taskId,
-      requestedMode: mode,
-      requestedEngine: plan.requestedEngine,
-      actualEngine: plan.requestedEngine,
-      providerId: provider,
-      modelOrRuleVersion: providerResult.model,
-      retrievalMode: providerResult.retrievalMode ?? 'none',
-      sourceIds: [...(providerResult.sourceIds ?? [])],
-      abstained: false,
-      limitations: [...(providerResult.limitations ?? [])],
-      timestamp: Date.now(),
-      data: providerResult.data,
-    };
+    return buildProviderEnvelope(options, plan, providerResult);
   } catch (error) {
-    if (signal?.aborted || isAbortError(error)) {
-      throw createAbortError();
-    }
-    const failure = classifyProviderFailure(error, isOnline);
-    if (plan.allowHeuristicFallback && shouldFallbackToHeuristic(mode, failure)) {
-      return registry.run<TInput, TOutput>(
-        taskId,
-        input,
-        {
-          language,
-          signal,
-          requestedMode: mode,
-          requestedEngine: plan.requestedEngine,
-          fallbackReason: failure,
-        },
-        plan.preferredTier,
-      );
-    }
-    return {
-      schemaVersion: HYBRID_SCHEMA_VERSION,
-      taskId,
-      requestedMode: mode,
-      requestedEngine: plan.requestedEngine,
-      actualEngine: 'unavailable',
-      providerId: provider,
-      modelOrRuleVersion: 'unavailable',
-      retrievalMode: 'none',
-      sourceIds: [],
-      fallbackReason: failure,
-      abstained: true,
-      limitations: [`Execution failed (${failure}); no silent escalation was performed.`],
-      timestamp: Date.now(),
-      data: null,
-    };
+    return resolveProviderError(options, registry, plan, error);
   }
 }

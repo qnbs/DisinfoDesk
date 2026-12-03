@@ -43,8 +43,9 @@ function historyToMessages(
 }
 
 /** Yield text in small chunks for non-streaming providers (responsive UI). */
-async function* yieldChunked(text: string, chunkSize = 24): AsyncGenerator<string> {
+async function* yieldChunked(text: string, chunkSize = 24, signal?: AbortSignal): AsyncGenerator<string> {
   for (let i = 0; i < text.length; i += chunkSize) {
+    if (signal?.aborted) return;
     yield text.slice(i, i + chunkSize);
     await new Promise((r) => setTimeout(r, 0));
   }
@@ -78,7 +79,8 @@ export async function* streamRoutedChat(
           model: config.model,
           thinkingBudget: config.thinkingBudget,
         },
-        contextBrief
+        contextBrief,
+        signal
       );
       return;
 
@@ -105,9 +107,11 @@ export async function* streamRoutedChat(
         maxTokens: 2048,
         thinkingBudget: config.thinkingBudget,
         ollamaEndpoint: config.ollamaEndpoint,
+        signal,
       });
+      if (signal?.aborted) return;
       const validated = validateChatResponse(result.text);
-      yield* yieldChunked(validated);
+      yield* yieldChunked(validated, 24, signal);
     }
   }
 }

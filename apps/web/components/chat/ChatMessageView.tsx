@@ -75,13 +75,68 @@ const VERDICT_TONE: Record<string, string> = {
   FALSE: 'border-red-500 text-red-500 bg-red-950/30',
 };
 
-export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
+const MessageMetaHeader: React.FC<{
+  isUser: boolean;
+  timestamp?: number;
+  canCopy: boolean;
+  copied: boolean;
+  onCopy: () => void;
+}> = ({ isUser, timestamp, canCopy, copied, onCopy }) => {
   const { t } = useTranslation();
+  return (
+    <div className="flex items-center gap-2 mb-1 opacity-70">
+      <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
+        {isUser ? 'AGENT_01' : 'DR_VERITAS_AI'}
+      </span>
+      <span className="text-[9px] text-slate-400 font-mono">
+        {timestamp ? new Date(timestamp).toLocaleTimeString() : '--:--:--'}
+      </span>
+      {canCopy && (
+        <button
+          type="button"
+          onClick={onCopy}
+          aria-label={copied ? t('chat.copied') : t('chat.copyAnswer')}
+          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 hover:text-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none transition-colors"
+        >
+          {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
+          <span>{copied ? t('chat.copied') : t('chat.copyAnswer')}</span>
+        </button>
+      )}
+    </div>
+  );
+};
+
+const MessageVerdictStamp: React.FC<{ verdict: string }> = ({ verdict }) => {
+  const { t } = useTranslation();
+  const tone = VERDICT_TONE[verdict] ?? 'border-yellow-500 text-yellow-500 bg-yellow-950/30';
+  return (
+    <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+      <div className="text-xs text-slate-300">{t('chat.verdictNote')}</div>
+      <Badge label={t(`chat.verdicts.${verdict}`)} className={`text-xs font-black tracking-widest border-2 ${tone}`} />
+    </div>
+  );
+};
+
+const BUBBLE_TONE = {
+  user: {
+    align: 'items-end',
+    box: 'bg-slate-900/50 backdrop-blur-sm border-l-accent-cyan text-slate-200',
+    corner: '-right-1 border-r-2 border-t-2 border-accent-cyan',
+  },
+  model: {
+    align: 'items-start',
+    box: 'bg-[#0B0F19]/80 backdrop-blur-md border-l-accent-purple text-slate-300 shadow-lg',
+    corner: '-left-1 border-l-2 border-t-2 border-accent-purple',
+  },
+} as const;
+
+export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
   const [copied, setCopied] = useState(false);
   const isUser = msg.role === 'user';
   const isSystem = !isUser;
   const hasFinishedText = !msg.isStreaming && msg.text.trim().length > 0;
   const canCopy = isSystem && hasFinishedText;
+  const tone = isUser ? BUBBLE_TONE.user : BUBBLE_TONE.model;
 
   const handleCopy = async () => {
     try {
@@ -94,59 +149,22 @@ export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
   };
 
   return (
-    <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} animate-fade-in-up motion-reduce:animate-none`}>
-      <div className="flex items-center gap-2 mb-1 opacity-70">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-          {isUser ? 'AGENT_01' : 'DR_VERITAS_AI'}
-        </span>
-        <span className="text-[9px] text-slate-400 font-mono">
-          {msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString() : '--:--:--'}
-        </span>
-        {canCopy && (
-          <button
-            type="button"
-            onClick={() => { void handleCopy(); }}
-            aria-label={copied ? t('chat.copied') : t('chat.copyAnswer')}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 hover:text-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none transition-colors"
-          >
-            {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
-            <span>{copied ? t('chat.copied') : t('chat.copyAnswer')}</span>
-          </button>
-        )}
-      </div>
-
-      <div
-        className={`
-          relative max-w-[90%] md:max-w-[80%] rounded-sm p-4 text-sm leading-relaxed border-l-2
-          ${
-            isUser
-              ? 'bg-slate-900/50 backdrop-blur-sm border-l-accent-cyan text-slate-200'
-              : 'bg-[#0B0F19]/80 backdrop-blur-md border-l-accent-purple text-slate-300 shadow-lg'
-          }
-        `}
-      >
-        <div
-          aria-hidden="true"
-          className={`absolute -top-1 ${
-            isUser ? '-right-1 border-r-2 border-t-2 border-accent-cyan' : '-left-1 border-l-2 border-t-2 border-accent-purple'
-          } w-2 h-2`}
-        />
-
+    <div className={`flex flex-col ${tone.align} animate-fade-in-up motion-reduce:animate-none`}>
+      <MessageMetaHeader
+        isUser={isUser}
+        timestamp={msg.timestamp}
+        canCopy={canCopy}
+        copied={copied}
+        onCopy={() => { void handleCopy(); }}
+      />
+      <div className={`relative max-w-[90%] md:max-w-[80%] rounded-sm p-4 text-sm leading-relaxed border-l-2 ${tone.box}`}>
+        <div aria-hidden="true" className={`absolute -top-1 ${tone.corner} w-2 h-2`} />
         {isSystem ? (
           <TypewriterText text={msg.text} isStreaming={!!msg.isStreaming} />
         ) : (
           <div className="whitespace-pre-wrap font-sans">{msg.text}</div>
         )}
-
-        {msg.verdict && (
-          <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
-            <div className="text-xs text-slate-300">{t('chat.verdictNote')}</div>
-            <Badge
-              label={t(`chat.verdicts.${msg.verdict}`)}
-              className={`text-xs font-black tracking-widest border-2 ${VERDICT_TONE[msg.verdict] ?? 'border-yellow-500 text-yellow-500 bg-yellow-950/30'}`}
-            />
-          </div>
-        )}
+        {msg.verdict && <MessageVerdictStamp verdict={msg.verdict} />}
         {isSystem && <AIDisclaimer compact />}
       </div>
     </div>

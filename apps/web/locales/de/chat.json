@@ -18,6 +18,7 @@
   "copied": "Kopiert",
   "activeProvider": "Anbieter",
   "localProvider": "Lokal",
+  "remoteProvider": "Extern",
   "cloudProvider": "Cloud",
   "configureProvider": "Anbieter-Einstellungen",
   "startersTitle": "Einstiegsfragen",

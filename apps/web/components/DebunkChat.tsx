@@ -2,7 +2,6 @@
 import React, {
   useState, useRef, useEffect, useCallback, createContext, useContext
 } from 'react';
-import { Link } from 'react-router-dom';
 import { connectLiveSession, base64ToUint8Array } from '../services/geminiService';
 import {
   streamRoutedChat,
@@ -16,18 +15,13 @@ import { dbService } from '../services/dbService';
 import { MEDIA_ITEMS } from '../constants';
 import { getStaticTheories } from '../utils/theoryCatalog';
 import { AUTHORS_FULL } from '../data/enriched';
-import { PROVIDER_NAMES } from '../config/providerNames';
-import {
-  Send, Trash2, Cpu, Save, StopCircle, Radio, Zap, Fingerprint, RefreshCw, FileDown, Settings as SettingsIcon
-} from 'lucide-react';
+import { Trash2, Cpu, Save, FileDown } from 'lucide-react';
 import { exportChatPDF } from '../services/pdfExportService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
 import { Message } from '../types';
-import {
-  PageHeader, PageFrame, Button
-} from './ui/Common';
+import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, clearChat
@@ -35,6 +29,8 @@ import {
 import { useToast } from '../contexts/ToastContext';
 import { playSound } from '../utils/microInteractions';
 import { ChatEmptyState, ChatSkeleton, TextMessageBubble } from './chat/ChatMessageView';
+import { ChatLiveOverlay } from './chat/ChatLiveOverlay';
+import { ChatComposer, ChatProviderBar, ChatQuickActions } from './chat/ChatComposer';
 // LiveSession type is not exported in current @google/genai version; use inline type
 type LiveSession = { sendRealtimeInput: (data: unknown[]) => void; close: () => void };
 
@@ -68,142 +64,6 @@ const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
             ? `Authors in the archive with the same topic. This is no evidence of a relationship, agreement or endorsement:\n${authorLines}`
             : '',
     ].filter(Boolean).join('\n\n');
-};
-
-// --- 1. ADVANCED VISUALIZERS ---
-
-const ReactiveCore: React.FC<{ active: boolean, mode: 'IDLE' | 'LISTENING' | 'SPEAKING' | 'THINKING' }> = ({ active, mode }) => {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [isVisible, setIsVisible] = useState(true);
-
-    const reducedMotion = useAppSelector((s) => s.settings.config.reducedMotion);
-
-    // Pause animation when off-screen
-    useEffect(() => {
-        const el = containerRef.current;
-        if (!el) return;
-        const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.1 });
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, []);
-    
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas || !isVisible) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let animationFrame: number;
-        let t = 0;
-        
-        // Handle Retina
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
-
-        const render = () => {
-            if (!active) {
-                ctx.clearRect(0, 0, rect.width, rect.height);
-                return;
-            }
-
-            const w = rect.width;
-            const h = rect.height;
-            const cx = w / 2;
-            const cy = h / 2;
-            
-            ctx.clearRect(0, 0, w, h);
-            t += 0.05;
-
-            // Core Colors
-            let baseColor = '100, 116, 139'; // Slate (Idle)
-            let pulseSpeed = 1;
-            let radiusBase = 60;
-
-            if (mode === 'LISTENING') { baseColor = '239, 68, 68'; pulseSpeed = 2; radiusBase = 65; } // Red
-            if (mode === 'SPEAKING') { baseColor = '6, 182, 212'; pulseSpeed = 3; radiusBase = 70; } // Cyan
-            if (mode === 'THINKING') { baseColor = '168, 85, 247'; pulseSpeed = 4; radiusBase = 60; } // Purple
-
-            // 1. Inner Core (Breathing)
-            const breathing = reducedMotion ? 0 : Math.sin(t * pulseSpeed) * 5;
-            const radius = radiusBase + breathing;
-
-            const gradient = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius);
-            gradient.addColorStop(0, `rgba(${baseColor}, 0.8)`);
-            gradient.addColorStop(0.6, `rgba(${baseColor}, 0.2)`);
-            gradient.addColorStop(1, `rgba(${baseColor}, 0)`);
-
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-            ctx.fillStyle = gradient;
-            ctx.fill();
-
-            // 2. Orbital Rings (Scanning)
-            ctx.strokeStyle = `rgba(${baseColor}, 0.5)`;
-            ctx.lineWidth = 1;
-            
-            // Ring 1
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius + 20, t, t + Math.PI * 1.5);
-            ctx.stroke();
-
-            // Ring 2 (Counter-rotate)
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius + 35, -t * 0.5, -t * 0.5 + Math.PI);
-            ctx.strokeStyle = `rgba(${baseColor}, 0.3)`;
-            ctx.stroke();
-
-            // 3. Audio Wave Simulation (fake FFT for visual effect)
-            if (mode === 'SPEAKING' || mode === 'LISTENING') {
-                const bars = 30;
-                const angleStep = (Math.PI * 2) / bars;
-                ctx.fillStyle = `rgba(${baseColor}, 0.8)`;
-                
-                for(let i=0; i<bars; i++) {
-                    const angle = i * angleStep + t; // Rotate
-                    const amp = Math.abs(Math.sin(t * 2 + i)) * 30 + 10;
-                    
-                    const x1 = cx + Math.cos(angle) * (radius + 40);
-                    const y1 = cy + Math.sin(angle) * (radius + 40);
-                    const x2 = cx + Math.cos(angle) * (radius + 40 + amp);
-                    const y2 = cy + Math.sin(angle) * (radius + 40 + amp);
-
-                    ctx.beginPath();
-                    ctx.moveTo(x1, y1);
-                    ctx.lineTo(x2, y2);
-                    ctx.lineWidth = 3;
-                    ctx.strokeStyle = `rgba(${baseColor}, ${0.5 + Math.random()*0.5})`;
-                    ctx.stroke();
-                }
-            }
-
-            // 4. Data Particles
-            if (mode === 'THINKING') {
-                for(let i=0; i<8; i++) {
-                    const angle = (t * 2) + (i * (Math.PI / 4));
-                    const dist = radius + 50 - (t % 10);
-                    const px = cx + Math.cos(angle) * dist;
-                    const py = cy + Math.sin(angle) * dist;
-                    
-                    ctx.beginPath();
-                    ctx.arc(px, py, 2, 0, Math.PI * 2);
-                    ctx.fillStyle = '#fff';
-                    ctx.fill();
-                }
-            }
-
-            if (!reducedMotion) {
-                animationFrame = requestAnimationFrame(render);
-            }
-        };
-        render();
-        return () => cancelAnimationFrame(animationFrame);
-    }, [active, mode, isVisible, reducedMotion]);
-
-    return <div ref={containerRef} className="w-full h-full" aria-hidden="true"><canvas ref={canvasRef} className="w-full h-full" /></div>;
 };
 
 // --- 2. LOGIC HOOK ---
@@ -447,7 +307,8 @@ const useDebunkChatLogic = () => {
             dispatch(updateLastChatMessage(fullResponse));
         }
     } finally {
-        const stoppedText = fullResponse.trim() ? fullResponse : t('chat.stoppedNote');
+        const stoppedNote = t('chat.stoppedNote');
+        const stoppedText = fullResponse.trim() ? `${fullResponse.trimEnd()}\n\n${stoppedNote}` : stoppedNote;
         const finalSource = controller.signal.aborted ? stoppedText : fullResponse;
         const { text: cleanText, verdict } = buildChatFinalizePayload(finalSource);
         dispatch(finalizeLastChatMessage({ text: cleanText, verdict }));
@@ -497,7 +358,7 @@ const useDebunkChatLogic = () => {
   return { 
       messages, input, 
       handleInputChange: (val: string) => dispatch(setChatInput(val)), 
-      loading, activeProvider,
+      loading, activeProvider, ollamaEndpoint: settings.ollamaEndpoint,
       handleSend, handleStop, handleKeyDown, handleReset, handleSaveSession, 
       chatContainerRef, t, 
       activeContextId,
@@ -509,9 +370,11 @@ const useDebunkChatLogic = () => {
 // --- COMPONENTS ---
 
 const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | null }> = ({ status, mode, contextId }) => {
-    const { handleSaveSession, handleReset, messages, loading, t } = useContext(ChatContext)!;
+    const { handleSaveSession, handleReset, messages, input, loading, t } = useContext(ChatContext)!;
     const canExport = messages.length > 1 && !loading;
-    const canReset = messages.length > 0 && !loading;
+    const hasDraftOrMessages = messages.length > 0 || input.trim().length > 0;
+    const hasResettableState = hasDraftOrMessages || Boolean(contextId);
+    const canReset = !loading && hasResettableState;
     
     const handleExportPDF = async () => {
         if (!canExport) return;
@@ -566,38 +429,6 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
   );
 };
 
-const ProviderBar: React.FC = () => {
-    const { activeProvider, t } = useContext(ChatContext)!;
-    const isLocal = activeProvider === 'ollama' || activeProvider === 'chrome';
-    const providerLabel = PROVIDER_NAMES[activeProvider] ?? activeProvider;
-
-    return (
-        <div className="px-4 py-2 border-b border-slate-800/80 bg-slate-900/70 flex items-center justify-between gap-2 text-[11px] font-mono">
-            <div className="flex items-center gap-2 min-w-0">
-                <span className="text-slate-400 uppercase tracking-wider shrink-0">{t('chat.activeProvider')}:</span>
-                <span className="text-white font-semibold truncate">{providerLabel}</span>
-                <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wider border ${
-                        isLocal
-                            ? 'border-green-500/40 bg-green-950/30 text-green-400'
-                            : 'border-accent-cyan/40 bg-slate-950 text-accent-cyan'
-                    }`}
-                >
-                    {isLocal ? t('chat.localProvider') : t('chat.cloudProvider')}
-                </span>
-            </div>
-            <Link
-                to="/settings"
-                aria-label={t('chat.configureProvider')}
-                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-accent-cyan transition-colors shrink-0 rounded px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
-            >
-                <SettingsIcon size={12} aria-hidden="true" />
-                <span className="hidden sm:inline">{t('chat.configureProvider')}</span>
-            </Link>
-        </div>
-    );
-};
-
 // --- MAIN UI ---
 
 const ChatContext = createContext<ReturnType<typeof useDebunkChatLogic> | undefined>(undefined);
@@ -606,9 +437,15 @@ export const DebunkChat: React.FC = () => {
     const logic = useDebunkChatLogic();
     const {
       messages, input, handleInputChange, handleKeyDown, handleSend, handleStop,
-      loading, mode, liveStatus, liveState, startLiveSession, stopLiveSession,
-      t, chatContainerRef, activeContextId, quickActions, triggerQuickAction
+      loading, activeProvider, ollamaEndpoint, mode, liveStatus, liveState,
+      startLiveSession, stopLiveSession, t, chatContainerRef, activeContextId,
+      quickActions, triggerQuickAction
     } = logic;
+
+    const showEmptyState = messages.length === 0 && !loading;
+    const lastIsUser = messages.length > 0 && messages[messages.length - 1]?.role === 'user';
+    const showSkeleton = loading && lastIsUser;
+    const showQuickActions = messages.length > 0 && !loading;
 
     return (
     <ChatContext.Provider value={logic}>
@@ -616,53 +453,18 @@ export const DebunkChat: React.FC = () => {
             <ChatHeader status={liveStatus} mode={mode} contextId={activeContextId} />
             
             <div className="h-[calc(100dvh-260px)] md:h-[calc(100dvh-210px)] min-h-[360px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
-                
-                {/* --- LIVE MODE UI --- */}
                 {mode === 'LIVE' && (
-                    <div className="absolute inset-0 z-30 bg-slate-950 flex flex-col items-center justify-center p-8 overflow-hidden">
-                        {/* Background Grid */}
-                        <div aria-hidden="true" className="absolute inset-0 texture-weave opacity-20 pointer-events-none"></div>
-                        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-red-900/5 to-transparent animate-pulse motion-reduce:animate-none pointer-events-none"></div>
-
-                        {/* Top HUD */}
-                        <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-start text-xs font-mono text-red-400 pointer-events-none">
-                            <div />
-                            <div className="text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                    STATUS: <span className="animate-pulse motion-reduce:animate-none font-bold">{liveState}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Core Visualizer */}
-                        <div className="relative w-64 h-64 md:w-96 md:h-96 mb-12">
-                            <ReactiveCore active={liveStatus === 'CONNECTED'} mode={loading ? 'THINKING' : liveState} />
-                            {/* Central Icon */}
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <Fingerprint size={48} aria-hidden="true" className={`opacity-50 ${liveState === 'SPEAKING' ? 'text-accent-cyan' : 'text-red-500'}`} />
-                            </div>
-                        </div>
-
-                        {/* Status Text */}
-                        <h2 className="text-3xl font-black text-white mb-2 tracking-[0.2em] font-display uppercase drop-shadow-glow">
-                            {liveStatus === 'CONNECTING' ? t('chat.live.establishingUplink') : t('chat.live.neuralBridgeActive')}
-                        </h2>
-                        <p className="text-slate-400 font-mono text-sm mb-12 max-w-md text-center">
-                            {liveStatus === 'CONNECTING' ? t('chat.live.handshaking') : t('chat.live.voiceIntercept')}
-                        </p>
-
-                        {/* Terminate Button */}
-                        <Button variant="danger" size="lg" onClick={stopLiveSession} icon={<StopCircle size={20} aria-hidden="true" />} className="px-10 py-5 text-base tracking-widest shadow-[0_0_30px_rgba(239,68,68,0.4)] border-red-500 hover:bg-red-600 hover:text-white">
-                            {t('chat.live.terminateConnection')}
-                        </Button>
-                    </div>
+                    <ChatLiveOverlay
+                        liveStatus={liveStatus}
+                        liveState={liveState}
+                        loading={loading}
+                        onTerminate={stopLiveSession}
+                    />
                 )}
 
-                {/* --- TEXT MODE UI --- */}
                 <div className="flex-1 flex flex-col relative z-10 texture-weave min-h-0">
-                    <ProviderBar />
+                    <ChatProviderBar provider={activeProvider} ollamaEndpoint={ollamaEndpoint} />
 
-                    {/* Message Stream */}
                     <div 
                         ref={chatContainerRef}
                         className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-800"
@@ -670,95 +472,27 @@ export const DebunkChat: React.FC = () => {
                         aria-live="polite"
                         aria-label={t('chat.messageLog')}
                     >
-                        {messages.length === 0 && !loading && (
-                            <ChatEmptyState onSelectStarter={triggerQuickAction} />
-                        )}
+                        {showEmptyState && <ChatEmptyState onSelectStarter={triggerQuickAction} />}
                         {messages.map((msg: Message, index: number) => (
                             <TextMessageBubble key={index} msg={msg} />
                         ))}
-                        {/* Skeleton while waiting for first AI token */}
-                        {loading && messages.length > 0 && messages[messages.length - 1]?.role === 'user' && (
-                            <ChatSkeleton />
-                        )}
+                        {showSkeleton && <ChatSkeleton />}
                     </div>
 
-                    {/* Quick Actions Bar */}
-                    {messages.length > 0 && !loading && (
-                        <div className="px-4 py-2 flex gap-2 overflow-x-auto scrollbar-hide border-t border-slate-800/50 bg-slate-900/30 backdrop-blur-sm">
-                            {quickActions.map((action, i) => (
-                                <button 
-                                    key={i}
-                                    type="button"
-                                    onClick={() => triggerQuickAction(action.prompt)}
-                                    className="px-3 py-2.5 rounded-full border border-slate-700 bg-slate-800/50 text-[10px] font-bold uppercase text-slate-300 hover:text-accent-cyan hover:border-accent-cyan/50 transition-all whitespace-nowrap flex items-center gap-1 hover:bg-slate-800 hover:shadow-[0_0_10px_rgba(6,182,212,0.1)] min-h-[44px] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
-                                >
-                                    <Zap size={10} aria-hidden="true" /> {action.label}
-                                </button>
-                            ))}
-                        </div>
+                    {showQuickActions && (
+                        <ChatQuickActions actions={quickActions} onTrigger={triggerQuickAction} />
                     )}
 
-                    {/* Tactical Input Area */}
-                    <div className="p-3 md:p-4 bg-slate-900/80 backdrop-blur-xl border-t border-slate-800/50 relative shadow-elevation-2">
-                        <div aria-hidden="true" className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-700/30 to-transparent pointer-events-none" />
-                        <div className="flex gap-2 md:gap-3 items-end max-w-5xl mx-auto">
-                            <Button 
-                                type="button"
-                                disabled={loading}
-                                onClick={startLiveSession}
-                                aria-label={t('chat.voice')}
-                                className="bg-red-500/10 border-red-500/50 text-red-500 hover:bg-red-500 hover:text-white h-[50px] w-[50px] flex items-center justify-center p-0 rounded-lg shrink-0 transition-all hover:shadow-[0_0_15px_rgba(239,68,68,0.4)]"
-                                title={t('chat.voice')}
-                            >
-                                <Radio size={22} aria-hidden="true" className={mode === 'LIVE' ? 'animate-pulse motion-reduce:animate-none' : ''} />
-                            </Button>
-                            
-                            <div className="relative flex-1 group">
-                                <div aria-hidden="true" className="absolute inset-0 bg-accent-cyan/5 rounded-lg opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none"></div>
-                                <input 
-                                    type="text"
-                                    id="chat-input-field"
-                                    aria-label={t('a11y.chatInput', { defaultValue: t('chat.placeholder') })}
-                                    value={input} 
-                                    onChange={(e) => handleInputChange(e.target.value)} 
-                                    onKeyDown={handleKeyDown} 
-                                    placeholder={t('chat.placeholder')} 
-                                    disabled={loading} 
-                                    className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-4 pr-12 py-3.5 text-sm focus:outline-none focus:border-accent-cyan text-white shadow-inner font-mono transition-all placeholder-slate-400 h-[50px]" 
-                                    autoComplete="off"
-                                />
-                                {loading && (
-                                    <div aria-hidden="true" className="absolute right-4 top-1/2 -translate-y-1/2">
-                                        <RefreshCw size={16} className="text-accent-cyan animate-spin motion-reduce:animate-none" />
-                                    </div>
-                                )}
-                            </div>
-
-                            {loading ? (
-                                <Button
-                                    type="button"
-                                    variant="danger"
-                                    onClick={handleStop}
-                                    aria-label={t('chat.stop')}
-                                    title={t('chat.stop')}
-                                    className="h-[50px] w-[50px] p-0 flex items-center justify-center rounded-lg shrink-0"
-                                >
-                                    <StopCircle size={22} aria-hidden="true" />
-                                </Button>
-                            ) : (
-                                <Button 
-                                    type="button"
-                                    onClick={() => { void handleSend(); }} 
-                                    disabled={!input.trim()} 
-                                    aria-label={t('chat.send')}
-                                    title={t('chat.send')}
-                                    className="h-[50px] w-[50px] p-0 flex items-center justify-center rounded-lg bg-accent-cyan text-slate-900 hover:bg-cyan-400 shrink-0 shadow-neon-cyan"
-                                >
-                                    <Send size={22} aria-hidden="true" />
-                                </Button>
-                            )}
-                        </div>
-                    </div>
+                    <ChatComposer
+                        input={input}
+                        loading={loading}
+                        isLive={mode === 'LIVE'}
+                        onInputChange={handleInputChange}
+                        onKeyDown={handleKeyDown}
+                        onSend={() => { void handleSend(); }}
+                        onStop={handleStop}
+                        onStartLive={startLiveSession}
+                    />
                 </div>
             </div>
         </PageFrame>

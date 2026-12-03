@@ -24,7 +24,7 @@ vi.mock('../../services/aiProviderService', () => ({
   callProvider: vi.fn().mockResolvedValue({ text: 'provider answer' }),
 }));
 
-import { resetChatSession } from '../../services/geminiService';
+import { resetChatSession, streamChatWithSkeptic } from '../../services/geminiService';
 import { resetChromeSession } from '../../services/chromeBuiltInService';
 import { callProvider } from '../../services/aiProviderService';
 
@@ -97,16 +97,33 @@ describe('chatRoutingService', () => {
       return out;
     }
 
-    it('routes xai through callProvider with chunked output', async () => {
+    it('routes xai through callProvider with chunked output and forwards AbortSignal', async () => {
+      const controller = new AbortController();
       const result = await collect(
-        streamRoutedChat([], 'question', 'de', { provider: 'xai', model: 'grok' })
+        streamRoutedChat([], 'question', 'de', { provider: 'xai', model: 'grok' }, undefined, controller.signal)
       );
       expect(callProvider).toHaveBeenCalledWith(
         'xai',
         expect.any(Array),
-        expect.objectContaining({ model: 'grok' })
+        expect.objectContaining({ model: 'grok', signal: controller.signal })
       );
       expect(result).toContain('provider answer');
+    });
+
+    it('forwards AbortSignal to Gemini streamChatWithSkeptic', async () => {
+      const controller = new AbortController();
+      const result = await collect(
+        streamRoutedChat([], 'question', 'en', { provider: 'gemini', model: 'gemini-2.5-flash' }, 'ctx', controller.signal)
+      );
+      expect(streamChatWithSkeptic).toHaveBeenCalledWith(
+        [],
+        'question',
+        'en',
+        expect.objectContaining({ model: 'gemini-2.5-flash' }),
+        'ctx',
+        controller.signal
+      );
+      expect(result).toContain('gemini-chunk');
     });
   });
 });

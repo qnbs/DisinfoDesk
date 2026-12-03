@@ -18,6 +18,7 @@
   "copied": "Copied",
   "activeProvider": "Provider",
   "localProvider": "Local",
+  "remoteProvider": "Remote",
   "cloudProvider": "Cloud",
   "configureProvider": "Provider settings",
   "startersTitle": "Research starters",

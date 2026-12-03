@@ -38,11 +38,18 @@ vi.mock('@/services/pdfExportService', () => ({
   exportChatPDF: vi.fn().mockResolvedValue(undefined),
 }));
 
-const renderChat = async (language: 'en' | 'de', aiProvider: 'gemini' | 'ollama' = 'gemini') => {
+const renderChat = async (
+  language: 'en' | 'de',
+  aiProvider: 'gemini' | 'ollama' = 'gemini',
+  ollamaEndpoint?: string,
+) => {
   await i18n.changeLanguage(language);
   const store = configureStore({ reducer: { ui: uiReducer, settings: settingsReducer } });
   store.dispatch(setLanguage(language));
   store.dispatch(updateSetting({ key: 'aiProvider', value: aiProvider }));
+  if (ollamaEndpoint !== undefined) {
+    store.dispatch(updateSetting({ key: 'ollamaEndpoint', value: ollamaEndpoint }));
+  }
   store.dispatch(updateSetting({ key: 'reducedMotion', value: true }));
   const utils = render(
     <Provider store={store}>
@@ -68,8 +75,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('DebunkChat (#378)', () => {
-  it('disables PDF, Save, and Reset when empty, displays active provider badge, and provides accessible labels and starters', async () => {
-    await renderChat('en', 'ollama');
+  it('disables PDF, Save, and Reset when empty, enables Reset on draft input, and classifies loopback vs remote Ollama honestly', async () => {
+    await renderChat('en', 'ollama', 'http://localhost:11434');
 
     expect(screen.getByRole('button', { name: 'PDF' })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.save })).toBeDisabled();
@@ -81,9 +88,18 @@ describe('DebunkChat (#378)', () => {
     expect(screen.getByRole('button', { name: enChat.voice })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: enChat.send })).toBeDisabled();
     expect(screen.getByRole('button', { name: enChat.starters.fallacy.label })).toBeInTheDocument();
+
+    // Typing a draft enables Reset even when no messages have been sent yet
+    fireEvent.change(screen.getByPlaceholderText(enChat.placeholder), { target: { value: 'Draft claim' } });
+    expect(screen.getByRole('button', { name: enChat.reset })).toBeEnabled();
+
+    cleanup();
+    await renderChat('en', 'ollama', 'https://ollama.example.com');
+    expect(screen.getByText(enChat.remoteProvider)).toBeInTheDocument();
+    expect(screen.queryByText(enChat.localProvider)).toBeNull();
   });
 
-  it('aborts an in-flight stream via the Stop button and cleanly exits loading state', async () => {
+  it('aborts an in-flight stream via the Stop button, appends the stopped note to partial output, and cleanly exits loading state', async () => {
     let capturedSignal: AbortSignal | undefined;
     let releaseStream: (() => void) | undefined;
 
@@ -114,6 +130,7 @@ describe('DebunkChat (#378)', () => {
 
     expect(capturedSignal?.aborted).toBe(true);
     await waitFor(() => expect(screen.getByRole('button', { name: enChat.send })).toBeInTheDocument());
+    expect(screen.getByText(/Partial forensic note/)).toHaveTextContent(enChat.stoppedNote);
     expect(screen.getByRole('button', { name: enChat.copyAnswer })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: enChat.save })).toBeEnabled();
   });

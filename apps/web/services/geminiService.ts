@@ -387,7 +387,8 @@ export const streamChatWithSkeptic = async function* (
   message: string,
   language: Language,
   configOverride?: AIConfig,
-  contextBrief?: string
+  contextBrief?: string,
+  signal?: AbortSignal
 ) {
   // Guard the user message against prompt injection
   const guardedMessage = guardPromptInput(message, 4000);
@@ -421,19 +422,25 @@ export const streamChatWithSkeptic = async function* (
         });
     }
 
-    const result = await chatSession.sendMessageStream({ message: chatMessage(message) });
+    const requestParams = signal
+      ? { message: chatMessage(message), config: { abortSignal: signal } }
+      : { message: chatMessage(message) };
+    const result = await chatSession.sendMessageStream(requestParams);
     let fullResponse = '';
     let end: GeminiEnd = {};
     for await (const chunk of result) {
+        if (signal?.aborted) return;
         end = chunk;
         // The last chunk often carries only the reason of the end; its missing text is not a missing answer.
         if (!chunk.text) continue;
         fullResponse += chunk.text;
         yield validateChatResponse(chunk.text);
     }
+    if (signal?.aborted) return;
     trackCost({ provider: 'gemini', model: modelName, input: message, output: fullResponse, endpoint: 'chat' });
     assertComplete(end);
   } catch (error) {
+    if (signal?.aborted) return;
     if (import.meta.env.DEV) console.error("Stream Error:", error);
     throw withModelCause(error);
   }

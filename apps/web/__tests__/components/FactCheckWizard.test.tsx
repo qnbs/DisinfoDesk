@@ -44,7 +44,9 @@ describe('FactCheckWizard (#380)', () => {
     mockSaveAnalysis.mockReset().mockResolvedValue(undefined);
     mockUseAnalyzeTheoryQuery.mockReset().mockReturnValue({
       data: undefined,
+      currentData: undefined,
       isLoading: false,
+      isFetching: false,
       error: undefined,
       refetch: vi.fn(),
     });
@@ -73,20 +75,27 @@ describe('FactCheckWizard (#380)', () => {
   it('resets analysisTriggered when switching theories after navigating back so no automatic AI call fires', () => {
     const theories = getStaticTheories('en');
     const refetch = vi.fn();
-    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
-      data: opts.skip ? undefined : {
-        id: theories[0].id,
-        fullDescription: 'Detailed analysis text.',
-        originStory: 'Origin note.',
-        claims: ['Claim A'],
-        debunking: 'Counter-evidence.',
-        scientificConsensus: 'Consensus text.',
-        sources: [],
-      },
-      isLoading: false,
-      error: undefined,
-      refetch,
-    }));
+    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => {
+      const result = opts.skip
+        ? undefined
+        : {
+            id: theories[0].id,
+            fullDescription: 'Detailed analysis text.',
+            originStory: 'Origin note.',
+            claims: ['Claim A'],
+            debunking: 'Counter-evidence.',
+            scientificConsensus: 'Consensus text.',
+            sources: [],
+          };
+      return {
+        data: result,
+        currentData: result,
+        isLoading: false,
+        isFetching: false,
+        error: undefined,
+        refetch,
+      };
+    });
 
     renderWizard();
 
@@ -105,7 +114,9 @@ describe('FactCheckWizard (#380)', () => {
     const refetch = vi.fn();
     mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
       data: undefined,
+      currentData: undefined,
       isLoading: false,
+      isFetching: false,
       error: opts.skip ? undefined : { message: 'API key missing' },
       refetch,
     }));
@@ -127,24 +138,31 @@ describe('FactCheckWizard (#380)', () => {
     const jsonSpy = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => {});
     const mdSpy = vi.spyOn(reportUtils, 'downloadFactCheckMarkdown').mockImplementation(() => {});
 
-    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
-      data: opts.skip ? undefined : {
-        id: first.id,
-        fullDescription: 'Summary body.',
-        originStory: 'Historical origin.',
-        claims: ['Claim 1'],
-        debunking: 'Counter-evidence.',
-        scientificConsensus: 'Scientific consensus.',
-        origin: { provider: 'anthropic', model: 'claude-3-5-sonnet', promptVersion: 2, retrieved: true },
-        sources: [
-          { title: 'Trusted Paper', url: 'https://example.org/paper', sourceType: 'PAPER', provenance: 'GROUNDED' },
-          { title: 'Malicious Link', url: 'javascript:alert(1)', sourceType: 'WEB', provenance: 'SUGGESTED' },
-        ],
-      },
-      isLoading: false,
-      error: undefined,
-      refetch: vi.fn(),
-    }));
+    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => {
+      const result = opts.skip
+        ? undefined
+        : {
+            id: first.id,
+            fullDescription: 'Summary body.',
+            originStory: 'Historical origin.',
+            claims: ['Claim 1'],
+            debunking: 'Counter-evidence.',
+            scientificConsensus: 'Scientific consensus.',
+            origin: { provider: 'anthropic', model: 'claude-3-5-sonnet', promptVersion: 2, retrieved: true },
+            sources: [
+              { title: 'Trusted Paper', url: 'https://example.org/paper', sourceType: 'PAPER', provenance: 'GROUNDED' },
+              { title: 'Malicious Link', url: 'javascript:alert(1)', sourceType: 'WEB', provenance: 'SUGGESTED' },
+            ],
+          };
+      return {
+        data: result,
+        currentData: result,
+        isLoading: false,
+        isFetching: false,
+        error: undefined,
+        refetch: vi.fn(),
+      };
+    });
 
     renderWizard();
 
@@ -222,6 +240,200 @@ describe('FactCheckWizard (#380)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
 
     // While isFetching is true and currentData is undefined, Next must be disabled (stale data blocked).
+    expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('never leaks theory A stale data when switching to theory B and theory B fails (A-02)', () => {
+    const [theoryA, theoryB] = getStaticTheories('en');
+    const analysisA = {
+      id: theoryA.id,
+      fullDescription: 'EXCLUSIVE_THEORY_A_SUMMARY',
+      originStory: 'Theory A origin.',
+      claims: ['Theory A claim'],
+      debunking: 'Theory A debunking.',
+      scientificConsensus: 'Theory A consensus.',
+      sources: [],
+    };
+    let lastSuccessfulData: typeof analysisA | undefined;
+
+    mockUseAnalyzeTheoryQuery.mockImplementation(
+      (arg: { theory?: { id: string } }, opts: { skip: boolean }) => {
+        if (opts.skip) {
+          return {
+            data: lastSuccessfulData,
+            currentData: undefined,
+            isLoading: false,
+            isFetching: false,
+            error: undefined,
+            refetch: vi.fn(),
+          };
+        }
+        if (arg.theory?.id === theoryA.id) {
+          lastSuccessfulData = analysisA;
+          return {
+            data: analysisA,
+            currentData: analysisA,
+            isLoading: false,
+            isFetching: false,
+            error: undefined,
+            refetch: vi.fn(),
+          };
+        }
+        // RTK Query retains `data` from theory A while `currentData` is undefined on theory B error.
+        return {
+          data: lastSuccessfulData,
+          currentData: undefined,
+          isLoading: false,
+          isFetching: false,
+          error: { message: 'Provider timeout on theory B' },
+          refetch: vi.fn(),
+        };
+      },
+    );
+
+    renderWizard();
+
+    // Analyze theory A -> succeeds.
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryA.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText('EXCLUSIVE_THEORY_A_SUMMARY')).toBeTruthy();
+
+    // Go back, select theory B, trigger analysis -> B fails while RTK Query still exposes A in `data`.
+    fireEvent.click(screen.getByRole('button', { name: /Back/i }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('EXCLUSIVE_THEORY_A_SUMMARY')).toBeNull();
+    expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('uses only theory B currentData and matches report subject when theory A is cached (A-02)', () => {
+    const [theoryA, theoryB] = getStaticTheories('en');
+    const jsonSpy = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => {});
+    const mdSpy = vi.spyOn(reportUtils, 'downloadFactCheckMarkdown').mockImplementation(() => {});
+
+    const analysisA = {
+      id: theoryA.id,
+      fullDescription: 'STALE_THEORY_A_TEXT',
+      originStory: 'Origin A.',
+      claims: ['Claim A'],
+      debunking: 'Debunk A.',
+      scientificConsensus: 'Consensus A.',
+      sources: [],
+    };
+    const analysisB = {
+      id: theoryB.id,
+      fullDescription: 'FRESH_THEORY_B_TEXT',
+      originStory: 'Origin B.',
+      claims: ['Claim B'],
+      debunking: 'Debunk B.',
+      scientificConsensus: 'Consensus B.',
+      sources: [],
+    };
+
+    mockUseAnalyzeTheoryQuery.mockImplementation(
+      (arg: { theory?: { id: string } }, opts: { skip: boolean }) => {
+        if (opts.skip) {
+          return {
+            data: analysisA,
+            currentData: undefined,
+            isLoading: false,
+            isFetching: false,
+            error: undefined,
+            refetch: vi.fn(),
+          };
+        }
+        if (arg.theory?.id === theoryB.id) {
+          return {
+            data: analysisB,
+            currentData: analysisB,
+            isLoading: false,
+            isFetching: false,
+            error: undefined,
+            refetch: vi.fn(),
+          };
+        }
+        return {
+          data: analysisA,
+          currentData: analysisA,
+          isLoading: false,
+          isFetching: false,
+          error: undefined,
+          refetch: vi.fn(),
+        };
+      },
+    );
+
+    renderWizard();
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText('FRESH_THEORY_B_TEXT')).toBeTruthy();
+    expect(screen.queryByText('STALE_THEORY_A_TEXT')).toBeNull();
+
+    // Step 2 -> Step 3 (Verdict) -> Step 4 (Export)
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.queryByText('STALE_THEORY_A_TEXT')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Export JSON/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Export Markdown/i }));
+
+    const expectedSubject = expect.objectContaining({
+      id: theoryB.id,
+      title: theoryB.title,
+      summary: 'FRESH_THEORY_B_TEXT',
+    });
+    expect(jsonSpy).toHaveBeenCalledWith(expectedSubject);
+    expect(mdSpy).toHaveBeenCalledWith(expectedSubject);
+  });
+
+  it('rejects a mismatched currentData payload whose id does not match selectedTheory (A-02)', () => {
+    const [theoryA, theoryB] = getStaticTheories('en');
+    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
+      data: { id: theoryA.id, fullDescription: 'WRONG_THEORY_PAYLOAD', originStory: '', claims: [], debunking: '', scientificConsensus: '', sources: [] },
+      currentData: opts.skip
+        ? undefined
+        : { id: theoryA.id, fullDescription: 'WRONG_THEORY_PAYLOAD', originStory: '', claims: [], debunking: '', scientificConsensus: '', sources: [] },
+      isLoading: false,
+      isFetching: false,
+      error: undefined,
+      refetch: vi.fn(),
+    }));
+
+    renderWizard();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+
+    expect(screen.queryByText('WRONG_THEORY_PAYLOAD')).toBeNull();
+    expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('ignores stale queryResult.data when currentData is undefined even if error and isFetching are false (A-02)', () => {
+    const [theoryA, theoryB] = getStaticTheories('en');
+    mockUseAnalyzeTheoryQuery.mockImplementation(() => ({
+      data: {
+        id: theoryA.id,
+        fullDescription: 'STALE_DATA_ONLY_SUMMARY',
+        originStory: '',
+        claims: [],
+        debunking: '',
+        scientificConsensus: '',
+        sources: [],
+      },
+      currentData: undefined,
+      isLoading: false,
+      isFetching: false,
+      error: undefined,
+      refetch: vi.fn(),
+    }));
+
+    renderWizard();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+
+    expect(screen.queryByText('STALE_DATA_ONLY_SUMMARY')).toBeNull();
     expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

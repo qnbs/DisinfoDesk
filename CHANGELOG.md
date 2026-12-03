@@ -11,6 +11,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-03
+
 ### Added
 
 - Settings offers five execution modes for supported AI operations, with Selected Provider as the default. Local-only
@@ -135,6 +137,12 @@ packages were checked. Entries describe what a change does for users; purely int
   chat, the help, the settings and the editor that were too faint are brighter. A test now measures every text colour
   of the components the way axe does ([#353]).
 - The chat's thinking indicator speaks German too; it was fixed English ([#353]).
+
+### Known limitations
+
+- An Ollama loopback URL identifies the first network hop only; the daemon may forward inference elsewhere.
+- The chat header shows the configured provider and selected mode, not the engine used for each response after an eligible hybrid fallback.
+- Desktop packages are unsigned and have no automatic updater; users install updates manually.
 
 ## [2.1.0-rc.2] - 2026-12-02
 
@@ -340,7 +348,8 @@ of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri an
 on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
 commits is open ([#293]).
 
-[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...HEAD
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...v2.1.0
 [2.1.0-rc.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...v2.1.0-rc.2
 [2.0.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.0...v2.0.2
 [2.0.0]: https://github.com/qnbs/DisinfoDesk/tree/v2.0.0

@@ -69,13 +69,26 @@ describe('DatabaseManager (The Vault #381)', () => {
     await renderVault('en');
 
     const tablist = screen.getByRole('tablist', { name: enVault.directory });
-    expect(within(tablist).getAllByRole('tab')).toHaveLength(4);
+    const tabs = within(tablist).getAllByRole('tab');
+    expect(tabs).toHaveLength(4);
+    expect(tabs[0]).toHaveAttribute('tabindex', '0');
+    expect(tabs[1]).toHaveAttribute('tabindex', '-1');
+    expect(tabs[0]).toHaveAttribute('aria-controls', 'vault-panel-analyses');
+    expect(tabs[1]).not.toHaveAttribute('aria-controls');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'vault-tab-analyses');
 
     const deleteBtn = screen.getByRole('button', { name: enVault.purge });
     expect(deleteBtn).toBeDisabled();
 
-    // Switch to Satire bank and select the saved satire record
-    fireEvent.click(within(tablist).getByRole('tab', { name: new RegExp(enVault.tabs.satires) }));
+    // Keyboard End key moves roving focus & active tab directly to Satire bank
+    tabs[0].focus();
+    fireEvent.keyDown(tabs[0], { key: 'End' });
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'true');
+    expect(tabs[3]).toHaveAttribute('tabindex', '0');
+    expect(document.activeElement).toBe(tabs[3]);
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'vault-panel-satires');
+
+    // Select the saved satire record
     const recordBtn = await screen.findByRole('button', { name: /^Operation Pigeon Mesh/ });
     fireEvent.click(recordBtn);
 
@@ -83,6 +96,16 @@ describe('DatabaseManager (The Vault #381)', () => {
     expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
     expect(screen.getByRole('button', { name: `${enVault.purge} (1)` })).toBeEnabled();
+
+    // Unchecking the explicit checkbox disables Delete Selected even while the record stays open in the inspector
+    const toggleCheckbox = screen.getByRole('button', {
+      name: `Toggle selection for ${SATIRE_RECORD.title}`,
+    });
+    expect(toggleCheckbox).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(toggleCheckbox);
+    expect(toggleCheckbox).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: enVault.purge })).toBeDisabled();
+    expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
 
     // Mobile close button closes the inspector in-place instead of calling window.history.back()
     fireEvent.click(screen.getByRole('button', { name: enVault.closePanel }));

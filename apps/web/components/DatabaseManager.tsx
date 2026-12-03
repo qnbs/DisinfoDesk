@@ -1,6 +1,6 @@
 
 import React, {
-  useState, useEffect, useCallback, useMemo, createContext, useContext
+  useState, useEffect, useCallback, useMemo, useRef, createContext, useContext
 } from 'react';
 import { ScrambleText } from './ui/ScrambleText';
 
@@ -23,6 +23,18 @@ type DatabaseRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMediaAn
 
 /** The vault scrambles a title in binary while it is selected. */
 const BINARY = '010101010101<>?#%_';
+
+const BANK_IDS: readonly Tab[] = ['ANALYSES', 'MEDIA', 'CHATS', 'SATIRES'];
+
+const getNextVaultTab = (current: Tab, key: string): Tab | null => {
+    const idx = BANK_IDS.indexOf(current);
+    const total = BANK_IDS.length;
+    if (key === 'ArrowRight' || key === 'ArrowDown') return BANK_IDS[(idx + 1) % total];
+    if (key === 'ArrowLeft' || key === 'ArrowUp') return BANK_IDS[(idx - 1 + total) % total];
+    if (key === 'Home') return BANK_IDS[0];
+    if (key === 'End') return BANK_IDS[total - 1];
+    return null;
+};
 
 const STORE_NAME_MAP: Record<Tab, 'analyses' | 'media_analyses' | 'chats' | 'satires'> = {
     ANALYSES: 'analyses',
@@ -112,7 +124,7 @@ const useVaultLogic = () => {
     };
 
     const handleBatchDelete = async () => {
-        const ids = selectedIds.size > 0 ? Array.from(selectedIds) : (selectedId ? [selectedId] : []);
+        const ids = Array.from(selectedIds);
         if (ids.length === 0) return;
         if (!window.confirm(t('vault.confirmDelete', { count: ids.length }))) return;
 
@@ -161,7 +173,7 @@ const useVaultLogic = () => {
     }, [data, searchTerm]);
 
     const selectedRecord = useMemo(() => data.find(d => d.id === selectedId), [data, selectedId]);
-    const selectedCount = selectedIds.size > 0 ? selectedIds.size : (selectedId ? 1 : 0);
+    const selectedCount = selectedIds.size;
 
     return {
         t, activeTab, handleTabChange, closeInspector,
@@ -189,7 +201,8 @@ const useVault = () => {
 // Left Panel: Data Banks
 const DataBankSelector: React.FC = () => {
     const { activeTab, handleTabChange, stats, t } = useVault();
-    
+    const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
+
     const banks: { id: Tab; label: string; icon: React.ElementType; color: string }[] = [
         { id: 'ANALYSES', label: t('vault.tabs.analyses'), icon: FileText, color: 'bg-accent-cyan' },
         { id: 'MEDIA', label: t('vault.tabs.media'), icon: Film, color: 'bg-accent-purple' },
@@ -198,6 +211,14 @@ const DataBankSelector: React.FC = () => {
     ];
 
     const maxCount = Math.max(...(Object.values(stats.recordCounts) as number[]), 1);
+
+    const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, current: Tab) => {
+        const next = getNextVaultTab(current, e.key);
+        if (!next) return;
+        e.preventDefault();
+        handleTabChange(next);
+        tabRefs.current[next]?.focus();
+    };
 
     return (
         <div
@@ -212,14 +233,20 @@ const DataBankSelector: React.FC = () => {
                 const count = stats.recordCounts[STORE_NAME_MAP[bank.id]] || 0;
                 const percent = (count / maxCount) * 100;
                 const isActive = activeTab === bank.id;
+                const bankKey = bank.id.toLowerCase();
 
                 return (
                     <button
                         key={bank.id}
+                        ref={el => { tabRefs.current[bank.id] = el; }}
+                        id={`vault-tab-${bankKey}`}
                         type="button"
                         role="tab"
                         aria-selected={isActive}
+                        aria-controls={isActive ? `vault-panel-${bankKey}` : undefined}
+                        tabIndex={isActive ? 0 : -1}
                         onClick={() => handleTabChange(bank.id)}
+                        onKeyDown={e => handleTabKeyDown(e, bank.id)}
                         className={`
                             relative flex flex-col p-3 md:p-4 rounded-xl border transition-all duration-300 group overflow-hidden text-left min-w-[100px] md:min-w-0 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan
                             ${isActive 
@@ -259,17 +286,23 @@ const DataBankSelector: React.FC = () => {
 
 // Center: Holo Grid
 const HoloGrid: React.FC = () => {
-    const { data, loading, selectedId, handleSelect, searchTerm, setSearchTerm, selectedIds, t } = useVault();
-
-    if (loading) return (
-        <div role="status" className="flex-1 flex flex-col items-center justify-center text-accent-cyan gap-4 min-h-[300px]">
-            <Scan size={48} aria-hidden="true" className="animate-spin-slow motion-reduce:animate-none" />
-            <div className="text-xs font-mono uppercase tracking-[0.2em] animate-pulse motion-reduce:animate-none">{t('vault.loading')}</div>
-        </div>
-    );
+    const { activeTab, data, loading, selectedId, handleSelect, searchTerm, setSearchTerm, selectedIds, t } = useVault();
+    const bankKey = activeTab.toLowerCase();
 
     return (
-        <div className="flex-1 flex flex-col h-full bg-[#050b14] relative overflow-hidden">
+        <div
+            role="tabpanel"
+            id={`vault-panel-${bankKey}`}
+            aria-labelledby={`vault-tab-${bankKey}`}
+            className="flex-1 flex flex-col h-full bg-[#050b14] relative overflow-hidden"
+        >
+            {loading ? (
+                <div role="status" className="flex-1 flex flex-col items-center justify-center text-accent-cyan gap-4 min-h-[300px]">
+                    <Scan size={48} aria-hidden="true" className="animate-spin-slow motion-reduce:animate-none" />
+                    <div className="text-xs font-mono uppercase tracking-[0.2em] animate-pulse motion-reduce:animate-none">{t('vault.loading')}</div>
+                </div>
+            ) : (
+            <>
             <div aria-hidden="true" className="absolute inset-0 texture-weave opacity-10 pointer-events-none"></div>
             
             {/* Toolbar */}
@@ -349,6 +382,8 @@ const HoloGrid: React.FC = () => {
                     </div>
                 )}
             </div>
+            </>
+            )}
         </div>
     );
 };
@@ -558,13 +593,13 @@ export const DatabaseManager: React.FC = () => {
         <VaultContext.Provider value={useVaultLogic()}>
             <PageFrame>
                 <VaultTelemetry />
-                <Card className="flex flex-col md:flex-row h-auto md:h-[calc(100vh-280px)] min-h-[600px] p-0 overflow-hidden bg-slate-950 border-slate-800 shadow-2xl mt-6 relative">
-                    {/* Background Noise */}
-                    <div className="absolute inset-0 texture-weave opacity-5 pointer-events-none"></div>
-                    
-                    <DataBankSelector />
-                    <HoloGrid />
-                    <DeepInspector />
+                <Card className="h-auto md:h-[calc(100vh-280px)] min-h-[600px] p-0 overflow-hidden bg-slate-950 border-slate-800 shadow-2xl mt-6 relative">
+                    <div aria-hidden="true" className="absolute inset-0 texture-weave opacity-5 pointer-events-none"></div>
+                    <div className="flex h-full min-h-[600px] flex-col md:flex-row">
+                        <DataBankSelector />
+                        <HoloGrid />
+                        <DeepInspector />
+                    </div>
                 </Card>
             </PageFrame>
         </VaultContext.Provider>

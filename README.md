@@ -35,8 +35,8 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
 
 ![Situation Report with the catalog globe, editorial tier gauge, category bars and desktop navigation](docs/assets/readme/situation-report.webp)
 
-*The Situation Report on [Pages commit `b2f71c2`](https://github.com/qnbs/DisinfoDesk/commit/b2f71c2cdc02dfa8236e523897bbd2011daa595e),
-shown with the German interface and reduced motion. The globe maps catalog entries and their editorial links.*
+*The Situation Report on [Pages commit `5861af2`](https://github.com/qnbs/DisinfoDesk/commit/5861af2066cb13d9b14a4eede19c51de73b60b57),
+shown with the German interface and reduced motion. The globe maps catalog entries and their editorial links, with the runtime status summary placed below it.*
 
 ## Contents
 
@@ -81,19 +81,20 @@ globe and working with your local records are available without an AI key.
 | **Media & Culture** | Films, series, books and games that use or examine conspiracy motifs. |
 | **Examine a claim** | A step-by-step check of one claim with an AI provider, ending in a report you can export. |
 | **Debunk-Bot** | A conversation with *Dr. Veritas*, a sceptical AI persona, with streaming answers and saved sessions. |
-| **Virality Simulator** | Explore how parameters affect spread in a synthetic network. The simulator is an educational analogy. The deployed canvas and controls still have known reliability and accessibility gaps. |
-| **💀 Generator** | Select a subject, archetype and distortion level in the Generator Studio. The Printer Bay previews a leaked memo, a forum rant or a tabloid article and stages the reveal of the fictional result. Generation uses the configured provider and saving to the Vault is explicit. |
+| **Virality Simulator** | Explore how parameters affect spread in an interactive DPR canvas SEIR network simulation with Network Graph and Contagion Heatmap modes, scenario presets, a 3-curve population chart, explicit reduced-motion step controls, and an honest educational model notice. |
+| **💀 Generator** | Select a subject, archetype, distortion level and one of four fictional formats (**Leaked Memo**, **Forum Rant**, **Tabloid Article**, or **Pirate Radio Broadcast**) in the Generator Studio. The Printer Bay previews the chosen artifact, supports offline fictional specimens without an API key, pairs output with a collapsible **Rhetorical Mechanics Breakdown** and watermarked export, and saves explicitly to the Vault. |
 | **Theory Lab** | Write your own entries; they stay on your device. |
 | **The Vault** | Inspect and remove saved items such as analyses, chats and satire. Settings provides a readable data export and a separate action to delete the app's local data. |
 
-The mobile bar puts Dashboard, Archive, Authors, Media and Generator within reach. Use the menu for the other
-routes. The desktop sidebar exposes the full navigation. The app includes a reduced-motion setting and follows
-the system preference for effects such as the globe.
+The mobile bottom bar puts Dashboard, Archive, Authors, Media, Generator and a dedicated **Menu** control in six
+equal-width thumb-reachable slots. Tapping **Menu** opens a modal bottom sheet exposing every route and group with
+focus trapping and safe-area support. The desktop sidebar exposes the full navigation. The app includes a
+reduced-motion setting and follows the system preference for effects such as the globe and simulation.
 
 ## Screenshots
 
 <details>
-<summary>Explore the catalog, Printer Bay and mobile navigation</summary>
+<summary>Explore the catalog, Virality Simulator, Printer Bay and mobile navigation</summary>
 
 | The Archive | Author Library |
 | --- | --- |
@@ -103,11 +104,16 @@ the system preference for effects such as the globe.
 | --- | --- |
 | ![Consequential Narratives Console with the editorial-method notice, tier tiles, category count bars and two dossier cards](docs/assets/readme/consequential-narratives.webp) | ![Media catalog with format filters, a featured television dossier and a row of catalog artwork](docs/assets/readme/media.webp) |
 
-![Generator Studio with skull reactor and format controls beside the Printer Bay's memo preview, fabrication order and empty output buffer](docs/assets/readme/printer-bay.webp)
+![Virality Simulator showing the educational model notice, R0 4.10 readout, scenario presets, DPR SEIR network graph and control dock](docs/assets/readme/virality.webp)
+
+![Generator Studio with skull reactor and four format controls including Pirate Radio beside the Printer Bay's memo preview and fabrication order](docs/assets/readme/printer-bay.webp)
 
 The Printer Bay is shown before generation, with the leaked-memo format selected.
 
-<img src="docs/assets/readme/mobile-navigation.webp" width="260" alt="Scrolled mobile Situation Report with the catalog globe above the Dashboard, Archive, Authors, Media and Generator bottom bar">
+<p>
+  <img src="docs/assets/readme/mobile-navigation.webp" width="260" alt="Mobile Situation Report showing the catalog globe above the 6-slot Dashboard, Archive, Authors, Media, Generator and Menu bottom dock">
+  <img src="docs/assets/readme/mobile-navigation-sheet.webp" width="260" alt="Thumb-reachable mobile navigation bottom sheet exposing grouped routes, search and close controls">
+</p>
 
 </details>
 
@@ -265,7 +271,7 @@ system dependencies.
 
 The tag workflow builds release artifacts and prepares a draft for maintainer publication. Use the
 [changelog](CHANGELOG.md) for user-visible changes, the [release checklist](docs/release_checklist.md) for qualification
-and the [Pages deploy job](https://github.com/qnbs/DisinfoDesk/actions/runs/46964734290/job/143764225786) for the
+and the [Pages deploy job](https://github.com/qnbs/DisinfoDesk/actions/runs/47016080462/job/143947045559) for the
 commit shown in the gallery.
 
 ## Documentation
@@ -283,9 +289,12 @@ commit shown in the gallery.
 ## Roadmap
 
 The [whole-app maturation programme](https://github.com/qnbs/DisinfoDesk/issues/302) tracks route remasters.
-Generator extensions and the Virality Simulator remaster are proposed in [#415](https://github.com/qnbs/DisinfoDesk/pull/415)
-and [#416](https://github.com/qnbs/DisinfoDesk/pull/416). Source curation, first-class OpenAI and OpenRouter,
-and the Living Knowledge Workspace are open work. [Source curation](https://github.com/qnbs/DisinfoDesk/issues/368) ·
+Generator Studio ([#415](https://github.com/qnbs/DisinfoDesk/pull/415)), the Virality Simulator remaster
+([#416](https://github.com/qnbs/DisinfoDesk/pull/416)), the 6-slot mobile bottom-sheet navigation
+([#418](https://github.com/qnbs/DisinfoDesk/pull/418)) and Dashboard status placement
+([#419](https://github.com/qnbs/DisinfoDesk/pull/419)) are merged and live on GitHub Pages. Remaining route remasters,
+source curation, first-class OpenAI and OpenRouter, and the Living Knowledge Workspace are open work.
+[Source curation](https://github.com/qnbs/DisinfoDesk/issues/368) ·
 [OpenAI](https://github.com/qnbs/DisinfoDesk/issues/397) · [OpenRouter](https://github.com/qnbs/DisinfoDesk/issues/320) ·
 [Workspace](https://github.com/qnbs/DisinfoDesk/issues/402)
 

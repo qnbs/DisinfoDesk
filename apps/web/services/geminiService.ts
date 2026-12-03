@@ -424,6 +424,39 @@ const buildSkepticStreamParams = (message: string, signal?: AbortSignal) =>
     ? { message: chatMessage(message), config: { abortSignal: signal } }
     : { message: chatMessage(message) };
 
+const logChatInjectionWarning = (message: string) => {
+  const guardedMessage = guardPromptInput(message, 4000);
+  if (!guardedMessage.safe && import.meta.env.DEV) {
+    console.warn('[AI Guard] Chat injection attempt:', guardedMessage.threats);
+  }
+};
+
+const isAborted = (signal?: AbortSignal): boolean => Boolean(signal?.aborted);
+
+interface SkepticStreamMeta {
+  modelName: string;
+  message: string;
+  signal?: AbortSignal;
+}
+
+async function* consumeSkepticStream(
+  result: AsyncIterable<GeminiEnd & { text?: string }>,
+  { modelName, message, signal }: SkepticStreamMeta,
+) {
+  let fullResponse = '';
+  let end: GeminiEnd = {};
+  for await (const chunk of result) {
+    if (isAborted(signal)) return;
+    end = chunk;
+    if (!chunk.text) continue;
+    fullResponse += chunk.text;
+    yield validateChatResponse(chunk.text);
+  }
+  if (isAborted(signal)) return;
+  trackCost({ provider: 'gemini', model: modelName, input: message, output: fullResponse, endpoint: 'chat' });
+  assertComplete(end);
+}
+
 export const streamChatWithSkeptic = async function* (
   history: string[],
   message: string,
@@ -432,38 +465,24 @@ export const streamChatWithSkeptic = async function* (
   contextBrief?: string,
   signal?: AbortSignal
 ) {
-  const guardedMessage = guardPromptInput(message, 4000);
-  if (!guardedMessage.safe && import.meta.env.DEV) {
-    console.warn('[AI Guard] Chat injection attempt:', guardedMessage.threats);
-  }
+  logChatInjectionWarning(message);
+  const { model, thinkingBudget } = configOverride ?? {};
 
   try {
     const ai = await getAiClient();
-    const modelName = resolveModel('gemini', configOverride?.model);
+    const modelName = resolveModel('gemini', model);
     const session = getOrCreateSkepticSession({
       ai,
       modelName,
       language,
       history,
-      thinkingBudget: configOverride?.thinkingBudget,
+      thinkingBudget,
       contextBrief,
     });
-
     const result = await session.sendMessageStream(buildSkepticStreamParams(message, signal));
-    let fullResponse = '';
-    let end: GeminiEnd = {};
-    for await (const chunk of result) {
-      if (signal?.aborted) return;
-      end = chunk;
-      if (!chunk.text) continue;
-      fullResponse += chunk.text;
-      yield validateChatResponse(chunk.text);
-    }
-    if (signal?.aborted) return;
-    trackCost({ provider: 'gemini', model: modelName, input: message, output: fullResponse, endpoint: 'chat' });
-    assertComplete(end);
+    yield* consumeSkepticStream(result, { modelName, message, signal });
   } catch (error) {
-    if (signal?.aborted) return;
+    if (isAborted(signal)) return;
     if (import.meta.env.DEV) console.error("Stream Error:", error);
     throw withModelCause(error);
   }

@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, X } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
 import { LAST_SEEN_VERSION_KEY } from '../config/storageNames';
@@ -95,17 +95,40 @@ class ModalChunkBoundary extends React.Component<
   }
 }
 
-const SearchLoadingFallback: React.FC = () => {
+const SearchLoadingFallback: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
     <div
       role="status"
       aria-live="polite"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 pt-24 backdrop-blur-xs"
     >
       <div className="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-900/95 px-4 py-3 font-mono text-xs tracking-wider text-slate-200 uppercase shadow-2xl">
         <span aria-hidden="true" className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-600 border-t-accent-cyan" />
         <span>{t('common.loading')}</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('common.close')}
+          className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );
@@ -120,7 +143,7 @@ const SearchOverlay: React.FC = () => {
 
   return (
     <ModalChunkBoundary resetKey={isSearchOpen} onError={closeSearch}>
-      <Suspense fallback={<SearchLoadingFallback />}>
+      <Suspense fallback={<SearchLoadingFallback onClose={closeSearch} />}>
         <OmniSearch isOpen={isSearchOpen} onClose={closeSearch} />
       </Suspense>
     </ModalChunkBoundary>

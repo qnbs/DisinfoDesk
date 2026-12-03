@@ -34,15 +34,21 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
       cpSync(join(REPO_ROOT, '.github/workflows'), join(scratch, '.github/workflows'), { recursive: true });
       cpSync(join(REPO_ROOT, 'apps/web/locales'), join(scratch, 'apps/web/locales'), { recursive: true });
 
-      // Seed a budget mismatch + stale CLAUDE.md reference
+      // Seed a budget mismatch, disabled Lighthouse timing assertion, and stale CLAUDE.md reference
       const mutatedBudget = JSON.parse(readFileSync(join(scratch, 'budget.json'), 'utf8'));
       mutatedBudget[0].resourceSizes[0].budget = 999;
       writeFileSync(join(scratch, 'budget.json'), JSON.stringify(mutatedBudget));
+
+      const mutatedLhci = JSON.parse(readFileSync(join(scratch, 'lighthouserc.json'), 'utf8'));
+      mutatedLhci.ci.assert.assertions['first-contentful-paint'] = ['off', { maxNumericValue: 3500 }];
+      writeFileSync(join(scratch, 'lighthouserc.json'), JSON.stringify(mutatedLhci));
+
       writeFileSync(join(scratch, 'CLAUDE.md'), `${readFileSync(join(scratch, 'CLAUDE.md'), 'utf8')}\npackages/ai-core\n`);
 
       const errors = collectDocsDrift(scratch);
       expect(errors.some((e: string) => e.includes('packages/ai-core'))).toBe(true);
       expect(errors.some((e: string) => e.includes('Budget drift for resource "script"'))).toBe(true);
+      expect(errors.some((e: string) => e.includes('Missing or disabled Lighthouse assertion for timing "first-contentful-paint"'))).toBe(true);
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }

@@ -309,7 +309,8 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
 };
 
 const extractErrorMessage = (error: unknown): string | undefined => {
-  if (typeof error !== 'object' || error === null || !('message' in error)) return undefined;
+  if (typeof error !== 'object' || error === null) return undefined;
+  if (!('message' in error)) return undefined;
   return String((error as { message?: unknown }).message ?? '');
 };
 
@@ -376,32 +377,16 @@ const AnalysisErrorState: React.FC<{
   );
 };
 
-export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
-  const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate } = wizard;
+const AnalysisResultView: React.FC<{ analysis: TheoryDetail; theory: Theory | null }> = ({ analysis, theory }) => {
   const { t } = useTranslation();
-
-  if (analysisLoading) return <AnalysisLoadingState />;
-  if (analysisError) {
-    return (
-      <AnalysisErrorState
-        error={analysisError}
-        language={language}
-        theoryId={selectedTheory?.id}
-        onRetry={retryAnalysis}
-        onNavigate={navigate}
-      />
-    );
-  }
-  if (!analysis) return null;
-
   const summaryText = analysis.fullDescription;
   const findings = [analysis.originStory].filter(Boolean);
 
   return (
     <div className="animate-fade-in space-y-6">
       <div className="text-center mb-4">
-        <Badge label={selectedTheory?.category || ''} className="mb-2" />
-        <h2 className="text-lg font-black text-white uppercase tracking-tight">{selectedTheory?.title}</h2>
+        <Badge label={theory?.category ?? ''} className="mb-2" />
+        <h2 className="text-lg font-black text-white uppercase tracking-tight">{theory?.title}</h2>
       </div>
 
       {summaryText && (
@@ -432,6 +417,26 @@ export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wiza
       <AIDisclaimer />
     </div>
   );
+};
+
+export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
+  const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate } = wizard;
+
+  if (analysisLoading) return <AnalysisLoadingState />;
+  if (analysisError) {
+    return (
+      <AnalysisErrorState
+        error={analysisError}
+        language={language}
+        theoryId={selectedTheory?.id}
+        onRetry={retryAnalysis}
+        onNavigate={navigate}
+      />
+    );
+  }
+  if (!analysis) return null;
+
+  return <AnalysisResultView analysis={analysis} theory={selectedTheory} />;
 };
 
 export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {

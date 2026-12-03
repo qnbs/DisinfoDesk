@@ -56,12 +56,26 @@ export const downloadFactCheckReport = (report: FactCheckReport) => {
   triggerDownload(blob, `fact-check-report-${safeFilePart(report.reportType)}-${safeFilePart(report.id)}.json`);
 };
 
+const escapeMarkdownText = (value: string): string =>
+  value.replace(/[\r\n]+/g, ' ').replace(/[\\[\]]/g, '\\$&').trim();
+
+const MARKDOWN_URL_ESCAPES: Record<string, string> = {
+  '(': '%28',
+  ')': '%29',
+  '<': '%3C',
+  '>': '%3E',
+};
+
+const formatSafeMarkdownUrl = (url: string): string =>
+  url.trim().replace(/[\r\n\s]+/g, '').replace(/[()<>]/g, (ch) => MARKDOWN_URL_ESCAPES[ch] ?? ch);
+
 const formatReferenceLine = (ref: ReportReference, idx: number): string => {
+  const safeTitle = escapeMarkdownText(ref.title);
   const provenance = ref.provenance ? ` [${ref.provenance}]` : '';
   if (isSafeHttpUrl(ref.url)) {
-    return `${idx + 1}. [${ref.title}](${ref.url.trim()})${provenance}`;
+    return `${idx + 1}. [${safeTitle}](${formatSafeMarkdownUrl(ref.url)})${provenance}`;
   }
-  return `${idx + 1}. ${ref.title}${provenance}`;
+  return `${idx + 1}. ${safeTitle}${provenance}`;
 };
 
 export const formatFactCheckMarkdown = (report: FactCheckReport): string => {

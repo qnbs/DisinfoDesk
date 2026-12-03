@@ -84,8 +84,8 @@ const useWizardLogic = (): FactCheckContextValue => {
   );
 
   const filteredTheories = useMemo(() => {
-    if (!searchQuery.trim()) return theories.slice(0, 8);
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return theories.slice(0, 8);
     return theories
       .filter(
         item =>
@@ -96,12 +96,7 @@ const useWizardLogic = (): FactCheckContextValue => {
       .slice(0, 12);
   }, [theories, searchQuery]);
 
-  const {
-    data: analysis,
-    isLoading: analysisLoading,
-    error: analysisError,
-    refetch,
-  } = useAnalyzeTheoryQuery(
+  const queryResult = useAnalyzeTheoryQuery(
     {
       theory: selectedTheory!,
       language,
@@ -113,6 +108,21 @@ const useWizardLogic = (): FactCheckContextValue => {
     },
     { skip: !state.analysisTriggered || !selectedTheory },
   );
+  const analysisLoading = Boolean(queryResult.isLoading || queryResult.isFetching);
+  const analysis =
+    queryResult.currentData !== undefined
+      ? queryResult.currentData
+      : queryResult.isFetching
+        ? undefined
+        : queryResult.data;
+  const analysisError = queryResult.error;
+  const { refetch } = queryResult;
+
+  const updateNotes = useCallback((nextNotes: string) => {
+    setNotes(nextNotes);
+    setSavedId(null);
+    setSaveError(false);
+  }, []);
 
   const currentStepIndex = STEPS.indexOf(state.step);
   const stepLabels = useMemo<Record<WizardStep, string>>(
@@ -178,10 +188,10 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const canGoNext = useMemo(() => {
     if (state.step === 'INPUT') return Boolean(selectedTheory);
-    if (state.step === 'ANALYSIS') return Boolean(analysis) && !analysisLoading;
-    if (state.step === 'VERDICT') return Boolean(analysis);
+    if (state.step === 'ANALYSIS') return Boolean(analysis) && !analysisLoading && !analysisError;
+    if (state.step === 'VERDICT') return Boolean(analysis) && !analysisLoading;
     return false;
-  }, [state.step, selectedTheory, analysis, analysisLoading]);
+  }, [state.step, selectedTheory, analysis, analysisLoading, analysisError]);
 
   const buildReport = useCallback((): FactCheckReport | null => {
     if (!analysis || !selectedTheory) return null;
@@ -289,7 +299,7 @@ const useWizardLogic = (): FactCheckContextValue => {
     provider: settings.aiProvider,
     language,
     setSearchQuery,
-    setNotes,
+    setNotes: updateNotes,
     selectTheory,
     goToStep,
     goNext,

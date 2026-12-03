@@ -193,5 +193,35 @@ describe('FactCheckWizard (#380)', () => {
     // User can navigate back from Step 4 to Verdict (never trapped).
     fireEvent.click(screen.getByRole('button', { name: /Back to Verdict/i }));
     expect(screen.getByText('Trusted Paper')).toBeTruthy();
+
+    // Navigating back to Step 1 and editing notes invalidates savedId so updated notes can be saved.
+    fireEvent.click(screen.getByRole('button', { name: /Back/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Back/i }));
+    fireEvent.change(screen.getByLabelText(/Researcher Notes/i), { target: { value: 'Updated note after review' } });
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    const saveBtn = screen.getByRole('button', { name: /Save to My Analyses/i }) as HTMLButtonElement;
+    expect(saveBtn.disabled).toBe(false);
+  });
+
+  it('trims leading/trailing whitespace in search and blocks Next while refetching stale data', () => {
+    const first = getStaticTheories('en')[0];
+    mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
+      data: { id: 'stale-other-theory', fullDescription: 'Stale' },
+      currentData: undefined,
+      isLoading: false,
+      isFetching: !opts.skip,
+      error: undefined,
+      refetch: vi.fn(),
+    }));
+
+    renderWizard();
+    fireEvent.change(screen.getByLabelText(/Search theories/i), { target: { value: `  ${first.title}  ` } });
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+
+    // While isFetching is true and currentData is undefined, Next must be disabled (stale data blocked).
+    expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

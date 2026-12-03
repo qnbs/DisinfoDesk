@@ -4,19 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-This is a **pnpm workspace monorepo** (Node ≥22.11, pnpm 11). The application source lives in `apps/web/`. **When in doubt, the live tree under `apps/web/` is authoritative.**
+This is a **pnpm workspace monorepo** (Node `^22.22.2 || ^24.15.0 || >=26.0.0`, `.node-version` 24, pnpm 11). The application source lives in `apps/web/`. **Authoritative inventory:** [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) (checked by `scripts/ci/check-docs.mjs`).
 
 ```
-apps/web/           # The React 19 PWA — components/, services/, store/, utils/, hooks/, data/, types/, workers/, e2e/, __tests__/
-packages/ai-core/   # Shared AI helpers (e.g. transformers.js fallback)
+apps/web/           # The React 19 PWA — components/, services/, store/, utils/, hooks/, data/, types/, e2e/, __tests__/
 packages/ui/        # Shared theme/CSS
 src-tauri/          # Tauri desktop wrapper
-docs/               # INDEX.md, GRAPHIFY_MCP.md, INDEXEDDB.md, release_checklist.md
+docs/               # INDEX.md, CANONICAL_FACTS.md, GRAPHIFY_MCP.md, INDEXEDDB.md, release_checklist.md
 graphify-out/       # Committed graph artifacts (GRAPH_REPORT.md, graph.json/html); cache/ is gitignored
 .cursor/rules/      # Cursor agent rules — also useful guardrails for Claude
 ```
 
-The root `package.json` holds **all** scripts, dependencies, and tooling — `apps/web/package.json` does not exist. Vite, Vitest, ESLint, and the dev server all run from the repo root but operate on `apps/web/` content (see `apps/web/vite.config.ts`, root `tsconfig.json` excluding `apps/web/dist`).
+The root `package.json` holds **all** scripts, dependencies, and tooling — `apps/web/package.json` does not exist. Vite, Vitest, ESLint, and the dev server all run from the repo root but operate on `apps/web/` content (see `apps/web/vite.config.ts`, `apps/web/tsconfig.json`).
 
 ## Commands
 
@@ -27,7 +26,7 @@ pnpm run build                        # Production build with CSP injection + ma
 pnpm run preview                      # Preview production bundle
 pnpm run lint                         # ESLint — 0 warnings allowed (--max-warnings 0)
 pnpm run lint:fix
-pnpm run typecheck                    # tsc --noEmit (strict)
+pnpm run typecheck                    # tsc --noEmit (strict, app)
 pnpm run test                         # Vitest watch
 pnpm run test:ci                      # Vitest single run (verbose)
 pnpm run test:coverage                # Vitest with v8 coverage
@@ -38,7 +37,7 @@ pnpm run predeploy                    # ci:local + lighthouse:ci (gate before de
 pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist/bundle-stats.html)
 ```
 
-**Run a single Vitest file:** `pnpm exec vitest run apps/web/__tests__/path/to/file.test.ts`
+**Run a single Vitest file:** `pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/path/to/file.test.ts`
 **Run a single Playwright spec:** `pnpm exec playwright test --config apps/web/playwright.config.ts apps/web/e2e/spec-name.spec.ts`
 
 ## Architecture (big picture)
@@ -49,10 +48,10 @@ pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist
 ### State management
 **Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
 
-- `rootPersistConfig` (key `root_settings`, v3) — whitelists `config`, `language`, `logs`, `activeTab`
+- `rootPersistConfig` (key `root_settings`, v6) — whitelists `config`, `language`, `logs`, `activeTab`
 - `theoriesPersistConfig` (key `theory_data`, v5) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
-- `uiPersistConfig` (key `ui_state`, v2) — whitelists `chat`, `theoryDetails`, `activeFileId`
-- `satirePersistConfig` (key `satire_data`, v1) — satire slice state
+- `uiPersistConfig` (key `ui_state`, v3) — whitelists `chat`, `activeFileId`
+- `satirePersistConfig` (key `satire_data`, v2) — whitelists `data`, `format`, `params`
 
 **When you add a persisted field, bump the relevant `version` and add it to `whitelist`** — see `apps/web/store/store.ts`. The `simulation` slice is wrapped in `redux-undo` (limit 50, excludes `resetParams`). RTK Query lives in `apps/web/store/api/aiApi.ts` with `fakeBaseQuery` + `queryFn` wrapping AI service calls; cache tags: `Analysis`, `Image`, `Satire`, `keepUnusedDataFor: 600`.
 
@@ -62,14 +61,13 @@ The `theoriesSlice` uses `createEntityAdapter` with **dual-language stores** (`e
 
 ### AI provider abstraction (non-negotiable)
 
-`AIProvider` type: `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'local' | 'chrome'` (`apps/web/types/state.ts`). Selection lives in `settings.aiProvider`.
+`AIProvider` type: `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome'` (`apps/web/types/state.ts`). Selection lives in `settings.aiProvider`.
 
 - **Gemini** → `services/geminiService.ts` (uses `@google/genai` SDK). Components and slices must NEVER import `@google/genai` directly.
 - **xAI / Anthropic / Ollama** → `services/aiProviderService.ts` (OpenAI-compatible for xAI/Ollama; native Messages API for Anthropic).
 - **Chrome Built-in** → `services/chromeBuiltInService.ts`
 - **Orchestration** → `services/aiOrchestrationService.ts` (analyze, satire, enhance by provider; images Gemini-only)
 - **Chat streaming** → `services/chatRoutingService.ts` + `utils/chatFinalize.ts`
-- **Local fallback** → `services/localFallbackService.ts` + `packages/ai-core` (Transformers.js / ONNX, on-device).
 - **Cost & guardrails** → `services/aiCostService.ts`, `services/aiGuardService.ts`, `services/aiValidationSchemas.ts` (Zod).
 
 Always wrap AI responses in try/catch and use `cleanJsonOutput()` / `flattenToString()` from `utils/aiJsonParsing.ts` for defensive parsing.
@@ -83,15 +81,15 @@ Always wrap AI responses in try/catch and use `cleanJsonOutput()` / `flattenToSt
 `services/dbService.ts` is the IndexedDB façade (implementation under `services/db/`) — handles analyses, chats, satires, app state, blobs — with **gzip (Compression Streams) + AES-GCM** encryption. It also exposes `dbService.reduxStorage` as the redux-persist adapter.
 
 ### Service Worker / PWA
-Configured via `vite-plugin-pwa` in `apps/web/vite.config.ts` with `registerType: 'autoUpdate'`. Cache strategies:
-- Images / Google Fonts / Hugging Face model files → `CacheFirst` (with TTLs)
+Configured via `vite-plugin-pwa` in `apps/web/vite.config.ts` and `apps/web/config/pwa.ts` (`skipWaiting: false`, explicit user-consent updates via `services/appUpdate.ts`). Cache strategies:
+- Images → `CacheFirst` (with TTLs)
 - AI API endpoints (`generativelanguage.googleapis.com`, `api.x.ai`, `api.anthropic.com`) → `NetworkOnly` — never cache AI responses
-- JS/CSS → handled by Workbox precache + SWR
+- JS/CSS/fonts → handled by Workbox precache
 
-CSP is injected at build time via the `cspPlugin` in `vite.config.ts` (production only). Update its `connect-src` if you add a new AI provider host.
+CSP is injected at build time via `cspPlugin` in `apps/web/vite.config.ts` (production web builds only, from `apps/web/config/csp.ts`). Update `connect-src` and its exact-hosts test if you add a new AI provider host.
 
 ### Vendor chunking
-Rolldown `codeSplitting.groups` in `vite.config.ts` (via `resolveVendorChunkName()`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`, `vendor-transformers`. If you add a heavy dep, extend `resolveVendorChunkName()` — don't accidentally drag a giant lib into the entry bundle.
+Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/config/vendorChunks.ts`): `vendor-base`, `vendor-react`, `vendor-i18n`, `vendor-validation`, `vendor-ai`, `vendor-charts`, `vendor-pdf`. If you add a heavy dep, extend `vendorChunks.ts` — don't accidentally drag a giant lib into the entry bundle.
 
 ### Path alias
 `@/*` resolves to `apps/web/` (per `apps/web/vite.config.ts` `resolve.alias`). Use it for cross-folder imports.
@@ -112,19 +110,19 @@ Rolldown `codeSplitting.groups` in `vite.config.ts` (via `resolveVendorChunkName
 - Mock all network and AI providers in unit tests — no live calls.
 - For bug fixes, add a regression test that would have caught it.
 - E2E specs live in `apps/web/e2e/`; unit tests in `apps/web/__tests__/`.
-- Playwright is excluded from `tsc --noEmit` via `tsconfig.json` exclusions; same for `vitest.config.ts` / `vitest.setup.ts`.
+- App typecheck (`apps/web/tsconfig.json`) excludes `__tests__` and `e2e`; see `CONTRIBUTING.md` for test typecheck configuration.
 
 ## Adding a new page
 
 1. `App.tsx` — add a lazy import + route.
-2. `components/Layout.tsx` — add a `NavItem` (icon, path, i18n key).
+2. `components/layout/navigation.ts` — add the page entry (icon, path, i18n key).
 3. Add EN + DE strings in `apps/web/locales/{de,en}/<namespace>.json` (see `docs/I18N_MIGRATION.md`; keep parity).
 4. Use primitives from `components/ui/common/` (barrel `Common.tsx`: `PageHeader`, `PageFrame`, `Button`, `Card`, `Badge`, `Skeleton`, `AIDisclaimer`).
 5. Every AI-generated output surface needs an `AIDisclaimer`.
 
 ## CI/CD
 
-GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse → Pages deploy + Docker push on `main`), `e2e.yml` (Playwright), `codeql.yml` (weekly), `tauri.yml` (desktop on tags), `graphify-graph.yml` (manual). Typecheck is **blocking**. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (script ≈1.5 MB, total ≈3 MB).
+See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for the live workflow inventory. GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse; on `main`, runs `e2e.yml` and `tauri-smoke.yml` as release gates before Pages deploy and Docker push), `e2e.yml`, `tauri-smoke.yml`, `tauri.yml`, `pages-retention.yml`, `visual-snapshots.yml`, `graphify-graph.yml`. CodeQL runs via GitHub default setup. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (checked by `scripts/ci/check-docs.mjs`).
 
 ## Graphify (knowledge graph)
 
@@ -136,11 +134,12 @@ After modifying code, run `graphify update .` (or `pnpm run graphify:update`) to
 
 ## Reference docs
 
-- `README.md` — user-facing feature/security overview (bilingual)
+- `README.md` — user-facing feature/security overview (English-only; application UI/content is bilingual DE/EN)
+- `docs/CANONICAL_FACTS.md` — single machine-checked inventory of providers, packages, workflows, toolchain, and budgets
 - `CONTRIBUTING.md` — toolchain, lint/typecheck/test gates, Lighthouse, security details
 - `instructions.md` — operational delivery norms (priority order: Security > Correctness > PRD > Performance/DX)
 - `PRD.md` — product requirements
 - `docs/INDEX.md` — central documentation map
 - `.cursor/rules/` — agent guardrails (security, IndexedDB, AI providers, architecture limits, testing, MCP/PRD, Graphify)
-- **Router consent:** `ConsentGuard` (`apps/web/components/ConsentGuard.tsx`) — erzwingt Alters- und Datenschutz-Zustimmung vor sichtbarem Routen-Inhalt; mit `App.tsx` / `OnboardingTour` verdrahtet lassen.
+- **Router consent:** `ConsentGuard` (`apps/web/components/ConsentGuard.tsx`) — enforces age and privacy consent before rendering visible route content; keep wired with `App.tsx` / `OnboardingTour`.
 

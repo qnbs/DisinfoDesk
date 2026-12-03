@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 
 export default defineConfig({
-  root: path.resolve(__dirname),
+  root: import.meta.dirname,
   plugins: [react()],
   test: {
     globals: true,
@@ -36,8 +36,6 @@ export default defineConfig({
         '**/constants.ts',
         '**/locales/**',
         '**/microInteractions.ts',
-        // Web Worker simulation — covered via E2E / manual QA (OffscreenCanvas)
-        'workers/**',
         // Integration-heavy layers — covered via E2E / dedicated mock suites
         'services/geminiService.ts',
         'services/chromeBuiltInService.ts',
@@ -74,8 +72,8 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, '.'),
-      '@domain/ui': path.resolve(__dirname, '../../packages/ui/src'),
+      '@': path.resolve(import.meta.dirname, '.'),
+      '@domain/ui': path.resolve(import.meta.dirname, '../../packages/ui/src'),
     },
   },
 });

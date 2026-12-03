@@ -1,0 +1,50 @@
+// @vitest-environment node
+import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { collectDocsDrift } from '../../../../scripts/ci/check-docs.mjs';
+
+const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
+
+describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => {
+  it('passes on the current repository tree', () => {
+    expect(collectDocsDrift(REPO_ROOT)).toEqual([]);
+  });
+
+  it('detects seeded provider, namespace, and budget mismatches', () => {
+    const scratch = mkdtempSync(join(tmpdir(), 'disinfodesk-docs-drift-'));
+    try {
+      for (const rel of [
+        'package.json',
+        '.node-version',
+        'budget.json',
+        'lighthouserc.json',
+        'AGENTS.md',
+        'CLAUDE.md',
+        '.github/copilot-instructions.md',
+        'docs/CANONICAL_FACTS.md',
+        'apps/web/types/state.ts',
+      ]) {
+        const dest = join(scratch, rel);
+        mkdirSync(resolve(dest, '..'), { recursive: true });
+        cpSync(join(REPO_ROOT, rel), dest);
+      }
+      cpSync(join(REPO_ROOT, 'packages'), join(scratch, 'packages'), { recursive: true });
+      cpSync(join(REPO_ROOT, '.github/workflows'), join(scratch, '.github/workflows'), { recursive: true });
+      cpSync(join(REPO_ROOT, 'apps/web/locales'), join(scratch, 'apps/web/locales'), { recursive: true });
+
+      // Seed a budget mismatch + stale CLAUDE.md reference
+      const mutatedBudget = JSON.parse(readFileSync(join(scratch, 'budget.json'), 'utf8'));
+      mutatedBudget[0].resourceSizes[0].budget = 999;
+      writeFileSync(join(scratch, 'budget.json'), JSON.stringify(mutatedBudget));
+      writeFileSync(join(scratch, 'CLAUDE.md'), `${readFileSync(join(scratch, 'CLAUDE.md'), 'utf8')}\npackages/ai-core\n`);
+
+      const errors = collectDocsDrift(scratch);
+      expect(errors.some((e: string) => e.includes('packages/ai-core'))).toBe(true);
+      expect(errors.some((e: string) => e.includes('Budget drift for resource "script"'))).toBe(true);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  });
+});

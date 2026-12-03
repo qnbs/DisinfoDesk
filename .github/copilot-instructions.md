@@ -1,13 +1,13 @@
 # Copilot Instructions for DisinfoDesk
 
-**Authoritative layout:** `apps/web/` (pnpm monorepo). Root holds tooling only (`package.json`, workflows, Tauri). See also [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md).
+**Authoritative layout:** `apps/web/` (pnpm monorepo). Root holds tooling only (`package.json`, workflows, Tauri). Canonical facts: [`docs/CANONICAL_FACTS.md`](../docs/CANONICAL_FACTS.md). See also [`CLAUDE.md`](../CLAUDE.md) and [`AGENTS.md`](../AGENTS.md).
 
 ## Architecture Overview
 
 - **Entry:** `apps/web/index.tsx` → `App.tsx` → `components/Layout.tsx`
 - **Routing:** Hash-based (`createHashRouter`) for GitHub Pages; dynamic Vite `base`; `404.html` redirect fallback
 - **State:** Redux Toolkit + `redux-persist` via `apps/web/services/dbService.ts` (`reduxStorage` adapter)
-- **i18n:** i18next — strings in `apps/web/locales/{de,en}/*.json` (24 namespaces); see `docs/I18N_MIGRATION.md`
+- **i18n:** i18next — strings in `apps/web/locales/{de,en}/*.json` (26 namespaces); see `docs/I18N_MIGRATION.md`
 - **Storage:** IndexedDB facade `apps/web/services/db/` (compression, crypto, core) re-exported as `dbService.ts`
 
 ## Critical Boundaries (Non-Negotiable)
@@ -26,10 +26,10 @@
 
 | Key | Version | Whitelist highlights |
 | --- | --- | --- |
-| `root_settings` | v3 | `config`, `language`, `logs`, `activeTab` |
+| `root_settings` | v6 | `config`, `language`, `logs`, `activeTab` |
 | `theory_data` | v5 | `favorites`, `entitiesDe`, `entitiesEn` |
-| `ui_state` | v2 | `chat`, `theoryDetails`, `activeFileId` |
-| `satire_data` | v1 | satire slice state |
+| `ui_state` | v3 | `chat`, `activeFileId` |
+| `satire_data` | v2 | `data`, `format`, `params` |
 
 Use `useAppDispatch` / `useAppSelector` from `apps/web/store/hooks.ts`.
 

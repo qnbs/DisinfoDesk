@@ -17,7 +17,7 @@
 | Gate | Status | Evidence and remaining work |
 | --- | --- | --- |
 | Scope and changelog | `PARTIAL` | The merged subset is documented. This documentation consolidation is still in an unmerged worktree; reconcile all changes since `v2.1.0-rc.2` and merge the documentation PR before cutting release notes. |
-| Security and data integrity | `PARTIAL` | PR security and supply-chain checks passed. Re-run the production dependency audit on the release candidate, review current advisories, and complete migration/upgrade checks using synthetic data. |
+| Security and data integrity | `PARTIAL` | PR security and supply-chain checks passed. `pnpm audit --prod` on this baseline found no known production vulnerabilities. GitHub has two open moderate `minimatch` alerts in development scope only (Dependabot #152 and #159). Recheck the audit on the final versioned candidate and complete migration/upgrade checks using synthetic data. |
 | Correctness and determinism | `PARTIAL` | Current coverage, type checks, offline tests, E2E and Linux desktop smoke passed. Fresh install and upgrade behavior across supported release paths still needs direct evidence. |
 | Architecture and maintainability | `PASS` | Remote CodeScene delta passed all three gates; local review covered the changed production files. |
 | UX, accessibility and platform behavior | `PARTIAL` | The merged mobile fixes and route tests passed. The broader all-route accessibility and visual sweep remains open; HTTPS Pages-to-Ollama behavior has not had an owner-run real-browser check. |
@@ -28,7 +28,7 @@
 ## Required before release preparation
 
 1. Qualify and merge the documentation consolidation PR; keep the version at `2.1.0-rc.2` until that merge is complete.
-2. Re-run the production dependency audit and review any current reachable advisories.
+2. Recheck the production dependency audit against the final versioned candidate and review any new reachable advisories; the current main lockfile audit is clean for production dependencies.
 3. Perform the supported synthetic-data install/upgrade and migration checks, documenting platform coverage and limits.
 4. Create a separate signed release-preparation PR using the repository's version synchronization process. Select stable `2.1.0` only if all release gates pass; otherwise choose a valid next prerelease after checking tag ordering and updater/release-channel semantics.
 5. Run the existing multi-platform Tauri workflow on the exact versioned main SHA. Inspect every platform job and draft asset before creating a signed tag or publishing. Verify checksums, SPDX SBOMs, provenance subjects, package metadata and public asset URLs.

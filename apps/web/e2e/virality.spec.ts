@@ -16,16 +16,18 @@ test.describe('Virality Simulator (#379)', () => {
     await expect(page.getByRole('note')).toBeVisible();
     await expect(page.getByTestId('r-value-readout')).toHaveText('4.10');
 
-    // Verify canvas renders live graphics (non-black pixels)
+    // Verify canvas renders live graphics (pixels brighter than the #020617 backdrop)
     const countNonBg = () =>
       page.evaluate(() => {
         const canvas = document.querySelector('#main-content canvas') as HTMLCanvasElement | null;
         const ctx = canvas?.getContext('2d');
         if (!canvas || !ctx) return 0;
         const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const BACKDROP_MAX = [10, 14, 32];
+        const isNonBgPixel = (offset: number) => BACKDROP_MAX.some((max, channel) => data[offset + channel] > max);
         let hits = 0;
         for (let i = 0; i < data.length; i += 32) {
-          if (data[i] > 10 || data[i + 1] > 14 || data[i + 2] > 32) hits += 1;
+          if (isNonBgPixel(i)) hits += 1;
         }
         return hits;
       });
@@ -39,6 +41,13 @@ test.describe('Virality Simulator (#379)', () => {
 
     await page.getByRole('button', { name: /Ausbreitungs-Heatmap|Contagion Heatmap/i }).click();
     await expect.poll(countNonBg, { timeout: 3000 }).toBeGreaterThan(20);
+
+    // Intervention tools are reachable without pointer targeting on the canvas
+    await page.getByRole('button', { name: /^(Wahrheit \(Heilung\)|Truth \(Cure\))$/ }).click();
+    const applyCure = page.getByRole('button', { name: /Wahrheitsimpuls|truth burst/i });
+    await applyCure.focus();
+    await page.keyboard.press('Enter');
+    await expect(applyCure).toBeVisible();
 
     // Pause, Step +10, and Reset
     await page.getByRole('button', { name: /Simulation pausieren|Pause simulation/i }).click();

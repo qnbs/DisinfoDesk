@@ -42,7 +42,11 @@
       "pause": "Pause simulation",
       "step": "Step +10 ticks",
       "undo": "Undo parameter change",
-      "redo": "Redo parameter change"
+      "redo": "Redo parameter change",
+      "applyCure": "Apply truth burst to the nearest infected cluster",
+      "applyInfect": "Apply disinfo burst to the nearest susceptible cluster",
+      "applyCureShort": "Apply cure",
+      "applyInfectShort": "Apply infect"
     },
     "legend": {
       "susceptible": "Susceptible",
@@ -56,7 +60,7 @@
       "title": "VECTOR_SIM_V4",
       "mode": "MODE",
       "tool": "TOOL",
-      "clickHint": "Click canvas to apply tool"
+      "clickHint": "Click the canvas or use the apply button"
     },
     "charts": {
       "telemetry": "Population Curve",

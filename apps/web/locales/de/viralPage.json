@@ -42,7 +42,11 @@
       "pause": "Simulation pausieren",
       "step": "Schritt +10 Ticks",
       "undo": "Parameter-Änderung rückgängig",
-      "redo": "Parameter-Änderung wiederherstellen"
+      "redo": "Parameter-Änderung wiederherstellen",
+      "applyCure": "Wahrheitsimpuls auf den nächsten infizierten Cluster anwenden",
+      "applyInfect": "Desinfo-Impuls auf den nächsten anfälligen Cluster anwenden",
+      "applyCureShort": "Heilung anwenden",
+      "applyInfectShort": "Infektion anwenden"
     },
     "legend": {
       "susceptible": "Anfällig",
@@ -56,7 +60,7 @@
       "title": "VEKTOR_SIM_V4",
       "mode": "MODUS",
       "tool": "WERKZEUG",
-      "clickHint": "Klicke auf die Fläche für Werkzeug"
+      "clickHint": "Klicke auf die Fläche oder nutze die Anwenden-Taste"
     },
     "charts": {
       "telemetry": "Populationsverlauf",

@@ -7,16 +7,20 @@ import type { SimulationParams } from '../../types';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import {
   applyTool,
+  consumeFixedSteps,
+  createFixedClock,
   createWorld,
   measureWorld,
-  renderWorld,
+  resetFixedClock,
   resizeWorld,
   stepWorld,
   type InteractionTool,
+  type Point,
   type PopulationStats,
   type RenderMode,
   type SimulationWorld,
 } from './seirEngine';
+import { renderWorld } from './seirRenderer';
 
 export interface SimulationStageProps {
   readonly params: SimulationParams;
@@ -29,6 +33,12 @@ export interface SimulationStageProps {
   readonly onTogglePause: () => void;
   readonly onStatsSample: (stats: PopulationStats) => void;
 }
+
+const TOOL_LABEL_KEY: Record<InteractionTool, string> = {
+  OBSERVE: 'viralPage.sim.actions.observe',
+  CURE: 'viralPage.sim.actions.cure',
+  INFECT: 'viralPage.sim.actions.infect',
+};
 
 const StageHud: React.FC<{
   readonly stats: PopulationStats;
@@ -71,13 +81,7 @@ const StageHud: React.FC<{
         </div>
         <div>
           <span className="text-slate-400">{t('viralPage.sim.hud.tool')}:</span>{' '}
-          <strong className="text-white">
-            {tool === 'OBSERVE'
-              ? t('viralPage.sim.actions.observe')
-              : tool === 'CURE'
-                ? t('viralPage.sim.actions.cure')
-                : t('viralPage.sim.actions.infect')}
-          </strong>
+          <strong className="text-white">{t(TOOL_LABEL_KEY[tool])}</strong>
         </div>
         {reducedMotion && (
           <div className="mt-1 text-amber-300">{t('viralPage.sim.reducedMotionHint')}</div>
@@ -95,7 +99,8 @@ const StageDock: React.FC<{
   readonly onStep: () => void;
   readonly onModeChange: (mode: RenderMode) => void;
   readonly onToolChange: (tool: InteractionTool) => void;
-}> = ({ paused, mode, tool, onTogglePause, onStep, onModeChange, onToolChange }) => {
+  readonly onApplyToolCluster: () => void;
+}> = ({ paused, mode, tool, onTogglePause, onStep, onModeChange, onToolChange, onApplyToolCluster }) => {
   const { t } = useTranslation();
 
   return (
@@ -179,6 +184,21 @@ const StageDock: React.FC<{
       >
         <AlertTriangle size={16} aria-hidden="true" />
       </button>
+
+      {tool !== 'OBSERVE' && (
+        <button
+          type="button"
+          onClick={onApplyToolCluster}
+          aria-label={tool === 'CURE' ? t('viralPage.sim.actions.applyCure') : t('viralPage.sim.actions.applyInfect')}
+          className={`ml-1 min-h-10 shrink-0 rounded-lg border px-3 font-mono text-[11px] font-bold tracking-wide uppercase transition-all ${
+            tool === 'CURE'
+              ? 'border-emerald-400 bg-emerald-950/80 text-emerald-300 hover:bg-emerald-900/80'
+              : 'border-red-400 bg-red-950/80 text-red-200 hover:bg-red-900/80'
+          }`}
+        >
+          {tool === 'CURE' ? t('viralPage.sim.actions.applyCureShort') : t('viralPage.sim.actions.applyInfectShort')}
+        </button>
+      )}
     </div>
   );
 };
@@ -228,11 +248,21 @@ interface SimulationLoopConfig {
   readonly onStatsSample: (stats: PopulationStats) => void;
 }
 
+function selectTargetClusterOrigin(world: SimulationWorld, tool: InteractionTool): Point {
+  const match = world.agents.find((agent) =>
+    tool === 'CURE'
+      ? agent.state === 'INFECTED' || agent.state === 'INCUBATING'
+      : agent.state === 'SUSCEPTIBLE',
+  );
+  return match ? { x: match.x, y: match.y } : { x: world.width / 2, y: world.height / 2 };
+}
+
 function useSimulationCanvas(config: SimulationLoopConfig) {
   const { params, mode, paused, still, resetNonce, onStatsSample } = config;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<SimulationWorld | null>(null);
+  const inViewportRef = useRef(true);
   const liveRef = useRef({ params, mode, paused, still, onStatsSample });
   const [stats, setStats] = useState<PopulationStats>({
     susceptible: 0, incubating: 0, infected: 0, recovered: 0, total: 0,
@@ -243,11 +273,14 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
   }, [params, mode, paused, still, onStatsSample]);
 
   const paintCurrent = (timeMs = performance.now()) => {
-    const canvas = canvasRef.current;
+    const ctx = canvasRef.current?.getContext('2d');
     const world = worldRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !world || !ctx) return;
-    renderWorld(ctx, world, liveRef.current.mode, timeMs, liveRef.current.still);
+    if (!ctx || !world) return;
+    renderWorld(ctx, world, {
+      mode: liveRef.current.mode,
+      timeMs,
+      reducedMotion: liveRef.current.still,
+    });
   };
 
   useEffect(() => {
@@ -256,18 +289,22 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
     if (!canvas || !container) return undefined;
 
     const syncSize = () => {
-      const w = Math.max(container.clientWidth || 640, 280);
-      const h = Math.max(container.clientHeight || 460, 320);
+      const width = Math.max(container.clientWidth || 640, 280);
+      const height = Math.max(container.clientHeight || 460, 320);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (!worldRef.current) {
-        worldRef.current = createWorld(w, h, w < 640 ? 90 : 145, 20261202 + resetNonce * 97);
+        worldRef.current = createWorld({
+          size: { width, height },
+          count: width < 640 ? 90 : 145,
+          seed: 20261202 + resetNonce * 97,
+        });
         for (let i = 0; i < 24; i += 1) stepWorld(worldRef.current, liveRef.current.params);
       } else {
-        resizeWorld(worldRef.current, w, h);
+        resizeWorld(worldRef.current, { width, height });
       }
       const nextStats = measureWorld(worldRef.current);
       setStats(nextStats);
@@ -278,22 +315,43 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
     worldRef.current = null;
     syncSize();
 
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null;
-    observer?.observe(container);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null;
+    resizeObserver?.observe(container);
 
+    const visibilityObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            inViewportRef.current = entries[0]?.isIntersecting ?? true;
+          })
+        : null;
+    visibilityObserver?.observe(container);
+
+    const clock = createFixedClock();
     let frameId = 0;
     let lastSample = 0;
+
+    const isStageVisible = (): boolean => inViewportRef.current && !document.hidden;
+
+    const advanceFrame = (world: SimulationWorld, timeMs: number) => {
+      const live = liveRef.current;
+      const steps = consumeFixedSteps(clock, { nowMs: timeMs, paused: live.paused });
+      for (let i = 0; i < steps; i += 1) {
+        stepWorld(world, live.params);
+      }
+      paintCurrent(timeMs);
+      if (timeMs - lastSample <= 450) return;
+      const nextStats = measureWorld(world);
+      setStats(nextStats);
+      if (!live.paused) live.onStatsSample(nextStats);
+      lastSample = timeMs;
+    };
+
     const tick = (timeMs: number) => {
       const world = worldRef.current;
-      if (world) {
-        if (!liveRef.current.paused) stepWorld(world, liveRef.current.params);
-        paintCurrent(timeMs);
-        if (timeMs - lastSample > 450) {
-          const nextStats = measureWorld(world);
-          setStats(nextStats);
-          if (!liveRef.current.paused) liveRef.current.onStatsSample(nextStats);
-          lastSample = timeMs;
-        }
+      if (!world || !isStageVisible()) {
+        resetFixedClock(clock);
+      } else {
+        advanceFrame(world, timeMs);
       }
       frameId = requestAnimationFrame(tick);
     };
@@ -301,7 +359,8 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
 
     return () => {
       cancelAnimationFrame(frameId);
-      observer?.disconnect();
+      resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
     };
   }, [resetNonce]);
 
@@ -315,17 +374,23 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
     paintCurrent();
   };
 
-  const interactAt = (x: number, y: number, activeTool: InteractionTool) => {
+  const interactAt = (origin: Point, activeTool: InteractionTool) => {
     const world = worldRef.current;
     if (!world || activeTool === 'OBSERVE') return;
-    applyTool(world, x, y, activeTool);
+    applyTool(world, { origin, tool: activeTool });
     const nextStats = measureWorld(world);
     setStats(nextStats);
     liveRef.current.onStatsSample(nextStats);
     paintCurrent();
   };
 
-  return { canvasRef, containerRef, stats, stepTen, interactAt };
+  const applyToolToCluster = (activeTool: InteractionTool) => {
+    const world = worldRef.current;
+    if (!world || activeTool === 'OBSERVE') return;
+    interactAt(selectTargetClusterOrigin(world, activeTool), activeTool);
+  };
+
+  return { canvasRef, containerRef, stats, stepTen, interactAt, applyToolToCluster };
 }
 
 export const SimulationStage: React.FC<SimulationStageProps> = ({
@@ -341,7 +406,7 @@ export const SimulationStage: React.FC<SimulationStageProps> = ({
 }) => {
   const { t } = useTranslation();
   const still = useReducedMotion();
-  const { canvasRef, containerRef, stats, stepTen, interactAt } = useSimulationCanvas({
+  const { canvasRef, containerRef, stats, stepTen, interactAt, applyToolToCluster } = useSimulationCanvas({
     params, mode, paused, still, resetNonce, onStatsSample,
   });
 
@@ -349,7 +414,7 @@ export const SimulationStage: React.FC<SimulationStageProps> = ({
     const canvas = canvasRef.current;
     if (!canvas || tool === 'OBSERVE') return;
     const rect = canvas.getBoundingClientRect();
-    interactAt(event.clientX - rect.left, event.clientY - rect.top, tool);
+    interactAt({ x: event.clientX - rect.left, y: event.clientY - rect.top }, tool);
   };
 
   return (
@@ -374,6 +439,7 @@ export const SimulationStage: React.FC<SimulationStageProps> = ({
           onStep={stepTen}
           onModeChange={onModeChange}
           onToolChange={onToolChange}
+          onApplyToolCluster={() => applyToolToCluster(tool)}
         />
       </div>
 

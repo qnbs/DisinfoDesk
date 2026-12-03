@@ -39,6 +39,13 @@ export const ViralAnalysis: React.FC = () => {
   const [resetNonce, setResetNonce] = useState(0);
   const [telemetry, setTelemetry] = useState<TelemetryPoint[]>([]);
 
+  // Pause a running simulation as soon as reduced motion becomes active (system or app setting).
+  const [lastReducedMotion, setLastReducedMotion] = useState(reducedMotion);
+  if (reducedMotion !== lastReducedMotion) {
+    setLastReducedMotion(reducedMotion);
+    if (reducedMotion) setIsPaused(true);
+  }
+
   const handleParamChange = useCallback(
     (key: keyof SimulationParams, val: number) => {
       dispatch(setParams({ ...params, [key]: val }));

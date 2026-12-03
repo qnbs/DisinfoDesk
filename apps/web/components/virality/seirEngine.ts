@@ -5,6 +5,54 @@ export type AgentState = 'SUSCEPTIBLE' | 'INCUBATING' | 'INFECTED' | 'RECOVERED'
 export type RenderMode = 'NETWORK' | 'HEATMAP';
 export type InteractionTool = 'OBSERVE' | 'CURE' | 'INFECT';
 
+export interface Dimensions {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface WorldConfig {
+  readonly size: Dimensions;
+  readonly count: number;
+  readonly seed?: number;
+}
+
+export interface ToolAction {
+  readonly origin: Point;
+  readonly tool: InteractionTool;
+}
+
+export interface FixedStepClock {
+  lastFrameMs: number | null;
+  accumulatorMs: number;
+}
+
+export interface FrameAdvanceRequest {
+  readonly nowMs: number;
+  readonly paused: boolean;
+}
+
+interface BurstSpec {
+  readonly origin: Point;
+  readonly color: string;
+  readonly count: number;
+}
+
+interface AgentSeedContext {
+  readonly index: number;
+  readonly size: Dimensions;
+  readonly rng: () => number;
+}
+
+interface RadiusTarget {
+  readonly origin: Point;
+  readonly radiusSq: number;
+}
+
 export interface Agent {
   id: number;
   x: number;
@@ -45,6 +93,67 @@ export interface SimulationWorld {
   rng: () => number;
 }
 
+/** Exact integer tick interval (16 ms ≈ 62.5 Hz) and bounded catch-up ceiling (96 ms = 6 steps) to avoid float drift. */
+export const FIXED_STEP_MS = 16;
+export const MAX_FRAME_DELTA_MS = 96;
+
+const INITIAL_SPEED: Record<AgentType, number> = {
+  BOT: 1.8,
+  INFLUENCER: 0.35,
+  SKEPTIC: 0.75,
+  NORMAL: 0.75,
+};
+
+const MAX_SPEED: Record<AgentType, number> = {
+  BOT: 2.4,
+  INFLUENCER: 0.6,
+  SKEPTIC: 1.3,
+  NORMAL: 1.3,
+};
+
+const TRANSMISSION_BOOST: Record<AgentType, number> = {
+  BOT: 1.5,
+  INFLUENCER: 1.35,
+  SKEPTIC: 1,
+  NORMAL: 1,
+};
+
+const TOOL_BURST_COLOR: Record<Exclude<InteractionTool, 'OBSERVE'>, string> = {
+  CURE: '#10b981',
+  INFECT: '#ef4444',
+};
+
+export function createFixedClock(): FixedStepClock {
+  return { lastFrameMs: null, accumulatorMs: 0 };
+}
+
+export function resetFixedClock(clock: FixedStepClock): void {
+  clock.lastFrameMs = null;
+  clock.accumulatorMs = 0;
+}
+
+/**
+ * Computes how many fixed-interval simulation steps to execute for the current animation frame.
+ * Resets cleanly when paused and caps elapsed time to prevent catch-up spikes after tab switching.
+ */
+export function consumeFixedSteps(clock: FixedStepClock, frame: FrameAdvanceRequest): number {
+  if (frame.paused) {
+    resetFixedClock(clock);
+    return 0;
+  }
+  if (clock.lastFrameMs === null) {
+    clock.lastFrameMs = frame.nowMs;
+    return 0;
+  }
+  const rawDelta = Math.max(0, frame.nowMs - clock.lastFrameMs);
+  clock.lastFrameMs = frame.nowMs;
+  clock.accumulatorMs += Math.min(rawDelta, MAX_FRAME_DELTA_MS);
+
+  const steps = Math.floor(clock.accumulatorMs / FIXED_STEP_MS);
+  clock.accumulatorMs -= steps * FIXED_STEP_MS;
+  return steps;
+}
+
 /** Deterministic Mulberry32 PRNG for reproducible tests and balanced initial layouts. */
 export function createRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -56,50 +165,63 @@ export function createRng(seed: number): () => number {
   };
 }
 
-function classifyRole(index: number, roll: number): AgentType {
-  if (index < 4) return 'BOT';
+function pickRole(ctx: AgentSeedContext): AgentType {
+  if (ctx.index < 4) return 'BOT';
+  const roll = ctx.rng();
   if (roll > 0.95) return 'INFLUENCER';
   if (roll > 0.86) return 'BOT';
   if (roll > 0.72) return 'SKEPTIC';
   return 'NORMAL';
 }
 
-export function createWorld(width: number, height: number, count: number, seed = 20261202): SimulationWorld {
-  const safeW = Math.max(width, 240);
-  const safeH = Math.max(height, 240);
-  const rng = createRng(seed);
-  const agents: Agent[] = [];
-
-  for (let i = 0; i < count; i += 1) {
-    const type = classifyRole(i, rng());
-    const isPatientZero = i < 4;
-    const speed = type === 'BOT' ? 1.8 : type === 'INFLUENCER' ? 0.35 : 0.75;
-    const x = isPatientZero ? safeW * (0.35 + rng() * 0.3) : 24 + rng() * (safeW - 48);
-    const y = isPatientZero ? safeH * (0.35 + rng() * 0.3) : 24 + rng() * (safeH - 48);
-
-    agents.push({
-      id: i,
-      x,
-      y,
-      vx: (rng() - 0.5) * speed * 2,
-      vy: (rng() - 0.5) * speed * 2,
-      type,
-      state: isPatientZero ? 'INFECTED' : 'SUSCEPTIBLE',
-      infectionTimer: isPatientZero ? 650 : 0,
-      incubationTimer: 0,
-      resistance: type === 'SKEPTIC' ? 0.85 : type === 'INFLUENCER' ? 0.25 : 0.15 + rng() * 0.35,
-      affinity: rng(),
-    });
-  }
-
-  return { width: safeW, height: safeH, agents, particles: [], rng };
+function pickResistance(role: AgentType, rng: () => number): number {
+  if (role === 'SKEPTIC') return 0.85;
+  if (role === 'INFLUENCER') return 0.25;
+  return 0.15 + rng() * 0.35;
 }
 
-export function resizeWorld(world: SimulationWorld, nextWidth: number, nextHeight: number): void {
-  const safeW = Math.max(nextWidth, 240);
-  const safeH = Math.max(nextHeight, 240);
+function createAgent(ctx: AgentSeedContext): Agent {
+  const type = pickRole(ctx);
+  const isPatientZero = ctx.index < 4;
+  const speed = INITIAL_SPEED[type];
+  const { width, height } = ctx.size;
+
+  return {
+    id: ctx.index,
+    x: isPatientZero ? width * (0.35 + ctx.rng() * 0.3) : 24 + ctx.rng() * (width - 48),
+    y: isPatientZero ? height * (0.35 + ctx.rng() * 0.3) : 24 + ctx.rng() * (height - 48),
+    vx: (ctx.rng() - 0.5) * speed * 2,
+    vy: (ctx.rng() - 0.5) * speed * 2,
+    type,
+    state: isPatientZero ? 'INFECTED' : 'SUSCEPTIBLE',
+    infectionTimer: isPatientZero ? 650 : 0,
+    incubationTimer: 0,
+    resistance: pickResistance(type, ctx.rng),
+    affinity: ctx.rng(),
+  };
+}
+
+export function createWorld(config: WorldConfig): SimulationWorld {
+  const size: Dimensions = {
+    width: Math.max(config.size.width, 240),
+    height: Math.max(config.size.height, 240),
+  };
+  const rng = createRng(config.seed ?? 20261202);
+  const agents: Agent[] = [];
+
+  for (let index = 0; index < config.count; index += 1) {
+    agents.push(createAgent({ index, size, rng }));
+  }
+
+  return { width: size.width, height: size.height, agents, particles: [], rng };
+}
+
+export function resizeWorld(world: SimulationWorld, size: Dimensions): void {
+  const safeW = Math.max(size.width, 240);
+  const safeH = Math.max(size.height, 240);
   const scaleX = safeW / world.width;
   const scaleY = safeH / world.height;
+
   for (const agent of world.agents) {
     agent.x = Math.min(safeW - 12, Math.max(12, agent.x * scaleX));
     agent.y = Math.min(safeH - 12, Math.max(12, agent.y * scaleY));
@@ -108,88 +230,102 @@ export function resizeWorld(world: SimulationWorld, nextWidth: number, nextHeigh
   world.height = safeH;
 }
 
-function spawnBurst(world: SimulationWorld, x: number, y: number, color: string, count: number): void {
+function spawnBurst(world: SimulationWorld, spec: BurstSpec): void {
   if (world.particles.length > 180) return;
-  for (let i = 0; i < count; i += 1) {
-    const angle = (Math.PI * 2 * i) / count + world.rng() * 0.4;
+  for (let i = 0; i < spec.count; i += 1) {
+    const angle = (Math.PI * 2 * i) / spec.count + world.rng() * 0.4;
     const speed = 1.2 + world.rng() * 2.4;
     world.particles.push({
-      x,
-      y,
+      x: spec.origin.x,
+      y: spec.origin.y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       life: 1,
-      color,
+      color: spec.color,
       size: 1.8 + world.rng() * 1.8,
     });
   }
 }
 
-function advanceMotion(agent: Agent, world: SimulationWorld, echoChamberDensity: number): void {
-  if (echoChamberDensity > 45 && agent.type !== 'INFLUENCER') {
-    const targetX = 24 + agent.affinity * (world.width - 48);
-    agent.vx += (targetX - agent.x) * 0.00045 * (echoChamberDensity / 100);
+function clampHorizontal(agent: Agent, size: Dimensions): void {
+  if (agent.x < 14) {
+    agent.x = 14;
+    agent.vx = Math.abs(agent.vx);
+  } else if (agent.x > size.width - 14) {
+    agent.x = size.width - 14;
+    agent.vx = -Math.abs(agent.vx);
   }
-  const maxSpeed = agent.type === 'BOT' ? 2.4 : agent.type === 'INFLUENCER' ? 0.6 : 1.3;
+}
+
+function clampVertical(agent: Agent, size: Dimensions): void {
+  if (agent.y < 14) {
+    agent.y = 14;
+    agent.vy = Math.abs(agent.vy);
+  } else if (agent.y > size.height - 14) {
+    agent.y = size.height - 14;
+    agent.vy = -Math.abs(agent.vy);
+  }
+}
+
+function advanceMotion(agent: Agent, world: SimulationWorld, params: SimulationParams): void {
+  if (params.echoChamberDensity > 45 && agent.type !== 'INFLUENCER') {
+    const targetX = 24 + agent.affinity * (world.width - 48);
+    agent.vx += (targetX - agent.x) * 0.00045 * (params.echoChamberDensity / 100);
+  }
+  const maxSpeed = MAX_SPEED[agent.type];
   agent.vx = Math.max(-maxSpeed, Math.min(maxSpeed, agent.vx));
   agent.vy = Math.max(-maxSpeed, Math.min(maxSpeed, agent.vy));
   agent.x += agent.vx;
   agent.y += agent.vy;
 
-  if (agent.x < 14 || agent.x > world.width - 14) {
-    agent.vx *= -1;
-    agent.x = Math.max(14, Math.min(world.width - 14, agent.x));
-  }
-  if (agent.y < 14 || agent.y > world.height - 14) {
-    agent.vy *= -1;
-    agent.y = Math.max(14, Math.min(world.height - 14, agent.y));
-  }
+  clampHorizontal(agent, world);
+  clampVertical(agent, world);
 }
 
-function tryTransmit(source: Agent, target: Agent, params: SimulationParams, rng: () => number): void {
+function tryTransmit(source: Agent, target: Agent, params: SimulationParams, world: SimulationWorld): void {
   if (source.state !== 'INFECTED' || target.state !== 'SUSCEPTIBLE') return;
-  const boost = source.type === 'BOT' ? 1.5 : source.type === 'INFLUENCER' ? 1.35 : 1;
-  const vectorForce = (0.014 + (params.emotionalPayload * 0.55 + params.visualProof * 0.45) / 2800) * boost;
-  const prob = vectorForce * (1 - target.resistance);
-  if (rng() < prob) {
+  const vectorForce =
+    (0.014 + (params.emotionalPayload * 0.55 + params.visualProof * 0.45) / 2800) *
+    TRANSMISSION_BOOST[source.type];
+  if (world.rng() < vectorForce * (1 - target.resistance)) {
     target.state = 'INCUBATING';
     target.incubationTimer = Math.max(20, Math.round(90 - params.novelty * 0.55));
   }
 }
 
-export function stepWorld(world: SimulationWorld, params: SimulationParams): void {
+function interactNeighbors(world: SimulationWorld, params: SimulationParams): void {
   const infectionRadius = 46 + params.echoChamberDensity * 0.55;
   const radiusSq = infectionRadius * infectionRadius;
   const { agents } = world;
-
   for (let i = 0; i < agents.length; i += 1) {
     const a = agents[i];
-    advanceMotion(a, world, params.echoChamberDensity);
-
     for (let j = i + 1; j < agents.length; j += 1) {
       const b = agents[j];
       const dx = b.x - a.x;
       const dy = b.y - a.y;
-      if (dx * dx + dy * dy < radiusSq) {
-        tryTransmit(a, b, params, world.rng);
-        tryTransmit(b, a, params, world.rng);
-      }
-    }
-
-    if (a.state === 'INCUBATING') {
-      a.incubationTimer -= 1;
-      if (a.incubationTimer <= 0) {
-        a.state = 'INFECTED';
-        a.infectionTimer = 360 + Math.round(params.novelty * 4);
-      }
-    } else if (a.state === 'INFECTED' && a.type !== 'BOT') {
-      a.infectionTimer -= 1;
-      if (a.infectionTimer <= 0) {
-        a.state = 'RECOVERED';
-      }
+      if (dx * dx + dy * dy >= radiusSq) continue;
+      tryTransmit(a, b, params, world);
+      tryTransmit(b, a, params, world);
     }
   }
+}
 
+function advanceLifecycle(agent: Agent, params: SimulationParams): void {
+  if (agent.state === 'INCUBATING') {
+    agent.incubationTimer -= 1;
+    if (agent.incubationTimer <= 0) {
+      agent.state = 'INFECTED';
+      agent.infectionTimer = 360 + Math.round(params.novelty * 4);
+    }
+    return;
+  }
+  if (agent.state === 'INFECTED' && agent.type !== 'BOT') {
+    agent.infectionTimer -= 1;
+    if (agent.infectionTimer <= 0) agent.state = 'RECOVERED';
+  }
+}
+
+function advanceParticles(world: SimulationWorld): void {
   for (let i = world.particles.length - 1; i >= 0; i -= 1) {
     const p = world.particles[i];
     p.x += p.vx;
@@ -199,190 +335,65 @@ export function stepWorld(world: SimulationWorld, params: SimulationParams): voi
   }
 }
 
-export function applyTool(world: SimulationWorld, x: number, y: number, tool: InteractionTool): number {
-  if (tool === 'OBSERVE') return 0;
-  const radiusSq = 95 * 95;
-  let affected = 0;
+export function stepWorld(world: SimulationWorld, params: SimulationParams): void {
+  for (const agent of world.agents) {
+    advanceMotion(agent, world, params);
+    advanceLifecycle(agent, params);
+  }
+  interactNeighbors(world, params);
+  advanceParticles(world);
+}
 
-  if (tool === 'CURE') {
-    spawnBurst(world, x, y, '#10b981', 14);
-    for (const a of world.agents) {
-      const dx = a.x - x;
-      const dy = a.y - y;
-      if (dx * dx + dy * dy < radiusSq && (a.state === 'INFECTED' || a.state === 'INCUBATING')) {
-        a.state = 'RECOVERED';
-        a.infectionTimer = 0;
-        affected += 1;
-      }
-    }
-  } else {
-    spawnBurst(world, x, y, '#ef4444', 14);
-    for (const a of world.agents) {
-      const dx = a.x - x;
-      const dy = a.y - y;
-      if (dx * dx + dy * dy < radiusSq && a.state === 'SUSCEPTIBLE') {
-        a.state = 'INFECTED';
-        a.infectionTimer = 500;
-        affected += 1;
-      }
+function isWithinRadius(agent: Agent, target: RadiusTarget): boolean {
+  const dx = agent.x - target.origin.x;
+  const dy = agent.y - target.origin.y;
+  return dx * dx + dy * dy < target.radiusSq;
+}
+
+function applyCure(agent: Agent): boolean {
+  if (agent.state !== 'INFECTED' && agent.state !== 'INCUBATING') return false;
+  agent.state = 'RECOVERED';
+  agent.infectionTimer = 0;
+  return true;
+}
+
+function applyInfect(agent: Agent): boolean {
+  if (agent.state !== 'SUSCEPTIBLE') return false;
+  agent.state = 'INFECTED';
+  agent.infectionTimer = 500;
+  return true;
+}
+
+export function applyTool(world: SimulationWorld, action: ToolAction): number {
+  if (action.tool === 'OBSERVE') return 0;
+  const target: RadiusTarget = { origin: action.origin, radiusSq: 95 * 95 };
+  spawnBurst(world, { origin: action.origin, color: TOOL_BURST_COLOR[action.tool], count: 14 });
+  const mutate = action.tool === 'CURE' ? applyCure : applyInfect;
+
+  let affected = 0;
+  for (const agent of world.agents) {
+    if (isWithinRadius(agent, target) && mutate(agent)) {
+      affected += 1;
     }
   }
   return affected;
 }
 
 export function measureWorld(world: SimulationWorld): PopulationStats {
-  let susceptible = 0;
-  let incubating = 0;
-  let infected = 0;
-  let recovered = 0;
-  for (const a of world.agents) {
-    if (a.state === 'INFECTED') infected += 1;
-    else if (a.state === 'INCUBATING') incubating += 1;
-    else if (a.state === 'RECOVERED') recovered += 1;
-    else susceptible += 1;
+  const counts: Record<AgentState, number> = {
+    SUSCEPTIBLE: 0,
+    INCUBATING: 0,
+    INFECTED: 0,
+    RECOVERED: 0,
+  };
+  for (const agent of world.agents) {
+    counts[agent.state] += 1;
   }
-  return { susceptible, incubating, infected, recovered, total: world.agents.length };
-}
-
-// --- CANVAS RENDERING ---
-
-function drawBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 0; x <= width; x += 64) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-  }
-  for (let y = 0; y <= height; y += 64) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-  }
-  ctx.stroke();
-}
-
-function drawNetworkEdges(ctx: CanvasRenderingContext2D, agents: readonly Agent[]): void {
-  const linkDist = 86;
-  const linkSq = linkDist * linkDist;
-
-  for (let i = 0; i < agents.length; i += 1) {
-    const a = agents[i];
-    for (let j = i + 1; j < agents.length; j += 1) {
-      const b = agents[j];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const distSq = dx * dx + dy * dy;
-      if (distSq >= linkSq) continue;
-
-      const alpha = 1 - Math.sqrt(distSq) / linkDist;
-      if (a.state === 'INFECTED' && b.state === 'INFECTED') {
-        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha * 0.7})`;
-      } else if (a.state === 'INFECTED' || b.state === 'INFECTED') {
-        ctx.strokeStyle = `rgba(245, 158, 11, ${alpha * 0.55})`;
-      } else {
-        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.16})`;
-      }
-      ctx.lineWidth = a.state === 'INFECTED' || b.state === 'INFECTED' ? 1.3 : 0.8;
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
-    }
-  }
-}
-
-function drawHeatmapPlumes(ctx: CanvasRenderingContext2D, agents: readonly Agent[]): void {
-  for (const a of agents) {
-    if (a.state !== 'INFECTED' && a.state !== 'INCUBATING') continue;
-    const radius = a.state === 'INFECTED' ? 68 : 44;
-    const grad = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, radius);
-    if (a.state === 'INFECTED') {
-      grad.addColorStop(0, 'rgba(239, 68, 68, 0.36)');
-      grad.addColorStop(0.55, 'rgba(239, 68, 68, 0.12)');
-      grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-    } else {
-      grad.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
-      grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-    }
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-function agentColor(state: AgentState): string {
-  switch (state) {
-    case 'INFECTED': return '#ef4444';
-    case 'INCUBATING': return '#f59e0b';
-    case 'RECOVERED': return '#10b981';
-    default: return '#94a3b8';
-  }
-}
-
-function drawAgents(ctx: CanvasRenderingContext2D, agents: readonly Agent[], timeMs: number, reducedMotion: boolean): void {
-  const pulse = reducedMotion ? 0 : Math.sin(timeMs * 0.006) * 2.2;
-
-  for (const a of agents) {
-    const radius = a.type === 'INFLUENCER' ? 8 : a.type === 'BOT' ? 4.5 : 5;
-    const color = agentColor(a.state);
-
-    if (a.state === 'INFECTED' || a.state === 'INCUBATING') {
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, radius + 5 + pulse, 0, Math.PI * 2);
-      ctx.strokeStyle = a.state === 'INFECTED' ? 'rgba(239, 68, 68, 0.35)' : 'rgba(245, 158, 11, 0.32)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-
-    if (a.type === 'SKEPTIC') {
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, radius + 3, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, radius, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (a.type === 'INFLUENCER') {
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-  }
-}
-
-function drawParticles(ctx: CanvasRenderingContext2D, particles: readonly ShockParticle[]): void {
-  for (const p of particles) {
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-}
-
-export function renderWorld(
-  ctx: CanvasRenderingContext2D,
-  world: SimulationWorld,
-  mode: RenderMode,
-  timeMs: number,
-  reducedMotion: boolean,
-): void {
-  drawBackdrop(ctx, world.width, world.height);
-  if (mode === 'HEATMAP') {
-    drawHeatmapPlumes(ctx, world.agents);
-  } else {
-    drawNetworkEdges(ctx, world.agents);
-  }
-  drawAgents(ctx, world.agents, timeMs, reducedMotion);
-  drawParticles(ctx, world.particles);
+  return {
+    susceptible: counts.SUSCEPTIBLE,
+    incubating: counts.INCUBATING,
+    infected: counts.INFECTED,
+    recovered: counts.RECOVERED,
+    total: world.agents.length,
+  };
 }

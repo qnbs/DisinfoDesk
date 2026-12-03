@@ -310,19 +310,25 @@ function interactNeighbors(world: SimulationWorld, params: SimulationParams): vo
   }
 }
 
+function advanceIncubation(agent: Agent, params: SimulationParams): void {
+  agent.incubationTimer -= 1;
+  if (agent.incubationTimer > 0) return;
+  agent.state = 'INFECTED';
+  agent.infectionTimer = 360 + Math.round(params.novelty * 4);
+}
+
+function advanceInfection(agent: Agent): void {
+  if (agent.type === 'BOT') return;
+  agent.infectionTimer -= 1;
+  if (agent.infectionTimer <= 0) agent.state = 'RECOVERED';
+}
+
 function advanceLifecycle(agent: Agent, params: SimulationParams): void {
   if (agent.state === 'INCUBATING') {
-    agent.incubationTimer -= 1;
-    if (agent.incubationTimer <= 0) {
-      agent.state = 'INFECTED';
-      agent.infectionTimer = 360 + Math.round(params.novelty * 4);
-    }
+    advanceIncubation(agent, params);
     return;
   }
-  if (agent.state === 'INFECTED' && agent.type !== 'BOT') {
-    agent.infectionTimer -= 1;
-    if (agent.infectionTimer <= 0) agent.state = 'RECOVERED';
-  }
+  if (agent.state === 'INFECTED') advanceInfection(agent);
 }
 
 function advanceParticles(world: SimulationWorld): void {

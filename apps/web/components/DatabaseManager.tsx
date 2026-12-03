@@ -2,64 +2,25 @@
 import React, {
   useState, useEffect, useCallback, useMemo, useRef, createContext, useContext
 } from 'react';
-import { ScrambleText } from './ui/ScrambleText';
-
 import { dbService, StorageStats } from '../services/dbService';
 import {
-  StoredAnalysis, StoredChat, StoredSatire, StoredMediaAnalysis
-} from '../types';
-import {
-  Card, Button, Badge, PageFrame, PageHeader, EmptyState
+  Card, Button, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
 import {
-  Database, Trash2, Edit3, Save, Search, Server, FileText, MessageSquare, Skull, Lock, Download, CheckSquare, Square, Cpu, ShieldCheck, Terminal, HardDrive, Film, Eye, X, Clock, Scan
+  Database, Trash2, Edit3, Save, Search, Server, FileText, MessageSquare, Skull, Lock, Download, ShieldCheck, Terminal, HardDrive, Film, Eye, X, Scan
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
-type Tab = 'ANALYSES' | 'MEDIA' | 'CHATS' | 'SATIRES';
-type DatabaseRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMediaAnalysis;
-
-// --- 0. UTILS & FX ---
-
-/** The vault scrambles a title in binary while it is selected. */
-const BINARY = '010101010101<>?#%_';
-
-const BANK_IDS: readonly Tab[] = ['ANALYSES', 'MEDIA', 'CHATS', 'SATIRES'];
-
-const getNextVaultTab = (current: Tab, key: string): Tab | null => {
-    const idx = BANK_IDS.indexOf(current);
-    const total = BANK_IDS.length;
-    if (key === 'ArrowRight' || key === 'ArrowDown') return BANK_IDS[(idx + 1) % total];
-    if (key === 'ArrowLeft' || key === 'ArrowUp') return BANK_IDS[(idx - 1 + total) % total];
-    if (key === 'Home') return BANK_IDS[0];
-    if (key === 'End') return BANK_IDS[total - 1];
-    return null;
-};
-
-const STORE_NAME_MAP: Record<Tab, 'analyses' | 'media_analyses' | 'chats' | 'satires'> = {
-    ANALYSES: 'analyses',
-    MEDIA: 'media_analyses',
-    CHATS: 'chats',
-    SATIRES: 'satires',
-};
-
-const formatBytes = (bytes: number): string => {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${['B', 'KB', 'MB', 'GB'][i]}`;
-};
-
-const isMobileViewport = (): boolean =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
-
-const getRecordSummary = (record: StoredAnalysis | StoredMediaAnalysis): string | null => {
-    const { data } = record;
-    if (!data || typeof data !== 'object') return null;
-    if ('fullDescription' in data && data.fullDescription) return data.fullDescription;
-    if ('plotSummary' in data && data.plotSummary) return data.plotSummary;
-    return null;
-};
+import {
+  type VaultTab as Tab,
+  type VaultRecord as DatabaseRecord,
+  VAULT_STORE_MAP as STORE_NAME_MAP,
+  formatVaultBytes as formatBytes,
+  getNextVaultTab,
+  isMobileVaultViewport as isMobileViewport,
+  parseVaultRecordUpdate,
+} from '../utils/vaultRecords';
+import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
 
 // --- 1. LOGIC HOOK ---
 
@@ -158,13 +119,12 @@ const useVaultLogic = () => {
 
     const handleSaveEdit = async () => {
         if (!selectedId) return;
+        const updatedItem = parseVaultRecordUpdate(editedContent, selectedId);
+        if (!updatedItem) {
+            showToast(t('vault.invalidJsonToast'), 'error');
+            return;
+        }
         try {
-            const parsed: unknown = JSON.parse(editedContent);
-            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                showToast(t('vault.invalidJsonToast'), 'error');
-                return;
-            }
-            const updatedItem = { ...(parsed as Record<string, unknown>), id: selectedId } as DatabaseRecord;
             await dbService.put(STORE_NAME_MAP[activeTab], updatedItem);
             setEditMode(false);
             showToast(t('vault.savedToast'), 'success');
@@ -351,55 +311,17 @@ const HoloGrid: React.FC = () => {
                     <EmptyState title={t('vault.empty')} description={t('vault.emptyDesc')} icon={HardDrive} />
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {data.map((item, idx) => {
-                            const isSelected = selectedId === item.id;
-                            const isChecked = selectedIds.has(item.id);
-                            const title = item.title || t('vault.untitled');
-                            return (
-                                <div 
-                                    key={item.id}
-                                    className={`
-                                        group relative rounded-lg border transition-all duration-200 overflow-hidden
-                                        ${isSelected 
-                                            ? 'bg-accent-cyan/10 border-accent-cyan shadow-[0_0_15px_rgba(6,182,212,0.2)]' 
-                                            : 'bg-slate-900/40 border-slate-800 hover:border-slate-600 hover:bg-slate-900/80'}
-                                    `}
-                                    style={{ animationDelay: `${idx * 20}ms` }}
-                                >
-                                    <button
-                                        type="button"
-                                        onClick={(e) => handleSelect(item.id, false, e.currentTarget)}
-                                        aria-current={isSelected ? 'true' : undefined}
-                                        className="w-full p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
-                                    >
-                                        <div className="flex justify-between items-start mb-2 pr-8">
-                                            <span className={`p-1.5 rounded-md ${isSelected ? 'bg-accent-cyan text-slate-900' : 'bg-slate-950 text-slate-400 group-hover:text-white'}`}>
-                                                <FileText size={14} aria-hidden="true" />
-                                            </span>
-                                        </div>
-                                        <span className="block text-xs font-bold text-slate-200 truncate mb-1 font-mono group-hover:text-accent-cyan transition-colors">
-                                            <ScrambleText text={title} active={isSelected} alphabet={BINARY} step={0.5} intervalMs={30} startEmpty={false} />
-                                        </span>
-                                        <div className="flex justify-between items-end mt-2 pt-2 border-t border-slate-800/50">
-                                            <span className="text-[9px] text-slate-400 font-mono truncate max-w-[80px]">{item.id}</span>
-                                            <span className="text-[9px] text-slate-400 font-mono flex items-center gap-1">
-                                                <Clock size={8} aria-hidden="true" /> {new Date(item.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                                            </span>
-                                        </div>
-                                    </button>
-                                    <button 
-                                        type="button"
-                                        aria-pressed={isChecked}
-                                        aria-label={t('vault.toggleSelect', { title })}
-                                        onClick={() => handleSelect(item.id, true)}
-                                        className={`absolute top-3 right-3 p-1.5 rounded outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan hover:text-accent-cyan transition-colors ${isChecked ? 'text-accent-cyan' : 'text-slate-400'}`}
-                                    >
-                                        {isChecked ? <CheckSquare size={16} aria-hidden="true" /> : <Square size={16} aria-hidden="true" />}
-                                    </button>
-                                    {isSelected && <div aria-hidden="true" className="absolute inset-0 bg-accent-cyan/5 animate-pulse motion-reduce:animate-none pointer-events-none" />}
-                                </div>
-                            );
-                        })}
+                        {data.map((item, idx) => (
+                            <VaultRecordCard
+                                key={item.id}
+                                item={item}
+                                idx={idx}
+                                isSelected={selectedId === item.id}
+                                isChecked={selectedIds.has(item.id)}
+                                onSelect={(id, trigger) => handleSelect(id, false, trigger)}
+                                onToggle={(id) => handleSelect(id, true)}
+                            />
+                        ))}
                     </div>
                 )}
             </div>
@@ -410,52 +332,6 @@ const HoloGrid: React.FC = () => {
 };
 
 // Right Panel: Deep Inspector
-const RecordPreview: React.FC<{ record: DatabaseRecord }> = ({ record }) => {
-    const { t } = useTranslation();
-    if ('messages' in record) {
-        return (
-            <div className="space-y-4">
-                <Badge label={t('vault.chatLog')} className="bg-green-500/10 text-green-400 border-green-500/30" />
-                {record.messages.map((m, i) => (
-                    <div key={i} className={`p-3 rounded-lg text-xs ${m.role === 'user' ? 'bg-slate-800 ml-8 border border-slate-700' : 'bg-slate-900 mr-8 border border-slate-800'}`}>
-                        <div className="font-bold text-[9px] mb-1 opacity-50 uppercase">{m.role}</div>
-                        <div className="text-slate-300 whitespace-pre-wrap">{m.text}</div>
-                    </div>
-                ))}
-            </div>
-        );
-    }
-    if ('content' in record) {
-        return (
-            <div className="bg-[#f4f4f5] text-black p-6 font-serif shadow-xl rounded-sm">
-                <div className="inline-block mb-3 bg-black text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest">
-                    {t('satire.ui.fictionalStamp')}
-                </div>
-                <h2 className="font-black text-xl mb-4 uppercase border-b-2 border-black pb-2">{record.title}</h2>
-                <div className="text-sm leading-relaxed whitespace-pre-wrap">{record.content}</div>
-            </div>
-        );
-    }
-    const summary = getRecordSummary(record);
-    return (
-        <div className="space-y-4">
-            <div className="bg-slate-950 border border-slate-800 p-4 rounded-lg">
-                <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                    <Cpu size={12} aria-hidden="true" /> {t('vault.metadata')}
-                </h4>
-                <div className="grid grid-cols-2 gap-4">
-                    <div><div className="text-[9px] text-slate-400">ID</div><div className="text-xs font-mono text-slate-300">{record.id}</div></div>
-                    <div><div className="text-[9px] text-slate-400">{t('vault.size')}</div><div className="text-xs font-mono text-slate-300">{JSON.stringify(record).length} B</div></div>
-                </div>
-            </div>
-            {summary && (
-                <div className="bg-slate-950/50 border border-slate-800/50 p-4 rounded-lg">
-                    <div className="text-xs text-slate-300 leading-relaxed font-sans whitespace-pre-wrap">{summary}</div>
-                </div>
-            )}
-        </div>
-    );
-};
 
 const DeepInspector: React.FC = () => {
     const { t } = useTranslation();

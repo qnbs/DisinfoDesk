@@ -1,12 +1,6 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import { Theory, Language, AppError, SatireOptions, AIProvider } from '../../types';
-import { sanitizeAIOutput } from '../../services/aiGuardService';
-import {
-  analyzeTheoryRouted,
-  generateSatireRouted,
-  generateTheoryImageRouted,
-  type AIRequestConfig,
-} from '../../services/aiOrchestrationService';
+import { Theory, Language, AppError, SatireOptions, AIProvider, TheoryDetail } from '../../types';
+import type { AIRequestConfig } from '../../services/aiOrchestrationService';
 
 export const TAGS = {
   ANALYSIS: 'Analysis' as const,
@@ -25,13 +19,19 @@ export interface AnalyzeTheoryArgs {
   forceRefresh?: boolean;
 }
 
-function sanitizeTheoryDetail(data: Awaited<ReturnType<typeof analyzeTheoryRouted>>) {
+const loadAiRuntime = () =>
+  Promise.all([
+    import('../../services/aiOrchestrationService'),
+    import('../../services/aiGuardService'),
+  ]);
+
+function sanitizeTheoryDetail(data: TheoryDetail, sanitize: (text: string) => string): TheoryDetail {
   return {
     ...data,
-    fullDescription: sanitizeAIOutput(data.fullDescription || ''),
-    originStory: sanitizeAIOutput(data.originStory || ''),
-    debunking: sanitizeAIOutput(data.debunking || ''),
-    scientificConsensus: sanitizeAIOutput(data.scientificConsensus || ''),
+    fullDescription: sanitize(data.fullDescription || ''),
+    originStory: sanitize(data.originStory || ''),
+    debunking: sanitize(data.debunking || ''),
+    scientificConsensus: sanitize(data.scientificConsensus || ''),
   };
 }
 
@@ -62,12 +62,13 @@ export const aiApi = createApi({
     analyzeTheory: builder.query({
       queryFn: async (args: AnalyzeTheoryArgs) => {
         try {
+          const [{ analyzeTheoryRouted }, { sanitizeAIOutput }] = await loadAiRuntime();
           const data = await analyzeTheoryRouted(
             args.theory,
             args.language,
             toOrchestrationConfig(args)
           );
-          return { data: sanitizeTheoryDetail(data) };
+          return { data: sanitizeTheoryDetail(data, sanitizeAIOutput) };
         } catch (error) {
           return mapAiError(error);
         }
@@ -90,6 +91,7 @@ export const aiApi = createApi({
         config: AIRequestConfig;
       }) => {
         try {
+          const { generateTheoryImageRouted } = await import('../../services/aiOrchestrationService');
           const data = await generateTheoryImageRouted(theory, language, config);
           return { data };
         } catch (error) {
@@ -112,6 +114,7 @@ export const aiApi = createApi({
         config: AIRequestConfig;
       }) => {
         try {
+          const [{ generateSatireRouted }, { sanitizeAIOutput }] = await loadAiRuntime();
           const data = await generateSatireRouted(language, options, config);
           return {
             data: {

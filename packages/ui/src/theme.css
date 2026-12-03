@@ -44,6 +44,9 @@
 
   /* ── Backdrop Blur ── */
   --blur-xs: 2px;
+  --blur-sm: 4px;
+  --blur-lg: 24px;
+  --blur-xl: 40px;
   --blur-3xl: 64px;
 
   /* ── Animations ── */

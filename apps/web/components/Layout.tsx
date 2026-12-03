@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, X } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
 import { LAST_SEEN_VERSION_KEY } from '../config/storageNames';
@@ -14,10 +14,11 @@ import { useInstallPrompt, useMenu, useOnline, useSearchShortcut } from './layou
 import { MobileHeader, MobileNavigation } from './layout/MobileBars';
 import { MobileNavSheet } from './layout/MobileNavSheet';
 import { Sidebar } from './layout/Sidebar';
-import { OmniSearch } from './OmniSearch';
 import { OnboardingTour } from './OnboardingTour';
 import { cn } from './ui/Common';
-import { WhatsNewModal } from './ui/WhatsNewModal';
+
+const OmniSearch = React.lazy(() => import('./OmniSearch').then((m) => ({ default: m.OmniSearch })));
+const WhatsNewModal = React.lazy(() => import('./ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal })));
 
 /** The address holds the route after the #, so following the link would leave the page. */
 const SkipLink: React.FC<{ target: React.RefObject<HTMLElement | null> }> = ({ target }) => {
@@ -64,21 +65,115 @@ const Loading: React.FC = () => {
   );
 };
 
+/** Isolates a lazy shell modal so a failed chunk never replaces the active route. */
+class ModalChunkBoundary extends React.Component<
+  { resetKey: string | boolean; onError?: () => void; children: React.ReactNode },
+  { hasError: boolean; prevResetKey: string | boolean }
+> {
+  override state = { hasError: false, prevResetKey: this.props.resetKey };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  static getDerivedStateFromProps(
+    props: { resetKey: string | boolean },
+    state: { hasError: boolean; prevResetKey: string | boolean },
+  ) {
+    if (props.resetKey !== state.prevResetKey) {
+      return { hasError: false, prevResetKey: props.resetKey };
+    }
+    return null;
+  }
+
+  override componentDidCatch() {
+    this.props.onError?.();
+  }
+
+  override render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
+const SearchLoadingFallback: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/60 pt-24 backdrop-blur-xs"
+    >
+      <div className="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-900/95 px-4 py-3 font-mono text-xs tracking-wider text-slate-200 uppercase shadow-2xl">
+        <span aria-hidden="true" className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-600 border-t-accent-cyan" />
+        <span>{t('common.loading')}</span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('common.close')}
+          className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const SearchOverlay: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
+  const closeSearch = useCallback(() => dispatch(setSearchOpen(false)), [dispatch]);
+
+  if (!isSearchOpen) return null;
+
+  return (
+    <ModalChunkBoundary resetKey={isSearchOpen} onError={closeSearch}>
+      <Suspense fallback={<SearchLoadingFallback onClose={closeSearch} />}>
+        <OmniSearch isOpen={isSearchOpen} onClose={closeSearch} />
+      </Suspense>
+    </ModalChunkBoundary>
+  );
+};
+
 /** What is new, once per version and only after consent. */
 const News: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isOpen } = useAppSelector((state) => state.ui.updateModal);
   const hasSeenOnboarding = useAppSelector((state) => state.settings.config.hasSeenOnboarding);
+  const closeModal = useCallback(() => dispatch(hideUpdateModal()), [dispatch]);
 
   useEffect(() => {
     if (hasSeenOnboarding && readItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) dispatch(showUpdateModal());
   }, [dispatch, hasSeenOnboarding]);
 
+  if (!isOpen) return null;
+
   const dismiss = () => {
     writeItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
     dispatch(dismissUpdateModal(APP_VERSION));
   };
-  return <WhatsNewModal isOpen={isOpen} onClose={() => dispatch(hideUpdateModal())} onDismiss={dismiss} />;
+  return (
+    <ModalChunkBoundary resetKey={isOpen} onError={closeModal}>
+      <Suspense fallback={null}>
+        <WhatsNewModal isOpen={isOpen} onClose={closeModal} onDismiss={dismiss} />
+      </Suspense>
+    </ModalChunkBoundary>
+  );
 };
 
 /** Bars, menu and the page. Nothing here records which pages are visited. */
@@ -90,7 +185,6 @@ export const Layout: React.FC = () => {
   const menu = useMenu(pathname);
   const { close: closeMenu } = menu;
   const install = useInstallPrompt();
-  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
   const reducedMotion = useAppSelector((state) => state.settings.config.reducedMotion);
   // The search lies above the menu; two things that Escape closes must not be open at once.
   const openSearch = useCallback(() => {
@@ -115,7 +209,7 @@ export const Layout: React.FC = () => {
       <Ambience />
       <SkipLink target={main} />
       <OnboardingTour />
-      <OmniSearch isOpen={isSearchOpen} onClose={() => dispatch(setSearchOpen(false))} />
+      <SearchOverlay />
       <News />
       <MobileHeader onSearch={openSearch} inert={menu.isOpen} />
       <Sidebar onNavigate={afterNavigation} onInstall={install} />

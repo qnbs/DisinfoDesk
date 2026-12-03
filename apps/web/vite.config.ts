@@ -73,6 +73,7 @@ export default defineConfig(({ mode }) => {
         license: { fileName: 'licenses/THIRD-PARTY-JAVASCRIPT.txt' },
         emptyOutDir: true,
         target: 'es2020',
+        cssTarget: ['chrome111', 'safari16.4', 'firefox128'],
         minify: true,
         sourcemap: false,
         cssCodeSplit: true,

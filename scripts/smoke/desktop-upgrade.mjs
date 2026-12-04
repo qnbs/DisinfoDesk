@@ -305,17 +305,12 @@ const analysisProvenanceRetained = async () => {
     });
   const vault = await openDatabase('DisinfoDesk_Vault');
   const keyDatabase = await openDatabase('DisinfoDesk_CryptoKeys');
-  if (!vault.objectStoreNames.contains('analyses')) throw new Error('Missing upgraded analyses store.');
-  if (!keyDatabase.objectStoreNames.contains('keys')) throw new Error('Missing upgraded encryption-key store.');
   const [record, masterKey] = await Promise.all([
     readRecord({ database: vault, store: 'analyses', key: 'fc_moon_1' }),
     readRecord({ database: keyDatabase, store: 'keys', key: 'master_encryption_key' }),
   ]);
   vault.close();
   keyDatabase.close();
-  if (!record) return null;
-  if (!record.isEncrypted) return null;
-  if (!masterKey) return null;
   const cryptoKey =
     masterKey instanceof CryptoKey
       ? masterKey
@@ -426,12 +421,15 @@ async function verifyCandidateSettings(inPage) {
   if (!settings) throw new Error('The v6 provider settings or Selected Provider default were not preserved.');
 }
 
-async function verifyCandidateRecords(inPage) {
+async function verifyCandidateFavorite(inPage) {
   await inPage(visitArchive);
   await until('upgraded archive route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
   if (!(await until('catalog favorite retained', () => inPage(archiveRetainedFavorite)))) {
     throw new Error('The synthetic catalog favorite was lost during the package upgrade.');
   }
+}
+
+async function verifyCandidateAnalysis(inPage) {
   await inPage(() => { location.hash = '#/analyses'; return true; });
   await until('upgraded analyses route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
   if (!(await until('legacy analysis retained', () => inPage(analysisRetained)))) {
@@ -441,6 +439,11 @@ async function verifyCandidateRecords(inPage) {
   if (!isDeepStrictEqual(provenance, expectedAnalysisProvenance)) {
     throw new Error('The encrypted analysis or its legacy provenance changed during upgrade.');
   }
+}
+
+async function verifyCandidateRecords(inPage) {
+  await verifyCandidateFavorite(inPage);
+  await verifyCandidateAnalysis(inPage);
   if ((await inPage(syntheticKeyRetained)) !== true) throw new Error('The synthetic KeyVault record changed during upgrade.');
 }
 

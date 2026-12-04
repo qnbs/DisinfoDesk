@@ -41,6 +41,7 @@ Or run the combined local CI parity check (lint, typecheck, coverage, both web b
 
 - Check current CPU and memory pressure before expensive local suites. On constrained hosts, run one resource-intensive command at a time and keep it in the foreground.
 - Prefer focused local checks; use hosted GitHub Actions for full E2E, coverage, build, and native-platform matrices when local resources are constrained. Never kill unrelated processes or weaken/skip checks to work around pressure.
+- When `cs` is installed, run targeted CodeScene checks before editing production code and after substantive changes; use a bounded, file-scoped delta check before commit/push and review remediation. Report timeouts as incomplete. Local analysis complements, but never replaces, the required remote CodeScene gate.
 - For every PR, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and [the PR template](.github/PULL_REQUEST_TEMPLATE.md). Qualify the exact head SHA, inspect every review surface, and recheck after each push.
 
 E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.

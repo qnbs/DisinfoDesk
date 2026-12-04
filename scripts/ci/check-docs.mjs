@@ -23,41 +23,12 @@ const REQUIRED_PR_TEMPLATE_SECTIONS = [
 
 /** @param {string} template @returns {Set<string>} */
 function visibleTemplateHeadings(template) {
-  const headings = new Set();
-  let inHtmlComment = false;
-  for (const line of template.split(/\r?\n/)) {
-    let remaining = line;
-    let visibleLine = '';
-    while (remaining.length > 0) {
-      if (inHtmlComment) {
-        const commentEnd = remaining.indexOf('-->');
-        if (commentEnd < 0) {
-          remaining = '';
-          continue;
-        }
-        inHtmlComment = false;
-        remaining = remaining.slice(commentEnd + 3);
-        continue;
-      }
-
-      const commentStart = remaining.indexOf('<!--');
-      if (commentStart < 0) {
-        visibleLine += remaining;
-        remaining = '';
-        continue;
-      }
-      visibleLine += remaining.slice(0, commentStart);
-      const commentEnd = remaining.indexOf('-->', commentStart + 4);
-      if (commentEnd < 0) {
-        inHtmlComment = true;
-        remaining = '';
-        continue;
-      }
-      remaining = remaining.slice(commentEnd + 3);
-    }
-    headings.add(visibleLine.trim());
-  }
-  return headings;
+  return new Set(
+    template
+      .replace(/<!--[\s\S]*?(?:-->|$)/g, (comment) => comment.replace(/[^\r\n]/g, ''))
+      .split(/\r?\n/)
+      .map((line) => line.trim()),
+  );
 }
 
 /** @param {string} template @returns {string[]} */

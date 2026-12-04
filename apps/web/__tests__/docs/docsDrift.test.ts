@@ -18,6 +18,7 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
     if (!latestRelease) throw new Error('CHANGELOG.md has no stable release entry');
     const [, version, date] = latestRelease;
     const readme = readFileSync(join(REPO_ROOT, 'README.md'), 'utf8');
+    const citation = readFileSync(join(REPO_ROOT, 'CITATION.cff'), 'utf8');
     const english = JSON.parse(readFileSync(join(REPO_ROOT, 'apps/web/locales/en/whatsNew.json'), 'utf8'));
     const german = JSON.parse(readFileSync(join(REPO_ROOT, 'apps/web/locales/de/whatsNew.json'), 'utf8'));
 
@@ -25,6 +26,8 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
     expect(readme).toContain('https://github.com/qnbs/DisinfoDesk/releases/latest');
     expect(readme).toContain(`/releases/tag/v${version}`);
     expect(readme).not.toMatch(/pre-release preview|currently marked \*Latest\*/i);
+    expect(citation).toContain(`version: "${version}"`);
+    expect(citation).toContain(`date-released: "${date}"`);
     const releaseAssets = [
       'DisinfoDesk_' + version + '_amd64.deb',
       'DisinfoDesk_' + version + '_amd64.AppImage',

@@ -366,11 +366,19 @@ Local analysis is targeted supporting evidence; the remote CodeScene pull-reques
 | Lint (0 warnings), app and test typechecks, unit tests with coverage thresholds, production and root-path builds, offline checks, bundle budgets and Lighthouse budgets | [`ci-cd.yml`](.github/workflows/ci-cd.yml) on pull requests targeting `main` and pushes to `main` |
 | Playwright end-to-end tests on Chromium. Automated axe scans cover the dashboard, Settings and Archive main content with WCAG 2 A/AA and 2.1 A/AA rules; this is targeted automated coverage, not an accessibility certification. | [`e2e.yml`](.github/workflows/e2e.yml) |
 | CodeQL analysis for TypeScript, Rust and workflow code | [GitHub default code scanning](https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql) |
-| Coverage and test analytics | [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk), informational; the Vitest thresholds remain the gate |
+| Unit coverage and test analytics | [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk); project and patch statuses are informational, while Vitest thresholds remain the gate |
 | Review-time Code Health | Required remote CodeScene pull-request analysis; locally installed `cs` can run targeted checks and branch deltas. [Example review disposition](https://github.com/qnbs/DisinfoDesk/pull/413#issuecomment-7357734176) |
 | Selected route screenshots at desktop, laptop and mobile sizes in English and German, plus motion and reduced-motion recordings | [`visual-snapshots.yml`](.github/workflows/visual-snapshots.yml) |
 | Manual desktop qualification: Linux x64 DEB install/start, AppImage launch and rc.2 upgrade; Windows x64 NSIS install/start; macOS ARM64 and Intel DMG mount/start | [`tauri.yml`](.github/workflows/tauri.yml) |
 | Main deployment of Pages and multi-architecture GHCR after CI, E2E and Tauri smoke pass | [`ci-cd.yml`](.github/workflows/ci-cd.yml) |
+
+Codecov's `unit` flag reports V8 LCOV for selected modules under `apps/web/services`, `store`, `utils`, `i18n` and
+`config`. The configured scope excludes UI component modules, catalog data, locale JSON, type declarations, tool
+configuration files (`*.config.*`), E2E code, and the listed Gemini/Chrome provider and API/store integration layers in
+[`vitest.config.ts`](apps/web/vitest.config.ts). The badge is not whole-application, browser or native coverage;
+Playwright and desktop checks run separately, and Codecov's JUnit test analytics does not add to the coverage
+percentage. Bundle size is checked separately by the CI budget; `pnpm run build:analyze` creates a local visualizer
+report, and no Codecov bundle report is configured.
 
 The manual desktop workflow builds and smoke-tests all four platform variants without publishing. A version tag runs
 the release builds and prepares a draft for integrity review before publication. Stable desktop packages are

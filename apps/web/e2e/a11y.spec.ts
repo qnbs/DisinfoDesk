@@ -7,11 +7,11 @@ test.beforeEach(async ({ page }) => {
   await mockAiProviderRoutes(page);
 });
 
-/** WCAG 2.x violations axe can detect — scoped to main shell to avoid flaky third-party overlays. */
+/** Automated WCAG 2.x checks are scoped to route content; manual conformance review remains separate. */
 async function expectNoA11yViolations(page: Page, selector = '#main-content'): Promise<void> {
   const results = await new AxeBuilder({ page })
     .include(selector)
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
 
   if (results.violations.length > 0) {
@@ -22,26 +22,64 @@ async function expectNoA11yViolations(page: Page, selector = '#main-content'): P
   }
 }
 
+type Language = 'de' | 'en';
+
+const primaryRoutes = [
+  { name: 'dashboard', path: '/' },
+  { name: 'theory archive', path: '/#/archive' },
+  { name: 'media culture', path: '/#/media' },
+  { name: 'author library', path: '/#/authors' },
+  { name: 'dangerous narratives', path: '/#/dangerous' },
+  { name: 'virality simulator', path: '/#/virality' },
+  { name: 'chat', path: '/#/chat' },
+  { name: 'generator', path: '/#/satire' },
+  { name: 'vault', path: '/#/database' },
+  { name: 'settings', path: '/#/settings' },
+  { name: 'help', path: '/#/help' },
+  { name: 'saved analyses', path: '/#/analyses' },
+  { name: 'fact check', path: '/#/factcheck' },
+  { name: 'privacy', path: '/#/privacy' },
+] as const;
+
+const languages: readonly Language[] = ['de', 'en'];
+const viewports = [
+  { name: 'desktop', width: 1280, height: 900 },
+  { name: '320px mobile', width: 320, height: 800 },
+] as const;
+const languageViewports = languages.flatMap((language) =>
+  viewports.map((viewport) => ({ language, viewport })),
+);
+const accessibilityCases = primaryRoutes.flatMap((route) =>
+  languageViewports.map(({ language, viewport }) => ({ route, language, viewport })),
+);
+
+async function dismissOnboardingInLanguage(page: Page, language: Language): Promise<void> {
+  await page.locator('.cursor-wait').waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
+
+  const dialog = page.locator('[role="dialog"]');
+  await dialog.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
+  if (await dialog.isVisible()) {
+    await dialog.locator(`button[lang="${language}"]`).click();
+  }
+
+  await dismissOnboarding(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', language);
+}
+
 test.describe('Accessibility (axe-core)', () => {
-  test('dashboard main content has no critical WCAG violations', async ({ page }) => {
-    await page.goto('/');
-    await dismissOnboarding(page);
-    await expect(page.locator('#main-content')).toBeVisible();
-    await expectNoA11yViolations(page);
-  });
+  for (const { route, language, viewport } of accessibilityCases) {
+    test(`${route.name} has no axe-detected WCAG 2.2 A/AA violations (${language}, ${viewport.name})`, async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto(route.path);
+      await dismissOnboardingInLanguage(page, language);
 
-  test('settings page main content has no critical WCAG violations', async ({ page }) => {
-    await page.goto('/#/settings');
-    await dismissOnboarding(page);
-    await expect(page.locator('#main-content')).toBeVisible({ timeout: 10000 });
-    await expectNoA11yViolations(page);
-  });
+      const mainContent = page.locator('#main-content');
+      await expect(mainContent).toBeVisible();
+      await expectNoA11yViolations(page);
 
-  test('archive page main content has no critical WCAG violations', async ({ page }) => {
-    await page.goto('/#/archive');
-    await dismissOnboarding(page);
-    await expect(page.locator('#main-content')).toBeVisible({ timeout: 10000 });
-    await page.waitForTimeout(800);
-    await expectNoA11yViolations(page);
-  });
+      if (viewport.width === 320) {
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      }
+    });
+  }
 });

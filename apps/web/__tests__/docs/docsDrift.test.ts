@@ -12,7 +12,7 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
     expect(collectDocsDrift(REPO_ROOT)).toEqual([]);
   });
 
-  it('detects seeded provider, namespace, and budget mismatches', () => {
+  it('detects seeded docs drift and non-visible PR headings', () => {
     const scratch = mkdtempSync(join(tmpdir(), 'disinfodesk-docs-drift-'));
     try {
       for (const rel of [
@@ -46,16 +46,24 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
 
       writeFileSync(join(scratch, 'CLAUDE.md'), `${readFileSync(join(scratch, 'CLAUDE.md'), 'utf8')}\npackages/ai-core\n`);
       const templatePath = join(scratch, '.github/PULL_REQUEST_TEMPLATE.md');
+      const originalTemplate = readFileSync(templatePath, 'utf8');
       writeFileSync(
         templatePath,
-        readFileSync(templatePath, 'utf8').replace('## Review Disposition', '<!--\n## Review Disposition\n-->'),
+        originalTemplate.replace('## Review Disposition', '<!--\n## Review Disposition\n-->'),
       );
 
-      const errors = collectDocsDrift(scratch);
-      expect(errors.some((e: string) => e.includes('packages/ai-core'))).toBe(true);
-      expect(errors.some((e: string) => e.includes('Budget drift for resource "script"'))).toBe(true);
-      expect(errors.some((e: string) => e.includes('Missing or disabled Lighthouse assertion for timing "first-contentful-paint"'))).toBe(true);
-      expect(errors.some((e: string) => e.includes('.github/PULL_REQUEST_TEMPLATE.md missing required section "## Review Disposition"'))).toBe(true);
+      const commentErrors = collectDocsDrift(scratch);
+      expect(commentErrors.some((e: string) => e.includes('packages/ai-core'))).toBe(true);
+      expect(commentErrors.some((e: string) => e.includes('Budget drift for resource "script"'))).toBe(true);
+      expect(commentErrors.some((e: string) => e.includes('Missing or disabled Lighthouse assertion for timing "first-contentful-paint"'))).toBe(true);
+      expect(commentErrors.some((e: string) => e.includes('.github/PULL_REQUEST_TEMPLATE.md missing required section "## Review Disposition"'))).toBe(true);
+
+      writeFileSync(
+        templatePath,
+        originalTemplate.replace('## Review Disposition', '```md\n## Review Disposition\n```'),
+      );
+      const fencedErrors = collectDocsDrift(scratch);
+      expect(fencedErrors.some((e: string) => e.includes('.github/PULL_REQUEST_TEMPLATE.md missing required section "## Review Disposition"'))).toBe(true);
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }

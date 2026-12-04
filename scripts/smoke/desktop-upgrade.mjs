@@ -256,27 +256,6 @@ const selectOllama = () => {
   return true;
 };
 
-const rootSettingsContainOllamaSelection = () =>
-  new Promise((resolve) => {
-    const request = indexedDB.open('DisinfoDesk_Vault');
-    request.onerror = () => resolve(false);
-    request.onsuccess = () => {
-      const db = request.result;
-      const read = db.transaction('app_state').objectStore('app_state').get('persist:root_settings');
-      read.onerror = () => resolve(false);
-      read.onsuccess = () => {
-        db.close();
-        try {
-          const persisted = JSON.parse(read.result?.value ?? 'null');
-          const settings = JSON.parse(persisted?.config ?? 'null');
-          resolve(settings?.aiProvider === 'ollama' && settings?.ollamaEndpoint === 'http://localhost:11434');
-        } catch {
-          resolve(false);
-        }
-      };
-    };
-  });
-
 const migratedSettings = () => {
   const provider = [...document.querySelectorAll('button')].find((button) => /ollama \(local\)/i.test(button.textContent ?? ''));
   const selectedMode = [...document.querySelectorAll('button[aria-pressed="true"]')].find((button) =>
@@ -284,7 +263,7 @@ const migratedSettings = () => {
   );
   const endpoint = document.querySelector('input[type="url"]')?.value ?? null;
   return {
-    providerActive: Boolean(provider && (provider.getAttribute('aria-pressed') === 'true' || endpoint)),
+    providerActive: Boolean(provider?.classList.contains('border-green-400/60')),
     endpoint,
     selectedMode: Boolean(selectedMode),
   };
@@ -383,11 +362,10 @@ async function selectPreviousOllamaSettings(inPage) {
   await until('previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
   if (!(await inPage(selectIntelligence))) throw new Error('The previous release has no Intelligence tab.');
   if (!(await inPage(selectOllama))) throw new Error('Could not select Ollama in the previous release settings.');
-  await until('previous release Ollama selection stored', () => inPage(rootSettingsContainOllamaSelection));
-  const settings = await inPage(migratedSettings);
-  if (settings.endpoint !== 'http://localhost:11434') {
-    throw new Error(`The previous release did not persist the selected Ollama endpoint: ${settings.endpoint}`);
-  }
+  await until('previous release Ollama selection applied', async () => {
+    const settings = await inPage(migratedSettings);
+    return settings.providerActive && settings.endpoint === 'http://localhost:11434' ? settings : false;
+  });
 }
 
 async function createPreviousFavorite(inPage) {
@@ -410,11 +388,11 @@ async function verifyPreviousSettingsAfterRestart(inPage) {
   await inPage(openSettings);
   await until('reloaded previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
   if (!(await inPage(selectIntelligence))) throw new Error('The previous release lost its Intelligence settings tab.');
-  const endpoint = await until('previous release Ollama setting persisted after restart', async () => {
+  const settings = await until('previous release Ollama setting persisted after restart', async () => {
     const settings = await inPage(migratedSettings);
-    return settings.endpoint === 'http://localhost:11434' ? settings.endpoint : false;
+    return settings.providerActive && settings.endpoint === 'http://localhost:11434' ? settings : false;
   });
-  if (!endpoint) throw new Error('The selected Ollama endpoint did not persist across the old app restart.');
+  if (!settings) throw new Error('The selected Ollama provider and endpoint did not persist across the old app restart.');
 }
 
 async function verifyCandidateSettings(inPage) {

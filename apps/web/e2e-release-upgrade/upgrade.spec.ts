@@ -47,11 +47,22 @@ async function handleUpgradeRequest(
     previousBundle: PreviousBundle;
     servingOldBundle: boolean;
     externalRequests: Array<{ origin: string; resourceType: string }>;
+    blockedOllamaDiscoveryRequests: string[];
   },
 ) {
   const url = new URL(route.request().url());
   if (url.origin !== options.base.origin) {
-    options.externalRequests.push({ origin: url.origin, resourceType: route.request().resourceType() });
+    const request = route.request();
+    const isOllamaDiscovery =
+      url.origin === 'http://localhost:11434' &&
+      url.pathname === '/api/tags' &&
+      request.method() === 'GET' &&
+      request.resourceType() === 'fetch';
+    if (isOllamaDiscovery) {
+      options.blockedOllamaDiscoveryRequests.push(`${url.origin}${url.pathname}`);
+    } else {
+      options.externalRequests.push({ origin: url.origin, resourceType: request.resourceType() });
+    }
     await route.abort();
     return;
   }
@@ -70,6 +81,7 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
     previousBundle,
     servingOldBundle: true,
     externalRequests: [] as Array<{ origin: string; resourceType: string }>,
+    blockedOllamaDiscoveryRequests: [] as string[],
   };
 
   await access(resolve(previousBundle.root, 'index.html'));
@@ -77,6 +89,7 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
 
   return {
     externalRequests: state.externalRequests,
+    blockedOllamaDiscoveryRequests: state.blockedOllamaDiscoveryRequests,
     useCandidate: async () => {
       state.servingOldBundle = false;
       await page.close();
@@ -263,12 +276,15 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   await dismissOnboarding(page);
   await page.goto(`${baseURL}#/settings`);
   await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
-  await page.getByRole('button', { name: /Ollama \(Local\)/ }).click();
+  const previousOllama = page.getByRole('button', { name: /Ollama \(Local\)/ });
+  await previousOllama.click();
+  await expect(previousOllama).toHaveClass(/border-green-400\/60/);
   await expect(page.locator('input[type="url"]')).toHaveValue(/localhost:11434/);
   await waitForAppState(page, 'persist:root_settings');
   await page.reload();
   await page.goto(`${baseURL}#/settings`);
   await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
+  await expect(page.getByRole('button', { name: /Ollama \(Local\)/ })).toHaveClass(/border-green-400\/60/);
   await expect(page.locator('input[type="url"]')).toHaveValue('http://localhost:11434');
 
   await page.goto(`${baseURL}#/archive`);
@@ -287,12 +303,14 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
 
   const ollama = upgraded.getByRole('button', { name: /Ollama \(Local\)/ });
   await expect(ollama).toBeVisible();
+  await expect(ollama).toHaveClass(/border-green-400\/60/);
   await expect(upgraded.locator('input[type="url"]')).toHaveValue('http://localhost:11434');
   const selectedProvider = upgraded.getByRole('button', { name: /Selected Provider|Gewählter Anbieter/ });
   await expect(selectedProvider).toHaveAttribute('aria-pressed', 'true');
 
   await upgraded.reload();
   await upgraded.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
+  await expect(upgraded.getByRole('button', { name: /Ollama \(Local\)/ })).toHaveClass(/border-green-400\/60/);
   await expect(upgraded.locator('input[type="url"]')).toHaveValue('http://localhost:11434');
   await expect(upgraded.getByRole('button', { name: /Selected Provider|Gewählter Anbieter/ })).toHaveAttribute(
     'aria-pressed',
@@ -316,5 +334,6 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   expect(report.metadata).toMatchObject({ provider: 'xai', model: 'synthetic-fixture-model', notes: 'Synthetic upgrade fixture.' });
 
   expect(await readSyntheticKey(upgraded)).toEqual(profile.keyRecord);
-  expect(transition.externalRequests.filter(({ resourceType }) => ['fetch', 'xhr'].includes(resourceType))).toEqual([]);
+  expect(transition.blockedOllamaDiscoveryRequests.length).toBeGreaterThan(0);
+  expect(transition.externalRequests).toEqual([]);
 });

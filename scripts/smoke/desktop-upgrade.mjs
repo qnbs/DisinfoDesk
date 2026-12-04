@@ -5,6 +5,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
+import { URL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { checkFirstStart, until } from './desktop-checks.mjs';
 import { legacyV6Profile as profile } from '../../apps/web/e2e-release-upgrade/legacy-v6-profile.mjs';
@@ -323,7 +324,7 @@ const analysisProvenanceRetained = async () => {
       : await crypto.subtle.importKey('jwk', masterKey, { name: 'AES-GCM' }, false, ['decrypt']);
   const compressed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: record.iv }, cryptoKey, record.cipher);
   const analysis = await new Response(
-    new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip')),
+    new Blob([compressed]).stream().pipeThrough(new globalThis.DecompressionStream('gzip')),
   ).json();
   return {
     id: analysis.id,

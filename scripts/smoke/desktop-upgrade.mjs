@@ -52,11 +52,12 @@ if (installedPackage.status === 0) {
 }
 const driver = spawn('tauri-driver', [], { stdio: 'inherit' });
 
-async function call(method, path, body) {
+async function call(method, path, body, signal) {
   const response = await fetch(`http://127.0.0.1:4444${path}`, {
     method,
     headers: { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
   });
   const { value } = await response.json();
   if (!response.ok) throw new Error(`${method} ${path}: ${value?.error} ${value?.message}`);
@@ -89,11 +90,11 @@ function browserFailureMessage(result) {
 }
 
 async function createSession() {
-  const { sessionId } = await until(
-    'desktop upgrade session',
-    () => call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }),
-    120_000,
-    110_000,
+  const { sessionId } = await call(
+    'POST',
+    '/session',
+    { capabilities: { alwaysMatch: { 'tauri:options': { application } } } },
+    globalThis.AbortSignal.timeout(120_000),
   );
   return sessionId;
 }

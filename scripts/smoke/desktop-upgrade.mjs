@@ -2,9 +2,10 @@
 // Usage: xvfb-run -a node scripts/smoke/desktop-upgrade.mjs <candidate-deb> <previous-deb>
 /* global Blob, CompressionStream, CryptoKey, console, crypto, document, fetch, indexedDB, location, Response, TextDecoder, TextEncoder */
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import process from 'node:process';
+import { isDeepStrictEqual } from 'node:util';
 import { checkFirstStart, until } from './desktop-checks.mjs';
 import { legacyV6Profile as profile } from '../../apps/web/e2e-release-upgrade/legacy-v6-profile.mjs';
 
@@ -16,6 +17,24 @@ const [candidateDebPath, previousDebPath] = args;
 const application = '/usr/bin/disinfodesk';
 const candidateDeb = resolve(candidateDebPath);
 const previousDeb = resolve(previousDebPath);
+const expectedAnalysisProvenance = {
+  id: 'fc_moon_1',
+  title: 'Moon Landing Hoax',
+  notes: 'Synthetic upgrade fixture.',
+  origin: { provider: 'xai', model: 'synthetic-fixture-model', promptVersion: 2, retrieved: false },
+};
+const runnerTemp = process.env.RUNNER_TEMP;
+if (!runnerTemp) throw new Error('RUNNER_TEMP is required to isolate the upgrade profile.');
+const profileHome = mkdtempSync(join(resolve(runnerTemp), 'disinfodesk-upgrade-home-'));
+const profileDirectories = {
+  HOME: profileHome,
+  XDG_CONFIG_HOME: resolve(profileHome, '.config'),
+  XDG_DATA_HOME: resolve(profileHome, '.local/share'),
+  XDG_CACHE_HOME: resolve(profileHome, '.cache'),
+  XDG_STATE_HOME: resolve(profileHome, '.local/state'),
+};
+for (const directory of Object.values(profileDirectories)) mkdirSync(directory, { recursive: true });
+Object.assign(process.env, profileDirectories);
 const packageField = (packagePath, field) =>
   spawnSync('dpkg-deb', ['-f', packagePath, field], { encoding: 'utf8' }).stdout.trim();
 const packageName = packageField(candidateDeb, 'Package');
@@ -267,6 +286,48 @@ const archiveRetainedFavorite = () =>
 
 const analysisRetained = () => document.body.textContent?.includes('Moon Landing Hoax') ?? false;
 
+const analysisProvenanceRetained = async () => {
+  const openDatabase = (name) =>
+    new Promise((resolve, reject) => {
+      const request = indexedDB.open(name);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+  const readRecord = ({ database, store, key }) =>
+    new Promise((resolve, reject) => {
+      const request = database.transaction(store).objectStore(store).get(key);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+  const vault = await openDatabase('DisinfoDesk_Vault');
+  const keyDatabase = await openDatabase('DisinfoDesk_CryptoKeys');
+  if (!vault.objectStoreNames.contains('analyses')) throw new Error('Missing upgraded analyses store.');
+  if (!keyDatabase.objectStoreNames.contains('keys')) throw new Error('Missing upgraded encryption-key store.');
+  const [record, masterKey] = await Promise.all([
+    readRecord({ database: vault, store: 'analyses', key: 'fc_moon_1' }),
+    readRecord({ database: keyDatabase, store: 'keys', key: 'master_encryption_key' }),
+  ]);
+  vault.close();
+  keyDatabase.close();
+  if (!record) return null;
+  if (!record.isEncrypted) return null;
+  if (!masterKey) return null;
+  const cryptoKey =
+    masterKey instanceof CryptoKey
+      ? masterKey
+      : await crypto.subtle.importKey('jwk', masterKey, { name: 'AES-GCM' }, false, ['decrypt']);
+  const compressed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: record.iv }, cryptoKey, record.cipher);
+  const analysis = await new Response(
+    new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip')),
+  ).json();
+  return {
+    id: analysis.id,
+    title: analysis.title,
+    notes: analysis.notes,
+    origin: analysis.data?.origin,
+  };
+};
+
 const syntheticKeyRetained = async () => {
   const records = await new Promise((resolve, reject) => {
     const request = indexedDB.open('DisinfoDesk_KeyVault');
@@ -371,6 +432,10 @@ async function verifyCandidateRecords(inPage) {
   await until('upgraded analyses route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
   if (!(await until('legacy analysis retained', () => inPage(analysisRetained)))) {
     throw new Error('The synthetic legacy analysis was lost during the package upgrade.');
+  }
+  const provenance = await until('legacy analysis provenance retained', () => inPage(analysisProvenanceRetained));
+  if (!isDeepStrictEqual(provenance, expectedAnalysisProvenance)) {
+    throw new Error('The encrypted analysis or its legacy provenance changed during upgrade.');
   }
   if ((await inPage(syntheticKeyRetained)) !== true) throw new Error('The synthetic KeyVault record changed during upgrade.');
 }

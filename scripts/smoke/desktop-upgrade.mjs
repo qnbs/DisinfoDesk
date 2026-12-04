@@ -415,6 +415,11 @@ async function verifyCandidateSettings(inPage) {
   if (!settings) throw new Error('The v6 provider settings or Selected Provider default were not preserved.');
 }
 
+async function verifyCandidateSettingsAfterRestart(inPage) {
+  await until('upgraded app after candidate restart', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  await verifyCandidateSettings(inPage);
+}
+
 async function verifyCandidateFavorite(inPage) {
   await inPage(visitArchive);
   await until('upgraded archive route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
@@ -460,6 +465,7 @@ try {
     throw new Error(`Installed package version ${installedVersion} does not match candidate ${candidateVersion}.`);
   }
   await withSession('upgrade-after', verifyCandidateProfile);
+  await withSession('upgrade-after-reload', verifyCandidateSettingsAfterRestart);
   console.log(`PASS: Linux package ${previousVersion} to ${installedVersion} replaced in place with its synthetic WebKit profile intact (explicit Debian downgrade allowance).`);
 } catch (error) {
   console.error(`FAIL: ${error.message}`);

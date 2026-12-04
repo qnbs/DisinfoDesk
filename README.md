@@ -191,7 +191,8 @@ configuration actions. Follow provider terms and review what you submit.
 | --- | --- |
 | Analyses, chats, custom records and settings | IndexedDB in the active browser profile or desktop WebView. Vault records use compression and AES-GCM. |
 | API keys | A separate encrypted IndexedDB KeyVault. It uses a non-extractable wrapping key where the browser supports storing one. |
-| Export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. This is not a complete backup: there is no import or restore flow, and exported JSON cannot restore API keys or image blobs. |
+| Settings export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. This database dump is not a restorable backup: Settings has no import or restore flow, and the dump cannot restore API keys or image blobs. |
+| Archive user-theory export | The Archive separately imports and exports user-created theories as validated JSON. This does not restore the rest of the profile, saved analyses, API keys or image blobs. |
 | Deletion | **Delete everything** clears app data, settings, keys and caches. Review the shared-cache limits before using it. |
 
 Other Pages projects under `qnbs.github.io` share the origin. Scripts on that origin and people with access to
@@ -199,9 +200,10 @@ your browser profile can use the stored data and keys. Desktop and a separately 
 origins. [Security policy and storage limits](SECURITY.md)
 
 The settings migration moves persisted state from schema v6 to v7 and defaults a missing or invalid execution mode
-to **Selected Provider**. No point-in-time restore or general rollback path has been qualified. Keep any export
-outside the app before changing versions if you need a readable reference copy; it cannot be restored. Do not assume
-an older desktop version can read newer persisted data.
+to **Selected Provider**. No point-in-time restore or general rollback path has been qualified. Keep an export
+outside the app before changing versions if you need a readable reference copy. The Settings database dump cannot be
+restored; the Archive's theory export can be imported as user theories only. Do not assume an older desktop version
+can read newer persisted data.
 
 ## Install, update and uninstall
 
@@ -226,9 +228,11 @@ The published [v2.1.0 release](https://github.com/qnbs/DisinfoDesk/releases/tag/
 | Self-hosted root-path web bundle | [DisinfoDesk_2.1.0_web-root.tar.gz](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_web-root.tar.gz) |
 | Integrity and dependency files | [SHA256SUMS](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/SHA256SUMS), [JavaScript SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/sbom-javascript.spdx.json), [Rust SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/sbom-rust.spdx.json) |
 
-Install the Debian package with `sudo apt install ./DisinfoDesk_2.1.0_amd64.deb`. For the AppImage, make the
-file executable and launch it. Run the Windows NSIS installer; on macOS, open the matching DMG and install the app
-from it. The qualification matrix records which install and start paths were smoke-tested for each platform.
+Install the Debian package with `sudo apt install ./DisinfoDesk_2.1.0_amd64.deb`. The AppImage requires the FUSE 2
+compatibility library at runtime (`libfuse2` on older Debian/Ubuntu releases, `libfuse2t64` on Ubuntu 24.04); install
+the matching package if needed, then make the file executable and launch it. If FUSE 2 is unavailable, use the DEB
+package. Run the Windows NSIS installer; on macOS, open the matching DMG and install the app from it. The
+qualification matrix records which install and start paths were smoke-tested for each platform.
 
 The nine-asset release includes SHA-256 checksums, SPDX 2.3 SBOMs for JavaScript and Rust dependencies, and a
 GitHub-verified SLSA v1 artifact attestation covering the published asset digests. The v2.1.0 source tag is signed,

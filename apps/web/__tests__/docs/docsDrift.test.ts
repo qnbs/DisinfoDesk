@@ -36,7 +36,10 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
       'sbom-javascript.spdx.json',
       'sbom-rust.spdx.json',
     ];
-    for (const asset of releaseAssets) expect(readme).toContain(asset);
+    for (const asset of releaseAssets) {
+      expect(readme).toContain(asset);
+      expect(readme).toContain(`/releases/download/v${version}/${asset}`);
+    }
     expect(english.entries[0]).toMatchObject({ version, date });
     expect(german.entries[0]).toMatchObject({ version, date });
     expect(english.entries.map(({ version: entryVersion }: { version: string }) => entryVersion))

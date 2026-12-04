@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => ({
             version: '2.1.0',
             date: '2026-12-04',
             title: 'Stable release: local research and explicit AI modes',
-            badge: 'new',
+            badge: 'improved',
             items: ['Deterministic build identity surfaced in StatusStrip.'],
           },
           {

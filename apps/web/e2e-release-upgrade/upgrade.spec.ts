@@ -47,22 +47,12 @@ async function handleUpgradeRequest(
     previousBundle: PreviousBundle;
     servingOldBundle: boolean;
     externalRequests: Array<{ origin: string; resourceType: string }>;
-    blockedOllamaDiscoveryRequests: string[];
   },
 ) {
   const url = new URL(route.request().url());
   if (url.origin !== options.base.origin) {
     const request = route.request();
-    const isOllamaDiscovery =
-      url.origin === 'http://localhost:11434' &&
-      url.pathname === '/api/tags' &&
-      request.method() === 'GET' &&
-      request.resourceType() === 'fetch';
-    if (isOllamaDiscovery) {
-      options.blockedOllamaDiscoveryRequests.push(`${url.origin}${url.pathname}`);
-    } else {
-      options.externalRequests.push({ origin: url.origin, resourceType: request.resourceType() });
-    }
+    options.externalRequests.push({ origin: url.origin, resourceType: request.resourceType() });
     await route.abort();
     return;
   }
@@ -81,7 +71,6 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
     previousBundle,
     servingOldBundle: true,
     externalRequests: [] as Array<{ origin: string; resourceType: string }>,
-    blockedOllamaDiscoveryRequests: [] as string[],
   };
 
   await access(resolve(previousBundle.root, 'index.html'));
@@ -89,7 +78,6 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
 
   return {
     externalRequests: state.externalRequests,
-    blockedOllamaDiscoveryRequests: state.blockedOllamaDiscoveryRequests,
     useCandidate: async () => {
       state.servingOldBundle = false;
       await page.close();
@@ -384,6 +372,5 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   expect(report.metadata).toMatchObject({ provider: 'xai', model: 'synthetic-fixture-model', notes: 'Synthetic upgrade fixture.' });
 
   expect(await readSyntheticKey(upgraded)).toEqual(profile.keyRecord);
-  expect(transition.blockedOllamaDiscoveryRequests.length).toBeGreaterThan(0);
   expect(transition.externalRequests).toEqual([]);
 });

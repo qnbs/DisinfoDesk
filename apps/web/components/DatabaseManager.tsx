@@ -1,6 +1,6 @@
 
 import React, {
-  useState, useEffect, useCallback, useMemo, useRef, createContext, useContext
+  useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, createContext, useContext
 } from 'react';
 import { dbService, StorageStats } from '../services/dbService';
 import {
@@ -44,6 +44,7 @@ const useVaultLogic = () => {
     const [editMode, setEditMode] = useState(false);
     const [editedContent, setEditedContent] = useState('');
     const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+    const restoreFocusAfterCloseRef = useRef(false);
 
     // Load Data
     const refreshData = useCallback(async () => {
@@ -78,12 +79,10 @@ const useVaultLogic = () => {
     };
 
     const closeInspector = useCallback(() => {
+        restoreFocusAfterCloseRef.current = isOverlayViewport && Boolean(lastTriggerRef.current?.isConnected);
         setSelectedId(null);
         setEditMode(false);
-        if (isVaultOverlayViewport() && lastTriggerRef.current?.isConnected) {
-            lastTriggerRef.current.focus();
-        }
-    }, []);
+    }, [isOverlayViewport]);
 
     const handleSelect = (id: string, multi: boolean, trigger?: HTMLButtonElement | null) => {
         if (multi) {
@@ -156,6 +155,12 @@ const useVaultLogic = () => {
 
     const selectedRecord = useMemo(() => data.find(d => d.id === selectedId), [data, selectedId]);
     const selectedCount = selectedIds.size;
+
+    useLayoutEffect(() => {
+        if (selectedRecord || !restoreFocusAfterCloseRef.current) return;
+        restoreFocusAfterCloseRef.current = false;
+        if (lastTriggerRef.current?.isConnected) lastTriggerRef.current.focus();
+    }, [selectedRecord]);
 
     return {
         t, activeTab, handleTabChange, closeInspector,

@@ -263,7 +263,7 @@ const SpotlightHero: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F19] via-transparent to-transparent"></div>
             </div>
 
-            <div className="absolute top-4 right-4 bg-black/50 backdrop-blur border border-white/10 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-cyan flex items-center gap-2">
+            <div className="appearance-dark-island absolute top-4 right-4 bg-slate-950 backdrop-blur border border-white/10 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-cyan flex items-center gap-2">
                 <Star size={12} className="fill-accent-cyan" /> {t('mediaPage.featuredSelection')}
             </div>
 
@@ -304,7 +304,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                     <img src={item.imageUrl} alt={`Cover: ${item.title}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-70 group-hover:opacity-100" />
                  )}
                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent"></div>
-                 <div className="absolute top-2 right-2 p-2 bg-black/50 backdrop-blur rounded-lg border border-white/10 text-slate-300">
+                 <div className="appearance-dark-island absolute top-2 right-2 p-2 bg-slate-950 backdrop-blur rounded-lg border border-white/10 text-slate-300">
                     <MediaTypeIcon type={item.type} />
                  </div>
                  <div className="absolute bottom-2 left-4 right-4">

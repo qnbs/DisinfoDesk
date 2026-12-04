@@ -43,3 +43,24 @@ test('Dark, Light, and System apply immediately and the selected preference surv
   const darkAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(darkAudit.violations.map(({ id }) => id)).toEqual([]);
 });
+
+test('Light appearance preserves dark-console and image-overlay foreground contracts', async ({ page }) => {
+  await page.goto('#/settings');
+  await dismissOnboarding(page);
+  await page.goto('#/settings');
+  await page.locator('input[name="appearancePreference"][value="light"]').check();
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
+
+  await page.goto('./#/help');
+  const snippet = page.locator('.appearance-dark-island').filter({ hasText: /IndexedDB/i }).first();
+  await expect(snippet).toBeVisible();
+  await expect(snippet).toHaveCSS('background-color', 'rgb(2, 6, 23)');
+  await expect(snippet).toHaveCSS('color', 'rgb(74, 222, 128)');
+
+  await page.goto('./#/archive');
+  const favorite = page.getByRole('button', { name: /Favoriten hinzufügen|Add to favorites/i }).first();
+  await expect(favorite).toBeVisible();
+  await expect(favorite).toHaveClass(/appearance-dark-island/);
+  await expect(favorite).toHaveCSS('color', 'rgb(226, 232, 240)');
+  await expect(favorite).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.8)');
+});

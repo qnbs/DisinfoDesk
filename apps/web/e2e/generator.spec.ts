@@ -42,10 +42,16 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     // Save specimen to Vault and verify persistent fictional label in Vault DeepInspector
     await page.getByRole('button', { name: /^(Speichern|Save)$/ }).click();
     await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('./#/database');
     await page.getByRole('tab', { name: /Satire/i }).first().click();
-    await page.getByText(/NACHTFREQUENZ|MIDNIGHT FREQUENCY/i).first().click();
+    const recordTrigger = page.getByRole('button').filter({ hasText: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).first();
+    await recordTrigger.click();
+    const closeInspector = page.getByRole('button', { name: /Inspektor schließen|Close inspector/i });
+    await expect(closeInspector).toBeFocused();
     await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
+    await closeInspector.click();
+    await expect(recordTrigger).toBeFocused();
   });
 
   test('aborts an in-flight Ollama HTTP request via AbortSignal when cancelled', async ({ page }) => {

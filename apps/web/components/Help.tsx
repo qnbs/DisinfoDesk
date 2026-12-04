@@ -139,7 +139,7 @@ const DocumentationView: React.FC = () => {
           </button>
         ))}
         
-        <div className="mt-8 p-4 bg-black/40 rounded-xl border border-slate-800 text-[10px] text-slate-400 font-mono">
+        <div className="appearance-dark-island mt-8 p-4 bg-slate-950 rounded-xl border border-slate-800 text-[10px] text-slate-400 font-mono">
           <div className="font-bold text-slate-400 mb-2 flex justify-between items-center">
               {t('help.buildInfo')}
               <Binary size={10} />
@@ -173,7 +173,7 @@ const DocumentationView: React.FC = () => {
                     {block.text}
                   </p>
                   {block.codeSnippet && (
-                      <div className="bg-black/60 rounded-lg p-4 font-mono text-xs text-green-400 border border-slate-800 relative group-hover:border-slate-700 transition-colors">
+                      <div className="appearance-dark-island bg-slate-950 rounded-lg p-4 font-mono text-xs text-green-400 border border-slate-800 relative group-hover:border-slate-700 transition-colors">
                           <div className="absolute top-2 right-2 text-[9px] text-slate-400">TSX</div>
                           <code>{block.codeSnippet}</code>
                       </div>

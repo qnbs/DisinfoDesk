@@ -155,6 +155,26 @@ describe('contrast', () => {
     expect(contrastAgainstWhite('#33465f')).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('limits Light foreground remapping to light surfaces and marks dark overlays explicitly', () => {
+    const remapStart = theme.indexOf('/* Light-surface foreground remaps');
+    const remapEnd = theme.indexOf('/* `text-white` becomes readable ink', remapStart);
+    const remappingLines = theme
+      .slice(remapStart, remapEnd)
+      .split('\n')
+      .filter((line) => line.startsWith(":root[data-appearance='light']") && line.includes("[class*='text-"));
+    expect(remappingLines.length).toBeGreaterThan(60);
+    expect(remappingLines.every((line) => line.includes(':where(:not(.appearance-dark-island):not(.appearance-dark-island *))'))).toBe(true);
+    expect(theme).toContain(":where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-white']");
+
+    const help = Object.entries(sources).find(([path]) => path.endsWith('/Help.tsx'))?.[1] ?? '';
+    const theoryList = Object.entries(sources).find(([path]) => path.endsWith('/TheoryList.tsx'))?.[1] ?? '';
+    expect(help).toContain('appearance-dark-island bg-slate-950 rounded-lg p-4 font-mono text-xs text-green-400');
+    expect(theoryList).toContain('appearance-dark-island absolute top-3 right-3 p-2 rounded-full bg-black/80');
+    expect(contrastRatio('#4ade80', '#020617')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#e2e8f0', '#333333')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#ef4444', '#333333')).toBeGreaterThanOrEqual(3);
+  });
+
   it("keeps What's New accent controls readable over the translucent modal backdrop", () => {
     const whatsNew = Object.entries(sources).find(([path]) => path.endsWith('/WhatsNewModal.tsx'))?.[1] ?? '';
     expect(whatsNew.match(/whats-new-accent-control/g)).toHaveLength(2);

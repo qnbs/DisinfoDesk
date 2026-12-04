@@ -261,79 +261,79 @@
 :root[data-appearance='light'] .appearance-dark-control { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-emerald-control { color: #ecfdf5; }
 
-/* Saturated utility text needs a darker step on the light surfaces; backgrounds keep their original colour. */
-:root[data-appearance='light'] [class*='text-red-300'],
-:root[data-appearance='light'] [class*='text-red-400'],
-:root[data-appearance='light'] [class*='text-red-500'],
-:root[data-appearance='light'] [class*='text-red-600'] { --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-700); --color-red-500: var(--color-red-700); --color-red-600: var(--color-red-700); }
-:root[data-appearance='light'] [class*='text-orange-300'],
-:root[data-appearance='light'] [class*='text-orange-400'],
-:root[data-appearance='light'] [class*='text-orange-500'],
-:root[data-appearance='light'] [class*='text-orange-600'] { --color-orange-300: var(--color-orange-700); --color-orange-400: var(--color-orange-700); --color-orange-500: var(--color-orange-700); --color-orange-600: var(--color-orange-700); }
-:root[data-appearance='light'] [class*='text-amber-300'],
-:root[data-appearance='light'] [class*='text-amber-400'],
-:root[data-appearance='light'] [class*='text-amber-500'],
-:root[data-appearance='light'] [class*='text-amber-600'] { --color-amber-300: var(--color-amber-700); --color-amber-400: var(--color-amber-700); --color-amber-500: var(--color-amber-700); --color-amber-600: var(--color-amber-700); }
-:root[data-appearance='light'] [class*='text-yellow-300'],
-:root[data-appearance='light'] [class*='text-yellow-400'],
-:root[data-appearance='light'] [class*='text-yellow-500'],
-:root[data-appearance='light'] [class*='text-yellow-600'] { --color-yellow-300: var(--color-yellow-700); --color-yellow-400: var(--color-yellow-700); --color-yellow-500: var(--color-yellow-700); --color-yellow-600: var(--color-yellow-700); }
-:root[data-appearance='light'] [class*='text-lime-300'],
-:root[data-appearance='light'] [class*='text-lime-400'],
-:root[data-appearance='light'] [class*='text-lime-500'],
-:root[data-appearance='light'] [class*='text-lime-600'] { --color-lime-300: var(--color-lime-700); --color-lime-400: var(--color-lime-700); --color-lime-500: var(--color-lime-700); --color-lime-600: var(--color-lime-700); }
-:root[data-appearance='light'] [class*='text-green-300'],
-:root[data-appearance='light'] [class*='text-green-400'],
-:root[data-appearance='light'] [class*='text-green-500'],
-:root[data-appearance='light'] [class*='text-green-600'] { --color-green-300: var(--color-green-700); --color-green-400: var(--color-green-700); --color-green-500: var(--color-green-700); --color-green-600: var(--color-green-700); }
-:root[data-appearance='light'] [class*='text-emerald-300'],
-:root[data-appearance='light'] [class*='text-emerald-400'],
-:root[data-appearance='light'] [class*='text-emerald-500'],
-:root[data-appearance='light'] [class*='text-emerald-600'] { --color-emerald-300: var(--color-emerald-700); --color-emerald-400: var(--color-emerald-700); --color-emerald-500: var(--color-emerald-700); --color-emerald-600: var(--color-emerald-700); }
-:root[data-appearance='light'] [class*='text-teal-300'],
-:root[data-appearance='light'] [class*='text-teal-400'],
-:root[data-appearance='light'] [class*='text-teal-500'],
-:root[data-appearance='light'] [class*='text-teal-600'] { --color-teal-300: var(--color-teal-700); --color-teal-400: var(--color-teal-700); --color-teal-500: var(--color-teal-700); --color-teal-600: var(--color-teal-700); }
-:root[data-appearance='light'] [class*='text-cyan-300'],
-:root[data-appearance='light'] [class*='text-cyan-400'],
-:root[data-appearance='light'] [class*='text-cyan-500'],
-:root[data-appearance='light'] [class*='text-cyan-600'] { --color-cyan-300: var(--color-cyan-700); --color-cyan-400: var(--color-cyan-700); --color-cyan-500: var(--color-cyan-700); --color-cyan-600: var(--color-cyan-700); }
-:root[data-appearance='light'] [class*='text-sky-300'],
-:root[data-appearance='light'] [class*='text-sky-400'],
-:root[data-appearance='light'] [class*='text-sky-500'],
-:root[data-appearance='light'] [class*='text-sky-600'] { --color-sky-300: var(--color-sky-700); --color-sky-400: var(--color-sky-700); --color-sky-500: var(--color-sky-700); --color-sky-600: var(--color-sky-700); }
-:root[data-appearance='light'] [class*='text-blue-300'],
-:root[data-appearance='light'] [class*='text-blue-400'],
-:root[data-appearance='light'] [class*='text-blue-500'],
-:root[data-appearance='light'] [class*='text-blue-600'] { --color-blue-300: var(--color-blue-700); --color-blue-400: var(--color-blue-700); --color-blue-500: var(--color-blue-700); --color-blue-600: var(--color-blue-700); }
-:root[data-appearance='light'] [class*='text-indigo-300'],
-:root[data-appearance='light'] [class*='text-indigo-400'],
-:root[data-appearance='light'] [class*='text-indigo-500'],
-:root[data-appearance='light'] [class*='text-indigo-600'] { --color-indigo-300: var(--color-indigo-700); --color-indigo-400: var(--color-indigo-700); --color-indigo-500: var(--color-indigo-700); --color-indigo-600: var(--color-indigo-700); }
-:root[data-appearance='light'] [class*='text-violet-300'],
-:root[data-appearance='light'] [class*='text-violet-400'],
-:root[data-appearance='light'] [class*='text-violet-500'],
-:root[data-appearance='light'] [class*='text-violet-600'] { --color-violet-300: var(--color-violet-700); --color-violet-400: var(--color-violet-700); --color-violet-500: var(--color-violet-700); --color-violet-600: var(--color-violet-700); }
-:root[data-appearance='light'] [class*='text-purple-300'],
-:root[data-appearance='light'] [class*='text-purple-400'],
-:root[data-appearance='light'] [class*='text-purple-500'],
-:root[data-appearance='light'] [class*='text-purple-600'] { --color-purple-300: var(--color-purple-700); --color-purple-400: var(--color-purple-700); --color-purple-500: var(--color-purple-700); --color-purple-600: var(--color-purple-700); }
-:root[data-appearance='light'] [class*='text-fuchsia-300'],
-:root[data-appearance='light'] [class*='text-fuchsia-400'],
-:root[data-appearance='light'] [class*='text-fuchsia-500'],
-:root[data-appearance='light'] [class*='text-fuchsia-600'] { --color-fuchsia-300: var(--color-fuchsia-700); --color-fuchsia-400: var(--color-fuchsia-700); --color-fuchsia-500: var(--color-fuchsia-700); --color-fuchsia-600: var(--color-fuchsia-700); }
-:root[data-appearance='light'] [class*='text-pink-300'],
-:root[data-appearance='light'] [class*='text-pink-400'],
-:root[data-appearance='light'] [class*='text-pink-500'],
-:root[data-appearance='light'] [class*='text-pink-600'] { --color-pink-300: var(--color-pink-700); --color-pink-400: var(--color-pink-700); --color-pink-500: var(--color-pink-700); --color-pink-600: var(--color-pink-700); }
-:root[data-appearance='light'] [class*='text-rose-300'],
-:root[data-appearance='light'] [class*='text-rose-400'],
-:root[data-appearance='light'] [class*='text-rose-500'],
-:root[data-appearance='light'] [class*='text-rose-600'] { --color-rose-300: var(--color-rose-700); --color-rose-400: var(--color-rose-700); --color-rose-500: var(--color-rose-700); --color-rose-600: var(--color-rose-700); }
+/* Light-surface foreground remaps stay outside dark islands, whose local palette must remain readable. */
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-600'] { --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-700); --color-red-500: var(--color-red-700); --color-red-600: var(--color-red-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-600'] { --color-orange-300: var(--color-orange-700); --color-orange-400: var(--color-orange-700); --color-orange-500: var(--color-orange-700); --color-orange-600: var(--color-orange-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-600'] { --color-amber-300: var(--color-amber-700); --color-amber-400: var(--color-amber-700); --color-amber-500: var(--color-amber-700); --color-amber-600: var(--color-amber-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-600'] { --color-yellow-300: var(--color-yellow-700); --color-yellow-400: var(--color-yellow-700); --color-yellow-500: var(--color-yellow-700); --color-yellow-600: var(--color-yellow-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-600'] { --color-lime-300: var(--color-lime-700); --color-lime-400: var(--color-lime-700); --color-lime-500: var(--color-lime-700); --color-lime-600: var(--color-lime-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-green-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-green-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-green-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-green-600'] { --color-green-300: var(--color-green-700); --color-green-400: var(--color-green-700); --color-green-500: var(--color-green-700); --color-green-600: var(--color-green-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-emerald-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-emerald-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-emerald-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-emerald-600'] { --color-emerald-300: var(--color-emerald-700); --color-emerald-400: var(--color-emerald-700); --color-emerald-500: var(--color-emerald-700); --color-emerald-600: var(--color-emerald-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-teal-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-teal-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-teal-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-teal-600'] { --color-teal-300: var(--color-teal-700); --color-teal-400: var(--color-teal-700); --color-teal-500: var(--color-teal-700); --color-teal-600: var(--color-teal-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-cyan-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-cyan-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-cyan-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-cyan-600'] { --color-cyan-300: var(--color-cyan-700); --color-cyan-400: var(--color-cyan-700); --color-cyan-500: var(--color-cyan-700); --color-cyan-600: var(--color-cyan-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-sky-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-sky-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-sky-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-sky-600'] { --color-sky-300: var(--color-sky-700); --color-sky-400: var(--color-sky-700); --color-sky-500: var(--color-sky-700); --color-sky-600: var(--color-sky-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-blue-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-blue-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-blue-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-blue-600'] { --color-blue-300: var(--color-blue-700); --color-blue-400: var(--color-blue-700); --color-blue-500: var(--color-blue-700); --color-blue-600: var(--color-blue-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-indigo-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-indigo-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-indigo-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-indigo-600'] { --color-indigo-300: var(--color-indigo-700); --color-indigo-400: var(--color-indigo-700); --color-indigo-500: var(--color-indigo-700); --color-indigo-600: var(--color-indigo-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-violet-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-violet-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-violet-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-violet-600'] { --color-violet-300: var(--color-violet-700); --color-violet-400: var(--color-violet-700); --color-violet-500: var(--color-violet-700); --color-violet-600: var(--color-violet-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-purple-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-purple-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-purple-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-purple-600'] { --color-purple-300: var(--color-purple-700); --color-purple-400: var(--color-purple-700); --color-purple-500: var(--color-purple-700); --color-purple-600: var(--color-purple-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-fuchsia-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-fuchsia-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-fuchsia-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-fuchsia-600'] { --color-fuchsia-300: var(--color-fuchsia-700); --color-fuchsia-400: var(--color-fuchsia-700); --color-fuchsia-500: var(--color-fuchsia-700); --color-fuchsia-600: var(--color-fuchsia-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-pink-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-pink-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-pink-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-pink-600'] { --color-pink-300: var(--color-pink-700); --color-pink-400: var(--color-pink-700); --color-pink-500: var(--color-pink-700); --color-pink-600: var(--color-pink-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-rose-300'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-rose-400'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-rose-500'],
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-rose-600'] { --color-rose-300: var(--color-rose-700); --color-rose-400: var(--color-rose-700); --color-rose-500: var(--color-rose-700); --color-rose-600: var(--color-rose-700); }
 
 /* `text-white` becomes readable ink on light surfaces; deliberately dark/accent surfaces retain white labels. */
-:root[data-appearance='light'] [class*='text-slate-900'] { color: var(--dd-color-ink); }
-:root[data-appearance='light'] [class*='text-white'] { --color-white: var(--dd-color-ink); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-slate-900'] { color: var(--dd-color-ink); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-white'] { --color-white: var(--dd-color-ink); }
 /* Resolve white labels inside a deliberate dark island against that island's light ink token. */
 :root[data-appearance='light'] .appearance-dark-island [class*='text-white'],
 :root[data-appearance='light'] .appearance-dark-island[class*='text-white'] { --color-white: var(--dd-color-ink); }

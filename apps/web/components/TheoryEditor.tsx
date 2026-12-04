@@ -604,7 +604,7 @@ const CoverArtTerminal: React.FC = () => {
     const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, t } = useTheoryEditor();
 
     return (
-        <Card className="p-0 overflow-hidden border-slate-800 bg-black relative group">
+        <Card className="appearance-dark-island p-0 overflow-hidden border-slate-800 bg-black relative group">
             {/* Preview Area */}
             <div className="aspect-video relative overflow-hidden bg-slate-900">
                 {formState.imageUrl ? (

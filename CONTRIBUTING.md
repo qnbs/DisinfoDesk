@@ -181,12 +181,14 @@ pnpm run graphify:update   # requires `graphify` CLI on PATH
 
 ## 11. Pull requests
 
-1. Branch from `main` with a descriptive name (`feat/…`, `fix/…`, `docs/…`).
-2. Keep commits logical; rebase or squash only if it improves clarity.
-3. PR description should cover: **problem**, **solution**, **risk**, **test plan**.
-4. Link related issues if any.
-5. Ensure **green CI** (or explain why not, with maintainer agreement).
-6. Add notable changes to [`CHANGELOG.md`](CHANGELOG.md) under `[Unreleased]`, or write "No changelog entry" and the reason in the description.
+1. Branch from a clean, current `main` with a descriptive name (`feat/…`, `fix/…`, `docs/…`). Keep the PR to one independently reviewable change; do not push directly to `main`.
+2. Describe the observable result, scope and non-goals, risk and rollback, relevant issue links, verification commands/results, and remaining limitations. Keep commits logical and sign them with the existing authorized Git signing configuration.
+3. Run focused local checks serially. On a constrained host, check available resources before expensive suites, do not background or overlap CPU/memory-heavy commands, and use hosted CI for full coverage, E2E, build, and native-platform matrices. Never kill unrelated work or skip/weaken a gate to work around local pressure.
+4. For UI or visual changes, attach evidence from the running application. Cover each changed route on desktop and mobile in DE and EN; for creative restoration, compare the historical original, current state, and proposal. Include a short recording for motion and show the reduced-motion behavior. Mockups alone do not qualify.
+5. Keep public PR text and artifacts free of credentials, personal names/emails, private research or user data, and local filesystem paths. Use synthetic profiles and fixtures for screenshots and test evidence.
+6. Review the full PR conversation before merge: complete review bodies, inline threads (including outside-diff and outdated comments that still apply), top-level comments, check annotations, and automated findings/nitpicks. Fix actionable findings with evidence, or reply with the reason and evidence for a false positive; resolve every applicable thread. Do not invent a reviewer or bot quota beyond the active repository rules.
+7. Before merge, inspect the current repository ruleset and verify mergeability, resolved conversations, and every required status context on the exact current head SHA. Record the SHA and check-run links in the PR. A green check from an earlier head is stale; repeat qualification after every push. Never bypass a required check or protection rule.
+8. Add notable changes to [`CHANGELOG.md`](CHANGELOG.md) under `[Unreleased]`, or state "No changelog entry" and why in the PR description.
 
 ---
 

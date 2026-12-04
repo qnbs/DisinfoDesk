@@ -60,6 +60,8 @@ pnpm run build       # output: apps/web/dist/
 pnpm run test:e2e    # Playwright — config: apps/web/playwright.config.ts
 ```
 
+For PR qualification, follow [`CONTRIBUTING.md` §11](../CONTRIBUTING.md#11-pull-requests) and [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md). Required checks must pass on the final head SHA; review all comment surfaces, use serial resource-aware local verification, and keep public evidence private-data-free.
+
 **Vendor code splitting** (`vite.config.ts` → `build.rolldownOptions.output.codeSplitting`): `vendor-react`, `vendor-ai`, `vendor-charts`, `vendor-pdf`
 
 **PWA:** `vite-plugin-pwa` + Workbox — AI API routes **NetworkOnly** (never cache responses)

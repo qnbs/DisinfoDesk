@@ -2,7 +2,14 @@
 
 ## Summary
 
-<!-- One paragraph: what does this PR change and why? -->
+<!-- State the user/developer-visible result and why it is needed. -->
+
+## Acceptance, Scope, and Risk
+
+- Observable acceptance:
+- Out of scope:
+- Risk and rollback:
+- Related issues:
 
 ## Type of Change
 
@@ -19,7 +26,14 @@
 
 ## Tested
 
-<!-- How did you test this? Mark all that apply -->
+<!-- Record actual commands or hosted run URLs, result, and any relevant limitation. -->
+
+| Command or workflow run | Result | Scope or limitation |
+| --- | --- | --- |
+|  |  |  |
+
+- [ ] Local CPU/memory pressure was considered before expensive checks; heavy local commands were run serially.
+- [ ] Full CI/E2E/native matrix is linked below or will run on the PR head.
 
 - [ ] `pnpm run lint` clean
 - [ ] `pnpm run typecheck` clean
@@ -34,7 +48,16 @@
 
 ## Screenshots / Recordings
 
-<!-- For UI changes, please include before/after screenshots or a short clip. Optional but appreciated. -->
+<!-- For UI changes, attach evidence from the running application: current/before and after for each changed route, desktop and mobile, DE and EN. For creative restoration compare historical original, current, and proposal. Include a short motion recording and reduced-motion behavior when animation changes. Mockups alone are not evidence. Write "Not applicable" for non-UI changes. -->
+
+## Exact-Head Qualification
+
+<!-- Complete before merge; requalify after every push. -->
+
+- Qualified head SHA:
+- Current ruleset and required contexts:
+- Required context conclusions and exact run links:
+- Mergeability and conversation-resolution state:
 
 ## Related Issues
 
@@ -43,12 +66,19 @@
 ## Checklist
 
 - [ ] Commits follow [Conventional Commits](https://www.conventionalcommits.org/) format
-- [ ] No `.env`, secrets, or API keys included
+- [ ] Commits use the existing authorized signing configuration
+- [ ] No credentials, personal names/emails, private research or user data, or local filesystem paths in public text/artifacts
+- [ ] Screenshots and fixtures use synthetic data and contain no secrets
 - [ ] No build artifacts (`apps/web/dist/`, `apps/web/coverage/`, `playwright-report/`) committed
 - [ ] Documentation updated where relevant (README, CONTRIBUTING, code comments)
 - [ ] `CHANGELOG.md` updated under `[Unreleased]`, or no entry needed because: <!-- reason -->
 - [ ] Self-reviewed the diff one last time
 
-## Notes for Reviewers
+## Review Disposition
 
-<!-- Anything reviewers should know up front: trade-offs, follow-ups, things you considered and rejected. -->
+<!-- Inspect full review bodies, inline threads (including outside-diff/outdated comments that still apply), top-level comments, annotations, and automated findings/nitpicks. Fix actionable findings or explain false positives with evidence, reply and resolve applicable threads. Do not invent an approval quota beyond the active ruleset. -->
+
+- Review surfaces inspected on the qualified head:
+- Findings fixed or evidence-backed dispositions:
+- Applicable unresolved threads: 0
+- Remaining limitations or follow-ups:

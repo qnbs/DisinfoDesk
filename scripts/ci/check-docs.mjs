@@ -15,6 +15,19 @@ const REMOVED_DOC_TOKENS = [
   'codeql.yml',
 ];
 
+const REQUIRED_PR_TEMPLATE_SECTIONS = [
+  '## Exact-Head Qualification',
+  '## Review Disposition',
+  '## Screenshots / Recordings',
+];
+
+/** @param {string} template @returns {string[]} */
+function checkPullRequestTemplate(template) {
+  return REQUIRED_PR_TEMPLATE_SECTIONS
+    .filter((section) => !template.includes(section))
+    .map((section) => `.github/PULL_REQUEST_TEMPLATE.md missing required section "${section}"`);
+}
+
 /**
  * @param {string} stateTs
  * @param {{ canonical: string; claude: string; copilot: string; agents: string }} docs
@@ -231,6 +244,7 @@ export function collectDocsDrift(root = ROOT) {
     ...checkLocaleNamespaces(root, docs.canonical, docs.copilot),
     ...checkToolchainParity(docs.canonical, nodeVersion, pkg),
     ...checkLighthouseBudgets(budgetEntries, lhci),
+    ...checkPullRequestTemplate(readFrom('.github/PULL_REQUEST_TEMPLATE.md')),
   ];
 }
 

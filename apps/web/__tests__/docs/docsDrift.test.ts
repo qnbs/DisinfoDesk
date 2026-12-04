@@ -12,6 +12,37 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
     expect(collectDocsDrift(REPO_ROOT)).toEqual([]);
   });
 
+  it("keeps stable release references and localized What's New entries aligned", () => {
+    const changelog = readFileSync(join(REPO_ROOT, 'CHANGELOG.md'), 'utf8');
+    const latestRelease = changelog.match(/^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/m);
+    if (!latestRelease) throw new Error('CHANGELOG.md has no stable release entry');
+    const [, version, date] = latestRelease;
+    const readme = readFileSync(join(REPO_ROOT, 'README.md'), 'utf8');
+    const english = JSON.parse(readFileSync(join(REPO_ROOT, 'apps/web/locales/en/whatsNew.json'), 'utf8'));
+    const german = JSON.parse(readFileSync(join(REPO_ROOT, 'apps/web/locales/de/whatsNew.json'), 'utf8'));
+
+    expect(readme).toContain(`**Stable release: v${version}**, published ${date}.`);
+    expect(readme).toContain('https://github.com/qnbs/DisinfoDesk/releases/latest');
+    expect(readme).toContain(`/releases/tag/v${version}`);
+    expect(readme).not.toMatch(/pre-release preview|currently marked \*Latest\*/i);
+    const releaseAssets = [
+      'DisinfoDesk_' + version + '_amd64.deb',
+      'DisinfoDesk_' + version + '_amd64.AppImage',
+      'DisinfoDesk_' + version + '_x64-setup.exe',
+      'DisinfoDesk_' + version + '_aarch64.dmg',
+      'DisinfoDesk_' + version + '_x64.dmg',
+      'DisinfoDesk_' + version + '_web-root.tar.gz',
+      'SHA256SUMS',
+      'sbom-javascript.spdx.json',
+      'sbom-rust.spdx.json',
+    ];
+    for (const asset of releaseAssets) expect(readme).toContain(asset);
+    expect(english.entries[0]).toMatchObject({ version, date });
+    expect(german.entries[0]).toMatchObject({ version, date });
+    expect(english.entries.map(({ version: entryVersion }: { version: string }) => entryVersion))
+      .toEqual(german.entries.map(({ version: entryVersion }: { version: string }) => entryVersion));
+  });
+
   it('detects seeded docs drift and non-visible PR headings', () => {
     const scratch = mkdtempSync(join(tmpdir(), 'disinfodesk-docs-drift-'));
     try {

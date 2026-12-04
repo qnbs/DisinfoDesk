@@ -12,6 +12,19 @@
   },
   "entries": [
     {
+      "version": "2.1.0",
+      "date": "2026-12-04",
+      "title": "Stable release: local research and explicit AI modes",
+      "badge": "improved",
+      "items": [
+        "Five explicit execution policies, with Selected Provider as the default and Hybrid as an opt-in.",
+        "Bilingual BM25+ search covers the catalog and user drafts locally, without a model or network request.",
+        "Claim assessments record the actual engine, execution mode, and model or rule version.",
+        "Debunk-Bot can use bounded local retrieval and deterministic methods offline when the selected policy allows it.",
+        "Help and reports show the build version, commit, and date; saved analyses keep their original provenance."
+      ]
+    },
+    {
       "version": "2.1.0-rc.2",
       "date": "2026-12-02",
       "title": "Prerelease: analyses that presuppose no result, nothing without a request",

@@ -12,7 +12,7 @@
 
 ## Graph Freshness
 - Built from commit: `0b5aa3d5`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- The recorded commit is the source baseline; graph generation may include working-tree changes. See `docs/GRAPHIFY_MCP.md` §3 for freshness guidance.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)

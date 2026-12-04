@@ -121,11 +121,15 @@ async function appStateMarker(page: Page, key: string): Promise<string | null> {
             const record = read.result as
               | { isEncrypted?: boolean; iv?: ArrayBuffer; cipher?: ArrayBuffer; timestamp?: number }
               | undefined;
-            if (
-              !record?.isEncrypted ||
-              !(record.iv instanceof ArrayBuffer) ||
-              !(record.cipher instanceof ArrayBuffer)
-            ) {
+            if (!record?.isEncrypted) {
+              resolve(null);
+              return;
+            }
+            if (!(record.iv instanceof ArrayBuffer)) {
+              resolve(null);
+              return;
+            }
+            if (!(record.cipher instanceof ArrayBuffer)) {
               resolve(null);
               return;
             }

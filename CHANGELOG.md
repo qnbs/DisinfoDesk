@@ -11,6 +11,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored native keyboard and assistive-technology activation for Media Culture and Author Library spotlights and cards, and named the Media Culture filters (#468).
+
 ## [2.1.0] - 2026-12-04
 
 ### Added

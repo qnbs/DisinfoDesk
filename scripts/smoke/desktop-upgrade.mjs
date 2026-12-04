@@ -256,6 +256,14 @@ const selectOllama = () => {
   return true;
 };
 
+const dismissReleaseNotes = () => {
+  const dialog = document.querySelector('dialog[open]');
+  const button = [...(dialog?.querySelectorAll('button') ?? [])].find((item) => /got it|verstanden/i.test(item.textContent ?? ''));
+  if (!button) return false;
+  button.click();
+  return true;
+};
+
 const migratedSettings = () => {
   const provider = [...document.querySelectorAll('button')].find((button) => /ollama \(local\)/i.test(button.textContent ?? ''));
   const selectedMode = [...document.querySelectorAll('button[aria-pressed="true"]')].find((button) =>
@@ -434,6 +442,8 @@ async function verifyCandidateRecords(inPage) {
 
 async function verifyCandidateProfile(inPage) {
   await until('upgraded app content', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  await until('candidate release notes dialog', () => inPage(() => Boolean(document.querySelector('dialog[open]'))));
+  if (!(await inPage(dismissReleaseNotes))) throw new Error('Could not dismiss the candidate release notes dialog.');
   await verifyCandidateSettings(inPage);
   await verifyCandidateRecords(inPage);
 }

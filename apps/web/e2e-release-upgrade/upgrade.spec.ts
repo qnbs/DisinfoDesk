@@ -147,6 +147,13 @@ async function waitForAppStateChange(page: Page, key: string, previous: string |
     .toBe(true);
 }
 
+async function dismissReleaseNotes(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: /Got It|Verstanden/i }).click();
+  await expect(dialog).toBeHidden();
+}
+
 async function seedLegacyData(page: Page) {
   await page.evaluate(
     async ({ analysis, keyRecord }) => {
@@ -327,6 +334,7 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   const upgraded = await transition.useCandidate();
   await upgraded.goto(baseURL!);
   await expect(upgraded.locator('#root')).not.toBeEmpty();
+  await dismissReleaseNotes(upgraded);
   await upgraded.goto(`${baseURL}#/settings`);
   await upgraded.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
 

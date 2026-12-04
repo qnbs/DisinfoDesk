@@ -98,30 +98,53 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
   };
 }
 
-async function waitForAppState(page: Page, key: string) {
-  await page.waitForFunction(
+async function appStateMarker(page: Page, key: string): Promise<string | null> {
+  return page.evaluate(
     (recordKey) =>
-      new Promise<boolean>((resolve) => {
+      new Promise<string | null>((resolve) => {
         const request = indexedDB.open('DisinfoDesk_Vault');
-        request.onerror = () => resolve(false);
+        request.onerror = () => resolve(null);
         request.onsuccess = () => {
           const db = request.result;
           if (!db.objectStoreNames.contains('app_state')) {
             db.close();
-            resolve(false);
+            resolve(null);
             return;
           }
           const read = db.transaction('app_state').objectStore('app_state').get(recordKey);
-          read.onerror = () => resolve(false);
+          read.onerror = () => {
+            db.close();
+            resolve(null);
+          };
           read.onsuccess = () => {
             db.close();
-            resolve(Boolean(read.result));
+            const record = read.result as
+              | { isEncrypted?: boolean; iv?: ArrayBuffer; cipher?: ArrayBuffer; timestamp?: number }
+              | undefined;
+            if (
+              !record?.isEncrypted ||
+              !(record.iv instanceof ArrayBuffer) ||
+              !(record.cipher instanceof ArrayBuffer)
+            ) {
+              resolve(null);
+              return;
+            }
+            const iv = Array.from(new Uint8Array(record.iv)).join('.');
+            resolve(`${record.timestamp ?? ''}:${iv}:${record.cipher.byteLength}`);
           };
         };
       }),
     key,
-    { timeout: 15_000 },
   );
+}
+
+async function waitForAppStateChange(page: Page, key: string, previous: string | null) {
+  await expect
+    .poll(async () => {
+      const current = await appStateMarker(page, key);
+      return current !== null && current !== previous;
+    }, { timeout: 15_000 })
+    .toBe(true);
 }
 
 async function seedLegacyData(page: Page) {
@@ -276,11 +299,16 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   await dismissOnboarding(page);
   await page.goto(`${baseURL}#/settings`);
   await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
+  await expect
+    .poll(() => appStateMarker(page, 'persist:root_settings'), { timeout: 15_000 })
+    .not.toBeNull();
+  const previousSettingsMarker = await appStateMarker(page, 'persist:root_settings');
+  if (previousSettingsMarker === null) throw new Error('Could not read the encrypted settings marker before selection.');
   const previousOllama = page.getByRole('button', { name: /Ollama \(Local\)/ });
   await previousOllama.click();
   await expect(previousOllama).toHaveClass(/border-green-400\/60/);
   await expect(page.locator('input[type="url"]')).toHaveValue(/localhost:11434/);
-  await waitForAppState(page, 'persist:root_settings');
+  await waitForAppStateChange(page, 'persist:root_settings', previousSettingsMarker);
   await page.reload();
   await page.goto(`${baseURL}#/settings`);
   await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
@@ -290,9 +318,10 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   await page.goto(`${baseURL}#/archive`);
   const addFavorite = page.getByRole('button', { name: FAVORITE_ADD }).first();
   await expect(addFavorite).toBeVisible();
+  const previousFavoriteMarker = await appStateMarker(page, 'persist:theory_data');
   await addFavorite.click();
   await expect(page.getByRole('button', { name: FAVORITE_REMOVE })).toHaveCount(1);
-  await waitForAppState(page, 'persist:theory_data');
+  await waitForAppStateChange(page, 'persist:theory_data', previousFavoriteMarker);
 
   await seedLegacyData(page);
   const upgraded = await transition.useCandidate();

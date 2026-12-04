@@ -56,6 +56,11 @@ interface ParsedRootSettings {
   config: JsonRecord;
 }
 
+interface RootSettingsWrite {
+  key: string;
+  value: string;
+}
+
 function parseRootSettings(raw: string | null): ParsedRootSettings | null {
   if (raw === null) return null;
   const root = parseJsonRecord(raw);
@@ -83,6 +88,27 @@ function mergePersistedRootSettings(baselineRaw: string, candidateRaw: string, l
 
 export class DatabaseService extends DatabaseServiceCore {
   private rootSettingsBaseline: string | null = null;
+  private rootSettingsWriteQueue: Promise<void> = Promise.resolve();
+
+  private enqueueRootSettingsWrite(operation: () => Promise<void>): Promise<void> {
+    const queued = this.rootSettingsWriteQueue.then(operation);
+    this.rootSettingsWriteQueue = queued.catch(() => undefined);
+    return queued;
+  }
+
+  private async persistRootSettings(write: RootSettingsWrite): Promise<void> {
+    // Capture the baseline only when this write reaches the head of the same-tab queue.
+    const baseline = this.rootSettingsBaseline ?? EMPTY_ROOT_SETTINGS_BASELINE;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const latest = await this.readRootSettings(write.key);
+      const merged = mergePersistedRootSettings(baseline, write.value, latest.value);
+      const committed = await this.putIfUnchanged('app_state', { key: write.key, value: merged }, latest.stored);
+      if (!committed) continue;
+      this.rootSettingsBaseline = write.value;
+      return;
+    }
+    throw new Error('SETTINGS_CONCURRENT_UPDATE: Could not persist settings after repeated concurrent updates.');
+  }
 
   private async readRootSettings(key: string): Promise<{
     stored: Record<string, unknown> | undefined;
@@ -330,22 +356,16 @@ export class DatabaseService extends DatabaseServiceCore {
         await this.put('app_state', { key, value });
         return;
       }
-      const baseline = this.rootSettingsBaseline ?? EMPTY_ROOT_SETTINGS_BASELINE;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const latest = await this.readRootSettings(key);
-        const merged = mergePersistedRootSettings(baseline, value, latest.value);
-        const committed = await this.putIfUnchanged('app_state', { key, value: merged }, latest.stored);
-        if (!committed) continue;
-        this.rootSettingsBaseline = value;
-        return;
-      }
-      throw new Error('SETTINGS_CONCURRENT_UPDATE: Could not persist settings after repeated concurrent updates.');
+      return this.enqueueRootSettingsWrite(() => this.persistRootSettings({ key, value }));
     },
     removeItem: async (key: string): Promise<void> => {
-      await this.delete('app_state', key);
       if (key === ROOT_SETTINGS_STORAGE_KEY) {
-        this.rootSettingsBaseline = EMPTY_ROOT_SETTINGS_BASELINE;
+        return this.enqueueRootSettingsWrite(async () => {
+          await this.delete('app_state', key);
+          this.rootSettingsBaseline = EMPTY_ROOT_SETTINGS_BASELINE;
+        });
       }
+      await this.delete('app_state', key);
     },
   };
 

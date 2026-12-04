@@ -47,6 +47,12 @@ function readRootSettingsConfig(raw: string): Record<string, unknown> {
   return JSON.parse(JSON.parse(raw).config) as Record<string, unknown>;
 }
 
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve!: () => void;
+  const promise = new Promise<void>((complete) => { resolve = complete; });
+  return { promise, resolve };
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval'] });
   vi.stubGlobal('indexedDB', new IDBFactory());
@@ -153,6 +159,111 @@ describe('keys', () => {
 });
 
 describe('concurrency', () => {
+  it('serializes rapid same-tab appearance changes while preserving concurrent settings and reload state', async () => {
+    const initialConfig = {
+      aiProvider: 'gemini',
+      appearancePreference: 'dark',
+      hasAcceptedPrivacy: false,
+      acceptedPrivacyVersion: '',
+    };
+    const key = 'persist:root_settings';
+    const seed = newSession();
+    await seed.put('app_state', { key, value: serializeRootSettings(initialConfig) });
+
+    const appearanceTab = newSession();
+    const settingsTab = newSession();
+    await Promise.all([
+      appearanceTab.reduxStorage.getItem(key),
+      settingsTab.reduxStorage.getItem(key),
+    ]);
+
+    const firstCommit = deferred();
+    const releaseFirstCommit = deferred();
+    const writer = appearanceTab as unknown as {
+      putIfUnchanged: (
+        storeName: StoreName,
+        data: { key: string; value: string },
+        expected: Record<string, unknown> | undefined,
+      ) => Promise<boolean>;
+    };
+    const commit = writer.putIfUnchanged.bind(appearanceTab);
+    let pauseFirstCommit = true;
+    vi.spyOn(writer, 'putIfUnchanged').mockImplementation(async (storeName, data, expected) => {
+      const committed = await commit(storeName, data, expected);
+      if (pauseFirstCommit) {
+        pauseFirstCommit = false;
+        firstCommit.resolve();
+        await releaseFirstCommit.promise;
+      }
+      return committed;
+    });
+
+    const lightWrite = appearanceTab.reduxStorage.setItem(
+      key,
+      serializeRootSettings({ ...initialConfig, appearancePreference: 'light' }),
+    );
+    await firstCommit.promise;
+
+    // The light write is committed in IndexedDB but its adapter operation has not
+    // returned yet, so the baseline for the next same-tab write is still pending.
+    const darkWrite = appearanceTab.reduxStorage.setItem(
+      key,
+      serializeRootSettings({ ...initialConfig, appearancePreference: 'dark' }),
+    );
+    await settingsTab.reduxStorage.setItem(key, serializeRootSettings({
+      ...initialConfig,
+      aiProvider: 'ollama',
+      hasAcceptedPrivacy: true,
+      acceptedPrivacyVersion: '2026-12',
+    }));
+
+    releaseFirstCommit.resolve();
+    await Promise.all([lightWrite, darkWrite]);
+
+    const persisted = await newSession().reduxStorage.getItem(key);
+    expect(persisted).not.toBeNull();
+    expect(readRootSettingsConfig(persisted!)).toMatchObject({
+      aiProvider: 'ollama',
+      appearancePreference: 'dark',
+      hasAcceptedPrivacy: true,
+      acceptedPrivacyVersion: '2026-12',
+    });
+  });
+
+  it('continues queued settings writes after a failed IndexedDB commit', async () => {
+    const key = 'persist:root_settings';
+    const initialConfig = {
+      aiProvider: 'gemini',
+      appearancePreference: 'dark',
+      hasAcceptedPrivacy: false,
+      acceptedPrivacyVersion: '',
+    };
+    const seed = newSession();
+    await seed.put('app_state', { key, value: serializeRootSettings(initialConfig) });
+
+    const service = newSession();
+    await service.reduxStorage.getItem(key);
+    const writer = service as unknown as {
+      putIfUnchanged: (
+        storeName: StoreName,
+        data: { key: string; value: string },
+        expected: Record<string, unknown> | undefined,
+      ) => Promise<boolean>;
+    };
+    const commit = writer.putIfUnchanged.bind(service);
+    vi.spyOn(writer, 'putIfUnchanged')
+      .mockRejectedValueOnce(new Error('injected IndexedDB write failure'))
+      .mockImplementation(commit);
+
+    const light = serializeRootSettings({ ...initialConfig, appearancePreference: 'light' });
+    await expect(service.reduxStorage.setItem(key, light)).rejects.toThrow('injected IndexedDB write failure');
+    await expect(service.reduxStorage.setItem(key, light)).resolves.toBeUndefined();
+
+    const persisted = await newSession().reduxStorage.getItem(key);
+    expect(persisted).not.toBeNull();
+    expect(readRootSettingsConfig(persisted!).appearancePreference).toBe('light');
+  });
+
   it('merges independent settings changes from stale redux-persist tabs', async () => {
     const initialConfig = {
       aiProvider: 'gemini',

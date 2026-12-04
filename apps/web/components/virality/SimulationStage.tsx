@@ -192,7 +192,7 @@ const StageDock: React.FC<{
           aria-label={tool === 'CURE' ? t('viralPage.sim.actions.applyCure') : t('viralPage.sim.actions.applyInfect')}
           className={`ml-1 min-h-10 shrink-0 rounded-lg border px-3 font-mono text-[11px] font-bold tracking-wide uppercase transition-all ${
             tool === 'CURE'
-              ? 'border-emerald-400 bg-emerald-950/80 text-emerald-300 hover:bg-emerald-900/80'
+              ? 'appearance-dark-emerald-control border-emerald-400 bg-emerald-950/80 text-emerald-300 hover:bg-emerald-900/80'
               : 'border-red-400 bg-red-950/80 text-red-200 hover:bg-red-900/80'
           }`}
         >

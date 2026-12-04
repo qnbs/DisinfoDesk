@@ -140,9 +140,13 @@ describe('contrast', () => {
     const simulation = Object.entries(sources).find(([path]) => path.endsWith('/SimulationStage.tsx'))?.[1] ?? '';
     expect(simulation).toContain('appearance-dark-control border-amber-400 bg-amber-400 text-slate-950');
     expect(simulation).toContain('appearance-dark-control border-emerald-400 bg-emerald-400 text-slate-950');
+    expect(simulation).toContain('appearance-dark-emerald-control border-emerald-400 bg-emerald-950/80 text-emerald-300');
     expect(theme).toContain(":root[data-appearance='light'] .appearance-dark-control { color: #020617; }");
+    expect(theme).toContain(":root[data-appearance='light'] .appearance-dark-emerald-control { color: #ecfdf5; }");
     expect(contrastRatio('#020617', '#fbbf24')).toBeGreaterThanOrEqual(3);
     expect(contrastRatio('#020617', '#34d399')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio('#ecfdf5', '#33554d')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#ecfdf5', '#367061')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps muted labels readable when increased contrast is enabled in Light mode', () => {

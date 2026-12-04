@@ -126,7 +126,7 @@ Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/conf
 
 See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for the live workflow inventory. GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse; on `main`, runs `e2e.yml` and `tauri-smoke.yml` as release gates before Pages deploy and Docker push), `e2e.yml`, `tauri-smoke.yml`, `tauri.yml`, `pages-retention.yml`, `visual-snapshots.yml`, `graphify-graph.yml`. CodeQL runs via GitHub default setup. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (checked by `scripts/ci/check-docs.mjs`).
 
-For PRs, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and `.github/PULL_REQUEST_TEMPLATE.md`: qualify the exact final head, inspect all review surfaces, keep local heavy checks serial, and use public-safe visual evidence.
+For PRs, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and `.github/PULL_REQUEST_TEMPLATE.md`: qualify the exact final head, inspect all review surfaces, keep local heavy checks serial, and use public-safe visual evidence. After each correction batch is verified and pushed, reply in the original thread with the resolving commit and concise evidence, then resolve only findings actually addressed; explain stale, duplicate, superseded, or incorrect findings before resolving them. Reconcile incrementally and re-query every review surface after each push.
 
 ## Graphify (knowledge graph)
 

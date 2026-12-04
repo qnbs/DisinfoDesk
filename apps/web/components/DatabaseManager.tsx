@@ -27,6 +27,7 @@ import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
 const useVaultLogic = () => {
     const { t } = useTranslation();
     const { showToast } = useToast();
+    const isOverlayViewport = useVaultOverlayViewport();
     
     const [activeTab, setActiveTab] = useState<Tab>('ANALYSES');
     const [data, setData] = useState<DatabaseRecord[]>([]);
@@ -164,9 +165,25 @@ const useVaultLogic = () => {
         searchTerm, setSearchTerm,
         inspectorMode, setInspectorMode,
         editMode, setEditMode, editedContent, setEditedContent,
+        isOverlayViewport,
         formatBytes
     };
 };
+
+function useVaultOverlayViewport(): boolean {
+    const [isOverlayViewport, setIsOverlayViewport] = useState(isVaultOverlayViewport);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+        const query = window.matchMedia('(max-width: 1023px)');
+        const sync = () => setIsOverlayViewport(query.matches);
+        sync();
+        query.addEventListener('change', sync);
+        return () => query.removeEventListener('change', sync);
+    }, []);
+
+    return isOverlayViewport;
+}
 
 // --- 2. CONTEXT ---
 
@@ -337,15 +354,16 @@ const DeepInspector: React.FC = () => {
     const { t } = useTranslation();
     const { 
         selectedRecord, closeInspector, inspectorMode, setInspectorMode, 
-        editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit 
+        editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit,
+        isOverlayViewport,
     } = useVault();
     const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
-        if (selectedRecord && isVaultOverlayViewport()) {
+        if (selectedRecord && isOverlayViewport) {
             closeBtnRef.current?.focus();
         }
-    }, [selectedRecord]);
+    }, [selectedRecord, isOverlayViewport]);
 
     if (!selectedRecord) {
         return (
@@ -495,15 +513,22 @@ const VaultTelemetry: React.FC = () => {
 // --- 4. MAIN LAYOUT ---
 
 export const DatabaseManager: React.FC = () => {
+    const vault = useVaultLogic();
+    const backgroundInert = Boolean(vault.selectedRecord && vault.isOverlayViewport);
+
     return (
-        <VaultContext.Provider value={useVaultLogic()}>
+        <VaultContext.Provider value={vault}>
             <PageFrame>
-                <VaultTelemetry />
+                <div className="contents" inert={backgroundInert ? true : undefined}>
+                    <VaultTelemetry />
+                </div>
                 <Card className="h-auto md:h-[calc(100vh-280px)] min-h-[600px] p-0 overflow-hidden bg-slate-950 border-slate-800 shadow-2xl mt-6 relative">
                     <div aria-hidden="true" className="absolute inset-0 texture-weave opacity-5 pointer-events-none"></div>
                     <div className="flex h-full min-h-[600px] flex-col md:flex-row">
-                        <DataBankSelector />
-                        <HoloGrid />
+                        <div className="contents" inert={backgroundInert ? true : undefined}>
+                            <DataBankSelector />
+                            <HoloGrid />
+                        </div>
                         <DeepInspector />
                     </div>
                 </Card>

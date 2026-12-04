@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -142,18 +142,22 @@ describe('DatabaseManager (The Vault #381)', () => {
     expect(screen.getByPlaceholderText(deVault.searchPlaceholder)).toBeInTheDocument();
   });
 
-  it('shows nested analysis text in Visual mode, preserves record ID on JSON edit, and manages mobile inspector focus', async () => {
+  it('shows nested analysis text, preserves record IDs, and manages responsive inspector focus', async () => {
     vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
       storeName === 'analyses' ? [ANALYSIS_RECORD] : [],
     );
     const originalMatchMedia = window.matchMedia;
+    let viewportWidth = 900;
+    const changeListeners = new Set<() => void>();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === '(max-width: 767px)',
+      get matches() { return query === '(max-width: 1023px)' && viewportWidth <= 1023; },
       media: query,
       onchange: null,
       addListener: vi.fn(),
       removeListener: vi.fn(),
-      addEventListener: vi.fn(),
+      addEventListener: vi.fn((_event: string, callback: EventListenerOrEventListenerObject) => {
+        if (typeof callback === 'function') changeListeners.add(() => callback(new Event('change')));
+      }),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
     }));
@@ -161,6 +165,8 @@ describe('DatabaseManager (The Vault #381)', () => {
     try {
       await renderVault('en');
       const recordBtn = await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+      const tablist = screen.getByRole('tablist', { name: enVault.directory });
+      const search = screen.getByPlaceholderText(enVault.searchPlaceholder);
       fireEvent.click(recordBtn);
 
       // Nested StoredAnalysis.data.fullDescription is rendered in Visual mode
@@ -169,6 +175,23 @@ describe('DatabaseManager (The Vault #381)', () => {
       // Mobile inspector moves keyboard focus to the Close button on open
       const closeBtn = screen.getByRole('button', { name: enVault.closePanel });
       expect(document.activeElement).toBe(closeBtn);
+      expect(tablist.closest('[inert]')).not.toBeNull();
+      expect(search.closest('[inert]')).not.toBeNull();
+
+      act(() => {
+        viewportWidth = 1024;
+        changeListeners.forEach((notify) => notify());
+      });
+      await waitFor(() => {
+        expect(tablist.closest('[inert]')).toBeNull();
+        expect(search.closest('[inert]')).toBeNull();
+      });
+
+      act(() => {
+        viewportWidth = 900;
+        changeListeners.forEach((notify) => notify());
+      });
+      await waitFor(() => expect(tablist.closest('[inert]')).not.toBeNull());
 
       // Editing JSON with a mutated ID still writes back under the original primary key
       fireEvent.click(screen.getByRole('button', { name: enVault.modify }));

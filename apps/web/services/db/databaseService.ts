@@ -83,7 +83,6 @@ function mergePersistedRootSettings(baselineRaw: string, candidateRaw: string, l
 
 export class DatabaseService extends DatabaseServiceCore {
   private rootSettingsBaseline: string | null = null;
-  private rootSettingsBaselineLoaded = false;
 
   constructor() {
     super();
@@ -311,7 +310,6 @@ export class DatabaseService extends DatabaseServiceCore {
         : (await this.get<{ key: string; value: string }>('app_state', key))?.value ?? null;
       if (key === ROOT_SETTINGS_STORAGE_KEY) {
         this.rootSettingsBaseline = res ?? EMPTY_ROOT_SETTINGS_BASELINE;
-        this.rootSettingsBaselineLoaded = true;
       }
       return res;
     },
@@ -320,14 +318,13 @@ export class DatabaseService extends DatabaseServiceCore {
         await this.put('app_state', { key, value });
         return;
       }
-      const baseline = this.rootSettingsBaselineLoaded ? this.rootSettingsBaseline : EMPTY_ROOT_SETTINGS_BASELINE;
+      const baseline = this.rootSettingsBaseline ?? EMPTY_ROOT_SETTINGS_BASELINE;
       await this.executeTransaction(['app_state'], 'readwrite', async ([store]) => {
         const latest = await requestResult(store.get(key)) as { key: string; value: string } | undefined;
         const merged = mergePersistedRootSettings(baseline, value, latest?.value ?? null);
         await requestResult(store.put({ key, value: merged }));
       });
       this.rootSettingsBaseline = value;
-      this.rootSettingsBaselineLoaded = true;
       this.invalidateCache('app_state', key);
       this.broadcastChannel.postMessage({ storeName: 'app_state', op: 'put' });
     },
@@ -335,7 +332,6 @@ export class DatabaseService extends DatabaseServiceCore {
       await this.delete('app_state', key);
       if (key === ROOT_SETTINGS_STORAGE_KEY) {
         this.rootSettingsBaseline = EMPTY_ROOT_SETTINGS_BASELINE;
-        this.rootSettingsBaselineLoaded = true;
       }
     },
   };

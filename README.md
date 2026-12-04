@@ -16,7 +16,7 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
 
 <p>
   <a href="https://qnbs.github.io/DisinfoDesk/"><img src="https://img.shields.io/badge/▶_Open-the_live_app-00e5ff?style=for-the-badge" alt="Open the live app"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2"><img src="https://img.shields.io/badge/Desktop-2.1.0--rc.2_prerelease-a78bfa?style=for-the-badge" alt="Desktop prerelease 2.1.0-rc.2"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/releases/latest"><img src="https://img.shields.io/github/v/release/qnbs/DisinfoDesk?display_name=tag&style=for-the-badge&color=a78bfa" alt="Latest stable desktop release"></a>
   <a href="https://deepwiki.com/qnbs/DisinfoDesk"><img src="https://img.shields.io/badge/Ask-DeepWiki-1f6feb" alt="Ask DeepWiki"></a>
 </p>
 
@@ -31,12 +31,11 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
 
 # DisinfoDesk
 
-> **In development.** GitHub Pages serves a pre-release preview: the production build of `main`, published after the [deployment workflow](https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml) succeeds. Desktop downloads are built from tags. Use the unsigned [2.1.0-rc.2 prerelease](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2) for desktop testing. The desktop builds in 2.0.2, currently marked *Latest*, are defective. [Stable release work](https://github.com/qnbs/DisinfoDesk/issues/241)
+> **Stable release: v2.1.0**, published 2026-12-04. Download the [desktop release and its integrity files](https://github.com/qnbs/DisinfoDesk/releases/latest) or read the [release notes](docs/releases/2.1.0.md). The GitHub Pages app and the GHCR latest image follow qualified builds of main; they can advance independently of the tagged desktop release. The app's Help page shows the version, commit and build date of the running web build.
 
-![Situation Report with the catalog globe, editorial tier gauge, category bars and desktop navigation](docs/assets/readme/situation-report.webp)
+![Current Situation Report build with the catalog globe, editorial tier gauge, category bars and desktop navigation](docs/assets/readme/situation-report.webp)
 
-*The Situation Report on [Pages commit `5861af2`](https://github.com/qnbs/DisinfoDesk/commit/5861af2066cb13d9b14a4eede19c51de73b60b57),
-shown with the German interface and reduced motion. The globe maps catalog entries and their editorial links, with the runtime status summary placed below it.*
+*A real English-language Chromium capture from the successful [visual snapshot run 47320817057](https://github.com/qnbs/DisinfoDesk/actions/runs/47320817057), built from the main build at [commit ca67ec2](https://github.com/qnbs/DisinfoDesk/commit/ca67ec2041aee9591f92df2e21c27787f68c2719). The globe maps catalog entries and their editorial links; the runtime status summary sits below it.*
 
 ## Contents
 
@@ -117,9 +116,11 @@ The Printer Bay is shown before generation, with the leaked-memo format selected
 
 </details>
 
-The gallery uses real Chromium captures at 1440 × 900 and 390 × 844 from the Pages build shown above. The
-[visual snapshots workflow](.github/workflows/visual-snapshots.yml) captures selected routes and records motion
-on desktop and mobile, including a reduced-motion run.
+The gallery preserves real Chromium captures at 1440 × 900 and 390 × 844 from the earlier Pages build at
+[commit 5861af2](https://github.com/qnbs/DisinfoDesk/commit/5861af2066cb13d9b14a4eede19c51de73b60b57).
+Those gallery images are historical visual references; only the Situation Report above is a capture from the
+v2.1.0-era main build. The [visual snapshots workflow](.github/workflows/visual-snapshots.yml) captures selected
+routes and records motion on desktop and mobile, including a reduced-motion run.
 
 ## Evidence, uncertainty and fiction
 
@@ -151,6 +152,7 @@ The model picker uses the [checked-in model catalog](apps/web/config/aiModels.ts
 results. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
 provider may incur charges on your account. Media analysis, image generation and live voice use Gemini-specific
 paths. Unsupported operation and mode combinations report that they are unavailable.
+First-party OpenAI and OpenRouter providers are not included in this release; their roadmap issues remain open.
 
 ### Execution modes
 
@@ -189,38 +191,102 @@ configuration actions. Follow provider terms and review what you submit.
 | --- | --- |
 | Analyses, chats, custom records and settings | IndexedDB in the active browser profile or desktop WebView. Vault records use compression and AES-GCM. |
 | API keys | A separate encrypted IndexedDB KeyVault. It uses a non-extractable wrapping key where the browser supports storing one. |
-| Export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. The export currently has no restore flow. |
+| Settings export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. This database dump is not a restorable backup: Settings has no import or restore flow, and the dump cannot restore API keys or image blobs. |
+| Archive user-theory export | The Archive separately imports and exports user-created theories as validated JSON. This does not restore the rest of the profile, saved analyses, API keys or image blobs. |
 | Deletion | **Delete everything** clears app data, settings, keys and caches. Review the shared-cache limits before using it. |
 
 Other Pages projects under `qnbs.github.io` share the origin. Scripts on that origin and people with access to
 your browser profile can use the stored data and keys. Desktop and a separately hosted container have their own
 origins. [Security policy and storage limits](SECURITY.md)
 
+The settings migration moves persisted state from schema v6 to v7 and defaults a missing or invalid execution mode
+to **Selected Provider**. No point-in-time restore or general rollback path has been qualified. Keep an export
+outside the app before changing versions if you need a readable reference copy. The Settings database dump cannot be
+restored; the Archive's theory export can be imported as user theories only. Do not assume an older desktop version
+can read newer persisted data.
+
 ## Install, update and uninstall
 
 | Way | Status | Notes |
 | --- | --- | --- |
-| **Web / PWA** | [Open the app](https://qnbs.github.io/DisinfoDesk/) | Install from the browser menu where supported. Once precached, the core catalog works offline. Cloud AI and external sources need a connection. |
-| **Desktop** (Tauri 2) | [2.1.0-rc.2 prerelease](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0-rc.2) | Linux x64 `.deb` and `.AppImage`, Windows x64 setup `.exe`, macOS `.dmg` for Apple silicon and Intel. The installers lack OS signing and the app has no automatic updater. |
-| **Container** | `pnpm run build:root && docker compose up --build` | nginx on port 8080, with security headers that GitHub Pages cannot send. |
+| **Web / PWA** | [Open the continuously deployed app](https://qnbs.github.io/DisinfoDesk/) | This is the production build of main, deployed only after its CI, E2E and Tauri smoke gates pass. It is not tied to the stable desktop tag. Install from the browser menu where supported. The first visit needs a connection; after the app shell and catalog are cached, supported local features work offline. Cloud providers and external sources need a connection. |
+| **Desktop (Tauri 2)** | [Stable v2.1.0 release](https://github.com/qnbs/DisinfoDesk/releases/latest) | Download the exact asset for your platform from the table below. Installers are unsigned, macOS packages are not notarized, and there is no automatic updater. |
+| **GHCR container** | [ghcr.io/qnbs/disinfodesk:latest](https://github.com/qnbs/DisinfoDesk/pkgs/container/disinfodesk) | A multi-architecture image for linux/amd64 and linux/arm64, published from qualified main builds. The moving latest tag is not a versioned stable release. |
+| **Build a local container** | `pnpm run build:root && docker compose up --build` | Builds the root-path web bundle and local image; nginx listens on port 8080 and adds HTTP security headers unavailable from GitHub Pages. This command does not pull the GHCR image. |
 
-The release includes SHA-256 checksums, build provenance and SPDX SBOMs. Download the installer for your platform and
-`SHA256SUMS` to the same folder. For example, on a system with GNU Coreutils and GitHub CLI:
+### Stable desktop and web assets
+
+The published [v2.1.0 release](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.1.0) contains:
+
+| Platform or purpose | Exact asset |
+| --- | --- |
+| Linux x64, Debian / Ubuntu | [DisinfoDesk_2.1.0_amd64.deb](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_amd64.deb) |
+| Linux x64, AppImage | [DisinfoDesk_2.1.0_amd64.AppImage](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_amd64.AppImage) |
+| Windows x64, NSIS installer | [DisinfoDesk_2.1.0_x64-setup.exe](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_x64-setup.exe) |
+| macOS Apple silicon | [DisinfoDesk_2.1.0_aarch64.dmg](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_aarch64.dmg) |
+| macOS Intel | [DisinfoDesk_2.1.0_x64.dmg](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_x64.dmg) |
+| Self-hosted root-path web bundle | [DisinfoDesk_2.1.0_web-root.tar.gz](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/DisinfoDesk_2.1.0_web-root.tar.gz) |
+| Integrity and dependency files | [SHA256SUMS](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/SHA256SUMS), [JavaScript SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/sbom-javascript.spdx.json), [Rust SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0/sbom-rust.spdx.json) |
+
+Install the Debian package with `sudo apt install ./DisinfoDesk_2.1.0_amd64.deb`. The AppImage requires the FUSE 2
+compatibility library at runtime (`libfuse2` on older Debian/Ubuntu releases, `libfuse2t64` on Ubuntu 24.04); install
+the matching package if needed, then make the file executable and launch it. If FUSE 2 is unavailable, use the DEB
+package. Run the Windows NSIS installer; on macOS, open the matching DMG and install the app from it. The
+qualification matrix records which install and start paths were smoke-tested for each platform.
+
+The nine-asset release includes SHA-256 checksums, SPDX 2.3 SBOMs for JavaScript and Rust dependencies, and a
+GitHub-verified SLSA v1 artifact attestation covering the published asset digests. The v2.1.0 source tag is signed,
+but desktop installers remain unsigned and macOS packages are not notarized. Checking the checksums verifies file integrity;
+the attestation check verifies its GitHub workflow provenance. These controls do not sign installers for an
+operating system. On a system with GitHub CLI and GNU Coreutils:
 
 ```bash
-installer=DisinfoDesk_2.1.0-rc.2_x64-setup.exe
-awk -v installer="$installer" '$2 == installer' SHA256SUMS | sha256sum --check --strict &&
-  gh attestation verify "$installer" --repo qnbs/DisinfoDesk
+gh release download v2.1.0 --repo qnbs/DisinfoDesk --dir ./release-v2.1.0
+cd ./release-v2.1.0
+sha256sum --check --strict SHA256SUMS
+gh attestation verify DisinfoDesk_2.1.0_x64-setup.exe --repo qnbs/DisinfoDesk
 ```
 
-Set `installer` to the exact release filename for your platform and confirm that the checksum output names that file.
-Open the browser app online and accept its offered update when available. Update the desktop app by downloading
-and verifying the next installer for your platform. Read the platform smoke results and limitations before
-installing; verification of provenance is separate from OS trust and signing. [rc.2 release notes](docs/releases/2.1.0-rc.2.md)
+The sample verifies the full asset set and the Windows installer attestation. Substitute the exact filename for your
+platform in the attestation command. The GitHub release page is the authority for currently downloadable files.
 
-To uninstall, remove the PWA through your browser or use the OS uninstall flow for desktop. For AppImage and
-standalone macOS app copies, remove the app file. Use **Delete everything** before uninstalling if you also want
-to remove your local records. Export readable copies first if you need them.
+### Upgrade and rollback limits
+
+The v2.1.0 rehearsal verified migration from v2.1.0-rc.2: a synthetic browser profile and a Linux x64 desktop
+installation. The Linux .deb was installed over rc.2; the AppImage was launched separately. Windows x64 passed
+installer/start smoke, and both macOS DMGs mounted and started. In-place upgrades were not tested on Windows or
+macOS. The settings migration is v6 → v7. This does not qualify upgrades from v2.0.x: the v2.0.2 desktop packages
+do not start, and earlier 2.0.x builds did not persist records.
+
+Debian orders 2.1.0-rc.2 after 2.1.0. To replace the rc.2 .deb, install the downloaded stable package with:
+
+```bash
+sudo apt-get --allow-downgrades install ./DisinfoDesk_2.1.0_amd64.deb
+```
+
+For the PWA, open the live app online and accept its offered service-worker update when available. Desktop updates
+are manual: download and verify the next installer for your platform. No automatic desktop updater or qualified
+rollback/restore path is provided. For uninstall, remove the PWA through the browser or use the OS uninstall flow.
+Remove AppImage or standalone macOS app files directly. Use **Delete everything** before uninstalling only if you
+intend to erase local data; export first if you need a readable copy, bearing in mind its backup limits above.
+
+### GHCR image, provenance and platform coverage
+
+The main workflow publishes [ghcr.io/qnbs/disinfodesk:latest](https://github.com/qnbs/DisinfoDesk/pkgs/container/disinfodesk)
+after the CI, E2E and Tauri smoke gates pass. To run it locally:
+
+```bash
+docker run --rm --publish 8080:8080 ghcr.io/qnbs/disinfodesk:latest
+```
+
+Its OCI manifest advertises linux/amd64 and linux/arm64, with commit
+and version labels. Pin a verified image digest in production rather than relying on the moving latest tag. The
+image serves the root-path PWA through non-root nginx on port 8080 and includes a container healthcheck and response
+security headers. The Docker smoke job exercises linux/amd64; it does not claim an arm64 runtime smoke.
+
+The published OCI index includes embedded BuildKit SLSA v1 provenance for the platform image digests. This is not
+a separate GitHub-signed artifact attestation, and the workflow does not publish an OCI SBOM. The JavaScript and
+Rust SPDX SBOMs listed above belong to the desktop/web release assets, not the container image.
 
 If offline use fails, open the exact app URL online and let the service worker finish installing.
 For AI errors, check the selected model, credentials or local endpoint in Settings. Clearing site data
@@ -260,13 +326,14 @@ The full rules for contributors and agents are in [`CONTRIBUTING.md`](CONTRIBUTI
 
 ## Development
 
-Use Node 24 as pinned in [`.node-version`](.node-version). The supported Node range is
-`^22.22.2 || ^24.15.0 || >=26.0.0`. Use the pnpm 11 version pinned in [`package.json`](package.json)
-and enable Corepack first if pnpm is unavailable.
+Use Node 24 as pinned in [`.node-version`](.node-version); the declared supported range is
+`^22.22.2 || ^24.15.0 || >=26.0.0`. Corepack uses the exact pnpm version `11.29.0` pinned in
+[`package.json`](package.json); run `corepack enable` if the `pnpm` command is unavailable.
 
 ```bash
 git clone https://github.com/qnbs/DisinfoDesk.git
 cd DisinfoDesk
+corepack enable
 pnpm install --frozen-lockfile
 pnpm run dev            # http://localhost:3000/DisinfoDesk/
 ```
@@ -279,41 +346,49 @@ pnpm run dev            # http://localhost:3000/DisinfoDesk/
 | `pnpm run build:root` / `pnpm run docker:build` | Build for a root path / build the container image |
 | `pnpm run dev:desktop` / `pnpm run build:desktop` | Web part of the desktop app |
 | `pnpm run lint` | ESLint, no warnings allowed |
-| `pnpm run typecheck` | TypeScript, strict |
+| `pnpm run typecheck` / `pnpm run typecheck:tests` | Strict application and test TypeScript checks |
 | `pnpm run test:ci` | Vitest, single run without coverage |
-| `pnpm run test:coverage` | Vitest with coverage; enforces the coverage thresholds, as CI does |
+| `pnpm run test:coverage` | Vitest with coverage; enforces the CI coverage thresholds |
 | `pnpm run test:e2e` | Playwright against the production preview. Build first and run `pnpm exec playwright install chromium`. |
 | `pnpm run build:analyze` | Bundle report |
+| `pnpm run ci:local` | Local CI parity: lint, both typechecks, coverage tests, both web builds, bundle budget and offline checks. Run sequentially on low-memory machines. |
+| `pnpm run lighthouse:ci` | Stage the Pages build and run Lighthouse CI with lockfile-pinned `@lhci/cli` 0.15.1 and checked-in budgets. |
 
 The desktop app is built by [`tauri.yml`](.github/workflows/tauri.yml); building it locally needs Rust and the Tauri 2
-system dependencies.
+system dependencies. If the local CodeScene CLI (`cs`) is installed, check touched files before and after a change
+with `cs check path/to/file`, then run `cs delta main --file path/to/file --error-on-warnings` before committing.
+Local analysis is targeted supporting evidence; the remote CodeScene pull-request check remains a required gate.
 
 ## Quality and releases
 
-| Gate | Where |
+| Gate | Where and what it covers |
 | --- | --- |
-| Lint (0 warnings), typecheck, unit tests with coverage thresholds, production build, Lighthouse budgets | [`ci-cd.yml`](.github/workflows/ci-cd.yml) on pull requests targeting `main` and pushes to `main` |
-| End-to-end tests, including axe accessibility checks | [`e2e.yml`](.github/workflows/e2e.yml) |
-| CodeQL for TypeScript, Rust and the workflows | [GitHub default code scanning](https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql) |
-| Coverage and test analytics | [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk), informational; the Vitest thresholds stay the gate |
-| Review-time code health | CodeScene PR checks. [Example review disposition](https://github.com/qnbs/DisinfoDesk/pull/413#issuecomment-7357734176) |
-| Selected route screenshots at desktop, laptop and mobile sizes in DE/EN, plus motion and reduced-motion recordings | [`visual-snapshots.yml`](.github/workflows/visual-snapshots.yml) |
-| Desktop builds with install, start and restart checks on Linux and Windows | [`tauri.yml`](.github/workflows/tauri.yml) |
+| Lint (0 warnings), app and test typechecks, unit tests with coverage thresholds, production and root-path builds, offline checks, bundle budgets and Lighthouse budgets | [`ci-cd.yml`](.github/workflows/ci-cd.yml) on pull requests targeting `main` and pushes to `main` |
+| Playwright end-to-end tests on Chromium. Automated axe scans cover the dashboard, Settings and Archive main content with WCAG 2 A/AA and 2.1 A/AA rules; this is targeted automated coverage, not an accessibility certification. | [`e2e.yml`](.github/workflows/e2e.yml) |
+| CodeQL analysis for TypeScript, Rust and workflow code | [GitHub default code scanning](https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql) |
+| Coverage and test analytics | [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk), informational; the Vitest thresholds remain the gate |
+| Review-time Code Health | Required remote CodeScene pull-request analysis; locally installed `cs` can run targeted checks and branch deltas. [Example review disposition](https://github.com/qnbs/DisinfoDesk/pull/413#issuecomment-7357734176) |
+| Selected route screenshots at desktop, laptop and mobile sizes in English and German, plus motion and reduced-motion recordings | [`visual-snapshots.yml`](.github/workflows/visual-snapshots.yml) |
+| Manual desktop qualification: Linux x64 DEB install/start, AppImage launch and rc.2 upgrade; Windows x64 NSIS install/start; macOS ARM64 and Intel DMG mount/start | [`tauri.yml`](.github/workflows/tauri.yml) |
+| Main deployment of Pages and multi-architecture GHCR after CI, E2E and Tauri smoke pass | [`ci-cd.yml`](.github/workflows/ci-cd.yml) |
 
-The desktop workflow builds and smoke-tests every supported platform when run manually, then publishes nothing.
-A version tag runs the same builds and prepares a draft release for review. The current desktop packages are unsigned
-and the app has no automatic updater. Published desktop releases include SHA-256 checksums, SPDX SBOMs and build
-provenance attestations. Use the [release index](https://github.com/qnbs/DisinfoDesk/releases), the
-[changelog](CHANGELOG.md), the [release checklist](docs/release_checklist.md) and the
-[Pages deployment workflow](.github/workflows/ci-cd.yml) for current status.
+The manual desktop workflow builds and smoke-tests all four platform variants without publishing. A version tag runs
+the release builds and prepares a draft for integrity review before publication. Stable desktop packages are
+unsigned and have no automatic updater. The published v2.1.0 release contains SHA-256 checksums, SPDX SBOMs and
+GitHub-verified artifact attestations. See the [release index](https://github.com/qnbs/DisinfoDesk/releases),
+[v2.1.0 release notes](docs/releases/2.1.0.md), [changelog](CHANGELOG.md),
+[release checklist](docs/release_checklist.md) and [Pages/GHCR workflow](.github/workflows/ci-cd.yml).
 
 ## Documentation
 
 | Document | For |
 | --- | --- |
 | [`docs/INDEX.md`](docs/INDEX.md) | The map of all documentation |
+| [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) | Machine-checked repository, toolchain and capability facts |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Toolchain, gates, workflows |
 | [`SECURITY.md`](SECURITY.md) | Threat model, limits, how to report a vulnerability |
+| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Evidence, uncertainty, source provenance and corrections |
+| [`docs/releases/2.1.0.md`](docs/releases/2.1.0.md) | Published stable v2.1.0 release notes and qualified limitations |
 | [`docs/SYSTEM_AUDIT_2026-12-01.md`](docs/SYSTEM_AUDIT_2026-12-01.md) | Dated technical audit and work packages |
 | [`docs/CREATIVE_AUDIT_2026-12-02.md`](docs/CREATIVE_AUDIT_2026-12-02.md) | What the console looked like, what was flattened, what returns |
 | [`docs/I18N_MIGRATION.md`](docs/I18N_MIGRATION.md) | How the translations are organised |
@@ -332,7 +407,8 @@ policy, bilingual BM25+ retrieval, deterministic theory assessment, guided offli
 route remasters, source curation, first-class OpenAI and OpenRouter, and the Living Knowledge Workspace are open work.
 [Source curation](https://github.com/qnbs/DisinfoDesk/issues/368) ·
 [OpenAI](https://github.com/qnbs/DisinfoDesk/issues/397) · [OpenRouter](https://github.com/qnbs/DisinfoDesk/issues/320) ·
-[Workspace](https://github.com/qnbs/DisinfoDesk/issues/402)
+[Workspace](https://github.com/qnbs/DisinfoDesk/issues/402) ·
+[Platform qualification for hybrid integration](https://github.com/qnbs/DisinfoDesk/issues/445)
 
 ## Support, citation and license
 

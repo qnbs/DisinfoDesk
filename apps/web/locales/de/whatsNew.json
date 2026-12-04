@@ -12,6 +12,19 @@
   },
   "entries": [
     {
+      "version": "2.1.0",
+      "date": "2026-12-04",
+      "title": "Stable: lokale Recherche und klar gesteuerte KI-Modi",
+      "badge": "improved",
+      "items": [
+        "Fünf explizite Ausführungsmodi: „Ausgewählter Anbieter“ ist Standard, Hybrid bleibt optional.",
+        "Die bilinguale BM25+-Suche für Katalog und eigene Entwürfe läuft lokal, ohne Modell und Netzwerkzugriff.",
+        "Behauptungsanalysen speichern die tatsächlich genutzte Engine, den Ausführungsmodus und die Modell- oder Regelversion.",
+        "Debunk-Bot kann je nach gewähltem Modus begrenzte lokale Suche und deterministische Methoden offline verwenden.",
+        "Hilfe und Berichte zeigen Version, Commit und Build-Datum; gespeicherte Analysen behalten ihre ursprüngliche Herkunft."
+      ]
+    },
+    {
       "version": "2.1.0-rc.2",
       "date": "2026-12-02",
       "title": "Vorabversion: ergebnisoffene Analysen, nichts ohne Auftrag",

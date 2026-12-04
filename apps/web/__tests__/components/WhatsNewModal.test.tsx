@@ -13,10 +13,10 @@ vi.mock('react-i18next', () => ({
       if (key === 'whatsNew.entries' && opts?.returnObjects) {
         return [
           {
-            version: '2.1.0-rc.2',
-            date: '2026-12-02',
-            title: 'Extended Security and Transparency Updates',
-            badge: 'new',
+            version: '2.1.0',
+            date: '2026-12-04',
+            title: 'Stable release: local research and explicit AI modes',
+            badge: 'improved',
             items: ['Deterministic build identity surfaced in StatusStrip.'],
           },
           {

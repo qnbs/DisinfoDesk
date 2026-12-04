@@ -261,7 +261,7 @@ button, a {
     --tw-text-opacity: 1;
   }
   .text-slate-400, .text-slate-500 {
-    color: #cbd5e1 !important;
+    color: var(--dd-color-ink-muted) !important;
   }
   .glass-panel {
     background: var(--dd-color-surface);

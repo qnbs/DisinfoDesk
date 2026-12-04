@@ -96,6 +96,8 @@ for intentionally localized application content, the German locales (`apps/web/l
 (`apps/web/data/`), and corresponding test fixtures. See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) for
 the machine-checked repository facts table.
 
+Communicate with the owner in German. Keep repository artifacts in English and preserve the application's intentional DE/EN localization.
+
 ### Optional (out of default cloud scope)
 
 - Tauri desktop builds (`src-tauri/`, Rust toolchain)

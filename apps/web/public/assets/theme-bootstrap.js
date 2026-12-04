@@ -1,3 +1,4 @@
+/* global window, document */
 /* Apply the saved preference before the stylesheet and application bundle render. */
 (() => {
   const key = 'disinfodesk:appearance-preference';

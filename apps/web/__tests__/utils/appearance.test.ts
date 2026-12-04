@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyAppearance, resolveAppearance } from '@/utils/appearance';
 
-const bootstrap = readFileSync(resolve(__dirname, '../../public/theme-bootstrap.js'), 'utf8');
+const bootstrap = readFileSync(resolve(__dirname, '../../public/assets/theme-bootstrap.js'), 'utf8');
 
 describe('appearance preference', () => {
   beforeEach(() => {

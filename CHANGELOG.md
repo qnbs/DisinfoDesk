@@ -12,7 +12,7 @@ packages were checked. Entries describe what a change does for users; purely int
 ## [Unreleased]
 
 ### Added
-- A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance.
+- A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance (#469).
 
 ### Fixed
 

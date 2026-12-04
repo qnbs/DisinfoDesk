@@ -34,16 +34,17 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const logs = useAppSelector(state => state.settings.logs);
   const activeTab = useAppSelector(state => state.settings.activeTab);
 
-  const appearancePreferenceRef = useRef(settings.appearancePreference);
-  appearancePreferenceRef.current = settings.appearancePreference;
-
   // Keep the synchronous first-paint hint behind the IndexedDB source of truth.
   useEffect(() => {
+    let active = true;
     void persistor.flush().then(() => {
-      writeItem(APPEARANCE_PREFERENCE_KEY, appearancePreferenceRef.current);
+      if (active) writeItem(APPEARANCE_PREFERENCE_KEY, settings.appearancePreference);
     }).catch((error: unknown) => {
       console.error('Unable to update the appearance first-paint hint; persisted settings remain authoritative.', error);
     });
+    return () => {
+      active = false;
+    };
   }, [settings.appearancePreference]);
 
   useEffect(() => {

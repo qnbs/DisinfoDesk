@@ -3,7 +3,7 @@
 // with old and new versions alike: a boot console or a dialog, a language step or none. The films show what a
 // screenshot cannot: the first start, entrances, hover effects and the ambience, and the same with reduced motion.
 // Usage: SNAPSHOT_BASE=http://localhost:8000/DisinfoDesk/ node scripts/visual/snapshots.mjs <out-dir>
-/* global console, document, location */
+/* global console, document, location, localStorage, HTMLInputElement */
 import { mkdirSync, rmSync } from 'node:fs';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';

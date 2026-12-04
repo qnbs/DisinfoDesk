@@ -24,6 +24,10 @@ test('Dark, Light, and System apply immediately and the selected preference surv
   const lightAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(lightAudit.violations.map(({ id }) => id)).toEqual([]);
 
+  await page.emulateMedia({ contrast: 'more' });
+  await expect(page.locator('#appearance-description')).toHaveCSS('color', 'rgb(51, 70, 95)');
+  await page.emulateMedia({ contrast: 'no-preference' });
+
   await preference('system').check();
   await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });

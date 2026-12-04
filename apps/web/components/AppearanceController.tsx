@@ -6,7 +6,9 @@ import { observeAppearance, syncNativeAppearance } from '../utils/appearance';
 export const AppearanceController: React.FC = () => {
   const preference = useAppSelector((state) => state.settings.config.appearancePreference);
 
-  useLayoutEffect(() => observeAppearance(preference), [preference]);
+  useLayoutEffect(() => {
+    return observeAppearance(preference);
+  }, [preference]);
 
   useEffect(() => {
     let active = true;

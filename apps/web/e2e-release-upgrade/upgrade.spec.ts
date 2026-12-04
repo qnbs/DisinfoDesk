@@ -142,13 +142,26 @@ async function appStateMarker(page: Page, key: string): Promise<string | null> {
   );
 }
 
-async function waitForAppStateChange(page: Page, key: string, previous: string | null) {
+async function stableAppStateMarker(page: Page, key: string, previous: string | null, waitForChange: boolean) {
+  let last: string | null = null;
+  let unchangedReads = 0;
   await expect
     .poll(async () => {
       const current = await appStateMarker(page, key);
-      return current !== null && current !== previous;
-    }, { timeout: 15_000 })
+      if (current !== last) {
+        last = current;
+        unchangedReads = 0;
+        return false;
+      }
+      unchangedReads += 1;
+      if (unchangedReads < 4) return false;
+      if (!waitForChange) return true;
+      if (current === null) return false;
+      if (current === previous) return false;
+      return true;
+    }, { timeout: 15_000, intervals: [250] })
     .toBe(true);
+  return last;
 }
 
 async function dismissReleaseNotes(page: Page) {
@@ -310,16 +323,12 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   await dismissOnboarding(page);
   await page.goto(`${baseURL}#/settings`);
   await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
-  await expect
-    .poll(() => appStateMarker(page, 'persist:root_settings'), { timeout: 15_000 })
-    .not.toBeNull();
-  const previousSettingsMarker = await appStateMarker(page, 'persist:root_settings');
-  if (previousSettingsMarker === null) throw new Error('Could not read the encrypted settings marker before selection.');
+  const previousSettingsMarker = await stableAppStateMarker(page, 'persist:root_settings', null, false);
   const previousOllama = page.getByRole('button', { name: /Ollama \(Local\)/ });
   await previousOllama.click();
   await expect(previousOllama).toHaveClass(/border-green-400\/60/);
   await expect(page.locator('input[type="url"]')).toHaveValue(/localhost:11434/);
-  await waitForAppStateChange(page, 'persist:root_settings', previousSettingsMarker);
+  await stableAppStateMarker(page, 'persist:root_settings', previousSettingsMarker, true);
   await page.reload();
   await page.goto(`${baseURL}#/settings`);
   await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
@@ -329,10 +338,10 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   await page.goto(`${baseURL}#/archive`);
   const addFavorite = page.getByRole('button', { name: FAVORITE_ADD }).first();
   await expect(addFavorite).toBeVisible();
-  const previousFavoriteMarker = await appStateMarker(page, 'persist:theory_data');
+  const previousFavoriteMarker = await stableAppStateMarker(page, 'persist:theory_data', null, false);
   await addFavorite.click();
   await expect(page.getByRole('button', { name: FAVORITE_REMOVE })).toHaveCount(1);
-  await waitForAppStateChange(page, 'persist:theory_data', previousFavoriteMarker);
+  await stableAppStateMarker(page, 'persist:theory_data', previousFavoriteMarker, true);
 
   await seedLegacyData(page);
   const upgraded = await transition.useCandidate();

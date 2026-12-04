@@ -28,6 +28,15 @@ interface BlockedCrossOriginRequest {
   resourceType: string;
 }
 
+function expectOnlyRC2Discovery(requests: BlockedCrossOriginRequest[]) {
+  const expected = ['previous-release', 'GET', 'http://localhost:11434', '/api/tags', 'fetch'].join('|');
+  expect(requests.length).toBeGreaterThan(0);
+  const actual = requests.map((request) =>
+    [request.phase, request.method, request.origin, request.path, request.resourceType].join('|'),
+  );
+  expect(actual).toEqual(requests.map(() => expected));
+}
+
 function belongsToPreviousBundle(url: URL, bundle: PreviousBundle) {
   return url.pathname.startsWith(bundle.rootPath) || url.pathname.startsWith('/assets/');
 }
@@ -386,14 +395,5 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   expect(report.metadata).toMatchObject({ provider: 'xai', model: 'synthetic-fixture-model', notes: 'Synthetic upgrade fixture.' });
 
   expect(await readSyntheticKey(upgraded)).toEqual(profile.keyRecord);
-  expect(transition.blockedCrossOriginRequests.length).toBeGreaterThan(0);
-  expect(
-    transition.blockedCrossOriginRequests.every(({ phase, method, origin, path, resourceType }) =>
-      phase === 'previous-release' &&
-      method === 'GET' &&
-      origin === 'http://localhost:11434' &&
-      path === '/api/tags' &&
-      resourceType === 'fetch',
-    ),
-  ).toBe(true);
+  expectOnlyRC2Discovery(transition.blockedCrossOriginRequests);
 });

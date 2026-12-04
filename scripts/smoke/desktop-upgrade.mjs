@@ -153,7 +153,15 @@ const favoriteStateMarker = () =>
       read.onsuccess = () => {
         db.close();
         const record = read.result;
-        if (!record?.isEncrypted || !(record.iv instanceof ArrayBuffer) || !(record.cipher instanceof ArrayBuffer)) {
+        if (!record?.isEncrypted) {
+          resolve(null);
+          return;
+        }
+        if (!(record.iv instanceof ArrayBuffer)) {
+          resolve(null);
+          return;
+        }
+        if (!(record.cipher instanceof ArrayBuffer)) {
           resolve(null);
           return;
         }
@@ -175,7 +183,9 @@ async function stableFavoriteStateMarker(inPage, previous = undefined) {
     }
     unchangedReads += 1;
     if (unchangedReads < 4) return false;
-    if (previous !== undefined && (current === null || current === previous)) return false;
+    if (previous === undefined) return { marker: current };
+    if (current === null) return false;
+    if (current === previous) return false;
     return { marker: current };
   });
   return settled.marker;

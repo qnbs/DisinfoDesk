@@ -21,9 +21,10 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
 </p>
 
 <p>
-  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="CI/CD"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
-  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="CodeQL"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/ci-cd.yml/badge.svg?branch=main&amp;event=push" alt="Main-branch push CI/CD"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/tauri.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/tauri.yml/badge.svg?event=push" alt="Latest desktop tag build"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?event=pull_request" alt="Latest pull request E2E"></a>
+  <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="Main-branch CodeQL"></a>
   <a href="https://app.codecov.io/gh/qnbs/DisinfoDesk"><img src="https://codecov.io/gh/qnbs/DisinfoDesk/branch/main/graph/badge.svg" alt="Coverage (Codecov)"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=06b6d4&style=flat-square" alt="MIT licence"></a>
 </p>

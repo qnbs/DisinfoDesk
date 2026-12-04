@@ -287,8 +287,9 @@ security headers. The Docker smoke job exercises linux/amd64; it does not claim 
 Each new qualified main build requests embedded BuildKit SLSA v1 provenance and an SPDX SBOM for each platform
 image, attached to the OCI index. Verify availability against the exact published digest: images built before
 this workflow change include provenance but no container SBOM. These are BuildKit-generated registry attestations,
-not a separate GitHub-signed container artifact attestation. The JavaScript and Rust SPDX SBOMs listed above belong
-to the desktop/web release assets, not the container image.
+not a separate GitHub-signed container artifact attestation. Syft inventories packages detected in the final image;
+this is not the source-level JavaScript/Rust dependency inventory. Those separate SPDX SBOMs belong to the
+desktop/web release assets, not the container OCI index.
 
 If offline use fails, open the exact app URL online and let the service worker finish installing.
 For AI errors, check the selected model, credentials or local endpoint in Settings. Clearing site data

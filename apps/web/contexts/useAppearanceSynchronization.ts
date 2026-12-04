@@ -6,7 +6,7 @@ import { updateSetting } from '@/store/slices/settingsSlice';
 import { persistor } from '@/store/store';
 import { APPEARANCE_PREFERENCE_KEY } from '@/utils/appearance';
 import { writeItem } from '@/utils/safeStorage';
-import type { ToastContextType } from '@/contexts/toastContext';
+import type { ToastContextType } from '@/contexts/toastContextTypes';
 
 const APPEARANCE_SYNC_CHANNEL = 'disinfodesk:appearance:v8';
 type AppearancePreference = AppSettings['appearancePreference'];
@@ -51,11 +51,8 @@ function openAppearanceChannel(dispatch: Dispatch): BroadcastChannel | null {
   }
 }
 
-export function useAppearanceSynchronization({ preference, addLog, showToast, clearing }: AppearanceSynchronizationOptions) {
-  const dispatch = useAppDispatch();
-  const { t } = useTranslation();
+function useAppearanceChannel(dispatch: Dispatch) {
   const channel = useRef<BroadcastChannel | null>(null);
-
   useEffect(() => {
     const activeChannel = openAppearanceChannel(dispatch);
     channel.current = activeChannel;
@@ -64,29 +61,80 @@ export function useAppearanceSynchronization({ preference, addLog, showToast, cl
       activeChannel?.close();
     };
   }, [dispatch]);
+  return channel;
+}
 
+function persistAppearanceHint(
+  active: boolean,
+  clearing: ClearingFlag,
+  preference: AppearancePreference,
+): void {
+  if (active && !clearing.current) writeItem(APPEARANCE_PREFERENCE_KEY, preference);
+}
+
+function reportAppearancePersistenceFailure(
+  active: boolean,
+  clearing: ClearingFlag,
+  addLog: AppearanceSynchronizationOptions['addLog'],
+  showToast: AppearanceSynchronizationOptions['showToast'],
+  message: string,
+): void {
+  if (!active || clearing.current) return;
+  addLog(`[PERSISTENCE_FLUSH_FAILED] ${message}`, 'error');
+  showToast?.(message, 'error');
+}
+
+function useAppearanceHintPersistence({
+  preference,
+  addLog,
+  showToast,
+  clearing,
+  message,
+}: AppearanceSynchronizationOptions & { message: string }): void {
   useEffect(() => {
     let active = true;
-    void persistor.flush().then(() => {
-      if (active && !clearing.current) writeItem(APPEARANCE_PREFERENCE_KEY, preference);
-    }).catch(() => {
-      if (!active || clearing.current) return;
-      const message = t('settings.feedback.appearancePersistFailed');
-      addLog(`[PERSISTENCE_FLUSH_FAILED] ${message}`, 'error');
-      showToast?.(message, 'error');
-    });
+    void persistor.flush()
+      .then(() => persistAppearanceHint(active, clearing, preference))
+      .catch(() => reportAppearancePersistenceFailure(active, clearing, addLog, showToast, message));
     return () => {
       active = false;
     };
-  }, [preference, addLog, showToast, t, clearing]);
+  }, [preference, addLog, showToast, clearing, message]);
+}
 
+function useAppearancePreferenceBroadcaster(
+  channel: ReturnType<typeof useAppearanceChannel>,
+  addLog: AppearanceSynchronizationOptions['addLog'],
+  showToast: AppearanceSynchronizationOptions['showToast'],
+  message: string,
+) {
   return useCallback((value: AppearancePreference) => {
     try {
       channel.current?.postMessage({ type: 'appearance-preference', preference: value });
     } catch {
-      const message = t('settings.feedback.appearanceSyncFailed');
       addLog(`[APPEARANCE_SYNC_FAILED] ${message}`, 'error');
       showToast?.(message, 'error');
     }
-  }, [addLog, showToast, t]);
+  }, [channel, addLog, showToast, message]);
+}
+
+export function useAppearanceSynchronization({ preference, addLog, showToast, clearing }: AppearanceSynchronizationOptions) {
+  const dispatch = useAppDispatch();
+  const { t } = useTranslation();
+  const channel = useAppearanceChannel(dispatch);
+
+  useAppearanceHintPersistence({
+    preference,
+    addLog,
+    showToast,
+    clearing,
+    message: t('settings.feedback.appearancePersistFailed'),
+  });
+
+  return useAppearancePreferenceBroadcaster(
+    channel,
+    addLog,
+    showToast,
+    t('settings.feedback.appearanceSyncFailed'),
+  );
 }

@@ -17,7 +17,7 @@ import {
   VAULT_STORE_MAP as STORE_NAME_MAP,
   formatVaultBytes as formatBytes,
   getNextVaultTab,
-  isMobileVaultViewport as isMobileViewport,
+  isVaultOverlayViewport,
   parseVaultRecordUpdate,
 } from '../utils/vaultRecords';
 import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
@@ -79,7 +79,7 @@ const useVaultLogic = () => {
     const closeInspector = useCallback(() => {
         setSelectedId(null);
         setEditMode(false);
-        if (isMobileViewport() && lastTriggerRef.current?.isConnected) {
+        if (isVaultOverlayViewport() && lastTriggerRef.current?.isConnected) {
             lastTriggerRef.current.focus();
         }
     }, []);
@@ -342,7 +342,7 @@ const DeepInspector: React.FC = () => {
     const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
-        if (selectedRecord && isMobileViewport()) {
+        if (selectedRecord && isVaultOverlayViewport()) {
             closeBtnRef.current?.focus();
         }
     }, [selectedRecord]);

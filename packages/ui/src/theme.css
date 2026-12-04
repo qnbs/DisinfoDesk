@@ -253,6 +253,12 @@
 /* Small accent controls in the translucent What's New panel need stronger ink than the global cyan accent. */
 :root[data-appearance='light'] .whats-new-accent-control { color: #075985; }
 
+/* Controls on saturated fills need explicit semantic ink because palette tokens serve both foregrounds and surfaces. */
+.appearance-cyan-control { color: #020617; }
+:root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }
+:root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }
+:root[data-appearance='light'] .appearance-dark-control { color: #020617; }
+
 /* Saturated utility text needs a darker step on the light surfaces; backgrounds keep their original colour. */
 :root[data-appearance='light'] [class*='text-red-300'],
 :root[data-appearance='light'] [class*='text-red-400'],

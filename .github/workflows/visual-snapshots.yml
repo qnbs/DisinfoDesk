@@ -23,6 +23,9 @@ on:
       - apps/web/components/AppearanceController.tsx
       - apps/web/components/GlobalEffects.tsx
       - apps/web/components/DatabaseManager.tsx
+      - apps/web/components/TheoryList.tsx
+      - apps/web/components/chat/ChatComposer.tsx
+      - apps/web/components/virality/SimulationStage.tsx
       - apps/web/components/OmniSearch.tsx
       - apps/web/components/settings/SettingsPage.tsx
       - apps/web/components/ui/WhatsNewModal.tsx

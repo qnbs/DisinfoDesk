@@ -422,7 +422,7 @@ const FilterHUD: React.FC = React.memo(() => {
                             className={`
                                 px-2 py-1 text-[9px] font-mono border rounded transition-all
                                 ${selectedTag === tag
-                                    ? 'bg-accent-cyan text-white border-accent-cyan font-bold'
+                                    ? 'bg-accent-cyan appearance-cyan-control border-accent-cyan font-bold'
                                     : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'}
                             `}
                         >

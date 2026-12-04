@@ -41,10 +41,10 @@ export const formatVaultBytes = (bytes: number): string => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${['B', 'KB', 'MB', 'GB'][i]}`;
 };
 
-export const isMobileVaultViewport = (): boolean => {
+export const isVaultOverlayViewport = (): boolean => {
   if (typeof window === 'undefined') return false;
   if (typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(max-width: 767px)').matches;
+  return window.matchMedia('(max-width: 1023px)').matches;
 };
 
 export const getVaultRecordSummary = (

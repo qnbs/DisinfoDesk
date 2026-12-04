@@ -58,7 +58,8 @@ async function completeOnboarding(page, languageLabel, pace = 350) {
   while (Date.now() < deadline) {
     const step = await page.evaluate(onboardingStep, languageLabel.source).catch(() => 'waiting');
     quietSteps = step === 'none' ? quietSteps + 1 : 0;
-    if (quietSteps >= 3) return;
+    // Let lazy post-onboarding dialogs mount; onboardingStep also dismisses the What's New dialog.
+    if (quietSteps >= 5) return;
     await sleep(['waiting', 'none', 'booting'].includes(step) ? 700 : pace);
   }
   throw new Error(`the onboarding did not finish within ${ONBOARDING_MS / 1000} s`);
@@ -108,6 +109,11 @@ async function shoot(page, name) {
   console.log(`saved ${name}.png`);
 }
 
+/** Use the same hash-route transition for stills and films. */
+async function navigateToRoute(page, route) {
+  await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
+}
+
 async function capture(browser, language, viewport, appearance) {
   const { locale, label, interfaceTab } = LANGUAGES[language];
   const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: appearance });
@@ -122,7 +128,7 @@ async function capture(browser, language, viewport, appearance) {
       return;
     }
     for (const route of ROUTES) {
-      await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
+      await navigateToRoute(page, route);
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await sleep(1200);
       await shoot(page, `${appearance}-${language}-${viewport}-${route || 'dashboard'}`);
@@ -156,7 +162,7 @@ async function film(browser, { name, language, viewport, appearance = 'dark', re
     await sleep(4000);
     if (viewport === 'desktop') await hoverNavigation(page);
     for (const route of ROUTES) {
-      await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
+      await navigateToRoute(page, route);
       await sleep(2800);
     }
   } finally {

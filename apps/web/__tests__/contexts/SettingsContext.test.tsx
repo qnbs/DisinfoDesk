@@ -88,24 +88,41 @@ describe('clearData', () => {
     await act(async () => { await Promise.resolve(); });
     persistor.flush.mockClear();
     safeStorage.writeItem.mockClear();
-    let finishFlush!: () => void;
-    persistor.flush.mockReturnValueOnce(new Promise<void>((resolve) => { finishFlush = resolve; }));
+    let finishAppearanceFlush!: () => void;
+    let finishClearFlush!: () => void;
+    persistor.flush
+      .mockReturnValueOnce(new Promise<void>((resolve) => { finishAppearanceFlush = resolve; }))
+      .mockReturnValueOnce(new Promise<void>((resolve) => { finishClearFlush = resolve; }));
     deletion.mockResolvedValue([]);
+
+    await act(async () => {
+      store.dispatch(updateSetting({ key: 'appearancePreference', value: 'light' }));
+      await Promise.resolve();
+    });
+    expect(persistor.flush).toHaveBeenCalledOnce();
 
     let clearing!: Promise<boolean>;
     await act(async () => {
       clearing = clearData();
       await Promise.resolve();
     });
+    expect(persistor.flush).toHaveBeenCalledTimes(2);
     expect(deletion).not.toHaveBeenCalled();
 
     await act(async () => {
-      finishFlush();
+      finishAppearanceFlush();
+      await Promise.resolve();
+    });
+    expect(safeStorage.writeItem).not.toHaveBeenCalled();
+    expect(deletion).not.toHaveBeenCalled();
+
+    await act(async () => {
+      finishClearFlush();
       await expect(clearing).resolves.toBe(true);
     });
-    expect(persistor.flush).toHaveBeenCalledOnce();
+    expect(persistor.flush).toHaveBeenCalledTimes(2);
     expect(safeStorage.writeItem).not.toHaveBeenCalled();
-    expect(deletion.mock.invocationCallOrder[0]).toBeGreaterThan(persistor.flush.mock.invocationCallOrder[0]);
+    expect(deletion.mock.invocationCallOrder[0]).toBeGreaterThan(persistor.flush.mock.invocationCallOrder[1]);
   });
 
   it('does nothing without a confirmation', async () => {

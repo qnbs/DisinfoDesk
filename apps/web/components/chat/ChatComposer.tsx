@@ -206,7 +206,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             disabled={!input.trim()}
             aria-label={t('chat.send')}
             title={t('chat.send')}
-            className="h-[50px] w-[50px] p-0 flex items-center justify-center rounded-lg bg-accent-cyan text-white hover:bg-cyan-400 shrink-0 shadow-neon-cyan"
+            className="appearance-cyan-control appearance-cyan-send-control h-[50px] w-[50px] p-0 flex items-center justify-center rounded-lg bg-accent-cyan hover:bg-cyan-400 shrink-0 shadow-neon-cyan"
           >
             <Send size={22} aria-hidden="true" />
           </Button>

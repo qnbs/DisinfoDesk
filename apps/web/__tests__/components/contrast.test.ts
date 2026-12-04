@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 const sources = import.meta.glob('../../{components,contexts}/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 const theme = readFileSync(resolve(__dirname, '../../../../packages/ui/src/theme.css'), 'utf8');
+const appStyles = readFileSync(resolve(__dirname, '../../styles.css'), 'utf8');
 const ACCENTS = Object.fromEntries([...theme.matchAll(/--color-(accent-[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex]));
 const PALETTE = colors as unknown as Record<string, Record<string, string> | string>;
 
@@ -116,12 +117,35 @@ describe('contrast', () => {
     expect(insufficient).toEqual([]);
   });
 
-  it('uses the white foreground on the selected Theory tag and Chat send cyan controls', () => {
+  it('preserves readable semantic foregrounds on cyan controls in both appearances and hover states', () => {
     const theoryList = Object.entries(sources).find(([path]) => path.endsWith('/TheoryList.tsx'))?.[1] ?? '';
     const chatComposer = Object.entries(sources).find(([path]) => path.endsWith('/ChatComposer.tsx'))?.[1] ?? '';
-    expect(theoryList).toContain('bg-accent-cyan text-white border-accent-cyan');
-    expect(chatComposer).toContain('bg-accent-cyan text-white hover:bg-cyan-400');
+    const simulation = Object.entries(sources).find(([path]) => path.endsWith('/SimulationStage.tsx'))?.[1] ?? '';
+    expect(theoryList).toContain('bg-accent-cyan appearance-cyan-control border-accent-cyan');
+    expect(chatComposer).toContain('appearance-cyan-control appearance-cyan-send-control');
+    expect(simulation).toContain('appearance-cyan-control border-accent-cyan bg-accent-cyan text-slate-950');
+    expect(theme).toContain('.appearance-cyan-control { color: #020617; }');
+    expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }");
+    expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }");
+    expect(contrastRatio('#020617', '#06b6d4')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#020617', '#22d3ee')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('white', '#0e7490')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#020617', '#22d3ee')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps foregrounds dark on bright amber and emerald simulation controls', () => {
+    const simulation = Object.entries(sources).find(([path]) => path.endsWith('/SimulationStage.tsx'))?.[1] ?? '';
+    expect(simulation).toContain('appearance-dark-control border-amber-400 bg-amber-400 text-slate-950');
+    expect(simulation).toContain('appearance-dark-control border-emerald-400 bg-emerald-400 text-slate-950');
+    expect(theme).toContain(":root[data-appearance='light'] .appearance-dark-control { color: #020617; }");
+    expect(contrastRatio('#020617', '#fbbf24')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio('#020617', '#34d399')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps muted labels readable when increased contrast is enabled in Light mode', () => {
+    expect(appStyles).toMatch(/\.text-slate-400,\s*\.text-slate-500\s*\{\s*color:\s*var\(--dd-color-ink-muted\)\s*!important;/);
+    expect(theme).toContain('--dd-color-ink-muted: #33465f;');
+    expect(contrastAgainstWhite('#33465f')).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps What's New accent controls readable over the translucent modal backdrop", () => {

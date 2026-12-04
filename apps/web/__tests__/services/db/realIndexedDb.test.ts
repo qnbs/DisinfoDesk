@@ -33,6 +33,20 @@ function rawRecords(storeName: StoreName): Promise<Array<Record<string, unknown>
   });
 }
 
+function serializeRootSettings(config: Record<string, unknown>): string {
+  return JSON.stringify({
+    config: JSON.stringify(config),
+    language: JSON.stringify('en'),
+    logs: JSON.stringify([]),
+    activeTab: JSON.stringify('GENERAL'),
+    _persist: JSON.stringify({ version: 8, rehydrated: true }),
+  });
+}
+
+function readRootSettingsConfig(raw: string): Record<string, unknown> {
+  return JSON.parse(JSON.parse(raw).config) as Record<string, unknown>;
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval'] });
   vi.stubGlobal('indexedDB', new IDBFactory());
@@ -139,6 +153,44 @@ describe('keys', () => {
 });
 
 describe('concurrency', () => {
+  it('merges independent settings changes from stale redux-persist tabs', async () => {
+    const initialConfig = {
+      aiProvider: 'gemini',
+      appearancePreference: 'dark',
+      hasAcceptedPrivacy: false,
+      acceptedPrivacyVersion: '',
+    };
+    const seed = newSession();
+    await seed.reduxStorage.setItem('persist:root_settings', serializeRootSettings(initialConfig));
+
+    const appearanceTab = newSession();
+    const settingsTab = newSession();
+    await Promise.all([
+      appearanceTab.reduxStorage.getItem('persist:root_settings'),
+      settingsTab.reduxStorage.getItem('persist:root_settings'),
+    ]);
+
+    await settingsTab.reduxStorage.setItem('persist:root_settings', serializeRootSettings({
+      ...initialConfig,
+      aiProvider: 'ollama',
+      hasAcceptedPrivacy: true,
+      acceptedPrivacyVersion: '2026-12',
+    }));
+    await appearanceTab.reduxStorage.setItem('persist:root_settings', serializeRootSettings({
+      ...initialConfig,
+      appearancePreference: 'light',
+    }));
+
+    const persisted = await newSession().reduxStorage.getItem('persist:root_settings');
+    expect(persisted).not.toBeNull();
+    expect(readRootSettingsConfig(persisted!)).toMatchObject({
+      aiProvider: 'ollama',
+      appearancePreference: 'light',
+      hasAcceptedPrivacy: true,
+      acceptedPrivacyVersion: '2026-12',
+    });
+  });
+
   it('uses a single key when several writes start at once', async () => {
     const service = newSession();
     const ids = ['a', 'b', 'c', 'd', 'e'];

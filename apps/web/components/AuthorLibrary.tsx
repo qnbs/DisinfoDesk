@@ -25,11 +25,12 @@ type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 
 // 3D Tilt Card Effect (Optimized)
 const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
-    const cardRef = useRef<HTMLButtonElement>(null);
+    const cardRef = useRef<HTMLDivElement>(null);
     const { language } = useLanguage();
+    const { t } = useTranslation();
     const rafRef = useRef<number | null>(null);
 
-    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
         if (!cardRef.current) return;
         
         // Capture event data immediately for use in rAF
@@ -66,15 +67,20 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
     }, []);
 
     return (
-        <button
-            type="button"
+        <div
             ref={cardRef}
-            onClick={onClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="group relative block h-auto min-h-[380px] md:h-[420px] w-full rounded-xl bg-slate-900 border border-slate-800 text-left cursor-pointer overflow-hidden transition-all duration-300 ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+            className="group relative block h-auto min-h-[380px] md:h-[420px] w-full rounded-xl bg-slate-900 border border-slate-800 text-left cursor-pointer overflow-hidden transition-all duration-300 ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform"
             style={{ transformStyle: 'preserve-3d' }}
         >
+            <button
+                type="button"
+                onClick={onClick}
+                className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
+            >
+                <span className="sr-only">{t('authors.viewDossier')}: {author.name}</span>
+            </button>
             {/* Holographic Sheen Layer */}
             <div 
                 className="absolute inset-0 z-20 opacity-0 group-hover:opacity-10 pointer-events-none mix-blend-overlay transition-opacity duration-500"
@@ -90,7 +96,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
             </div>
 
             {/* Content Layer */}
-            <div className="relative z-10 p-6 h-full flex flex-col transform translate-z-10">
+            <div className="pointer-events-none relative z-20 p-6 h-full flex flex-col transform translate-z-10">
                 <div className="flex justify-between items-start mb-4">
                     <div className="w-16 h-16 rounded-full p-0.5 bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-600 shadow-xl overflow-hidden group-hover:border-accent-cyan transition-colors">
                         <img src={author.imageUrl} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all" loading="lazy" />
@@ -126,7 +132,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                     </div>
                 </div>
             </div>
-        </button>
+        </div>
     );
 });
 
@@ -468,15 +474,22 @@ const LibraryContent: React.FC = () => {
                         viewMode === 'GRID' 
                             ? <HolographicCard key={author.id} author={author} onClick={() => onNavigateToDetail(author.id)} />
                             : (
-                                <button
-                                    type="button"
+                                <div
                                     key={author.id} 
-                                    onClick={() => onNavigateToDetail(author.id)} 
-                                    className="group flex w-full items-center gap-4 rounded-lg border border-slate-800 bg-slate-900/30 p-4 text-left transition-all hover:bg-slate-800 hover:border-slate-600 active:scale-[0.99] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                                    className="group relative flex w-full items-center gap-4 rounded-lg border border-slate-800 bg-slate-900/30 p-4 transition-all hover:bg-slate-800 hover:border-slate-600 active:scale-[0.99]"
                                 >
-                                    <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
-                                    <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono">{author.lifespan} • {author.nationality}</div></div>
-                                </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => onNavigateToDetail(author.id)}
+                                        className="absolute inset-0 z-10 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
+                                    >
+                                        <span className="sr-only">{t('authors.viewDossier')}: {author.name}</span>
+                                    </button>
+                                    <div className="pointer-events-none relative z-20 flex min-w-0 items-center gap-4">
+                                        <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
+                                        <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono">{author.lifespan} • {author.nationality}</div></div>
+                                    </div>
+                                </div>
                             )
                     ))}
                 </div>

@@ -4,7 +4,6 @@ allowBuilds:
   core-js: false
   esbuild: true
   protobufjs: false
-  sharp: true
 
 # ─── Determinism & performance ───────────────────────────────────────────────
 autoInstallPeers: true
@@ -26,7 +25,6 @@ onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - "@swc/core"
   - esbuild
-  - sharp
 
 # ─── Peer-dependency resolution (no shamefully-hoist) ────────────────────────
 peerDependencyRules:

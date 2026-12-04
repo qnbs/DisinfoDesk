@@ -1,0 +1,31 @@
+{
+  "analysis": {
+    "id": "fc_moon_1",
+    "title": "Moon Landing Hoax",
+    "timestamp": 1796332800000,
+    "language": "en",
+    "notes": "Synthetic upgrade fixture.",
+    "data": {
+      "id": "moon",
+      "title": "Moon Landing Hoax",
+      "shortDescription": "A synthetic legacy analysis fixture.",
+      "category": "Space & Aviation",
+      "dangerLevel": "Low",
+      "popularity": 85,
+      "originYear": "1970s",
+      "tags": ["apollo", "space"],
+      "imageUrl": "",
+      "fullDescription": "Synthetic legacy analysis used only for the upgrade rehearsal.",
+      "originStory": "Synthetic fixture.",
+      "claims": ["Synthetic claim"],
+      "debunking": "Synthetic evidence summary.",
+      "scientificConsensus": "Synthetic consensus field.",
+      "origin": { "provider": "xai", "model": "grok-3", "promptVersion": 2, "retrieved": false },
+      "sources": []
+    }
+  },
+  "keyRecord": {
+    "id": "xai_api_key",
+    "value": "synthetic-release-upgrade-placeholder"
+  }
+}

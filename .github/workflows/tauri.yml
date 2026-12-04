@@ -139,6 +139,28 @@ jobs:
           sudo apt-get remove -y "$(dpkg-deb -f installers/*.deb Package)"
           ! command -v disinfodesk
 
+      - name: Upgrade rehearsal (Linux, v2.1.0-rc.2 to candidate)
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          profile_home="$RUNNER_TEMP/disinfodesk-upgrade-home"
+          mkdir -p "$profile_home/.local/share" "$profile_home/.config" "$profile_home/.cache"
+          export HOME="$profile_home"
+          export XDG_DATA_HOME="$profile_home/.local/share"
+          export XDG_CONFIG_HOME="$profile_home/.config"
+          export XDG_CACHE_HOME="$profile_home/.cache"
+          previous="$RUNNER_TEMP/DisinfoDesk_2.1.0-rc.2_amd64.deb"
+          curl --fail --location --retry 3 \
+            https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0-rc.2/DisinfoDesk_2.1.0-rc.2_amd64.deb \
+            --output "$previous"
+          printf '%s  %s\n' \
+            068475663d840d68d1cf632d6ddc5ce8ced054a75889ec749e1c9230c93110c8 "$previous" | sha256sum --check
+          mapfile -t current_debs < <(compgen -G 'installers/*.deb')
+          test "${#current_debs[@]}" -eq 1
+          xvfb-run -a node scripts/smoke/desktop-upgrade.mjs \
+            /usr/bin/disinfodesk "${current_debs[0]}" "$previous"
+
       - name: Smoke test (Linux, AppImage)
         if: runner.os == 'Linux'
         run: |

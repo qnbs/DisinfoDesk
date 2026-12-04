@@ -1,0 +1,63 @@
+name: Release upgrade rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Exact qualified main commit to rehearse
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-upgrade-${{ inputs.candidate_sha }}
+  cancel-in-progress: false
+
+jobs:
+  browser-upgrade:
+    name: Browser profile (v2.1.0-rc.2 to candidate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          persist-credentials: false
+
+      - name: Verify the exact candidate
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+
+      - name: Setup Node.js and pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Build candidate
+        run: pnpm run build
+
+      - name: Download and verify the RC2 web-root release
+        env:
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          archive="$RUNNER_TEMP/DisinfoDesk_2.1.0-rc.2_web-root.tar.gz"
+          root="$RUNNER_TEMP/disinfodesk-rc2-web"
+          curl --fail --location --retry 3 \
+            https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0-rc.2/DisinfoDesk_2.1.0-rc.2_web-root.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' \
+            c0514a5be87cd0c598f8a3cad03cecc19e7e3892cee8375bc618d1c0136b4198 "$archive" | sha256sum --check
+          mkdir -p "$root"
+          tar -xzf "$archive" -C "$root"
+          test -s "$root/index.html"
+          echo "UPGRADE_FROM_WEB_ROOT=$root" >> "$GITHUB_ENV"
+
+      - name: Upgrade the RC2 browser profile in place
+        run: pnpm exec playwright test --config apps/web/playwright-release-upgrade.config.ts

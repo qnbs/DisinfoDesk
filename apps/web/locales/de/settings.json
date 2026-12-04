@@ -82,6 +82,11 @@
       "large": "Groß"
     }
   },
+  "feedback": {
+    "appearancePersistFailed": "Das ausgewählte Erscheinungsbild konnte nicht gespeichert werden. In dieser Sitzung bleibt es aktiv.",
+    "appearanceSyncFailed": "Das ausgewählte Erscheinungsbild konnte nicht mit anderen geöffneten Tabs geteilt werden.",
+    "nativeAppearanceSyncFailed": "Das Erscheinungsbild der App ist aktiv, aber das Desktop-Fenster konnte nicht angeglichen werden."
+  },
   "models": {
     "flash": {
       "title": "Gemini 3.1 Flash",
@@ -173,6 +178,7 @@
   },
   "wipe": {
     "confirm": "Damit wird alles gelöscht, was DisinfoDesk in diesem Browser gespeichert hat: Analysen, Chats, eigene Theorien, Einstellungen, API-Schlüssel und der Cache. Das lässt sich nicht rückgängig machen. Fortfahren?",
+    "failed": "DisinfoDesk konnte die gespeicherten Daten nicht löschen. Es wird kein erfolgreicher Löschvorgang gemeldet.",
     "incomplete": "Der Vault wurde gelöscht, diese Teile aber nicht: {{parts}}. Lösche die Websitedaten in den Einstellungen deines Browsers.",
     "parts": {
       "apiKeys": "API-Schlüssel",

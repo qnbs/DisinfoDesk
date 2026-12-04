@@ -111,6 +111,10 @@ describe('DatabaseManager (The Vault #381)', () => {
     // Inspector opens immediately (no fake 600ms decrypt overlay) with fictional satire stamp
     expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
+    const closeInspector = screen.getByRole('button', { name: enVault.closePanel });
+    expect(closeInspector.closest('div.fixed')).toHaveClass('lg:static', 'lg:w-[450px]');
+    expect(closeInspector.closest('div.fixed')).toHaveClass('bg-[var(--dd-color-surface)]', 'lg:bg-[var(--dd-color-glass)]');
+    expect(closeInspector).toHaveClass('lg:hidden');
     expect(screen.getByRole('button', { name: `${enVault.purge} (1)` })).toBeEnabled();
 
     // Unchecking the explicit checkbox disables Delete Selected even while the record stays open in the inspector

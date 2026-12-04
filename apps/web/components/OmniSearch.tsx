@@ -339,7 +339,7 @@ const SearchResults: React.FC = () => {
                                                     {res.title}
                                                     {res.type === 'ACTION' && <Badge label={t('search.badgeCmd')} className="text-[8px] py-0 px-1 border-slate-700 text-slate-400"/>}
                                                 </div>
-                                                <div className={`text-[10px] ${isSelected ? 'text-cyan-200/70' : 'text-slate-400'}`}>
+                                                <div className={`text-[10px] ${isSelected ? 'text-accent-cyan' : 'text-slate-400'}`}>
                                                     {res.subtitle}
                                                 </div>
                                             </div>

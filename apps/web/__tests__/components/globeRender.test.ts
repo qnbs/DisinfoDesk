@@ -57,8 +57,9 @@ describe('globe scene', () => {
       'rgba(22, 78, 99, 0.78)', 'rgba(8, 31, 48, 0.82)', 'rgba(2, 6, 23, 0.9)',
     ]);
     expect(light.gradients[1]).toEqual([
-      'rgba(224, 242, 254, 0.96)', 'rgba(203, 213, 225, 0.92)', 'rgba(148, 163, 184, 0.86)',
+      'rgba(224, 242, 254, 0.64)', 'rgba(203, 213, 225, 0.52)', 'rgba(148, 163, 184, 0.38)',
     ]);
+    expect(light.gradients[1].map((colour) => Number(colour.match(/, (0\.\d+)\)$/)?.[1]))).toEqual([0.64, 0.52, 0.38]);
     expect(dark.fillColors).toContain('#22d3ee');
     expect(light.fillColors).toContain('#0e7490');
     expect(dark.strokeColors).toContain('rgba(103, 232, 249, 0.45)');

@@ -1,5 +1,5 @@
 import type { PersistedState } from 'redux-persist';
-import type { AppearancePreference } from '../../types';
+import type { AppearancePreference } from '@/types';
 
 interface SettingsV7 {
   config?: Record<string, unknown>;
@@ -17,11 +17,12 @@ function resolveAppearancePreference(raw: unknown): AppearancePreference {
 export function migrateSettingsV7ToV8(persisted: PersistedState): PersistedState {
   const state = persisted as (NonNullable<PersistedState> & SettingsV7) | undefined;
   if (!state?.config) return persisted;
-  return {
+  const migrated: NonNullable<PersistedState> & SettingsV7 = {
     ...state,
     config: {
       ...state.config,
       appearancePreference: resolveAppearancePreference(state.config.appearancePreference),
     },
   };
+  return migrated;
 }

@@ -82,6 +82,11 @@
       "large": "Large"
     }
   },
+  "feedback": {
+    "appearancePersistFailed": "The selected appearance could not be saved. It remains active for this session.",
+    "appearanceSyncFailed": "The selected appearance could not be shared with other open tabs.",
+    "nativeAppearanceSyncFailed": "The app appearance is active, but the desktop window theme could not be synchronized."
+  },
   "models": {
     "flash": {
       "title": "Gemini 3.1 Flash",
@@ -173,6 +178,7 @@
   },
   "wipe": {
     "confirm": "This deletes everything that DisinfoDesk has stored in this browser: analyses, chats, own theories, settings, API keys and the cache. It cannot be undone. Continue?",
+    "failed": "DisinfoDesk could not clear its saved data. No deletion was reported as complete.",
     "incomplete": "The vault was deleted, but these parts could not be deleted: {{parts}}. Delete the website data in your browser settings.",
     "parts": {
       "apiKeys": "API keys",

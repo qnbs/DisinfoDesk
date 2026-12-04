@@ -275,7 +275,7 @@ const HoloGrid: React.FC = () => {
             role="tabpanel"
             id={`vault-panel-${bankKey}`}
             aria-labelledby={`vault-tab-${bankKey}`}
-            className="flex-1 flex flex-col h-full bg-[var(--dd-color-glass)] relative overflow-hidden"
+            className="min-w-0 flex-1 flex flex-col h-full bg-[var(--dd-color-glass)] relative overflow-hidden"
         >
             {loading ? (
                 <div role="status" className="flex-1 flex flex-col items-center justify-center text-accent-cyan gap-4 min-h-[300px]">
@@ -360,8 +360,8 @@ const DeepInspector: React.FC = () => {
     }
 
     return (
-        <div className="fixed inset-0 z-50 md:static md:z-auto md:w-[450px] bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left">
-            <div aria-hidden="true" className="md:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
+        <div className="fixed inset-0 z-50 lg:static lg:z-auto lg:w-[450px] bg-[var(--dd-color-surface)] lg:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left">
+            <div aria-hidden="true" className="lg:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
 
             {/* Header */}
             <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/50 pt-safe-top">
@@ -397,7 +397,7 @@ const DeepInspector: React.FC = () => {
                         size="sm"
                         variant="ghost"
                         onClick={closeInspector}
-                        className="md:hidden"
+                        className="lg:hidden"
                         icon={<X size={14} aria-hidden="true" />}
                         aria-label={t('vault.closePanel')}
                     />

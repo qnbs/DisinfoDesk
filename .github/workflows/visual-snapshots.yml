@@ -20,10 +20,17 @@ on:
       - .github/workflows/visual-snapshots.yml
       - scripts/visual/**
       - apps/web/App.tsx
+      - apps/web/components/AppearanceController.tsx
+      - apps/web/components/GlobalEffects.tsx
+      - apps/web/components/DatabaseManager.tsx
+      - apps/web/components/OmniSearch.tsx
+      - apps/web/components/settings/SettingsPage.tsx
+      - apps/web/components/ui/WhatsNewModal.tsx
+      - apps/web/components/dashboard/globeRender.ts
       - apps/web/styles.css
       - apps/web/index.html
       - apps/web/utils/appearance.ts
-      - apps/web/public/theme-bootstrap.js
+      - apps/web/public/assets/theme-bootstrap.js
       - apps/web/components/settings/sections/InterfaceMatrix.tsx
       - apps/web/locales/de/settings.json
       - apps/web/locales/en/settings.json

@@ -12,39 +12,40 @@ Single primary runnable product: **DisinfoDesk PWA** (`apps/web/`). No in-repo b
 
 | Service | When | URL |
 | --- | --- | --- |
-| **Vite dev** | Interactive development | `http://localhost:3000/DisinfoDesk/` — `pnpm run dev` |
-| **Vite preview** | Production smoke / Playwright | `http://localhost:4173/DisinfoDesk/` — `pnpm run build` then `pnpm run preview` |
-| **Playwright `webServer`** | E2E only | Starts preview automatically when running `pnpm run test:e2e` |
+| **Vite dev** | Interactive development | `http://localhost:3000/DisinfoDesk/` — `corepack pnpm run dev` |
+| **Vite preview** | Production smoke / Playwright | `http://localhost:4173/DisinfoDesk/` — `corepack pnpm run build` then `corepack pnpm run preview` |
+| **Playwright `webServer`** | E2E only | Starts preview automatically when running `corepack pnpm run test:e2e` |
 
 `packages/ui` is bundled by Vite — no separate dev process.
 
 ### Toolchain
 
 - **Node** 24 (`.node-version`, used by CI); `devEngines.runtime` accepts `^22.22.2 || ^24.15.0 || >=26.0.0`
-- **pnpm** 11.x via Corepack: `corepack enable` (once per VM if needed)
-- Install: `pnpm install --frozen-lockfile` from repo root (all scripts live in root `package.json`)
+- **pnpm** 11.x is pinned in `package.json`; use `corepack pnpm` to select that exact project version even when a newer global pnpm is installed.
+- Install: `corepack pnpm install --frozen-lockfile` from repo root (all scripts live in root `package.json`)
 
 ### Standard verification commands
 
 See `CONTRIBUTING.md` §3. Typical gate:
 
 ```bash
-pnpm run lint
-pnpm run typecheck
-pnpm run test:ci
-pnpm run build
+corepack pnpm run lint
+corepack pnpm run typecheck
+corepack pnpm run test:ci
+corepack pnpm run build
 ```
 
-Or run the combined local CI parity check (lint, typecheck, coverage, both web builds, bundle budget, and offline checks): `pnpm run ci:local`.
+Or run the combined local CI parity check (lint, typecheck, coverage, both web builds, bundle budget, and offline checks): `corepack pnpm run ci:local`.
 
 ### Resource-aware PR workflow
 
 - Check current CPU and memory pressure before expensive local suites. On constrained hosts, run one resource-intensive command at a time and keep it in the foreground.
 - Prefer focused local checks; use hosted GitHub Actions for full E2E, coverage, build, and native-platform matrices when local resources are constrained. Never kill unrelated processes or weaken/skip checks to work around pressure.
+- In sandboxed worktrees, verify the `packageManager` pin, lockfile, and installed versions before running local tools; never symlink or reuse a sibling worktree's `node_modules`. Codex may report user-owned Corepack or pnpm caches as read-only because they are outside the workspace roots, regardless of Unix ownership and mode. Use the supported scoped approval mechanism for a frozen install with the existing user caches and store; do not create repeated per-worktree caches. Keep `minimumReleaseAge` and lifecycle-script allowlists enabled. Verify the resulting `node_modules/.modules.yaml` store path and native optional packages before local tests. If registry metadata checks exceed the bounded time or resource budget, stop and rely on hosted CI rather than weakening policy.
 - When `cs` is installed, run targeted CodeScene checks before editing production code and after substantive changes; use a bounded, file-scoped delta check before commit/push and review remediation. Report timeouts as incomplete. Local analysis complements, but never replaces, the required remote CodeScene gate.
 - For every PR, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and [the PR template](.github/PULL_REQUEST_TEMPLATE.md). Qualify the exact head SHA, inspect every review surface, and recheck after each push.
 
-E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
+E2E (after `corepack pnpm exec playwright install chromium`): `corepack pnpm run test:e2e`.
 
 ### Changelog
 
@@ -63,8 +64,8 @@ E2E (after `pnpm exec playwright install chromium`): `pnpm run test:e2e`.
 - **Lint:** ESLint `--max-warnings 0` — do not introduce new warnings.
 - **i18n:** UI strings live in `apps/web/locales/{de,en}/*.json` — see `docs/I18N_MIGRATION.md`; run parity tests after string changes.
 - **AI providers:** five values — `gemini`, `xai`, `anthropic`, `ollama`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
-- **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `pnpm run dev` binds `0.0.0.0:3000`.
-- **Playwright browsers** are not installed by `pnpm install`; run `pnpm exec playwright install chromium` before E2E.
+- **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `corepack pnpm run dev` binds `0.0.0.0:3000`.
+- **Playwright browsers** are not installed by `corepack pnpm install`; run `corepack pnpm exec playwright install chromium` before E2E.
 
 ### Creative identity (owner direction, 2026-12-02)
 

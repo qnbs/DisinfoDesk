@@ -60,7 +60,7 @@ const PALETTES: Record<'dark' | 'light', GlobePalette> = {
   },
   light: {
     atmosphere: ['rgba(14, 116, 144, 0.20)', 'rgba(14, 116, 144, 0.08)', 'rgba(14, 116, 144, 0)'],
-    sea: ['rgba(224, 242, 254, 0.96)', 'rgba(203, 213, 225, 0.92)', 'rgba(148, 163, 184, 0.86)'],
+    sea: ['rgba(224, 242, 254, 0.64)', 'rgba(203, 213, 225, 0.52)', 'rgba(148, 163, 184, 0.38)'],
     seaStroke: 'rgba(14, 116, 144, 0.55)',
     land: '#0e7490',
     graticule: '#64748b',

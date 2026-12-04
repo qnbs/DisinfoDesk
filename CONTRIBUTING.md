@@ -35,8 +35,8 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 | Requirement | Source of truth |
 | --- | --- |
 | **Node.js** | 24 (`.node-version`, used by CI); `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` enforced via `package.json` → `devEngines.runtime` |
-| **Package manager** | **pnpm 11.x** — `packageManager` field in `package.json` (use Corepack: `corepack enable`) |
-| **Install** | `pnpm install --frozen-lockfile` (matches CI) |
+| **Package manager** | **pnpm 11.x** — pinned in `package.json`; use `corepack pnpm` to select the project version |
+| **Install** | `corepack pnpm install --frozen-lockfile` (matches CI) |
 
 Optional but recommended for IDE agents:
 
@@ -47,36 +47,36 @@ Optional but recommended for IDE agents:
 ## 3. Daily workflow
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm run dev          # http://localhost:3000/DisinfoDesk/, runs until you stop it with Ctrl+C
+corepack pnpm install --frozen-lockfile
+corepack pnpm run dev          # http://localhost:3000/DisinfoDesk/, runs until you stop it with Ctrl+C
 ```
 
 Run the checks in a second terminal, or after you stop the dev server:
 
 ```bash
-pnpm run lint
-pnpm run typecheck
-pnpm run test:ci
-pnpm run build
+corepack pnpm run lint
+corepack pnpm run typecheck
+corepack pnpm run test:ci
+corepack pnpm run build
 ```
 
-To inspect the production bundle after the build, run `pnpm run preview`. It serves
+To inspect the production bundle after the build, run `corepack pnpm run preview`. It serves
 `http://localhost:4173/DisinfoDesk/` and also runs until you stop it.
 
 Before pushing:
 
 ```bash
-pnpm run ci:local     # lint, typecheck, test:coverage, build, check:bundle, build:root, check:offline
+corepack pnpm run ci:local     # lint, typecheck, test:coverage, build, check:bundle, build:root, check:offline
 ```
 
-For UI-heavy changes, run **`pnpm run test:e2e`** locally when feasible. Build the production bundle first and
-install the browser with `pnpm exec playwright install chromium`. The test runner starts the preview when needed.
+For UI-heavy changes, run **`corepack pnpm run test:e2e`** locally when feasible. Build the production bundle first and
+install the browser with `corepack pnpm exec playwright install chromium`. The test runner starts the preview when needed.
 
 ---
 
 ## 4. TypeScript (`tsconfig.json`)
 
-**App configuration:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`pnpm run typecheck` uses `-p apps/web/tsconfig.json`). The root [`tsconfig.json`](tsconfig.json) can remain as an entry point or for `extends`.
+**App configuration:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`corepack pnpm run typecheck` uses `-p apps/web/tsconfig.json`). The root [`tsconfig.json`](tsconfig.json) can remain as an entry point or for `extends`.
 
 | Setting | Rationale |
 | --- | --- |
@@ -110,14 +110,14 @@ List new configuration files that confuse `tsc` under `exclude` on purpose; neve
 
 | Layer | Command | Notes |
 | --- | --- | --- |
-| **Unit / integration** | `pnpm run test` / `pnpm run test:ci` | Deterministic Vitest tests. |
-| **Coverage** | `pnpm run test:coverage` | Artifact in `apps/web/coverage/`; CI uses the same command and sends the LCOV report and the JUnit results to [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk) (`codecov.yml`). Codecov only informs: its statuses never block, and the thresholds in `apps/web/vitest.config.ts` stay the gate. |
-| **E2E** | `pnpm run test:e2e` | Playwright in `apps/web/e2e/`; configuration `apps/web/playwright.config.ts`. |
+| **Unit / integration** | `corepack pnpm run test` / `corepack pnpm run test:ci` | Deterministic Vitest tests. |
+| **Coverage** | `corepack pnpm run test:coverage` | Artifact in `apps/web/coverage/`; CI uses the same command and sends the LCOV report and the JUnit results to [Codecov](https://app.codecov.io/gh/qnbs/DisinfoDesk) (`codecov.yml`). Codecov only informs: its statuses never block, and the thresholds in `apps/web/vitest.config.ts` stay the gate. |
+| **E2E** | `corepack pnpm run test:e2e` | Playwright in `apps/web/e2e/`; configuration `apps/web/playwright.config.ts`. |
 
 **Policy:** Do not skip or comment out failing tests to “go green”. Mock network and AI providers in tests.
 
 **i18n:** UI strings live in `apps/web/locales/{de,en}/*.json`. After changing strings, run
-`pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/locales/translationParity.test.ts`.
+`corepack pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/locales/translationParity.test.ts`.
 See [the i18n guide](docs/I18N_MIGRATION.md).
 
 ---
@@ -131,7 +131,7 @@ See [the i18n guide](docs/I18N_MIGRATION.md).
 | [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: **`staticDistDir: "./apps/web/.lighthouse"`** with the URL `/DisinfoDesk/`, category thresholds, optional audits, **resource limits in bytes** for scripts and in total. |
 | [`budget.json`](budget.json) | **Performance budgets** consumed by LHCI (`budgetPath` in CI) — **kilobytes** for `resourceSizes` (e.g. script `1500` ≈ 1.5 MB). |
 
-**Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and run `pnpm run build && pnpm run lighthouse:ci` — Lighthouse is a **blocking** CI gate.
+**Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and run `corepack pnpm run build && corepack pnpm run lighthouse:ci` — Lighthouse is a **blocking** CI gate.
 
 **Note:** CI builds with Vite from `apps/web/`. The LHCI step serves a copy of `./apps/web/dist` under `DisinfoDesk/`, so that the base path of GitHub Pages matches.
 
@@ -151,7 +151,7 @@ Workflows under [`.github/workflows/`](.github/workflows/):
 | **`pages-retention.yml`** | after each Pages deployment / manual (dry run by default) | Keeps the newest three `github-pages` deployment records. |
 | **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact — see Graphify docs. |
 
-Cached CI jobs share [`.github/actions/setup-node-pnpm`](.github/actions/setup-node-pnpm/action.yml). Typecheck and coverage thresholds in **`ci-cd.yml`** are **blocking** (exit code must be 0); on `main`, neither GitHub Pages nor GHCR publishes unless `ci`, E2E, and Tauri Smoke all succeed. Use `pnpm run ci:local` to run the local parity gate before pushing.
+Cached CI jobs share [`.github/actions/setup-node-pnpm`](.github/actions/setup-node-pnpm/action.yml). Typecheck and coverage thresholds in **`ci-cd.yml`** are **blocking** (exit code must be 0); on `main`, neither GitHub Pages nor GHCR publishes unless `ci`, E2E, and Tauri Smoke all succeed. Use `corepack pnpm run ci:local` to run the local parity gate before pushing.
 
 ---
 
@@ -174,7 +174,7 @@ For Cursor, Copilot, or other agents:
 Refreshing the codebase knowledge graph locally:
 
 ```bash
-pnpm run graphify:update   # requires `graphify` CLI on PATH
+corepack pnpm run graphify:update   # requires `graphify` CLI on PATH
 ```
 
 ---
@@ -209,6 +209,6 @@ For releases, use **[`docs/release_checklist.md`](docs/release_checklist.md)** a
 
 **Branch names:** `feat/`, `fix/`, `docs/`, `chore/`, `refactor/`, `data/`; see the governance templates in `.github/`.
 
-**Single tests:** Vitest: `pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/...`; Playwright: `pnpm exec playwright test --config apps/web/playwright.config.ts`.
+**Single tests:** Vitest: `corepack pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/...`; Playwright: `corepack pnpm exec playwright test --config apps/web/playwright.config.ts`.
 
 **Responsible disclosure:** [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

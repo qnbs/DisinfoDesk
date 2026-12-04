@@ -116,6 +116,33 @@ describe('contrast', () => {
     expect(insufficient).toEqual([]);
   });
 
+  it('uses the white foreground on the selected Theory tag and Chat send cyan controls', () => {
+    const theoryList = Object.entries(sources).find(([path]) => path.endsWith('/TheoryList.tsx'))?.[1] ?? '';
+    const chatComposer = Object.entries(sources).find(([path]) => path.endsWith('/ChatComposer.tsx'))?.[1] ?? '';
+    expect(theoryList).toContain('bg-accent-cyan text-white border-accent-cyan');
+    expect(chatComposer).toContain('bg-accent-cyan text-white hover:bg-cyan-400');
+    expect(contrastRatio('white', '#0e7490')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps What's New accent controls readable over the translucent modal backdrop", () => {
+    const whatsNew = Object.entries(sources).find(([path]) => path.endsWith('/WhatsNewModal.tsx'))?.[1] ?? '';
+    expect(whatsNew.match(/whats-new-accent-control/g)).toHaveLength(2);
+    expect(theme).toContain(".whats-new-accent-control { color: #075985; }");
+    // The white panel over a 70% black scrim can composite to approximately #d8d8d8.
+    expect(contrastRatio('#075985', '#d8d8d8')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('uses the appearance-aware accent for a selected OmniSearch subtitle', () => {
+    const omniSearch = Object.entries(sources).find(([path]) => path.endsWith('/OmniSearch.tsx'))?.[1] ?? '';
+    expect(omniSearch).toContain("isSelected ? 'text-accent-cyan' : 'text-slate-400'");
+    expect(contrastAgainstWhite('#0e7490')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('does not treat a translucent black modal backdrop as a dark text surface', () => {
+    expect(theme).toContain("[class~='bg-black'] [class*='text-white']");
+    expect(theme).not.toContain("[class*='bg-black'] [class*='text-white']");
+  });
+
   // Until #353 a global rule painted every p, li and span light gray and so hid the colours; now they show (#302).
   it('gives coloured text at least 4.5:1 on the cards', () => {
     const tooFaint = Object.entries(sources).flatMap(([path, code]) => {

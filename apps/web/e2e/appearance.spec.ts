@@ -21,6 +21,9 @@ test('Dark, Light, and System apply immediately and the selected preference surv
   await preference('light').check();
   await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f5f7fb');
+  const terminalMessage = page.locator('.appearance-dark-island .text-slate-300').first();
+  await expect(terminalMessage).toBeVisible();
+  await expect(terminalMessage).toHaveCSS('color', 'rgb(203, 213, 225)');
   const lightAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(lightAudit.violations.map(({ id }) => id)).toEqual([]);
 

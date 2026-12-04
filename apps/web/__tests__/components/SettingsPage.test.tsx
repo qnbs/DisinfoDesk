@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
+import { GlobalEffects } from '@/components/GlobalEffects';
 import { Settings } from '@/components/settings/SettingsPage';
 import { SETTINGS_TABS } from '@/config/settingsTabs';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -32,7 +33,7 @@ beforeEach(async () => {
   store.dispatch(setLanguage('en'));
   render(
     <Provider store={store}>
-      <MemoryRouter><SettingsProvider><LanguageProvider><Settings /></LanguageProvider></SettingsProvider></MemoryRouter>
+      <MemoryRouter><SettingsProvider><LanguageProvider><GlobalEffects><Settings /></GlobalEffects></LanguageProvider></SettingsProvider></MemoryRouter>
     </Provider>,
   );
 });

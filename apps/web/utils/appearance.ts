@@ -1,4 +1,4 @@
-import type { AppearancePreference } from '../types';
+import type { AppearancePreference } from '@/types';
 
 export type ResolvedAppearance = Exclude<AppearancePreference, 'system'>;
 

@@ -250,6 +250,9 @@
   --color-success-green: #047857;
 }
 
+/* Small accent controls in the translucent What's New panel need stronger ink than the global cyan accent. */
+:root[data-appearance='light'] .whats-new-accent-control { color: #075985; }
+
 /* Saturated utility text needs a darker step on the light surfaces; backgrounds keep their original colour. */
 :root[data-appearance='light'] [class*='text-red-300'],
 :root[data-appearance='light'] [class*='text-red-400'],
@@ -323,9 +326,12 @@
 /* `text-white` becomes readable ink on light surfaces; deliberately dark/accent surfaces retain white labels. */
 :root[data-appearance='light'] [class*='text-slate-900'] { color: var(--dd-color-ink); }
 :root[data-appearance='light'] [class*='text-white'] { --color-white: var(--dd-color-ink); }
+/* Resolve white labels inside a deliberate dark island against that island's light ink token. */
+:root[data-appearance='light'] .appearance-dark-island [class*='text-white'],
+:root[data-appearance='light'] .appearance-dark-island[class*='text-white'] { --color-white: var(--dd-color-ink); }
 :root[data-appearance='light'] :is(
-  [class*='bg-black'][class*='text-white'],
-  [class*='bg-black'] [class*='text-white'],
+  [class~='bg-black'][class*='text-white'],
+  [class~='bg-black'] [class*='text-white'],
   [class*='bg-gradient-'][class*='text-white'],
   [class*='bg-gradient-'] [class*='text-white'],
   [class~='bg-accent-cyan'][class*='text-white'],

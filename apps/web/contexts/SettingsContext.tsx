@@ -6,10 +6,10 @@ import { AppSettings, SystemLog } from '../types';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, addLog as reduxAddLog, setActiveTab as reduxSetActiveTab } from '../store/slices/settingsSlice';
 import { dbService } from '../services/dbService';
-import { deleteAllData } from '../services/localData';
 import { persistor } from '../store/store';
-import { APPEARANCE_PREFERENCE_KEY } from '../utils/appearance';
-import { writeItem } from '../utils/safeStorage';
+import { useOptionalToast } from '@/contexts/useOptionalToast';
+import { useAppearanceSynchronization } from '@/contexts/useAppearanceSynchronization';
+import { useClearData } from '@/contexts/useClearData';
 
 interface SettingsContextType {
   settings: AppSettings;
@@ -33,19 +33,20 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const settings = useAppSelector(state => state.settings.config);
   const logs = useAppSelector(state => state.settings.logs);
   const activeTab = useAppSelector(state => state.settings.activeTab);
+  const toast = useOptionalToast();
+  const showToast = toast?.showToast;
+  const clearing = useRef(false);
 
-  // Keep the synchronous first-paint hint behind the IndexedDB source of truth.
-  useEffect(() => {
-    let active = true;
-    void persistor.flush().then(() => {
-      if (active) writeItem(APPEARANCE_PREFERENCE_KEY, settings.appearancePreference);
-    }).catch((error: unknown) => {
-      console.error('Unable to update the appearance first-paint hint; persisted settings remain authoritative.', error);
-    });
-    return () => {
-      active = false;
-    };
-  }, [settings.appearancePreference]);
+  const addLog = useCallback((message: string, type: SystemLog['type'] = 'info') => {
+    dispatch(reduxAddLog({ message, type }));
+  }, [dispatch]);
+
+  const broadcastAppearancePreference = useAppearanceSynchronization({
+    preference: settings.appearancePreference,
+    addLog,
+    showToast,
+    clearing,
+  });
 
   useEffect(() => {
     dbService.onClearedElsewhere(() => {
@@ -58,44 +59,19 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     dbService.setAutoCleanup(settings.autoClearCache);
   }, [settings.autoClearCache]);
 
-  const addLog = useCallback((message: string, type: SystemLog['type'] = 'info') => {
-    dispatch(reduxAddLog({ message, type }));
-  }, [dispatch]);
-
   const handleUpdateSetting = useCallback(<K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     dispatch(updateSetting({ key, value }));
+    if (key === 'appearancePreference') {
+      broadcastAppearancePreference(value as AppSettings['appearancePreference']);
+    }
     addLog(`Configuration updated: [${key}] -> ${value}`, 'info');
-  }, [dispatch, addLog]);
+  }, [dispatch, addLog, broadcastAppearancePreference]);
 
   const handleSetActiveTab = useCallback((tab: string) => {
     dispatch(reduxSetActiveTab(tab));
   }, [dispatch]);
 
-  const clearing = useRef(false);
-
-  const clearData = useCallback(async () => {
-    // A second deletion must not start while the first one is running.
-    if (clearing.current || !window.confirm(t('settings.wipe.confirm'))) return false;
-    clearing.current = true;
-
-    // Stop redux-persist first, or it would write the current state back after the deletion.
-    persistor.pause();
-    try {
-      const remaining = await deleteAllData();
-      if (remaining.length > 0) {
-        const parts = remaining.map((part) => t(`settings.wipe.parts.${part}`)).join(', ');
-        window.alert(t('settings.wipe.incomplete', { parts }));
-      }
-    } catch (error) {
-      clearing.current = false;
-      persistor.persist();
-      addLog(`Vault could not be cleared: ${(error as Error).message}`, 'error');
-      return false;
-    }
-    // Force reload to reset memory state
-    window.location.reload();
-    return true;
-  }, [addLog, t]);
+  const clearData = useClearData({ clearing, addLog, showToast, t });
 
   const exportData = useCallback(async () => {
     const blob = await dbService.exportFullDatabase();

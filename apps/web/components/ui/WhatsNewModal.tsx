@@ -167,7 +167,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
                       onClick={() => setSelectedVersion(idx)}
                       className={`shrink-0 px-3 py-1.5 rounded-lg font-mono text-xs whitespace-nowrap transition-all border ${
                         selectedVersion === idx
-                          ? 'bg-accent-cyan/10 text-accent-cyan font-bold border-accent-cyan/40'
+                          ? 'bg-accent-cyan/10 text-accent-cyan font-bold border-accent-cyan/40 whats-new-accent-control'
                           : 'bg-slate-900/50 text-slate-400 hover:bg-slate-800 border-slate-700/50 hover:text-white'
                       }`}
                     >
@@ -225,7 +225,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose, o
             <button
               type="button"
               onClick={onDismiss}
-              className="px-4 py-2 min-h-[40px] rounded-lg bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/30 hover:border-accent-cyan/50 transition-all font-bold text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(6,182,212,0.15)] hover:shadow-[0_0_20px_rgba(6,182,212,0.3)] focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"
+              className="px-4 py-2 min-h-[40px] rounded-lg bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan whats-new-accent-control border border-accent-cyan/30 hover:border-accent-cyan/50 transition-all font-bold text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(6,182,212,0.15)] hover:shadow-[0_0_20px_rgba(6,182,212,0.3)] focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"
             >
               {t('whatsNew.gotIt')}
             </button>

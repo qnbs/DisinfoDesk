@@ -13,7 +13,7 @@ import undoable, { excludeAction } from 'redux-undo';
 import { migrateSettingsV3ToV4 } from './migrations/settingsV4';
 import { migrateSettingsV5ToV6 } from './migrations/settingsV6';
 import { migrateSettingsV6ToV7 } from './migrations/settingsV7';
-import { migrateSettingsV7ToV8 } from './migrations/settingsV8';
+import { migrateSettingsV7ToV8 } from '@/store/migrations/settingsV8';
 import { migrateV4ToV5 } from './migrations/v5';
 
 // Slices

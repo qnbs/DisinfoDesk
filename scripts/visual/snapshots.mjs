@@ -11,10 +11,13 @@ import { chromium } from '@playwright/test';
 
 const BASE = (process.env.SNAPSHOT_BASE ?? 'http://localhost:8000/DisinfoDesk/').replace(/\/*$/, '/');
 const OUT = process.argv[2] ?? 'snapshots';
-const ROUTES = ['', 'archive', 'dangerous', 'satire', 'chat', 'settings', 'help'];
+const ROUTES = ['', 'archive', 'dangerous', 'satire', 'chat', 'database', 'settings', 'help'];
 // laptop: the narrowest desktop layout (lg, sidebar shown), where side panels are tightest.
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, mobile: { width: 390, height: 844 } };
-const LANGUAGES = { de: { locale: 'de-DE', label: /deutsch/i }, en: { locale: 'en-US', label: /english/i } };
+const LANGUAGES = {
+  de: { locale: 'de-DE', label: /deutsch/i, interfaceTab: /interface/i },
+  en: { locale: 'en-US', label: /english/i, interfaceTab: /interface/i },
+};
 const APPEARANCES = ['dark', 'light'];
 const REQUIRE_APPEARANCE = process.env.REQUIRE_APPEARANCE === 'true';
 /** Moments of the first start, in milliseconds after the page loaded. */
@@ -74,10 +77,15 @@ function appearanceUnsupportedFallback(appearance) {
 }
 
 /** Use the real Settings control so the capture includes the persisted application preference. */
-async function selectAppearance(page, appearance) {
+async function selectAppearance(page, appearance, interfaceTabLabel) {
   await page.evaluate(() => { location.hash = '#/settings'; });
+  const interfaceTab = page.getByRole('tab', { name: interfaceTabLabel });
+  const settingsReady = await interfaceTab.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true).catch(() => false);
+  if (!settingsReady) return appearanceUnsupportedFallback(appearance);
+  await interfaceTab.click();
   const radio = page.locator(`input[name="appearancePreference"][value="${appearance}"]`);
-  if (!(await radio.count())) return appearanceUnsupportedFallback(appearance);
+  const controlReady = await radio.waitFor({ state: 'attached', timeout: 15_000 }).then(() => true).catch(() => false);
+  if (!controlReady) return appearanceUnsupportedFallback(appearance);
   await radio.check();
   await waitForAppearance(page, appearance);
   await page.waitForFunction((value) => localStorage.getItem('disinfodesk:appearance-preference') === value, appearance);
@@ -101,7 +109,7 @@ async function shoot(page, name) {
 }
 
 async function capture(browser, language, viewport, appearance) {
-  const { locale, label } = LANGUAGES[language];
+  const { locale, label, interfaceTab } = LANGUAGES[language];
   const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: appearance });
   try {
     const page = await context.newPage();
@@ -109,7 +117,7 @@ async function capture(browser, language, viewport, appearance) {
     // Every version starts in German until the language is chosen; preserve those frames for the default dark mode.
     await captureFirstStart(page, language, appearance, viewport);
     await completeOnboarding(page, label);
-    if (!(await selectAppearance(page, appearance))) {
+    if (!(await selectAppearance(page, appearance, interfaceTab))) {
       console.log(`skipped ${appearance} captures; target predates the appearance control`);
       return;
     }
@@ -133,7 +141,7 @@ async function hoverNavigation(page) {
 }
 
 async function film(browser, { name, language, viewport, appearance = 'dark', reducedMotion = 'no-preference' }) {
-  const { locale, label } = LANGUAGES[language];
+  const { locale, label, interfaceTab } = LANGUAGES[language];
   const size = VIEWPORTS[viewport];
   const context = await browser.newContext({ locale, viewport: size, colorScheme: appearance, reducedMotion, recordVideo: { dir: `${OUT}/.raw`, size } });
   const page = await context.newPage();
@@ -141,7 +149,7 @@ async function film(browser, { name, language, viewport, appearance = 'dark', re
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
     await sleep(BOOT_MS);
     await completeOnboarding(page, label, 1400);
-    if (!(await selectAppearance(page, appearance))) {
+    if (!(await selectAppearance(page, appearance, interfaceTab))) {
       console.log(`skipped ${name}; target predates the appearance control`);
       return;
     }

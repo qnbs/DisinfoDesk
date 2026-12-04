@@ -11,6 +11,16 @@ import type {
 import { CryptoGuard } from './cryptoGuard';
 import { keyOf, requestResult, toStoredRecord } from './records';
 
+function serializeStoredRecord(record: Record<string, unknown>): string {
+  return JSON.stringify(record, (_key, value: unknown) =>
+    value instanceof ArrayBuffer ? Array.from(new Uint8Array(value)) : value);
+}
+
+function sameStoredRecord(left: Record<string, unknown> | undefined, right: Record<string, unknown> | undefined): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  return serializeStoredRecord(left) === serializeStoredRecord(right);
+}
+
 export class DatabaseServiceCore {
   protected db: IDBDatabase | null = null;
   protected pendingOpen: Promise<IDBDatabase> | null = null;
@@ -344,6 +354,28 @@ export class DatabaseServiceCore {
 
     // Notify other tabs
     this.broadcastChannel.postMessage({ storeName, op: 'put' });
+  }
+
+  /** Encrypts a value, then commits it only while the observed stored record is unchanged. */
+  protected async putIfUnchanged<T>(
+    storeName: StoreName,
+    data: T,
+    expected: Record<string, unknown> | undefined,
+  ): Promise<boolean> {
+    const key = keyOf(storeName, data);
+    const stored = await this.seal(storeName, data);
+    const committed = await this.measureTransaction(`put_${storeName}`, () =>
+      this.executeTransaction([storeName], 'readwrite', async ([store]) => {
+        const current = await requestResult<Record<string, unknown> | undefined>(store.get(key));
+        if (!sameStoredRecord(current, expected)) return false;
+        await requestResult(store.put(stored));
+        return true;
+      }));
+    if (!committed) return false;
+
+    this.invalidateCache(storeName, key);
+    this.broadcastChannel.postMessage({ storeName, op: 'put' });
+    return true;
   }
 
   async delete(storeName: StoreName, id: string): Promise<void> {

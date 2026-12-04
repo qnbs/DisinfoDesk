@@ -84,6 +84,21 @@ function mergePersistedRootSettings(baselineRaw: string, candidateRaw: string, l
 export class DatabaseService extends DatabaseServiceCore {
   private rootSettingsBaseline: string | null = null;
 
+  private async readRootSettings(key: string): Promise<{
+    stored: Record<string, unknown> | undefined;
+    value: string | null;
+  }> {
+    const stored = await this.executeTransaction(['app_state'], 'readonly', async ([store]) =>
+      requestResult<Record<string, unknown> | undefined>(store.get(key)));
+    if (!stored) return { stored: undefined, value: null };
+
+    const decrypted = await this.cryptoGuard.decrypt(stored) as { value?: unknown };
+    return {
+      stored,
+      value: typeof decrypted.value === 'string' ? decrypted.value : null,
+    };
+  }
+
   constructor() {
     super();
     this.scheduleCleanup();
@@ -303,10 +318,7 @@ export class DatabaseService extends DatabaseServiceCore {
   public reduxStorage = {
     getItem: async (key: string): Promise<string | null> => {
       const res = key === ROOT_SETTINGS_STORAGE_KEY
-        ? await this.executeTransaction(['app_state'], 'readonly', async ([store]) => {
-          const record = await requestResult(store.get(key)) as { key: string; value: string } | undefined;
-          return record?.value ?? null;
-        })
+        ? (await this.readRootSettings(key)).value
         : (await this.get<{ key: string; value: string }>('app_state', key))?.value ?? null;
       if (key === ROOT_SETTINGS_STORAGE_KEY) {
         this.rootSettingsBaseline = res ?? EMPTY_ROOT_SETTINGS_BASELINE;
@@ -319,14 +331,15 @@ export class DatabaseService extends DatabaseServiceCore {
         return;
       }
       const baseline = this.rootSettingsBaseline ?? EMPTY_ROOT_SETTINGS_BASELINE;
-      await this.executeTransaction(['app_state'], 'readwrite', async ([store]) => {
-        const latest = await requestResult(store.get(key)) as { key: string; value: string } | undefined;
-        const merged = mergePersistedRootSettings(baseline, value, latest?.value ?? null);
-        await requestResult(store.put({ key, value: merged }));
-      });
-      this.rootSettingsBaseline = value;
-      this.invalidateCache('app_state', key);
-      this.broadcastChannel.postMessage({ storeName: 'app_state', op: 'put' });
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const latest = await this.readRootSettings(key);
+        const merged = mergePersistedRootSettings(baseline, value, latest.value);
+        const committed = await this.putIfUnchanged('app_state', { key, value: merged }, latest.stored);
+        if (!committed) continue;
+        this.rootSettingsBaseline = value;
+        return;
+      }
+      throw new Error('SETTINGS_CONCURRENT_UPDATE: Could not persist settings after repeated concurrent updates.');
     },
     removeItem: async (key: string): Promise<void> => {
       await this.delete('app_state', key);

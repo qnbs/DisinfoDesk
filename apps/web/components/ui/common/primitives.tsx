@@ -83,6 +83,7 @@ export const Button = React.memo(forwardRef<HTMLButtonElement, ButtonProps>(({ c
         className={cn(
             "font-bold font-mono uppercase tracking-wider rounded-lg transition-all duration-200 flex items-center justify-center relative overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-accent-cyan disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 touch-manipulation select-none group/btn", 
             variants[variant], 
+            variant === 'primary' ? 'appearance-primary-control' : '',
             sizes[size], 
             className
         )} 

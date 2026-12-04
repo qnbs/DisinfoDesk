@@ -161,7 +161,8 @@ describe('concurrency', () => {
       acceptedPrivacyVersion: '',
     };
     const seed = newSession();
-    await seed.reduxStorage.setItem('persist:root_settings', serializeRootSettings(initialConfig));
+    const initialValue = serializeRootSettings(initialConfig);
+    await seed.put('app_state', { key: 'persist:root_settings', value: initialValue });
 
     const appearanceTab = newSession();
     const settingsTab = newSession();
@@ -170,16 +171,18 @@ describe('concurrency', () => {
       settingsTab.reduxStorage.getItem('persist:root_settings'),
     ]);
 
-    await settingsTab.reduxStorage.setItem('persist:root_settings', serializeRootSettings({
-      ...initialConfig,
-      aiProvider: 'ollama',
-      hasAcceptedPrivacy: true,
-      acceptedPrivacyVersion: '2026-12',
-    }));
-    await appearanceTab.reduxStorage.setItem('persist:root_settings', serializeRootSettings({
-      ...initialConfig,
-      appearancePreference: 'light',
-    }));
+    await Promise.all([
+      settingsTab.reduxStorage.setItem('persist:root_settings', serializeRootSettings({
+        ...initialConfig,
+        aiProvider: 'ollama',
+        hasAcceptedPrivacy: true,
+        acceptedPrivacyVersion: '2026-12',
+      })),
+      appearanceTab.reduxStorage.setItem('persist:root_settings', serializeRootSettings({
+        ...initialConfig,
+        appearancePreference: 'light',
+      })),
+    ]);
 
     const persisted = await newSession().reduxStorage.getItem('persist:root_settings');
     expect(persisted).not.toBeNull();
@@ -189,6 +192,9 @@ describe('concurrency', () => {
       hasAcceptedPrivacy: true,
       acceptedPrivacyVersion: '2026-12',
     });
+    const [stored] = await rawRecords('app_state');
+    expect(stored).toMatchObject({ key: 'persist:root_settings', isEncrypted: true });
+    expect(stored).not.toHaveProperty('value');
   });
 
   it('uses a single key when several writes start at once', async () => {

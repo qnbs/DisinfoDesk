@@ -257,6 +257,7 @@
 .appearance-cyan-control { color: #020617; }
 :root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }
 :root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }
+:root[data-appearance='light'] .appearance-primary-control:hover { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-control { color: #020617; }
 
 /* Saturated utility text needs a darker step on the light surfaces; backgrounds keep their original colour. */

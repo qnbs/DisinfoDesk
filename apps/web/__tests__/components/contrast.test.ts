@@ -121,12 +121,15 @@ describe('contrast', () => {
     const theoryList = Object.entries(sources).find(([path]) => path.endsWith('/TheoryList.tsx'))?.[1] ?? '';
     const chatComposer = Object.entries(sources).find(([path]) => path.endsWith('/ChatComposer.tsx'))?.[1] ?? '';
     const simulation = Object.entries(sources).find(([path]) => path.endsWith('/SimulationStage.tsx'))?.[1] ?? '';
+    const sharedButton = Object.entries(sources).find(([path]) => path.endsWith('/ui/common/primitives.tsx'))?.[1] ?? '';
     expect(theoryList).toContain('bg-accent-cyan appearance-cyan-control border-accent-cyan');
     expect(chatComposer).toContain('appearance-cyan-control appearance-cyan-send-control');
     expect(simulation).toContain('appearance-cyan-control border-accent-cyan bg-accent-cyan text-slate-950');
+    expect(sharedButton).toContain("variant === 'primary' ? 'appearance-primary-control' : ''");
     expect(theme).toContain('.appearance-cyan-control { color: #020617; }');
     expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }");
     expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }");
+    expect(theme).toContain(":root[data-appearance='light'] .appearance-primary-control:hover { color: #020617; }");
     expect(contrastRatio('#020617', '#06b6d4')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#020617', '#22d3ee')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('white', '#0e7490')).toBeGreaterThanOrEqual(4.5);

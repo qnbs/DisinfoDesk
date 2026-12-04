@@ -56,6 +56,14 @@ function screenshot(name) {
   spawnSync('import', ['-window', 'root', `desktop-smoke/${name}.png`]);
 }
 
+function browserFailureMessage(result) {
+  if (result === null) return undefined;
+  if (typeof result !== 'object') return undefined;
+  if (!('failed' in result)) return undefined;
+  if (typeof result.failed !== 'string') return undefined;
+  return result.failed;
+}
+
 async function createSession() {
   const { sessionId } = await until(
     'desktop upgrade session',
@@ -72,8 +80,9 @@ function createInPage(sessionId) {
       script: `const [arg, done] = arguments; Promise.resolve((${fn})(arg)).then(done, (e) => done({ failed: String(e) }));`,
       args: [arg],
     });
-    if (result && typeof result === 'object' && typeof result.failed === 'string') {
-      throw new Error(`Browser rehearsal failed: ${result.failed}`);
+    const failure = browserFailureMessage(result);
+    if (failure !== undefined) {
+      throw new Error(`Browser rehearsal failed: ${failure}`);
     }
     return result;
   };
@@ -373,7 +382,6 @@ async function verifyCandidateProfile(inPage) {
 }
 
 try {
-  if (![application, candidateDeb, previousDeb].every(Boolean)) throw new Error('Expected binary and both package paths.');
   install(previousDeb);
   await withSession('upgrade-before', preparePreviousProfile);
   await withSession('upgrade-before-reload', verifyPreviousSettingsAfterRestart);

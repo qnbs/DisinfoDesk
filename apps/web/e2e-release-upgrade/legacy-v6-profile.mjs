@@ -20,7 +20,7 @@ export const legacyV6Profile = {
       claims: ['Synthetic claim'],
       debunking: 'Synthetic evidence summary.',
       scientificConsensus: 'Synthetic consensus field.',
-      origin: { provider: 'xai', model: 'grok-3', promptVersion: 2, retrieved: false },
+      origin: { provider: 'xai', model: 'synthetic-fixture-model', promptVersion: 2, retrieved: false },
       sources: [],
     },
   },

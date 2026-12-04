@@ -15,16 +15,21 @@ test.use({
   viewport: { width: 1440, height: 900 },
 });
 
-function belongsToPreviousBundle(url: URL, rootPath: string) {
-  return url.pathname.startsWith(rootPath) || url.pathname.startsWith('/assets/');
+interface PreviousBundle {
+  root: string;
+  rootPath: string;
 }
 
-async function fulfillPreviousBundleRequest(route: Route, root: string, rootPath: string, url: URL) {
+function belongsToPreviousBundle(url: URL, bundle: PreviousBundle) {
+  return url.pathname.startsWith(bundle.rootPath) || url.pathname.startsWith('/assets/');
+}
+
+async function fulfillPreviousBundleRequest(route: Route, bundle: PreviousBundle, url: URL) {
   const requestPath = decodeURIComponent(
-    url.pathname.startsWith(rootPath) ? url.pathname.slice(rootPath.length) : url.pathname.slice(1),
+    url.pathname.startsWith(bundle.rootPath) ? url.pathname.slice(bundle.rootPath.length) : url.pathname.slice(1),
   );
-  const file = resolve(root, requestPath || 'index.html');
-  if (file !== root && !file.startsWith(`${root}${sep}`)) {
+  const file = resolve(bundle.root, requestPath || 'index.html');
+  if (file !== bundle.root && !file.startsWith(`${bundle.root}${sep}`)) {
     await route.abort();
     return;
   }
@@ -39,8 +44,7 @@ async function handleUpgradeRequest(
   route: Route,
   options: {
     base: URL;
-    root: string;
-    rootPath: string;
+    previousBundle: PreviousBundle;
     servingOldBundle: boolean;
     externalRequests: Array<{ origin: string; resourceType: string }>;
   },
@@ -51,26 +55,24 @@ async function handleUpgradeRequest(
     await route.abort();
     return;
   }
-  if (options.servingOldBundle && belongsToPreviousBundle(url, options.rootPath)) {
-    await fulfillPreviousBundleRequest(route, options.root, options.rootPath, url);
+  if (options.servingOldBundle && belongsToPreviousBundle(url, options.previousBundle)) {
+    await fulfillPreviousBundleRequest(route, options.previousBundle, url);
     return;
   }
   await route.continue();
 }
 
 async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page, baseURL: string) {
-  const root = resolve(previousReleaseRoot!);
   const base = new URL(baseURL);
-  const rootPath = base.pathname;
+  const previousBundle = { root: resolve(previousReleaseRoot!), rootPath: base.pathname };
   const state = {
     base,
-    root,
-    rootPath,
+    previousBundle,
     servingOldBundle: true,
     externalRequests: [] as Array<{ origin: string; resourceType: string }>,
   };
 
-  await access(resolve(root, 'index.html'));
+  await access(resolve(previousBundle.root, 'index.html'));
   await context.route('**/*', (route) => handleUpgradeRequest(route, state));
 
   return {
@@ -311,7 +313,7 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   const chunks: Buffer[] = [];
   for await (const chunk of stream) chunks.push(Buffer.from(chunk));
   const report = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { metadata?: Record<string, unknown> };
-  expect(report.metadata).toMatchObject({ provider: 'xai', model: 'grok-3', notes: 'Synthetic upgrade fixture.' });
+  expect(report.metadata).toMatchObject({ provider: 'xai', model: 'synthetic-fixture-model', notes: 'Synthetic upgrade fixture.' });
 
   expect(await readSyntheticKey(upgraded)).toEqual(profile.keyRecord);
   expect(transition.externalRequests.filter(({ resourceType }) => ['fetch', 'xhr'].includes(resourceType))).toEqual([]);

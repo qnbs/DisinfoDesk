@@ -1,18 +1,19 @@
 // Installs the released Linux package, seeds a synthetic profile, upgrades it, and checks the same profile.
-// Usage: xvfb-run -a node scripts/smoke/desktop-upgrade.mjs <binary> <candidate-deb> <previous-deb>
+// Usage: xvfb-run -a node scripts/smoke/desktop-upgrade.mjs <candidate-deb> <previous-deb>
 /* global Blob, CompressionStream, CryptoKey, console, crypto, document, fetch, indexedDB, location, Response, TextDecoder, TextEncoder */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { checkFirstStart, until } from './desktop-checks.mjs';
+import { legacyV6Profile as profile } from '../../apps/web/e2e-release-upgrade/legacy-v6-profile.mjs';
 
 const args = process.argv.slice(2);
-if (args.length !== 3 || args.some((argument) => !argument)) {
-  throw new Error('Expected binary and both package paths.');
+if (args.length !== 2 || args.some((argument) => !argument)) {
+  throw new Error('Expected both package paths.');
 }
-const [applicationPath, candidateDebPath, previousDebPath] = args;
-const application = resolve(applicationPath);
+const [candidateDebPath, previousDebPath] = args;
+const application = '/usr/bin/disinfodesk';
 const candidateDeb = resolve(candidateDebPath);
 const previousDeb = resolve(previousDebPath);
 const packageField = (packagePath, field) =>
@@ -25,9 +26,6 @@ const expectedVersion = JSON.parse(readFileSync(new URL('../../package.json', im
 if (!packageName || packageName !== previousPackageName) throw new Error('The RC2 and candidate package names do not match.');
 if (previousVersion !== '2.1.0-rc.2') throw new Error(`Unexpected previous package version: ${previousVersion}`);
 if (candidateVersion !== expectedVersion) throw new Error(`Candidate package version ${candidateVersion} does not match ${expectedVersion}.`);
-const profile = JSON.parse(
-  readFileSync(new URL('../../apps/web/e2e-release-upgrade/legacy-v6-profile.json', import.meta.url), 'utf8'),
-);
 const driver = spawn('tauri-driver', [], { stdio: 'inherit' });
 
 async function call(method, path, body) {
@@ -58,14 +56,18 @@ function screenshot(name) {
   spawnSync('import', ['-window', 'root', `desktop-smoke/${name}.png`]);
 }
 
-async function withSession(name, execute) {
+async function createSession() {
   const { sessionId } = await until(
     'desktop upgrade session',
     () => call('POST', '/session', { capabilities: { alwaysMatch: { 'tauri:options': { application } } } }),
     120_000,
     110_000,
   );
-  const inPage = async (fn, arg = null) => {
+  return sessionId;
+}
+
+function createInPage(sessionId) {
+  return async (fn, arg = null) => {
     const result = await call('POST', `/session/${sessionId}/execute/async`, {
       script: `const [arg, done] = arguments; Promise.resolve((${fn})(arg)).then(done, (e) => done({ failed: String(e) }));`,
       args: [arg],
@@ -75,8 +77,12 @@ async function withSession(name, execute) {
     }
     return result;
   };
+}
+
+async function withSession(name, execute) {
+  const sessionId = await createSession();
   try {
-    await execute(inPage);
+    await execute(createInPage(sessionId));
   } finally {
     screenshot(name);
     await call('DELETE', `/session/${sessionId}`);

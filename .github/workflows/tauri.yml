@@ -159,7 +159,7 @@ jobs:
           mapfile -t current_debs < <(compgen -G 'installers/*.deb')
           test "${#current_debs[@]}" -eq 1
           xvfb-run -a node scripts/smoke/desktop-upgrade.mjs \
-            /usr/bin/disinfodesk "${current_debs[0]}" "$previous"
+            "${current_debs[0]}" "$previous"
 
       - name: Smoke test (Linux, AppImage)
         if: runner.os == 'Linux'

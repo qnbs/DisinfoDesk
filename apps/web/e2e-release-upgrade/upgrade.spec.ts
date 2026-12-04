@@ -1,14 +1,11 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { access, readFile } from 'node:fs/promises';
+import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test';
+import { access } from 'node:fs/promises';
 import { isAbsolute, resolve, sep } from 'node:path';
 import { dismissOnboarding } from '../e2e/onboarding';
+import { legacyV6Profile as profile } from './legacy-v6-profile.mjs';
 
 const previousReleaseRoot = process.env.UPGRADE_FROM_WEB_ROOT;
 if (!previousReleaseRoot) throw new Error('UPGRADE_FROM_WEB_ROOT must point to the extracted v2.1.0-rc.2 web-root asset.');
-const profile = JSON.parse(await readFile(new URL('./legacy-v6-profile.json', import.meta.url), 'utf8')) as {
-  analysis: Record<string, unknown>;
-  keyRecord: { id: string; value: string };
-};
 
 const FAVORITE_ADD = /favoriten hinzuf|add to favorites/i;
 const FAVORITE_REMOVE = /favoriten entf|remove from favorites/i;
@@ -18,47 +15,68 @@ test.use({
   viewport: { width: 1440, height: 900 },
 });
 
+function belongsToPreviousBundle(url: URL, rootPath: string) {
+  return url.pathname.startsWith(rootPath) || url.pathname.startsWith('/assets/');
+}
+
+async function fulfillPreviousBundleRequest(route: Route, root: string, rootPath: string, url: URL) {
+  const requestPath = decodeURIComponent(
+    url.pathname.startsWith(rootPath) ? url.pathname.slice(rootPath.length) : url.pathname.slice(1),
+  );
+  const file = resolve(root, requestPath || 'index.html');
+  if (file !== root && !file.startsWith(`${root}${sep}`)) {
+    await route.abort();
+    return;
+  }
+  try {
+    await route.fulfill({ path: file, headers: { 'cache-control': 'no-store' } });
+  } catch {
+    await route.fulfill({ status: 404, body: 'Not found in the previous release bundle.' });
+  }
+}
+
+async function handleUpgradeRequest(
+  route: Route,
+  options: {
+    base: URL;
+    root: string;
+    rootPath: string;
+    servingOldBundle: boolean;
+    externalRequests: Array<{ origin: string; resourceType: string }>;
+  },
+) {
+  const url = new URL(route.request().url());
+  if (url.origin !== options.base.origin) {
+    options.externalRequests.push({ origin: url.origin, resourceType: route.request().resourceType() });
+    await route.abort();
+    return;
+  }
+  if (options.servingOldBundle && belongsToPreviousBundle(url, options.rootPath)) {
+    await fulfillPreviousBundleRequest(route, options.root, options.rootPath, url);
+    return;
+  }
+  await route.continue();
+}
+
 async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page, baseURL: string) {
   const root = resolve(previousReleaseRoot!);
   const base = new URL(baseURL);
   const rootPath = base.pathname;
-  let servePreviousRelease = true;
-  const externalRequests: Array<{ origin: string; resourceType: string }> = [];
+  const state = {
+    base,
+    root,
+    rootPath,
+    servingOldBundle: true,
+    externalRequests: [] as Array<{ origin: string; resourceType: string }>,
+  };
 
   await access(resolve(root, 'index.html'));
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== base.origin) {
-      externalRequests.push({ origin: url.origin, resourceType: route.request().resourceType() });
-      await route.abort();
-      return;
-    }
-
-    const requestBelongsToOldBundle = url.pathname.startsWith(rootPath) || url.pathname.startsWith('/assets/');
-    if (servePreviousRelease && requestBelongsToOldBundle) {
-      const requestPath = decodeURIComponent(
-        url.pathname.startsWith(rootPath) ? url.pathname.slice(rootPath.length) : url.pathname.slice(1),
-      );
-      const file = resolve(root, requestPath || 'index.html');
-      if (file !== root && !file.startsWith(`${root}${sep}`)) {
-        await route.abort();
-        return;
-      }
-      try {
-        await route.fulfill({ path: file, headers: { 'cache-control': 'no-store' } });
-      } catch {
-        await route.fulfill({ status: 404, body: 'Not found in the previous release bundle.' });
-      }
-      return;
-    }
-
-    await route.continue();
-  });
+  await context.route('**/*', (route) => handleUpgradeRequest(route, state));
 
   return {
-    externalRequests,
+    externalRequests: state.externalRequests,
     useCandidate: async () => {
-      servePreviousRelease = false;
+      state.servingOldBundle = false;
       await page.close();
       return context.newPage();
     },

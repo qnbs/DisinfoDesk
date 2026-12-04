@@ -333,7 +333,7 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
 
   await dismissOnboarding(page);
   await page.goto(`${baseURL}#/settings`);
-  await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
+  await page.getByRole('button', { name: /Intelligence|Intelligenz/i }).click();
   const previousSettingsMarker = await stableAppStateMarker(page, 'persist:root_settings', null, false);
   const previousOllama = page.getByRole('button', { name: /Ollama \(Local\)/ });
   await previousOllama.click();
@@ -342,7 +342,7 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   await stableAppStateMarker(page, 'persist:root_settings', previousSettingsMarker, true);
   await page.reload();
   await page.goto(`${baseURL}#/settings`);
-  await page.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();
+  await page.getByRole('button', { name: /Intelligence|Intelligenz/i }).click();
   await expect(page.getByRole('button', { name: /Ollama \(Local\)/ })).toHaveClass(/border-green-400\/60/);
   await expect(page.locator('input[type="url"]')).toHaveValue('http://localhost:11434');
 

@@ -45,6 +45,10 @@ const expectedVersion = JSON.parse(readFileSync(new URL('../../package.json', im
 if (!packageName || packageName !== previousPackageName) throw new Error('The RC2 and candidate package names do not match.');
 if (previousVersion !== '2.1.0-rc.2') throw new Error(`Unexpected previous package version: ${previousVersion}`);
 if (candidateVersion !== expectedVersion) throw new Error(`Candidate package version ${candidateVersion} does not match ${expectedVersion}.`);
+const installedPackage = spawnSync('dpkg-query', ['-W', '-f=${Version}', packageName], { encoding: 'utf8' });
+if (installedPackage.status === 0) {
+  throw new Error(`Refusing to remove the pre-existing ${packageName} ${installedPackage.stdout.trim()} installation.`);
+}
 const driver = spawn('tauri-driver', [], { stdio: 'inherit' });
 
 async function call(method, path, body) {

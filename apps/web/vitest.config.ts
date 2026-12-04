@@ -11,7 +11,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['**/*.{test,spec}.{ts,tsx}'],
-    exclude: ['node_modules', 'dist', 'e2e'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', '**/e2e-release-upgrade/**'],
     coverage: {
       provider: 'v8',
       // lcov for Codecov (#298); the thresholds below stay the gate.

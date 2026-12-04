@@ -143,6 +143,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - An Ollama loopback URL identifies the first network hop only; the daemon may forward inference elsewhere.
 - The chat header shows the configured provider and selected mode, not the engine used for each response after an eligible hybrid fallback.
 - Desktop packages are unsigned and have no automatic updater; users install updates manually.
+- Debian sorts the `2.1.0-rc.2` package after `2.1.0`. To replace that prerelease with the stable Linux package, install the downloaded `.deb` with `sudo apt-get --allow-downgrades install ./DisinfoDesk_2.1.0_amd64.deb`.
 
 ## [2.1.0-rc.2] - 2026-12-02
 

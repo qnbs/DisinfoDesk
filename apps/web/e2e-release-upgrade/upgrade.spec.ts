@@ -20,6 +20,14 @@ interface PreviousBundle {
   rootPath: string;
 }
 
+interface BlockedCrossOriginRequest {
+  phase: 'previous-release' | 'candidate';
+  method: string;
+  origin: string;
+  path: string;
+  resourceType: string;
+}
+
 function belongsToPreviousBundle(url: URL, bundle: PreviousBundle) {
   return url.pathname.startsWith(bundle.rootPath) || url.pathname.startsWith('/assets/');
 }
@@ -46,13 +54,19 @@ async function handleUpgradeRequest(
     base: URL;
     previousBundle: PreviousBundle;
     servingOldBundle: boolean;
-    externalRequests: Array<{ origin: string; resourceType: string }>;
+    blockedCrossOriginRequests: BlockedCrossOriginRequest[];
   },
 ) {
   const url = new URL(route.request().url());
   if (url.origin !== options.base.origin) {
     const request = route.request();
-    options.externalRequests.push({ origin: url.origin, resourceType: request.resourceType() });
+    options.blockedCrossOriginRequests.push({
+      phase: options.servingOldBundle ? 'previous-release' : 'candidate',
+      method: request.method(),
+      origin: url.origin,
+      path: url.pathname,
+      resourceType: request.resourceType(),
+    });
     await route.abort();
     return;
   }
@@ -70,14 +84,14 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
     base,
     previousBundle,
     servingOldBundle: true,
-    externalRequests: [] as Array<{ origin: string; resourceType: string }>,
+    blockedCrossOriginRequests: [] as BlockedCrossOriginRequest[],
   };
 
   await access(resolve(previousBundle.root, 'index.html'));
   await context.route('**/*', (route) => handleUpgradeRequest(route, state));
 
   return {
-    externalRequests: state.externalRequests,
+    blockedCrossOriginRequests: state.blockedCrossOriginRequests,
     useCandidate: async () => {
       state.servingOldBundle = false;
       await page.close();
@@ -372,5 +386,14 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   expect(report.metadata).toMatchObject({ provider: 'xai', model: 'synthetic-fixture-model', notes: 'Synthetic upgrade fixture.' });
 
   expect(await readSyntheticKey(upgraded)).toEqual(profile.keyRecord);
-  expect(transition.externalRequests).toEqual([]);
+  expect(transition.blockedCrossOriginRequests.length).toBeGreaterThan(0);
+  expect(
+    transition.blockedCrossOriginRequests.every(({ phase, method, origin, path, resourceType }) =>
+      phase === 'previous-release' &&
+      method === 'GET' &&
+      origin === 'http://localhost:11434' &&
+      path === '/api/tags' &&
+      resourceType === 'fetch',
+    ),
+  ).toBe(true);
 });

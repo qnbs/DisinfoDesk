@@ -137,20 +137,49 @@ const addFavorite = () => {
   return true;
 };
 
-const favoriteIsStored = () =>
+const favoriteStateMarker = () =>
   new Promise((resolve) => {
     const request = indexedDB.open('DisinfoDesk_Vault');
-    request.onerror = () => resolve(false);
+    request.onerror = () => resolve(null);
     request.onsuccess = () => {
       const db = request.result;
+      if (!db.objectStoreNames.contains('app_state')) {
+        db.close();
+        resolve(null);
+        return;
+      }
       const read = db.transaction('app_state').objectStore('app_state').get('persist:theory_data');
-      read.onerror = () => resolve(false);
+      read.onerror = () => { db.close(); resolve(null); };
       read.onsuccess = () => {
         db.close();
-        resolve(Boolean(read.result));
+        const record = read.result;
+        if (!record?.isEncrypted || !(record.iv instanceof ArrayBuffer) || !(record.cipher instanceof ArrayBuffer)) {
+          resolve(null);
+          return;
+        }
+        const iv = Array.from(new Uint8Array(record.iv)).join('.');
+        resolve(`${record.timestamp ?? ''}:${iv}:${record.cipher.byteLength}`);
       };
     };
   });
+
+async function stableFavoriteStateMarker(inPage, previous = undefined) {
+  let last;
+  let unchangedReads = 0;
+  const settled = await until('favorite storage settled', async () => {
+    const current = await inPage(favoriteStateMarker);
+    if (current !== last) {
+      last = current;
+      unchangedReads = 0;
+      return false;
+    }
+    unchangedReads += 1;
+    if (unchangedReads < 4) return false;
+    if (previous !== undefined && (current === null || current === previous)) return false;
+    return { marker: current };
+  });
+  return settled.marker;
+}
 
 const seedProfile = async (fixture) => {
   const openVault = () =>
@@ -380,8 +409,9 @@ async function selectPreviousOllamaSettings(inPage) {
 async function createPreviousFavorite(inPage) {
   await inPage(visitArchive);
   await until('previous release archive', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  const previousMarker = await stableFavoriteStateMarker(inPage);
   if (!(await inPage(addFavorite))) throw new Error('Could not create the synthetic catalog favorite.');
-  await until('synthetic favorite stored', () => inPage(favoriteIsStored));
+  await stableFavoriteStateMarker(inPage, previousMarker);
 }
 
 async function preparePreviousProfile(inPage) {

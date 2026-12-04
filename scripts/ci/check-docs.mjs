@@ -15,6 +15,57 @@ const REMOVED_DOC_TOKENS = [
   'codeql.yml',
 ];
 
+const REQUIRED_PR_TEMPLATE_SECTIONS = [
+  '## Exact-Head Qualification',
+  '## Review Disposition',
+  '## Screenshots / Recordings',
+];
+
+/** @param {string} template @returns {Set<string>} */
+function visibleTemplateHeadings(template) {
+  const visibleTemplate = template.replace(
+    /<!--[\s\S]*?(?:-->|$)/g,
+    (comment) => comment.replace(/[^\r\n]/g, ''),
+  );
+  return new Set(
+    collectMarkdownHeadings(visibleTemplate),
+  );
+}
+
+/** @param {string} line @param {string} fence @returns {boolean} */
+function isMarkdownFenceClose(line, fence) {
+  const closingFence = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line)?.[1];
+  return Boolean(closingFence && closingFence[0] === fence[0] && closingFence.length >= fence.length);
+}
+
+/** @param {string} template @returns {string[]} */
+function collectMarkdownHeadings(template) {
+  const headings = [];
+  let activeFence = '';
+  for (const line of template.split(/\r?\n/)) {
+    const openingFence = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (activeFence) {
+      if (isMarkdownFenceClose(line, activeFence)) activeFence = '';
+      continue;
+    }
+    if (openingFence) {
+      activeFence = openingFence;
+      continue;
+    }
+    if (/^(?: {4}|\t)/.test(line)) continue;
+    if (/^ {0,3}#{1,6}[ \t]+.+$/.test(line)) headings.push(line.trim());
+  }
+  return headings;
+}
+
+/** @param {string} template @returns {string[]} */
+function checkPullRequestTemplate(template) {
+  const visibleHeadings = visibleTemplateHeadings(template);
+  return REQUIRED_PR_TEMPLATE_SECTIONS
+    .filter((section) => !visibleHeadings.has(section))
+    .map((section) => `.github/PULL_REQUEST_TEMPLATE.md missing required section "${section}"`);
+}
+
 /**
  * @param {string} stateTs
  * @param {{ canonical: string; claude: string; copilot: string; agents: string }} docs
@@ -231,6 +282,7 @@ export function collectDocsDrift(root = ROOT) {
     ...checkLocaleNamespaces(root, docs.canonical, docs.copilot),
     ...checkToolchainParity(docs.canonical, nodeVersion, pkg),
     ...checkLighthouseBudgets(budgetEntries, lhci),
+    ...checkPullRequestTemplate(readFrom('.github/PULL_REQUEST_TEMPLATE.md')),
   ];
 }
 

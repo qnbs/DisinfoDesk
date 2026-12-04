@@ -53,7 +53,10 @@ A task is done only when:
 
 - Prefer small, clearly focused changes.
 - The description answers: problem, solution, risks, test plan.
-- Review focus: security, regressions, data flow, test quality.
+- Follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and [the PR template](.github/PULL_REQUEST_TEMPLATE.md) for exact-head qualification, complete review-surface checks, visual evidence, privacy, and resource-aware verification.
+- Use the active repository ruleset for required checks and approvals; verify all required checks against the final head SHA after the last push. Never treat stale results as green or bypass a required rule.
+- Sign commits with the existing authorized configuration. Never disclose signing keys, credentials, personal identity details, or private data in public evidence.
+- Review focus: security, regressions, data flow, test quality, and whether evidence supports each completion claim.
 - When "fast" and "clean" conflict, prefer the maintainable solution.
 
 ## 9. Incident and hotfix process

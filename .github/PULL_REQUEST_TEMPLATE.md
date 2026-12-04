@@ -80,5 +80,5 @@
 
 - Review surfaces inspected on the qualified head:
 - Findings fixed or evidence-backed dispositions:
-- Applicable unresolved threads: 0
+- Applicable unresolved threads remaining at qualification: <!-- enter count; must be 0 -->
 - Remaining limitations or follow-ups:

@@ -46,7 +46,10 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
 
       writeFileSync(join(scratch, 'CLAUDE.md'), `${readFileSync(join(scratch, 'CLAUDE.md'), 'utf8')}\npackages/ai-core\n`);
       const templatePath = join(scratch, '.github/PULL_REQUEST_TEMPLATE.md');
-      writeFileSync(templatePath, readFileSync(templatePath, 'utf8').replace('## Review Disposition', '## Review Notes'));
+      writeFileSync(
+        templatePath,
+        readFileSync(templatePath, 'utf8').replace('## Review Disposition', '<!--\n## Review Disposition\n-->'),
+      );
 
       const errors = collectDocsDrift(scratch);
       expect(errors.some((e: string) => e.includes('packages/ai-core'))).toBe(true);

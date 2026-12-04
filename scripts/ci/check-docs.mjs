@@ -23,8 +23,14 @@ const REQUIRED_PR_TEMPLATE_SECTIONS = [
 
 /** @param {string} template @returns {string[]} */
 function checkPullRequestTemplate(template) {
+  const visibleHeadings = new Set(
+    template
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .split(/\r?\n/)
+      .map((line) => line.trim()),
+  );
   return REQUIRED_PR_TEMPLATE_SECTIONS
-    .filter((section) => !template.includes(section))
+    .filter((section) => !visibleHeadings.has(section))
     .map((section) => `.github/PULL_REQUEST_TEMPLATE.md missing required section "${section}"`);
 }
 

@@ -82,9 +82,12 @@ language. In particular:
 
 ### Language
 
-Documentation, code comments, scripts, root `README.md`, and agent rules are written in English. German appears only
-in the German locales (`apps/web/locales/de/`) and German catalog data (`apps/web/data/`). See
-[`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) for the machine-checked repository facts table.
+Repository-facing content—including documentation, code comments, scripts, agent rules, root `README.md`,
+GitHub issues and PRs, review comments and replies, commit messages, release notes, audit records, and handoffs—is
+written in professional English. The owner's conversational language never changes this policy. German is reserved
+for intentionally localized application content, the German locales (`apps/web/locales/de/`), German catalog data
+(`apps/web/data/`), and corresponding test fixtures. See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) for
+the machine-checked repository facts table.
 
 ### Optional (out of default cloud scope)
 

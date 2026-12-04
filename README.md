@@ -284,9 +284,11 @@ and version labels. Pin a verified image digest in production rather than relyin
 image serves the root-path PWA through non-root nginx on port 8080 and includes a container healthcheck and response
 security headers. The Docker smoke job exercises linux/amd64; it does not claim an arm64 runtime smoke.
 
-The published OCI index includes embedded BuildKit SLSA v1 provenance for the platform image digests. This is not
-a separate GitHub-signed artifact attestation, and the workflow does not publish an OCI SBOM. The JavaScript and
-Rust SPDX SBOMs listed above belong to the desktop/web release assets, not the container image.
+Each new qualified main build requests embedded BuildKit SLSA v1 provenance and an SPDX SBOM for each platform
+image, attached to the OCI index. Verify availability against the exact published digest: images built before
+this workflow change include provenance but no container SBOM. These are BuildKit-generated registry attestations,
+not a separate GitHub-signed container artifact attestation. The JavaScript and Rust SPDX SBOMs listed above belong
+to the desktop/web release assets, not the container image.
 
 If offline use fails, open the exact app URL online and let the service worker finish installing.
 For AI errors, check the selected model, credentials or local endpoint in Settings. Clearing site data

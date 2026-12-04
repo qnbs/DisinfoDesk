@@ -525,8 +525,9 @@ const MetadataPanel: React.FC = () => {
             {/* Classifiers */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.category')}</label>
+                    <label htmlFor="theory-editor-category" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.category')}</label>
                     <select 
+                        id="theory-editor-category"
                         value={formState.category}
                         onChange={(e) => handleChange('category', e.target.value)}
                         className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-accent-cyan outline-none transition-all hover:bg-slate-800"
@@ -535,8 +536,9 @@ const MetadataPanel: React.FC = () => {
                     </select>
                 </div>
                 <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.threat')}</label>
+                    <label htmlFor="theory-editor-threat" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.threat')}</label>
                     <select 
+                        id="theory-editor-threat"
                         value={formState.dangerLevel}
                         onChange={(e) => handleChange('dangerLevel', e.target.value)}
                         className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-accent-cyan outline-none transition-all hover:bg-slate-800"
@@ -549,7 +551,7 @@ const MetadataPanel: React.FC = () => {
             {/* Virality Slider */}
             <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex justify-between items-end">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.virality')}</label>
+                    <label htmlFor="theory-editor-virality" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.virality')}</label>
                     <span className="text-xs font-mono text-accent-cyan font-bold bg-accent-cyan/10 px-2 py-0.5 rounded">{formState.popularity}%</span>
                 </div>
                 <div className="relative h-2 w-full bg-slate-900 rounded-full border border-slate-700">
@@ -558,6 +560,7 @@ const MetadataPanel: React.FC = () => {
                         style={{ width: `${formState.popularity}%` }}
                     ></div>
                     <input 
+                        id="theory-editor-virality"
                         type="range" 
                         min="0" max="100" 
                         value={formState.popularity}
@@ -569,11 +572,12 @@ const MetadataPanel: React.FC = () => {
 
             {/* Tagging System */}
             <div className="space-y-2 pt-2 border-t border-slate-800">
-                <label className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-2">
+                <label htmlFor="theory-editor-tags" className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-2">
                     <Tag size={12} /> {t('editor.labels.tags')}
                 </label>
                 <div className="flex gap-2 mb-2">
                     <input 
+                        id="theory-editor-tags"
                         type="text"
                         value={tagInput}
                         onChange={(e) => setTagInput(e.target.value)}

@@ -282,10 +282,13 @@ const openSettings = () => {
   return true;
 };
 
+const hasIntelligenceButton = () =>
+  [...document.querySelectorAll('button')].some((button) => /intelligence|intelligenz/i.test(button.textContent ?? ''));
+
 const selectIntelligence = () => {
-  const tab = [...document.querySelectorAll('[role="tab"]')].find((item) => /intelligence|intelligenz/i.test(item.textContent ?? ''));
-  if (!tab) return false;
-  tab.click();
+  const button = [...document.querySelectorAll('button')].find((item) => /intelligence|intelligenz/i.test(item.textContent ?? ''));
+  if (!button) return false;
+  button.click();
   return true;
 };
 
@@ -407,7 +410,7 @@ const syntheticKeyRetained = async () => {
 
 async function selectPreviousOllamaSettings(inPage) {
   await inPage(openSettings);
-  await until('previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
+  await until('previous release settings route', () => inPage(hasIntelligenceButton));
   if (!(await inPage(selectIntelligence))) throw new Error('The previous release has no Intelligence tab.');
   if (!(await inPage(selectOllama))) throw new Error('Could not select Ollama in the previous release settings.');
   await until('previous release Ollama selection applied', async () => {
@@ -435,7 +438,7 @@ async function preparePreviousProfile(inPage) {
 async function verifyPreviousSettingsAfterRestart(inPage) {
   await until('previous release app after profile reload', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
   await inPage(openSettings);
-  await until('reloaded previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
+  await until('reloaded previous release settings route', () => inPage(hasIntelligenceButton));
   if (!(await inPage(selectIntelligence))) throw new Error('The previous release lost its Intelligence settings tab.');
   const settings = await until('previous release Ollama setting persisted after restart', async () => {
     const settings = await inPage(migratedSettings);
@@ -446,7 +449,7 @@ async function verifyPreviousSettingsAfterRestart(inPage) {
 
 async function verifyCandidateSettings(inPage) {
   await inPage(openSettings);
-  await until('upgraded settings route', () => inPage(() => document.querySelector('[role="tab"]')));
+  await until('upgraded settings route', () => inPage(hasIntelligenceButton));
   if (!(await inPage(selectIntelligence))) throw new Error('The upgraded settings page has no Intelligence tab.');
   const settings = await until('v6 settings migration', async () => {
     const result = await inPage(migratedSettings);

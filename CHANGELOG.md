@@ -11,6 +11,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+- A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance.
+
 ### Fixed
 
 - Restored native keyboard and assistive-technology activation for Media Culture and Author Library spotlights and cards, named the Media Culture filters, and associated Theory Lab metadata labels with their controls (#468).

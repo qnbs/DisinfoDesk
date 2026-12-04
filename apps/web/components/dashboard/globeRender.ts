@@ -1,4 +1,4 @@
-import { TIER_COLOR, type Tier } from './catalog';
+import { TIER_COLOR, TIER_COLOR_LIGHT, type Tier } from './catalog';
 import { WORLD_ROWS } from './worldDots';
 
 /**
@@ -7,11 +7,26 @@ import { WORLD_ROWS } from './worldDots';
  * is in `canvasLoop.ts`, the component in `EarthGlobe.tsx`.
  */
 
-export interface Frame { ctx: CanvasRenderingContext2D; width: number; height: number }
+export interface Frame { ctx: CanvasRenderingContext2D; width: number; height: number; appearance: 'dark' | 'light' }
 interface Vec { x: number; y: number; z: number }
 interface Spot { x: number; y: number }
 interface Projected extends Spot { depth: number }
-interface View { cx: number; cy: number; radius: number; spin: number; time: number }
+interface GlobePalette {
+  atmosphere: readonly [string, string, string];
+  sea: readonly [string, string, string];
+  seaStroke: string;
+  land: string;
+  graticule: string;
+  graticuleAlpha: number;
+  arc: string;
+  arcPulse: string;
+  arcGlow: string;
+  orbit: string;
+  hud: string;
+  hudSweep: string;
+  tiers: Record<Tier, string>;
+}
+interface View { cx: number; cy: number; radius: number; spin: number; time: number; palette: GlobePalette }
 
 /** An entry as the globe shows it: at its place, or in orbit. */
 export interface GlobeEntry { id: string; tier: Tier; place?: { lat: number; lon: number } }
@@ -27,6 +42,38 @@ const START = 35 * RAD;
 /** Radians per millisecond: one turn in about 80 seconds. */
 const SPIN = 0.0000785;
 const ORBIT_SPEED = 0.00005;
+const PALETTES: Record<'dark' | 'light', GlobePalette> = {
+  dark: {
+    atmosphere: ['rgba(34, 211, 238, 0.30)', 'rgba(34, 211, 238, 0.10)', 'rgba(34, 211, 238, 0)'],
+    sea: ['rgba(22, 78, 99, 0.78)', 'rgba(8, 31, 48, 0.82)', 'rgba(2, 6, 23, 0.9)'],
+    seaStroke: 'rgba(103, 232, 249, 0.45)',
+    land: '#67e8f9',
+    graticule: '#94a3b8',
+    graticuleAlpha: 0.22,
+    arc: 'rgba(196, 181, 253, 0.42)',
+    arcPulse: '#ede9fe',
+    arcGlow: '#a78bfa',
+    orbit: 'rgba(148, 163, 184, 0.22)',
+    hud: 'rgba(6, 182, 212, 0.25)',
+    hudSweep: 'rgba(34, 211, 238, 0.6)',
+    tiers: TIER_COLOR,
+  },
+  light: {
+    atmosphere: ['rgba(14, 116, 144, 0.20)', 'rgba(14, 116, 144, 0.08)', 'rgba(14, 116, 144, 0)'],
+    sea: ['rgba(224, 242, 254, 0.96)', 'rgba(203, 213, 225, 0.92)', 'rgba(148, 163, 184, 0.86)'],
+    seaStroke: 'rgba(14, 116, 144, 0.55)',
+    land: '#0e7490',
+    graticule: '#64748b',
+    graticuleAlpha: 0.36,
+    arc: 'rgba(109, 40, 217, 0.52)',
+    arcPulse: '#6d28d9',
+    arcGlow: '#6d28d9',
+    orbit: 'rgba(100, 116, 139, 0.48)',
+    hud: 'rgba(14, 116, 144, 0.34)',
+    hudSweep: 'rgba(14, 116, 144, 0.78)',
+    tiers: TIER_COLOR_LIGHT,
+  },
+};
 
 const toVec = (lat: number, lon: number): Vec => ({
   x: Math.cos(lat * RAD) * Math.sin(lon * RAD),
@@ -113,9 +160,9 @@ export function prepareScene(entries: readonly GlobeEntry[], related: (id: strin
 function drawAtmosphere(ctx: CanvasRenderingContext2D, view: View) {
   const center = { x: view.cx, y: view.cy };
   const halo = ctx.createRadialGradient(center.x, center.y, view.radius * 0.92, center.x, center.y, view.radius * 1.28);
-  halo.addColorStop(0, 'rgba(34, 211, 238, 0.30)');
-  halo.addColorStop(0.35, 'rgba(34, 211, 238, 0.10)');
-  halo.addColorStop(1, 'rgba(34, 211, 238, 0)');
+  halo.addColorStop(0, view.palette.atmosphere[0]);
+  halo.addColorStop(0.35, view.palette.atmosphere[1]);
+  halo.addColorStop(1, view.palette.atmosphere[2]);
   ctx.fillStyle = halo;
   circle(ctx, center, view.radius * 1.28);
   ctx.fill();
@@ -125,13 +172,13 @@ function drawAtmosphere(ctx: CanvasRenderingContext2D, view: View) {
 function drawSea(ctx: CanvasRenderingContext2D, view: View) {
   const light = { x: view.cx - view.radius * 0.35, y: view.cy - view.radius * 0.4 };
   const sea = ctx.createRadialGradient(light.x, light.y, view.radius * 0.05, view.cx, view.cy, view.radius);
-  sea.addColorStop(0, 'rgba(22, 78, 99, 0.78)');
-  sea.addColorStop(0.6, 'rgba(8, 31, 48, 0.82)');
-  sea.addColorStop(1, 'rgba(2, 6, 23, 0.9)');
+  sea.addColorStop(0, view.palette.sea[0]);
+  sea.addColorStop(0.6, view.palette.sea[1]);
+  sea.addColorStop(1, view.palette.sea[2]);
   ctx.fillStyle = sea;
   circle(ctx, { x: view.cx, y: view.cy }, view.radius);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(103, 232, 249, 0.45)';
+  ctx.strokeStyle = view.palette.seaStroke;
   ctx.lineWidth = 1.2;
   ctx.stroke();
 }
@@ -154,14 +201,14 @@ function drawArcs(ctx: CanvasRenderingContext2D, arcs: Scene['arcs'], view: View
   ctx.lineWidth = 1.2;
   arcs.forEach((arc, index) => {
     const points = arc.map(({ v, lift }) => project(v, view, lift));
-    ctx.strokeStyle = 'rgba(196, 181, 253, 0.42)';
+    ctx.strokeStyle = view.palette.arc;
     ctx.beginPath();
     points.forEach((p, i) => (i === 0 || points[i - 1].depth < -0.05 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
     ctx.stroke();
     const head = points[Math.floor((((view.time / 2800) + index * 0.37) % 1) * points.length)];
     if (view.time > 0 && head && head.depth > 0) {
-      ctx.fillStyle = '#ede9fe';
-      ctx.shadowColor = '#a78bfa';
+      ctx.fillStyle = view.palette.arcPulse;
+      ctx.shadowColor = view.palette.arcGlow;
       ctx.shadowBlur = 8;
       circle(ctx, head, 1.8);
       ctx.fill();
@@ -176,7 +223,7 @@ function drawPlaces(ctx: CanvasRenderingContext2D, located: Scene['located'], vi
   located.forEach(({ entry, v }, index) => {
     const p = project(v, view);
     if (p.depth <= 0) return;
-    const color = TIER_COLOR[entry.tier];
+    const color = view.palette.tiers[entry.tier];
     ctx.globalAlpha = 0.4 + 0.6 * p.depth;
     ctx.fillStyle = color;
     ctx.shadowColor = color;
@@ -203,7 +250,7 @@ function drawOrbit(ctx: CanvasRenderingContext2D, orbiting: readonly GlobeEntry[
   ctx.save();
   ctx.translate(view.cx, view.cy);
   ctx.rotate(-0.28);
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.strokeStyle = view.palette.orbit;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.ellipse(0, 0, rx, ry, 0, near ? 0 : Math.PI, near ? Math.PI : TAU);
@@ -212,7 +259,7 @@ function drawOrbit(ctx: CanvasRenderingContext2D, orbiting: readonly GlobeEntry[
     const angle = (i / orbiting.length) * TAU + view.time * ORBIT_SPEED;
     if (Math.sin(angle) > 0 !== near) return;
     ctx.globalAlpha = near ? 0.95 : 0.35;
-    ctx.fillStyle = TIER_COLOR[entry.tier];
+    ctx.fillStyle = view.palette.tiers[entry.tier];
     circle(ctx, { x: Math.cos(angle) * rx, y: Math.sin(angle) * ry }, near ? 2 : 1.4);
     ctx.fill();
   });
@@ -226,13 +273,13 @@ function drawHud(ctx: CanvasRenderingContext2D, view: View) {
   const ring = view.radius * 1.5;
   const sweep = view.time * 0.0006;
   ctx.save();
-  ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
+  ctx.strokeStyle = view.palette.hud;
   ctx.setLineDash([2, 10]);
   ctx.lineDashOffset = -view.time / 90;
   circle(ctx, center, ring);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.6)';
+  ctx.strokeStyle = view.palette.hudSweep;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(center.x, center.y, ring, sweep, sweep + 0.6);
@@ -241,17 +288,18 @@ function drawHud(ctx: CanvasRenderingContext2D, view: View) {
 }
 
 /** Paints one frame and returns where the located entries are. `time` 0 is the still frame of reduced motion. */
-export function drawGlobe({ ctx, width, height }: Frame, scene: Scene, time: number): Hit[] {
+export function drawGlobe({ ctx, width, height, appearance }: Frame, scene: Scene, time: number): Hit[] {
   const radius = Math.max(0, Math.min(width / 2 / 1.55, height / 2 / 1.55));
-  const view: View = { cx: width / 2, cy: height / 2, radius, spin: START + time * SPIN, time };
+  const palette = PALETTES[appearance];
+  const view: View = { cx: width / 2, cy: height / 2, radius, spin: START + time * SPIN, time, palette };
   ctx.clearRect(0, 0, width, height);
   drawHud(ctx, view);
   drawAtmosphere(ctx, view);
   drawOrbit(ctx, scene.orbiting, view, false);
-  drawPoints(ctx, LAND, view, { color: '#67e8f9', near: false, size: 1.3, alpha: 0.12 });
+  drawPoints(ctx, LAND, view, { color: palette.land, near: false, size: 1.3, alpha: 0.12 });
   drawSea(ctx, view);
-  drawPoints(ctx, GRATICULE, view, { color: '#94a3b8', near: true, size: 0.9, alpha: 0.22 });
-  drawPoints(ctx, LAND, view, { color: '#67e8f9', near: true, size: 1.9, alpha: 0.95 });
+  drawPoints(ctx, GRATICULE, view, { color: palette.graticule, near: true, size: 0.9, alpha: palette.graticuleAlpha });
+  drawPoints(ctx, LAND, view, { color: palette.land, near: true, size: 1.9, alpha: 0.95 });
   drawArcs(ctx, scene.arcs, view);
   const hits = drawPlaces(ctx, scene.located, view);
   drawOrbit(ctx, scene.orbiting, view, true);

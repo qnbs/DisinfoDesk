@@ -6,7 +6,7 @@ import { CATALOG_PLACES } from '../../data/places';
 import type { Theory } from '../../types';
 import { ConsolePanel } from './ConsolePanel';
 import { EarthGlobe } from './EarthGlobe';
-import { TIER_COLOR, TIERS, countCategories, countTiers, globeEntries, tierName, type Tier } from './catalog';
+import { TIERS, countCategories, countTiers, globeEntries, tierName, type Tier } from './catalog';
 
 /** False on the first paint and true right after, so that bars and arcs grow into place (instantly with reduced motion). */
 function useArrived(): boolean {
@@ -61,9 +61,9 @@ export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories 
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] tracking-wider uppercase">
         {TIERS.map((tier) => (
           <li key={tier} className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: TIER_COLOR[tier], boxShadow: `0 0 8px ${TIER_COLOR[tier]}` }} />
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: `var(--dd-tier-${tier})`, boxShadow: `0 0 8px var(--dd-tier-${tier})` }} />
             <span className="text-slate-300">{tierName(tier, language)}</span>
-            <span className="font-semibold" style={{ color: TIER_COLOR[tier] }}>{counts[tier]}</span>
+            <span className="font-semibold" style={{ color: `var(--dd-tier-${tier})` }}>{counts[tier]}</span>
           </li>
         ))}
       </ul>
@@ -107,11 +107,11 @@ export const SeverityGauge: React.FC<{ tiers: readonly Tier[] }> = ({ tiers }) =
         <svg viewBox="0 0 120 70" className="w-32 shrink-0" aria-hidden="true">
           <defs>
             <linearGradient id={gradient} x1="0" x2="1">
-              <stop offset="0%" stopColor={TIER_COLOR.medium} />
-              <stop offset="100%" stopColor={TIER_COLOR.extreme} />
+              <stop offset="0%" stopColor="var(--dd-tier-medium)" />
+              <stop offset="100%" stopColor="var(--dd-tier-extreme)" />
             </linearGradient>
           </defs>
-          <path d={ARC} fill="none" stroke="rgb(30 41 59)" strokeWidth="9" strokeLinecap="round" />
+          <path d={ARC} fill="none" stroke="var(--dd-color-visual-track)" strokeWidth="9" strokeLinecap="round" />
           <path
             d={ARC}
             fill="none"

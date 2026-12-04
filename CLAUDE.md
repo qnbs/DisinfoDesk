@@ -48,12 +48,14 @@ pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist
 ### State management
 **Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
 
-- `rootPersistConfig` (key `root_settings`, v6) — whitelists `config`, `language`, `logs`, `activeTab`
+- `rootPersistConfig` (key `root_settings`, v8) — whitelists `config`, `language`, `logs`, `activeTab`
 - `theoriesPersistConfig` (key `theory_data`, v5) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
 - `uiPersistConfig` (key `ui_state`, v3) — whitelists `chat`, `activeFileId`
 - `satirePersistConfig` (key `satire_data`, v2) — whitelists `data`, `format`, `params`
 
 **When you add a persisted field, bump the relevant `version` and add it to `whitelist`** — see `apps/web/store/store.ts`. The `simulation` slice is wrapped in `redux-undo` (limit 50, excludes `resetParams`). RTK Query lives in `apps/web/store/api/aiApi.ts` with `fakeBaseQuery` + `queryFn` wrapping AI service calls; cache tags: `Analysis`, `Image`, `Satire`, `keepUnusedDataFor: 600`.
+
+The appearance preference is persisted inside `settings.config`. Legacy v7 settings migrate to Dark to preserve the established interface. `disinfodesk:appearance-preference` in localStorage is only a synchronous first-paint hint; IndexedDB-backed Redux state remains authoritative and data clearing removes the prefixed hint.
 
 Always use `useAppDispatch` / `useAppSelector` from `apps/web/store/hooks.ts`, never bare `useDispatch`/`useSelector`.
 

@@ -8,6 +8,8 @@ import { updateSetting, addLog as reduxAddLog, setActiveTab as reduxSetActiveTab
 import { dbService } from '../services/dbService';
 import { deleteAllData } from '../services/localData';
 import { persistor } from '../store/store';
+import { APPEARANCE_PREFERENCE_KEY } from '../utils/appearance';
+import { writeItem } from '../utils/safeStorage';
 
 interface SettingsContextType {
   settings: AppSettings;
@@ -32,15 +34,17 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const logs = useAppSelector(state => state.settings.logs);
   const activeTab = useAppSelector(state => state.settings.activeTab);
 
-  // Apply Side Effects (DOM updates) when settings change
+  const appearancePreferenceRef = useRef(settings.appearancePreference);
+  appearancePreferenceRef.current = settings.appearancePreference;
+
+  // Keep the synchronous first-paint hint behind the IndexedDB source of truth.
   useEffect(() => {
-    document.documentElement.style.fontSize = 
-      settings.fontSize === 'small' ? '14px' : 
-      settings.fontSize === 'large' ? '18px' : '16px';
-      
-    if (settings.highContrast) document.documentElement.classList.add('contrast-more');
-    else document.documentElement.classList.remove('contrast-more');
-  }, [settings]);
+    void persistor.flush().then(() => {
+      writeItem(APPEARANCE_PREFERENCE_KEY, appearancePreferenceRef.current);
+    }).catch((error: unknown) => {
+      console.error('Unable to update the appearance first-paint hint; persisted settings remain authoritative.', error);
+    });
+  }, [settings.appearancePreference]);
 
   useEffect(() => {
     dbService.onClearedElsewhere(() => {

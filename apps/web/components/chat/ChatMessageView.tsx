@@ -12,7 +12,7 @@ export const ChatSkeleton: React.FC = () => {
       <div className="flex items-center gap-2 mb-1 opacity-70">
         <span className="text-[10px] font-mono uppercase tracking-widest text-accent-purple">DR_VERITAS_AI</span>
       </div>
-      <div className="relative max-w-[80%] rounded-sm p-4 border-l-2 bg-[#0B0F19]/80 backdrop-blur-md border-l-accent-purple shadow-lg space-y-3">
+      <div className="relative max-w-[80%] rounded-sm p-4 border-l-2 bg-[var(--dd-color-glass)] backdrop-blur-md border-l-accent-purple shadow-lg space-y-3">
         <div className="h-3 w-3/4 rounded shimmer-loading" />
         <div className="h-3 w-full rounded shimmer-loading" style={{ animationDelay: '150ms' }} />
         <div className="h-3 w-5/6 rounded shimmer-loading" style={{ animationDelay: '300ms' }} />
@@ -125,7 +125,7 @@ const BUBBLE_TONE = {
   },
   model: {
     align: 'items-start',
-    box: 'bg-[#0B0F19]/80 backdrop-blur-md border-l-accent-purple text-slate-300 shadow-lg',
+    box: 'bg-[var(--dd-color-glass)] backdrop-blur-md border-l-accent-purple text-slate-300 shadow-lg',
     corner: '-left-1 border-l-2 border-t-2 border-accent-purple',
   },
 } as const;

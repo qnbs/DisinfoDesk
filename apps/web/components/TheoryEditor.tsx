@@ -693,7 +693,7 @@ export const TheoryEditor: React.FC = () => {
                         <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 mt-2">
                             <Eye size={14} className="text-accent-cyan" /> Live Dossier Preview
                         </div>
-                        <Card variant="cyber" className="flex-1 p-8 border-t-4 border-t-accent-cyan bg-[#0B0F19] relative min-h-[300px]">
+                        <Card variant="cyber" className="flex-1 p-8 border-t-4 border-t-accent-cyan bg-[var(--dd-color-glass)] relative min-h-[300px]">
                             {/* Watermark */}
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none">
                                 <ShieldAlert size={200} />

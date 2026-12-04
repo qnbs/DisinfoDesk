@@ -21,7 +21,7 @@ import type { AIProvider, Language, TheoryDetail as Detail } from '@/types';
 import * as reportUtils from '@/utils/factCheckReport';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
-vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
+vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) } }));
 vi.mock('@/services/dbService', () => ({ dbService: { onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn() } }));
 vi.mock('@/services/aiOrchestrationService', async (original) => ({
   ...(await original<typeof import('@/services/aiOrchestrationService')>()),

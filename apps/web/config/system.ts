@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     thinkingBudget: 1024,
     hybridExecutionMode: 'selected-provider',
 
+    // Keep the established appearance for new installs and existing users migrating from v7.
+    appearancePreference: 'dark',
     highContrast: false,
     reducedMotion: false,
     fontSize: 'medium',

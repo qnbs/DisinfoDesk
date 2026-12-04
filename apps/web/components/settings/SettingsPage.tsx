@@ -151,7 +151,7 @@ const SettingsPanel: React.FC = () => {
       role="tabpanel"
       id={`settings-panel-${tabKey}`}
       aria-labelledby={`settings-tab-${tabKey}`}
-      className="flex-1 min-w-0 p-6 md:p-10 overflow-y-auto bg-[#0a0f18]/60 relative z-10"
+      className="flex-1 min-w-0 p-6 md:p-10 overflow-y-auto bg-[var(--dd-color-glass)] relative z-10"
     >
       <SettingsContent />
     </div>

@@ -249,7 +249,7 @@ const SpotlightHero: React.FC = () => {
     if (!spotlightItem) return null;
 
     return (
-        <article className="relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in">
+        <article className="appearance-dark-island relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in">
             <button
                 type="button"
                 onClick={() => onNavigateToDetail(spotlightItem.id)}
@@ -299,7 +299,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
             >
                 <span className="sr-only">{t('a11y.viewDetails', { defaultValue: 'View details for' })} {item.title}</span>
             </button>
-            <div className="pointer-events-none relative z-20 h-48 shrink-0 overflow-hidden">
+            <div className="appearance-dark-island pointer-events-none relative z-20 h-48 shrink-0 overflow-hidden">
                  {item.imageUrl && (
                     <img src={item.imageUrl} alt={`Cover: ${item.title}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-70 group-hover:opacity-100" />
                  )}

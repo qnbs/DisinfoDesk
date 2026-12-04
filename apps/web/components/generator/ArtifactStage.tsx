@@ -56,7 +56,7 @@ const TabloidSilhouette: React.FC<{ headline: string }> = ({ headline }) => (
 
 /** A pirate radio / fringe broadcast transcript: tuner bar, waveform bars, and subject headline. */
 const BroadcastSilhouette: React.FC<{ headline: string }> = ({ headline }) => (
-  <div className="relative h-full rounded-sm border border-amber-500/40 bg-[#0f131a] p-4 text-left font-mono text-slate-200">
+  <div className="appearance-dark-island relative h-full rounded-sm border border-amber-500/40 bg-[#0f131a] p-4 text-left font-mono text-slate-200">
     <div className="mb-2 flex items-center justify-between border-b border-slate-800 pb-1.5 text-[9px] font-bold tracking-widest uppercase">
       <span className="text-amber-300">108.4 MHz</span>
       <span className="text-red-300">ON AIR</span>

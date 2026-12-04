@@ -1,9 +1,10 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { RouteError } from './components/RouteError';
 import { UpdateNotice } from './components/UpdateNotice';
+import { AppearanceController } from './components/AppearanceController';
 import { useAppSelector, useAppDispatch } from './store/hooks';
 import { resetTransientState } from './store/slices/uiSlice';
 import { LanguageProvider } from './contexts/LanguageContext';
@@ -39,7 +40,7 @@ const GlobalEffects: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const settings = useAppSelector(state => state.settings.config);
   const dispatch = useAppDispatch();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.style.fontSize = 
       settings.fontSize === 'small' ? '14px' : 
       settings.fontSize === 'large' ? '18px' : '16px';
@@ -163,6 +164,7 @@ const App: React.FC = () => {
       <SettingsProvider>
         <LanguageProvider>
           <ToastProvider>
+            <AppearanceController />
             <RouterProvider router={router} />
             <UpdateNotice />
           </ToastProvider>

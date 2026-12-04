@@ -60,6 +60,13 @@
     "contrastDesc": "Increases visibility.",
     "motionDesc": "Disables animations.",
     "soundDesc": "Interface cues.",
+    "appearance": "Appearance",
+    "appearanceDesc": "Choose a fixed theme or follow your device's system preference.",
+    "appearances": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    },
     "confirming": "CONFIRMING...",
     "autoClearCache": "Auto-Delete Old Records",
     "autoClearCacheDesc": "Permanently deletes saved analyses, chats and satire texts 30 days after they were last saved.",

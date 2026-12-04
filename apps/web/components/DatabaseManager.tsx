@@ -275,7 +275,7 @@ const HoloGrid: React.FC = () => {
             role="tabpanel"
             id={`vault-panel-${bankKey}`}
             aria-labelledby={`vault-tab-${bankKey}`}
-            className="flex-1 flex flex-col h-full bg-[#050b14] relative overflow-hidden"
+            className="flex-1 flex flex-col h-full bg-[var(--dd-color-glass)] relative overflow-hidden"
         >
             {loading ? (
                 <div role="status" className="flex-1 flex flex-col items-center justify-center text-accent-cyan gap-4 min-h-[300px]">
@@ -360,7 +360,7 @@ const DeepInspector: React.FC = () => {
     }
 
     return (
-        <div className="fixed inset-0 z-50 md:static md:z-auto md:w-[450px] bg-[#020617] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left">
+        <div className="fixed inset-0 z-50 md:static md:z-auto md:w-[450px] bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left">
             <div aria-hidden="true" className="md:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
 
             {/* Header */}
@@ -429,7 +429,7 @@ const DeepInspector: React.FC = () => {
                 {editMode || inspectorMode === 'CODE' ? (
                     <textarea 
                         aria-label={t('vault.jsonEditorLabel')}
-                        className="w-full h-full bg-[#0d1117] text-green-400 font-mono text-xs p-4 outline-none resize-none leading-relaxed"
+                        className="appearance-dark-island w-full h-full bg-[#0d1117] text-green-400 font-mono text-xs p-4 outline-none resize-none leading-relaxed"
                         value={editMode ? editedContent : JSON.stringify(selectedRecord, null, 2)}
                         onChange={e => editMode && setEditedContent(e.target.value)}
                         readOnly={!editMode}

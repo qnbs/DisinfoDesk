@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle, Flame, Microscope, Network, Pause, Play, Shield, StepForward,
 } from 'lucide-react';
@@ -263,16 +263,23 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
   const containerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<SimulationWorld | null>(null);
   const inViewportRef = useRef(true);
-  const liveRef = useRef({ params, mode, paused, still, onStatsSample });
+  const liveRef = useRef({
+    params,
+    mode,
+    paused,
+    still,
+    onStatsSample,
+    appearance: document.documentElement.dataset.appearance === 'light' ? 'light' as const : 'dark' as const,
+  });
   const [stats, setStats] = useState<PopulationStats>({
     susceptible: 0, incubating: 0, infected: 0, recovered: 0, total: 0,
   });
 
   useEffect(() => {
-    liveRef.current = { params, mode, paused, still, onStatsSample };
+    liveRef.current = { ...liveRef.current, params, mode, paused, still, onStatsSample };
   }, [params, mode, paused, still, onStatsSample]);
 
-  const paintCurrent = (timeMs = performance.now()) => {
+  const paintCurrent = useCallback((timeMs = performance.now()) => {
     const ctx = canvasRef.current?.getContext('2d');
     const world = worldRef.current;
     if (!ctx || !world) return;
@@ -280,8 +287,20 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
       mode: liveRef.current.mode,
       timeMs,
       reducedMotion: liveRef.current.still,
+      appearance: liveRef.current.appearance,
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    const syncAppearance = () => {
+      liveRef.current.appearance = document.documentElement.dataset.appearance === 'light' ? 'light' : 'dark';
+      paintCurrent();
+    };
+    const appearanceObserver = new MutationObserver(syncAppearance);
+    appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-appearance'] });
+    syncAppearance();
+    return () => appearanceObserver.disconnect();
+  }, [paintCurrent]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -362,7 +381,7 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
     };
-  }, [resetNonce]);
+  }, [paintCurrent, resetNonce]);
 
   const stepTen = () => {
     const world = worldRef.current;

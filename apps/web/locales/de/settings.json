@@ -60,6 +60,13 @@
     "contrastDesc": "Erhöht Sichtbarkeit.",
     "motionDesc": "Reduziert Animationen.",
     "soundDesc": "Interface Töne.",
+    "appearance": "Erscheinungsbild",
+    "appearanceDesc": "Wähle ein festes Design oder übernimm die Systemeinstellung deines Geräts.",
+    "appearances": {
+      "dark": "Dunkel",
+      "light": "Hell",
+      "system": "System"
+    },
     "confirming": "BESTÄTIGE...",
     "autoClearCache": "Alte Einträge automatisch löschen",
     "autoClearCacheDesc": "Löscht gespeicherte Analysen, Chats und Satiretexte 30 Tage nach dem letzten Speichern endgültig.",

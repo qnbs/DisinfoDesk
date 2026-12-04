@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { dismissOnboarding } from './onboarding';
+import { mockAiProviderRoutes } from './aiMocks';
+
+test('Dark, Light, and System apply immediately and the selected preference survives reload', async ({ page }) => {
+  await mockAiProviderRoutes(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('#/settings');
+  await dismissOnboarding(page);
+  await page.goto('#/settings');
+
+  const preference = (value: 'dark' | 'light' | 'system') => page.locator(`input[name="appearancePreference"][value="${value}"]`);
+  await expect(preference('dark')).toBeChecked();
+
+  await preference('dark').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(preference('light')).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
+
+  await preference('light').check();
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f5f7fb');
+  const lightAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(lightAudit.violations.map(({ id }) => id)).toEqual([]);
+
+  await preference('system').check();
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'dark');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('disinfodesk:appearance-preference'))).toBe('system');
+  await page.reload();
+  await expect(preference('system')).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'dark');
+
+  const darkAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(darkAudit.violations.map(({ id }) => id)).toEqual([]);
+});

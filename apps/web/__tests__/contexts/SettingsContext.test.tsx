@@ -8,7 +8,7 @@ import { SettingsProvider, useSettings } from '@/contexts/SettingsContext';
 import { deleteAllData } from '@/services/localData';
 import settingsReducer from '@/store/slices/settingsSlice';
 
-const persistor = vi.hoisted(() => ({ pause: vi.fn(), persist: vi.fn() }));
+const persistor = vi.hoisted(() => ({ pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/store/store', () => ({ persistor }));
 vi.mock('@/services/localData', () => ({ deleteAllData: vi.fn() }));
 const db = vi.hoisted(() => ({ onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn() }));
@@ -26,6 +26,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 beforeEach(() => {
   vi.resetAllMocks();
+  persistor.flush.mockResolvedValue(undefined);
   confirm.mockReturnValue(true);
   vi.stubGlobal('confirm', confirm);
   vi.stubGlobal('alert', vi.fn());

@@ -21,6 +21,9 @@ export const tierName = (tier: Tier, language: string): string => (language === 
 /** Light shades, readable as text on the cards (`contrast.test.ts`). */
 export const TIER_COLOR: Record<Tier, string> = { low: '#22d3ee', medium: '#fbbf24', high: '#fb923c', extreme: '#f87171' };
 
+/** Darker equivalents for the transparent catalog sphere when it is drawn on a light surface. */
+export const TIER_COLOR_LIGHT: Record<Tier, string> = { low: '#0e7490', medium: '#a16207', high: '#c2410c', extreme: '#b91c1c' };
+
 /** The levels of the given entries, in a stable order: by id. Entries without a known level are left out. */
 export function tiersOf(theories: readonly Theory[]): Tier[] {
   return [...theories]

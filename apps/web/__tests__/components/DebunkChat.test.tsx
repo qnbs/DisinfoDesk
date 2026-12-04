@@ -19,7 +19,7 @@ import { connectLiveSession } from '@/services/geminiService';
 import { DEFAULT_SETTINGS } from '@/constants';
 import { updateExecutionSettings } from '@/services/hybrid/executionAccess';
 
-vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
+vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) } }));
 
 vi.mock('@/services/chatRoutingService', () => ({
   streamRoutedChat: vi.fn(),

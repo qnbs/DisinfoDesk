@@ -340,7 +340,7 @@ const FilterHUD: React.FC = React.memo(() => {
   if (!isFilterOpen) return null;
 
   return (
-    <div className="bg-[#0B0F19] border-y border-slate-800 mb-6 animate-fade-in relative overflow-hidden shadow-2xl">
+    <div className="bg-[var(--dd-color-glass)] border-y border-slate-800 mb-6 animate-fade-in relative overflow-hidden shadow-2xl">
       {/* Tech Grid Background */}
       <div className="absolute inset-0 texture-weave opacity-5 pointer-events-none"></div>
       

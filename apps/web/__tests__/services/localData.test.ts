@@ -80,6 +80,7 @@ describe('deleting everything', () => {
       storage.setItem('other-project', 'keep');
       for (const name of INHERITED) storage.setItem(name, 'keep');
     }
+    localStorage.setItem('disinfodesk:appearance-preference', 'light');
     localStorage.setItem('error_logs', JSON.stringify([ownError, foreignError]));
     const remaining = fakeCaches({
       'disinfodesk-images': [`${own}a.png`],
@@ -90,6 +91,7 @@ describe('deleting everything', () => {
 
     await expect(deleteAllData()).resolves.toEqual([]);
     for (const step of [clearAll, destroyKey, destroyKeys]) expect(step).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem('disinfodesk:appearance-preference')).toBeNull();
     expect(stored(localStorage)).toEqual({ 'other-project': 'keep', error_logs: JSON.stringify([foreignError]) });
     expect(stored(sessionStorage)).toEqual({ 'other-project': 'keep' });
     for (const storage of [localStorage, sessionStorage]) {

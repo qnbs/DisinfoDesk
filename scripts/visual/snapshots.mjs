@@ -15,11 +15,14 @@ const ROUTES = ['', 'archive', 'dangerous', 'satire', 'chat', 'settings', 'help'
 // laptop: the narrowest desktop layout (lg, sidebar shown), where side panels are tightest.
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, mobile: { width: 390, height: 844 } };
 const LANGUAGES = { de: { locale: 'de-DE', label: /deutsch/i }, en: { locale: 'en-US', label: /english/i } };
+const APPEARANCES = ['dark', 'light'];
+const REQUIRE_APPEARANCE = process.env.REQUIRE_APPEARANCE === 'true';
 /** Moments of the first start, in milliseconds after the page loaded. */
 const FIRST_START = [400, 1500, 3500];
 /** The films: the first start and a walk through every route. */
 const FILMS = [
   { name: 'film-en-desktop', language: 'en', viewport: 'desktop' },
+  { name: 'film-en-desktop-light', language: 'en', viewport: 'desktop', appearance: 'light' },
   { name: 'film-de-mobile', language: 'de', viewport: 'mobile' },
   { name: 'film-en-desktop-reduced-motion', language: 'en', viewport: 'desktop', reducedMotion: 'reduce' },
 ];
@@ -58,31 +61,63 @@ async function completeOnboarding(page, languageLabel, pace = 350) {
   throw new Error(`the onboarding did not finish within ${ONBOARDING_MS / 1000} s`);
 }
 
+async function waitForAppearance(page, appearance) {
+  await page.waitForFunction((value) => {
+    const input = document.querySelector(`input[name="appearancePreference"][value="${value}"]`);
+    return input instanceof HTMLInputElement && input.checked && document.documentElement.dataset.appearance === value;
+  }, appearance);
+}
+
+function appearanceUnsupportedFallback(appearance) {
+  if (REQUIRE_APPEARANCE) throw new Error(`The target does not expose the ${appearance} appearance control`);
+  return appearance === 'dark';
+}
+
+/** Use the real Settings control so the capture includes the persisted application preference. */
+async function selectAppearance(page, appearance) {
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  const radio = page.locator(`input[name="appearancePreference"][value="${appearance}"]`);
+  if (!(await radio.count())) return appearanceUnsupportedFallback(appearance);
+  await radio.check();
+  await waitForAppearance(page, appearance);
+  await page.waitForFunction((value) => localStorage.getItem('disinfodesk:appearance-preference') === value, appearance);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppearance(page, appearance);
+  return true;
+}
+
+async function captureFirstStart(page, language, appearance, viewport) {
+  if (language !== 'de' || appearance !== 'dark') return;
+  const started = Date.now();
+  for (const moment of FIRST_START) {
+    await sleep(Math.max(0, moment - (Date.now() - started)));
+    await shoot(page, `${viewport}-first-start-${moment}ms`);
+  }
+}
+
 async function shoot(page, name) {
   await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true, animations: 'allow' });
   console.log(`saved ${name}.png`);
 }
 
-async function capture(browser, language, viewport) {
+async function capture(browser, language, viewport, appearance) {
   const { locale, label } = LANGUAGES[language];
-  const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: 'dark' });
+  const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: appearance });
   try {
     const page = await context.newPage();
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    // Every version starts in German until the language is chosen, so the first start is captured once per width.
-    if (language === 'de') {
-      const started = Date.now();
-      for (const moment of FIRST_START) {
-        await sleep(Math.max(0, moment - (Date.now() - started)));
-        await shoot(page, `${viewport}-first-start-${moment}ms`);
-      }
-    }
+    // Every version starts in German until the language is chosen; preserve those frames for the default dark mode.
+    await captureFirstStart(page, language, appearance, viewport);
     await completeOnboarding(page, label);
+    if (!(await selectAppearance(page, appearance))) {
+      console.log(`skipped ${appearance} captures; target predates the appearance control`);
+      return;
+    }
     for (const route of ROUTES) {
       await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await sleep(1200);
-      await shoot(page, `${language}-${viewport}-${route || 'dashboard'}`);
+      await shoot(page, `${appearance}-${language}-${viewport}-${route || 'dashboard'}`);
     }
   } finally {
     await context.close();
@@ -97,15 +132,19 @@ async function hoverNavigation(page) {
   }
 }
 
-async function film(browser, { name, language, viewport, reducedMotion = 'no-preference' }) {
+async function film(browser, { name, language, viewport, appearance = 'dark', reducedMotion = 'no-preference' }) {
   const { locale, label } = LANGUAGES[language];
   const size = VIEWPORTS[viewport];
-  const context = await browser.newContext({ locale, viewport: size, colorScheme: 'dark', reducedMotion, recordVideo: { dir: `${OUT}/.raw`, size } });
+  const context = await browser.newContext({ locale, viewport: size, colorScheme: appearance, reducedMotion, recordVideo: { dir: `${OUT}/.raw`, size } });
   const page = await context.newPage();
   try {
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
     await sleep(BOOT_MS);
     await completeOnboarding(page, label, 1400);
+    if (!(await selectAppearance(page, appearance))) {
+      console.log(`skipped ${name}; target predates the appearance control`);
+      return;
+    }
     await sleep(4000);
     if (viewport === 'desktop') await hoverNavigation(page);
     for (const route of ROUTES) {
@@ -123,13 +162,14 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 let failed = false;
 try {
-  for (const language of Object.keys(LANGUAGES)) {
-    for (const viewport of Object.keys(VIEWPORTS)) {
-      await capture(browser, language, viewport).catch((error) => {
-        failed = true;
-        console.error(`${language}-${viewport}: ${error.message}`);
-      });
-    }
+  const captureMatrix = Object.keys(LANGUAGES).flatMap((language) =>
+    Object.keys(VIEWPORTS).flatMap((viewport) => APPEARANCES.map((appearance) => ({ language, viewport, appearance }))),
+  );
+  for (const { language, viewport, appearance } of captureMatrix) {
+    await capture(browser, language, viewport, appearance).catch((error) => {
+      failed = true;
+      console.error(`${appearance}-${language}-${viewport}: ${error.message}`);
+    });
   }
   for (const spec of FILMS) {
     await film(browser, spec).catch((error) => {

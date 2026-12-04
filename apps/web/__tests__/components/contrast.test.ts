@@ -45,6 +45,11 @@ function rgb(name: string): number[] {
 }
 
 const luminance = (c: number[]) => 0.2126 * toLinear(c[0]) + 0.7152 * toLinear(c[1]) + 0.0722 * toLinear(c[2]);
+const contrastRatio = (foreground: string, background: string) => {
+  const first = luminance(rgb(foreground));
+  const second = luminance(rgb(background));
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+};
 
 /** The cards. The page behind them is darker, which helps light text, so this is the harder surface. */
 const SURFACE = rgb('slate-900');
@@ -59,6 +64,10 @@ function contrast(colour: string): number | null {
   const text = luminance(rgb(name).map((c, i) => alpha * c + (1 - alpha) * SURFACE[i]));
   const surface = luminance(SURFACE);
   return text <= surface ? null : (text + 0.05) / (surface + 0.05);
+}
+
+function contrastAgainstWhite(colour: string): number {
+  return contrastRatio(colour, '#ffffff');
 }
 
 const COLOURED_TEXT = /(?<![\w-])(?:[\w-]+:)*text-((?:accent-[a-z]+|white|(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3})(?:\/\d+)?)(?![\w/-])/g;
@@ -84,6 +93,27 @@ describe('contrast', () => {
     // The E2E run of #353: axe-core reported 4.21 for violet-500 (#8b5cf6) on slate-900 (#0f172b).
     expect(contrast('#8b5cf6')).toBeCloseTo(4.21, 2);
     expect(contrast('slate-950')).toBeNull();
+  });
+
+  it('keeps semantic and status foregrounds at 4.5:1 or better on light surfaces', () => {
+    const lightForegrounds = [
+      '#17253a', '#33465f', '#475569', '#0e7490', '#6d28d9', '#92400e', '#a16207', '#c2410c', '#b91c1c', '#047857',
+      'red-700', 'orange-700', 'amber-700', 'yellow-700', 'lime-700', 'green-700', 'emerald-700',
+      'teal-700', 'cyan-700', 'sky-700', 'blue-700', 'indigo-700', 'violet-700', 'purple-700',
+      'fuchsia-700', 'pink-700', 'rose-700',
+    ];
+    const insufficient = lightForegrounds
+      .map((colour) => `${colour}: ${contrastAgainstWhite(colour).toFixed(2)}:1`)
+      .filter((result) => Number(result.split(': ')[1].replace(':1', '')) < 4.5);
+    expect(insufficient).toEqual([]);
+  });
+
+  it('keeps white labels readable on saturated light-mode controls and gradients', () => {
+    const saturatedSurfaces = ['#0e7490', '#6d28d9', '#92400e', '#b91c1c', 'red-700', 'purple-700', 'blue-600'];
+    const insufficient = saturatedSurfaces
+      .map((colour) => `${colour}: ${contrastRatio('white', colour).toFixed(2)}:1`)
+      .filter((result) => Number(result.split(': ')[1].replace(':1', '')) < 4.5);
+    expect(insufficient).toEqual([]);
   });
 
   // Until #353 a global rule painted every p, li and span light gray and so hid the colours; now they show (#302).

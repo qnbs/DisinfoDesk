@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from '../ui/useReducedMotion';
 import { CanvasLoop } from './canvasLoop';
-import { drawGlobe, fit, prepareScene, type Frame, type GlobeEntry, type Hit } from './globeRender';
+import { drawGlobe, fit, prepareScene, type Frame, type GlobeEntry, type Hit, type Scene } from './globeRender';
 
 /** How close the pointer must come to a point, in CSS pixels. */
 const REACH = 14;
@@ -20,6 +20,26 @@ function nearest(hits: readonly Hit[], { x, y }: Spot): Hit | null {
 
 /** The same point at (almost) the same place: no need to render the card again. */
 const same = (a: Hit | null, b: Hit | null) => a === b || (a !== null && b !== null && a.id === b.id && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5);
+
+interface MutableValue<T> { current: T }
+interface GlobeAnimation {
+  frame: Frame;
+  scene: Scene;
+  hits: MutableValue<Hit[]>;
+  pointer: MutableValue<Spot | null>;
+  setPointed: React.Dispatch<React.SetStateAction<Hit | null>>;
+}
+
+function paintGlobe(animation: GlobeAnimation, time: number): void {
+  animation.frame.appearance = document.documentElement.dataset.appearance === 'light' ? 'light' : 'dark';
+  animation.hits.current = drawGlobe(animation.frame, animation.scene, time);
+  const at = animation.pointer.current;
+  if (!at) return;
+  animation.setPointed((previous) => {
+    const hit = nearest(animation.hits.current, at);
+    return same(previous, hit) ? previous : hit;
+  });
+}
 
 /** Where an event happened on the canvas, in CSS pixels. */
 function spotOf(event: React.PointerEvent<HTMLCanvasElement> | React.MouseEvent<HTMLCanvasElement>): Spot {
@@ -56,20 +76,24 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({ entries, relations, labe
     const element = canvas.current;
     const ctx = element?.getContext('2d');
     if (!element || !ctx) return undefined;
-    const frame: Frame = { ctx, width: 0, height: 0 };
+    const frame: Frame = { ctx, width: 0, height: 0, appearance: 'dark' };
+    const animation: GlobeAnimation = { frame, scene, hits, pointer, setPointed };
+    let latestTime = 0;
+    const paint = (time: number) => {
+      latestTime = time;
+      paintGlobe(animation, time);
+    };
     const loop = new CanvasLoop(element, {
       resize: () => fit(element, frame),
-      paint: (time) => {
-        hits.current = drawGlobe(frame, scene, time);
-        const at = pointer.current;
-        if (at) setPointed((previous) => {
-          const hit = nearest(hits.current, at);
-          return same(previous, hit) ? previous : hit;
-        });
-      },
+      paint,
     }, still);
+    const appearance = new MutationObserver(() => paint(still ? 0 : latestTime));
+    appearance.observe(document.documentElement, { attributes: true, attributeFilter: ['data-appearance'] });
     loop.start();
-    return () => loop.stop();
+    return () => {
+      appearance.disconnect();
+      loop.stop();
+    };
   }, [scene, still]);
 
   const point = (event: React.PointerEvent<HTMLCanvasElement>) => {

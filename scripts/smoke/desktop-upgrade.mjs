@@ -65,11 +65,16 @@ async function withSession(name, execute) {
     120_000,
     110_000,
   );
-  const inPage = (fn, arg = null) =>
-    call('POST', `/session/${sessionId}/execute/async`, {
+  const inPage = async (fn, arg = null) => {
+    const result = await call('POST', `/session/${sessionId}/execute/async`, {
       script: `const [arg, done] = arguments; Promise.resolve((${fn})(arg)).then(done, (e) => done({ failed: String(e) }));`,
       args: [arg],
     });
+    if (result && typeof result === 'object' && typeof result.failed === 'string') {
+      throw new Error(`Browser rehearsal failed: ${result.failed}`);
+    }
+    return result;
+  };
   try {
     await execute(inPage);
   } finally {
@@ -114,81 +119,82 @@ const seedProfile = async (fixture) => {
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve(request.result);
     });
+  const encryptAnalysis = async (analysis, cryptoKey) => {
+    const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    const compressed = await new Response(
+      new Blob([JSON.stringify({ ...analysis, expiresAt })]).stream().pipeThrough(new CompressionStream('gzip')),
+    ).arrayBuffer();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, compressed);
+    return { id: analysis.id, timestamp: analysis.timestamp, expiresAt, iv: iv.buffer, cipher, isEncrypted: true };
+  };
+  const seedEncryptedAnalysis = async (vault, analysis) => {
+    const keyDatabase = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('DisinfoDesk_CryptoKeys', 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+    if (!keyDatabase.objectStoreNames.contains('keys')) throw new Error('Missing previous-release encryption-key store.');
+    const masterKey = await new Promise((resolve, reject) => {
+      const request = keyDatabase.transaction('keys').objectStore('keys').get('master_encryption_key');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+    keyDatabase.close();
+    if (!masterKey) throw new Error('The previous release did not persist its master encryption key.');
+    const cryptoKey =
+      masterKey instanceof CryptoKey
+        ? masterKey
+        : await crypto.subtle.importKey('jwk', masterKey, { name: 'AES-GCM' }, false, ['encrypt']);
+    const record = await encryptAnalysis(analysis, cryptoKey);
+    const transaction = vault.transaction('analyses', 'readwrite');
+    transaction.objectStore('analyses').put(record);
+    await new Promise((resolve, reject) => {
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error ?? new Error('Synthetic analysis transaction aborted.'));
+    });
+  };
+  const seedEncryptedKeyRecord = async (keyRecord) => {
+    const keyVault = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('DisinfoDesk_KeyVault', 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('secure_secrets')) {
+          request.result.createObjectStore('secure_secrets', { keyPath: 'id' });
+        }
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+    const wrappingMaterial = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    const wrappingJwk = await crypto.subtle.exportKey('jwk', wrappingMaterial);
+    const wrappingKey = await crypto.subtle.importKey('jwk', wrappingJwk, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    const secretIv = crypto.getRandomValues(new Uint8Array(12));
+    const secretCipher = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: secretIv },
+      wrappingKey,
+      new TextEncoder().encode(keyRecord.value),
+    );
+    const transaction = keyVault.transaction('secure_secrets', 'readwrite');
+    transaction.objectStore('secure_secrets').put({ id: 'gemini_wrap_key_jwk', value: JSON.stringify(wrappingJwk) });
+    transaction.objectStore('secure_secrets').put({
+      id: keyRecord.id,
+      value: JSON.stringify({ iv: Array.from(secretIv), data: Array.from(new Uint8Array(secretCipher)) }),
+    });
+    await new Promise((resolve, reject) => {
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error ?? new Error('Synthetic KeyVault transaction aborted.'));
+    });
+    keyVault.close();
+  };
   const vault = await openVault();
   if (!vault.objectStoreNames.contains('app_state') || !vault.objectStoreNames.contains('analyses')) {
     throw new Error('The previous release did not create its expected data stores.');
   }
-  const keyDatabase = await new Promise((resolve, reject) => {
-    const request = indexedDB.open('DisinfoDesk_CryptoKeys', 1);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-  });
-  if (!keyDatabase.objectStoreNames.contains('keys')) throw new Error('Missing previous-release encryption-key store.');
-  const masterKey = await new Promise((resolve, reject) => {
-    const request = keyDatabase.transaction('keys').objectStore('keys').get('master_encryption_key');
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-  });
-  keyDatabase.close();
-  if (!masterKey) throw new Error('The previous release did not persist its master encryption key.');
-  const cryptoKey =
-    masterKey instanceof CryptoKey
-      ? masterKey
-      : await crypto.subtle.importKey('jwk', masterKey, { name: 'AES-GCM' }, false, ['encrypt']);
-  const compressed = await new Response(
-    new Blob([JSON.stringify({ ...fixture.analysis, expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 })])
-      .stream()
-      .pipeThrough(new CompressionStream('gzip')),
-  ).arrayBuffer();
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, compressed);
-  const tx = vault.transaction('analyses', 'readwrite');
-  tx.objectStore('analyses').put({
-    id: fixture.analysis.id,
-    timestamp: fixture.analysis.timestamp,
-    expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
-    iv: iv.buffer,
-    cipher,
-    isEncrypted: true,
-  });
-  await new Promise((resolve, reject) => {
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error ?? new Error('Synthetic data transaction aborted.'));
-  });
+  await seedEncryptedAnalysis(vault, fixture.analysis);
   vault.close();
-
-  const keyVault = await new Promise((resolve, reject) => {
-    const request = indexedDB.open('DisinfoDesk_KeyVault', 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains('secure_secrets')) {
-        request.result.createObjectStore('secure_secrets', { keyPath: 'id' });
-      }
-    };
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-  });
-  const keyTx = keyVault.transaction('secure_secrets', 'readwrite');
-  const wrappingMaterial = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-  const wrappingJwk = await crypto.subtle.exportKey('jwk', wrappingMaterial);
-  const wrappingKey = await crypto.subtle.importKey('jwk', wrappingJwk, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
-  const secretIv = crypto.getRandomValues(new Uint8Array(12));
-  const secretCipher = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv: secretIv },
-    wrappingKey,
-    new TextEncoder().encode(fixture.keyRecord.value),
-  );
-  keyTx.objectStore('secure_secrets').put({ id: 'gemini_wrap_key_jwk', value: JSON.stringify(wrappingJwk) });
-  keyTx.objectStore('secure_secrets').put({
-    id: fixture.keyRecord.id,
-    value: JSON.stringify({ iv: Array.from(secretIv), data: Array.from(new Uint8Array(secretCipher)) }),
-  });
-  await new Promise((resolve, reject) => {
-    keyTx.oncomplete = resolve;
-    keyTx.onerror = () => reject(keyTx.error);
-    keyTx.onabort = () => reject(keyTx.error ?? new Error('Synthetic KeyVault transaction aborted.'));
-  });
-  keyVault.close();
+  await seedEncryptedKeyRecord(fixture.keyRecord);
   return true;
 };
 
@@ -290,69 +296,88 @@ const syntheticKeyRetained = async () => {
   return records.secret.id === 'xai_api_key' && new TextDecoder().decode(plaintext) === 'synthetic-release-upgrade-placeholder';
 };
 
+async function selectPreviousOllamaSettings(inPage) {
+  await inPage(openSettings);
+  await until('previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
+  if (!(await inPage(selectIntelligence))) throw new Error('The previous release has no Intelligence tab.');
+  if (!(await inPage(selectOllama))) throw new Error('Could not select Ollama in the previous release settings.');
+  await until('previous release provider settings stored', () => inPage(rootSettingsAreStored));
+  const settings = await inPage(migratedSettings);
+  if (settings.endpoint !== 'http://localhost:11434') {
+    throw new Error(`The previous release did not persist the selected Ollama endpoint: ${settings.endpoint}`);
+  }
+}
+
+async function createPreviousFavorite(inPage) {
+  await inPage(visitArchive);
+  await until('previous release archive', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  if (!(await inPage(addFavorite))) throw new Error('Could not create the synthetic catalog favorite.');
+  await until('synthetic favorite stored', () => inPage(favoriteIsStored));
+}
+
+async function preparePreviousProfile(inPage) {
+  await checkFirstStart(inPage);
+  await selectPreviousOllamaSettings(inPage);
+  await createPreviousFavorite(inPage);
+  const seeded = await inPage(seedProfile, profile);
+  if (seeded !== true) throw new Error('Could not seed the synthetic previous-release profile.');
+}
+
+async function verifyPreviousSettingsAfterRestart(inPage) {
+  await until('previous release app after profile reload', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  await inPage(openSettings);
+  await until('reloaded previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
+  if (!(await inPage(selectIntelligence))) throw new Error('The previous release lost its Intelligence settings tab.');
+  const endpoint = await until('previous release Ollama setting persisted after restart', async () => {
+    const settings = await inPage(migratedSettings);
+    return settings.endpoint === 'http://localhost:11434' ? settings.endpoint : false;
+  });
+  if (!endpoint) throw new Error('The selected Ollama endpoint did not persist across the old app restart.');
+}
+
+async function verifyCandidateSettings(inPage) {
+  await inPage(openSettings);
+  await until('upgraded settings route', () => inPage(() => document.querySelector('[role="tab"]')));
+  if (!(await inPage(selectIntelligence))) throw new Error('The upgraded settings page has no Intelligence tab.');
+  const settings = await until('v6 settings migration', async () => {
+    const result = await inPage(migratedSettings);
+    return result.providerActive && result.endpoint === 'http://localhost:11434' && result.selectedMode ? result : false;
+  });
+  if (!settings) throw new Error('The v6 provider settings or Selected Provider default were not preserved.');
+}
+
+async function verifyCandidateRecords(inPage) {
+  await inPage(visitArchive);
+  await until('upgraded archive route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  if (!(await until('catalog favorite retained', () => inPage(archiveRetainedFavorite)))) {
+    throw new Error('The synthetic catalog favorite was lost during the package upgrade.');
+  }
+  await inPage(() => { location.hash = '#/analyses'; return true; });
+  await until('upgraded analyses route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  if (!(await until('legacy analysis retained', () => inPage(analysisRetained)))) {
+    throw new Error('The synthetic legacy analysis was lost during the package upgrade.');
+  }
+  if ((await inPage(syntheticKeyRetained)) !== true) throw new Error('The synthetic KeyVault record changed during upgrade.');
+}
+
+async function verifyCandidateProfile(inPage) {
+  await until('upgraded app content', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  await verifyCandidateSettings(inPage);
+  await verifyCandidateRecords(inPage);
+}
+
 try {
   if (![application, candidateDeb, previousDeb].every(Boolean)) throw new Error('Expected binary and both package paths.');
   install(previousDeb);
-  await withSession('upgrade-before', async (inPage) => {
-    await checkFirstStart(inPage);
-    await inPage(openSettings);
-    await until('previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
-    if (!(await inPage(selectIntelligence))) throw new Error('The previous release has no Intelligence tab.');
-    if (!(await inPage(selectOllama))) throw new Error('Could not select Ollama in the previous release settings.');
-    await until('previous release provider settings stored', () => inPage(rootSettingsAreStored));
-    const oldSettings = await inPage(migratedSettings);
-    if (oldSettings.endpoint !== 'http://localhost:11434') {
-      throw new Error(`The previous release did not persist the selected Ollama endpoint: ${oldSettings.endpoint}`);
-    }
-    await inPage(visitArchive);
-    await until('previous release archive', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
-    if (!(await inPage(addFavorite))) throw new Error('Could not create the synthetic catalog favorite.');
-    await until('synthetic favorite stored', () => inPage(favoriteIsStored));
-    const seeded = await inPage(seedProfile, profile);
-    if (seeded !== true) throw new Error('Could not seed the synthetic previous-release profile.');
-  });
-
-  await withSession('upgrade-before-reload', async (inPage) => {
-    await until('previous release app after profile reload', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
-    await inPage(openSettings);
-    await until('reloaded previous release settings route', () => inPage(() => document.querySelector('[role="tab"]')));
-    if (!(await inPage(selectIntelligence))) throw new Error('The previous release lost its Intelligence settings tab.');
-    const endpoint = await until('previous release Ollama setting persisted after restart', async () => {
-      const settings = await inPage(migratedSettings);
-      return settings.endpoint === 'http://localhost:11434' ? settings.endpoint : false;
-    });
-    if (!endpoint) throw new Error('The selected Ollama endpoint did not persist across the old app restart.');
-  });
+  await withSession('upgrade-before', preparePreviousProfile);
+  await withSession('upgrade-before-reload', verifyPreviousSettingsAfterRestart);
 
   install(candidateDeb);
   const installedVersion = spawnSync('dpkg-query', ['-W', '-f=${Version}', packageName], { encoding: 'utf8' }).stdout.trim();
   if (installedVersion !== candidateVersion) {
     throw new Error(`Installed package version ${installedVersion} does not match candidate ${candidateVersion}.`);
   }
-  await withSession('upgrade-after', async (inPage) => {
-    await until('upgraded app content', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
-    await inPage(openSettings);
-    await until('upgraded settings route', () => inPage(() => document.querySelector('[role="tab"]')));
-    if (!(await inPage(selectIntelligence))) throw new Error('The upgraded settings page has no Intelligence tab.');
-    const settings = await until('v6 settings migration', async () => {
-      const result = await inPage(migratedSettings);
-      return result.providerActive && result.endpoint === 'http://localhost:11434' && result.selectedMode ? result : false;
-    });
-    if (!settings) throw new Error('The v6 provider settings or Selected Provider default were not preserved.');
-
-    await inPage(visitArchive);
-    await until('upgraded archive route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
-    if (!(await until('catalog favorite retained', () => inPage(archiveRetainedFavorite)))) {
-      throw new Error('The synthetic catalog favorite was lost during the package upgrade.');
-    }
-
-    await inPage(() => { location.hash = '#/analyses'; return true; });
-    await until('upgraded analyses route', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
-    if (!(await until('legacy analysis retained', () => inPage(analysisRetained)))) {
-      throw new Error('The synthetic legacy analysis was lost during the package upgrade.');
-    }
-    if (!(await inPage(syntheticKeyRetained))) throw new Error('The synthetic KeyVault record changed during upgrade.');
-  });
+  await withSession('upgrade-after', verifyCandidateProfile);
   console.log(`PASS: Linux package ${previousVersion} to ${installedVersion} replaced in place with its synthetic WebKit profile intact (explicit Debian downgrade allowance).`);
 } catch (error) {
   console.error(`FAIL: ${error.message}`);

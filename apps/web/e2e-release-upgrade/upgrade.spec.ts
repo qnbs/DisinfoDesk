@@ -34,8 +34,11 @@ async function serveOldReleaseThenCandidate(context: BrowserContext, page: Page,
       return;
     }
 
-    if (servePreviousRelease && url.pathname.startsWith(rootPath)) {
-      const requestPath = decodeURIComponent(url.pathname.slice(rootPath.length));
+    const requestBelongsToOldBundle = url.pathname.startsWith(rootPath) || url.pathname.startsWith('/assets/');
+    if (servePreviousRelease && requestBelongsToOldBundle) {
+      const requestPath = decodeURIComponent(
+        url.pathname.startsWith(rootPath) ? url.pathname.slice(rootPath.length) : url.pathname.slice(1),
+      );
       const file = resolve(root, requestPath || 'index.html');
       if (file !== root && !file.startsWith(`${root}${sep}`)) {
         await route.abort();

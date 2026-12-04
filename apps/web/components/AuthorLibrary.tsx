@@ -25,11 +25,11 @@ type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 
 // 3D Tilt Card Effect (Optimized)
 const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
-    const cardRef = useRef<HTMLDivElement>(null);
+    const cardRef = useRef<HTMLButtonElement>(null);
     const { language } = useLanguage();
     const rafRef = useRef<number | null>(null);
 
-    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
         if (!cardRef.current) return;
         
         // Capture event data immediately for use in rAF
@@ -66,16 +66,14 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
     }, []);
 
     return (
-        <div 
+        <button
+            type="button"
             ref={cardRef}
             onClick={onClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="group relative h-auto min-h-[380px] md:h-[420px] rounded-xl bg-slate-900 border border-slate-800 cursor-pointer overflow-hidden transition-all duration-300 ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform"
+            className="group relative block h-auto min-h-[380px] md:h-[420px] w-full rounded-xl bg-slate-900 border border-slate-800 text-left cursor-pointer overflow-hidden transition-all duration-300 ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
             style={{ transformStyle: 'preserve-3d' }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && onClick()}
         >
             {/* Holographic Sheen Layer */}
             <div 
@@ -128,7 +126,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                     </div>
                 </div>
             </div>
-        </div>
+        </button>
     );
 });
 
@@ -443,22 +441,23 @@ const LibraryContent: React.FC = () => {
         <div className="animate-fade-in pb-12">
             {/* Conditional Spotlight */}
             {viewMode !== 'NETWORK' && activeCategory === 'ALL' && !searchTerm && (
-                <div 
-                    className="relative w-full rounded-2xl overflow-hidden mb-12 border border-slate-800 shadow-2xl group cursor-pointer animate-fade-in bg-slate-950" 
-                    onClick={() => onNavigateToDetail(featuredAuthor.id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === 'Enter' && onNavigateToDetail(featuredAuthor.id)}
-                >
+                <article className="relative w-full rounded-2xl overflow-hidden mb-12 border border-slate-800 shadow-2xl group animate-fade-in bg-slate-950">
+                    <button
+                        type="button"
+                        onClick={() => onNavigateToDetail(featuredAuthor.id)}
+                        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
+                    >
+                        <span className="sr-only">{t('authors.viewDossier')}: {featuredAuthor.name}</span>
+                    </button>
                     <div className="absolute inset-0 bg-slate-900 opacity-50"><img src={featuredAuthor.imageUrl} alt="" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" /></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-transparent" />
                     <div className="absolute top-4 right-4 bg-black/60 backdrop-blur border border-accent-purple/30 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-purple flex items-center gap-2"><Star size={12} className="fill-accent-purple" /> {t('authors.featuredChoice')}</div>
-                    <div className="relative z-10 p-8 md:p-12 max-w-3xl">
+                    <div className="pointer-events-none relative z-20 p-8 md:p-12 max-w-3xl">
                         <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /></div>
                         <h2 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter drop-shadow-md">{featuredAuthor.name}</h2>
-                        <Button variant="secondary" icon={<ArrowRight size={16} />}>{t('authors.viewDossier')}</Button>
+                        <Button className="pointer-events-auto" variant="secondary" icon={<ArrowRight size={16} />} onClick={() => onNavigateToDetail(featuredAuthor.id)}>{t('authors.viewDossier')}</Button>
                     </div>
-                </div>
+                </article>
             )}
 
             {viewMode === 'NETWORK' ? (
@@ -469,17 +468,15 @@ const LibraryContent: React.FC = () => {
                         viewMode === 'GRID' 
                             ? <HolographicCard key={author.id} author={author} onClick={() => onNavigateToDetail(author.id)} />
                             : (
-                                <div 
+                                <button
+                                    type="button"
                                     key={author.id} 
                                     onClick={() => onNavigateToDetail(author.id)} 
-                                    className="flex items-center gap-4 p-4 bg-slate-900/30 border border-slate-800 rounded-lg hover:bg-slate-800 hover:border-slate-600 cursor-pointer transition-all active:scale-[0.99] group outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
-                                    role="button"
-                                    tabIndex={0}
-                                    onKeyDown={(e) => e.key === 'Enter' && onNavigateToDetail(author.id)}
+                                    className="group flex w-full items-center gap-4 rounded-lg border border-slate-800 bg-slate-900/30 p-4 text-left transition-all hover:bg-slate-800 hover:border-slate-600 active:scale-[0.99] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
                                 >
                                     <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
                                     <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono">{author.lifespan} • {author.nationality}</div></div>
-                                </div>
+                                </button>
                             )
                     ))}
                 </div>

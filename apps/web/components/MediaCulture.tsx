@@ -249,15 +249,15 @@ const SpotlightHero: React.FC = () => {
     if (!spotlightItem) return null;
 
     return (
-        <div 
-            className="relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in cursor-pointer" 
-            onClick={() => onNavigateToDetail(spotlightItem.id)}
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onNavigateToDetail(spotlightItem.id)}
-            role="button"
-            tabIndex={0}
-            aria-label={`${t('a11y.viewDetails', { defaultValue: 'View details for' })} ${spotlightItem.title}`}
-        >
-            <div className="absolute inset-0">
+        <article className="relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in">
+            <button
+                type="button"
+                onClick={() => onNavigateToDetail(spotlightItem.id)}
+                className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
+            >
+                <span className="sr-only">{t('a11y.viewDetails', { defaultValue: 'View details for' })} {spotlightItem.title}</span>
+            </button>
+            <div className="pointer-events-none absolute inset-0">
                 <img src={spotlightItem.imageUrl} alt={`Artwork: ${spotlightItem.title}`} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 opacity-60" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19] via-[#0B0F19]/60 to-transparent"></div>
                 <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F19] via-transparent to-transparent"></div>
@@ -267,7 +267,7 @@ const SpotlightHero: React.FC = () => {
                 <Star size={12} className="fill-accent-cyan" /> {t('mediaPage.featuredSelection')}
             </div>
 
-            <div className="absolute bottom-0 left-0 p-6 md:p-10 w-full md:w-2/3 lg:w-1/2 z-10">
+            <div className="pointer-events-none absolute bottom-0 left-0 p-6 md:p-10 w-full md:w-2/3 lg:w-1/2 z-20">
                 <div className="flex items-center gap-3 mb-3 animate-fade-in-up">
                     <Badge label={spotlightItem.type} className="bg-accent-purple/20 text-accent-purple border-accent-purple/30" />
                     <span className="text-slate-300 font-mono text-xs">{spotlightItem.year}</span>
@@ -279,26 +279,27 @@ const SpotlightHero: React.FC = () => {
                     {pickLocalized(language, spotlightItem.descriptionDe, spotlightItem.descriptionEn)}
                 </p>
                 <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-                    <Button variant="primary" icon={<Play size={16} fill="currentColor" />} onClick={() => onNavigateToDetail(spotlightItem.id)}>
+                    <Button className="pointer-events-auto" variant="primary" icon={<Play size={16} fill="currentColor" />} onClick={() => onNavigateToDetail(spotlightItem.id)}>
                         {t('mediaPage.analyzeFile')}
                     </Button>
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 
 const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => void, onOpen: () => void }> = React.memo(({ item, onTagClick, onOpen }) => {
     const { language, t } = useMediaCulture();
     return (
-        <div 
-            onClick={onOpen}
-            className="group relative h-[380px] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden flex flex-col"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => { if(e.key === 'Enter' || e.key === ' ') onOpen(); }}
-        >
-            <div className="h-48 relative overflow-hidden shrink-0">
+        <article className="group relative h-[380px] rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden flex flex-col">
+            <button
+                type="button"
+                onClick={onOpen}
+                className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
+            >
+                <span className="sr-only">{t('a11y.viewDetails', { defaultValue: 'View details for' })} {item.title}</span>
+            </button>
+            <div className="pointer-events-none relative z-20 h-48 shrink-0 overflow-hidden">
                  {item.imageUrl && (
                     <img src={item.imageUrl} alt={`Cover: ${item.title}`} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-70 group-hover:opacity-100" />
                  )}
@@ -312,7 +313,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                  </div>
             </div>
             
-            <div className="flex-1 p-4 flex flex-col relative bg-slate-900">
+            <div className="pointer-events-none relative z-20 flex flex-1 flex-col bg-slate-900 p-4">
                 <div className="flex justify-between items-center mb-3 text-[10px] font-mono text-slate-400 border-b border-slate-800 pb-2">
                     <span className="flex items-center gap-1"><Activity size={12} className="text-accent-cyan"/> {t('mediaPage.labels.realityScore').toUpperCase()}: {item.realityScore}%</span>
                     <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
@@ -332,8 +333,9 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                     {(item.relatedTheoryTags || []).slice(0, 2).map(tag => (
                         <button
                             key={tag}
+                            type="button"
                             onClick={(e) => { e.stopPropagation(); onTagClick(tag); }}
-                            className="text-[9px] flex items-center gap-1 bg-slate-800 hover:bg-accent-cyan/10 text-slate-400 hover:text-accent-cyan border border-slate-700 hover:border-accent-cyan/30 px-2 py-1 rounded transition-colors uppercase font-bold tracking-wider"
+                            className="pointer-events-auto relative z-20 text-[9px] flex items-center gap-1 bg-slate-800 hover:bg-accent-cyan/10 text-slate-400 hover:text-accent-cyan border border-slate-700 hover:border-accent-cyan/30 px-2 py-1 rounded transition-colors uppercase font-bold tracking-wider"
                         >
                             <ExternalLink size={8} />
                             {tag}
@@ -341,7 +343,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                     ))}
                 </div>
             </div>
-        </div>
+        </article>
     );
 });
 
@@ -508,7 +510,7 @@ const MediaHeader: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <select
-                        value={verdictFilter}
+                        value={verdictFilter} aria-label={t('mediaPage.allVerdicts')}
                         onChange={(e) => setVerdictFilter(e.target.value as NonNullable<MediaItem['factCheckVerdict']> | 'ALL')}
                         className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
                     >
@@ -521,7 +523,7 @@ const MediaHeader: React.FC = () => {
                     </select>
 
                     <select
-                        value={authorFilter}
+                        value={authorFilter} aria-label={t('mediaPage.allAuthors')}
                         onChange={(e) => setAuthorFilter(e.target.value)}
                         className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
                     >
@@ -530,7 +532,7 @@ const MediaHeader: React.FC = () => {
                     </select>
 
                     <select
-                        value={theoryTagFilter}
+                        value={theoryTagFilter} aria-label={t('mediaPage.allTheoryLinks')}
                         onChange={(e) => setTheoryTagFilter(e.target.value)}
                         className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
                     >

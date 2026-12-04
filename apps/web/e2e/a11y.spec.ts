@@ -25,20 +25,21 @@ async function expectNoA11yViolations(page: Page, selector = '#main-content'): P
 type Language = 'de' | 'en';
 
 const primaryRoutes = [
-  { name: 'dashboard', path: '/' },
-  { name: 'theory archive', path: '/#/archive' },
-  { name: 'media culture', path: '/#/media' },
-  { name: 'author library', path: '/#/authors' },
-  { name: 'dangerous narratives', path: '/#/dangerous' },
-  { name: 'virality simulator', path: '/#/virality' },
-  { name: 'chat', path: '/#/chat' },
-  { name: 'generator', path: '/#/satire' },
-  { name: 'vault', path: '/#/database' },
-  { name: 'settings', path: '/#/settings' },
-  { name: 'help', path: '/#/help' },
-  { name: 'saved analyses', path: '/#/analyses' },
-  { name: 'fact check', path: '/#/factcheck' },
-  { name: 'privacy', path: '/#/privacy' },
+  { name: 'dashboard', path: '#/', heading: { de: 'Lagebericht', en: 'Situation Report' } },
+  { name: 'theory archive', path: '#/archive', heading: { de: 'Das Archiv', en: 'The Archive' } },
+  { name: 'editor', path: '#/editor', heading: { de: 'NEUE THEORIE', en: 'NEW THEORY' } },
+  { name: 'media culture', path: '#/media', heading: { de: 'Fiktionen der Wahrheit', en: 'Fictions of Truth' } },
+  { name: 'author library', path: '#/authors', heading: { de: 'Autoren-Bibliothek', en: 'Author Library' } },
+  { name: 'dangerous narratives', path: '#/dangerous', heading: { de: 'Folgenreiche Erzählungen', en: 'Consequential narratives' } },
+  { name: 'virality simulator', path: '#/virality', heading: { de: 'VIRALE MECHANIK', en: 'VIRAL MECHANICS' } },
+  { name: 'chat', path: '#/chat', heading: { de: 'NEURALER UPLINK', en: 'NEURAL UPLINK' } },
+  { name: 'generator', path: '#/satire', heading: { de: 'REALITÄTS-ENGINE', en: 'REALITY ENGINE' } },
+  { name: 'vault', path: '#/database', heading: { de: 'Der Tresor', en: 'The Vault' } },
+  { name: 'settings', path: '#/settings', heading: { de: 'SYSTEMKONFIG', en: 'SYSTEM CONFIG' } },
+  { name: 'help', path: '#/help', heading: { de: 'SYSTEM-WISSENSDATENBANK', en: 'SYSTEM KNOWLEDGE BASE' } },
+  { name: 'saved analyses', path: '#/analyses', heading: { de: 'Meine Analysen', en: 'My Analyses' } },
+  { name: 'fact check', path: '#/factcheck', heading: { de: 'Faktencheck-Assistent', en: 'Fact-Check Wizard' } },
+  { name: 'privacy', path: '#/privacy', heading: { de: 'Datenschutz & Nutzungsbedingungen', en: 'Privacy Policy & Terms of Use' } },
 ] as const;
 
 const languages: readonly Language[] = ['de', 'en'];
@@ -74,11 +75,15 @@ test.describe('Accessibility (axe-core)', () => {
       await dismissOnboardingInLanguage(page, language);
 
       const mainContent = page.locator('#main-content');
+      const routeHeading = mainContent.getByRole('heading', { level: 1, name: route.heading[language], exact: true });
+      const routeScrollContainer = mainContent.locator(':scope > div.overflow-y-auto');
+      await expect(routeHeading).toBeVisible();
       await expect(mainContent).toBeVisible();
       await expectNoA11yViolations(page);
 
       if (viewport.width === 320) {
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        await expect(routeScrollContainer).toBeVisible();
+        await expect.poll(() => routeScrollContainer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       }
     });
   }

@@ -218,10 +218,18 @@ jobs:
           provenance: mode=max
           sbom: generator=docker/buildkit-syft-scanner@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430
 
+      - name: Resolve image name from published tags
+        id: image
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          image="${IMAGE_TAGS%%:*}"
+          echo "name=${image}" >> "$GITHUB_OUTPUT"
+
       - name: Attest the OCI index digest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: ghcr.io/qnbs/disinfodesk
+          subject-name: ${{ steps.image.outputs.name }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 

@@ -89,7 +89,11 @@ async function selectAppearance(page, appearance, interfaceTabLabel) {
   if (!controlReady) return appearanceUnsupportedFallback(appearance);
   await radio.check();
   await waitForAppearance(page, appearance);
-  await page.waitForFunction((value) => localStorage.getItem('disinfodesk:appearance-preference') === value, appearance);
+  const expectedHints = { dark: [null, 'dark'], light: ['light'] };
+  await page.waitForFunction(
+    (hints) => hints.includes(localStorage.getItem('disinfodesk:appearance-preference')),
+    expectedHints[appearance],
+  );
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppearance(page, appearance);
   return true;

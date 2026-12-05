@@ -168,7 +168,7 @@ describe('contrast', () => {
   });
 
   it('keeps archive tier labels readable on their actual tinted badge surfaces', () => {
-    const tint = /\.archive-tier-badge\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--archive-tier-ink\) ([\d.]+)%, var\(--dd-color-surface\)\)/.exec(theme);
+    const tint = /\.appearance-tier-badge\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--appearance-tier-ink\) ([\d.]+)%, var\(--dd-color-surface\)\)/.exec(theme);
     expect(tint).not.toBeNull();
     const alpha = Number(tint?.[1]) / 100;
     for (const [appearance, block] of [['Dark', DARK_THEME], ['Light', LIGHT_THEME]]) {
@@ -202,14 +202,13 @@ describe('contrast', () => {
     expect(chatComposer).toContain('appearance-cyan-control appearance-cyan-send-control');
     expect(simulation).toContain('appearance-cyan-control border-accent-cyan bg-accent-cyan text-slate-950');
     expect(sharedButton).toContain("variant === 'primary' ? 'appearance-primary-control' : ''");
-    expect(theme).toContain('.appearance-cyan-control { color: #020617; }');
-    expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }");
-    expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }");
-    expect(theme).toContain(":root[data-appearance='light'] .appearance-primary-control { color: #ffffff; }");
-    expect(theme).toContain(":root[data-appearance='light'] .appearance-primary-control:hover { color: #020617; }");
-    expect(contrastRatio('#020617', cssHex(BASE_THEME, '--color-accent-cyan'))).toBeGreaterThanOrEqual(4.5);
+    const darkIsland = theme.match(/:root\[data-appearance='light'\] \.appearance-dark-island \{([^}]*)\}/)?.[1] ?? '';
+    expect(theme).toContain('.appearance-cyan-control, .appearance-primary-control { color: var(--dd-color-on-cyan); }');
+    expect(theme).toContain('.appearance-cyan-send-control:hover, .appearance-primary-control:hover { color: #020617; }');
+    expect(contrastRatio(cssHex(DARK_THEME, '--dd-color-on-cyan'), cssHex(BASE_THEME, '--color-accent-cyan'))).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#020617', 'cyan-400')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('white', LIGHT_ACCENT_CYAN)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(cssHex(LIGHT_THEME, '--dd-color-on-cyan'), LIGHT_ACCENT_CYAN)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(cssHex(darkIsland, '--dd-color-on-cyan'), cssHex(darkIsland, '--color-accent-cyan'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps foregrounds dark on bright amber and emerald simulation controls', () => {

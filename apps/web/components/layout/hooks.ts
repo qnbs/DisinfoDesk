@@ -45,6 +45,7 @@ export function useSearchShortcut(open: () => void): void {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isSearchShortcut(event)) return;
       event.preventDefault();
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
       open();
     };
     window.addEventListener('keydown', onKeyDown);

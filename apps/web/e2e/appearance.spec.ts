@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { dismissOnboarding } from './onboarding';
 import { mockAiProviderRoutes } from './aiMocks';
@@ -55,52 +55,71 @@ test('Light appearance preserves dark-console and image-overlay foreground contr
   await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
 
   await page.goto('./#/help');
-  const snippet = page.locator('.appearance-dark-island').filter({ hasText: /IndexedDB/i }).first();
+  await page.getByRole('tab', { name: /System-Handbuch|System Manual/ }).click();
+  await page.getByRole('button', { name: /Verschlüsselte Speicherung|Encrypted Storage/ }).click();
+  const snippet = page.locator('.appearance-dark-island').filter({ hasText: /dbService\.put/ });
   await expect(snippet).toBeVisible();
   await expect(snippet).toHaveCSS('background-color', 'rgb(2, 6, 23)');
-  await expect(snippet).toHaveCSS('color', 'rgb(74, 222, 128)');
+  expect((await measureContrast(snippet)).ratio).toBeGreaterThanOrEqual(4.5);
 
   await page.goto('./#/archive');
   const favorite = page.getByRole('button', { name: /Favoriten hinzufügen|Add to favorites/i }).first();
   await expect(favorite).toBeVisible();
   await expect(favorite).toHaveClass(/appearance-dark-island/);
-  await expect(favorite).toHaveCSS('color', 'rgb(226, 232, 240)');
-  await expect(favorite).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.8)');
+  const overlay = await measureContrast(favorite);
+  expect(overlay.backgroundOpacity).toBeCloseTo(0.8, 2);
+  expect(overlay.ratio).toBeGreaterThanOrEqual(3);
+
+  await page.goto('./#/media');
+  const spotlight = page.locator('.appearance-dark-island button.appearance-primary-control').first();
+  await expect(spotlight).toBeEnabled();
+  await waitForVisualReadiness(page);
+  expect((await measureContrast(spotlight)).ratio).toBeGreaterThanOrEqual(4.5);
 
   await page.goto('./#/editor');
   const primaryButton = page.locator('button.appearance-primary-control').first();
   await expect(primaryButton).toBeEnabled();
-  const measureContrast = () => primaryButton.evaluate((element) => {
+  await waitForVisualReadiness(page);
+  const resting = await measureContrast(primaryButton);
+  expect(resting.ratio, `${resting.foreground} on ${resting.background}`).toBeGreaterThanOrEqual(4.5);
+
+  await primaryButton.hover();
+  await waitForVisualReadiness(page);
+  const hovered = await measureContrast(primaryButton);
+  expect(hovered.background).not.toBe(resting.background);
+  expect(hovered.ratio, `${hovered.foreground} on ${hovered.background}`).toBeGreaterThanOrEqual(4.5);
+});
+
+function measureContrast(locator: Locator) {
+  return locator.evaluate((element) => {
     const styles = getComputedStyle(element);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas is required to measure computed colors in sRGB');
     const linear = (value: number) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-    const luminance = (value: string) => {
+    const sample = (value: string) => {
       context.clearRect(0, 0, 1, 1);
       context.fillStyle = value;
       context.fillRect(0, 0, 1, 1);
-      const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].map((channel) => linear(channel / 255));
+      return [...context.getImageData(0, 0, 1, 1).data].map((channel) => channel / 255);
+    };
+    const luminance = (channels: number[]) => {
+      const [red, green, blue] = channels.map(linear);
       return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     };
     const foreground = styles.color;
     const background = styles.backgroundColor;
-    const first = luminance(foreground);
-    const second = luminance(background);
+    const [red, green, blue, backgroundOpacity] = sample(background);
+    // A black image scrim has its weakest contrast over a white image.
+    const backdrop = [red, green, blue].map((channel) => channel * backgroundOpacity + 1 - backgroundOpacity);
+    const first = luminance(sample(foreground));
+    const second = luminance(backdrop);
     return {
       foreground,
       background,
+      backgroundOpacity,
       ratio: (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05),
     };
   });
-  await waitForVisualReadiness(page);
-  const resting = await measureContrast();
-  expect(resting.ratio, `${resting.foreground} on ${resting.background}`).toBeGreaterThanOrEqual(4.5);
-
-  await primaryButton.hover();
-  await waitForVisualReadiness(page);
-  const hovered = await measureContrast();
-  expect(hovered.background).not.toBe(resting.background);
-  expect(hovered.ratio, `${hovered.foreground} on ${hovered.background}`).toBeGreaterThanOrEqual(4.5);
-});
+}

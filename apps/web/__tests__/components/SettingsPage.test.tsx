@@ -16,7 +16,7 @@ import settingsReducer, { setActiveTab, setLanguage, updateSetting } from '@/sto
 vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) } }));
 vi.mock('@/services/dbService', () => ({
   dbService: {
-    onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(),
+    onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(), waitForRootSettingsWrite: async () => {},
     getStorageStats: async () => ({ totalRecords: 0 }), checkQuota: async () => ({ usage: 0, available: 0 }),
   },
 }));

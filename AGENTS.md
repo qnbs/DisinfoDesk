@@ -36,7 +36,7 @@ corepack pnpm run test:ci
 corepack pnpm run build
 ```
 
-`ci:local` invokes nested `pnpm` commands. Run `corepack enable` once for the active Node.js prefix so the pinned pnpm shim is available on `PATH`, then run the combined local CI parity check (lint, typecheck, coverage, both web builds, bundle budget, and offline checks) with `pnpm run ci:local`. Calling `corepack pnpm run ci:local` alone does not provide the shim needed by those nested commands.
+`ci:local`, `test:e2e`, and `lighthouse:ci` invoke nested `pnpm` commands. Set up the pnpm shim on `PATH` as described in [CONTRIBUTING.md §2](CONTRIBUTING.md#2-environment--toolchain). Then run `pnpm run ci:local` for the combined parity check.
 
 ### Resource-aware PR workflow
 

@@ -4,8 +4,9 @@ import type { AppSettings, SystemLog } from '@/types';
 import { useAppDispatch } from '@/store/hooks';
 import { updateSetting } from '@/store/slices/settingsSlice';
 import { persistor } from '@/store/store';
+import { dbService } from '@/services/dbService';
 import { APPEARANCE_PREFERENCE_KEY } from '@/utils/appearance';
-import { writeItem } from '@/utils/safeStorage';
+import { removeItem, writeItem } from '@/utils/safeStorage';
 import type { ToastContextType } from '@/contexts/toastContextTypes';
 
 const APPEARANCE_SYNC_CHANNEL = 'disinfodesk:appearance:v8';
@@ -69,7 +70,10 @@ function persistAppearanceHint(
   clearing: ClearingFlag,
   preference: AppearancePreference,
 ): void {
-  if (active && !clearing.current) writeItem(APPEARANCE_PREFERENCE_KEY, preference);
+  if (!active || clearing.current) return;
+  // The missing hint already boots Dark, including on the first load after a data wipe.
+  if (preference === 'dark') removeItem(APPEARANCE_PREFERENCE_KEY);
+  else writeItem(APPEARANCE_PREFERENCE_KEY, preference);
 }
 
 function reportAppearancePersistenceFailure(
@@ -94,6 +98,7 @@ function useAppearanceHintPersistence({
   useEffect(() => {
     let active = true;
     void persistor.flush()
+      .then(() => dbService.waitForRootSettingsWrite())
       .then(() => persistAppearanceHint(active, clearing, preference))
       .catch(() => reportAppearancePersistenceFailure(active, clearing, addLog, showToast, message));
     return () => {

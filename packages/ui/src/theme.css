@@ -188,6 +188,7 @@
   --dd-color-ink-subtle: #94a3b8;
   --dd-color-line: #334155;
   --dd-color-focus: #22d3ee;
+  --dd-color-on-cyan: #020617;
   --dd-color-grid: rgb(6 182 212 / 0.08);
   --dd-color-glass: rgb(15 23 42 / 0.55);
   --dd-color-glass-subtle: rgb(15 23 42 / 0.35);
@@ -213,6 +214,7 @@
   --dd-color-ink-subtle: #475569;
   --dd-color-line: #cbd5e1;
   --dd-color-focus: #075985;
+  --dd-color-on-cyan: #ffffff;
   --dd-color-grid: rgb(8 126 148 / 0.12);
   --dd-color-glass: rgb(255 255 255 / 0.78);
   --dd-color-glass-subtle: rgb(255 255 255 / 0.62);
@@ -257,18 +259,15 @@
 /* Small accent controls in the translucent What's New panel need stronger ink than the global cyan accent. */
 :root[data-appearance='light'] .whats-new-accent-control { color: #075985; }
 
-.archive-tier-badge {
-  color: var(--archive-tier-ink);
-  background-color: color-mix(in srgb, var(--archive-tier-ink) 8%, var(--dd-color-surface));
-  border-color: color-mix(in srgb, var(--archive-tier-ink) 40%, var(--dd-color-surface));
+.appearance-tier-badge {
+  color: var(--appearance-tier-ink);
+  background-color: color-mix(in srgb, var(--appearance-tier-ink) 8%, var(--dd-color-surface));
+  border-color: color-mix(in srgb, var(--appearance-tier-ink) 40%, var(--dd-color-surface));
 }
 
 /* Controls on saturated fills need explicit semantic ink because palette tokens serve both foregrounds and surfaces. */
-.appearance-cyan-control { color: #020617; }
-:root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }
-:root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }
-:root[data-appearance='light'] .appearance-primary-control { color: #ffffff; }
-:root[data-appearance='light'] .appearance-primary-control:hover { color: #020617; }
+.appearance-cyan-control, .appearance-primary-control { color: var(--dd-color-on-cyan); }
+.appearance-cyan-send-control:hover, .appearance-primary-control:hover { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-control { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-emerald-control { color: #ecfdf5; }
 
@@ -387,6 +386,7 @@
   --dd-color-ink-subtle: #94a3b8;
   --dd-color-line: #334155;
   --dd-color-focus: #22d3ee;
+  --dd-color-on-cyan: #020617;
   --color-slate-950: #020617;
   --color-slate-900: #0f172a;
   --color-slate-800: #1e293b;

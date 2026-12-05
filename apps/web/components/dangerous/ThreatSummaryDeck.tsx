@@ -107,7 +107,7 @@ const CategoryDistributionPanel: React.FC<{
               className={cn(
                 'w-full rounded-lg border px-3 py-2 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan',
                 isSelected
-                  ? 'border-accent-cyan/60 bg-cyan-950/30'
+                  ? 'border-accent-cyan/60 bg-accent-cyan/10'
                   : 'border-slate-800/80 bg-slate-950/50 hover:border-slate-700',
               )}
             >
@@ -163,7 +163,7 @@ export const ThreatSummaryDeck: React.FC<ThreatSummaryDeckProps> = ({
           count={totalCount}
           pressed={activeLevel === ''}
           onClick={() => onSelectLevel('')}
-          activeClass="border-accent-cyan/60 bg-cyan-950/25 shadow-[0_0_24px_rgba(6,182,212,0.14)]"
+          activeClass="border-accent-cyan/60 bg-accent-cyan/10 shadow-[0_0_24px_rgba(6,182,212,0.14)]"
           idleClass="border-slate-800 bg-slate-900/50 hover:border-slate-600"
           labelClass="text-slate-400"
           countClass="text-white"
@@ -187,7 +187,7 @@ export const ThreatSummaryDeck: React.FC<ThreatSummaryDeckProps> = ({
           pressed={activeLevel === extremeLevel}
           onClick={() => toggleLevel(extremeLevel)}
           icon={<ShieldAlert size={12} aria-hidden="true" className="mt-0.5 shrink-0" />}
-          activeClass="border-red-400/70 bg-red-950/40 shadow-[0_0_24px_rgba(239,68,68,0.18)]"
+          activeClass="border-red-400/70 bg-danger-red/10 shadow-[0_0_24px_rgba(239,68,68,0.18)]"
           idleClass="border-red-900/50 bg-slate-900/50 hover:border-red-500/60"
           labelClass="text-red-300"
           countClass="text-red-300"
@@ -201,10 +201,10 @@ export const ThreatSummaryDeck: React.FC<ThreatSummaryDeckProps> = ({
           pressed={activeLevel === highLevel}
           onClick={() => toggleLevel(highLevel)}
           icon={<AlertTriangle size={12} aria-hidden="true" className="mt-0.5 shrink-0" />}
-          activeClass="border-orange-400/70 bg-orange-950/35 shadow-[0_0_24px_rgba(249,115,22,0.18)]"
+          activeClass="border-orange-400/70 bg-accent-amber/10 shadow-[0_0_24px_rgba(249,115,22,0.18)]"
           idleClass="border-orange-900/50 bg-slate-900/50 hover:border-orange-500/60"
-          labelClass="text-orange-300"
-          countClass="text-orange-300"
+          labelClass="text-accent-amber"
+          countClass="text-accent-amber"
           cornerClass="border-orange-400/60"
           ringClass="focus-visible:ring-orange-400"
         />

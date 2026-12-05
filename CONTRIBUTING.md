@@ -40,6 +40,8 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 
 **Node.js 25 and newer:** Corepack is no longer bundled with Node.js. If the `corepack` command is missing, install the userland shim into the same user-owned Node prefix with `npm install --global corepack` ([official installation instructions](https://github.com/nodejs/corepack#installation)); do not use `sudo`. Then `corepack pnpm` selects the exact version pinned by this repository.
 
+Run `corepack enable pnpm` to make the pinned launcher available to scripts that invoke nested `pnpm`, including `ci:local`, `test:e2e`, and `lighthouse:ci`. If the Node.js prefix is system-owned, use `corepack enable pnpm --install-directory <writable-bin>` with an existing user-owned directory on `PATH`, such as `~/.local/bin` on Linux.
+
 Optional but recommended for IDE agents:
 
 - **Graphify** CLI (`graphifyy` on PyPI) + **`mcp`** Python package for Cursor MCP — see **[`docs/GRAPHIFY_MCP.md`](docs/GRAPHIFY_MCP.md)**.

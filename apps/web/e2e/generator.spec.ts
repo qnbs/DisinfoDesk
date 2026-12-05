@@ -44,7 +44,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
     await page.goto('./#/database');
     await page.getByRole('tab', { name: /Satire/i }).first().click();
-    const recordTrigger = page.getByRole('button').filter({ hasText: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).first();
+    const recordTrigger = page.getByRole('button', { includeHidden: true }).filter({ hasText: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).first();
     const overlayViewports = [
       { width: 390, height: 844 },
       { width: 900, height: 844 },
@@ -56,7 +56,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
       await recordTrigger.click();
       const inspector = page.getByTestId('vault-inspector');
       const closeInspector = page.getByRole('button', { name: /Inspektor schließen|Close inspector/i });
-      await expect(inspector).toHaveAttribute('role', 'dialog');
+      await expect(page.getByRole('dialog', { name: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i })).toBeVisible();
       await expect(inspector).toHaveAttribute('aria-modal', 'true');
       await expect(closeInspector).toBeFocused();
       await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
@@ -66,18 +66,30 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
       });
       expect(await inspector.evaluate((element) => element.parentElement === document.body)).toBe(true);
 
-      await closeInspector.click();
+      await page.keyboard.press('Control+k');
+      await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+      await expect(closeInspector).toBeFocused();
+      await recordTrigger.evaluate((button) => button.focus());
+      await expect(closeInspector).toBeFocused();
+      await page.keyboard.press('Tab');
+      expect(await inspector.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+      await page.keyboard.press('Escape');
       await expect(recordTrigger).toBeFocused();
     }
 
+    await recordTrigger.click();
+    await page.getByRole('button', { name: /Datensatz bearbeiten|Edit record/i }).click();
+    const editor = page.getByRole('textbox', { name: /JSON/i });
+    const draft = await editor.inputValue();
+    await editor.fill(`${draft}\n`);
     await page.setViewportSize({ width: 1280, height: 844 });
     await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'false');
-    await recordTrigger.click();
     const desktopInspector = page.getByTestId('vault-inspector');
     await expect(desktopInspector).not.toHaveAttribute('role', 'dialog');
     await expect(desktopInspector).toHaveCSS('position', 'static');
     expect(await desktopInspector.evaluate((element) => Boolean(element.closest('[data-testid="vault-card"]')))).toBe(true);
-    await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
+    await expect(editor).toBeFocused();
+    await expect(editor).toHaveValue(`${draft}\n`);
   });
 
   test('aborts an in-flight Ollama HTTP request via AbortSignal when cancelled', async ({ page }) => {

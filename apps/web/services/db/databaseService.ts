@@ -89,6 +89,12 @@ function mergePersistedRootSettings(baselineRaw: string, candidateRaw: string, l
 export class DatabaseService extends DatabaseServiceCore {
   private rootSettingsBaseline: string | null = null;
   private rootSettingsWriteQueue: Promise<void> = Promise.resolve();
+  private latestRootSettingsWrite: Promise<void> = Promise.resolve();
+
+  /** Redux Persist handles adapter errors internally, so its flush result cannot confirm this write. */
+  public waitForRootSettingsWrite(): Promise<void> {
+    return this.latestRootSettingsWrite;
+  }
 
   private enqueueRootSettingsWrite(operation: () => Promise<void>): Promise<void> {
     const queued = this.rootSettingsWriteQueue.then(operation);
@@ -356,7 +362,8 @@ export class DatabaseService extends DatabaseServiceCore {
         await this.put('app_state', { key, value });
         return;
       }
-      return this.enqueueRootSettingsWrite(() => this.persistRootSettings({ key, value }));
+      this.latestRootSettingsWrite = this.enqueueRootSettingsWrite(() => this.persistRootSettings({ key, value }));
+      return this.latestRootSettingsWrite;
     },
     removeItem: async (key: string): Promise<void> => {
       if (key === ROOT_SETTINGS_STORAGE_KEY) {

@@ -19,11 +19,11 @@ export function isSevere(theory: Pick<Theory, 'dangerLevel'>): boolean {
 
 /** Keep badge ink and tint tied to the same appearance-aware tier. */
 const BADGE: Record<Tier | 'unknown', string> = {
-  low: '[--archive-tier-ink:var(--dd-tier-low)]',
-  medium: '[--archive-tier-ink:var(--dd-tier-medium)]',
-  high: '[--archive-tier-ink:var(--dd-tier-high)]',
-  extreme: '[--archive-tier-ink:var(--dd-tier-extreme)]',
-  unknown: '[--archive-tier-ink:var(--dd-color-ink-muted)]',
+  low: '[--appearance-tier-ink:var(--dd-tier-low)]',
+  medium: '[--appearance-tier-ink:var(--dd-tier-medium)]',
+  high: '[--appearance-tier-ink:var(--dd-tier-high)]',
+  extreme: '[--appearance-tier-ink:var(--dd-tier-extreme)]',
+  unknown: '[--appearance-tier-ink:var(--dd-color-ink-muted)]',
 };
 
 /** The badge of an entry's level. It used to be green for every level, since it looked for words no entry uses. */

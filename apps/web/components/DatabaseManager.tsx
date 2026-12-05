@@ -2,7 +2,6 @@
 import React, {
   useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, createContext, useContext
 } from 'react';
-import { createPortal } from 'react-dom';
 import { dbService, StorageStats } from '../services/dbService';
 import {
   Card, Button, PageFrame, PageHeader, EmptyState
@@ -18,18 +17,18 @@ import {
   VAULT_STORE_MAP as STORE_NAME_MAP,
   formatVaultBytes as formatBytes,
   getNextVaultTab,
-  isVaultOverlayViewport,
   parseVaultRecordUpdate,
-  VAULT_OVERLAY_MEDIA_QUERY,
 } from '../utils/vaultRecords';
 import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
+import { VaultInspectorDialog } from './vault/VaultInspectorDialog';
+import { useVaultInspectorViewport } from './vault/useVaultInspectorViewport';
 
 // --- 1. LOGIC HOOK ---
 
 const useVaultLogic = () => {
     const { t } = useTranslation();
     const { showToast } = useToast();
-    const isOverlayViewport = useVaultOverlayViewport();
+    const isOverlayViewport = useVaultInspectorViewport();
     
     const [activeTab, setActiveTab] = useState<Tab>('ANALYSES');
     const [data, setData] = useState<DatabaseRecord[]>([]);
@@ -176,21 +175,6 @@ const useVaultLogic = () => {
         formatBytes
     };
 };
-
-function useVaultOverlayViewport(): boolean {
-    const [isOverlayViewport, setIsOverlayViewport] = useState(isVaultOverlayViewport);
-
-    useEffect(() => {
-        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-        const query = window.matchMedia(VAULT_OVERLAY_MEDIA_QUERY);
-        const sync = () => setIsOverlayViewport(query.matches);
-        sync();
-        query.addEventListener('change', sync);
-        return () => query.removeEventListener('change', sync);
-    }, []);
-
-    return isOverlayViewport;
-}
 
 // --- 2. CONTEXT ---
 
@@ -357,22 +341,12 @@ const HoloGrid: React.FC = () => {
 
 // Right Panel: Deep Inspector
 
-const INSPECTOR_DIALOG = { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'vault-inspector-title' } as const;
-
-const DeepInspector: React.FC<{ dialog?: typeof INSPECTOR_DIALOG }> = ({ dialog }) => {
+const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
     const { t } = useTranslation();
     const { 
         selectedRecord, closeInspector, inspectorMode, setInspectorMode, 
         editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit,
     } = useVault();
-    const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-
-    useEffect(() => {
-        if (dialog) {
-            closeBtnRef.current?.focus();
-        }
-    }, [dialog]);
-
     if (!selectedRecord) {
         return (
             <div className="hidden lg:flex w-96 bg-slate-950 border-l border-slate-800 flex-col items-center justify-center p-8 text-center">
@@ -387,9 +361,10 @@ const DeepInspector: React.FC<{ dialog?: typeof INSPECTOR_DIALOG }> = ({ dialog 
 
     return (
         <div
-            data-testid="vault-inspector"
-            {...dialog}
-            className="fixed inset-0 z-50 lg:static lg:z-auto lg:w-[450px] bg-[var(--dd-color-surface)] lg:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left"
+            {...(overlay ? {} : { 'data-vault-inspector': '', 'data-testid': 'vault-inspector' })}
+            data-vault-inspector-panel
+            tabIndex={-1}
+            className="lg:w-[450px] bg-[var(--dd-color-surface)] lg:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left"
         >
             <div aria-hidden="true" className="lg:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
 
@@ -423,7 +398,7 @@ const DeepInspector: React.FC<{ dialog?: typeof INSPECTOR_DIALOG }> = ({ dialog 
                         />
                     )}
                     <Button
-                        ref={closeBtnRef}
+                        data-vault-inspector-close
                         size="sm"
                         variant="ghost"
                         onClick={closeInspector}
@@ -458,6 +433,7 @@ const DeepInspector: React.FC<{ dialog?: typeof INSPECTOR_DIALOG }> = ({ dialog 
             <div className="flex-1 overflow-hidden relative pb-safe-bottom">
                 {editMode || inspectorMode === 'CODE' ? (
                     <textarea 
+                        data-vault-inspector-editor
                         aria-label={t('vault.jsonEditorLabel')}
                         className="appearance-dark-island w-full h-full bg-[#0d1117] text-green-400 font-mono text-xs p-4 outline-none resize-none leading-relaxed"
                         value={editMode ? editedContent : JSON.stringify(selectedRecord, null, 2)}
@@ -545,7 +521,9 @@ export const DatabaseManager: React.FC = () => {
                     </div>
                 </Card>
             </PageFrame>
-            {backgroundInert && createPortal(<DeepInspector dialog={INSPECTOR_DIALOG} />, document.body)}
+            {backgroundInert && (
+                <VaultInspectorDialog onClose={vault.closeInspector}><DeepInspector overlay /></VaultInspectorDialog>
+            )}
         </VaultContext.Provider>
     );
 };

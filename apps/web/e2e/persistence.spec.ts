@@ -107,6 +107,8 @@ test.describe('persistence', () => {
     expect(await countRecords(page, 'DisinfoDesk_KeyVault', 'secure_secrets')).toBe(1);
 
     await page.goto(`${baseURL}#/settings`);
+    await page.locator('input[name="appearancePreference"][value="light"]').check();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('disinfodesk:appearance-preference'))).toBe('light');
     await page.getByRole('tab', { name: /Privatsphäre|Datenschutz|Privacy/i }).first().click();
     const questions: string[] = [];
     page.on('dialog', (dialog) => {

@@ -113,8 +113,7 @@ describe('DatabaseManager (The Vault #381)', () => {
     expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
     const closeInspector = screen.getByRole('button', { name: enVault.closePanel });
-    expect(closeInspector.closest('div.fixed')).toHaveClass('lg:static', 'lg:w-[450px]');
-    expect(closeInspector.closest('div.fixed')).toHaveClass('bg-[var(--dd-color-surface)]', 'lg:bg-[var(--dd-color-glass)]');
+    expect(closeInspector.closest('[data-vault-inspector-panel]')).toHaveClass('lg:w-[450px]', 'lg:bg-[var(--dd-color-glass)]');
     expect(closeInspector).toHaveClass('lg:hidden');
     expect(screen.getByRole('button', { name: `${enVault.purge} (1)` })).toBeEnabled();
 
@@ -148,6 +147,12 @@ describe('DatabaseManager (The Vault #381)', () => {
       storeName === 'analyses' ? [ANALYSIS_RECORD] : [],
     );
     const originalMatchMedia = window.matchMedia;
+    const dialogPrototype = HTMLDialogElement.prototype;
+    const originalDialogMethods = { showModal: dialogPrototype.showModal, close: dialogPrototype.close };
+    Object.assign(dialogPrototype, {
+      showModal(this: HTMLDialogElement) { this.open = true; },
+      close(this: HTMLDialogElement) { this.open = false; },
+    });
     let viewportWidth = 900;
     const changeListeners = new Set<() => void>();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -178,6 +183,9 @@ describe('DatabaseManager (The Vault #381)', () => {
       expect(document.activeElement).toBe(closeBtn);
       expect(tablist.closest('[inert]')).not.toBeNull();
       expect(search.closest('[inert]')).not.toBeNull();
+      expect(screen.getByRole('dialog')).toHaveClass('bg-[var(--dd-color-surface)]');
+      fireEvent.click(screen.getByRole('button', { name: enVault.source }));
+      screen.getByLabelText(enVault.jsonEditorLabel).focus();
 
       act(() => {
         viewportWidth = 1024;
@@ -186,6 +194,7 @@ describe('DatabaseManager (The Vault #381)', () => {
       await waitFor(() => {
         expect(tablist.closest('[inert]')).toBeNull();
         expect(search.closest('[inert]')).toBeNull();
+        expect(screen.getByLabelText(enVault.jsonEditorLabel)).toHaveFocus();
       });
 
       act(() => {
@@ -212,6 +221,8 @@ describe('DatabaseManager (The Vault #381)', () => {
       fireEvent.click(screen.getByRole('button', { name: enVault.closePanel }));
       expect(document.activeElement).toBe(recordBtn);
     } finally {
+      cleanup();
+      Object.assign(dialogPrototype, originalDialogMethods);
       window.matchMedia = originalMatchMedia;
     }
   });

@@ -257,7 +257,9 @@ describe('concurrency', () => {
 
     const light = serializeRootSettings({ ...initialConfig, appearancePreference: 'light' });
     await expect(service.reduxStorage.setItem(key, light)).rejects.toThrow('injected IndexedDB write failure');
+    await expect(service.waitForRootSettingsWrite()).rejects.toThrow('injected IndexedDB write failure');
     await expect(service.reduxStorage.setItem(key, light)).resolves.toBeUndefined();
+    await expect(service.waitForRootSettingsWrite()).resolves.toBeUndefined();
 
     const persisted = await newSession().reduxStorage.getItem(key);
     expect(persisted).not.toBeNull();

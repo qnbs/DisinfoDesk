@@ -13,7 +13,7 @@ const persistor = vi.hoisted(() => ({ pause: vi.fn(), persist: vi.fn(), flush: v
 const safeStorage = vi.hoisted(() => ({ writeItem: vi.fn(), removeItem: vi.fn() }));
 vi.mock('@/store/store', () => ({ persistor }));
 vi.mock('@/services/localData', () => ({ deleteAllData: vi.fn() }));
-const db = vi.hoisted(() => ({ onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn() }));
+const db = vi.hoisted(() => ({ onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(), waitForRootSettingsWrite: vi.fn() }));
 vi.mock('@/services/dbService', () => ({ dbService: db }));
 vi.mock('@/utils/safeStorage', () => safeStorage);
 
@@ -51,6 +51,7 @@ beforeEach(() => {
   TestBroadcastChannel.instances = [];
   vi.stubGlobal('BroadcastChannel', TestBroadcastChannel);
   persistor.flush.mockResolvedValue(undefined);
+  db.waitForRootSettingsWrite.mockResolvedValue(undefined);
   confirm.mockReturnValue(true);
   vi.stubGlobal('confirm', confirm);
   vi.stubGlobal('alert', vi.fn());
@@ -177,4 +178,20 @@ it('synchronizes an appearance choice across tabs without replacing their other 
 
   first.unmount();
   second.unmount();
+});
+
+it('preserves the bootstrap hint when the settings write fails behind a successful flush', async () => {
+  await act(async () => {});
+  safeStorage.writeItem.mockClear();
+  db.waitForRootSettingsWrite.mockRejectedValueOnce(new Error('Synthetic IndexedDB quota error'));
+
+  await act(async () => { store.dispatch(updateSetting({ key: 'appearancePreference', value: 'system' })); });
+  expect(safeStorage.writeItem).not.toHaveBeenCalled();
+  expect(store.getState().settings.logs).toEqual(expect.arrayContaining([
+    expect.objectContaining({ type: 'error', message: expect.stringContaining('[PERSISTENCE_FLUSH_FAILED]') }),
+  ]));
+
+  await act(async () => { store.dispatch(updateSetting({ key: 'appearancePreference', value: 'dark' })); });
+  expect(safeStorage.removeItem).toHaveBeenLastCalledWith(APPEARANCE_PREFERENCE_KEY);
+  expect(safeStorage.writeItem).not.toHaveBeenCalled();
 });

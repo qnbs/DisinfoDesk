@@ -20,7 +20,7 @@ Single primary runnable product: **DisinfoDesk PWA** (`apps/web/`). No in-repo b
 
 ### Toolchain
 
-- **Node** 24 (`.node-version`, used by CI); `devEngines.runtime` accepts `^22.22.2 || ^24.15.0 || >=26.0.0`
+- **Node** 26 (`.node-version`, used by CI); `devEngines.runtime` accepts `^22.22.2 || ^24.15.0 || >=26.0.0`
 - **pnpm** 11.x is pinned in `package.json`; use `corepack pnpm` to select that exact project version even when a newer global pnpm is installed.
 - Install: `corepack pnpm install --frozen-lockfile` from repo root (all scripts live in root `package.json`)
 - **Node 25+** no longer bundles Corepack. If `corepack` is missing, install the userland shim into the same user-owned Node prefix with `npm install --global corepack` (see [Corepack installation](https://github.com/nodejs/corepack#installation)); do not use `sudo`. Then use `corepack pnpm` to honor this repository's pin.

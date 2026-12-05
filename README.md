@@ -330,9 +330,11 @@ The full rules for contributors and agents are in [`CONTRIBUTING.md`](CONTRIBUTI
 
 ## Development
 
-Use Node 24 as pinned in [`.node-version`](.node-version); the declared supported range is
+Use Node 26 as pinned in [`.node-version`](.node-version); the declared supported range is
 `^22.22.2 || ^24.15.0 || >=26.0.0`. Corepack uses the exact pnpm version `11.29.0` pinned in
-[`package.json`](package.json); run `corepack enable` if the `pnpm` command is unavailable.
+[`package.json`](package.json). Node 25 and newer do not bundle Corepack; if `corepack` is unavailable,
+follow [`CONTRIBUTING.md` §2](CONTRIBUTING.md#2-environment--toolchain) to install its userland shim, then run
+`corepack enable` if the `pnpm` command is unavailable.
 
 ```bash
 git clone https://github.com/qnbs/DisinfoDesk.git

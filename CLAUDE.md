@@ -129,6 +129,8 @@ See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) and [`CONTRIBUTING.md`]
 
 For PRs, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and use `.github/PULL_REQUEST_TEMPLATE.md`. Wait for all applicable exact-head workflows and active reviews to finish before another push; consolidate findings, respect reviewer quotas, and resolve threads only with evidence. Qualify the exact final head, keep intensive local checks serial, and verify post-merge health.
 
+Use relevant existing Agent Skills for each substantive work package and follow the discovery, provenance, reuse, and verification policy in [`AGENTS.md`](AGENTS.md). Skills do not override repository requirements.
+
 ## Graphify (knowledge graph)
 
 Already integrated. Before answering cross-module "how does X relate to Y" or architecture questions, prefer:

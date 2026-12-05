@@ -8,7 +8,7 @@ import { useReducedMotion } from '../ui/useReducedMotion';
 import { type BootLine, type BootState, bootLines, readEnvironment } from './bootLines';
 
 /** Time between two lines, and the pause before the briefing begins. */
-const LINE_MS = 250;
+const LINE_MS = 100;
 const PAUSE_MS = 900;
 
 /** The real time at which a line appeared, as the console of earlier versions showed it. */

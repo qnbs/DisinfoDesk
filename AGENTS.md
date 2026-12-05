@@ -46,6 +46,12 @@ corepack pnpm run build
 - When `cs` is installed, run targeted CodeScene checks before editing production code and after substantive changes; use a bounded, file-scoped delta check before commit/push and review remediation. Report timeouts as incomplete. Local analysis complements, but never replaces, the required remote CodeScene gate.
 - For every PR, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and use [the PR template](.github/PULL_REQUEST_TEMPLATE.md): wait for applicable workflows and active reviewer runs to finish before another push; never cancel them. Consolidate complete CI and review findings, respect reviewer quotas, verify the head immediately before pushing, and resolve threads only after fixing findings with evidence. Merge only after required contexts pass, then verify post-merge health.
 
+### Task-aware Agent Skills
+
+- Before each substantive work package, discover and activate only relevant existing skills; apply them to implementation and verification while grounding decisions in source and repository policy.
+- Search, install, or author a skill only for a genuine recurring capability gap. Inspect provenance, complete instructions, bundled code and dependencies, external access, and tool permissions first; preserve existing skills and avoid duplicates.
+- Reuse shared personal skills for general procedures and keep DisinfoDesk-specific skills in `.agents/skills/`. Skills never override binding repository requirements.
+
 E2E (after `corepack pnpm exec playwright install chromium`): `corepack pnpm run test:e2e`.
 
 ### Changelog

@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
+    clearMocks: false, // Preserve Vitest 4's default behavior.
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['**/*.{test,spec}.{ts,tsx}'],

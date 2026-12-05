@@ -8,7 +8,7 @@ allowBuilds:
 # ─── Determinism & performance ───────────────────────────────────────────────
 autoInstallPeers: true
 dedupePeerDependents: true
-# pnpm v11 settings (camelCase) — replaces classic .npmrc.
+# pnpm v11+ settings (camelCase) — replaces classic .npmrc.
 # Single-package repo: no 'packages:' list required.
 
 # ─── Supply-chain hardening ──────────────────────────────────────────────────
@@ -17,7 +17,7 @@ dedupePeerDependents: true
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude: []
 
-# ─── Lifecycle-script allowlist (v11 default: blocked) ───────────────────────
+# ─── Lifecycle-script allowlist (blocked by default) ─────────────────────────
 # `onlyBuiltDependencies` is the broad allowlist for packages whose build
 # scripts may run during install. `allowBuilds` is the precise per-package
 # map maintained by `pnpm approve-builds` (true = run, false = skip silently).

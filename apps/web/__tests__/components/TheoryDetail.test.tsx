@@ -285,6 +285,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   it('says so if there is no such entry', async () => {
     await open(language, { id: 'none' });
     expect(screen.getByRole('heading', { name: texts.notFound })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: texts.back })).toHaveAttribute('href', '/archive');
+    await act(async () => void fireEvent.click(button(texts.back)));
+    expect(screen.getByText('elsewhere')).toBeInTheDocument();
   });
 });

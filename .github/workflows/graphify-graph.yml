@@ -39,7 +39,7 @@ jobs:
         run: python -m pip install --upgrade pip && pip install graphifyy mcp
 
       - name: Build knowledge graph
-        run: graphify update .
+        run: pnpm run graphify:update
 
       - name: Upload graphify-out
         if: ${{ inputs.upload_artifact }}

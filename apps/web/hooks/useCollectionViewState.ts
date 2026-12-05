@@ -1,15 +1,28 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
-import { useAppDispatch } from '../store/hooks';
-import { restoreFilterState } from '../store/slices/theoriesSlice';
-import type { SortOption } from '../types';
 import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { useAppDispatch } from '@/store/hooks';
+import { restoreFilterState } from '@/store/slices/theoriesSlice';
+import type { SortOption } from '@/types';
+import {
+  getCollectionReturnLocation,
   getCollectionSnapshot,
   useCollectionRestoration,
   type ArchiveCollectionState,
+  type ArchiveViewMode,
   type AuthorCollectionState,
   type AuthorCategoryKey,
   type AuthorViewMode,
+  type CollectionRoute,
+  type CollectionSnapshot,
 } from './useCollectionRestoration';
 
 interface ArchiveCollectionFilters {
@@ -21,69 +34,205 @@ interface ArchiveCollectionFilters {
   theoryCount: number;
 }
 
-export function useArchiveCollectionViewState(filters: ArchiveCollectionFilters) {
-  const dispatch = useAppDispatch();
+interface EntryValue<T> {
+  entryToken: string;
+  value: T;
+}
+
+function getEntryValue<T>(stored: EntryValue<T>, entryToken: string, fallbackValue: T): T {
+  return stored.entryToken === entryToken ? stored.value : fallbackValue;
+}
+
+function resolveStateAction<T>(action: SetStateAction<T>, currentValue: T): T {
+  return typeof action === 'function'
+    ? (action as (previous: T) => T)(currentValue)
+    : action;
+}
+
+interface RestoredValueOptions<State, Key extends keyof State> {
+  state: State | undefined;
+  shouldRestore: boolean;
+  key: Key;
+}
+
+function getRestoredValue<State, Key extends keyof State>({
+  state,
+  shouldRestore,
+  key,
+}: RestoredValueOptions<State, Key>): State[Key] | undefined {
+  if (!shouldRestore || !state) return undefined;
+  return state[key];
+}
+
+function useEntryState<T>(
+  entryToken: string,
+  restoredValue: T | undefined,
+  defaultValue: T,
+  shouldRestoreState: boolean,
+): [T, Dispatch<SetStateAction<T>>] {
+  const fallbackValue = shouldRestoreState ? restoredValue ?? defaultValue : defaultValue;
+  const [stored, setStored] = useState(() => ({ entryToken, value: fallbackValue }));
+  if (stored.entryToken !== entryToken) {
+    setStored({ entryToken, value: fallbackValue });
+  }
+  const value = getEntryValue(stored, entryToken, fallbackValue);
+
+  const setValue = useCallback<Dispatch<SetStateAction<T>>>((action) => {
+    setStored((current) => {
+      return {
+        entryToken,
+        value: resolveStateAction(action, getEntryValue(current, entryToken, fallbackValue)),
+      };
+    });
+  }, [entryToken, fallbackValue]);
+
+  return [value, setValue];
+}
+
+function getArchiveFilterSignature(
+  filters: Pick<ArchiveCollectionState, 'filterSearch' | 'filterCategories' | 'filterDanger' | 'filterTag' | 'sortOption'>,
+): string {
+  return JSON.stringify([
+    filters.filterSearch,
+    filters.filterCategories,
+    filters.filterDanger,
+    filters.filterTag,
+    filters.sortOption,
+  ]);
+}
+
+type FilterHydrationStatus = 'pending' | 'complete';
+
+interface FilterHydration {
+  entryToken: string;
+  status: FilterHydrationStatus;
+}
+
+interface FilterHydrationOptions {
+  entryToken: string;
+  restorationNeeded: boolean;
+}
+
+function createFilterHydration({ entryToken, restorationNeeded }: FilterHydrationOptions): FilterHydration {
+  return { entryToken, status: restorationNeeded ? 'pending' : 'complete' };
+}
+
+interface ArchiveFilterRestorationOptions {
+  shouldRestoreState: boolean;
+  restoredState: ArchiveCollectionState | undefined;
+  currentFilterSignature: string;
+  restoredFilterSignature: string;
+}
+
+function isArchiveFilterRestorationNeeded({
+  shouldRestoreState,
+  restoredState,
+  currentFilterSignature,
+  restoredFilterSignature,
+}: ArchiveFilterRestorationOptions): boolean {
+  if (!shouldRestoreState || !restoredState) return false;
+  return currentFilterSignature !== restoredFilterSignature;
+}
+
+interface FilterHydrationStatusOptions extends FilterHydrationOptions {
+  hydration: FilterHydration;
+}
+
+function getFilterHydrationStatus({
+  hydration,
+  entryToken,
+  restorationNeeded,
+}: FilterHydrationStatusOptions): FilterHydrationStatus {
+  if (hydration.entryToken === entryToken) return hydration.status;
+  return createFilterHydration({ entryToken, restorationNeeded }).status;
+}
+
+interface FilterHydrationCompletionOptions {
+  status: FilterHydrationStatus;
+  currentFilterSignature: string;
+  restoredFilterSignature: string;
+}
+
+function shouldCompleteFilterHydration({
+  status,
+  currentFilterSignature,
+  restoredFilterSignature,
+}: FilterHydrationCompletionOptions): boolean {
+  return status === 'pending' && currentFilterSignature === restoredFilterSignature;
+}
+
+interface RestoreArchiveFiltersOptions {
+  dispatch: ReturnType<typeof useAppDispatch>;
+  restoredState: ArchiveCollectionState | undefined;
+  status: FilterHydrationStatus;
+}
+
+function restoreArchiveFilters({ dispatch, restoredState, status }: RestoreArchiveFiltersOptions): void {
+  if (status !== 'pending' || !restoredState) return;
+  dispatch(restoreFilterState({
+    filterSearch: restoredState.filterSearch,
+    filterCategories: restoredState.filterCategories,
+    filterDanger: restoredState.filterDanger,
+    filterTag: restoredState.filterTag,
+    sortOption: restoredState.sortOption,
+  }));
+}
+
+function useCollectionEntrySnapshot(route: CollectionRoute): {
+  navigationType: ReturnType<typeof useNavigationType>;
+  snapshot: CollectionSnapshot | undefined;
+  entryToken: string;
+  shouldRestoreState: boolean;
+} {
   const location = useLocation();
   const navigationType = useNavigationType();
-  const { filterSearch, filterCategories, filterDanger, filterTag, sortOption, theoryCount } = filters;
   const identity = `${location.pathname}${location.search}`;
-  const storedSnapshot = navigationType === 'POP'
-    ? getCollectionSnapshot('archive', location.key, identity)
-    : undefined;
-  const restoredState = storedSnapshot?.route === 'archive' ? storedSnapshot.state : undefined;
+  const returnLocation = getCollectionReturnLocation(location.state);
+  const explicitReturn = returnLocation?.route === route && returnLocation.identity === identity;
+  const snapshot = returnLocation?.route === route && returnLocation.identity === identity
+    ? getCollectionSnapshot(route, returnLocation.entryKey, identity)
+    : navigationType === 'POP'
+      ? getCollectionSnapshot(route, location.key, identity)
+      : undefined;
 
-  const [isFilterOpen, setIsFilterOpen] = useState(restoredState?.isFilterOpen ?? false);
-  const [viewMode, setViewMode] = useState(restoredState?.viewMode ?? 'GRID');
-  const [visibleCount, setVisibleCount] = useState(restoredState?.visibleCount ?? 12);
-  const [localSearch, setLocalSearch] = useState(restoredState?.localSearch ?? filterSearch);
-  const currentFilterSignature = JSON.stringify([
-    filterSearch,
-    filterCategories,
-    filterDanger,
-    filterTag,
-    sortOption,
-  ]);
-  const restoredFilterSignature = restoredState
-    ? JSON.stringify([
-      restoredState.filterSearch,
-      restoredState.filterCategories,
-      restoredState.filterDanger,
-      restoredState.filterTag,
-      restoredState.sortOption,
-    ])
-    : currentFilterSignature;
-  const filtersRestored = currentFilterSignature === restoredFilterSignature;
+  return {
+    navigationType,
+    snapshot,
+    entryToken: `${route}:${location.key}:${identity}`,
+    shouldRestoreState: navigationType === 'POP' || explicitReturn,
+  };
+}
 
-  useLayoutEffect(() => {
-    if (!restoredState || navigationType !== 'POP' || filtersRestored) return;
-    dispatch(restoreFilterState({
-      filterSearch: restoredState.filterSearch,
-      filterCategories: restoredState.filterCategories,
-      filterDanger: restoredState.filterDanger,
-      filterTag: restoredState.filterTag,
-      sortOption: restoredState.sortOption,
-    }));
-  }, [dispatch, filtersRestored, navigationType, restoredState]);
-
-  const collectionState = useMemo<ArchiveCollectionState>(
-    () => ({
-      isFilterOpen,
-      viewMode,
-      visibleCount,
-      localSearch,
-      filterSearch,
-      filterCategories: [...filterCategories],
-      filterDanger: [...filterDanger],
-      filterTag,
-      sortOption,
-    }),
-    [filterCategories, filterDanger, filterSearch, filterTag, isFilterOpen, localSearch, sortOption, viewMode, visibleCount],
+function useArchiveUiState(
+  restoredState: ArchiveCollectionState | undefined,
+  filterSearch: string,
+  entryToken: string,
+  shouldRestoreState: boolean,
+) {
+  const [isFilterOpen, setIsFilterOpen] = useEntryState(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'isFilterOpen' }),
+    false,
+    shouldRestoreState,
   );
-  const collection = useCollectionRestoration({
-    route: 'archive',
-    state: collectionState,
-    ready: theoryCount > 0 && filtersRestored,
-  });
+  const [viewMode, setViewMode] = useEntryState<ArchiveViewMode>(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'viewMode' }),
+    'GRID',
+    shouldRestoreState,
+  );
+  const [visibleCount, setVisibleCount] = useEntryState(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'visibleCount' }),
+    12,
+    shouldRestoreState,
+  );
+  const [localSearch, setLocalSearch] = useEntryState(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'localSearch' }),
+    filterSearch,
+    shouldRestoreState,
+  );
 
   return {
     isFilterOpen,
@@ -94,6 +243,91 @@ export function useArchiveCollectionViewState(filters: ArchiveCollectionFilters)
     setVisibleCount,
     localSearch,
     setLocalSearch,
+  };
+}
+
+function useArchiveFilterRestoration(
+  filters: ArchiveCollectionFilters,
+  restoredState: ArchiveCollectionState | undefined,
+  entryToken: string,
+  shouldRestoreState: boolean,
+) {
+  const dispatch = useAppDispatch();
+  const currentFilterSignature = getArchiveFilterSignature(filters);
+  const restoredFilterSignature = restoredState ? getArchiveFilterSignature(restoredState) : currentFilterSignature;
+  const restorationNeeded = isArchiveFilterRestorationNeeded({
+    shouldRestoreState,
+    restoredState,
+    currentFilterSignature,
+    restoredFilterSignature,
+  });
+  const [hydration, setHydration] = useState(() => ({
+    ...createFilterHydration({ entryToken, restorationNeeded }),
+  }));
+  if (hydration.entryToken !== entryToken) {
+    setHydration(createFilterHydration({ entryToken, restorationNeeded }));
+  }
+  const hydrationStatus = getFilterHydrationStatus({ hydration, entryToken, restorationNeeded });
+  if (shouldCompleteFilterHydration({
+    status: hydrationStatus,
+    currentFilterSignature,
+    restoredFilterSignature,
+  })) {
+    setHydration(createFilterHydration({ entryToken, restorationNeeded: false }));
+  }
+  const filtersRestored = !restorationNeeded || hydrationStatus === 'complete';
+
+  useLayoutEffect(() => {
+    restoreArchiveFilters({ dispatch, restoredState, status: hydrationStatus });
+  }, [dispatch, entryToken, hydrationStatus, restoredState]);
+
+  return { filtersRestored, restoredFilterSignature };
+}
+
+export function useArchiveCollectionViewState(filters: ArchiveCollectionFilters) {
+  const { entryToken, shouldRestoreState, snapshot } = useCollectionEntrySnapshot('archive');
+  const restoredState = snapshot?.route === 'archive' ? snapshot.state : undefined;
+  const { filterSearch, filterCategories, filterDanger, filterTag, sortOption, theoryCount } = filters;
+  const uiState = useArchiveUiState(restoredState, filterSearch, entryToken, shouldRestoreState);
+  const { filtersRestored, restoredFilterSignature } = useArchiveFilterRestoration(
+    filters,
+    restoredState,
+    entryToken,
+    shouldRestoreState,
+  );
+
+  const collectionState = useMemo<ArchiveCollectionState>(
+    () => ({
+      isFilterOpen: uiState.isFilterOpen,
+      viewMode: uiState.viewMode,
+      visibleCount: uiState.visibleCount,
+      localSearch: uiState.localSearch,
+      filterSearch: uiState.localSearch,
+      filterCategories: [...filterCategories],
+      filterDanger: [...filterDanger],
+      filterTag,
+      sortOption,
+    }),
+    [
+      filterCategories,
+      filterDanger,
+      filterTag,
+      sortOption,
+      uiState.isFilterOpen,
+      uiState.localSearch,
+      uiState.viewMode,
+      uiState.visibleCount,
+    ],
+  );
+  const collection = useCollectionRestoration({
+    route: 'archive',
+    state: collectionState,
+    ready: theoryCount > 0 && filtersRestored,
+  });
+
+  return {
+    ...uiState,
+    entryToken,
     collection,
     hasRestoredState: restoredState !== undefined,
     filtersRestored,
@@ -101,19 +335,78 @@ export function useArchiveCollectionViewState(filters: ArchiveCollectionFilters)
   };
 }
 
-export function useAuthorCollectionViewState(authorCount: number) {
-  const location = useLocation();
-  const navigationType = useNavigationType();
-  const identity = `${location.pathname}${location.search}`;
-  const storedSnapshot = navigationType === 'POP'
-    ? getCollectionSnapshot('authors', location.key, identity)
-    : undefined;
-  const restoredState = storedSnapshot?.route === 'authors' ? storedSnapshot.state : undefined;
+interface AuthorVisibleCountResetOptions {
+  search: string;
+  category: AuthorCategoryKey;
+  setVisibleCount: Dispatch<SetStateAction<number>>;
+  entryToken: string;
+  restoredState: AuthorCollectionState | undefined;
+}
 
-  const [searchTerm, setSearchTerm] = useState(restoredState?.searchTerm ?? '');
-  const [viewMode, setViewMode] = useState<AuthorViewMode>(restoredState?.viewMode ?? 'GRID');
-  const [activeCategory, setActiveCategory] = useState<AuthorCategoryKey>(restoredState?.activeCategory ?? 'ALL');
-  const [visibleCount, setVisibleCount] = useState(restoredState?.visibleCount ?? 12);
+export function useAuthorVisibleCountReset({
+  search,
+  category,
+  setVisibleCount,
+  entryToken,
+  restoredState,
+}: AuthorVisibleCountResetOptions): void {
+  const filterSignature = `${search}\u0000${category}`;
+  const previousFilterSignature = useRef(filterSignature);
+  const previousEntryToken = useRef(entryToken);
+  const pendingRestoredFilterSignature = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    if (previousEntryToken.current === entryToken) return;
+    previousEntryToken.current = entryToken;
+    pendingRestoredFilterSignature.current = restoredState
+      ? `${restoredState.searchTerm}\u0000${restoredState.activeCategory}`
+      : null;
+    if (!pendingRestoredFilterSignature.current) previousFilterSignature.current = filterSignature;
+  }, [entryToken, filterSignature, restoredState]);
+
+  useEffect(() => {
+    if (pendingRestoredFilterSignature.current !== null) {
+      if (pendingRestoredFilterSignature.current !== filterSignature) return;
+      previousFilterSignature.current = filterSignature;
+      pendingRestoredFilterSignature.current = null;
+      return;
+    }
+    if (previousFilterSignature.current === filterSignature) return;
+    previousFilterSignature.current = filterSignature;
+    const timer = window.setTimeout(() => setVisibleCount(12), 0);
+    return () => window.clearTimeout(timer);
+  }, [filterSignature, setVisibleCount]);
+}
+
+export function useAuthorCollectionViewState(authorCount: number) {
+  const { entryToken, shouldRestoreState, snapshot } = useCollectionEntrySnapshot('authors');
+  const restoredState = snapshot?.route === 'authors' ? snapshot.state : undefined;
+
+  const [searchTerm, setSearchTerm] = useEntryState(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'searchTerm' }),
+    '',
+    shouldRestoreState,
+  );
+  const [viewMode, setViewMode] = useEntryState<AuthorViewMode>(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'viewMode' }),
+    'GRID',
+    shouldRestoreState,
+  );
+  const [activeCategory, setActiveCategory] = useEntryState<AuthorCategoryKey>(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'activeCategory' }),
+    'ALL',
+    shouldRestoreState,
+  );
+  const [visibleCount, setVisibleCount] = useEntryState(
+    entryToken,
+    getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'visibleCount' }),
+    12,
+    shouldRestoreState,
+  );
+
   const collectionState = useMemo<AuthorCollectionState>(
     () => ({ searchTerm, viewMode, activeCategory, visibleCount }),
     [activeCategory, searchTerm, viewMode, visibleCount],
@@ -133,6 +426,8 @@ export function useAuthorCollectionViewState(authorCount: number) {
     setActiveCategory,
     visibleCount,
     setVisibleCount,
+    entryToken,
+    restoredState,
     collection,
   };
 }

@@ -15,7 +15,7 @@ import { useAppSelector } from '../store/hooks';
 import { selectAllAuthors } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
 import { pickLocalized } from '../utils/localizedContent';
-import { useAuthorCollectionViewState } from '../hooks/useCollectionViewState';
+import { useAuthorCollectionViewState, useAuthorVisibleCountReset } from '@/hooks/useCollectionViewState';
 
 // --- Types & Constants ---
 type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
@@ -308,6 +308,8 @@ const useAuthorLibraryLogic = () => {
       setActiveCategory,
       visibleCount,
       setVisibleCount,
+      entryToken,
+      restoredState,
       collection,
   } = useAuthorCollectionViewState(authors.length);
   const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
@@ -331,14 +333,13 @@ const useAuthorLibraryLogic = () => {
         return () => clearTimeout(handler);
     }, [searchTerm]);
 
-    const filterSignature = `${debouncedSearch}\u0000${activeCategory}`;
-    const previousFilterSignature = useRef(filterSignature);
-    useEffect(() => {
-        if (previousFilterSignature.current === filterSignature) return;
-        previousFilterSignature.current = filterSignature;
-        const timer = window.setTimeout(() => setVisibleCount(12), 0);
-        return () => window.clearTimeout(timer);
-    }, [filterSignature, setVisibleCount]);
+    useAuthorVisibleCountReset({
+        search: searchTerm,
+        category: activeCategory,
+        setVisibleCount,
+        entryToken,
+        restoredState,
+    });
 
     const allFocusAreas = useMemo(() => {
         const areas = new Set<string>();
@@ -466,10 +467,10 @@ const LibraryContent: React.FC = () => {
         <div className="animate-fade-in pb-12">
             {/* Conditional Spotlight */}
             {viewMode !== 'NETWORK' && activeCategory === 'ALL' && !searchTerm && (
-                <article data-navigation-anchor={featuredAuthor.id} className="relative w-full rounded-2xl overflow-hidden mb-12 border border-slate-800 shadow-2xl group animate-fade-in bg-slate-950">
+                <article data-navigation-anchor={`featured-author:${featuredAuthor.id}`} className="relative w-full rounded-2xl overflow-hidden mb-12 border border-slate-800 shadow-2xl group animate-fade-in bg-slate-950">
                     <button
                         type="button"
-                        data-navigation-focus-key={`author:${featuredAuthor.id}`}
+                        data-navigation-focus-key={`featured-author:${featuredAuthor.id}`}
                         onClick={() => onNavigateToDetail(featuredAuthor.id)}
                         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
                     >
@@ -481,7 +482,15 @@ const LibraryContent: React.FC = () => {
                     <div className="pointer-events-none relative z-20 p-8 md:p-12 max-w-3xl">
                         <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /></div>
                         <h2 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter drop-shadow-md">{featuredAuthor.name}</h2>
-                        <Button className="pointer-events-auto" variant="secondary" icon={<ArrowRight size={16} />} onClick={() => onNavigateToDetail(featuredAuthor.id)}>{t('authors.viewDossier')}</Button>
+                        <Button
+                            className="pointer-events-auto"
+                            variant="secondary"
+                            icon={<ArrowRight size={16} />}
+                            onClick={() => onNavigateToDetail(featuredAuthor.id)}
+                            data-navigation-focus-key={`featured-author-cta:${featuredAuthor.id}`}
+                        >
+                            {t('authors.viewDossier')}
+                        </Button>
                     </div>
                 </article>
             )}

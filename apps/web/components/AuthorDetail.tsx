@@ -16,7 +16,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
 import { selectAuthorById } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
-import { getCollectionReturnLocation } from '../hooks/useCollectionRestoration';
+import { getCollectionReturnLocation } from '@/hooks/useCollectionRestoration';
 
 // --- 1. Logic Hook ---
 
@@ -32,8 +32,11 @@ const useAuthorDetailLogic = () => {
     const author = useAppSelector((state: RootState) => selectAuthorById(state, authorId || ''));
 
     const onBack = () => {
-        if (returnLocation?.route === 'authors') navigate(-1);
-        else navigate('/authors', { replace: true });
+        if (returnLocation?.route === 'authors') {
+            navigate(returnLocation.identity, { replace: true, state: location.state });
+        } else {
+            navigate('/authors', { replace: true });
+        }
     };
     const onSearchRelated = () => navigate('/archive');
 

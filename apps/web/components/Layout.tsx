@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WifiOff, X } from 'lucide-react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
 import { LAST_SEEN_VERSION_KEY } from '../config/storageNames';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -16,6 +16,36 @@ import { MobileNavSheet } from './layout/MobileNavSheet';
 import { Sidebar } from './layout/Sidebar';
 import { OnboardingTour } from './OnboardingTour';
 import { cn } from './ui/Common';
+import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
+
+function usePageScrollReset(
+  page: React.RefObject<HTMLDivElement | null>,
+  locationKey: string,
+  pathname: string,
+  shouldReset: boolean,
+): void {
+  useLayoutEffect(() => {
+    if (!shouldReset) return;
+    page.current?.scrollTo?.(0, 0);
+  }, [locationKey, page, pathname, shouldReset]);
+}
+
+interface PageScrollPreservationOptions {
+  navigationType: ReturnType<typeof useNavigationType>;
+  isCollectionReturn: boolean;
+  entryKey: string;
+  identity: string;
+}
+
+function shouldPreservePageScroll({
+  navigationType,
+  isCollectionReturn,
+  entryKey,
+  identity,
+}: PageScrollPreservationOptions): boolean {
+  return isCollectionReturn
+    || (navigationType === 'POP' && hasCollectionSnapshot(entryKey, identity));
+}
 
 const OmniSearch = React.lazy(() => import('./OmniSearch').then((m) => ({ default: m.OmniSearch })));
 const WhatsNewModal = React.lazy(() => import('./ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal })));
@@ -179,7 +209,18 @@ const News: React.FC = () => {
 /** Bars, menu and the page. Nothing here records which pages are visited. */
 export const Layout: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const { pathname } = location;
+  const identity = `${location.pathname}${location.search}`;
+  const returnLocation = getCollectionReturnLocation(location.state);
+  const isCollectionReturn = returnLocation?.identity === identity;
+  const shouldResetPageScroll = !shouldPreservePageScroll({
+    navigationType,
+    isCollectionReturn,
+    entryKey: location.key,
+    identity,
+  });
   const page = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const menu = useMenu(pathname);
@@ -199,9 +240,7 @@ export const Layout: React.FC = () => {
 
   useSearchShortcut(openSearch);
   useEffect(() => void dispatch(syncStaticData()), [dispatch]);
-  useLayoutEffect(() => {
-    page.current?.scrollTo?.(0, 0);
-  }, [pathname]);
+  usePageScrollReset(page, location.key, pathname, shouldResetPageScroll);
 
   return (
     // `isolate`: the ambience lies behind the content but in front of this background.

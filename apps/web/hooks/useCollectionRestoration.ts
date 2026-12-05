@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
-import type { SortOption } from '../types';
+import type { SortOption } from '@/types';
 
 export type CollectionRoute = 'archive' | 'authors';
 export type ArchiveViewMode = 'GRID' | 'LIST' | 'COMPACT';
@@ -68,6 +68,10 @@ export function getCollectionSnapshot(
   return snapshot?.route === route && snapshot.identity === identity ? snapshot : undefined;
 }
 
+export function hasCollectionSnapshot(entryKey: string, identity: string): boolean {
+  return snapshots.get(entryKey)?.identity === identity;
+}
+
 export function createCollectionReturnState(
   route: CollectionRoute,
   entryKey: string,
@@ -84,11 +88,17 @@ function isCollectionRoute(value: unknown): value is CollectionRoute {
   return value === 'archive' || value === 'authors';
 }
 
+function isCollectionIdentity(route: CollectionRoute, identity: string): boolean {
+  const expectedPath = route === 'archive' ? '/archive' : '/authors';
+  return identity === expectedPath || identity.startsWith(`${expectedPath}?`);
+}
+
 export function getCollectionReturnLocation(state: unknown): CollectionReturnLocation | undefined {
   if (!isRecord(state)) return undefined;
   const value = state.disinfoDeskCollectionReturn;
   if (!isRecord(value) || !isCollectionRoute(value.route)) return undefined;
   if (typeof value.entryKey !== 'string' || typeof value.identity !== 'string') return undefined;
+  if (!isCollectionIdentity(value.route, value.identity)) return undefined;
   return { route: value.route, entryKey: value.entryKey, identity: value.identity };
 }
 
@@ -250,6 +260,7 @@ interface PositionRestorationOptions {
   navigationType: ReturnType<typeof useNavigationType>;
   snapshot: CollectionSnapshot | undefined;
   ready: boolean;
+  explicitReturn: boolean;
   entryToken: string;
   restoredEntry: string | null;
   restore: () => void;
@@ -261,29 +272,36 @@ function canRestorePosition({
   navigationType,
   snapshot,
   ready,
+  explicitReturn,
   entryToken,
   restoredEntry,
 }: PositionRestorationGuard): boolean {
-  return navigationType === 'POP' && snapshot !== undefined && ready && restoredEntry !== entryToken;
+  return (navigationType === 'POP' || explicitReturn)
+    && snapshot !== undefined
+    && ready
+    && restoredEntry !== entryToken;
 }
 
 function useCollectionPositionRestoration(options: PositionRestorationOptions): void {
-  const { entryToken, navigationType, ready, restore, snapshot, restoredEntry } = options;
+  const { entryToken, explicitReturn, navigationType, ready, restore, snapshot, restoredEntry } = options;
   useLayoutEffect(() => {
-    if (!canRestorePosition({ entryToken, navigationType, ready, snapshot, restoredEntry })) return;
-    const frame = window.requestAnimationFrame(restore);
-    return () => window.cancelAnimationFrame(frame);
-  }, [entryToken, navigationType, ready, restoredEntry, restore, snapshot]);
+    if (!canRestorePosition({ entryToken, explicitReturn, navigationType, ready, snapshot, restoredEntry })) return;
+    restore();
+  }, [entryToken, explicitReturn, navigationType, ready, restoredEntry, restore, snapshot]);
 }
 
 export function useCollectionRestoration(registration: CollectionRegistration) {
   const location = useLocation();
   const navigationType = useNavigationType();
   const identity = `${location.pathname}${location.search}`;
+  const returnLocation = getCollectionReturnLocation(location.state);
+  const explicitReturn = returnLocation?.route === registration.route && returnLocation.identity === identity;
   const entryToken = `${registration.route}:${location.key}:${identity}`;
-  const snapshot = navigationType === 'POP'
-    ? getCollectionSnapshot(registration.route, location.key, identity)
-    : undefined;
+  const snapshot = explicitReturn && returnLocation
+    ? getCollectionSnapshot(registration.route, returnLocation.entryKey, identity)
+    : navigationType === 'POP'
+      ? getCollectionSnapshot(registration.route, location.key, identity)
+      : undefined;
   const [restoredEntry, setRestoredEntry] = useState<string | null>(null);
   const { captureForNavigation } = useCollectionCapture({
     registration,
@@ -304,6 +322,7 @@ export function useCollectionRestoration(registration: CollectionRegistration) {
     navigationType,
     snapshot,
     ready: registration.ready,
+    explicitReturn,
     entryToken,
     restoredEntry,
     restore,
@@ -314,5 +333,5 @@ export function useCollectionRestoration(registration: CollectionRegistration) {
     [identity, location.key, registration.route],
   );
 
-  return { capture: captureForNavigation, returnState };
+  return { capture: captureForNavigation, entryToken, returnState };
 }

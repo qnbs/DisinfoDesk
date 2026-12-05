@@ -1,5 +1,5 @@
 import React, {
-  useState, useMemo, useEffect, createContext, useContext, useRef
+  useState, useMemo, useEffect, useLayoutEffect, createContext, useContext, useRef
 } from 'react';
 import { Theory, SortOption } from '../types';
 import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
@@ -22,7 +22,7 @@ import { TheoryImportSchema } from '../types/schemas';
 import { DATA_VERSION } from '../data';
 import { archiveStats, dangerBadgeClass, isSevere } from './archive/archiveStats';
 import { useOnline } from './layout/hooks';
-import { useArchiveCollectionViewState } from '../hooks/useCollectionViewState';
+import { useArchiveCollectionViewState } from '@/hooks/useCollectionViewState';
 
 // --- 0. Helper Components ---
 
@@ -76,6 +76,7 @@ const useTheoryListLogic = () => {
     localSearch,
     setLocalSearch,
     collection,
+    entryToken,
     hasRestoredState,
     filtersRestored,
     restoredFilterSignature,
@@ -116,6 +117,13 @@ const useTheoryListLogic = () => {
   // Reset pagination when the active query changes, not when a history entry is restored.
   const filterSignature = JSON.stringify([reduxSearchTerm, selectedCategories, selectedDanger, selectedTag, sortOption]);
   const previousFilterSignature = useRef(restoredFilterSignature);
+  const previousCollectionEntry = useRef(entryToken);
+  useLayoutEffect(() => {
+    if (previousCollectionEntry.current === entryToken) return;
+    previousCollectionEntry.current = entryToken;
+    previousFilterSignature.current = restoredFilterSignature;
+  }, [entryToken, restoredFilterSignature]);
+
   useEffect(() => {
     if (!filtersRestored) return;
     if (previousFilterSignature.current === filterSignature) return;
@@ -193,6 +201,16 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
 
 function isUnmodifiedPrimaryClick(event: React.MouseEvent<HTMLAnchorElement>): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function activateArchiveRowOnKeyDown(
+  event: React.KeyboardEvent<HTMLDivElement>,
+  theory: Theory,
+  onSelect: (theory: Theory) => void,
+): void {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  onSelect(theory);
 }
 
 const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(({ theory, index }) => {
@@ -294,7 +312,7 @@ const ArchiveListRow: React.FC<{ theory: Theory, index: number }> = React.memo((
       style={{ animationDelay: `${index * 30}ms` }}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onSelect(theory)}
+      onKeyDown={(event) => activateArchiveRowOnKeyDown(event, theory, onSelect)}
     >
       <div className="w-full md:w-32 h-32 md:h-20 rounded-md overflow-hidden flex-shrink-0 bg-black relative border border-slate-800">
          <TheoryImage src={theory.imageUrl || ''} alt={theory.title} className="w-full h-full opacity-80 group-hover:opacity-100 transition-all duration-500" />
@@ -349,7 +367,7 @@ const ArchiveTerminalRow: React.FC<{ theory: Theory, index: number }> = React.me
       style={{ animationDelay: `${index * 10}ms` }}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && onSelect(theory)}
+      onKeyDown={(event) => activateArchiveRowOnKeyDown(event, theory, onSelect)}
     >
        <div className="hidden md:block md:col-span-1 text-slate-400">#{theory.id.substring(0,6).toUpperCase()}</div>
        <div className="col-span-8 md:col-span-5 font-bold text-slate-300 truncate group-hover:text-accent-cyan transition-colors uppercase py-1 leading-normal">{theory.title}</div>

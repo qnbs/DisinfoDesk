@@ -38,11 +38,12 @@ versions; raise them together.
 
 ```bash
 cd /path/to/DisinfoDesk
-graphify update .
+pnpm run graphify:update
 ```
 
 - Incremental, from the syntax trees only, with no model and no cost.
 - Run it after larger changes to code or structure, so that the report and the MCP server match the code.
+- The repository wrapper corrects Graphify's generated freshness hint; a different HEAD alone does not establish staleness.
 - Since 0.9.12x the command writes local state next to the outputs (`graphify-out/.graphify_*`,
   `graphify-out/manifest.json`); it is ignored. The same versions also refresh the installed graphify skill when they
   run; `GRAPHIFY_NO_AUTO_REFRESH=1` turns that off.

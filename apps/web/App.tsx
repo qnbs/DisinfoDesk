@@ -9,6 +9,7 @@ import { GlobalEffects } from '@/components/GlobalEffects';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { getCollectionReturnLocation } from '@/hooks/useCollectionRestoration';
 import {
   createHashRouter, RouterProvider, Navigate, ScrollRestoration, useLocation, useNavigationType
 } from 'react-router-dom';
@@ -37,12 +38,14 @@ const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy').then
 const RouteScrollController: React.FC = () => {
   const location = useLocation();
   const navigationType = useNavigationType();
+  const returnLocation = getCollectionReturnLocation(location.state);
+  const isCollectionReturn = returnLocation?.identity === `${location.pathname}${location.search}`;
 
   useLayoutEffect(() => {
-    if (navigationType === 'POP') return;
+    if (navigationType === 'POP' || isCollectionReturn) return;
     const scrollContainer = document.getElementById('route-scroll-container');
     if (scrollContainer) scrollContainer.scrollTop = 0;
-  }, [location.key, navigationType]);
+  }, [isCollectionReturn, location.key, navigationType]);
 
   return null;
 };

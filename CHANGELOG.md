@@ -17,7 +17,7 @@ packages were checked. Entries describe what a change does for users; purely int
 ### Fixed
 
 - Restored native keyboard and assistive-technology activation for Media Culture and Author Library spotlights and cards, named the Media Culture filters, and associated Theory Lab metadata labels with their controls (#468).
-- The first-run boot console now reserves its panel space and reveals status lines more quickly, reducing layout shift while keeping its animated intro (#476).
+- The first-run boot console reserves its panel space and reveals status lines more quickly, reducing layout shift while keeping its animated intro; failed environment checks now pause until confirmed so their warnings remain readable (#476).
 
 ## [2.1.0] - 2026-12-04
 

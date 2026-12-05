@@ -17,6 +17,19 @@ const clock = () => new Date().toTimeString().slice(0, 8);
 const MARK: Record<BootState, string> = { ok: '✓', missing: '⚠', info: '›' };
 const TONE: Record<BootState, string> = { ok: 'text-emerald-300', missing: 'text-amber-300', info: 'text-slate-200' };
 
+interface BootSequenceState {
+  lines: BootLine[];
+  shown: number;
+  count: number;
+  reduced: boolean;
+  finished: boolean;
+  waitingForCheck: boolean;
+  onDone: () => void;
+  setShown: React.Dispatch<React.SetStateAction<number>>;
+  setStamps: React.Dispatch<React.SetStateAction<string[]>>;
+  setWaitingForCheck: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
 /** The ambience of the console: grid, light and grain. Decoration only. */
 export const ConsoleBackdrop: React.FC = () => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -27,34 +40,69 @@ export const ConsoleBackdrop: React.FC = () => (
 );
 
 /**
- * Shows the lines one after the other, each with the time it appeared, and continues by itself. With reduced motion
- * all lines appear at once, and the sequence waits for the person.
+ * Shows the lines one after the other, pausing for failed checks. With reduced motion all lines appear at once and
+ * the sequence waits for the person.
  */
-function useBootSequence(count: number, reduced: boolean, onDone: () => void) {
+function useBootSequence(lines: BootLine[], reduced: boolean, onDone: () => void) {
+  const count = lines.length;
   const [shown, setShown] = useState(reduced ? count : 0);
   const [stamps, setStamps] = useState<string[]>(() => (reduced ? Array.from({ length: count }, clock) : []));
+  const [waitingForCheck, setWaitingForCheck] = useState(false);
   const finished = reduced || shown >= count;
+  const sequence: BootSequenceState = {
+    lines, shown, count, reduced, finished, waitingForCheck, onDone, setShown, setStamps, setWaitingForCheck,
+  };
 
+  useReducedMotionCompletion(sequence);
+  useTimedSequence(sequence);
+
+  return {
+    shown: finished ? count : shown,
+    stamps,
+    finished,
+    waitingForCheck,
+    continueSequence: () => continueBootSequence(waitingForCheck, reduced, setWaitingForCheck, onDone),
+  };
+}
+
+function useReducedMotionCompletion({ reduced, shown, count, setShown, setStamps }: BootSequenceState) {
   useEffect(() => {
-    if (reduced) {
-      // Turned on while the lines are typing: show the rest now, with the time they appear, and stay complete.
-      if (shown >= count) return undefined;
-      const rest = window.setTimeout(() => {
-        setStamps((times) => [...times, ...Array.from({ length: count - times.length }, clock)]);
-        setShown(count);
-      }, 0);
-      return () => window.clearTimeout(rest);
-    }
-    const timer = finished
-      ? window.setTimeout(onDone, PAUSE_MS)
-      : window.setTimeout(() => {
-        setShown((lines) => lines + 1);
-        setStamps((times) => [...times, clock()]);
-      }, LINE_MS);
-    return () => window.clearTimeout(timer);
-  }, [reduced, finished, shown, count, onDone]);
+    // Turned on while the lines are typing: show the rest now, with the time they appear, and stay complete.
+    if (!reduced || shown >= count) return undefined;
+    const rest = window.setTimeout(() => {
+      setStamps((times) => [...times, ...Array.from({ length: count - times.length }, clock)]);
+      setShown(count);
+    }, 0);
+    return () => window.clearTimeout(rest);
+  }, [reduced, shown, count, setShown, setStamps]);
+}
 
-  return { shown: finished ? count : shown, stamps, finished };
+function useTimedSequence({
+  lines, shown, reduced, finished, waitingForCheck, onDone, setShown, setStamps, setWaitingForCheck,
+}: BootSequenceState) {
+  useEffect(() => {
+    if (reduced || waitingForCheck) return undefined;
+    const timer = window.setTimeout(() => {
+      if (finished) {
+        onDone();
+        return;
+      }
+      setShown((visible) => visible + 1);
+      setStamps((times) => [...times, clock()]);
+      setWaitingForCheck(lines[shown]?.state === 'missing');
+    }, finished ? PAUSE_MS : LINE_MS);
+    return () => window.clearTimeout(timer);
+  }, [reduced, waitingForCheck, finished, shown, lines, onDone, setShown, setStamps, setWaitingForCheck]);
+}
+
+function continueBootSequence(
+  waitingForCheck: boolean,
+  reduced: boolean,
+  setWaitingForCheck: React.Dispatch<React.SetStateAction<boolean>>,
+  onDone: () => void,
+) {
+  if (waitingForCheck && !reduced) setWaitingForCheck(false);
+  else onDone();
 }
 
 const BootLineItem: React.FC<{ line: BootLine; stamp: string }> = ({ line: { key, state, values }, stamp }) => {
@@ -101,7 +149,8 @@ export const BootConsole: React.FC<BootConsoleProps> = ({ onDone }) => {
     () => bootLines(readEnvironment(APP_VERSION, getStaticTheories(language).length, provider)),
     [language, provider],
   );
-  const { shown, stamps, finished } = useBootSequence(lines.length, useReducedMotion(), onDone);
+  const reducedMotion = useReducedMotion();
+  const { shown, stamps, finished, waitingForCheck, continueSequence } = useBootSequence(lines, reducedMotion, onDone);
   const action = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -136,10 +185,10 @@ export const BootConsole: React.FC<BootConsoleProps> = ({ onDone }) => {
           <button
             ref={action}
             type="button"
-            onClick={onDone}
+            onClick={continueSequence}
             className="min-h-11 rounded-lg border border-accent-cyan/40 px-4 font-mono text-sm uppercase tracking-wider text-accent-cyan hover:bg-accent-cyan/10"
           >
-            {t(finished ? 'onboarding.boot.continue' : 'onboarding.boot.skip')}
+            {t(waitingForCheck || finished ? 'onboarding.boot.continue' : 'onboarding.boot.skip')}
           </button>
         </div>
       </div>

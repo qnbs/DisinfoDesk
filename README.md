@@ -299,7 +299,7 @@ also clears local work. [Support and reporting](SUPPORT.md)
 ## Architecture
 
 ```text
-apps/web/           the application (React 19, TypeScript 6, Vite 8)
+apps/web/           the application (React 19, TypeScript 7, Vite 8)
   components/       routes and UI; components/dashboard/ holds the Situation Report and the globe
   services/         AI providers, IndexedDB (dbService), key vault, exports
   store/            Redux Toolkit with redux-persist on IndexedDB, migrations, RTK Query

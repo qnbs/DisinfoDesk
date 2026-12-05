@@ -118,6 +118,15 @@ async function navigateToRoute(page, route) {
   await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
 }
 
+/** A reload can reopen the release notes after the appearance control has mounted. */
+async function dismissReleaseNotes(page) {
+  const dialog = page.locator('dialog[open][aria-labelledby="whats-new-modal-title"]');
+  if (await dialog.isVisible()) {
+    await dialog.getByRole('button', { name: /^(got it|verstanden)$/i }).click();
+  }
+  await dialog.waitFor({ state: 'hidden' });
+}
+
 async function capture(browser, language, viewport, appearance) {
   const { locale, label, interfaceTab } = LANGUAGES[language];
   const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: appearance });
@@ -135,6 +144,7 @@ async function capture(browser, language, viewport, appearance) {
       await navigateToRoute(page, route);
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await sleep(1200);
+      await dismissReleaseNotes(page);
       await shoot(page, `${appearance}-${language}-${viewport}-${route || 'dashboard'}`);
     }
   } finally {
@@ -164,10 +174,12 @@ async function film(browser, { name, language, viewport, appearance = 'dark', re
       return;
     }
     await sleep(4000);
+    await dismissReleaseNotes(page);
     if (viewport === 'desktop') await hoverNavigation(page);
     for (const route of ROUTES) {
       await navigateToRoute(page, route);
       await sleep(2800);
+      await dismissReleaseNotes(page);
     }
   } finally {
     await context.close();

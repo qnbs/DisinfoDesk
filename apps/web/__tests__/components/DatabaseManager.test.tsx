@@ -206,10 +206,22 @@ describe('DatabaseManager (The Vault #381)', () => {
       // Editing JSON with a mutated ID still writes back under the original primary key
       fireEvent.click(screen.getByRole('button', { name: enVault.modify }));
       const editor = screen.getByLabelText(enVault.jsonEditorLabel);
-      fireEvent.change(editor, {
-        target: { value: JSON.stringify({ ...ANALYSIS_RECORD, id: 'mutated-id', title: 'Updated Title' }) },
-      });
-      fireEvent.click(screen.getByRole('button', { name: enVault.commit }));
+      const notice = within(screen.getByRole('dialog')).getByRole('status');
+      const save = screen.getByRole('button', { name: enVault.commit });
+      fireEvent.change(editor, { target: { value: '{' } });
+      fireEvent.click(save);
+      expect(notice).toHaveTextContent(enVault.invalidJsonToast);
+      expect(dbService.put).not.toHaveBeenCalled();
+
+      const draft = JSON.stringify({ ...ANALYSIS_RECORD, id: 'mutated-id', title: 'Updated Title' });
+      fireEvent.change(editor, { target: { value: draft } });
+      vi.mocked(dbService.put).mockRejectedValueOnce(new Error('Synthetic storage error'));
+      await act(async () => { fireEvent.click(save); });
+      await waitFor(() => expect(notice).toHaveTextContent(enVault.saveFailed));
+      expect(editor).toHaveValue(draft);
+
+      await act(async () => { fireEvent.click(save); });
+      await waitFor(() => expect(notice).toHaveTextContent(enVault.savedToast));
       await waitFor(() =>
         expect(dbService.put).toHaveBeenCalledWith(
           'analyses',

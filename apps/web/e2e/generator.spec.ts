@@ -1,5 +1,27 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { dismissOnboarding } from './onboarding';
+
+async function expectVaultDraftThroughResize(page: Page, recordTrigger: Locator) {
+  await recordTrigger.click();
+  await page.getByRole('button', { name: /Datensatz bearbeiten|Edit record/i }).click();
+  const editor = page.getByRole('textbox', { name: /JSON/i });
+  const draft = await editor.inputValue();
+  await editor.fill('{');
+  await page.getByRole('button', { name: /Änderungen speichern|Save changes/i }).click();
+  const notice = page.getByRole('dialog', { name: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).getByRole('status');
+  await expect(notice).toContainText(/Ungültiges JSON|Invalid JSON/i);
+  await expect(editor).toHaveValue('{');
+  await editor.fill(`${draft}\n`);
+
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'false');
+  const inspector = page.getByTestId('vault-inspector');
+  await expect(inspector).not.toHaveAttribute('role', 'dialog');
+  await expect(inspector).toHaveCSS('position', 'static');
+  expect(await inspector.evaluate((element) => Boolean(element.closest('[data-testid="vault-card"]')))).toBe(true);
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue(`${draft}\n`);
+}
 
 /**
  * Integrated browser regression coverage for Generator Studio (#372, #373, #374):
@@ -77,19 +99,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
       await expect(recordTrigger).toBeFocused();
     }
 
-    await recordTrigger.click();
-    await page.getByRole('button', { name: /Datensatz bearbeiten|Edit record/i }).click();
-    const editor = page.getByRole('textbox', { name: /JSON/i });
-    const draft = await editor.inputValue();
-    await editor.fill(`${draft}\n`);
-    await page.setViewportSize({ width: 1280, height: 844 });
-    await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'false');
-    const desktopInspector = page.getByTestId('vault-inspector');
-    await expect(desktopInspector).not.toHaveAttribute('role', 'dialog');
-    await expect(desktopInspector).toHaveCSS('position', 'static');
-    expect(await desktopInspector.evaluate((element) => Boolean(element.closest('[data-testid="vault-card"]')))).toBe(true);
-    await expect(editor).toBeFocused();
-    await expect(editor).toHaveValue(`${draft}\n`);
+    await expectVaultDraftThroughResize(page, recordTrigger);
   });
 
   test('aborts an in-flight Ollama HTTP request via AbortSignal when cancelled', async ({ page }) => {

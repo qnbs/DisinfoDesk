@@ -23,6 +23,8 @@ import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
 import { VaultInspectorDialog } from './vault/VaultInspectorDialog';
 import { useVaultInspectorViewport } from './vault/useVaultInspectorViewport';
 
+type SaveNotice = { recordId: string; message: string };
+
 // --- 1. LOGIC HOOK ---
 
 const useVaultLogic = () => {
@@ -44,12 +46,13 @@ const useVaultLogic = () => {
     // Editing State
     const [editMode, setEditMode] = useState(false);
     const [editedContent, setEditedContent] = useState('');
+    const [saveNotice, setSaveNotice] = useState<SaveNotice | null>(null);
     const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
     const restoreFocusAfterCloseRef = useRef(false);
 
     // Load Data
-    const refreshData = useCallback(async () => {
-        setLoading(true);
+    const refreshData = useCallback(async (showLoading = true) => {
+        if (showLoading) setLoading(true);
         try {
             const newStats = await dbService.getStorageStats();
             setStats(newStats);
@@ -77,12 +80,14 @@ const useVaultLogic = () => {
         setSelectedIds(new Set());
         setSearchTerm('');
         setEditMode(false);
+        setSaveNotice(null);
     };
 
     const closeInspector = useCallback(() => {
         restoreFocusAfterCloseRef.current = isOverlayViewport && Boolean(lastTriggerRef.current?.isConnected);
         setSelectedId(null);
         setEditMode(false);
+        setSaveNotice(null);
     }, [isOverlayViewport]);
 
     const handleSelect = (id: string, multi: boolean, trigger?: HTMLButtonElement | null) => {
@@ -97,6 +102,7 @@ const useVaultLogic = () => {
         if (selectedId === id) return;
         setSelectedId(id);
         setEditMode(false);
+        setSaveNotice(null);
         setInspectorMode('VISUAL');
         if (selectedIds.size <= 1) setSelectedIds(new Set([id]));
     };
@@ -122,16 +128,17 @@ const useVaultLogic = () => {
         if (!selectedId) return;
         const updatedItem = parseVaultRecordUpdate(editedContent, selectedId);
         if (!updatedItem) {
-            showToast(t('vault.invalidJsonToast'), 'error');
+            setSaveNotice({ recordId: selectedId, message: t('vault.invalidJsonToast') });
             return;
         }
         try {
             await dbService.put(STORE_NAME_MAP[activeTab], updatedItem);
             setEditMode(false);
-            showToast(t('vault.savedToast'), 'success');
-            void refreshData();
+            setSaveNotice({ recordId: selectedId, message: t('vault.savedToast') });
+            // Keep the record trigger mounted for focus restoration while updating the saved view.
+            void refreshData(false);
         } catch {
-            showToast(t('vault.invalidJsonToast'), 'error');
+            setSaveNotice({ recordId: selectedId, message: t('vault.saveFailed') });
         }
     };
 
@@ -167,7 +174,7 @@ const useVaultLogic = () => {
         t, activeTab, handleTabChange, closeInspector,
         stats, loading, data: filteredData,
         selectedId, selectedRecord, selectedIds, selectedCount,
-        handleSelect, handleBatchDelete, handleSaveEdit, handleExport,
+        handleSelect, handleBatchDelete, handleSaveEdit, handleExport, saveNotice,
         searchTerm, setSearchTerm,
         inspectorMode, setInspectorMode,
         editMode, setEditMode, editedContent, setEditedContent,
@@ -341,11 +348,19 @@ const HoloGrid: React.FC = () => {
 
 // Right Panel: Deep Inspector
 
+function InspectorSaveStatus({ notice, recordId }: { notice: SaveNotice | null; recordId: string }) {
+    return (
+        <p role="status" className="shrink-0 px-4 text-xs leading-relaxed text-slate-200">
+            {notice?.recordId === recordId && notice.message}
+        </p>
+    );
+}
+
 const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
     const { t } = useTranslation();
     const { 
         selectedRecord, closeInspector, inspectorMode, setInspectorMode, 
-        editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit,
+        editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit, saveNotice,
     } = useVault();
     if (!selectedRecord) {
         return (
@@ -428,6 +443,8 @@ const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
                     <Terminal size={12} aria-hidden="true" /> {t('vault.source')}
                 </button>
             </div>
+
+            <InspectorSaveStatus notice={saveNotice} recordId={selectedRecord.id} />
 
             {/* Content Body */}
             <div className="flex-1 overflow-hidden relative pb-safe-bottom">

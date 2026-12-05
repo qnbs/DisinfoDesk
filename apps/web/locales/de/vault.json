@@ -30,6 +30,7 @@
   "deleteFailed": "Ausgewählte Datensätze konnten nicht gelöscht werden.",
   "savedToast": "Datensatz lokal gespeichert.",
   "invalidJsonToast": "Ungültiges JSON — Änderungen wurden nicht gespeichert.",
+  "saveFailed": "Der Datensatz konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet.",
   "exportedToast": "Tresor als JSON exportiert.",
   "tabs": {
     "analyses": "Analysen",

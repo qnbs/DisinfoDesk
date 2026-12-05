@@ -127,7 +127,9 @@ Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/conf
 
 See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for the live workflow inventory. GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse; on `main`, runs `e2e.yml` and `tauri-smoke.yml` as release gates before Pages deploy and Docker push), `e2e.yml`, `tauri-smoke.yml`, `tauri.yml`, `pages-retention.yml`, `visual-snapshots.yml`, `graphify-graph.yml`. CodeQL runs via GitHub default setup. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (checked by `scripts/ci/check-docs.mjs`).
 
-For PRs, follow the batched correction and GraphQL review protocol in [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and use `.github/PULL_REQUEST_TEMPLATE.md`. Qualify the exact final head, keep intensive local checks serial, and use public-safe visual evidence.
+For PRs, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and use `.github/PULL_REQUEST_TEMPLATE.md`. Wait for all applicable exact-head workflows and active reviews to finish before another push; consolidate findings, respect reviewer quotas, and resolve threads only with evidence. Qualify the exact final head, keep intensive local checks serial, and verify post-merge health.
+
+Use relevant existing Agent Skills for each substantive work package and follow the discovery, provenance, reuse, and verification policy in [`AGENTS.md`](AGENTS.md). Skills do not override repository requirements.
 
 ## Graphify (knowledge graph)
 

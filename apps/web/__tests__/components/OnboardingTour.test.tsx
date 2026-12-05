@@ -32,7 +32,10 @@ async function open(language: 'de' | 'en', { intro = false, reducedMotion = fals
 }
 
 beforeEach(() => void vi.useRealTimers());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe.each(['de', 'en'] as const)('onboarding (%s)', (language) => {
   const texts = TEXTS[language];
@@ -159,6 +162,7 @@ describe.each(['de', 'en'] as const)('intro console (%s)', (language) => {
 
   it('types its lines and continues by itself otherwise', async () => {
     vi.useFakeTimers();
+    vi.stubGlobal('isSecureContext', true);
     await open(language, { intro: true });
     expect(screen.queryByText(lines.welcome)).toBeNull();
     // Each line is scheduled after the previous one has rendered.
@@ -166,6 +170,18 @@ describe.each(['de', 'en'] as const)('intro console (%s)', (language) => {
     expect(screen.getByText(lines.welcome)).toBeInTheDocument();
     act(() => void vi.advanceTimersByTime(900));
     expect(screen.getByRole('dialog', { name: texts.language.title })).toBeInTheDocument();
+  });
+
+  it('pauses on a failed environment check until the person confirms', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('isSecureContext', false);
+    await open(language, { intro: true });
+    for (let line = 0; line < 3; line++) act(() => void vi.advanceTimersByTime(380));
+    expect(screen.getByText(lines.insecure)).toBeInTheDocument();
+    expect(screen.queryByText(lines.vault)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: texts.boot.continue }));
+    act(() => void vi.advanceTimersByTime(100));
+    expect(screen.getByText(lines.vault)).toBeInTheDocument();
   });
 
   it('completes the lines when reduced motion is turned on while they type, and keeps them', async () => {

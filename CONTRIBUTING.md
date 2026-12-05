@@ -35,7 +35,7 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 | Requirement | Source of truth |
 | --- | --- |
 | **Node.js** | 26 (`.node-version`, used by CI); `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` enforced via `package.json` → `devEngines.runtime` |
-| **Package manager** | **pnpm 11.x** — pinned in `package.json`; use `corepack pnpm` to select the project version |
+| **Package manager** | **pnpm 12.26.0** — pinned in `package.json`; use `corepack pnpm` to select the project version |
 | **Install** | `corepack pnpm install --frozen-lockfile` (matches CI) |
 
 **Node.js 25 and newer:** Corepack is no longer bundled with Node.js. If the `corepack` command is missing, install the userland shim into the same user-owned Node prefix with `npm install --global corepack` ([official installation instructions](https://github.com/nodejs/corepack#installation)); do not use `sudo`. Then `corepack pnpm` selects the exact version pinned by this repository.

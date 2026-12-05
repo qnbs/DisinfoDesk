@@ -56,6 +56,9 @@ jobs:
         # JUnit as well, for Codecov's test analytics (#298); the default reporter keeps the log readable.
         run: pnpm run test:coverage --reporter=default --reporter=junit --outputFile.junit="$GITHUB_WORKSPACE/reports/junit.xml"
 
+      - name: Test Lighthouse orchestration
+        run: node --test scripts/ci/lighthouse-ci.test.mjs
+
       # Codecov is informational (codecov.yml): the Vitest thresholds stay the gate, and an outage must not fail CI.
       # On pull requests from forks the secret is empty and the action uploads without a token, as public repositories allow.
       - name: Publish coverage to Codecov

@@ -134,11 +134,21 @@ See [the i18n guide](docs/I18N_MIGRATION.md).
 | File | Role |
 | --- | --- |
 | [`lighthouserc.json`](lighthouserc.json) | **LHCI** config: **`staticDistDir: "./apps/web/.lighthouse"`** with the URL `/DisinfoDesk/`, category thresholds, optional audits, **resource limits in bytes** for scripts and in total. |
-| [`budget.json`](budget.json) | **Performance budgets** consumed by LHCI (`budgetPath` in CI) — **kilobytes** for `resourceSizes` (e.g. script `1500` ≈ 1.5 MB). |
+| [`budget.json`](budget.json) | **Blocking resource budgets** passed to the independent `lhci assert --no-lighthouserc --budgetsFile=./budget.json` command by [`scripts/ci/lighthouse-ci.mjs`](scripts/ci/lighthouse-ci.mjs) — **kilobytes** for `resourceSizes` (e.g. script `1500` ≈ 1.5 MB). |
 
-**Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and run `corepack pnpm run build && corepack pnpm run lighthouse:ci` — Lighthouse is a **blocking** CI gate.
+**Consistency:** Numeric budgets are aligned between files (script ≈ 1.5 MB, total ≈ 3 MB). If you change bundle strategy, update **both** files and run `corepack pnpm run build && corepack pnpm run lighthouse:ci`. Lighthouse execution, report availability, non-performance assertions, and resource budgets remain blocking CI gates.
 
-**Temporary Lighthouse 13 exception (PR #476):** The performance minimum is temporarily 0.80 instead of the original 0.85 while qualifying the security-driven CLI migration. The owner authorized this after hosted [run 47512100520](https://github.com/qnbs/DisinfoDesk/actions/runs/47512100520) on `c3023c1` measured 0.57, 0.82 and 0.82 (median 0.82), failing the preceding temporary 0.83 minimum. The first audit had 5,055 ms LCP and 1,154.5 ms TBT; the next two had 4,355/4,365 ms LCP and 179.5/183.5 ms TBT. Earlier [run 47509820404](https://github.com/qnbs/DisinfoDesk/actions/runs/47509820404) on `cbb9f77` measured 0.59, 0.84 and 0.84 (median 0.84), with first-run LCP/TBT of 4,988/1,063 ms versus 4,300/115 ms and 4,304/121 ms on the following runs. The first-audit variance remains under investigation; median TBT is below the unchanged 700 ms assertion. This exception changes only the performance category minimum: accessibility, best-practices, SEO, all other metric assertions and resource budgets remain unchanged. Follow-up [#226](https://github.com/qnbs/DisinfoDesk/issues/226) requires investigating first-run variance, preserving application behavior and creative animation, and restoring 0.85 after stable hosted Lighthouse 13 qualification.
+**Temporary Lighthouse 13 exception (PR #476):** With owner authorization, `categories:performance` retains the original `minScore: 0.85` but uses LHCI's `warn` level during the security-driven CLI migration. LHCI still prints and saves a failing performance assertion, but a warning alone does not produce a non-zero exit code. This is not another threshold reduction: every other configured assertion and the independent resource-budget check remain blocking. The following hosted cycles show substantial first-run and cycle-to-cycle variation:
+
+| Hosted run / head | Performance scores (three runs) | LCP (ms) | TBT (ms) |
+| --- | --- | --- | --- |
+| [47505360526](https://github.com/qnbs/DisinfoDesk/actions/runs/47505360526) / `38c186d8` | 0.57 / 0.78 / 0.78 | 4,992 / 4,301 / 4,313 | 1,033.5 / 128.5 / 131 |
+| [47507007039](https://github.com/qnbs/DisinfoDesk/actions/runs/47507007039) / `739908b2` | 0.53 / 0.79 / 0.79 | 5,288 / 4,391 / 4,437 | 1,636.5 / 291 / 274.5 |
+| [47509820404](https://github.com/qnbs/DisinfoDesk/actions/runs/47509820404) / `cbb9f77` | 0.59 / 0.84 / 0.84 | 4,988 / 4,300 / 4,304 | 1,063 / 115 / 121 |
+| [47512100520](https://github.com/qnbs/DisinfoDesk/actions/runs/47512100520) / `c3023c1` | 0.57 / 0.82 / 0.82 | 5,055 / 4,355 / 4,365 | 1,154.5 / 179.5 / 183.5 |
+| [47516964679](https://github.com/qnbs/DisinfoDesk/actions/runs/47516964679) / `b7a85b7` | 0.55 / 0.79 / 0.78 | 5,169 / 4,427 / 4,428 | 1,309 / 265.5 / 291 |
+
+Keep follow-up [#226](https://github.com/qnbs/DisinfoDesk/issues/226) open. Prioritize reproducing the first-run variance under equivalent hosted conditions, then use the reports to improve initial LCP and main-thread work without removing or further accelerating creative application elements. Restore `categories:performance` to `error` at 0.85 only after two consecutive exact-head hosted Lighthouse 13 cycles each produce three performance scores of at least 0.85, while TBT stays within 700 ms, resource budgets pass, and all other required gates remain green.
 
 **Note:** CI builds with Vite from `apps/web/`. The LHCI step serves a copy of `./apps/web/dist` under `DisinfoDesk/`, so that the base path of GitHub Pages matches.
 

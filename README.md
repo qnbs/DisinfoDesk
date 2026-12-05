@@ -356,7 +356,7 @@ pnpm run dev            # http://localhost:3000/DisinfoDesk/
 | `pnpm run test:e2e` | Playwright against the production preview. Build first and run `pnpm exec playwright install chromium`. |
 | `pnpm run build:analyze` | Bundle report |
 | `pnpm run ci:local` | Local CI parity: lint, both typechecks, coverage tests, both web builds, bundle budget and offline checks. Run sequentially on low-memory machines. |
-| `pnpm run lighthouse:ci` | Stage the Pages build and run Lighthouse CI with lockfile-pinned `@lhci/cli` 0.15.1 and checked-in budgets. |
+| `pnpm run lighthouse:ci` | Stage the Pages build and run Lighthouse CI with lockfile-pinned `@lhci/cli` 0.16.1, checked-in assertions, and resource budgets. |
 
 The desktop app is built by [`tauri.yml`](.github/workflows/tauri.yml); building it locally needs Rust and the Tauri 2
 system dependencies. If the local CodeScene CLI (`cs`) is installed, check touched files before and after a change

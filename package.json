@@ -42,7 +42,7 @@
     "predeploy": "pnpm run ci:local && pnpm run lighthouse:ci",
     "docker:build": "pnpm run build:root && docker build -t disinfodesk:local .",
     "deps:outdated": "pnpm outdated",
-    "lighthouse:ci": "node scripts/ci/stage-lighthouse.mjs && pnpm exec lhci autorun --config=./lighthouserc.json",
+    "lighthouse:ci": "node scripts/ci/stage-lighthouse.mjs && pnpm exec lhci autorun --config=./lighthouserc.json && pnpm exec lhci assert --budgetsFile=./budget.json",
     "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: dist/bundle-stats.html'",
     "check:bundle": "node scripts/ci/check-bundle.mjs",
     "check:offline": "node scripts/ci/check-offline.mjs",

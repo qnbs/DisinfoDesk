@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { RouteError } from './components/RouteError';
@@ -10,7 +10,7 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { ToastProvider } from './contexts/ToastContext';
 import {
-  createHashRouter, RouterProvider, Navigate, ScrollRestoration
+  createHashRouter, RouterProvider, Navigate, ScrollRestoration, useLocation, useNavigationType
 } from 'react-router-dom';
 
 // Lazy Load Components
@@ -34,6 +34,19 @@ const MyAnalyses = React.lazy(() => import('./components/MyAnalyses').then(modul
 const FactCheckWizard = React.lazy(() => import('./components/FactCheckWizard').then(module => ({ default: module.FactCheckWizard })));
 const PrivacyPolicy = React.lazy(() => import('./components/PrivacyPolicy').then(module => ({ default: module.PrivacyPolicy })));
 
+const RouteScrollController: React.FC = () => {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+
+  useLayoutEffect(() => {
+    if (navigationType === 'POP') return;
+    const scrollContainer = document.getElementById('route-scroll-container');
+    if (scrollContainer) scrollContainer.scrollTop = 0;
+  }, [location.key, navigationType]);
+
+  return null;
+};
+
 // Router Configuration
 const router = createHashRouter([
   {
@@ -41,6 +54,7 @@ const router = createHashRouter([
     element: (
       <GlobalEffects>
         <Layout />
+        <RouteScrollController />
         <ScrollRestoration />
       </GlobalEffects>
     ),

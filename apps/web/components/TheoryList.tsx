@@ -1,9 +1,7 @@
 import React, {
-  useState, useMemo, useEffect, createContext, useContext
+  useState, useMemo, useEffect, createContext, useContext, useRef
 } from 'react';
-import {
-  Theory, SortOption
-} from '../types';
+import { Theory, SortOption } from '../types';
 import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
 import {
   Search, Scroll, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, ArrowDownCircle, Database, Activity, ChevronRight, Globe, Download, Upload
@@ -16,15 +14,15 @@ import {
 } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
-  setSearch, toggleCategory, toggleDanger, setTag, setSort, toggleFavorite, resetFilters, selectFilteredTheories, selectTagStats, addTheory
+  setSearch, toggleCategory, toggleDanger, setTag, setSort, toggleFavorite, resetFilters,
+  selectAllTheories, selectFilteredTheories, selectTagStats, addTheory
 } from '../store/slices/theoriesSlice';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TheoryImportSchema } from '../types/schemas';
 import { DATA_VERSION } from '../data';
 import { archiveStats, dangerBadgeClass, isSevere } from './archive/archiveStats';
 import { useOnline } from './layout/hooks';
-
-type ViewMode = 'GRID' | 'LIST' | 'COMPACT';
+import { useArchiveCollectionViewState } from '../hooks/useCollectionViewState';
 
 // --- 0. Helper Components ---
 
@@ -56,12 +54,6 @@ const useTheoryListLogic = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  
-  // Local State
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>('GRID');
-  const [visibleCount, setVisibleCount] = useState(12);
-  const [localSearch, setLocalSearch] = useState('');
 
   // Redux State
   const processedTheories = useAppSelector(selectFilteredTheories);
@@ -73,12 +65,35 @@ const useTheoryListLogic = () => {
   const selectedTag = useAppSelector(state => state.theories.filterTag);
   const favorites = useAppSelector(state => state.theories.favorites);
   const tagData = useAppSelector(selectTagStats);
+  const allTheories = useAppSelector(selectAllTheories);
+  const {
+    isFilterOpen,
+    setIsFilterOpen,
+    viewMode,
+    setViewMode,
+    visibleCount,
+    setVisibleCount,
+    localSearch,
+    setLocalSearch,
+    collection,
+    hasRestoredState,
+    filtersRestored,
+    restoredFilterSignature,
+  } = useArchiveCollectionViewState({
+    filterSearch: reduxSearchTerm,
+    filterCategories: selectedCategories,
+    filterDanger: selectedDanger,
+    filterTag: selectedTag,
+    sortOption,
+    theoryCount: allTheories.length,
+  });
 
   // Statistics Calculation
   const stats = useMemo(() => archiveStats(processedTheories), [processedTheories]);
 
   // Init from URL
   useEffect(() => {
+    if (hasRestoredState) return;
       const filter = searchParams.get('filter');
       const sort = searchParams.get('sort');
       if (filter === 'CRITICAL') {
@@ -88,9 +103,7 @@ const useTheoryListLogic = () => {
         window.setTimeout(() => setIsFilterOpen(true), 0);
       }
       if (sort) dispatch(setSort(sort as SortOption));
-      window.setTimeout(() => setLocalSearch(reduxSearchTerm), 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, dispatch]);
+  }, [searchParams, dispatch, hasRestoredState, setIsFilterOpen]);
 
   // Debounce Search
   useEffect(() => {
@@ -100,13 +113,21 @@ const useTheoryListLogic = () => {
       return () => clearTimeout(handler);
   }, [localSearch, reduxSearchTerm, dispatch]);
 
-  // Reset pagination
+  // Reset pagination when the active query changes, not when a history entry is restored.
+  const filterSignature = JSON.stringify([reduxSearchTerm, selectedCategories, selectedDanger, selectedTag, sortOption]);
+  const previousFilterSignature = useRef(restoredFilterSignature);
   useEffect(() => {
+    if (!filtersRestored) return;
+    if (previousFilterSignature.current === filterSignature) return;
+    previousFilterSignature.current = filterSignature;
     const timer = window.setTimeout(() => setVisibleCount(12), 0);
     return () => window.clearTimeout(timer);
-  }, [reduxSearchTerm, selectedCategories, selectedDanger, selectedTag, sortOption]);
+  }, [filterSignature, filtersRestored, setVisibleCount]);
 
-  const onSelect = (theory: Theory) => navigate(`/archive/${theory.id}`);
+  const onSelect = (theory: Theory) => {
+    collection.capture();
+    navigate(`/archive/${theory.id}`, { state: collection.returnState });
+  };
   const handleLoadMore = () => setVisibleCount(prev => Math.min(prev + 12, totalCount));
   const visibleTheories = useMemo(() => processedTheories.slice(0, visibleCount), [processedTheories, visibleCount]);
 
@@ -115,6 +136,8 @@ const useTheoryListLogic = () => {
     visibleTheories, totalCount, hasMore: visibleCount < totalCount, handleLoadMore,
     localSearch, setLocalSearch, sortOption, selectedCategories, selectedDanger, selectedTag,
     favorites, tagData, stats, onSelect,
+    captureForDetail: collection.capture,
+    detailLocationState: collection.returnState,
     handleToggleFavorite: (id: string) => dispatch(toggleFavorite(id)),
     handleResetFilters: () => { setLocalSearch(''); dispatch(resetFilters()); },
     handleSetSort: (val: SortOption) => dispatch(setSort(val)),
@@ -168,12 +191,17 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
     );
 });
 
+function isUnmodifiedPrimaryClick(event: React.MouseEvent<HTMLAnchorElement>): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
 const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(({ theory, index }) => {
-    const { handleToggleFavorite, favorites, t } = useTheoryList();
+    const { handleToggleFavorite, favorites, t, captureForDetail, detailLocationState } = useTheoryList();
   const isFav = favorites.includes(theory.id);
 
   return (
     <article
+      data-navigation-anchor={theory.id}
       className="group relative h-[340px] bg-slate-900 border border-slate-800 rounded-xl overflow-hidden hover:border-accent-cyan/50 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all duration-300 animate-fade-in-up"
       style={{ animationDelay: `${index * 50}ms` }}
     >
@@ -188,6 +216,12 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
 
       <Link
         to={`/archive/${theory.id}`}
+        state={detailLocationState}
+        data-navigation-focus-key={`theory:${theory.id}`}
+        onClick={(event) => {
+          if (!isUnmodifiedPrimaryClick(event)) return;
+          captureForDetail();
+        }}
         className="block h-full cursor-pointer active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded-xl"
       >
       {/* Dynamic Border Glow */}
@@ -253,6 +287,8 @@ const ArchiveListRow: React.FC<{ theory: Theory, index: number }> = React.memo((
     const { onSelect, favorites, t } = useTheoryList();
   return (
     <div 
+      data-navigation-anchor={theory.id}
+      data-navigation-focus-key={`theory:${theory.id}`}
       onClick={() => onSelect(theory)}
       className="group flex flex-col md:flex-row items-center gap-4 p-4 bg-slate-950/50 border border-slate-800 hover:border-slate-600 rounded-lg cursor-pointer transition-all active:bg-slate-900 animate-fade-in-up outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
       style={{ animationDelay: `${index * 30}ms` }}
@@ -306,6 +342,8 @@ const ArchiveTerminalRow: React.FC<{ theory: Theory, index: number }> = React.me
   
   return (
     <div 
+      data-navigation-anchor={theory.id}
+      data-navigation-focus-key={`theory:${theory.id}`}
       onClick={() => onSelect(theory)}
       className="grid grid-cols-12 gap-2 p-2 border-b border-slate-800/50 hover:bg-accent-cyan/5 cursor-pointer text-[11px] items-center font-mono animate-fade-in group outline-none focus-visible:bg-slate-900 focus-visible:text-white"
       style={{ animationDelay: `${index * 10}ms` }}

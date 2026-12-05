@@ -13,6 +13,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 - A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance (#469).
+- Back navigation from Archive and Authors details restores the originating list context, including its filters, loaded range, scroll position, and focus (#471).
 
 ### Fixed
 

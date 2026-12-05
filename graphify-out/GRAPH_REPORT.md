@@ -1,68 +1,68 @@
-# Graph Report - DisinfoDesk  (2026-12-05)
+# Graph Report - navigation-state-restoration  (2026-12-05)
 
 ## Corpus Check
-- 530 files · ~398,504 words
+- 533 files · ~400,670 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: .mdc 13, (none) 7, .conf 2)
 
 ## Summary
-- 4240 nodes · 9870 edges · 233 communities (216 shown, 17 thin omitted)
+- 4288 nodes · 9979 edges · 211 communities (200 shown, 11 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 246 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b7a85b70`
-- The recorded commit is the source baseline; graph generation may include working-tree changes. See `docs/GRAPHIFY_MCP.md` section 3 for freshness guidance.
+- Built from commit: `3ed3c782`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- protectedKey.ts
+- useCollectionRestoration.ts
 - globeRender.ts
 - cn
 - sourceAttribution.ts
 - package.json
-- theoryCatalog.ts
+- web/types.ts
 - DangerousNarratives.tsx
 - @playwright/test
-- aiOrchestrationService.ts
+- geminiService.ts
 - shareSchema.ts
 - DisinfoDesk — Full-Scale Deep Audit & Master-Plan
 - aiProviderService.ts
-- catalog.ts
+- chatRoutingService.ts
 - MyAnalyses.tsx
 - AuthorDetail.test.tsx
 - DebunkChat.tsx
 - EarthGlobe.tsx
 - retention
 - chromeBuiltInService.ts
-- pnpm-workspace.yaml
+- overrides
 - with
-- tauri.conf.json
+- major_upgrade_prep_2026-05.md
 - aiValidationSchemas.ts
 - DatabaseManager.tsx
-- MediaDetail.tsx
+- Button
 - cryptoGuard.ts
 - DatabaseServiceCore
 - MediaCulture.tsx
 - compilerOptions
 - updates
-- enriched.ts
-- realIndexedDb.test.ts
+- vitest
+- DatabaseService
 - Migration: npm → pnpm v11 — DisinfoDesk
 - executionPlan.ts
 - with
 - scripts
 - PRD - DisinfoDesk
-- ModelPicker.tsx
-- geminiService.ts
+- aiModels.ts
+- prompts.ts
 - DisinfoDesk System Audit Report
 - dependencies
 - databaseService.ts
 - aiOrchestrationService.ts
 - vite.config.ts
-- localData.ts
+- pwa.test.ts
 - store.ts
-- Layout.test.tsx
+- SettingsPage.tsx
 - sphereRender.ts
 - translate
 - DisinfoDesk Dataset Style Guide
@@ -71,14 +71,14 @@
 - attributes
 - attributes
 - system.ts
-- SettingsPage.test.tsx
+- ModelPicker.tsx
 - DisinfoDesk — Documentation index
 - satireSlice.ts
 - Major Upgrade Preparation — 2026-05
 - attributes
 - desktop-checks.mjs
-- Common.tsx
-- getStaticTheories
+- useReducedMotion
+- Card
 - ref_node_fs
 - a11y.spec.ts
 - with
@@ -87,12 +87,12 @@
 - Layout.tsx
 - TheoryEditor.tsx
 - localRetrieval.ts
-- theoriesSlice.ts
+- settingsSlice.ts
 - [2.1.0-rc.2] - 2026-12-02
 - CONTRIBUTING.md
 - DisinfoDesk Release Checklist (Executable)
-- steps
-- steps
+- hybrid/types.ts
+- security.ts
 - desktop-upgrade.mjs
 - PULL_REQUEST_TEMPLATE.md
 - App.tsx
@@ -102,16 +102,16 @@
 - databaseServiceCore.ts
 - 2.1.0-rc.2.md
 - CLAUDE.md
-- hybrid/types.ts
+- routingPolicy.ts
 - Graphify, codegraph and MCP: setup, configuration and operation
 - RELEASE_TEMPLATE.md
-- satireSlice.ts
-- OnboardingTour.test.tsx
+- SatireGenerator.tsx
+- OnboardingTour.tsx
 - TheoryList.tsx
 - AIProvider
-- vitest
-- tauri.yml
-- major_upgrade_prep_2026-05.md
+- @testing-library/react
+- version
+- graphify-graph.yml
 - rust-notices.mjs
 - steps
 - helpers.test.ts
@@ -119,62 +119,62 @@
 - FactCheckWizard.tsx
 - seirEngine.ts
 - evidenceHeuristics.ts
-- Help.tsx
+- settingsV4.ts
 - AppUpdate
 - models.ts
 - ui.ts
 - e2e.yml
-- version
+- heuristicRegistry.ts
 - OmniSearch.tsx
 - TheoryAnalysis.tsx
 - Theory
-- DangerousNarratives.test.tsx
+- chrome-ai.d.ts
 - Dashboard.test.tsx
-- MobileBars.tsx
+- Layout.test.tsx
 - steps
 - steps
 - draft
 - steps
-- localData.test.ts
-- DebunkChat.test.tsx
+- Category
+- TheoryDetail.test.tsx
 - vendorChunks.ts
 - vitest.setup.ts
-- offlineAssistant.ts
+- Language
 - i18next migration
 - react
 - Object Stores
 - deploy
 - SimulationStage.tsx
 - localStorage
-- OnboardingTour.tsx
-- StatusStrip.tsx
+- BootConsole.tsx
+- changelog.test.ts
 - IndexedDB Architecture & Optimization Guide
 - DisinfoDesk — System Audit 2026-12-01
-- Copilot Instructions for DisinfoDesk
+- ChatLiveOverlay.tsx
 - build
 - include
 - env
-- settingsSlice.ts
+- useAppearanceSynchronization.ts
 - Code of Conduct
 - uiSlice.ts
 - Result: ✅ HIGHLY OPTIMIZED
 - Result: ✅ COMPREHENSIVE
-- protectedKey.test.ts
+- HybridExecutionMode
 - jobs
-- migrate-use-translation.mjs
+- NeuralEngineConfig.tsx
 - Migration Guide
 - HybridTaskId
 - seirRenderer.ts
-- Common Issues
+- ChatMessageView.tsx
 - Result: ✅ MODULAR STRUCTURE
 - Result: ✅ PRODUCTION-READY
 - Result: ✅ BEST PRACTICES
 - contact_links
 - ci
-- ci-cd.yml
+- docker
 - docker-smoke
 - SettingsContext.test.tsx
-- databaseService.ts
+- aiMocks.ts
 - codecov.yml
 - check-bundle.mjs
 - Result: ✅ FULLY BILINGUAL
@@ -182,15 +182,15 @@
 - Result: ✅ SOLID ARCHITECTURE
 - vite-env.d.ts
 - Content Schema — DisinfoDesk
-- sourceAttribution.ts
+- Result: ✅ SECURE
 - ViralAnalysis.test.tsx
 - DisinfoDesk
 - upgrade.spec.ts
-- Manual comments on the audit
+- getStaticTheories
 - runtime
 - pages-retention.sh
 - check
-- FactCheckWizard.test.tsx
+- aiApi.test.ts
 - check-docs.mjs
 - factCheckReport.ts
 - graphify-mcp.sh
@@ -206,136 +206,118 @@
 - snapshots.mjs
 - bundle
 - `v2.1.0` Release Readiness Assessment — Pre-tag Status
-- overrides
+- Primary Indexes
 - Cursor Cloud specific instructions
 - Architecture (big picture)
-- extract-locales.mjs
+- 9. Most urgent and most important measures
 - SystemDiagnostics.tsx
 - Creative Regression Audit — 2026-12-02
 - Changes
 - ErrorBoundary
 - Canonical Repository Facts
-- ModalChunkBoundary
+- Install, update and uninstall
 - update.spec.ts
 - secureApiKeyService.ts
-- upload_artifact
+- 9. Routing and navigation
 - world-dots.mjs
-- sphereRender.ts
-- PULL_REQUEST_TEMPLATE.md
-- allowBuilds
-- ADR-0012: Local-First Hybrid Intelligence, Deterministic Task Registry & Shared Capability Contracts
 - 4. Deep audit of security and privacy
-- PageFrame
-- 17. Recommended maintenance
-- App.tsx
-- Performance Optimization
-- 19. Conclusion
+- Dashboard.tsx
 - desktop-theme.json
 - distribution.spec.ts
-- Monitoring & Diagnostics
-- EvidenceSummary.tsx
-- shared.spec.ts
-- pages-retention
-- Best Practices
-- Caching Strategy
-- TTL Management
-- Security & Encryption
-- on
-- Performance Benchmarks
-- mcp.json
-- playwright.config.ts
-- playwright-release-upgrade.config.ts
 - Evidence and editorial method
-- 14. Known limitations and to-dos
 
 ## God Nodes (most connected - your core abstractions)
 1. `vitest` - 130 edges
-2. `react` - 108 edges
+2. `react` - 110 edges
 3. `Button` - 78 edges
 4. `react-i18next` - 76 edges
 5. `lucide-react` - 67 edges
-6. `Language` - 62 edges
-7. `useAppSelector` - 62 edges
+6. `useAppSelector` - 62 edges
+7. `Language` - 62 edges
 8. `cn()` - 59 edges
 9. `Theory` - 54 edges
 10. `Card` - 52 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Optional follow-ups` --references--> `Theory`  [INFERRED]
-  docs/I18N_MIGRATION.md → apps/web/types/models.ts
-- `Structure` --references--> `Category`  [INFERRED]
-  docs/CONTENT_AUDIT.md → apps/web/types/models.ts
-- `AI Providers` --references--> `AIProvider`  [INFERRED]
-  docs/CANONICAL_FACTS.md → apps/web/types/state.ts
-- `Critical Boundaries (Non-Negotiable)` --references--> `AIProvider`  [INFERRED]
-  .github/copilot-instructions.md → apps/web/types/state.ts
+- `Reference docs` --references--> `ConsentGuard()`  [INFERRED]
+  CLAUDE.md → apps/web/components/ConsentGuard.tsx
+- `Non-obvious gotchas` --references--> `dismissOnboarding()`  [INFERRED]
+  AGENTS.md → apps/web/e2e/onboarding.ts
 - `Critical files (hotspots of change)` --references--> `sanitizeAIOutput()`  [INFERRED]
   docs/SYSTEM_AUDIT_2026-05-07.md → apps/web/services/aiGuardService.ts
+- `State management` --references--> `useAppDispatch()`  [INFERRED]
+  CLAUDE.md → apps/web/store/hooks.ts
+- `Redux Persist Partitions` --references--> `useAppDispatch()`  [INFERRED]
+  .github/copilot-instructions.md → apps/web/store/hooks.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (233 total, 17 thin omitted)
+## Communities (211 total, 11 thin omitted)
 
-### Community 0 - "protectedKey.ts"
-Cohesion: 0.18
-Nodes (14): commit(), findMaterial(), importKey(), isCryptoKey(), isMaterial(), isSameKey(), isStale(), KeySlot (+6 more)
+### Community 0 - "useCollectionRestoration.ts"
+Cohesion: 0.10
+Nodes (35): ArchiveCollectionState, ArchiveViewMode, AuthorCategoryKey, AuthorCollectionState, AuthorViewMode, canRestorePosition(), CaptureGuard, capturePosition() (+27 more)
 
 ### Community 1 - "globeRender.ts"
 Cohesion: 0.13
 Nodes (23): arcBetween(), circle(), decodeLand(), drawArcs(), drawAtmosphere(), drawGlobe(), drawHud(), drawOrbit() (+15 more)
 
 ### Community 2 - "cn"
-Cohesion: 0.07
-Nodes (45): cn(), CyberDivider, EmptyStateProps, ErrorFallback(), LoadingContainer, LoadingContainerProps, Skeleton, SkeletonGroup (+37 more)
+Cohesion: 0.08
+Nodes (43): cn(), CyberDivider, EmptyStateProps, ErrorFallback(), LoadingContainer, LoadingContainerProps, Skeleton, SkeletonGroup (+35 more)
 
 ### Community 3 - "sourceAttribution.ts"
-Cohesion: 0.13
-Nodes (22): ReferenceItem, addFooter(), addHeader(), ChatMessage, COLORS, ensureSpace(), exportChatPDF(), exportFactCheckPDF() (+14 more)
+Cohesion: 0.06
+Nodes (49): ReferenceItem, addFooter(), addHeader(), ChatMessage, COLORS, ensureSpace(), exportChatPDF(), exportFactCheckPDF() (+41 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.05
-Nodes (56): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, eslint-plugin-react-refresh@^0.5.8, @fontsource-variable/fira-code@^5.3.0 (+48 more)
+Nodes (58): description, devDependencies, esbuild@^0.28.2, eslint@^10.16.0, @eslint/js@^10.0.1, eslint-plugin-react-hooks@^7.1.1, eslint-plugin-react-refresh@^0.5.8, fake-indexeddb@^6.2.8 (+50 more)
 
-### Community 5 - "theoryCatalog.ts"
-Cohesion: 0.08
-Nodes (43): useTheoryEditorLogic(), FilterHUD, CATEGORY_COLORS, VIZ_COLORS, ESOTERIC_THEORIES_DE, ESOTERIC_THEORIES_EN, GEOPOLITICS_THEORIES_DE, GEOPOLITICS_THEORIES_EN (+35 more)
+### Community 5 - "web/types.ts"
+Cohesion: 0.09
+Nodes (37): useTheoryEditorLogic(), CATEGORY_COLORS, VIZ_COLORS, ESOTERIC_THEORIES_DE, ESOTERIC_THEORIES_EN, GEOPOLITICS_THEORIES_DE, GEOPOLITICS_THEORIES_EN, HISTORICAL_THEORIES_DE (+29 more)
 
 ### Community 6 - "DangerousNarratives.tsx"
-Cohesion: 0.13
-Nodes (22): DossierTags(), NarrativeDossierCard(), TIER_STYLES, CategoryBucket, CategoryDistributionPanel(), ThreatSummaryDeck(), ThreatSummaryDeckProps, TierFilterTile() (+14 more)
+Cohesion: 0.12
+Nodes (20): DangerousNarratives, CategoryBucket, buildCategoryBuckets(), DangerousNarratives(), EmptyNarratives(), filterConsequential(), FilterCriteria, FilterToolbar() (+12 more)
 
-### Community 8 - "aiOrchestrationService.ts"
-Cohesion: 0.08
-Nodes (54): RETIRED_MODEL_IDS, checkRateLimit(), trackCost(), analyzeTheoryRouted(), enhanceTheoryContentRouted(), gemini(), generateSatireRouted(), generateTheoryImageRouted() (+46 more)
+### Community 7 - "@playwright/test"
+Cohesion: 0.16
+Nodes (6): PSEUDOSCIENCE_THEORIES_EN, dismissOnboarding(), forged, externalBaseURL, externalBaseURL, @playwright/test
+
+### Community 8 - "geminiService.ts"
+Cohesion: 0.09
+Nodes (38): sendMicrophoneSamples(), useDebunkChatLogic(), analyzeMediaRouted(), gemini(), generateTheoryImageRouted(), AIConfig, analyzeMediaWithGemini(), analyzeTheoryWithGemini() (+30 more)
 
 ### Community 9 - "shareSchema.ts"
-Cohesion: 0.12
-Nodes (26): content, findInCatalog(), FORBIDDEN_KEYS, MAX_ENCODED_LENGTH, MAX_SUMMARY, MAX_TITLE, Payload, SHARED_USER_THEORY_ID (+18 more)
+Cohesion: 0.08
+Nodes (41): SharedView, ShareButton(), CatalogEntry(), ForeignText(), Heading(), HomeLink(), InvalidLink(), SharedView() (+33 more)
 
 ### Community 10 - "DisinfoDesk — Full-Scale Deep Audit & Master-Plan"
-Cohesion: 0.11
-Nodes (19): 10. Complete implementation master plan (sequential, suitable for low-end hardware), 11. Additional recommendations and nice-to-haves (after P2), 1. Executive summary, 2. Current state of the repository and the app, 3. Deep review of the architecture and tech stack, 5. Audit of performance and low-end optimization, 7. Code quality, maintainability and technical debt, 8. Review of feature completeness and UX (+11 more)
+Cohesion: 0.14
+Nodes (14): 10. Complete implementation master plan (sequential, suitable for low-end hardware), 11. Additional recommendations and nice-to-haves (after P2), 1. Executive summary, 2. Current state of the repository and the app, 3. Deep review of the architecture and tech stack, 5. Audit of performance and low-end optimization, 7. Code quality, maintainability and technical debt, 8. Review of feature completeness and UX (+6 more)
 
 ### Community 11 - "aiProviderService.ts"
-Cohesion: 0.09
-Nodes (39): anthropicHeaders(), asPrompt(), callChrome(), CallConfig, ConnectionResult, createAbortError(), createRequestAbort(), Credentials (+31 more)
+Cohesion: 0.10
+Nodes (34): effortFor(), anthropicHeaders(), CallConfig, ConnectionResult, createAbortError(), createRequestAbort(), Credentials, HttpProvider (+26 more)
 
-### Community 12 - "catalog.ts"
-Cohesion: 0.25
-Nodes (11): archiveStats(), BADGE, dangerBadgeClass(), isSevere(), countCategories(), ENGLISH, GERMAN, TIER_COLOR (+3 more)
+### Community 12 - "chatRoutingService.ts"
+Cohesion: 0.16
+Nodes (23): guardPromptInput(), guardMessage(), validateChatResponse(), canFallbackAfterProviderFailure(), historyToMessages(), isChromeModelId(), resetChatSessionsForProvider(), ROUTING_ERRORS (+15 more)
 
 ### Community 13 - "MyAnalyses.tsx"
-Cohesion: 0.15
-Nodes (24): AnalysisResultView(), AnalysesList(), AnalysesLogic, AnalysisCard(), buildTheoryReport(), exportAnalysisJson(), FilterType, formatRelativeAge() (+16 more)
+Cohesion: 0.14
+Nodes (20): AnalysesList(), AnalysesLogic, AnalysisCard(), FilterType, formatRelativeAge(), formatShortDate(), MyAnalyses(), SortDir (+12 more)
 
 ### Community 14 - "AuthorDetail.test.tsx"
-Cohesion: 0.12
-Nodes (21): LinkedAuthors(), AUTHORS_DATA, CHECKED_LIVING_AUTHORS, DECEASED_AUTHORS, RETIRED_AUTHOR_IDS, UNREVIEWED_AUTHORS, SeedAuthor, AUTHORS_FULL (+13 more)
+Cohesion: 0.09
+Nodes (18): LinkedAuthors(), AUTHORS_DATA, CHECKED_LIVING_AUTHORS, DECEASED_AUTHORS, RETIRED_AUTHOR_IDS, UNREVIEWED_AUTHORS, SeedAuthor, adapterSelectors (+10 more)
 
 ### Community 15 - "DebunkChat.tsx"
-Cohesion: 0.09
-Nodes (29): DebunkChat, ChatComposer(), ChatQuickActions(), ChatLiveOverlay(), ChatLiveOverlayProps, CORE_STYLE, CoreDrawContext, CoreMode (+21 more)
+Cohesion: 0.13
+Nodes (18): ChatComposer(), ChatComposerProps, ChatProviderBar(), ChatQuickActions(), classifyProviderLocality(), LOCALITY_STYLES, ProviderLocality, QuickAction (+10 more)
 
 ### Community 16 - "EarthGlobe.tsx"
 Cohesion: 0.13
@@ -346,36 +328,36 @@ Cohesion: 0.06
 Nodes (33): concurrency, cancel-in-progress, group, default, description, type, DRY_RUN, GH_TOKEN (+25 more)
 
 ### Community 18 - "chromeBuiltInService.ts"
-Cohesion: 0.06
-Nodes (43): sendMicrophoneSamples(), useDebunkChatLogic(), useChromeConnection(), guardPromptInput(), validateChatResponse(), canFallbackAfterProviderFailure(), historyToMessages(), isChromeModelId() (+35 more)
+Cohesion: 0.15
+Nodes (20): ChromeBuiltInPanel(), ChromeBuiltInPanelProps, useChromeConnection(), availabilityOptions(), cachedChromeSession(), ChromeBuiltInCapabilities, ChromeDownloadProgress, ChromeModelId (+12 more)
 
-### Community 19 - "pnpm-workspace.yaml"
-Cohesion: 0.14
-Nodes (13): react, react-dom, autoInstallPeers, dedupePeerDependents, minimumReleaseAge, minimumReleaseAgeExclude, onlyBuiltDependencies, peerDependencyRules (+5 more)
+### Community 19 - "overrides"
+Cohesion: 0.06
+Nodes (32): allowBuilds, core-js, esbuild, @google/genai, protobufjs, @swc/core, react, react-dom (+24 more)
 
 ### Community 20 - "with"
 Cohesion: 0.07
 Nodes (28): concurrency, cancel-in-progress, group, jobs, rust-smoke, name, on, pull_request (+20 more)
 
-### Community 21 - "tauri.conf.json"
-Cohesion: 0.14
-Nodes (13): app, security, windows, build, beforeBuildCommand, beforeDevCommand, devUrl, frontendDist (+5 more)
+### Community 21 - "major_upgrade_prep_2026-05.md"
+Cohesion: 0.06
+Nodes (33): concurrency, cancel-in-progress, group, env, CI, name, on, pull_request (+25 more)
 
 ### Community 22 - "aiValidationSchemas.ts"
 Cohesion: 0.07
 Nodes (45): EXFIL_PATTERNS, INJECTION_PATTERNS, PromptGuardResult, PURIFY_CONFIG, sanitizeAIOutput(), sanitizeToPlainText(), callHttp(), ChatResponseSchema (+37 more)
 
 ### Community 23 - "DatabaseManager.tsx"
-Cohesion: 0.13
-Nodes (28): DataBankSelector(), DatabaseManager(), DeepInspector(), HoloGrid(), InspectorSaveStatus(), SaveNotice, useVault(), useVaultLogic() (+20 more)
+Cohesion: 0.12
+Nodes (29): DatabaseManager, DataBankSelector(), DatabaseManager(), DeepInspector(), HoloGrid(), InspectorSaveStatus(), SaveNotice, useVault() (+21 more)
 
-### Community 24 - "MediaDetail.tsx"
-Cohesion: 0.11
-Nodes (29): COMPLEXITY_COLORS, FactCheckNotes(), MediaDetail(), MediaDetailAnalysis(), MediaDetailConnections(), MediaDetailContext, MediaDetailContextType, MediaDetailHeader() (+21 more)
+### Community 24 - "Button"
+Cohesion: 0.14
+Nodes (29): DetailContent(), TheorySelectionGrid(), COMPLEXITY_COLORS, FactCheckNotes(), MediaDetail(), MediaDetailAnalysis(), MediaDetailConnections(), MediaDetailContext (+21 more)
 
 ### Community 25 - "cryptoGuard.ts"
-Cohesion: 0.18
-Nodes (9): compressData(), decompressData(), CRYPTO_ALGO, CryptoGuard, deleteLegacyKey(), masterKeySlot, readLegacyKey(), MockBroadcastChannel (+1 more)
+Cohesion: 0.15
+Nodes (13): compressData(), decompressData(), CRYPTO_ALGO, CryptoGuard, deleteLegacyKey(), masterKeySlot, readLegacyKey(), StoredEncryptedData (+5 more)
 
 ### Community 26 - "DatabaseServiceCore"
 Cohesion: 0.19
@@ -393,25 +375,25 @@ Nodes (33): compilerOptions, allowImportingTsExtensions, allowJs, exactOptionalP
 Cohesion: 0.06
 Nodes (31): patterns, prefix, prefix-development, default-days, dependency-type, update-types, actions, development (+23 more)
 
-### Community 30 - "enriched.ts"
-Cohesion: 0.16
-Nodes (12): MEDIA_ITEMS, RAW_MEDIA_ITEMS, item, ArtConfig, escapeXML(), generateArt(), generateProceduralConfig(), GRIDS (+4 more)
+### Community 30 - "vitest"
+Cohesion: 0.12
+Nodes (17): AUTHORS_FULL, THEORIES_DE_FULL, THEORIES_EN_FULL, MEDIA_ITEMS, RAW_MEDIA_ITEMS, createHeuristicRegistry(), validateHybridEnvelope(), modules (+9 more)
 
-### Community 31 - "realIndexedDb.test.ts"
-Cohesion: 0.14
-Nodes (8): items, reads(), storedKey(), withStore(), newSession(), services, fake-indexeddb@^6.2.8, fake-indexeddb
+### Community 31 - "DatabaseService"
+Cohesion: 0.10
+Nodes (3): DatabaseService, newSession(), services
 
 ### Community 32 - "Migration: npm → pnpm v11 — DisinfoDesk"
 Cohesion: 0.07
 Nodes (27): 0. Agreed settings (from phase 2), 1. Pre-flight: security and operations checklist (manual, before phase 4), 2. Existing npm surface (inventory), 3. Structure of the phases (5 steps), 4. Phase 4 execution protocol, 4a) [`package.json`](../../package.json) scripts, 4b) [`src-tauri/tauri.conf.json`](../../src-tauri/tauri.conf.json) lines 9–10, 4c) [`playwright.config.ts`](../../playwright.config.ts) line 26 (+19 more)
 
 ### Community 33 - "executionPlan.ts"
-Cohesion: 0.11
-Nodes (27): ChatComposerProps, ChatProviderBar(), classifyProviderLocality(), LOCALITY_STYLES, ProviderLocality, QuickAction, PROVIDER_NAMES, allowsTask() (+19 more)
+Cohesion: 0.14
+Nodes (23): allowsTask(), classifyEndpointLocality(), classifyEngineKind(), CLOUD_PROVIDERS, DEFAULT_OLLAMA_ENDPOINT, ExecutionPlan, FALLBACK_PROVIDER_MODES, GEMINI_TASKS (+15 more)
 
 ### Community 34 - "with"
-Cohesion: 0.07
-Nodes (28): with, artifact_name, cache-from, cache-to, context, disable_search, fail_ci_if_error, files (+20 more)
+Cohesion: 0.06
+Nodes (31): with, artifact_name, cache-from, cache-to, context, disable_search, fail_ci_if_error, files (+23 more)
 
 ### Community 35 - "scripts"
 Cohesion: 0.07
@@ -421,61 +403,61 @@ Nodes (27): scripts, build, build:analyze, build:desktop, build:root, check:bund
 Cohesion: 0.08
 Nodes (25): 10. Architecture frame (high level), 11. Measures of success (KPIs), 12. Risks and countermeasures, 13. Release and quality criteria, 14. Dependencies, 15. Change management, 1. Product overview, 2. Vision (+17 more)
 
-### Community 37 - "ModelPicker.tsx"
-Cohesion: 0.10
-Nodes (29): EffortPicker(), EffortPickerProps, LEVELS, acceptsEffort(), CATALOG, DEFAULT_MODELS, Effort, EFFORT_BUDGETS (+21 more)
+### Community 37 - "aiModels.ts"
+Cohesion: 0.13
+Nodes (17): EffortPickerProps, LEVELS, CATALOG, DEFAULT_MODELS, Effort, EFFORT_BUDGETS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL (+9 more)
 
-### Community 38 - "geminiService.ts"
-Cohesion: 0.18
-Nodes (19): promptLangLabel(), wrapUserContent(), buildConversationPrompt(), chatInstruction(), chatMessage(), Draft, EnhanceMode, enhancePrompt() (+11 more)
+### Community 38 - "prompts.ts"
+Cohesion: 0.19
+Nodes (17): promptLangLabel(), wrapUserContent(), chatInstruction(), Draft, EnhanceMode, enhancePrompt(), imagePrompt(), liveInstruction() (+9 more)
 
 ### Community 39 - "DisinfoDesk System Audit Report"
-Cohesion: 0.11
-Nodes (18): 15. Security checklist, 16. Performance budget, 18. Deployment checklist (final), 1. Code statistics, 2. TypeScript validation, 3. ESLint analysis, 9. Routing and navigation, DisinfoDesk System Audit Report (+10 more)
+Cohesion: 0.09
+Nodes (22): 15. Security checklist, 16. Performance budget, 17. Recommended maintenance, 18. Deployment checklist (final), 19. Conclusion, 1. Code statistics, 2. TypeScript validation, 3. ESLint analysis (+14 more)
 
 ### Community 40 - "dependencies"
 Cohesion: 0.08
 Nodes (26): dependencies, dompurify@^3.5.0, @google/genai@^3.6.1, html2canvas@^1.4.1, i18next@^26.7.2, lucide-react@^1.83.0, react@^19.3.1, react-dom@^19.3.1 (+18 more)
 
 ### Community 41 - "databaseService.ts"
-Cohesion: 0.07
-Nodes (18): AnalysisItem, DatabaseService, CacheEntry, DBSchema, PerformanceMetrics, QueryOptions, StorageStats, MediaType (+10 more)
+Cohesion: 0.09
+Nodes (26): AnalysisItem, QUOTA_WARNING_THRESHOLD, EMPTY_ROOT_SETTINGS_BASELINE, hasOwn(), JsonRecord, mergeChangedFields(), mergePersistedRootSettings(), ParsedRootSettings (+18 more)
 
 ### Community 42 - "aiOrchestrationService.ts"
-Cohesion: 0.13
-Nodes (29): Result, Settings, useMediaAnalysis(), useSavedMediaAnalysis(), running, runOnce(), TheoryAnalysis, useTheoryAnalysis() (+21 more)
+Cohesion: 0.10
+Nodes (42): Result, Settings, useMediaAnalysis(), useSavedMediaAnalysis(), running, runOnce(), TheoryAnalysis, useTheoryAnalysis() (+34 more)
 
 ### Community 43 - "vite.config.ts"
-Cohesion: 0.12
-Nodes (15): BuildTarget, BuildTargetName, PAGES_MODES, resolveBuildTarget(), TARGETS, buildContentSecurityPolicy(), manifest, SHORTCUT_ICONS (+7 more)
+Cohesion: 0.10
+Nodes (14): BuildTarget, BuildTargetName, PAGES_MODES, resolveBuildTarget(), TARGETS, buildContentSecurityPolicy(), readGitOutput(), resolveBuildMetadata() (+6 more)
 
-### Community 44 - "localData.ts"
-Cohesion: 0.18
-Nodes (16): CACHED_MODELS, IMAGE_CACHE, LAST_SEEN_VERSION_KEY, RENAMED_ITEMS, SHARED_CACHES, SHARED_ERROR_LOG, STORAGE_PREFIX, appUrl() (+8 more)
+### Community 44 - "pwa.test.ts"
+Cohesion: 0.22
+Nodes (8): manifest, SHORTCUT_ICONS, workbox, IMAGE_CACHE, sources, web, vite-plugin-pwa@^2.0.0, vite-plugin-pwa
 
 ### Community 45 - "store.ts"
-Cohesion: 0.09
-Nodes (26): HYBRID_EXECUTION_MODES, migrateSettingsV6ToV7(), resolveHybridMode(), SettingsV6, VALID_MODES, APPEARANCE_PREFERENCES, migrateSettingsV7ToV8(), resolveAppearancePreference() (+18 more)
+Cohesion: 0.12
+Nodes (19): APPEARANCE_PREFERENCES, migrateSettingsV7ToV8(), resolveAppearancePreference(), SettingsV7, SATIRE_FORMATS, appReducer, isSatireFormat(), migrateOpts (+11 more)
 
-### Community 46 - "Layout.test.tsx"
-Cohesion: 0.24
-Nodes (5): makeStore(), open(), Page(), PAGES, TEXTS
+### Community 46 - "SettingsPage.tsx"
+Cohesion: 0.19
+Nodes (17): Settings, InterfaceMatrix(), getIsDesktop(), getNextSettingsTab(), HORIZONTAL_KEY_OFFSET, LogTerminal(), Settings(), SettingsContent() (+9 more)
 
 ### Community 47 - "sphereRender.ts"
-Cohesion: 0.19
-Nodes (9): Tier, CatalogSphere(), CatalogSphereProps, SphereLoop, GlobePalette, fit(), Frame, Point (+1 more)
+Cohesion: 0.13
+Nodes (21): Tier, CatalogSphere(), CatalogSphereProps, SphereLoop, GlobePalette, circle(), draw(), drawEntries() (+13 more)
 
 ### Community 48 - "translate"
-Cohesion: 0.12
-Nodes (16): FramedNotice(), translate(), TranslateOptions, root, rootElement, getChatErrorMessage(), store, buildChatFinalizePayload() (+8 more)
+Cohesion: 0.23
+Nodes (11): translate(), TranslateOptions, getChatErrorMessage(), buildChatFinalizePayload(), ChatFinalizePayload, ChatVerdict, parseChatVerdict(), resolveStreamResponseOnError() (+3 more)
 
 ### Community 49 - "DisinfoDesk Dataset Style Guide"
 Cohesion: 0.20
 Nodes (10): DisinfoDesk Dataset Style Guide, How to apply, Reporting violations, Rule 1 — Describe, don't diagnose, Rule 2 — Persistence is data, not pathology, Rule 3 — Cite, don't editorialize, Rule 4 — Equivalent register EN/DE, Rule 5 — Quote rather than paraphrase hostile claims (+2 more)
 
 ### Community 50 - "init.ts"
-Cohesion: 0.21
-Nodes (11): buildI18nResources(), buildLanguageResources(), i18nNamespaces, LocaleBundle, deModules, enModules, JsonModule, TranslationLocale (+3 more)
+Cohesion: 0.19
+Nodes (12): buildI18nResources(), buildLanguageResources(), i18nNamespaces, LocaleBundle, TranslationNamespace, deModules, enModules, JsonModule (+4 more)
 
 ### Community 51 - "healthcheck"
 Cohesion: 0.11
@@ -490,20 +472,20 @@ Cohesion: 0.11
 Nodes (18): description, label, options, placeholder, render, value, body, attributes (+10 more)
 
 ### Community 54 - "system.ts"
-Cohesion: 0.14
-Nodes (17): DEFAULT_SETTINGS, migrateSettingsV5ToV6(), NO_BACKUP_LOG_ID, NO_INCOGNITO_LOG_ID, notes(), SettingsV5, { analyze, getMediaAnalysis }, answer() (+9 more)
+Cohesion: 0.15
+Nodes (17): DEFAULT_SETTINGS, SettingsContextType, SettingsV3, migrateSettingsV5ToV6(), NO_BACKUP_LOG_ID, NO_INCOGNITO_LOG_ID, notes(), SettingsV5 (+9 more)
 
-### Community 55 - "SettingsPage.test.tsx"
-Cohesion: 0.08
-Nodes (11): scramble(), ScrambleTextProps, SETTINGS_TABS, SettingsTab, RejectedAction, rtkQueryErrorLogger(), { listAvailableModels }, look (+3 more)
+### Community 55 - "ModelPicker.tsx"
+Cohesion: 0.16
+Nodes (14): ModelCard(), ModelCardProps, ModelNote(), ModelPicker(), ModelPickerProps, OtherModels(), OtherModelsProps, ProviderLook (+6 more)
 
 ### Community 56 - "DisinfoDesk — Documentation index"
-Cohesion: 0.09
-Nodes (22): TranslationNamespace, useDomainTranslation(), useTranslationMock, Agent workspace, Architecture and data, Audits and status, Contributing and releases, Copilot (GitHub) (+14 more)
+Cohesion: 0.11
+Nodes (20): useDomainTranslation(), Agent workspace, Architecture and data, Audits and status, Contributing and releases, Copilot (GitHub), DisinfoDesk — Documentation index, Inventory and review triggers (+12 more)
 
 ### Community 57 - "satireSlice.ts"
-Cohesion: 0.17
-Nodes (16): OfflineSpecimen, createSatireId(), generateSatire, GenerateSatireArg, initialState, OfflineSpecimenPayload, satireSlice, SatireState (+8 more)
+Cohesion: 0.12
+Nodes (20): SILHOUETTES, StageProps, ArchetypeKey, KNOWN_ARCHETYPES, ParanoiaTier, resolveArchetype(), resolveTier(), RhetoricBreakdown() (+12 more)
 
 ### Community 58 - "Major Upgrade Preparation — 2026-05"
 Cohesion: 0.11
@@ -515,23 +497,23 @@ Nodes (17): description, label, options, placeholder, value, body, attributes, i
 
 ### Community 60 - "desktop-checks.mjs"
 Cohesion: 0.17
-Nodes (23): withApp(), assert(), attempt(), checkFirstStart(), checkRestart(), checkRoutes(), completeOnboarding(), entryAssets() (+15 more)
+Nodes (20): assert(), checkFirstStart(), checkRestart(), checkRoutes(), completeOnboarding(), entryAssets(), goTo(), hasConsentDialog() (+12 more)
 
-### Community 61 - "Common.tsx"
-Cohesion: 0.12
-Nodes (25): CatalogTicker(), ArtifactDocument(), ArtifactRendererProps, BroadcastArtifact(), ClassifiedArtifact(), DarkNetArtifact(), revealStep(), TabloidArtifact() (+17 more)
+### Community 61 - "useReducedMotion"
+Cohesion: 0.20
+Nodes (16): ArtifactDocument(), ArtifactRendererProps, BroadcastArtifact(), ClassifiedArtifact(), DarkNetArtifact(), revealStep(), TabloidArtifact(), WAVEFORM_BARS (+8 more)
 
-### Community 62 - "getStaticTheories"
-Cohesion: 0.10
-Nodes (15): buildContextBrief(), detail, store, { showToast, copyShareLink }, store, forged, goTo(), open() (+7 more)
+### Community 62 - "Card"
+Cohesion: 0.14
+Nodes (20): AuthorSources(), EvidenceParts(), Claims(), EvidenceSummary(), Origin(), retrievalText(), AnalysisErrorState(), AnalysisLoadingState() (+12 more)
 
 ### Community 63 - "ref_node_fs"
-Cohesion: 0.09
-Nodes (13): FILES, script, Deployment, script, pngHeader(), read(), REPO_ROOT, FOLDERS (+5 more)
+Cohesion: 0.06
+Nodes (21): FILES, script, Deployment, script, pngHeader(), read(), consumers, files (+13 more)
 
 ### Community 64 - "a11y.spec.ts"
-Cohesion: 0.13
-Nodes (16): accessibilityCases, appearances, dismissOnboardingInLanguage(), expectNoA11yViolations(), Language, languages, languageViewports, primaryRoutes (+8 more)
+Cohesion: 0.16
+Nodes (12): accessibilityCases, appearances, dismissOnboardingInLanguage(), expectNoA11yViolations(), Language, languages, languageViewports, primaryRoutes (+4 more)
 
 ### Community 65 - "with"
 Cohesion: 0.12
@@ -542,12 +524,12 @@ Cohesion: 0.22
 Nodes (15): auditPath, buildAutoSection(), countAuthors(), countMedia(), dataDir, __dirname, extractEntryBlocks(), fmtTable() (+7 more)
 
 ### Community 67 - "Help.tsx"
-Cohesion: 0.12
-Nodes (18): HELP_TABS, HelpNavigation(), HelpNavigationProps, KEY_OFFSETS, resolveNextTabIndex(), DangerProtocolInfo, DOC_ICONS, DocSection (+10 more)
+Cohesion: 0.08
+Nodes (35): ConnectedHelpNavigation(), ContentSwitcher(), DangerMatrixView(), DocumentationView(), FAQView(), GlossaryView(), GuideView(), Help() (+27 more)
 
 ### Community 68 - "Layout.tsx"
-Cohesion: 0.15
-Nodes (23): Ambience, isDesktopViewport(), isSearchShortcut(), Menu, subscribeToConnection(), subscribeToDesktopMedia(), useInstallPrompt(), useMenu() (+15 more)
+Cohesion: 0.09
+Nodes (30): Ambience, isDesktopViewport(), isSearchShortcut(), Menu, subscribeToConnection(), subscribeToDesktopMedia(), useInstallPrompt(), useMenu() (+22 more)
 
 ### Community 69 - "TheoryEditor.tsx"
 Cohesion: 0.22
@@ -557,9 +539,9 @@ Nodes (17): CoverArtTerminal(), CrossLinkPanel(), EditorHeader(), MainInfoForm()
 Cohesion: 0.07
 Nodes (40): addWeightedTokens(), authorToDocument(), Bm25CorpusStats, Bm25TermParams, buildCorpusDocuments(), buildDocumentFrequency(), buildEmptySearchResult(), clearRetrievalIndexCache() (+32 more)
 
-### Community 71 - "theoriesSlice.ts"
-Cohesion: 0.08
-Nodes (13): THEORIES_DE_FULL, addAppListener, AppStartListening, listenerMiddleware, startAppListening, initialState, RootStateSubset, selectAllTheories (+5 more)
+### Community 71 - "settingsSlice.ts"
+Cohesion: 0.11
+Nodes (14): addAppListener, AppStartListening, listenerMiddleware, startAppListening, RejectedAction, rtkQueryErrorLogger(), initialState, settingsSlice (+6 more)
 
 ### Community 72 - "[2.1.0-rc.2] - 2026-12-02"
 Cohesion: 0.08
@@ -567,46 +549,46 @@ Nodes (24): [2.0.0] - 2026-05-08, [2.0.2] - 2026-05-08, [2.1.0] - 2026-12-04, [2
 
 ### Community 73 - "CONTRIBUTING.md"
 Cohesion: 0.10
-Nodes (16): 10. AI / Cursor / Graphify (optional), 11. Pull requests, 12. Release checklist, 1. Ground rules, 2. Environment & toolchain, 3. Daily workflow, 4. TypeScript (`tsconfig.json`), 5. Linting & formatting (+8 more)
+Nodes (18): 10. AI / Cursor / Graphify (optional), 11. Pull requests, 12. Release checklist, 1. Ground rules, 2. Environment & toolchain, 3. Daily workflow, 4. TypeScript (`tsconfig.json`), 5. Linting & formatting (+10 more)
 
 ### Community 74 - "DisinfoDesk Release Checklist (Executable)"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (15): Approval decision, DisinfoDesk Release Checklist (Executable), Gate 0 - Scope and fit with the PRD, Gate 1 - Security and data integrity (hard gate), Gate 2 - Correctness and determinism (hard gate), Gate 3 - Architecture and maintainability, Gate 4 - UX, accessibility and product quality, Gate 5 - Performance and stability (+7 more)
 
-### Community 75 - "steps"
-Cohesion: 0.17
-Nodes (12): steps, if, name, run, timeout-minutes, uses, with, if-no-files-found (+4 more)
+### Community 75 - "hybrid/types.ts"
+Cohesion: 0.12
+Nodes (18): EngineCapability, ENVELOPE_RULES, EVIDENCE_RULE_VERSIONS, HeuristicTaskOutcome, HYBRID_ENGINE_KINDS, HYBRID_EXECUTION_MODES, HYBRID_FAILURE_CATEGORIES, HYBRID_SCHEMA_VERSION (+10 more)
 
-### Community 76 - "steps"
-Cohesion: 0.18
-Nodes (11): steps, if, name, run, uses, with, name, path (+3 more)
+### Community 76 - "security.ts"
+Cohesion: 0.19
+Nodes (10): escapeHtml(), generateNonce(), hashString(), isAllowedOrigin(), isSecureContext(), isValidApiKey(), isValidUrl(), RateLimiter (+2 more)
 
 ### Community 77 - "desktop-upgrade.mjs"
 Cohesion: 0.08
-Nodes (45): addFavorite(), analysisProvenanceRetained(), analysisRetained(), archiveRetainedFavorite(), args, browserFailureMessage(), call(), candidateDeb (+37 more)
+Nodes (48): withApp(), attempt(), until(), addFavorite(), analysisProvenanceRetained(), analysisRetained(), archiveRetainedFavorite(), args (+40 more)
 
 ### Community 78 - "PULL_REQUEST_TEMPLATE.md"
-Cohesion: 0.15
-Nodes (13): 10. Documentation duty, 11. MCP, graphify and codegraph (Cursor, agents), 12. Communication style for implementations, 1. Purpose of this document, 2. Order of priority in conflicts, 3. Way of working (implementation), 4. Security and secret policy, 5. Architecture and code rules (+5 more)
+Cohesion: 0.08
+Nodes (22): Acceptance, Scope, and Risk, Checklist, Exact-Head Qualification, Related Issues, Review Disposition, Screenshots / Recordings, Summary, Tested (+14 more)
 
 ### Community 79 - "App.tsx"
-Cohesion: 0.21
-Nodes (14): AuthorLibrary(), AuthorLibraryContext, AuthorLibraryProvider(), CategoryKey, HolographicCard, LibraryContent(), LibraryHeader, NetworkGraph (+6 more)
+Cohesion: 0.09
+Nodes (30): AuthorLibrary, Dashboard, DebunkChat, FactCheckWizard, Help, MediaCulture, MediaDetail, MyAnalyses (+22 more)
 
 ### Community 80 - "useAppSelector"
-Cohesion: 0.14
-Nodes (33): AuthorDetail, AppearanceController(), AuthorDetail(), AuthorDetailContext, AuthorSources(), DetailContent(), DetailHeader(), useAuthorDetail() (+25 more)
+Cohesion: 0.11
+Nodes (32): AuthorDetail, AuthorDetail(), AuthorDetailContext, DetailHeader(), useAuthorDetail(), useAuthorDetailLogic(), GlobalEffects(), SettingsPageContext (+24 more)
 
 ### Community 81 - "lighthouse-ci.mjs"
 Cohesion: 0.14
 Nodes (15): copyAutorunResults(), FILE_SYSTEM, getExpectedReportCount(), hasConfiguredUrls(), hasExpectedReportCount(), isPositiveInteger(), ROOT_DIR, runCommand() (+7 more)
 
 ### Community 82 - "aiCostService.ts"
-Cohesion: 0.14
-Nodes (19): ModelNote(), priceOf(), LIFETIME_COST_KEY, SESSION_COST_KEY, buckets, calculateCost(), checkBudget(), CostEntry (+11 more)
+Cohesion: 0.24
+Nodes (14): buckets, calculateCost(), checkBudget(), CostSummary, estimateTokens(), FREE_PROVIDERS, getCostSummary(), getLifetimeCost() (+6 more)
 
 ### Community 83 - "databaseServiceCore.ts"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (15): BATCH_DELAY, BATCH_MAX_SIZE, BROADCAST_CHANNEL, CACHE_MAX_SIZE, CACHE_TTL, DB_NAME, DB_VERSION, TTL_DEFAULT (+7 more)
 
 ### Community 85 - "2.1.0-rc.2.md"
@@ -617,9 +599,9 @@ Nodes (7): Also new, Fixed, Known limitations, Packages, Scientific integrity, S
 Cohesion: 0.22
 Nodes (8): Adding a new page, CI/CD, Commands, Critical guardrails, Graphify (knowledge graph), Reference docs, Repository layout, Testing notes
 
-### Community 87 - "hybrid/types.ts"
-Cohesion: 0.09
-Nodes (39): ExecutionPlan, ResolveExecutionPlanParams, createHeuristicRegistry(), assertNotAborted(), buildProviderEnvelope(), buildUnavailableEnvelope(), classifyProviderFailure(), ExecuteHybridPolicyOptions (+31 more)
+### Community 87 - "routingPolicy.ts"
+Cohesion: 0.23
+Nodes (15): assertNotAborted(), buildProviderEnvelope(), buildUnavailableEnvelope(), classifyProviderFailure(), executeWithHybridPolicy(), FAILURE_MATCHERS, FALLBACK_ELIGIBLE_FAILURES, FALLBACK_MODES (+7 more)
 
 ### Community 88 - "Graphify, codegraph and MCP: setup, configuration and operation"
 Cohesion: 0.12
@@ -629,33 +611,33 @@ Nodes (17): 10. Related files and rules, 11. Product and delivery documents, 12.
 Cohesion: 0.13
 Nodes (14): Breaking Changes, Build / CI, Contributors, Data, Desktop Builds, Full Changelog, Highlights, Known Limitations (+6 more)
 
-### Community 90 - "satireSlice.ts"
-Cohesion: 0.09
-Nodes (30): SatireGenerator, ArtifactStage(), SILHOUETTES, StageProps, ArchetypeKey, KNOWN_ARCHETYPES, ParanoiaTier, resolveArchetype() (+22 more)
+### Community 90 - "SatireGenerator.tsx"
+Cohesion: 0.13
+Nodes (23): ArtifactStage(), NoiseField(), Spark, spark(), formatSafeExportText(), getOfflineSpecimen(), ARCHETYPE_IDS, ConfigDeck() (+15 more)
 
-### Community 91 - "OnboardingTour.test.tsx"
-Cohesion: 0.14
-Nodes (9): ConsentGuard(), PRIVACY_POLICY_VERSION, RANDOM_CALLS, sources, makeStore(), open(), TEXTS, hasValidPrivacyConsent() (+1 more)
+### Community 91 - "OnboardingTour.tsx"
+Cohesion: 0.09
+Nodes (21): ConsentGuard(), ConsoleBackdrop(), Agreement(), ConsentDialog(), ConsentDialogProps, LanguageChoice(), LANGUAGES, OnboardingTour() (+13 more)
 
 ### Community 92 - "TheoryList.tsx"
-Cohesion: 0.11
-Nodes (15): ArchiveGridCard, ArchiveListRow, ArchiveTerminalRow, TheoryImage, TheoryListContent(), TheoryListContext, TheoryListContextType, useTheoryList() (+7 more)
+Cohesion: 0.07
+Nodes (22): ArchiveGridCard, ArchiveListRow, ArchiveTerminalRow, DataTelemetryRibbon, FilterHUD, HeaderSection, isUnmodifiedPrimaryClick(), TheoryImage (+14 more)
 
 ### Community 93 - "AIProvider"
-Cohesion: 0.13
-Nodes (27): ChromeBuiltInPanelProps, ModelCard(), ModelCardProps, ModelPicker(), ModelPickerProps, OtherModels(), OtherModelsProps, ProviderLook (+19 more)
+Cohesion: 0.11
+Nodes (24): CostEntry, TrackedCall, ProviderResponse, Answer, ChatRouteConfig, combineSignals(), executionSignal(), ExecutionTarget (+16 more)
 
-### Community 94 - "vitest"
-Cohesion: 0.09
-Nodes (12): describe(), RouteError(), createTestStore(), Wrapper(), HELP_LOCALES, onComplete, update, modules (+4 more)
+### Community 94 - "@testing-library/react"
+Cohesion: 0.10
+Nodes (14): App(), FramedNotice(), UpdateNotice(), root, rootElement, appUpdate, startServiceWorker(), UpdateState (+6 more)
 
-### Community 95 - "tauri.yml"
-Cohesion: 0.13
-Nodes (14): concurrency, cancel-in-progress, group, jobs, web, name, on, push (+6 more)
+### Community 95 - "version"
+Cohesion: 0.17
+Nodes (12): jobs, version, web, version, name, outputs, runs-on, timeout-minutes (+4 more)
 
-### Community 96 - "major_upgrade_prep_2026-05.md"
-Cohesion: 0.15
-Nodes (11): concurrency, cancel-in-progress, group, name, runs-on, timeout-minutes, jobs, graphify (+3 more)
+### Community 96 - "graphify-graph.yml"
+Cohesion: 0.07
+Nodes (29): concurrency, cancel-in-progress, group, name, runs-on, steps, timeout-minutes, upload_artifact (+21 more)
 
 ### Community 97 - "rust-notices.mjs"
 Cohesion: 0.19
@@ -674,24 +656,24 @@ Cohesion: 0.15
 Nodes (12): Behoben, Bekannte Einschränkungen, Deutsch, Entfernt, weil es nicht stimmte, Fixed, Known limitations, Licenses, Lizenzen (+4 more)
 
 ### Community 101 - "FactCheckWizard.tsx"
-Cohesion: 0.17
-Nodes (20): AnalysisErrorState(), AnalysisLoadingState(), AnalysisStep(), DraftRestoredBanner(), ExportStep(), extractErrorMessage(), FactCheckContextValue, InputStep() (+12 more)
+Cohesion: 0.12
+Nodes (25): DraftRestoredBanner(), ExportStep(), FactCheckContextValue, InputStep(), ProgressBar(), stepIcon(), WizardNavigation(), WizardStep (+17 more)
 
 ### Community 102 - "seirEngine.ts"
 Cohesion: 0.09
 Nodes (27): advanceIncubation(), advanceInfection(), advanceLifecycle(), advanceMotion(), advanceParticles(), AgentSeedContext, BurstSpec, clampHorizontal() (+19 more)
 
 ### Community 103 - "evidenceHeuristics.ts"
-Cohesion: 0.11
-Nodes (25): THEORIES_EN_FULL, CATALOG_REFERENCES, TheorySourceSchema, assertAssessmentMatchesTheory(), assessTheoryOffline(), buildEvidenceChecklist(), collectRelatedCuratedHits(), deriveOfflineEvidenceTier() (+17 more)
+Cohesion: 0.12
+Nodes (25): CATALOG_REFERENCES, TheorySourceSchema, assertAssessmentMatchesTheory(), assessTheoryOffline(), collectRelatedCuratedHits(), deriveOfflineEvidenceTier(), extractStructuralSignals(), formatCounterEvidenceSummary() (+17 more)
 
-### Community 104 - "Help.tsx"
-Cohesion: 0.27
-Nodes (15): Help, ConnectedHelpNavigation(), ContentSwitcher(), DangerMatrixView(), DocumentationView(), FAQView(), GlossaryView(), GuideView() (+7 more)
+### Community 104 - "settingsV4.ts"
+Cohesion: 0.26
+Nodes (12): getDefaultModel(), resolveModel(), isProvider(), migrateSettingsV3ToV4(), MODEL_REPLACED_LOG_ID, Repair, repair(), REPLACED_PROVIDERS (+4 more)
 
 ### Community 105 - "AppUpdate"
-Cohesion: 0.10
-Nodes (10): UpdateNotice(), AppUpdate, appUpdate, startServiceWorker(), UpdateState, Container, offerVersion(), Registration (+2 more)
+Cohesion: 0.11
+Nodes (6): AppUpdate, Container, offerVersion(), Registration, reload, Worker
 
 ### Community 106 - "models.ts"
 Cohesion: 0.17
@@ -702,40 +684,40 @@ Cohesion: 0.17
 Nodes (10): BeforeInstallPromptEvent, ISpeechRecognition, IWindow, RadarDataPoint, SatireArchetype, SatireSubject, ScatterDataPoint, SpeechRecognitionErrorEvent (+2 more)
 
 ### Community 108 - "e2e.yml"
-Cohesion: 0.12
-Nodes (16): concurrency, cancel-in-progress, group, runs-on, timeout-minutes, env, CI, jobs (+8 more)
+Cohesion: 0.07
+Nodes (28): concurrency, cancel-in-progress, group, runs-on, steps, timeout-minutes, env, CI (+20 more)
 
-### Community 109 - "version"
-Cohesion: 0.33
-Nodes (6): version, version, name, outputs, runs-on, timeout-minutes
+### Community 109 - "heuristicRegistry.ts"
+Cohesion: 0.35
+Nodes (9): assertNotAborted(), buildAbstentionEnvelope(), buildOutcomeEnvelope(), preflightHandler(), resolveHandler(), safeExecuteHandler(), createAbortError(), HeuristicExecutionContext (+1 more)
 
 ### Community 110 - "OmniSearch.tsx"
-Cohesion: 0.23
-Nodes (15): HIT_TYPE_MAP, hitIcon(), OmniSearch(), OmniSearchContext, OmniSearchContextType, OmniSearchLayout(), OmniSearchProvider(), retrievalHitToSearchResult() (+7 more)
+Cohesion: 0.25
+Nodes (14): HIT_TYPE_MAP, hitIcon(), OmniSearch(), OmniSearchContext, OmniSearchContextType, OmniSearchLayout(), OmniSearchProvider(), retrievalHitToSearchResult() (+6 more)
 
 ### Community 111 - "TheoryAnalysis.tsx"
-Cohesion: 0.22
-Nodes (12): EvidenceParts(), actionLabel(), Destination(), PROVIDER_NAMES, report(), Result(), Sources(), Text() (+4 more)
+Cohesion: 0.19
+Nodes (17): useWizardLogic(), buildTheoryReport(), actionLabel(), Destination(), PROVIDER_NAMES, report(), Result(), Sources() (+9 more)
 
 ### Community 112 - "Theory"
-Cohesion: 0.14
-Nodes (18): NarrativeDossierCardProps, EntityState, migrateEntity(), migrateEntityState(), migrateRelatedIdsToRelatedTheories(), migrateV4ToV5(), __testing, TheoriesPersistedV4 (+10 more)
+Cohesion: 0.18
+Nodes (14): DossierTags(), NarrativeDossierCard(), NarrativeDossierCardProps, TIER_STYLES, useAskInChat(), EntityState, migrateEntity(), migrateEntityState() (+6 more)
 
-### Community 113 - "DangerousNarratives.test.tsx"
-Cohesion: 0.28
-Nodes (5): LEVELS, makeStore(), Place(), show(), resolveLinkedTheories()
+### Community 113 - "chrome-ai.d.ts"
+Cohesion: 0.17
+Nodes (7): LanguageModelCreateOptions, LanguageModelDownloadMonitor, LanguageModelDownloadProgressEvent, LanguageModelLanguageOption, LanguageModelPrompt, LanguageModelSession, Window
 
 ### Community 114 - "Dashboard.test.tsx"
-Cohesion: 0.13
-Nodes (19): countTiers(), globeEntries(), tierName(), TIERS, ConsolePanel(), Content(), Dashboard(), Recent() (+11 more)
+Cohesion: 0.11
+Nodes (18): archiveStats(), BADGE, dangerBadgeClass(), isSevere(), countCategories(), ENGLISH, GERMAN, TIER_COLOR (+10 more)
 
-### Community 115 - "MobileBars.tsx"
-Cohesion: 0.13
-Nodes (18): ALL_PAGES, isSecondaryRoute(), MobileHeaderProps, MobileNavigation(), MobileNavigationProps, PAGES, PRIMARY_PATHS, ICON_FLOURISH (+10 more)
+### Community 115 - "Layout.test.tsx"
+Cohesion: 0.07
+Nodes (38): Chip(), NEEDS_KEY, StatusStrip(), useKeyStored(), ALL_PAGES, isSecondaryRoute(), MobileHeaderProps, MobileNavigation() (+30 more)
 
 ### Community 116 - "steps"
-Cohesion: 0.31
-Nodes (11): steps, steps, steps, steps, E2E_BASE_URL, env, id, if (+3 more)
+Cohesion: 0.30
+Nodes (12): steps, steps, steps, steps, E2E_BASE_URL, IMAGE_TAGS, env, id (+4 more)
 
 ### Community 117 - "steps"
 Cohesion: 0.27
@@ -749,13 +731,13 @@ Nodes (11): if, name, needs, permissions, runs-on, timeout-minutes, draft, permi
 Cohesion: 0.09
 Nodes (22): if, name, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group (+14 more)
 
-### Community 120 - "localData.test.ts"
-Cohesion: 0.25
-Nodes (4): { clearAll, destroyKey, destroyKeys }, foreignError, INHERITED, ownError
+### Community 120 - "Category"
+Cohesion: 0.17
+Nodes (12): Category, ESOTERIC, GEOPOLITICS, HEALTH, HISTORICAL, MODERN_MYTHS, PSEUDOSCIENCE, Example entry (v2) (+4 more)
 
-### Community 121 - "DebunkChat.test.tsx"
-Cohesion: 0.08
-Nodes (29): App(), ToastContainer(), ToastItem(), ToastMessage, ToastProps, ToastType, APP_CONFIG, LanguageProvider() (+21 more)
+### Community 121 - "TheoryDetail.test.tsx"
+Cohesion: 0.07
+Nodes (23): LanguageProvider(), ToastProvider(), show(), ANALYSIS_RECORD, renderVault(), SATIRE_RECORD, renderChat(), mockDelete (+15 more)
 
 ### Community 122 - "vendorChunks.ts"
 Cohesion: 0.36
@@ -765,9 +747,9 @@ Nodes (8): belongsTo(), CHUNKS, isSharedHelper(), matches(), normalized(), packa
 Cohesion: 0.17
 Nodes (5): indexedDB, IntersectionObserverMock, ResizeObserverMock, @testing-library/jest-dom@^6.6.0, @testing-library/jest-dom
 
-### Community 124 - "offlineAssistant.ts"
-Cohesion: 0.14
-Nodes (23): LanguageContextType, SkepticSessionInput, OfflineAssessmentInput, CorpusSnapshot, RetrievalHit, tokenizeQueryTerms(), appendWithinBudget(), buildBoundedAssistantQuery() (+15 more)
+### Community 124 - "Language"
+Cohesion: 0.16
+Nodes (22): LanguageContextType, SkepticSessionInput, buildEvidenceChecklist(), OfflineAssessmentInput, CorpusSnapshot, getCachedRetrievalIndex(), tokenizeQueryTerms(), appendWithinBudget() (+14 more)
 
 ### Community 125 - "i18next migration"
 Cohesion: 0.20
@@ -775,7 +757,7 @@ Nodes (10): Bilingual static data, i18next migration, Key styles (both supported
 
 ### Community 126 - "react"
 Cohesion: 0.09
-Nodes (38): Settings, ConsolePanelProps, ErrorBoundaryProps, ErrorBoundaryState, LinkedAuthorsProps, PrivacyPolicy(), PrivacySection, PrivacySections() (+30 more)
+Nodes (28): PrivacyPolicy, CategoryDistributionPanel(), ThreatSummaryDeck(), ThreatSummaryDeckProps, TierFilterTile(), TierTileProps, Command, COMMANDS (+20 more)
 
 ### Community 127 - "Object Stores"
 Cohesion: 0.22
@@ -786,32 +768,32 @@ Cohesion: 0.17
 Nodes (12): environment, if, name, needs, permissions, runs-on, timeout-minutes, name (+4 more)
 
 ### Community 129 - "SimulationStage.tsx"
-Cohesion: 0.17
-Nodes (14): InteractionTool, PopulationStats, RenderMode, RenderOptions, ParamMeta, SimulationSidebarProps, SimulationLoopConfig, SimulationStageProps (+6 more)
+Cohesion: 0.21
+Nodes (15): InteractionTool, Point, PopulationStats, RenderMode, ParamMeta, SimulationSidebarProps, SimulationLoopConfig, SimulationStage() (+7 more)
 
 ### Community 130 - "localStorage"
 Cohesion: 0.18
 Nodes (12): localStorage(), Key management & secrets, 4.5 [P3] Data leak through cost tracking (minor), Architecture, Disclosure Policy, In Scope, Known and Accepted Limits, Out of Scope (+4 more)
 
-### Community 131 - "OnboardingTour.tsx"
-Cohesion: 0.05
-Nodes (50): BootConsole(), BootConsoleProps, BootLineItem(), BootSequenceState, clock(), ConsoleBackdrop(), continueBootSequence(), MARK (+42 more)
+### Community 131 - "BootConsole.tsx"
+Cohesion: 0.17
+Nodes (19): BootConsole(), BootConsoleProps, BootLineItem(), BootSequenceState, clock(), continueBootSequence(), MARK, TONE (+11 more)
 
-### Community 132 - "StatusStrip.tsx"
-Cohesion: 0.16
-Nodes (17): Chip(), NEEDS_KEY, StatusStrip(), useKeyStored(), APP_BUILD_DATE, APP_BUILD_SHA, APP_BUILD_STAMP, APP_VERSION (+9 more)
+### Community 132 - "changelog.test.ts"
+Cohesion: 0.25
+Nodes (7): GROUPS, headings, links, released, unreleased, versions, version
 
 ### Community 133 - "IndexedDB Architecture & Optimization Guide"
-Cohesion: 0.25
-Nodes (8): Batch Operations, Index Usage Tracking, IndexedDB Architecture & Optimization Guide, Indexing Strategy, Overview, References, Table of Contents, Write Batching
+Cohesion: 0.05
+Nodes (42): 1. LRU Cache (Hot Data Optimization), 1. **Quota Exceeded Error**, 2. Batch Operations (Write Throughput Optimization), 2. **Slow Queries**, 3. **Cache Thrashing**, 3. Streaming Iterators (Memory Efficiency), 4. Compound Index Queries (Query Optimization), 4. **Decryption Failures** (+34 more)
 
 ### Community 134 - "DisinfoDesk — System Audit 2026-12-01"
 Cohesion: 0.25
 Nodes (8): Baseline, Corrections to earlier records, Decisions of the owner, 2026-12-01, DisinfoDesk — System Audit 2026-12-01, F-24: thematic and temporal balance, Findings, Summary, Work packages
 
-### Community 135 - "Copilot Instructions for DisinfoDesk"
+### Community 135 - "ChatLiveOverlay.tsx"
 Cohesion: 0.25
-Nodes (8): Adding a New Page, Architecture Overview, Build & Test, Copilot Instructions for DisinfoDesk, Critical Boundaries (Non-Negotiable), File Organization (apps/web/), Graphify, Redux Persist Partitions
+Nodes (10): ChatLiveOverlay(), ChatLiveOverlayProps, CORE_STYLE, CoreDrawContext, CoreMode, drawReactiveFrame(), drawThinkingParticles(), drawWaveBars() (+2 more)
 
 ### Community 136 - "build"
 Cohesion: 0.25
@@ -825,17 +807,17 @@ Nodes (8): strategy, bundles, name, runner, target, include, fail-fast, matrix
 Cohesion: 0.22
 Nodes (9): BUNDLES, GH_TOKEN, REF_NAME, REF_TYPE, RUNNER_TEMP, TAG, TARGET, VERSION (+1 more)
 
-### Community 139 - "settingsSlice.ts"
-Cohesion: 0.10
-Nodes (33): SettingsContext, SettingsContextType, ToastContextType, AppearanceMessage, AppearancePreference, AppearanceSynchronizationOptions, ClearingFlag, Dispatch (+25 more)
+### Community 139 - "useAppearanceSynchronization.ts"
+Cohesion: 0.05
+Nodes (51): ToastContainer(), ToastItem(), ToastMessage, ToastProps, ToastType, CACHED_MODELS, LAST_SEEN_VERSION_KEY, LIFETIME_COST_KEY (+43 more)
 
 ### Community 140 - "Code of Conduct"
 Cohesion: 0.33
 Nodes (6): Attribution, Code of Conduct, Enforcement Guidelines, Project-Specific Notes, Reporting, Summary
 
 ### Community 141 - "uiSlice.ts"
-Cohesion: 0.13
-Nodes (7): initialState, selectChatState, uiSlice, UIState, ANALYSIS_RECORD, SATIRE_RECORD, Message
+Cohesion: 0.29
+Nodes (5): initialState, selectChatState, uiSlice, UIState, Message
 
 ### Community 142 - "Result: ✅ HIGHLY OPTIMIZED"
 Cohesion: 0.29
@@ -845,33 +827,33 @@ Nodes (7): 5. Performance analysis, Build performance, Code splitting (Vite + ma
 Cohesion: 0.29
 Nodes (7): 8. Error handling and resilience, Context provider guards, Error boundaries, Rate limiting, Redux error logger, Result: ✅ COMPREHENSIVE, Service-level retry
 
-### Community 144 - "protectedKey.test.ts"
-Cohesion: 0.16
-Nodes (6): KeyDatabase, iv, openTab(), race(), slot, store()
+### Community 144 - "HybridExecutionMode"
+Cohesion: 0.31
+Nodes (9): AIRequestConfig, ResolveExecutionPlanParams, ExecuteHybridPolicyOptions, EndpointLocality, ExtendedProviderId, HybridExecutionMode, buildTestRegistry(), registerTier() (+1 more)
 
 ### Community 145 - "jobs"
-Cohesion: 0.14
-Nodes (14): permissions, if, name, permissions, uses, e2e-main, tauri-smoke-main, permissions (+6 more)
+Cohesion: 0.12
+Nodes (19): if, name, permissions, uses, jobs, e2e-main, pages-retention, tauri-smoke-main (+11 more)
 
-### Community 146 - "migrate-use-translation.mjs"
-Cohesion: 0.29
-Nodes (4): COMPONENTS, NS, ROOT, walk()
+### Community 146 - "NeuralEngineConfig.tsx"
+Cohesion: 0.39
+Nodes (8): EffortPicker(), GenerationParameters(), HybridModeSelector(), LOCALITY_STYLES, NeuralEngineConfig(), OllamaEndpointPanel(), RangeSlider(), acceptsEffort()
 
 ### Community 147 - "Migration Guide"
 Cohesion: 0.33
 Nodes (5): Future Migrations, Migration Guide, Planned v5 Features, v3 → v4 Migration, Version Upgrade Path
 
 ### Community 148 - "HybridTaskId"
-Cohesion: 0.18
-Nodes (13): assertNotAborted(), buildAbstentionEnvelope(), buildOutcomeEnvelope(), DeterministicHeuristicRegistry, HeuristicRegistry, preflightHandler(), resolveHandler(), safeExecuteHandler() (+5 more)
+Cohesion: 0.26
+Nodes (5): DeterministicHeuristicRegistry, HeuristicRegistry, HeuristicTaskDefinition, HeuristicTier, HybridTaskId
 
 ### Community 149 - "seirRenderer.ts"
-Cohesion: 0.14
-Nodes (21): Agent, AgentState, AgentType, Dimensions, SimulationWorld, AGENT_RADIUS, drawAgent(), drawAgentAura() (+13 more)
+Cohesion: 0.13
+Nodes (22): Agent, AgentState, AgentType, Dimensions, SimulationWorld, AGENT_RADIUS, drawAgent(), drawAgentAura() (+14 more)
 
-### Community 150 - "Common Issues"
-Cohesion: 0.33
-Nodes (6): 1. **Quota Exceeded Error**, 2. **Slow Queries**, 3. **Cache Thrashing**, 4. **Decryption Failures**, Common Issues, Troubleshooting
+### Community 150 - "ChatMessageView.tsx"
+Cohesion: 0.36
+Nodes (7): BUBBLE_TONE, MessageMetaHeader(), MessageVerdictStamp(), StarterPrompt, TextMessageBubble(), TypewriterText, VERDICT_TONE
 
 ### Community 151 - "Result: ✅ MODULAR STRUCTURE"
 Cohesion: 0.33
@@ -893,9 +875,9 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 Cohesion: 0.33
 Nodes (6): name, outputs, runs-on, timeout-minutes, ci, pages-artifact
 
-### Community 156 - "ci-cd.yml"
-Cohesion: 0.14
-Nodes (13): concurrency, cancel-in-progress, group, if, name, needs, runs-on, timeout-minutes (+5 more)
+### Community 156 - "docker"
+Cohesion: 0.22
+Nodes (9): if, name, needs, permissions, runs-on, timeout-minutes, docker, attestations (+1 more)
 
 ### Community 157 - "docker-smoke"
 Cohesion: 0.33
@@ -903,11 +885,11 @@ Nodes (6): if, name, needs, runs-on, timeout-minutes, docker-smoke
 
 ### Community 158 - "SettingsContext.test.tsx"
 Cohesion: 0.10
-Nodes (15): confirm, db, deletion, persistor, reload, safeStorage, store, TestBroadcastChannel (+7 more)
+Nodes (19): AppearanceController(), useToast(), confirm, db, deletion, persistor, reload, safeStorage (+11 more)
 
-### Community 159 - "databaseService.ts"
-Cohesion: 0.17
-Nodes (12): QUOTA_WARNING_THRESHOLD, EMPTY_ROOT_SETTINGS_BASELINE, hasOwn(), JsonRecord, mergeChangedFields(), mergePersistedRootSettings(), ParsedRootSettings, parseJsonRecord() (+4 more)
+### Community 159 - "aiMocks.ts"
+Cohesion: 0.38
+Nodes (4): MOCK_ANALYSIS_JSON, MOCK_CHAT_BODY, MOCK_SATIRE_JSON, mockAiProviderRoutes()
 
 ### Community 160 - "codecov.yml"
 Cohesion: 0.12
@@ -922,8 +904,8 @@ Cohesion: 0.40
 Nodes (5): 11. Internationalization (i18n), Coverage, Language context, Result: ✅ FULLY BILINGUAL, Translation system
 
 ### Community 163 - "Result: ✅ BASICS IN PLACE"
-Cohesion: 0.40
-Nodes (5): 12. Testing and QA, E2E tests (Playwright), Manual test checklist (from the README), Result: ✅ BASICS IN PLACE, Unit tests (Vitest)
+Cohesion: 0.21
+Nodes (8): 12. Testing and QA, 14. Known limitations and to-dos, Acceptable limitations, E2E tests (Playwright), Manual test checklist (from the README), Recommended improvements (optional), Result: ✅ BASICS IN PLACE, Unit tests (Vitest)
 
 ### Community 164 - "Result: ✅ SOLID ARCHITECTURE"
 Cohesion: 0.40
@@ -934,28 +916,28 @@ Cohesion: 0.50
 Nodes (3): ImportMeta, ImportMetaEnv, *?worker
 
 ### Community 166 - "Content Schema — DisinfoDesk"
-Cohesion: 0.50
+Cohesion: 0.40
 Nodes (4): Content Schema — DisinfoDesk, Migration v4 → v5, Rules for sources (#368), Validation
 
-### Community 167 - "sourceAttribution.ts"
+### Community 167 - "Result: ✅ SECURE"
 Cohesion: 0.29
-Nodes (14): asList(), BUNDLED_CURATED_URLS, curatedFromStore(), normalizeEntry(), normalizeSources(), noticeSources(), readTitle(), RETRIEVED_OR_LEGACY (+6 more)
+Nodes (7): 4. Security audit (OWASP standard), API key security, CSP (Content Security Policy), HTTPS and secure context, Rate limiting, Result: ✅ SECURE, XSS protection
 
 ### Community 168 - "ViralAnalysis.test.tsx"
-Cohesion: 0.17
-Nodes (18): applyTool(), consumeFixedSteps(), createFixedClock(), createRng(), createWorld(), isWithinRadius(), measureWorld(), Point (+10 more)
+Cohesion: 0.16
+Nodes (14): applyTool(), consumeFixedSteps(), createFixedClock(), createRng(), createWorld(), isWithinRadius(), measureWorld(), resetFixedClock() (+6 more)
 
 ### Community 169 - "DisinfoDesk"
-Cohesion: 0.11
-Nodes (18): A tour of the console, AI providers, Contents, Data and privacy, Development, DisinfoDesk, Documentation, Evidence, uncertainty and fiction (+10 more)
+Cohesion: 0.14
+Nodes (14): A tour of the console, AI providers, Contents, Data and privacy, Development, DisinfoDesk, Documentation, Evidence, uncertainty and fiction (+6 more)
 
 ### Community 170 - "upgrade.spec.ts"
 Cohesion: 0.18
 Nodes (9): legacyV6Profile, appStateMarker(), belongsToPreviousBundle(), BlockedCrossOriginRequest, fulfillPreviousBundleRequest(), handleUpgradeRequest(), PreviousBundle, serveOldReleaseThenCandidate() (+1 more)
 
-### Community 171 - "Manual comments on the audit"
-Cohesion: 0.13
-Nodes (14): Asymmetry between Theory and Author/Media, Bilingual consistency, Content Audit — DisinfoDesk, Coverage per category, Cross-category coverage of `relatedIds`, Entries with a quality score below 5 (phase 2 backlog), Generated inventory tables, How to update (+6 more)
+### Community 171 - "getStaticTheories"
+Cohesion: 0.50
+Nodes (3): STALE_PATTERNS, text(), getStaticTheories()
 
 ### Community 172 - "runtime"
 Cohesion: 0.50
@@ -965,17 +947,17 @@ Nodes (4): devEngines, runtime, name, onFail
 Cohesion: 0.83
 Nodes (3): latest_state(), list(), pages-retention.sh script
 
-### Community 175 - "FactCheckWizard.test.tsx"
-Cohesion: 0.23
-Nodes (13): useWizardLogic(), mockSaveAnalysis, mockUseAnalyzeTheoryQuery, renderWizard(), clearFactCheckDraft(), FactCheckDraft, hasDraftContent(), isRecord() (+5 more)
+### Community 175 - "aiApi.test.ts"
+Cohesion: 0.50
+Nodes (4): { analyze, satire, image }, args, ask(), newStore()
 
 ### Community 176 - "check-docs.mjs"
 Cohesion: 0.18
 Nodes (19): assertionLimit(), checkForbiddenClaims(), checkLighthouseBudgets(), checkLocaleNamespaces(), checkPackagesAndWorkflows(), checkProviderParity(), checkPullRequestTemplate(), checkResourceBudgets() (+11 more)
 
 ### Community 177 - "factCheckReport.ts"
-Cohesion: 0.30
-Nodes (13): downloadFactCheckMarkdown(), downloadFactCheckReport(), downloadSafeJson(), escapeMarkdownText(), formatFactCheckMarkdown(), formatProvenanceFields(), formatReferenceLine(), formatSafeMarkdownUrl() (+5 more)
+Cohesion: 0.28
+Nodes (14): exportAnalysisJson(), downloadFactCheckMarkdown(), downloadFactCheckReport(), downloadSafeJson(), escapeMarkdownText(), formatFactCheckMarkdown(), formatProvenanceFields(), formatReferenceLine() (+6 more)
 
 ### Community 185 - "contrast.test.ts"
 Cohesion: 0.13
@@ -997,9 +979,9 @@ Nodes (18): bundleMediaFramework, bundle, active, category, icon, linux, longDes
 Cohesion: 0.17
 Nodes (11): Earlier integration evidence (historical), Executive Summary, Explicit `UNVERIFIED` / Owner-Reserved Items, Gates, Historical assessment details, Historical assessment — initial baseline, superseded 2026-12-03, Known limitations carried into the release, Release Checklist Evaluation (`docs/release_checklist.md`) (+3 more)
 
-### Community 190 - "overrides"
-Cohesion: 0.17
-Nodes (12): overrides, @babel/core@7, baseline-browser-mapping@2, brace-expansion@5, browserslist@4, cross-spawn@7, fflate@0.8, protobufjs@7 (+4 more)
+### Community 190 - "Primary Indexes"
+Cohesion: 0.40
+Nodes (5): **expiresAt** (TTL Index), Index Usage Tracking, Indexing Strategy, Primary Indexes, **timestamp_id** (Compound Index)
 
 ### Community 191 - "Cursor Cloud specific instructions"
 Cohesion: 0.15
@@ -1009,85 +991,57 @@ Nodes (12): Changelog, Creative identity (owner direction, 2026-12-02), Cursor C
 Cohesion: 0.22
 Nodes (9): cspPlugin(), Architecture (big picture), Entry & routing, Path alias, Service Worker / PWA, State management, Storage, Vendor chunking (+1 more)
 
-### Community 193 - "extract-locales.mjs"
-Cohesion: 0.22
-Nodes (4): @vitejs/plugin-react-swc@^4.3.3, @vitejs/plugin-react-swc, outDir, root
+### Community 193 - "9. Most urgent and most important measures"
+Cohesion: 0.40
+Nodes (5): 9. Most urgent and most important measures, P0 — immediately (today, cloud CI first), P1 — next 48 h, P2 — this week, P3 — nice to have
 
 ### Community 194 - "SystemDiagnostics.tsx"
 Cohesion: 0.29
 Nodes (5): Content, FILES, Licenses(), Fact(), SystemDiagnostics()
 
 ### Community 195 - "Creative Regression Audit — 2026-12-02"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (10): 1. Method and evidence, 2. Classification, 3. What stays removed, and why, 4.1 Design language first, 4.2 Welcome Agent Intro Console, 4.3 Order of the pull requests, 4. Restoration and advancement, 5. Acceptance (+2 more)
 
 ### Community 196 - "Changes"
 Cohesion: 0.20
 Nodes (9): Added, Changed, Changes, DisinfoDesk 2.1.0, Distribution, Fixed, Known limitations, Privacy and offline behavior (+1 more)
 
-### Community 198 - "Canonical Repository Facts"
-Cohesion: 0.22
-Nodes (9): AI Execution Policy, AI Providers, Canonical Repository Facts, Desktop Distribution, GitHub Workflows (`.github/workflows/`), Localization, Persistence Partitions (`apps/web/store/store.ts`), Runtime & Toolchain (+1 more)
+### Community 197 - "ErrorBoundary"
+Cohesion: 0.18
+Nodes (4): ErrorBoundary, createTestStore(), Wrapper(), 6. Review of testing, CI/CD and DevOps
 
-### Community 199 - "ModalChunkBoundary"
-Cohesion: 0.25
-Nodes (3): ModalChunkBoundary, Current-state reconciliation — 2026-12-04, Remediation Evidence Ledger (2026-12)
+### Community 198 - "Canonical Repository Facts"
+Cohesion: 0.08
+Nodes (21): 1. Pinned Discovery Baseline, 3. Architecture Decisions, 5. Execution boundaries in PR #453, ADR-0012: Local-First Hybrid Intelligence, Deterministic Task Registry & Shared Capability Contracts, AI Execution Policy, AI Providers, Canonical Repository Facts, Desktop Distribution (+13 more)
+
+### Community 199 - "Install, update and uninstall"
+Cohesion: 0.50
+Nodes (4): GHCR image, provenance and platform coverage, Install, update and uninstall, Stable desktop and web assets, Upgrade and rollback limits
 
 ### Community 200 - "update.spec.ts"
 Cohesion: 0.29
 Nodes (3): DIST, open(), TYPES
 
 ### Community 201 - "secureApiKeyService.ts"
-Cohesion: 0.12
-Nodes (15): ProtectedKey, decryptSecret(), encryptSecret(), KEY_RECORDS, readSecret(), SecretRecord, vault, wrappingKey (+7 more)
+Cohesion: 0.06
+Nodes (36): KeyDatabase, commit(), findMaterial(), importKey(), isCryptoKey(), isMaterial(), isSameKey(), isStale() (+28 more)
 
-### Community 202 - "upload_artifact"
-Cohesion: 0.29
-Nodes (7): upload_artifact, on, workflow_dispatch, default, description, type, inputs
+### Community 202 - "9. Routing and navigation"
+Cohesion: 0.67
+Nodes (3): 9. Routing and navigation, React Router v6 (hash router), Result: ✅ STABLE
 
 ### Community 203 - "world-dots.mjs"
 Cohesion: 0.33
 Nodes (6): count, insideRing(), land, onLand(), polygons, rows
 
-### Community 204 - "sphereRender.ts"
-Cohesion: 0.29
-Nodes (12): circle(), draw(), drawEntries(), drawHud(), drawLattice(), drawPulse(), LATTICE, onCircle() (+4 more)
-
-### Community 205 - "PULL_REQUEST_TEMPLATE.md"
-Cohesion: 0.18
-Nodes (9): Acceptance, Scope, and Risk, Checklist, Exact-Head Qualification, Related Issues, Review Disposition, Screenshots / Recordings, Summary, Tested (+1 more)
-
-### Community 206 - "allowBuilds"
-Cohesion: 0.33
-Nodes (6): allowBuilds, core-js, esbuild, @google/genai, protobufjs, @swc/core
-
-### Community 207 - "ADR-0012: Local-First Hybrid Intelligence, Deterministic Task Registry & Shared Capability Contracts"
-Cohesion: 0.40
-Nodes (4): 1. Pinned Discovery Baseline, 3. Architecture Decisions, 5. Execution boundaries in PR #453, ADR-0012: Local-First Hybrid Intelligence, Deterministic Task Registry & Shared Capability Contracts
-
 ### Community 208 - "4. Deep audit of security and privacy"
 Cohesion: 0.29
 Nodes (7): 4.1 [P0] The age gate and privacy consent are **not enforced**, 4.2 [P0] CSP `style-src 'unsafe-inline'`, 4.3 [P0] Gaps in AIDisclaimer, 4.4 [P2] Crypto: the AES-256-GCM implementation in `services/secureApiKeyService.ts`, 4.6 [P3] Model download of `@xenova/transformers`, 4.7 GitHub Actions, 4. Deep audit of security and privacy
 
-### Community 209 - "PageFrame"
-Cohesion: 0.47
-Nodes (8): CatalogEntry(), ForeignText(), Heading(), HomeLink(), InvalidLink(), SharedView(), PageFrame, resolveShared()
-
-### Community 210 - "17. Recommended maintenance"
-Cohesion: 0.50
-Nodes (4): 17. Recommended maintenance, As needed, Monthly, Quarterly
-
-### Community 211 - "App.tsx"
-Cohesion: 0.08
-Nodes (27): AuthorLibrary, DangerousNarratives, Dashboard, DatabaseManager, FactCheckWizard, MediaCulture, MediaDetail, MyAnalyses (+19 more)
-
-### Community 212 - "Performance Optimization"
-Cohesion: 0.33
-Nodes (6): 1. LRU Cache (Hot Data Optimization), 2. Batch Operations (Write Throughput Optimization), 3. Streaming Iterators (Memory Efficiency), 4. Compound Index Queries (Query Optimization), 5. Retry Logic (Reliability Optimization), Performance Optimization
-
-### Community 213 - "19. Conclusion"
-Cohesion: 0.67
-Nodes (3): 19. Conclusion, Overall score: ⭐⭐⭐⭐⭐ (5/5), Recommendation: ✅ PRODUCTION DEPLOYMENT APPROVED
+### Community 211 - "Dashboard.tsx"
+Cohesion: 0.20
+Nodes (20): countTiers(), globeEntries(), tierName(), CatalogTicker(), CommandDeck(), ConsolePanel(), ConsolePanelProps, Content() (+12 more)
 
 ### Community 215 - "desktop-theme.json"
 Cohesion: 0.33
@@ -1097,77 +1051,29 @@ Nodes (5): description, identifier, permissions, $schema, windows
 Cohesion: 0.50
 Nodes (4): EXPECTED_TYPES, hasWrongType(), Problems, watch()
 
-### Community 217 - "Monitoring & Diagnostics"
-Cohesion: 0.40
-Nodes (5): Debug Mode, Monitoring & Diagnostics, Performance Metrics, Quota Management, Storage Statistics
-
-### Community 218 - "EvidenceSummary.tsx"
-Cohesion: 0.60
-Nodes (5): Claims(), EvidenceSummary(), Origin(), retrievalText(), isOutdated()
-
-### Community 220 - "pages-retention"
-Cohesion: 0.33
-Nodes (6): pages-retention, name, needs, permissions, uses, deployments
-
-### Community 221 - "Best Practices"
-Cohesion: 0.50
-Nodes (4): Best Practices, Development, Production, Security
-
-### Community 222 - "Caching Strategy"
-Cohesion: 0.50
-Nodes (4): Cache Invalidation Triggers, Cache Warming, Caching Strategy, Multi-Level Caching
-
-### Community 223 - "TTL Management"
-Cohesion: 0.50
-Nodes (4): Cleanup Process, Custom TTL, Record Lifecycle, TTL Management
-
-### Community 224 - "Security & Encryption"
-Cohesion: 0.50
-Nodes (4): Encryption Performance, Encryption Pipeline, Key Management, Security & Encryption
-
-### Community 225 - "on"
-Cohesion: 0.33
-Nodes (6): on, pull_request, push, workflow_dispatch, branches, branches
-
-### Community 226 - "Performance Benchmarks"
-Cohesion: 0.67
-Nodes (3): Memory Usage, Performance Benchmarks, Storage Efficiency
-
 ### Community 231 - "Evidence and editorial method"
 Cohesion: 0.67
 Nodes (3): Corrections and citations, Evidence and editorial method, What the app presents
 
-### Community 232 - "14. Known limitations and to-dos"
-Cohesion: 0.67
-Nodes (3): 14. Known limitations and to-dos, Acceptable limitations, Recommended improvements (optional)
-
 ## Knowledge Gaps
-- **24 isolated node(s):** `{
-  useAnalyzeTheoryQuery,
-  useGenerateImageMutation,
-  useGenerateSatireMutation,
-}`, `disinfodesk`, `bash`, `ESOTERIC`, `GEOPOLITICS` (+19 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1742 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **24 isolated node(s):** `bash`, `bash`, `LOW`, `MEDIUM`, `HIGH` (+19 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1757 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `globeRender.ts`, `OnboardingTour.tsx`, `StatusStrip.tsx`, `sourceAttribution.ts`, `theoryCatalog.ts`, `package.json`, `aiOrchestrationService.ts`, `shareSchema.ts`, `aiProviderService.ts`, `catalog.ts`, `uiSlice.ts`, `AuthorDetail.test.tsx`, `MyAnalyses.tsx`, `protectedKey.test.ts`, `settingsSlice.ts`, `chromeBuiltInService.ts`, `seirRenderer.ts`, `aiValidationSchemas.ts`, `DatabaseManager.tsx`, `MediaDetail.tsx`, `cryptoGuard.ts`, `enriched.ts`, `SettingsContext.test.tsx`, `realIndexedDb.test.ts`, `databaseService.ts`, `ModelPicker.tsx`, `geminiService.ts`, `sourceAttribution.ts`, `ViralAnalysis.test.tsx`, `vite.config.ts`, `store.ts`, `Layout.test.tsx`, `FactCheckWizard.test.tsx`, `translate`, `factCheckReport.ts`, `init.ts`, `system.ts`, `SettingsPage.test.tsx`, `DisinfoDesk — Documentation index`, `contrast.test.ts`, `satireSlice.ts`, `getStaticTheories`, `ref_node_fs`, `extract-locales.mjs`, `SystemDiagnostics.tsx`, `localRetrieval.ts`, `theoriesSlice.ts`, `secureApiKeyService.ts`, `App.tsx`, `aiCostService.ts`, `App.tsx`, `uiSlice.test.ts`, `hybrid/types.ts`, `OnboardingTour.test.tsx`, `TheoryList.tsx`, `helpers.test.ts`, `evidenceHeuristics.ts`, `AppUpdate`, `TheoryAnalysis.tsx`, `Theory`, `DangerousNarratives.test.tsx`, `Dashboard.test.tsx`, `MobileBars.tsx`, `localData.test.ts`, `DebunkChat.test.tsx`, `vendorChunks.ts`, `offlineAssistant.ts`?**
-  _High betweenness centrality (0.206) - this node is a cross-community bridge._
-- **What connects `{
-  useAnalyzeTheoryQuery,
-  useGenerateImageMutation,
-  useGenerateSatireMutation,
-}`, `disinfodesk`, `bash` to the rest of the system?**
+- **Why does `vitest` connect `vitest` to `globeRender.ts`, `BootConsole.tsx`, `changelog.test.ts`, `sourceAttribution.ts`, `DangerousNarratives.tsx`, `web/types.ts`, `geminiService.ts`, `shareSchema.ts`, `package.json`, `aiProviderService.ts`, `chatRoutingService.ts`, `useAppearanceSynchronization.ts`, `AuthorDetail.test.tsx`, `MyAnalyses.tsx`, `HybridExecutionMode`, `chromeBuiltInService.ts`, `seirRenderer.ts`, `aiValidationSchemas.ts`, `DatabaseManager.tsx`, `Button`, `cryptoGuard.ts`, `SettingsContext.test.tsx`, `DatabaseService`, `aiModels.ts`, `prompts.ts`, `ViralAnalysis.test.tsx`, `databaseService.ts`, `aiOrchestrationService.ts`, `vite.config.ts`, `getStaticTheories`, `pwa.test.ts`, `store.ts`, `aiApi.test.ts`, `translate`, `factCheckReport.ts`, `init.ts`, `system.ts`, `ModelPicker.tsx`, `contrast.test.ts`, `useReducedMotion`, `Card`, `ref_node_fs`, `SystemDiagnostics.tsx`, `Help.tsx`, `ErrorBoundary`, `settingsSlice.ts`, `secureApiKeyService.ts`, `security.ts`, `App.tsx`, `useAppSelector`, `aiCostService.ts`, `databaseServiceCore.ts`, `uiSlice.test.ts`, `Dashboard.tsx`, `SatireGenerator.tsx`, `OnboardingTour.tsx`, `TheoryList.tsx`, `AIProvider`, `@testing-library/react`, `helpers.test.ts`, `FactCheckWizard.tsx`, `evidenceHeuristics.ts`, `settingsV4.ts`, `AppUpdate`, `TheoryAnalysis.tsx`, `Theory`, `Dashboard.test.tsx`, `Layout.test.tsx`, `TheoryDetail.test.tsx`, `vendorChunks.ts`, `react`?**
+  _High betweenness centrality (0.193) - this node is a cross-community bridge._
+- **What connects `bash`, `bash`, `LOW` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `useCollectionRestoration.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.0960960960960961 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `useCollectionRestoration.ts`, `SimulationStage.tsx`, `cn`, `BootConsole.tsx`, `package.json`, `DangerousNarratives.tsx`, `ChatLiveOverlay.tsx`, `shareSchema.ts`, `useAppearanceSynchronization.ts`, `MyAnalyses.tsx`, `DebunkChat.tsx`, `EarthGlobe.tsx`, `chromeBuiltInService.ts`, `NeuralEngineConfig.tsx`, `ChatMessageView.tsx`, `DatabaseManager.tsx`, `Button`, `MediaCulture.tsx`, `SettingsContext.test.tsx`, `aiModels.ts`, `dependencies`, `aiOrchestrationService.ts`, `SettingsPage.tsx`, `sphereRender.ts`, `ModelPicker.tsx`, `satireSlice.ts`, `useReducedMotion`, `Card`, `SystemDiagnostics.tsx`, `Help.tsx`, `Layout.tsx`, `TheoryEditor.tsx`, `ErrorBoundary`, `App.tsx`, `useAppSelector`, `Dashboard.tsx`, `SatireGenerator.tsx`, `OnboardingTour.tsx`, `TheoryList.tsx`, `@testing-library/react`, `FactCheckWizard.tsx`, `OmniSearch.tsx`, `TheoryAnalysis.tsx`, `Theory`, `Layout.test.tsx`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Should `globeRender.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.1349206349206349 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `cn`, `OnboardingTour.tsx`, `StatusStrip.tsx`, `package.json`, `DangerousNarratives.tsx`, `settingsSlice.ts`, `MyAnalyses.tsx`, `DebunkChat.tsx`, `EarthGlobe.tsx`, `DatabaseManager.tsx`, `MediaDetail.tsx`, `MediaCulture.tsx`, `SettingsContext.test.tsx`, `executionPlan.ts`, `ModelPicker.tsx`, `ViralAnalysis.test.tsx`, `dependencies`, `aiOrchestrationService.ts`, `Layout.test.tsx`, `sphereRender.ts`, `translate`, `SettingsPage.test.tsx`, `Common.tsx`, `SystemDiagnostics.tsx`, `Help.tsx`, `Layout.tsx`, `TheoryEditor.tsx`, `App.tsx`, `useAppSelector`, `PageFrame`, `App.tsx`, `satireSlice.ts`, `OnboardingTour.test.tsx`, `EvidenceSummary.tsx`, `AIProvider`, `vitest`, `TheoryList.tsx`, `FactCheckWizard.tsx`, `Help.tsx`, `AppUpdate`, `OmniSearch.tsx`, `TheoryAnalysis.tsx`, `Dashboard.test.tsx`, `MobileBars.tsx`, `DebunkChat.test.tsx`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `jobs` connect `jobs` to `deploy`, `major_upgrade_prep_2026-05.md`, `ci`, `docker`, `docker-smoke`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.07337526205450734 - nodes in this community are weakly interconnected._
-- **Why does `jobs` connect `ci-cd.yml` to `deploy`, `jobs`, `ci`, `pages-retention`, `docker-smoke`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
-- **Should `sourceAttribution.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12615384615384614 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07764705882352942 - nodes in this community are weakly interconnected._

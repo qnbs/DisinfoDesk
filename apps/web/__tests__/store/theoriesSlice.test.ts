@@ -5,6 +5,7 @@ import theoriesReducer, {
   toggleDanger,
   setTag,
   setSort,
+  restoreFilterState,
   toggleFavorite,
   resetFilters,
   addTheory,
@@ -96,6 +97,23 @@ describe('theoriesSlice', () => {
     it('setSort changes sort option', () => {
       const state = getInitialState();
       const next = theoriesReducer(state, setSort('TITLE_ASC'));
+      expect(next.sortOption).toBe('TITLE_ASC');
+    });
+
+    it('restores all collection filters together', () => {
+      const state = getInitialState();
+      const next = theoriesReducer(state, restoreFilterState({
+        filterSearch: 'archive query',
+        filterCategories: ['Science'],
+        filterDanger: ['High'],
+        filterTag: 'history',
+        sortOption: 'TITLE_ASC',
+      }));
+
+      expect(next.filterSearch).toBe('archive query');
+      expect(next.filterCategories).toEqual(['Science']);
+      expect(next.filterDanger).toEqual(['High']);
+      expect(next.filterTag).toBe('history');
       expect(next.sortOption).toBe('TITLE_ASC');
     });
 

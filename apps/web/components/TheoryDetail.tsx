@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
@@ -14,13 +14,21 @@ import { TheoryImage } from './TheoryImage';
 import { TheoryReferences } from './theory/TheoryReferences';
 import { Button, PageFrame, PageHeader } from './ui/Common';
 import { useAskInChat } from './useAskInChat';
+import { getCollectionReturnLocation } from '../hooks/useCollectionRestoration';
 
 const BackLink: React.FC = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const returnLocation = getCollectionReturnLocation(location.state);
+  const onBack = () => {
+    if (returnLocation?.route === 'archive') navigate(-1);
+    else navigate('/archive', { replace: true });
+  };
   return (
-    <Link to="/archive" className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white">
+    <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white">
       <ArrowLeft size={16} aria-hidden="true" /> {t('detail.back')}
-    </Link>
+    </button>
   );
 };
 

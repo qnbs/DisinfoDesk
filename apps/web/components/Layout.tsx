@@ -228,6 +228,7 @@ export const Layout: React.FC = () => {
         <OfflineNotice />
         <div
           ref={page}
+          id="route-scroll-container"
           className={cn(
             'custom-scrollbar flex-1 overscroll-contain pb-[calc(3.75rem+1px+env(safe-area-inset-bottom))] md:pb-0',
             menu.isOpen ? 'overflow-hidden md:overflow-y-auto' : 'overflow-y-auto',

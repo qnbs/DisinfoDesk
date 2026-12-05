@@ -15,10 +15,9 @@ import { useAppSelector } from '../store/hooks';
 import { selectAllAuthors } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
 import { pickLocalized } from '../utils/localizedContent';
+import { useAuthorCollectionViewState } from '../hooks/useCollectionViewState';
 
 // --- Types & Constants ---
-
-type ViewMode = 'GRID' | 'LIST' | 'NETWORK';
 type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 
 // --- 0. Advanced UI Components ---
@@ -69,6 +68,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
     return (
         <div
             ref={cardRef}
+            data-navigation-anchor={author.id}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             className="group relative block h-auto min-h-[380px] md:h-[420px] w-full rounded-xl bg-slate-900 border border-slate-800 text-left cursor-pointer overflow-hidden transition-all duration-300 ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform"
@@ -76,6 +76,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
         >
             <button
                 type="button"
+                data-navigation-focus-key={`author:${author.id}`}
                 onClick={onClick}
                 className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
             >
@@ -280,7 +281,7 @@ const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void
     }, [authors, onSelect, isVisible]);
 
     return (
-        <div ref={containerRef} className="w-full h-[350px] md:h-[600px] bg-slate-950 rounded-xl border border-slate-800 relative overflow-hidden shadow-inner group">
+        <div ref={containerRef} data-navigation-anchor="authors-network" className="w-full h-[350px] md:h-[600px] bg-slate-950 rounded-xl border border-slate-800 relative overflow-hidden shadow-inner group">
             <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none"></div>
             <canvas ref={canvasRef} className="block w-full h-full cursor-crosshair relative z-10" role="img" aria-label={t('authors.graphLabel')} />
             <div className="absolute bottom-4 left-4 p-3 bg-slate-900/80 backdrop-blur rounded border border-slate-700 text-[10px] font-mono text-slate-400 pointer-events-none z-20">
@@ -298,13 +299,23 @@ const useAuthorLibraryLogic = () => {
   const { t } = useTranslation();
     const navigate = useNavigate();
     const authors = useAppSelector((state: RootState) => selectAllAuthors(state));
-    const [searchTerm, setSearchTerm] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [viewMode, setViewMode] = useState<ViewMode>('GRID');
-    const [activeCategory, setActiveCategory] = useState<CategoryKey>('ALL');
-    const [visibleCount, setVisibleCount] = useState(12);
+  const {
+      searchTerm,
+      setSearchTerm,
+      viewMode,
+      setViewMode,
+      activeCategory,
+      setActiveCategory,
+      visibleCount,
+      setVisibleCount,
+      collection,
+  } = useAuthorCollectionViewState(authors.length);
+  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
 
-    const onNavigateToDetail = (id: string) => navigate(`/authors/${id}`);
+    const onNavigateToDetail = (id: string) => {
+        collection.capture();
+        navigate(`/authors/${id}`, { state: collection.returnState });
+    };
 
     // Dynamic Category Config using translations
     const categoryConfig = useMemo(() => ({
@@ -320,10 +331,14 @@ const useAuthorLibraryLogic = () => {
         return () => clearTimeout(handler);
     }, [searchTerm]);
 
+    const filterSignature = `${debouncedSearch}\u0000${activeCategory}`;
+    const previousFilterSignature = useRef(filterSignature);
     useEffect(() => {
+        if (previousFilterSignature.current === filterSignature) return;
+        previousFilterSignature.current = filterSignature;
         const timer = window.setTimeout(() => setVisibleCount(12), 0);
         return () => window.clearTimeout(timer);
-    }, [debouncedSearch, activeCategory]);
+    }, [filterSignature, setVisibleCount]);
 
     const allFocusAreas = useMemo(() => {
         const areas = new Set<string>();
@@ -361,7 +376,10 @@ const useAuthorLibraryLogic = () => {
         displayAuthors, filteredAuthors, hasMore: visibleCount < filteredAuthors.length,
         handleLoadMore: () => setVisibleCount(p => p + 12),
         allFocusAreas, onNavigateToDetail,
-        handleTagClick: (tag: string) => { setSearchTerm(tag); window.scrollTo({top:0, behavior:'smooth'}); },
+        handleTagClick: (tag: string) => {
+            setSearchTerm(tag);
+            document.getElementById('route-scroll-container')?.scrollTo({ top: 0, behavior: 'smooth' });
+        },
         featuredAuthor,
         categoryConfig
     };
@@ -405,6 +423,7 @@ const LibraryHeader: React.FC = React.memo(() => {
                         type="text" 
                         placeholder={t('authors.searchPlaceholder')}
                         value={searchTerm}
+                        data-navigation-focus-key="authors:search"
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
                     />
@@ -447,9 +466,10 @@ const LibraryContent: React.FC = () => {
         <div className="animate-fade-in pb-12">
             {/* Conditional Spotlight */}
             {viewMode !== 'NETWORK' && activeCategory === 'ALL' && !searchTerm && (
-                <article className="relative w-full rounded-2xl overflow-hidden mb-12 border border-slate-800 shadow-2xl group animate-fade-in bg-slate-950">
+                <article data-navigation-anchor={featuredAuthor.id} className="relative w-full rounded-2xl overflow-hidden mb-12 border border-slate-800 shadow-2xl group animate-fade-in bg-slate-950">
                     <button
                         type="button"
+                        data-navigation-focus-key={`author:${featuredAuthor.id}`}
                         onClick={() => onNavigateToDetail(featuredAuthor.id)}
                         className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
                     >
@@ -476,10 +496,12 @@ const LibraryContent: React.FC = () => {
                             : (
                                 <div
                                     key={author.id} 
+                                    data-navigation-anchor={author.id}
                                     className="group relative flex w-full items-center gap-4 rounded-lg border border-slate-800 bg-slate-900/30 p-4 transition-all hover:bg-slate-800 hover:border-slate-600 active:scale-[0.99]"
                                 >
                                     <button
                                         type="button"
+                                        data-navigation-focus-key={`author:${author.id}`}
                                         onClick={() => onNavigateToDetail(author.id)}
                                         className="absolute inset-0 z-10 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
                                     >

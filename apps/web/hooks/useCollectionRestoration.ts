@@ -1,0 +1,318 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import type { SortOption } from '../types';
+
+export type CollectionRoute = 'archive' | 'authors';
+export type ArchiveViewMode = 'GRID' | 'LIST' | 'COMPACT';
+export type AuthorViewMode = 'GRID' | 'LIST' | 'NETWORK';
+export type AuthorCategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
+
+export interface ArchiveCollectionState {
+  isFilterOpen: boolean;
+  viewMode: ArchiveViewMode;
+  visibleCount: number;
+  localSearch: string;
+  filterSearch: string;
+  filterCategories: string[];
+  filterDanger: string[];
+  filterTag: string | null;
+  sortOption: SortOption;
+}
+
+export interface AuthorCollectionState {
+  searchTerm: string;
+  viewMode: AuthorViewMode;
+  activeCategory: AuthorCategoryKey;
+  visibleCount: number;
+}
+
+interface CollectionPosition {
+  scrollTop: number;
+  anchorId: string | null;
+  anchorOffset: number | null;
+  focusKey: string | null;
+}
+
+interface CollectionSnapshotBase extends CollectionPosition {
+  entryKey: string;
+  identity: string;
+}
+
+export type CollectionSnapshot =
+  | (CollectionSnapshotBase & { route: 'archive'; state: ArchiveCollectionState })
+  | (CollectionSnapshotBase & { route: 'authors'; state: AuthorCollectionState });
+
+type CollectionRegistration =
+  | { route: 'archive'; state: ArchiveCollectionState; ready: boolean }
+  | { route: 'authors'; state: AuthorCollectionState; ready: boolean };
+
+export interface CollectionReturnLocation {
+  route: CollectionRoute;
+  entryKey: string;
+  identity: string;
+}
+
+export interface CollectionReturnState {
+  disinfoDeskCollectionReturn: CollectionReturnLocation;
+}
+
+const MAX_SNAPSHOTS = 16;
+const snapshots = new Map<string, CollectionSnapshot>();
+
+export function getCollectionSnapshot(
+  route: CollectionRoute,
+  entryKey: string,
+  identity: string,
+): CollectionSnapshot | undefined {
+  const snapshot = snapshots.get(entryKey);
+  return snapshot?.route === route && snapshot.identity === identity ? snapshot : undefined;
+}
+
+export function createCollectionReturnState(
+  route: CollectionRoute,
+  entryKey: string,
+  identity: string,
+): CollectionReturnState {
+  return { disinfoDeskCollectionReturn: { route, entryKey, identity } };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object';
+}
+
+function isCollectionRoute(value: unknown): value is CollectionRoute {
+  return value === 'archive' || value === 'authors';
+}
+
+export function getCollectionReturnLocation(state: unknown): CollectionReturnLocation | undefined {
+  if (!isRecord(state)) return undefined;
+  const value = state.disinfoDeskCollectionReturn;
+  if (!isRecord(value) || !isCollectionRoute(value.route)) return undefined;
+  if (typeof value.entryKey !== 'string' || typeof value.identity !== 'string') return undefined;
+  return { route: value.route, entryKey: value.entryKey, identity: value.identity };
+}
+
+function getRouteScrollContainer(): HTMLElement | null {
+  return document.getElementById('route-scroll-container');
+}
+
+function layoutTop(element: HTMLElement): number {
+  let top = 0;
+  let current: HTMLElement | null = element;
+  while (current) {
+    top += current.offsetTop;
+    const offsetParent: Element | null = current.offsetParent;
+    current = offsetParent instanceof HTMLElement ? offsetParent : null;
+  }
+  return top;
+}
+
+function capturePosition(container: HTMLElement): CollectionPosition {
+  const anchor = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-anchor]')).find((item) => {
+    const top = layoutTop(item) - layoutTop(container) - container.clientTop;
+    return top + item.offsetHeight > container.scrollTop && top < container.scrollTop + container.clientHeight;
+  });
+  const activeElement = document.activeElement;
+
+  return {
+    scrollTop: container.scrollTop,
+    anchorId: anchor?.dataset.navigationAnchor ?? null,
+    anchorOffset: anchor
+      ? layoutTop(anchor) - layoutTop(container) - container.clientTop - container.scrollTop
+      : null,
+    focusKey: activeElement instanceof HTMLElement && container.contains(activeElement)
+      ? activeElement.dataset.navigationFocusKey ?? null
+      : null,
+  };
+}
+
+function saveSnapshot(snapshot: CollectionSnapshot): void {
+  snapshots.delete(snapshot.entryKey);
+  snapshots.set(snapshot.entryKey, snapshot);
+  while (snapshots.size > MAX_SNAPSHOTS) {
+    const oldest = snapshots.keys().next();
+    if (oldest.done) break;
+    snapshots.delete(oldest.value);
+  }
+}
+
+function saveRegistrationSnapshot(
+  registration: CollectionRegistration,
+  entryKey: string,
+  identity: string,
+  position: CollectionPosition,
+): void {
+  if (registration.route === 'archive') {
+    saveSnapshot({ route: 'archive', entryKey, identity, state: registration.state, ...position });
+  } else {
+    saveSnapshot({ route: 'authors', entryKey, identity, state: registration.state, ...position });
+  }
+}
+
+function restorePosition(container: HTMLElement, snapshot: CollectionSnapshot): void {
+  let scrollTop = snapshot.scrollTop;
+  if (snapshot.anchorId && snapshot.anchorOffset !== null) {
+    const anchor = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-anchor]'))
+      .find((item) => item.dataset.navigationAnchor === snapshot.anchorId);
+    if (anchor) {
+      scrollTop = layoutTop(anchor) - layoutTop(container) - container.clientTop - snapshot.anchorOffset;
+    }
+  }
+  container.scrollTop = Math.max(0, scrollTop);
+
+  if (snapshot.focusKey) {
+    const target = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-focus-key]'))
+      .find((item) => item.dataset.navigationFocusKey === snapshot.focusKey);
+    target?.focus({ preventScroll: true });
+  }
+}
+
+interface CaptureGuard {
+  leavingEntry: boolean;
+  navigationType: ReturnType<typeof useNavigationType>;
+  snapshot: CollectionSnapshot | undefined;
+  restoredEntry: string | null;
+  entryToken: string;
+}
+
+function shouldSkipCapture({
+  leavingEntry,
+  navigationType,
+  snapshot,
+  restoredEntry,
+  entryToken,
+}: CaptureGuard): boolean {
+  return leavingEntry || (navigationType === 'POP' && snapshot !== undefined && restoredEntry !== entryToken);
+}
+
+interface CollectionCaptureOptions {
+  registration: CollectionRegistration;
+  entryKey: string;
+  identity: string;
+  navigationType: ReturnType<typeof useNavigationType>;
+  snapshot: CollectionSnapshot | undefined;
+  entryToken: string;
+  restoredEntry: string | null;
+}
+
+function useCollectionCapture({
+  registration,
+  entryKey,
+  identity,
+  navigationType,
+  snapshot,
+  entryToken,
+  restoredEntry,
+}: CollectionCaptureOptions) {
+  const registrationRef = useRef(registration);
+  const leavingEntry = useRef(false);
+  useLayoutEffect(() => {
+    registrationRef.current = registration;
+  }, [registration]);
+
+  const capture = useCallback(() => {
+    if (shouldSkipCapture({
+      leavingEntry: leavingEntry.current,
+      navigationType,
+      snapshot,
+      restoredEntry,
+      entryToken,
+    })) return;
+    const container = getRouteScrollContainer();
+    if (!container) return;
+    saveRegistrationSnapshot(registrationRef.current, entryKey, identity, capturePosition(container));
+  }, [entryKey, entryToken, identity, navigationType, restoredEntry, snapshot]);
+
+  const captureForNavigation = useCallback(() => {
+    capture();
+    leavingEntry.current = true;
+  }, [capture]);
+
+  useLayoutEffect(() => {
+    const container = getRouteScrollContainer();
+    if (!container) return;
+
+    container.addEventListener('scroll', capture, { passive: true });
+    capture();
+    return () => {
+      container.removeEventListener('scroll', capture);
+    };
+  }, [capture]);
+
+  useEffect(() => {
+    capture();
+  }, [capture, registration.state]);
+
+  return { capture, captureForNavigation };
+}
+
+interface PositionRestorationOptions {
+  navigationType: ReturnType<typeof useNavigationType>;
+  snapshot: CollectionSnapshot | undefined;
+  ready: boolean;
+  entryToken: string;
+  restoredEntry: string | null;
+  restore: () => void;
+}
+
+type PositionRestorationGuard = Omit<PositionRestorationOptions, 'restore'>;
+
+function canRestorePosition({
+  navigationType,
+  snapshot,
+  ready,
+  entryToken,
+  restoredEntry,
+}: PositionRestorationGuard): boolean {
+  return navigationType === 'POP' && snapshot !== undefined && ready && restoredEntry !== entryToken;
+}
+
+function useCollectionPositionRestoration(options: PositionRestorationOptions): void {
+  const { entryToken, navigationType, ready, restore, snapshot, restoredEntry } = options;
+  useLayoutEffect(() => {
+    if (!canRestorePosition({ entryToken, navigationType, ready, snapshot, restoredEntry })) return;
+    const frame = window.requestAnimationFrame(restore);
+    return () => window.cancelAnimationFrame(frame);
+  }, [entryToken, navigationType, ready, restoredEntry, restore, snapshot]);
+}
+
+export function useCollectionRestoration(registration: CollectionRegistration) {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const identity = `${location.pathname}${location.search}`;
+  const entryToken = `${registration.route}:${location.key}:${identity}`;
+  const snapshot = navigationType === 'POP'
+    ? getCollectionSnapshot(registration.route, location.key, identity)
+    : undefined;
+  const [restoredEntry, setRestoredEntry] = useState<string | null>(null);
+  const { captureForNavigation } = useCollectionCapture({
+    registration,
+    entryKey: location.key,
+    identity,
+    navigationType,
+    snapshot,
+    entryToken,
+    restoredEntry,
+  });
+  const restore = useCallback(() => {
+    const container = getRouteScrollContainer();
+    if (!container || !snapshot) return;
+    setRestoredEntry(entryToken);
+    restorePosition(container, snapshot);
+  }, [entryToken, setRestoredEntry, snapshot]);
+  useCollectionPositionRestoration({
+    navigationType,
+    snapshot,
+    ready: registration.ready,
+    entryToken,
+    restoredEntry,
+    restore,
+  });
+
+  const returnState = useMemo(
+    () => createCollectionReturnState(registration.route, location.key, identity),
+    [identity, location.key, registration.route],
+  );
+
+  return { capture: captureForNavigation, returnState };
+}

@@ -12,10 +12,11 @@ import {
 import {
   ArrowLeft, User, Book, Globe, Search, Link2
 } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
 import { selectAuthorById } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
+import { getCollectionReturnLocation } from '../hooks/useCollectionRestoration';
 
 // --- 1. Logic Hook ---
 
@@ -23,12 +24,17 @@ const useAuthorDetailLogic = () => {
     const { language } = useLanguage();
   const { t } = useTranslation();
     const navigate = useNavigate();
+  const location = useLocation();
     const { authorId } = useParams<{ authorId: string }>();
+  const returnLocation = getCollectionReturnLocation(location.state);
     
     // UI State
     const author = useAppSelector((state: RootState) => selectAuthorById(state, authorId || ''));
 
-    const onBack = () => navigate('/authors');
+    const onBack = () => {
+        if (returnLocation?.route === 'authors') navigate(-1);
+        else navigate('/authors', { replace: true });
+    };
     const onSearchRelated = () => navigate('/archive');
 
     return { t, language, author, onBack, onSearchRelated };

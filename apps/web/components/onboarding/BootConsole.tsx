@@ -8,7 +8,7 @@ import { useReducedMotion } from '../ui/useReducedMotion';
 import { type BootLine, type BootState, bootLines, readEnvironment } from './bootLines';
 
 /** Time between two lines, and the pause before the briefing begins. */
-const LINE_MS = 380;
+const LINE_MS = 250;
 const PAUSE_MS = 900;
 
 /** The real time at which a line appeared, as the console of earlier versions showed it. */
@@ -114,7 +114,7 @@ export const BootConsole: React.FC<BootConsoleProps> = ({ onDone }) => {
       aria-modal="true"
       aria-labelledby="boot-title"
       onKeyDown={(event) => event.key === 'Escape' && onDone()}
-      className="relative flex max-h-full w-full max-w-2xl animate-fade-in-up flex-col"
+      className="relative flex h-[32rem] max-h-full w-full max-w-2xl animate-fade-in-up flex-col"
     >
       <div aria-hidden="true" className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-accent-cyan/25 to-accent-purple/25 opacity-60 blur-2xl" />
       {/* The lines scroll on short screens, so that the button below stays within reach. */}

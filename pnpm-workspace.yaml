@@ -48,6 +48,7 @@ overrides:
   "browserslist@4": "^4.28.7"
   "cross-spawn@7": "^7.1.0"
   "fflate@0.8": "^0.8.3"
+  "minimatch@11": "^11.0.10"
   "protobufjs@7": "^7.6.5"
   "source-map-js@1": "^1.2.2"
   "undici@7": "^7.30.1"

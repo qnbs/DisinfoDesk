@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-This is a **pnpm workspace monorepo** (Node `^22.22.2 || ^24.15.0 || >=26.0.0`, `.node-version` 24, pnpm 11). The application source lives in `apps/web/`. **Authoritative inventory:** [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) (checked by `scripts/ci/check-docs.mjs`).
+This is a **pnpm workspace monorepo** (Node `^22.22.2 || ^24.15.0 || >=26.0.0`, `.node-version` 26, pnpm 11). The application source lives in `apps/web/`. **Authoritative inventory:** [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) (checked by `scripts/ci/check-docs.mjs`).
 
 ```
 apps/web/           # The React 19 PWA — components/, services/, store/, utils/, hooks/, data/, types/, e2e/, __tests__/

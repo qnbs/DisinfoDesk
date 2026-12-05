@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { dismissOnboarding } from './onboarding';
 import { mockAiProviderRoutes } from './aiMocks';
+import { waitForVisualReadiness } from './visualReadiness';
 
 test('Dark, Light, and System apply immediately and the selected preference survives reload', async ({ page }) => {
   await mockAiProviderRoutes(page);
@@ -24,6 +25,7 @@ test('Dark, Light, and System apply immediately and the selected preference surv
   const terminalMessage = page.locator('.appearance-dark-island .text-slate-300').first();
   await expect(terminalMessage).toBeVisible();
   await expect(terminalMessage).toHaveCSS('color', 'rgb(203, 213, 225)');
+  await waitForVisualReadiness(page);
   const lightAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(lightAudit.violations.map(({ id }) => id)).toEqual([]);
 
@@ -40,6 +42,7 @@ test('Dark, Light, and System apply immediately and the selected preference surv
   await expect(preference('system')).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-appearance', 'dark');
 
+  await waitForVisualReadiness(page);
   const darkAudit = await new AxeBuilder({ page }).include('#main-content').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(darkAudit.violations.map(({ id }) => id)).toEqual([]);
 });
@@ -63,4 +66,41 @@ test('Light appearance preserves dark-console and image-overlay foreground contr
   await expect(favorite).toHaveClass(/appearance-dark-island/);
   await expect(favorite).toHaveCSS('color', 'rgb(226, 232, 240)');
   await expect(favorite).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.8)');
+
+  await page.goto('./#/editor');
+  const primaryButton = page.locator('button.appearance-primary-control').first();
+  await expect(primaryButton).toBeEnabled();
+  const measureContrast = () => primaryButton.evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas is required to measure computed colors in sRGB');
+    const linear = (value: number) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    const luminance = (value: string) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = [...context.getImageData(0, 0, 1, 1).data].map((channel) => linear(channel / 255));
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const foreground = styles.color;
+    const background = styles.backgroundColor;
+    const first = luminance(foreground);
+    const second = luminance(background);
+    return {
+      foreground,
+      background,
+      ratio: (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05),
+    };
+  });
+  await waitForVisualReadiness(page);
+  const resting = await measureContrast();
+  expect(resting.ratio, `${resting.foreground} on ${resting.background}`).toBeGreaterThanOrEqual(4.5);
+
+  await primaryButton.hover();
+  await waitForVisualReadiness(page);
+  const hovered = await measureContrast();
+  expect(hovered.background).not.toBe(resting.background);
+  expect(hovered.ratio, `${hovered.foreground} on ${hovered.background}`).toBeGreaterThanOrEqual(4.5);
 });

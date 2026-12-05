@@ -8,7 +8,47 @@ const sources = import.meta.glob('../../{components,contexts}/**/*.tsx', { query
 
 const theme = readFileSync(resolve(__dirname, '../../../../packages/ui/src/theme.css'), 'utf8');
 const appStyles = readFileSync(resolve(__dirname, '../../styles.css'), 'utf8');
-const ACCENTS = Object.fromEntries([...theme.matchAll(/--color-(accent-[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex]));
+const BASE_THEME = theme.match(/@theme\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
+const DARK_THEME = theme.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+const LIGHT_THEME = theme.match(/:root\[data-appearance='light'\]\s*\{([^}]*)\}/)?.[1] ?? '';
+
+function cssValue(block: string, token: string): string {
+  const escapedToken = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const value = block.match(new RegExp(`(?:^|\\n)\\s*${escapedToken}:\\s*([^;]+);`, 'i'))?.[1]?.trim();
+  if (!value) throw new Error(`Missing theme token: ${token}`);
+  return value;
+}
+
+function cssHex(block: string, token: string): string {
+  const value = cssValue(block, token);
+  if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`Theme token is not a hexadecimal colour: ${token}`);
+  return value;
+}
+
+function compositeRgbToken(token: string, background: string): string {
+  const match = /^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)$/i.exec(token);
+  if (!match) throw new Error(`Expected an alpha RGB surface token, received: ${token}`);
+  const foreground = match.slice(1, 4).map(Number);
+  const backdrop = [1, 3, 5].map((index) => Number.parseInt(background.slice(index, index + 2), 16));
+  const alpha = Number(match[4]);
+  const channels = foreground.map((channel, index) => Math.round(channel * alpha + backdrop[index] * (1 - alpha)));
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+const ACCENTS = Object.fromEntries([...BASE_THEME.matchAll(/--color-(accent-[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, hex]) => [name, hex]));
+const LIGHT_ACCENT_CYAN = cssHex(LIGHT_THEME, '--color-accent-cyan');
+const LIGHT_OPAQUE_SURFACES = [
+  ['canvas', cssHex(LIGHT_THEME, '--dd-color-canvas')],
+  ['surface', cssHex(LIGHT_THEME, '--dd-color-surface')],
+  ['raised surface', cssHex(LIGHT_THEME, '--dd-color-surface-raised')],
+] as const;
+const LIGHT_GLASS_SURFACES = ['--dd-color-glass', '--dd-color-glass-subtle'].flatMap((token) =>
+  LIGHT_OPAQUE_SURFACES.map(([surface, background]) => [
+    `${token} over ${surface}`,
+    compositeRgbToken(cssValue(LIGHT_THEME, token), background),
+  ] as const),
+);
+const LIGHT_SURFACES = [...LIGHT_OPAQUE_SURFACES, ...LIGHT_GLASS_SURFACES];
 const PALETTE = colors as unknown as Record<string, Record<string, string> | string>;
 
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -34,21 +74,26 @@ function fromOklch(value: string): number[] {
 
 const fromHex = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-/** Gamma-encoded sRGB of `white`, an accent of the theme, a palette colour such as `red-400`, or `#rrggbb`. */
-function rgb(name: string): number[] {
+/** Gamma-encoded sRGB of a theme token, a default Tailwind token, or `#rrggbb`. */
+function rgb(name: string, appearance: 'dark' | 'light' = 'dark'): number[] {
   if (name === 'white') return [1, 1, 1];
   if (name.startsWith('#')) return fromHex(name);
   if (ACCENTS[name]) return fromHex(ACCENTS[name]);
   const [family, shade] = name.split(/-(?=\d+$)/);
   const tones = PALETTE[family];
   if (typeof tones !== 'object' || !tones[shade]) throw new Error(`unknown colour: ${name}`);
+  if (appearance === 'light') {
+    const token = `--color-${family}-${shade}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const themeValue = LIGHT_THEME.match(new RegExp(`(?:^|\\n)\\s*${token}:\\s*([^;]+);`, 'i'))?.[1]?.trim();
+    if (themeValue && /^#[0-9a-f]{6}$/i.test(themeValue)) return fromHex(themeValue);
+  }
   return fromOklch(tones[shade]);
 }
 
 const luminance = (c: number[]) => 0.2126 * toLinear(c[0]) + 0.7152 * toLinear(c[1]) + 0.0722 * toLinear(c[2]);
-const contrastRatio = (foreground: string, background: string) => {
-  const first = luminance(rgb(foreground));
-  const second = luminance(rgb(background));
+const contrastRatio = (foreground: string, background: string, appearance: 'dark' | 'light' = 'dark') => {
+  const first = luminance(rgb(foreground, appearance));
+  const second = luminance(rgb(background, appearance));
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 };
 
@@ -98,21 +143,52 @@ describe('contrast', () => {
 
   it('keeps semantic and status foregrounds at 4.5:1 or better on light surfaces', () => {
     const lightForegrounds = [
-      '#17253a', '#33465f', '#475569', '#0e7490', '#6d28d9', '#92400e', '#a16207', '#c2410c', '#b91c1c', '#047857',
+      cssHex(LIGHT_THEME, '--dd-color-ink'),
+      cssHex(LIGHT_THEME, '--dd-color-ink-muted'),
+      cssHex(LIGHT_THEME, '--dd-color-ink-subtle'),
+      LIGHT_ACCENT_CYAN,
+      cssHex(LIGHT_THEME, '--color-accent-purple'),
+      cssHex(LIGHT_THEME, '--color-accent-amber'),
+      cssHex(LIGHT_THEME, '--color-danger-red'),
+      cssHex(LIGHT_THEME, '--color-success-green'),
+      cssHex(LIGHT_THEME, '--dd-tier-low'),
+      cssHex(LIGHT_THEME, '--dd-tier-medium'),
+      cssHex(LIGHT_THEME, '--dd-tier-high'),
+      cssHex(LIGHT_THEME, '--dd-tier-extreme'),
       'red-700', 'orange-700', 'amber-700', 'yellow-700', 'lime-700', 'green-700', 'emerald-700',
       'teal-700', 'cyan-700', 'sky-700', 'blue-700', 'indigo-700', 'violet-700', 'purple-700',
       'fuchsia-700', 'pink-700', 'rose-700',
     ];
     const insufficient = lightForegrounds
-      .map((colour) => `${colour}: ${contrastAgainstWhite(colour).toFixed(2)}:1`)
-      .filter((result) => Number(result.split(': ')[1].replace(':1', '')) < 4.5);
+      .flatMap((foreground) => LIGHT_SURFACES
+        .map(([surface, background]) => ({ foreground, surface, ratio: contrastRatio(foreground, background, 'light') }))
+        .filter(({ ratio }) => ratio < 4.5)
+        .map(({ foreground, surface, ratio }) => `${foreground} on ${surface}: ${ratio.toFixed(2)}:1`));
     expect(insufficient).toEqual([]);
   });
 
+  it('keeps archive tier labels readable on their actual tinted badge surfaces', () => {
+    const tint = /\.archive-tier-badge\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--archive-tier-ink\) ([\d.]+)%, var\(--dd-color-surface\)\)/.exec(theme);
+    expect(tint).not.toBeNull();
+    const alpha = Number(tint?.[1]) / 100;
+    for (const [appearance, block] of [['Dark', DARK_THEME], ['Light', LIGHT_THEME]]) {
+      const surface = rgb(cssHex(block, '--dd-color-surface'));
+      for (const token of ['--dd-tier-low', '--dd-tier-medium', '--dd-tier-high', '--dd-tier-extreme', '--dd-color-ink-muted']) {
+        const ink = rgb(cssHex(block, token));
+        const fill = ink.map((channel, index) => channel * alpha + surface[index] * (1 - alpha));
+        const values = [luminance(ink), luminance(fill)];
+        const ratio = (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
+        expect(ratio, `${appearance} archive badge ${token}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('keeps white labels readable on saturated light-mode controls and gradients', () => {
-    const saturatedSurfaces = ['#0e7490', '#6d28d9', '#92400e', '#b91c1c', 'red-700', 'purple-700', 'blue-600'];
+    const saturatedSurfaces = [LIGHT_ACCENT_CYAN, ...[
+      '--color-accent-purple', '--color-accent-amber', '--color-danger-red',
+    ].map((token) => cssHex(LIGHT_THEME, token)), 'red-700', 'purple-700', 'blue-600'];
     const insufficient = saturatedSurfaces
-      .map((colour) => `${colour}: ${contrastRatio('white', colour).toFixed(2)}:1`)
+      .map((colour) => `${colour}: ${contrastRatio('white', colour, 'light').toFixed(2)}:1`)
       .filter((result) => Number(result.split(': ')[1].replace(':1', '')) < 4.5);
     expect(insufficient).toEqual([]);
   });
@@ -129,11 +205,11 @@ describe('contrast', () => {
     expect(theme).toContain('.appearance-cyan-control { color: #020617; }');
     expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }");
     expect(theme).toContain(":root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }");
+    expect(theme).toContain(":root[data-appearance='light'] .appearance-primary-control { color: #ffffff; }");
     expect(theme).toContain(":root[data-appearance='light'] .appearance-primary-control:hover { color: #020617; }");
-    expect(contrastRatio('#020617', '#06b6d4')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#020617', '#22d3ee')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('white', '#0e7490')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#020617', '#22d3ee')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio('#020617', cssHex(BASE_THEME, '--color-accent-cyan'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#020617', 'cyan-400')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('white', LIGHT_ACCENT_CYAN)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('keeps foregrounds dark on bright amber and emerald simulation controls', () => {
@@ -143,8 +219,8 @@ describe('contrast', () => {
     expect(simulation).toContain('appearance-dark-emerald-control border-emerald-400 bg-emerald-950/80 text-emerald-300');
     expect(theme).toContain(":root[data-appearance='light'] .appearance-dark-control { color: #020617; }");
     expect(theme).toContain(":root[data-appearance='light'] .appearance-dark-emerald-control { color: #ecfdf5; }");
-    expect(contrastRatio('#020617', '#fbbf24')).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio('#020617', '#34d399')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio('#020617', 'amber-400')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio('#020617', 'emerald-400')).toBeGreaterThanOrEqual(3);
     expect(contrastRatio('#ecfdf5', '#33554d')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#ecfdf5', '#367061')).toBeGreaterThanOrEqual(4.5);
   });
@@ -152,7 +228,7 @@ describe('contrast', () => {
   it('keeps muted labels readable when increased contrast is enabled in Light mode', () => {
     expect(appStyles).toMatch(/\.text-slate-400,\s*\.text-slate-500\s*\{\s*color:\s*var\(--dd-color-ink-muted\)\s*!important;/);
     expect(theme).toContain('--dd-color-ink-muted: #33465f;');
-    expect(contrastAgainstWhite('#33465f')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastAgainstWhite(cssHex(LIGHT_THEME, '--dd-color-ink-muted'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('limits Light foreground remapping to light surfaces and marks dark overlays explicitly', () => {
@@ -170,23 +246,23 @@ describe('contrast', () => {
     const theoryList = Object.entries(sources).find(([path]) => path.endsWith('/TheoryList.tsx'))?.[1] ?? '';
     expect(help).toContain('appearance-dark-island bg-slate-950 rounded-lg p-4 font-mono text-xs text-green-400');
     expect(theoryList).toContain('appearance-dark-island absolute top-3 right-3 p-2 rounded-full bg-black/80');
-    expect(contrastRatio('#4ade80', '#020617')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#e2e8f0', '#333333')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#ef4444', '#333333')).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio('green-400', cssHex(DARK_THEME, '--dd-color-canvas'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(cssHex(DARK_THEME, '--dd-color-ink'), '#333333')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('red-500', '#333333')).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps What's New accent controls readable over the translucent modal backdrop", () => {
     const whatsNew = Object.entries(sources).find(([path]) => path.endsWith('/WhatsNewModal.tsx'))?.[1] ?? '';
     expect(whatsNew.match(/whats-new-accent-control/g)).toHaveLength(2);
-    expect(theme).toContain(".whats-new-accent-control { color: #075985; }");
+    expect(theme).toContain(":root[data-appearance='light'] .whats-new-accent-control { color: #075985; }");
     // The white panel over a 70% black scrim can composite to approximately #d8d8d8.
-    expect(contrastRatio('#075985', '#d8d8d8')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(cssHex(LIGHT_THEME, '--dd-color-focus'), '#d8d8d8')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('uses the appearance-aware accent for a selected OmniSearch subtitle', () => {
     const omniSearch = Object.entries(sources).find(([path]) => path.endsWith('/OmniSearch.tsx'))?.[1] ?? '';
     expect(omniSearch).toContain("isSelected ? 'text-accent-cyan' : 'text-slate-400'");
-    expect(contrastAgainstWhite('#0e7490')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastAgainstWhite(LIGHT_ACCENT_CYAN)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('does not treat a translucent black modal backdrop as a dark text surface', () => {

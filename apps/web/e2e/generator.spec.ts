@@ -42,16 +42,42 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     // Save specimen to Vault and verify persistent fictional label in Vault DeepInspector
     await page.getByRole('button', { name: /^(Speichern|Save)$/ }).click();
     await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
-    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('./#/database');
     await page.getByRole('tab', { name: /Satire/i }).first().click();
     const recordTrigger = page.getByRole('button').filter({ hasText: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).first();
+    const overlayViewports = [
+      { width: 390, height: 844 },
+      { width: 900, height: 844 },
+    ];
+
+    for (const viewport of overlayViewports) {
+      await page.setViewportSize(viewport);
+      await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'true');
+      await recordTrigger.click();
+      const inspector = page.getByTestId('vault-inspector');
+      const closeInspector = page.getByRole('button', { name: /Inspektor schließen|Close inspector/i });
+      await expect(inspector).toHaveAttribute('role', 'dialog');
+      await expect(inspector).toHaveAttribute('aria-modal', 'true');
+      await expect(closeInspector).toBeFocused();
+      await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
+
+      await expect.poll(() => inspector.boundingBox()).toMatchObject({
+        x: 0, y: 0, width: viewport.width, height: viewport.height,
+      });
+      expect(await inspector.evaluate((element) => element.parentElement === document.body)).toBe(true);
+
+      await closeInspector.click();
+      await expect(recordTrigger).toBeFocused();
+    }
+
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'false');
     await recordTrigger.click();
-    const closeInspector = page.getByRole('button', { name: /Inspektor schließen|Close inspector/i });
-    await expect(closeInspector).toBeFocused();
+    const desktopInspector = page.getByTestId('vault-inspector');
+    await expect(desktopInspector).not.toHaveAttribute('role', 'dialog');
+    await expect(desktopInspector).toHaveCSS('position', 'static');
+    expect(await desktopInspector.evaluate((element) => Boolean(element.closest('[data-testid="vault-card"]')))).toBe(true);
     await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
-    await closeInspector.click();
-    await expect(recordTrigger).toBeFocused();
   });
 
   test('aborts an in-flight Ollama HTTP request via AbortSignal when cancelled', async ({ page }) => {

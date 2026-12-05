@@ -32,6 +32,7 @@ pnpm run test:ci                      # Vitest single run (verbose)
 pnpm run test:coverage                # Vitest with v8 coverage
 pnpm run test:e2e                     # Playwright (requires `pnpm exec playwright install chromium` first)
 pnpm run test:e2e:ui                  # Playwright UI mode
+# Run `corepack enable` once for the active Node.js prefix before these combined scripts; they invoke nested `pnpm` commands.
 pnpm run ci:local                     # Local CI parity: lint + typecheck + coverage + builds + bundle/offline checks
 pnpm run predeploy                    # ci:local + lighthouse:ci (gate before deploy)
 pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist/bundle-stats.html)
@@ -126,7 +127,7 @@ Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/conf
 
 See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for the live workflow inventory. GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse; on `main`, runs `e2e.yml` and `tauri-smoke.yml` as release gates before Pages deploy and Docker push), `e2e.yml`, `tauri-smoke.yml`, `tauri.yml`, `pages-retention.yml`, `visual-snapshots.yml`, `graphify-graph.yml`. CodeQL runs via GitHub default setup. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (checked by `scripts/ci/check-docs.mjs`).
 
-For PRs, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and `.github/PULL_REQUEST_TEMPLATE.md`: qualify the exact final head, inspect all review surfaces, keep local heavy checks serial, and use public-safe visual evidence. After each correction batch is verified and pushed, reply in the original thread with the resolving commit and concise evidence, then resolve only findings actually addressed; explain stale, duplicate, superseded, or incorrect findings before resolving them. Reconcile incrementally and re-query every review surface after each push.
+For PRs, follow the batched correction and GraphQL review protocol in [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and use `.github/PULL_REQUEST_TEMPLATE.md`. Qualify the exact final head, keep intensive local checks serial, and use public-safe visual evidence.
 
 ## Graphify (knowledge graph)
 

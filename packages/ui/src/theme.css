@@ -222,8 +222,8 @@
   --dd-color-shimmer-start: #e2e8f0;
   --dd-color-shimmer-end: #cbd5e1;
   --dd-color-visual-track: #94a3b8;
-  --dd-tier-low: #0e7490;
-  --dd-tier-medium: #a16207;
+  --dd-tier-low: #0b6b82;
+  --dd-tier-medium: #854d0e;
   --dd-tier-high: #c2410c;
   --dd-tier-extreme: #b91c1c;
 
@@ -239,11 +239,15 @@
   --color-slate-200: #1e293b;
   --color-slate-100: #0f172a;
   --color-slate-50: #020617;
+  --color-amber-700: #92400e;
+  --color-yellow-700: #854d0e;
+  --color-lime-700: #3f6212;
+  --color-green-700: #166534;
 
   /* Brand accents retain their hues and glows while gaining readable foreground values. */
   --color-mystic-dark: #f5f7fb;
   --color-mystic-card: #ffffff;
-  --color-accent-cyan: #0e7490;
+  --color-accent-cyan: #0b6b82;
   --color-accent-purple: #6d28d9;
   --color-accent-amber: #92400e;
   --color-danger-red: #b91c1c;
@@ -253,10 +257,17 @@
 /* Small accent controls in the translucent What's New panel need stronger ink than the global cyan accent. */
 :root[data-appearance='light'] .whats-new-accent-control { color: #075985; }
 
+.archive-tier-badge {
+  color: var(--archive-tier-ink);
+  background-color: color-mix(in srgb, var(--archive-tier-ink) 8%, var(--dd-color-surface));
+  border-color: color-mix(in srgb, var(--archive-tier-ink) 40%, var(--dd-color-surface));
+}
+
 /* Controls on saturated fills need explicit semantic ink because palette tokens serve both foregrounds and surfaces. */
 .appearance-cyan-control { color: #020617; }
 :root[data-appearance='light'] .appearance-cyan-control { color: #ffffff; }
 :root[data-appearance='light'] .appearance-cyan-send-control:hover { color: #020617; }
+:root[data-appearance='light'] .appearance-primary-control { color: #ffffff; }
 :root[data-appearance='light'] .appearance-primary-control:hover { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-control { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-emerald-control { color: #ecfdf5; }

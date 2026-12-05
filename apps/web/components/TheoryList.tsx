@@ -160,7 +160,7 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
                 <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.systemStatus')}</div>
                 {/* The connection as it is; this used to say ONLINE whatever the state. */}
-                <div className={online ? "text-xs font-mono font-bold text-accent-cyan animate-pulse" : "text-xs font-mono font-bold text-amber-300"}>
+                <div className={online ? "flex items-center gap-2 text-xs font-mono font-bold text-accent-cyan before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent-cyan before:animate-pulse motion-reduce:before:animate-none" : "text-xs font-mono font-bold text-amber-300"}>
                     {t(online ? 'list.telemetry.online' : 'list.telemetry.offline')}
                 </div>
             </div>
@@ -215,7 +215,7 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
            <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
               <Globe size={10} aria-hidden="true" /> {theory.originYear}
            </span>
-           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
+           <span className={`archive-tier-badge text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
               {theory.dangerLevel}
            </span>
         </div>

@@ -64,5 +64,7 @@ describe('globe scene', () => {
     expect(light.fillColors).toContain('#0e7490');
     expect(dark.strokeColors).toContain('rgba(103, 232, 249, 0.45)');
     expect(light.strokeColors).toContain('rgba(14, 116, 144, 0.55)');
+    expect(dark.strokeColors).toContain('#22d3ee');
+    expect(light.strokeColors).toContain('#0e7490');
   });
 });

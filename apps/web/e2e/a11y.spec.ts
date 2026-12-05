@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mockAiProviderRoutes } from './aiMocks';
 import { dismissOnboarding } from './onboarding';
+import { waitForVisualReadiness } from './visualReadiness';
 
 test.beforeEach(async ({ page }) => {
   await mockAiProviderRoutes(page);
@@ -9,6 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 /** Automated WCAG 2.x checks are scoped to route content; manual conformance review remains separate. */
 async function expectNoA11yViolations(page: Page, selector = '#main-content'): Promise<void> {
+  await waitForVisualReadiness(page);
   const results = await new AxeBuilder({ page })
     .include(selector)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

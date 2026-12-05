@@ -17,13 +17,13 @@ export function isSevere(theory: Pick<Theory, 'dangerLevel'>): boolean {
   return tier === 'high' || tier === 'extreme';
 }
 
-/** One colour per level, the tones of the catalog globe; text shades readable on the cards. */
+/** Keep badge ink and tint tied to the same appearance-aware tier. */
 const BADGE: Record<Tier | 'unknown', string> = {
-  low: 'text-cyan-300 border-cyan-800/60 bg-cyan-950/40',
-  medium: 'text-amber-300 border-amber-800/60 bg-amber-950/40',
-  high: 'text-orange-300 border-orange-800/60 bg-orange-950/40',
-  extreme: 'text-red-300 border-red-800/60 bg-red-950/40',
-  unknown: 'text-slate-300 border-slate-700 bg-slate-900/60',
+  low: '[--archive-tier-ink:var(--dd-tier-low)]',
+  medium: '[--archive-tier-ink:var(--dd-tier-medium)]',
+  high: '[--archive-tier-ink:var(--dd-tier-high)]',
+  extreme: '[--archive-tier-ink:var(--dd-tier-extreme)]',
+  unknown: '[--archive-tier-ink:var(--dd-color-ink-muted)]',
 };
 
 /** The badge of an entry's level. It used to be green for every level, since it looked for words no entry uses. */

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { DatabaseManager } from '@/components/DatabaseManager';
+import { VAULT_OVERLAY_MEDIA_QUERY } from '@/utils/vaultRecords';
 import { ToastProvider } from '@/contexts/ToastContext';
 import settingsReducer from '@/store/slices/settingsSlice';
 import uiReducer from '@/store/slices/uiSlice';
@@ -150,7 +151,7 @@ describe('DatabaseManager (The Vault #381)', () => {
     let viewportWidth = 900;
     const changeListeners = new Set<() => void>();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      get matches() { return query === '(max-width: 1023px)' && viewportWidth <= 1023; },
+      get matches() { return query === VAULT_OVERLAY_MEDIA_QUERY && viewportWidth < 1024; },
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -170,7 +171,7 @@ describe('DatabaseManager (The Vault #381)', () => {
       fireEvent.click(recordBtn);
 
       // Nested StoredAnalysis.data.fullDescription is rendered in Visual mode
-      expect(screen.getByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
+      expect(await screen.findByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
 
       // Mobile inspector moves keyboard focus to the Close button on open
       const closeBtn = screen.getByRole('button', { name: enVault.closePanel });

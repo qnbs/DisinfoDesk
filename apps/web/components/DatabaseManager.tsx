@@ -2,6 +2,7 @@
 import React, {
   useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, createContext, useContext
 } from 'react';
+import { createPortal } from 'react-dom';
 import { dbService, StorageStats } from '../services/dbService';
 import {
   Card, Button, PageFrame, PageHeader, EmptyState
@@ -19,6 +20,7 @@ import {
   getNextVaultTab,
   isVaultOverlayViewport,
   parseVaultRecordUpdate,
+  VAULT_OVERLAY_MEDIA_QUERY,
 } from '../utils/vaultRecords';
 import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
 
@@ -180,7 +182,7 @@ function useVaultOverlayViewport(): boolean {
 
     useEffect(() => {
         if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-        const query = window.matchMedia('(max-width: 1023px)');
+        const query = window.matchMedia(VAULT_OVERLAY_MEDIA_QUERY);
         const sync = () => setIsOverlayViewport(query.matches);
         sync();
         query.addEventListener('change', sync);
@@ -355,20 +357,21 @@ const HoloGrid: React.FC = () => {
 
 // Right Panel: Deep Inspector
 
-const DeepInspector: React.FC = () => {
+const INSPECTOR_DIALOG = { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'vault-inspector-title' } as const;
+
+const DeepInspector: React.FC<{ dialog?: typeof INSPECTOR_DIALOG }> = ({ dialog }) => {
     const { t } = useTranslation();
     const { 
         selectedRecord, closeInspector, inspectorMode, setInspectorMode, 
         editMode, setEditMode, editedContent, setEditedContent, handleSaveEdit,
-        isOverlayViewport,
     } = useVault();
     const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
-        if (selectedRecord && isOverlayViewport) {
+        if (dialog) {
             closeBtnRef.current?.focus();
         }
-    }, [selectedRecord, isOverlayViewport]);
+    }, [dialog]);
 
     if (!selectedRecord) {
         return (
@@ -383,7 +386,11 @@ const DeepInspector: React.FC = () => {
     }
 
     return (
-        <div className="fixed inset-0 z-50 lg:static lg:z-auto lg:w-[450px] bg-[var(--dd-color-surface)] lg:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left">
+        <div
+            data-testid="vault-inspector"
+            {...dialog}
+            className="fixed inset-0 z-50 lg:static lg:z-auto lg:w-[450px] bg-[var(--dd-color-surface)] lg:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left"
+        >
             <div aria-hidden="true" className="lg:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
 
             {/* Header */}
@@ -393,7 +400,7 @@ const DeepInspector: React.FC = () => {
                         <Database size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                        <div className="text-xs font-bold text-white truncate max-w-[150px]">{selectedRecord.title || t('vault.untitled')}</div>
+                        <div id="vault-inspector-title" className="text-xs font-bold text-white truncate max-w-[150px]">{selectedRecord.title || t('vault.untitled')}</div>
                         <div className="text-[9px] text-slate-400 font-mono">{selectedRecord.id}</div>
                     </div>
                 </div>
@@ -454,7 +461,7 @@ const DeepInspector: React.FC = () => {
                         aria-label={t('vault.jsonEditorLabel')}
                         className="appearance-dark-island w-full h-full bg-[#0d1117] text-green-400 font-mono text-xs p-4 outline-none resize-none leading-relaxed"
                         value={editMode ? editedContent : JSON.stringify(selectedRecord, null, 2)}
-                        onChange={e => editMode && setEditedContent(e.target.value)}
+                        onChange={e => setEditedContent(e.target.value)}
                         readOnly={!editMode}
                         spellCheck={false}
                     />
@@ -524,20 +531,21 @@ export const DatabaseManager: React.FC = () => {
     return (
         <VaultContext.Provider value={vault}>
             <PageFrame>
-                <div className="contents" inert={backgroundInert ? true : undefined}>
+                <div className="contents" inert={backgroundInert}>
                     <VaultTelemetry />
                 </div>
-                <Card className="h-auto md:h-[calc(100vh-280px)] min-h-[600px] p-0 overflow-hidden bg-slate-950 border-slate-800 shadow-2xl mt-6 relative">
+                <Card data-testid="vault-card" data-vault-overlay={vault.isOverlayViewport} className="h-auto md:h-[calc(100vh-280px)] min-h-[600px] p-0 overflow-hidden bg-slate-950 border-slate-800 shadow-2xl mt-6 relative">
                     <div aria-hidden="true" className="absolute inset-0 texture-weave opacity-5 pointer-events-none"></div>
                     <div className="flex h-full min-h-[600px] flex-col md:flex-row">
-                        <div className="contents" inert={backgroundInert ? true : undefined}>
+                        <div className="contents" inert={backgroundInert}>
                             <DataBankSelector />
                             <HoloGrid />
                         </div>
-                        <DeepInspector />
+                        {!vault.isOverlayViewport && <DeepInspector />}
                     </div>
                 </Card>
             </PageFrame>
+            {backgroundInert && createPortal(<DeepInspector dialog={INSPECTOR_DIALOG} />, document.body)}
         </VaultContext.Provider>
     );
 };

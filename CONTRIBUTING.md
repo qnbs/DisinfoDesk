@@ -83,6 +83,16 @@ install the browser with `corepack pnpm exec playwright install chromium`. The t
 
 **App configuration:** [`apps/web/tsconfig.json`](apps/web/tsconfig.json) (`corepack pnpm run typecheck` uses `-p apps/web/tsconfig.json`). The root [`tsconfig.json`](tsconfig.json) can remain as an entry point or for `extends`.
 
+**Compiler package split:** `typescript7` aliases stable `typescript@7.0.2`; its native `tsc` binary is
+used by the existing typecheck scripts. `typescript` aliases `@typescript/typescript6@6.0.2` to provide
+the Compiler API required by `typescript-eslint` (`tsc6` is available for explicit parity checks).
+Keep TypeScript 7 under the `typescript7` alias: the current `typescript-eslint` release declares its
+optional `@typescript/native` peer only for TypeScript 7.1+, so exposing 7.0.2 under that peer name is
+incompatible. Editor language services remain editor-managed; this change adds no `typescript.tsdk`
+setting. VS Code users can opt into native TypeScript through the
+[official TypeScript 7 extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview);
+other editors are not qualified by this CLI migration. Revisit after TypeScript 7.1 is stable and supported.
+
 | Setting | Rationale |
 | --- | --- |
 | **`strict`: true** | Non-negotiable type safety baseline. |

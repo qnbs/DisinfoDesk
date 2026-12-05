@@ -295,7 +295,7 @@ const SearchResults: React.FC = () => {
     let globalIndex = 0;
 
     return (
-        <div className="flex-1 overflow-y-auto bg-[#050b14] scrollbar-thin scrollbar-thumb-slate-800 relative">
+        <div className="flex-1 overflow-y-auto bg-[var(--dd-color-glass)] scrollbar-thin scrollbar-thumb-slate-800 relative">
           {flatResults.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-slate-400 opacity-70">
               <Search size={32} className="mb-2" />
@@ -339,7 +339,7 @@ const SearchResults: React.FC = () => {
                                                     {res.title}
                                                     {res.type === 'ACTION' && <Badge label={t('search.badgeCmd')} className="text-[8px] py-0 px-1 border-slate-700 text-slate-400"/>}
                                                 </div>
-                                                <div className={`text-[10px] ${isSelected ? 'text-cyan-200/70' : 'text-slate-400'}`}>
+                                                <div className={`text-[10px] ${isSelected ? 'text-accent-cyan' : 'text-slate-400'}`}>
                                                     {res.subtitle}
                                                 </div>
                                             </div>

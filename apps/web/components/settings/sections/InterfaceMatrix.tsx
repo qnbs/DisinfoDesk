@@ -1,9 +1,15 @@
 import React from 'react';
-import { Eye, Layout, Type, Volume2, VolumeX } from 'lucide-react';
+import { Eye, Layout, Monitor, Moon, Sun, Type, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle } from '../SettingsPrimitives';
 import { FONT_SIZES } from '../../../types';
+
+const APPEARANCE_OPTIONS = [
+  { value: 'dark', icon: Moon },
+  { value: 'light', icon: Sun },
+  { value: 'system', icon: Monitor },
+] as const;
 
 export const InterfaceMatrix: React.FC = () => {
   const { settings, handleUpdate, handleSetLanguage, language } = useSettingsPage();
@@ -53,6 +59,37 @@ export const InterfaceMatrix: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <fieldset className="p-4 rounded-xl border bg-slate-950/30 border-slate-800">
+        <legend className="px-1 text-slate-400 font-bold text-xs uppercase tracking-wide">
+          {t('settings.labels.appearance')}
+        </legend>
+        <p id="appearance-description" className="mb-3 text-sm text-slate-400">
+          {t('settings.labels.appearanceDesc')}
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label={t('settings.labels.appearance')} aria-describedby="appearance-description">
+          {APPEARANCE_OPTIONS.map(({ value, icon: Icon }) => {
+            const selected = settings.appearancePreference === value;
+            return (
+              <label
+                key={value}
+                className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-accent-cyan ${selected ? 'border-accent-cyan bg-accent-cyan/10 text-white' : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-200'}`}
+              >
+                <input
+                  type="radio"
+                  name="appearancePreference"
+                  value={value}
+                  checked={selected}
+                  onChange={() => handleUpdate('appearancePreference', value)}
+                  className="accent-accent-cyan"
+                />
+                <Icon size={16} aria-hidden="true" />
+                <span className="font-bold text-sm">{t(`settings.labels.appearances.${value}`)}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="pt-4 border-t border-slate-800">
         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">

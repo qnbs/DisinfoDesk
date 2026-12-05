@@ -32,6 +32,7 @@ pnpm run test:ci                      # Vitest single run (verbose)
 pnpm run test:coverage                # Vitest with v8 coverage
 pnpm run test:e2e                     # Playwright (requires `pnpm exec playwright install chromium` first)
 pnpm run test:e2e:ui                  # Playwright UI mode
+# Run `corepack enable` once for the active Node.js prefix before these combined scripts; they invoke nested `pnpm` commands.
 pnpm run ci:local                     # Local CI parity: lint + typecheck + coverage + builds + bundle/offline checks
 pnpm run predeploy                    # ci:local + lighthouse:ci (gate before deploy)
 pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist/bundle-stats.html)
@@ -48,12 +49,14 @@ pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist
 ### State management
 **Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
 
-- `rootPersistConfig` (key `root_settings`, v6) — whitelists `config`, `language`, `logs`, `activeTab`
+- `rootPersistConfig` (key `root_settings`, v8) — whitelists `config`, `language`, `logs`, `activeTab`
 - `theoriesPersistConfig` (key `theory_data`, v5) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
 - `uiPersistConfig` (key `ui_state`, v3) — whitelists `chat`, `activeFileId`
 - `satirePersistConfig` (key `satire_data`, v2) — whitelists `data`, `format`, `params`
 
 **When you add a persisted field, bump the relevant `version` and add it to `whitelist`** — see `apps/web/store/store.ts`. The `simulation` slice is wrapped in `redux-undo` (limit 50, excludes `resetParams`). RTK Query lives in `apps/web/store/api/aiApi.ts` with `fakeBaseQuery` + `queryFn` wrapping AI service calls; cache tags: `Analysis`, `Image`, `Satire`, `keepUnusedDataFor: 600`.
+
+The appearance preference is persisted inside `settings.config`. Legacy v7 settings migrate to Dark to preserve the established interface. `disinfodesk:appearance-preference` in localStorage is only a synchronous first-paint hint; IndexedDB-backed Redux state remains authoritative and data clearing removes the prefixed hint.
 
 Always use `useAppDispatch` / `useAppSelector` from `apps/web/store/hooks.ts`, never bare `useDispatch`/`useSelector`.
 
@@ -124,7 +127,7 @@ Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/conf
 
 See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for the live workflow inventory. GitHub Actions: `.github/workflows/ci-cd.yml` (lint → typecheck → tests → build → Lighthouse; on `main`, runs `e2e.yml` and `tauri-smoke.yml` as release gates before Pages deploy and Docker push), `e2e.yml`, `tauri-smoke.yml`, `tauri.yml`, `pages-retention.yml`, `visual-snapshots.yml`, `graphify-graph.yml`. CodeQL runs via GitHub default setup. Lighthouse budgets in `lighthouserc.json` + `budget.json` — keep them in sync (checked by `scripts/ci/check-docs.mjs`).
 
-For PRs, follow [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and `.github/PULL_REQUEST_TEMPLATE.md`: qualify the exact final head, inspect all review surfaces, keep local heavy checks serial, and use public-safe visual evidence.
+For PRs, follow the batched correction and GraphQL review protocol in [`CONTRIBUTING.md` §11](CONTRIBUTING.md#11-pull-requests) and use `.github/PULL_REQUEST_TEMPLATE.md`. Qualify the exact final head, keep intensive local checks serial, and use public-safe visual evidence.
 
 ## Graphify (knowledge graph)
 

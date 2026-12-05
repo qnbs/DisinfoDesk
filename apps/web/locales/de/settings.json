@@ -60,6 +60,13 @@
     "contrastDesc": "Erhöht Sichtbarkeit.",
     "motionDesc": "Reduziert Animationen.",
     "soundDesc": "Interface Töne.",
+    "appearance": "Erscheinungsbild",
+    "appearanceDesc": "Wähle ein festes Design oder übernimm die Systemeinstellung deines Geräts.",
+    "appearances": {
+      "dark": "Dunkel",
+      "light": "Hell",
+      "system": "System"
+    },
     "confirming": "BESTÄTIGE...",
     "autoClearCache": "Alte Einträge automatisch löschen",
     "autoClearCacheDesc": "Löscht gespeicherte Analysen, Chats und Satiretexte 30 Tage nach dem letzten Speichern endgültig.",
@@ -74,6 +81,11 @@
       "medium": "Mittel",
       "large": "Groß"
     }
+  },
+  "feedback": {
+    "appearancePersistFailed": "Das ausgewählte Erscheinungsbild konnte nicht gespeichert werden. In dieser Sitzung bleibt es aktiv.",
+    "appearanceSyncFailed": "Das ausgewählte Erscheinungsbild konnte nicht mit anderen geöffneten Tabs geteilt werden.",
+    "nativeAppearanceSyncFailed": "Das Erscheinungsbild der App ist aktiv, aber das Desktop-Fenster konnte nicht angeglichen werden."
   },
   "models": {
     "flash": {
@@ -166,6 +178,7 @@
   },
   "wipe": {
     "confirm": "Damit wird alles gelöscht, was DisinfoDesk in diesem Browser gespeichert hat: Analysen, Chats, eigene Theorien, Einstellungen, API-Schlüssel und der Cache. Das lässt sich nicht rückgängig machen. Fortfahren?",
+    "failed": "DisinfoDesk konnte die gespeicherten Daten nicht löschen. Es wird kein erfolgreicher Löschvorgang gemeldet.",
     "incomplete": "Der Vault wurde gelöscht, diese Teile aber nicht: {{parts}}. Lösche die Websitedaten in den Einstellungen deines Browsers.",
     "parts": {
       "apiKeys": "API-Schlüssel",

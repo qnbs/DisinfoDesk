@@ -16,13 +16,13 @@ const TIER_STYLES = {
   extreme: {
     card: 'border-red-900/60 hover:border-red-500/50 hover:shadow-[0_0_28px_rgba(239,68,68,0.14)]',
     accent: 'bg-gradient-to-r from-red-500/80 via-red-400/40 to-transparent',
-    badge: 'border-red-500/40 bg-red-950/60 text-red-300',
+    badge: '[--appearance-tier-ink:var(--dd-tier-extreme)]',
     Icon: ShieldAlert,
   },
   high: {
     card: 'border-orange-900/50 hover:border-orange-400/50 hover:shadow-[0_0_28px_rgba(249,115,22,0.12)]',
     accent: 'bg-gradient-to-r from-orange-400/80 via-amber-400/40 to-transparent',
-    badge: 'border-orange-500/40 bg-orange-950/50 text-orange-300',
+    badge: '[--appearance-tier-ink:var(--dd-tier-high)]',
     Icon: AlertTriangle,
   },
 } as const;
@@ -76,7 +76,7 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase',
+              'appearance-tier-badge inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase',
               style.badge,
             )}
           >
@@ -118,7 +118,7 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
           type="button"
           onClick={() => askInChat(id, t('dangerPage.question', { title }))}
           aria-label={`${t('dangerPage.ask')}: ${title}`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 bg-cyan-950/20 px-3 text-xs font-medium text-accent-cyan transition-colors hover:border-accent-cyan/60 hover:bg-cyan-950/40"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 bg-accent-cyan/5 px-3 text-xs font-medium text-accent-cyan transition-colors hover:border-accent-cyan/60 hover:bg-accent-cyan/10"
         >
           <MessageSquare size={14} aria-hidden="true" />
           {t('dangerPage.ask')}

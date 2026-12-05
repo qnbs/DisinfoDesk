@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle, Flame, Microscope, Network, Pause, Play, Shield, StepForward,
 } from 'lucide-react';
@@ -111,7 +111,7 @@ const StageDock: React.FC<{
         aria-label={paused ? t('viralPage.sim.actions.play') : t('viralPage.sim.actions.pause')}
         title={paused ? t('viralPage.sim.actions.play') : t('viralPage.sim.actions.pause')}
         onClick={onTogglePause}
-        className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg border transition-all ${paused ? 'border-amber-400 bg-amber-400 text-slate-950' : 'border-slate-600 bg-slate-800 text-white hover:border-slate-500'}`}
+        className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg border transition-all ${paused ? 'appearance-dark-control border-amber-400 bg-amber-400 text-slate-950' : 'border-slate-600 bg-slate-800 text-white hover:border-slate-500'}`}
       >
         {paused ? <Play size={16} aria-hidden="true" fill="currentColor" /> : <Pause size={16} aria-hidden="true" fill="currentColor" />}
       </button>
@@ -134,7 +134,7 @@ const StageDock: React.FC<{
         aria-label={t('viralPage.sim.modes.network')}
         title={t('viralPage.sim.modes.network')}
         onClick={() => onModeChange('NETWORK')}
-        className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg border transition-all ${mode === 'NETWORK' ? 'border-accent-cyan bg-accent-cyan text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300 hover:text-white'}`}
+        className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg border transition-all ${mode === 'NETWORK' ? 'appearance-cyan-control border-accent-cyan bg-accent-cyan text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-300 hover:text-white'}`}
       >
         <Network size={16} aria-hidden="true" />
       </button>
@@ -169,7 +169,7 @@ const StageDock: React.FC<{
         aria-label={t('viralPage.sim.actions.cure')}
         title={t('viralPage.sim.actions.cure')}
         onClick={() => onToolChange('CURE')}
-        className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg border transition-all ${tool === 'CURE' ? 'border-emerald-400 bg-emerald-400 text-slate-950 shadow-[0_0_14px_rgba(16,185,129,0.4)]' : 'border-emerald-800 bg-emerald-950/40 text-emerald-400 hover:border-emerald-500'}`}
+        className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg border transition-all ${tool === 'CURE' ? 'appearance-dark-control border-emerald-400 bg-emerald-400 text-slate-950 shadow-[0_0_14px_rgba(16,185,129,0.4)]' : 'border-emerald-800 bg-emerald-950/40 text-emerald-400 hover:border-emerald-500'}`}
       >
         <Shield size={16} aria-hidden="true" />
       </button>
@@ -192,7 +192,7 @@ const StageDock: React.FC<{
           aria-label={tool === 'CURE' ? t('viralPage.sim.actions.applyCure') : t('viralPage.sim.actions.applyInfect')}
           className={`ml-1 min-h-10 shrink-0 rounded-lg border px-3 font-mono text-[11px] font-bold tracking-wide uppercase transition-all ${
             tool === 'CURE'
-              ? 'border-emerald-400 bg-emerald-950/80 text-emerald-300 hover:bg-emerald-900/80'
+              ? 'appearance-dark-emerald-control border-emerald-400 bg-emerald-950/80 text-emerald-300 hover:bg-emerald-900/80'
               : 'border-red-400 bg-red-950/80 text-red-200 hover:bg-red-900/80'
           }`}
         >
@@ -263,16 +263,23 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
   const containerRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<SimulationWorld | null>(null);
   const inViewportRef = useRef(true);
-  const liveRef = useRef({ params, mode, paused, still, onStatsSample });
+  const liveRef = useRef({
+    params,
+    mode,
+    paused,
+    still,
+    onStatsSample,
+    appearance: document.documentElement.dataset.appearance === 'light' ? 'light' as const : 'dark' as const,
+  });
   const [stats, setStats] = useState<PopulationStats>({
     susceptible: 0, incubating: 0, infected: 0, recovered: 0, total: 0,
   });
 
   useEffect(() => {
-    liveRef.current = { params, mode, paused, still, onStatsSample };
+    liveRef.current = { ...liveRef.current, params, mode, paused, still, onStatsSample };
   }, [params, mode, paused, still, onStatsSample]);
 
-  const paintCurrent = (timeMs = performance.now()) => {
+  const paintCurrent = useCallback((timeMs = performance.now()) => {
     const ctx = canvasRef.current?.getContext('2d');
     const world = worldRef.current;
     if (!ctx || !world) return;
@@ -280,8 +287,20 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
       mode: liveRef.current.mode,
       timeMs,
       reducedMotion: liveRef.current.still,
+      appearance: liveRef.current.appearance,
     });
-  };
+  }, []);
+
+  useEffect(() => {
+    const syncAppearance = () => {
+      liveRef.current.appearance = document.documentElement.dataset.appearance === 'light' ? 'light' : 'dark';
+      paintCurrent();
+    };
+    const appearanceObserver = new MutationObserver(syncAppearance);
+    appearanceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-appearance'] });
+    syncAppearance();
+    return () => appearanceObserver.disconnect();
+  }, [paintCurrent]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -362,7 +381,7 @@ function useSimulationCanvas(config: SimulationLoopConfig) {
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
     };
-  }, [resetNonce]);
+  }, [paintCurrent, resetNonce]);
 
   const stepTen = () => {
     const world = worldRef.current;

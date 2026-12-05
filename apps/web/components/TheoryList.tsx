@@ -160,7 +160,7 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
                 <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.systemStatus')}</div>
                 {/* The connection as it is; this used to say ONLINE whatever the state. */}
-                <div className={online ? "text-xs font-mono font-bold text-accent-cyan animate-pulse" : "text-xs font-mono font-bold text-amber-300"}>
+                <div className={online ? "flex items-center gap-2 text-xs font-mono font-bold text-accent-cyan before:h-1.5 before:w-1.5 before:rounded-full before:bg-accent-cyan before:animate-pulse motion-reduce:before:animate-none" : "text-xs font-mono font-bold text-amber-300"}>
                     {t(online ? 'list.telemetry.online' : 'list.telemetry.offline')}
                 </div>
             </div>
@@ -180,7 +180,7 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
       <button
         type="button"
         onClick={() => handleToggleFavorite(theory.id)}
-        className="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-white text-white hover:text-red-500 transition-colors backdrop-blur-md border border-white/10 z-20 focus-visible:ring-2 focus-visible:ring-white outline-none"
+        className="appearance-dark-island absolute top-3 right-3 p-2 rounded-full bg-black/80 hover:bg-white text-white hover:text-red-500 transition-colors backdrop-blur-md border border-white/10 z-20 focus-visible:ring-2 focus-visible:ring-white outline-none"
         aria-label={isFav ? t('list.favorites.remove') : t('list.favorites.add')}
       >
         <Heart size={14} className={isFav ? "fill-red-500 text-red-500" : ""} />
@@ -215,7 +215,7 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
            <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
               <Globe size={10} aria-hidden="true" /> {theory.originYear}
            </span>
-           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
+           <span className={`appearance-tier-badge text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
               {theory.dangerLevel}
            </span>
         </div>
@@ -340,7 +340,7 @@ const FilterHUD: React.FC = React.memo(() => {
   if (!isFilterOpen) return null;
 
   return (
-    <div className="bg-[#0B0F19] border-y border-slate-800 mb-6 animate-fade-in relative overflow-hidden shadow-2xl">
+    <div className="bg-[var(--dd-color-glass)] border-y border-slate-800 mb-6 animate-fade-in relative overflow-hidden shadow-2xl">
       {/* Tech Grid Background */}
       <div className="absolute inset-0 texture-weave opacity-5 pointer-events-none"></div>
       
@@ -422,7 +422,7 @@ const FilterHUD: React.FC = React.memo(() => {
                             className={`
                                 px-2 py-1 text-[9px] font-mono border rounded transition-all
                                 ${selectedTag === tag
-                                    ? 'bg-accent-cyan text-slate-900 border-accent-cyan font-bold'
+                                    ? 'bg-accent-cyan appearance-cyan-control border-accent-cyan font-bold'
                                     : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'}
                             `}
                         >

@@ -30,6 +30,7 @@
   "deleteFailed": "Could not delete selected records.",
   "savedToast": "Record saved locally.",
   "invalidJsonToast": "Invalid JSON — changes were not saved.",
+  "saveFailed": "The record could not be saved. Your edits are still open.",
   "exportedToast": "Vault exported as JSON.",
   "tabs": {
     "analyses": "Analyses",

@@ -21,8 +21,8 @@ html {
 }
 
 body {
-  background-color: #020617;
-  color: #e2e8f0;
+  background-color: var(--dd-color-canvas);
+  color: var(--dd-color-ink);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-weight: 500;
   line-height: 1.65;
@@ -42,8 +42,8 @@ body {
 }
 
 .noscript-fallback {
-  background: #020617;
-  color: #e2e8f0;
+  background: var(--dd-color-canvas);
+  color: var(--dd-color-ink);
   text-align: center;
   padding: 2rem;
   font-family: system-ui, sans-serif;
@@ -76,11 +76,6 @@ body {
     font-size: 1.25rem;
     font-weight: 600;
   }
-}
-
-/* Improved text contrast */
-.text-slate-400, [class*="text-slate-400"] {
-  color: #cbd5e1 !important; /* slate-300 for better readability */
 }
 
 /* Buttons & interactive elements */
@@ -119,11 +114,11 @@ button, a {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--dd-color-surface-raised);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--dd-color-line);
 }
 
 .scrollbar-hide::-webkit-scrollbar {
@@ -141,11 +136,11 @@ button, a {
   background: rgba(0, 0, 0, 0.1);
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--dd-color-surface-raised);
   border-radius: 4px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #06b6d4;
+  background: var(--dd-color-focus);
 }
 
 /* ── Accessibility ── */
@@ -162,8 +157,12 @@ button, a {
 }
 
 :focus-visible {
-  outline: 2px solid #06b6d4;
+  outline: 2px solid var(--dd-color-focus);
   outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -225,18 +224,18 @@ button, a {
 
 /* ── Glassmorphism ── */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--dd-color-glass);
   backdrop-filter: blur(24px) saturate(1.8);
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--dd-color-glass-line);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .glass-panel-subtle {
-  background: rgba(15, 23, 42, 0.35);
+  background: var(--dd-color-glass-subtle);
   backdrop-filter: blur(16px) saturate(1.5);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--dd-color-glass-line);
 }
 
 @supports (backdrop-filter: blur(1px)) {
@@ -247,8 +246,14 @@ button, a {
 }
 
 @supports not (backdrop-filter: blur(1px)) {
-  .glass-panel { background: rgba(15, 23, 42, 0.92); }
-  .glass-panel-subtle { background: rgba(15, 23, 42, 0.85); }
+  .glass-panel { background: var(--dd-color-surface); }
+  .glass-panel-subtle { background: var(--dd-color-surface); }
+}
+
+:root[data-appearance='light'] .glass-panel,
+:root[data-appearance='light'] .glass-panel-subtle {
+  border-color: var(--dd-color-glass-line);
+  box-shadow: 0 8px 32px rgb(23 37 58 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.8);
 }
 
 @media (prefers-contrast: more) {
@@ -256,11 +261,11 @@ button, a {
     --tw-text-opacity: 1;
   }
   .text-slate-400, .text-slate-500 {
-    color: #cbd5e1 !important;
+    color: var(--dd-color-ink-muted) !important;
   }
   .glass-panel {
-    background: rgba(15, 23, 42, 0.95);
-    border-color: rgba(255, 255, 255, 0.3);
+    background: var(--dd-color-surface);
+    border-color: var(--dd-color-line);
   }
   button,
   [role="button"] {
@@ -296,9 +301,9 @@ button, a {
 .skeleton {
   background: linear-gradient(
     90deg,
-    rgba(30, 41, 59, 0.4) 25%,
-    rgba(30, 41, 59, 0.6) 50%,
-    rgba(30, 41, 59, 0.4) 75%
+    var(--dd-color-skeleton-start) 25%,
+    var(--dd-color-skeleton-end) 50%,
+    var(--dd-color-skeleton-start) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 2s linear infinite;
@@ -306,7 +311,7 @@ button, a {
 }
 
 .shimmer-loading {
-  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background: linear-gradient(90deg, var(--dd-color-shimmer-start) 25%, var(--dd-color-shimmer-end) 50%, var(--dd-color-shimmer-start) 75%);
   background-size: 400% 100%;
   animation: shimmer 2s ease-in-out infinite;
 }
@@ -319,7 +324,7 @@ button, a {
 @media (prefers-reduced-motion: reduce) {
   .shimmer-loading {
     animation: none;
-    background: #1e293b;
+    background: var(--dd-color-shimmer-start);
   }
 }
 

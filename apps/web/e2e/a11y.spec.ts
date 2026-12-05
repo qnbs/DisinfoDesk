@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mockAiProviderRoutes } from './aiMocks';
 import { dismissOnboarding } from './onboarding';
+import { waitForVisualReadiness } from './visualReadiness';
 
 test.beforeEach(async ({ page }) => {
   await mockAiProviderRoutes(page);
@@ -9,6 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 /** Automated WCAG 2.x checks are scoped to route content; manual conformance review remains separate. */
 async function expectNoA11yViolations(page: Page, selector = '#main-content'): Promise<void> {
+  await waitForVisualReadiness(page);
   const results = await new AxeBuilder({ page })
     .include(selector)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -43,6 +45,7 @@ const primaryRoutes = [
 ] as const;
 
 const languages: readonly Language[] = ['de', 'en'];
+const appearances = ['dark', 'light'] as const;
 const viewports = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: '320px mobile', width: 320, height: 800 },
@@ -51,7 +54,9 @@ const languageViewports = languages.flatMap((language) =>
   viewports.map((viewport) => ({ language, viewport })),
 );
 const accessibilityCases = primaryRoutes.flatMap((route) =>
-  languageViewports.map(({ language, viewport }) => ({ route, language, viewport })),
+  languageViewports.flatMap(({ language, viewport }) =>
+    appearances.map((appearance) => ({ route, language, viewport, appearance })),
+  ),
 );
 
 async function dismissOnboardingInLanguage(page: Page, language: Language): Promise<void> {
@@ -68,17 +73,27 @@ async function dismissOnboardingInLanguage(page: Page, language: Language): Prom
 }
 
 test.describe('Accessibility (axe-core)', () => {
-  for (const { route, language, viewport } of accessibilityCases) {
-    test(`${route.name} has no axe-detected WCAG 2.2 A/AA violations (${language}, ${viewport.name})`, async ({ page }) => {
+  for (const { route, language, viewport, appearance } of accessibilityCases) {
+    test(`${route.name} has no axe-detected WCAG 2.2 A/AA violations (${language}, ${viewport.name}, ${appearance})`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto(route.path);
       await dismissOnboardingInLanguage(page, language);
+
+      if (appearance === 'light') {
+        await page.goto('#/settings');
+        const lightPreference = page.locator('input[name="appearancePreference"][value="light"]');
+        await lightPreference.waitFor({ state: 'visible' });
+        await lightPreference.check();
+        await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
+        await page.goto(route.path);
+      }
 
       const mainContent = page.locator('#main-content');
       const routeHeading = mainContent.getByRole('heading', { level: 1, name: route.heading[language], exact: true });
       const routeScrollContainer = mainContent.locator(':scope > div.overflow-y-auto');
       await expect(routeHeading).toBeVisible();
       await expect(mainContent).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-appearance', appearance);
       await expectNoA11yViolations(page);
 
       if (viewport.width === 320) {

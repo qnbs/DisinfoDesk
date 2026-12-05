@@ -604,7 +604,7 @@ const CoverArtTerminal: React.FC = () => {
     const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, t } = useTheoryEditor();
 
     return (
-        <Card className="p-0 overflow-hidden border-slate-800 bg-black relative group">
+        <Card className="appearance-dark-island p-0 overflow-hidden border-slate-800 bg-black relative group">
             {/* Preview Area */}
             <div className="aspect-video relative overflow-hidden bg-slate-900">
                 {formState.imageUrl ? (
@@ -693,7 +693,7 @@ export const TheoryEditor: React.FC = () => {
                         <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 mt-2">
                             <Eye size={14} className="text-accent-cyan" /> Live Dossier Preview
                         </div>
-                        <Card variant="cyber" className="flex-1 p-8 border-t-4 border-t-accent-cyan bg-[#0B0F19] relative min-h-[300px]">
+                        <Card variant="cyber" className="flex-1 p-8 border-t-4 border-t-accent-cyan bg-[var(--dd-color-glass)] relative min-h-[300px]">
                             {/* Watermark */}
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] pointer-events-none">
                                 <ShieldAlert size={200} />

@@ -1,13 +1,8 @@
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { useContext, useState, useCallback, ReactNode } from 'react';
 import { ToastContainer, ToastMessage, ToastType } from '../components/ui/Toast';
 import { APP_CONFIG } from '../config/system';
-
-interface ToastContextType {
-  showToast: (message: string, type?: ToastType, duration?: number) => void;
-}
-
-const ToastContext = createContext<ToastContextType | undefined>(undefined);
+import { ToastContext } from './toastContextTypes';
 
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);

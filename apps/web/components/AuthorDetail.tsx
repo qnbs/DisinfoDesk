@@ -71,7 +71,7 @@ const DetailContent: React.FC = () => {
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
                         <div className="absolute bottom-4 left-4 right-4">
                             <div className="flex items-center justify-between">
-                                <Badge label={author.nationality} className="bg-black/60 backdrop-blur border-white/20 text-white" />
+                                <Badge label={author.nationality} className="appearance-dark-island bg-slate-950 backdrop-blur border-white/20 text-white" />
                                 <div className="text-white font-mono font-bold text-shadow-lg">{author.lifespan}</div>
                             </div>
                         </div>

@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
+import { GlobalEffects } from '@/components/GlobalEffects';
 import { Settings } from '@/components/settings/SettingsPage';
 import { SETTINGS_TABS } from '@/config/settingsTabs';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -12,10 +13,10 @@ import en from '@/locales/en/settings.json';
 import de from '@/locales/de/settings.json';
 import settingsReducer, { setActiveTab, setLanguage, updateSetting } from '@/store/slices/settingsSlice';
 
-vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn() } }));
+vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) } }));
 vi.mock('@/services/dbService', () => ({
   dbService: {
-    onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(),
+    onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(), waitForRootSettingsWrite: async () => {},
     getStorageStats: async () => ({ totalRecords: 0 }), checkQuota: async () => ({ usage: 0, available: 0 }),
   },
 }));
@@ -32,7 +33,7 @@ beforeEach(async () => {
   store.dispatch(setLanguage('en'));
   render(
     <Provider store={store}>
-      <MemoryRouter><SettingsProvider><LanguageProvider><Settings /></LanguageProvider></SettingsProvider></MemoryRouter>
+      <MemoryRouter><SettingsProvider><LanguageProvider><GlobalEffects><Settings /></GlobalEffects></LanguageProvider></SettingsProvider></MemoryRouter>
     </Provider>,
   );
 });
@@ -99,6 +100,16 @@ describe('settings page', () => {
     fireEvent.click(large);
     expect(large).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.style.fontSize).toBe('18px');
+  });
+
+  it('changes the persistent appearance preference using native radio controls', () => {
+    fireEvent.click(screen.getByRole('tab', { name: en.tabs.INTERFACE }));
+    const light = screen.getByRole('radio', { name: en.labels.appearances.light });
+    expect(screen.getByRole('group', { name: en.labels.appearance })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: en.labels.appearances.dark })).toBeChecked();
+    fireEvent.click(light);
+    expect(light).toBeChecked();
+    expect(store.getState().settings.config.appearancePreference).toBe('light');
   });
 
   it('exposes pressed state on the interface language selector buttons', () => {

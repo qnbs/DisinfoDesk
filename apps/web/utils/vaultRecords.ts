@@ -10,6 +10,7 @@ export type VaultRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMed
 export type VaultStoreName = 'analyses' | 'media_analyses' | 'chats' | 'satires';
 
 export const VAULT_BANK_IDS: readonly VaultTab[] = ['ANALYSES', 'MEDIA', 'CHATS', 'SATIRES'];
+export const VAULT_OVERLAY_MEDIA_QUERY = '(width < 64rem)';
 
 export const VAULT_STORE_MAP: Record<VaultTab, VaultStoreName> = {
   ANALYSES: 'analyses',
@@ -41,10 +42,10 @@ export const formatVaultBytes = (bytes: number): string => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))} ${['B', 'KB', 'MB', 'GB'][i]}`;
 };
 
-export const isMobileVaultViewport = (): boolean => {
+export const isVaultOverlayViewport = (): boolean => {
   if (typeof window === 'undefined') return false;
   if (typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(max-width: 767px)').matches;
+  return window.matchMedia(VAULT_OVERLAY_MEDIA_QUERY).matches;
 };
 
 export const getVaultRecordSummary = (

@@ -1,10 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { DatabaseManager } from '@/components/DatabaseManager';
+import { VAULT_OVERLAY_MEDIA_QUERY } from '@/utils/vaultRecords';
 import { ToastProvider } from '@/contexts/ToastContext';
 import settingsReducer from '@/store/slices/settingsSlice';
 import uiReducer from '@/store/slices/uiSlice';
@@ -111,6 +112,9 @@ describe('DatabaseManager (The Vault #381)', () => {
     // Inspector opens immediately (no fake 600ms decrypt overlay) with fictional satire stamp
     expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
+    const closeInspector = screen.getByRole('button', { name: enVault.closePanel });
+    expect(closeInspector.closest('[data-vault-inspector-panel]')).toHaveClass('lg:w-[450px]', 'lg:bg-[var(--dd-color-glass)]');
+    expect(closeInspector).toHaveClass('lg:hidden');
     expect(screen.getByRole('button', { name: `${enVault.purge} (1)` })).toBeEnabled();
 
     // Unchecking the explicit checkbox disables Delete Selected even while the record stays open in the inspector
@@ -138,18 +142,28 @@ describe('DatabaseManager (The Vault #381)', () => {
     expect(screen.getByPlaceholderText(deVault.searchPlaceholder)).toBeInTheDocument();
   });
 
-  it('shows nested analysis text in Visual mode, preserves record ID on JSON edit, and manages mobile inspector focus', async () => {
+  it('shows nested analysis text, preserves record IDs, and manages responsive inspector focus', async () => {
     vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
       storeName === 'analyses' ? [ANALYSIS_RECORD] : [],
     );
     const originalMatchMedia = window.matchMedia;
+    const dialogPrototype = HTMLDialogElement.prototype;
+    const originalDialogMethods = { showModal: dialogPrototype.showModal, close: dialogPrototype.close };
+    Object.assign(dialogPrototype, {
+      showModal(this: HTMLDialogElement) { this.open = true; },
+      close(this: HTMLDialogElement) { this.open = false; },
+    });
+    let viewportWidth = 900;
+    const changeListeners = new Set<() => void>();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query === '(max-width: 767px)',
+      get matches() { return query === VAULT_OVERLAY_MEDIA_QUERY && viewportWidth < 1024; },
       media: query,
       onchange: null,
       addListener: vi.fn(),
       removeListener: vi.fn(),
-      addEventListener: vi.fn(),
+      addEventListener: vi.fn((_event: string, callback: EventListenerOrEventListenerObject) => {
+        if (typeof callback === 'function') changeListeners.add(() => callback(new Event('change')));
+      }),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
     }));
@@ -157,22 +171,57 @@ describe('DatabaseManager (The Vault #381)', () => {
     try {
       await renderVault('en');
       const recordBtn = await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+      const tablist = screen.getByRole('tablist', { name: enVault.directory });
+      const search = screen.getByPlaceholderText(enVault.searchPlaceholder);
       fireEvent.click(recordBtn);
 
       // Nested StoredAnalysis.data.fullDescription is rendered in Visual mode
-      expect(screen.getByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
+      expect(await screen.findByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
 
       // Mobile inspector moves keyboard focus to the Close button on open
       const closeBtn = screen.getByRole('button', { name: enVault.closePanel });
       expect(document.activeElement).toBe(closeBtn);
+      expect(tablist.closest('[inert]')).not.toBeNull();
+      expect(search.closest('[inert]')).not.toBeNull();
+      expect(screen.getByRole('dialog')).toHaveClass('bg-[var(--dd-color-surface)]');
+      fireEvent.click(screen.getByRole('button', { name: enVault.source }));
+      screen.getByLabelText(enVault.jsonEditorLabel).focus();
+
+      act(() => {
+        viewportWidth = 1024;
+        changeListeners.forEach((notify) => notify());
+      });
+      await waitFor(() => {
+        expect(tablist.closest('[inert]')).toBeNull();
+        expect(search.closest('[inert]')).toBeNull();
+        expect(screen.getByLabelText(enVault.jsonEditorLabel)).toHaveFocus();
+      });
+
+      act(() => {
+        viewportWidth = 900;
+        changeListeners.forEach((notify) => notify());
+      });
+      await waitFor(() => expect(tablist.closest('[inert]')).not.toBeNull());
 
       // Editing JSON with a mutated ID still writes back under the original primary key
       fireEvent.click(screen.getByRole('button', { name: enVault.modify }));
       const editor = screen.getByLabelText(enVault.jsonEditorLabel);
-      fireEvent.change(editor, {
-        target: { value: JSON.stringify({ ...ANALYSIS_RECORD, id: 'mutated-id', title: 'Updated Title' }) },
-      });
-      fireEvent.click(screen.getByRole('button', { name: enVault.commit }));
+      const notice = within(screen.getByRole('dialog')).getByRole('status');
+      const save = screen.getByRole('button', { name: enVault.commit });
+      fireEvent.change(editor, { target: { value: '{' } });
+      fireEvent.click(save);
+      expect(notice).toHaveTextContent(enVault.invalidJsonToast);
+      expect(dbService.put).not.toHaveBeenCalled();
+
+      const draft = JSON.stringify({ ...ANALYSIS_RECORD, id: 'mutated-id', title: 'Updated Title' });
+      fireEvent.change(editor, { target: { value: draft } });
+      vi.mocked(dbService.put).mockRejectedValueOnce(new Error('Synthetic storage error'));
+      await act(async () => { fireEvent.click(save); });
+      await waitFor(() => expect(notice).toHaveTextContent(enVault.saveFailed));
+      expect(editor).toHaveValue(draft);
+
+      await act(async () => { fireEvent.click(save); });
+      await waitFor(() => expect(notice).toHaveTextContent(enVault.savedToast));
       await waitFor(() =>
         expect(dbService.put).toHaveBeenCalledWith(
           'analyses',
@@ -184,6 +233,8 @@ describe('DatabaseManager (The Vault #381)', () => {
       fireEvent.click(screen.getByRole('button', { name: enVault.closePanel }));
       expect(document.activeElement).toBe(recordBtn);
     } finally {
+      cleanup();
+      Object.assign(dialogPrototype, originalDialogMethods);
       window.matchMedia = originalMatchMedia;
     }
   });

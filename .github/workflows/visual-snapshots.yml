@@ -9,11 +9,35 @@ on:
         description: Full commit SHA, branch or tag to capture (a short SHA does not resolve)
         required: true
         default: main
+      require_appearance:
+        description: Fail if the target does not expose Dark and Light controls
+        required: false
+        type: boolean
+        default: false
   # A change to the snapshots themselves captures the pull request, so the job is proven before it is used.
   pull_request:
     paths:
       - .github/workflows/visual-snapshots.yml
       - scripts/visual/**
+      - apps/web/App.tsx
+      - apps/web/components/AppearanceController.tsx
+      - apps/web/components/GlobalEffects.tsx
+      - apps/web/components/DatabaseManager.tsx
+      - apps/web/components/TheoryList.tsx
+      - apps/web/components/chat/ChatComposer.tsx
+      - apps/web/components/virality/SimulationStage.tsx
+      - apps/web/components/OmniSearch.tsx
+      - apps/web/components/settings/SettingsPage.tsx
+      - apps/web/components/ui/WhatsNewModal.tsx
+      - apps/web/components/dashboard/globeRender.ts
+      - apps/web/styles.css
+      - apps/web/index.html
+      - apps/web/utils/appearance.ts
+      - apps/web/public/assets/theme-bootstrap.js
+      - apps/web/components/settings/sections/InterfaceMatrix.tsx
+      - apps/web/locales/de/settings.json
+      - apps/web/locales/en/settings.json
+      - packages/ui/src/theme.css
       # Updates of Playwright or of the runtime can break the job too.
       - package.json
       - pnpm-lock.yaml
@@ -73,6 +97,7 @@ jobs:
       - name: Serve the target, take the screenshots and record the films
         env:
           SNAPSHOT_BASE: http://localhost:8000/DisinfoDesk/
+          REQUIRE_APPEARANCE: ${{ github.event_name == 'pull_request' || inputs.require_appearance }}
         run: |
           mkdir -p site
           cp -r target/apps/web/dist site/DisinfoDesk

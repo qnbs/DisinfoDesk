@@ -50,7 +50,7 @@ export const Licenses: React.FC = () => {
         <pre
           tabIndex={0}
           aria-label={content.file}
-          className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded border border-slate-800 bg-black/40 p-3 text-[11px] text-slate-300"
+          className="appearance-dark-island max-h-96 overflow-auto whitespace-pre-wrap break-words rounded border border-slate-800 bg-slate-950 p-3 text-[11px] text-slate-300"
         >
           {content.text}
         </pre>

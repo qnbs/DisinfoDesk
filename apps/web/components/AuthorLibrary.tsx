@@ -102,7 +102,7 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                         <img src={author.imageUrl} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all" loading="lazy" />
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                        <div className="text-[9px] font-mono text-slate-400 border border-slate-800 px-1.5 rounded bg-black/40 backdrop-blur">
+                        <div className="appearance-dark-island text-[9px] font-mono text-slate-400 border border-slate-800 px-1.5 rounded bg-slate-950 backdrop-blur">
                             ID: {author.id.toUpperCase()}
                         </div>
                     </div>
@@ -457,7 +457,7 @@ const LibraryContent: React.FC = () => {
                     </button>
                     <div className="absolute inset-0 bg-slate-900 opacity-50"><img src={featuredAuthor.imageUrl} alt="" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" /></div>
                     <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-transparent" />
-                    <div className="absolute top-4 right-4 bg-black/60 backdrop-blur border border-accent-purple/30 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-purple flex items-center gap-2"><Star size={12} className="fill-accent-purple" /> {t('authors.featuredChoice')}</div>
+                    <div className="appearance-dark-island absolute top-4 right-4 bg-slate-950 backdrop-blur border border-accent-purple/30 px-3 py-1 rounded text-[10px] font-mono uppercase tracking-widest text-accent-purple flex items-center gap-2"><Star size={12} className="fill-accent-purple" /> {t('authors.featuredChoice')}</div>
                     <div className="pointer-events-none relative z-20 p-8 md:p-12 max-w-3xl">
                         <div className="flex items-center gap-3 mb-4"><Badge label={featuredAuthor.nationality} className="bg-accent-cyan/10 text-accent-cyan border-accent-cyan/30" /></div>
                         <h2 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tighter drop-shadow-md">{featuredAuthor.name}</h2>

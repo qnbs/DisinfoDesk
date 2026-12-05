@@ -53,6 +53,7 @@
   "dependencies": {
     "@google/genai": "^3.6.1",
     "@reduxjs/toolkit": "^2.15.0",
+    "@tauri-apps/api": "2.13.0",
     "dompurify": "^3.5.0",
     "html2canvas": "^1.4.1",
     "i18next": "^26.7.2",

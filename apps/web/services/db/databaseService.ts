@@ -1,12 +1,136 @@
 import {
   StoredAnalysis, StoredChat, StoredSatire, StoredMediaAnalysis
 } from '../../types';
+import { DEFAULT_SETTINGS } from '../../config/system';
 import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
 import { requestResult } from './records';
 
+const ROOT_SETTINGS_STORAGE_KEY = 'persist:root_settings';
+type JsonRecord = Record<string, unknown>;
+const EMPTY_ROOT_SETTINGS_BASELINE = JSON.stringify({
+  config: JSON.stringify(DEFAULT_SETTINGS),
+  language: JSON.stringify('de'),
+  logs: JSON.stringify([]),
+  activeTab: JSON.stringify('GENERAL'),
+});
+
+function parseJsonRecord(value: unknown): JsonRecord | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+      ? parsed as JsonRecord
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function hasOwn(record: JsonRecord, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(record, key);
+}
+
+function sameJsonValue(left: unknown, right: unknown): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+/** Merge only fields changed by this tab into the latest IndexedDB value. */
+function mergeChangedFields(baseline: JsonRecord, candidate: JsonRecord, latest: JsonRecord): JsonRecord {
+  const merged = { ...latest };
+  const keys = new Set([...Object.keys(baseline), ...Object.keys(candidate)]);
+  for (const key of keys) {
+    const candidateHasKey = hasOwn(candidate, key);
+    const baselineHasKey = hasOwn(baseline, key);
+    const unchanged = candidateHasKey === baselineHasKey && sameJsonValue(candidate[key], baseline[key]);
+    if (unchanged) continue;
+    if (candidateHasKey) merged[key] = candidate[key];
+    else delete merged[key];
+  }
+  return merged;
+}
+
+interface ParsedRootSettings {
+  root: JsonRecord;
+  config: JsonRecord;
+}
+
+interface RootSettingsWrite {
+  key: string;
+  value: string;
+}
+
+function parseRootSettings(raw: string | null): ParsedRootSettings | null {
+  if (raw === null) return null;
+  const root = parseJsonRecord(raw);
+  if (root === null) return null;
+  const config = parseJsonRecord(root.config);
+  if (config === null) return null;
+  return { root, config };
+}
+
+function mergePersistedRootSettings(baselineRaw: string, candidateRaw: string, latestRaw: string | null): string {
+  const baseline = parseRootSettings(baselineRaw);
+  const candidate = parseRootSettings(candidateRaw);
+  if (baseline === null) return candidateRaw;
+  if (candidate === null) return candidateRaw;
+
+  const latest = parseRootSettings(latestRaw);
+  if (latestRaw !== null) {
+    if (latest === null) return candidateRaw;
+  }
+  const target = latest ?? baseline;
+  const merged = mergeChangedFields(baseline.root, candidate.root, target.root);
+  merged.config = JSON.stringify(mergeChangedFields(baseline.config, candidate.config, target.config));
+  return JSON.stringify(merged);
+}
+
 export class DatabaseService extends DatabaseServiceCore {
+  private rootSettingsBaseline: string | null = null;
+  private rootSettingsWriteQueue: Promise<void> = Promise.resolve();
+  private latestRootSettingsWrite: Promise<void> = Promise.resolve();
+
+  /** Redux Persist handles adapter errors internally, so its flush result cannot confirm this write. */
+  public waitForRootSettingsWrite(): Promise<void> {
+    return this.latestRootSettingsWrite;
+  }
+
+  private enqueueRootSettingsWrite(operation: () => Promise<void>): Promise<void> {
+    const queued = this.rootSettingsWriteQueue.then(operation);
+    this.rootSettingsWriteQueue = queued.catch(() => undefined);
+    return queued;
+  }
+
+  private async persistRootSettings(write: RootSettingsWrite): Promise<void> {
+    // Capture the baseline only when this write reaches the head of the same-tab queue.
+    const baseline = this.rootSettingsBaseline ?? EMPTY_ROOT_SETTINGS_BASELINE;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const latest = await this.readRootSettings(write.key);
+      const merged = mergePersistedRootSettings(baseline, write.value, latest.value);
+      const committed = await this.putIfUnchanged('app_state', { key: write.key, value: merged }, latest.stored);
+      if (!committed) continue;
+      this.rootSettingsBaseline = write.value;
+      return;
+    }
+    throw new Error('SETTINGS_CONCURRENT_UPDATE: Could not persist settings after repeated concurrent updates.');
+  }
+
+  private async readRootSettings(key: string): Promise<{
+    stored: Record<string, unknown> | undefined;
+    value: string | null;
+  }> {
+    const stored = await this.executeTransaction(['app_state'], 'readonly', async ([store]) =>
+      requestResult<Record<string, unknown> | undefined>(store.get(key)));
+    if (!stored) return { stored: undefined, value: null };
+
+    const decrypted = await this.cryptoGuard.decrypt(stored) as { value?: unknown };
+    return {
+      stored,
+      value: typeof decrypted.value === 'string' ? decrypted.value : null,
+    };
+  }
+
   constructor() {
     super();
     this.scheduleCleanup();
@@ -225,13 +349,29 @@ export class DatabaseService extends DatabaseServiceCore {
 
   public reduxStorage = {
     getItem: async (key: string): Promise<string | null> => {
-      const res = await this.get<{ key: string; value: string }>('app_state', key);
-      return res ? res.value : null;
+      const res = key === ROOT_SETTINGS_STORAGE_KEY
+        ? (await this.readRootSettings(key)).value
+        : (await this.get<{ key: string; value: string }>('app_state', key))?.value ?? null;
+      if (key === ROOT_SETTINGS_STORAGE_KEY) {
+        this.rootSettingsBaseline = res ?? EMPTY_ROOT_SETTINGS_BASELINE;
+      }
+      return res;
     },
     setItem: async (key: string, value: string): Promise<void> => {
-      await this.put('app_state', { key, value });
+      if (key !== ROOT_SETTINGS_STORAGE_KEY) {
+        await this.put('app_state', { key, value });
+        return;
+      }
+      this.latestRootSettingsWrite = this.enqueueRootSettingsWrite(() => this.persistRootSettings({ key, value }));
+      return this.latestRootSettingsWrite;
     },
     removeItem: async (key: string): Promise<void> => {
+      if (key === ROOT_SETTINGS_STORAGE_KEY) {
+        return this.enqueueRootSettingsWrite(async () => {
+          await this.delete('app_state', key);
+          this.rootSettingsBaseline = EMPTY_ROOT_SETTINGS_BASELINE;
+        });
+      }
       await this.delete('app_state', key);
     },
   };

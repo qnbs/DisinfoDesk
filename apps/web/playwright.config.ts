@@ -9,8 +9,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  // In CI: GitHub-Annotations + HTML-Report unter ./playwright-report (Artifact-Upload im Workflow)
+  workers: process.env.CI ? 2 : undefined,
+  // CI publishes GitHub annotations and uploads the HTML report as an artifact.
   reporter: process.env.CI
     ? [
         ['github'],

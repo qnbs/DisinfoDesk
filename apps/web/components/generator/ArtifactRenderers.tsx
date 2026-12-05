@@ -67,7 +67,7 @@ export const DarkNetArtifact: React.FC<ArtifactRendererProps> = ({ title, conten
   const { t } = useTranslation();
 
   return (
-    <div className="relative min-h-[560px] rounded-md border-l-4 border-accent-purple bg-[#1a1b1e] p-5 font-sans text-slate-300 shadow-2xl sm:p-6">
+    <div className="appearance-dark-island relative min-h-[560px] rounded-md border-l-4 border-accent-purple bg-[#1a1b1e] p-5 font-sans text-slate-300 shadow-2xl sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-blue-600 font-bold text-white">
@@ -153,7 +153,7 @@ export const BroadcastArtifact: React.FC<ArtifactRendererProps> = ({ title, cont
   const still = useReducedMotion();
 
   return (
-    <div className="relative min-h-[560px] overflow-hidden rounded-xl border border-amber-500/35 bg-[#0f131a] p-5 font-mono text-slate-200 shadow-2xl sm:p-7">
+    <div className="appearance-dark-island relative min-h-[560px] overflow-hidden rounded-xl border border-amber-500/35 bg-[#0f131a] p-5 font-mono text-slate-200 shadow-2xl sm:p-7">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(245,158,11,0.12),transparent_55%)]"

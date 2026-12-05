@@ -1,5 +1,27 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { dismissOnboarding } from './onboarding';
+
+async function expectVaultDraftThroughResize(page: Page, recordTrigger: Locator) {
+  await recordTrigger.click();
+  await page.getByRole('button', { name: /Datensatz bearbeiten|Edit record/i }).click();
+  const editor = page.getByRole('textbox', { name: /JSON/i });
+  const draft = await editor.inputValue();
+  await editor.fill('{');
+  await page.getByRole('button', { name: /Änderungen speichern|Save changes/i }).click();
+  const notice = page.getByRole('dialog', { name: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).getByRole('status');
+  await expect(notice).toContainText(/Ungültiges JSON|Invalid JSON/i);
+  await expect(editor).toHaveValue('{');
+  await editor.fill(`${draft}\n`);
+
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'false');
+  const inspector = page.getByTestId('vault-inspector');
+  await expect(inspector).not.toHaveAttribute('role', 'dialog');
+  await expect(inspector).toHaveCSS('position', 'static');
+  expect(await inspector.evaluate((element) => Boolean(element.closest('[data-testid="vault-card"]')))).toBe(true);
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue(`${draft}\n`);
+}
 
 /**
  * Integrated browser regression coverage for Generator Studio (#372, #373, #374):
@@ -44,8 +66,40 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
     await page.goto('./#/database');
     await page.getByRole('tab', { name: /Satire/i }).first().click();
-    await page.getByText(/NACHTFREQUENZ|MIDNIGHT FREQUENCY/i).first().click();
-    await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
+    const recordTrigger = page.getByRole('button', { includeHidden: true }).filter({ hasText: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).first();
+    const overlayViewports = [
+      { width: 390, height: 844 },
+      { width: 900, height: 844 },
+    ];
+
+    for (const viewport of overlayViewports) {
+      await page.setViewportSize(viewport);
+      await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'true');
+      await recordTrigger.click();
+      const inspector = page.getByTestId('vault-inspector');
+      const closeInspector = page.getByRole('button', { name: /Inspektor schließen|Close inspector/i });
+      await expect(page.getByRole('dialog', { name: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i })).toBeVisible();
+      await expect(inspector).toHaveAttribute('aria-modal', 'true');
+      await expect(closeInspector).toBeFocused();
+      await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();
+
+      await expect.poll(() => inspector.boundingBox()).toMatchObject({
+        x: 0, y: 0, width: viewport.width, height: viewport.height,
+      });
+      expect(await inspector.evaluate((element) => element.parentElement === document.body)).toBe(true);
+
+      await page.keyboard.press('Control+k');
+      await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+      await expect(closeInspector).toBeFocused();
+      await recordTrigger.evaluate((button) => button.focus());
+      await expect(closeInspector).toBeFocused();
+      await page.keyboard.press('Tab');
+      expect(await inspector.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(recordTrigger).toBeFocused();
+    }
+
+    await expectVaultDraftThroughResize(page, recordTrigger);
   });
 
   test('aborts an in-flight Ollama HTTP request via AbortSignal when cancelled', async ({ page }) => {

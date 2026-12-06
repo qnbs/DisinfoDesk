@@ -63,44 +63,97 @@ interface AttachListenersInput {
   readonly onTryAdvance: () => void;
 }
 
+function createSentinelObserver(
+  container: HTMLElement,
+  sentinel: HTMLElement,
+  onTryAdvance: () => void,
+): IntersectionObserver | null {
+  if (typeof IntersectionObserver === 'undefined') return null;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) onTryAdvance();
+    },
+    { root: container, rootMargin: `0px 0px ${AUTO_LOAD_MARGIN_PX}px 0px`, threshold: 0 },
+  );
+  observer.observe(sentinel);
+  return observer;
+}
+
 function attachContinuousListeners({
   container,
   sentinel,
   onMarkIntent,
   onTryAdvance,
 }: AttachListenersInput): () => void {
+  let pointerDragging = false;
+
+  const onPointerDown = () => {
+    pointerDragging = true;
+    onMarkIntent();
+  };
+  const onPointerEnd = () => {
+    pointerDragging = false;
+  };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (isEditableTarget(event.target)) return;
-    if (SCROLL_INTENT_KEYS.has(event.key)) onMarkIntent();
+    if (!isEditableTarget(event.target) && SCROLL_INTENT_KEYS.has(event.key)) onMarkIntent();
   };
   const onScroll = () => {
+    if (pointerDragging) onMarkIntent();
     if (isNearBottom(container)) onTryAdvance();
   };
 
   container.addEventListener('wheel', onMarkIntent, { passive: true });
   container.addEventListener('touchmove', onMarkIntent, { passive: true });
-  container.addEventListener('pointerdown', onMarkIntent, { passive: true });
+  container.addEventListener('pointerdown', onPointerDown, { passive: true });
   container.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('pointerup', onPointerEnd);
+  window.addEventListener('pointercancel', onPointerEnd);
   window.addEventListener('keydown', onKeyDown);
 
-  const observer = typeof IntersectionObserver !== 'undefined'
-    ? new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) onTryAdvance();
-        },
-        { root: container, rootMargin: `0px 0px ${AUTO_LOAD_MARGIN_PX}px 0px`, threshold: 0 },
-      )
-    : null;
-  observer?.observe(sentinel);
+  const observer = createSentinelObserver(container, sentinel, onTryAdvance);
 
   return () => {
     observer?.disconnect();
     container.removeEventListener('wheel', onMarkIntent);
     container.removeEventListener('touchmove', onMarkIntent);
-    container.removeEventListener('pointerdown', onMarkIntent);
+    container.removeEventListener('pointerdown', onPointerDown);
     container.removeEventListener('scroll', onScroll);
+    window.removeEventListener('pointerup', onPointerEnd);
+    window.removeEventListener('pointercancel', onPointerEnd);
     window.removeEventListener('keydown', onKeyDown);
   };
+}
+
+interface AdvanceRefs {
+  readonly onLoadMoreRef: React.RefObject<() => void>;
+  readonly lastIntentAtRef: React.RefObject<number>;
+  readonly lastLoadAtRef: React.RefObject<number>;
+}
+
+function createAdvanceRunner(
+  container: HTMLElement,
+  sentinel: HTMLElement,
+  refs: AdvanceRefs,
+): () => void {
+  return () => {
+    const now = performance.now();
+    const allowed = canAutoAdvance({
+      container,
+      sentinel,
+      lastIntentAt: refs.lastIntentAtRef.current,
+      lastLoadAt: refs.lastLoadAtRef.current,
+      now,
+    });
+    if (!allowed) return;
+    refs.lastLoadAtRef.current = now;
+    refs.onLoadMoreRef.current();
+  };
+}
+
+function scrollCollectionToTop(reducedMotion: boolean): void {
+  const container = document.getElementById(SCROLL_CONTAINER_ID);
+  container?.scrollTo?.({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  document.getElementById(MAIN_CONTENT_ID)?.focus({ preventScroll: true });
 }
 
 /**
@@ -124,36 +177,23 @@ export function useContinuousCollection({
   }, [onLoadMore]);
 
   useEffect(() => {
-    if (!enabled || !hasMore) return undefined;
-    const container = document.getElementById(SCROLL_CONTAINER_ID);
+    const container = enabled && hasMore ? document.getElementById(SCROLL_CONTAINER_ID) : null;
     const sentinel = sentinelRef.current;
     if (!container || !sentinel) return undefined;
 
-    const onTryAdvance = () => {
-      const now = performance.now();
-      const allowed = canAutoAdvance({
-        container,
-        sentinel,
-        lastIntentAt: lastIntentAtRef.current,
-        lastLoadAt: lastLoadAtRef.current,
-        now,
-      });
-      if (!allowed) return;
-      lastLoadAtRef.current = now;
-      onLoadMoreRef.current();
-    };
-
+    const onTryAdvance = createAdvanceRunner(container, sentinel, {
+      onLoadMoreRef,
+      lastIntentAtRef,
+      lastLoadAtRef,
+    });
     const onMarkIntent = () => {
       lastIntentAtRef.current = performance.now();
     };
-
     return attachContinuousListeners({ container, sentinel, onMarkIntent, onTryAdvance });
   }, [enabled, hasMore, loadedCount]);
 
   const scrollToTop = useCallback((reducedMotion: boolean) => {
-    const container = document.getElementById(SCROLL_CONTAINER_ID);
-    container?.scrollTo?.({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    document.getElementById(MAIN_CONTENT_ID)?.focus({ preventScroll: true });
+    scrollCollectionToTop(reducedMotion);
   }, []);
 
   return { sentinelRef, scrollToTop };

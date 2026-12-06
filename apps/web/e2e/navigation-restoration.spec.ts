@@ -24,6 +24,7 @@ test('Archive restores its loaded records and scroll anchor after returning from
 
   await target.click();
   await expect(page).toHaveURL(/#\/archive\/[^/?]+$/);
+  await expect(page.getByRole('button', { name: /back|zurück/i })).toBeVisible();
   await expect(page.locator('#route-scroll-container')).toHaveJSProperty('scrollTop', 0);
   await page.goBack();
   await expect(page).toHaveURL(/#\/archive$/);
@@ -71,6 +72,7 @@ test('Archive restores a pending search and loaded range after a detail return',
   expect(pendingRecordLinks).toEqual(initialRecordLinks);
   await records.first().click();
   await expect(page).toHaveURL(/#\/archive\/[^/?]+$/);
+  await expect(page.getByRole('button', { name: /back|zurück/i })).toBeVisible();
   await page.goBack();
 
   await expect(page).toHaveURL(/#\/archive$/);
@@ -268,6 +270,7 @@ test('Media Culture restores filters, scroll position, and focus on explicit Bac
 
   await page.locator(`[data-navigation-focus-key="${focusKey}"]`).click();
   await expect(page).toHaveURL(/#\/media\/[^/]+$/);
+  await expect(page.getByRole('button', { name: /back|zurück/i })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/media$/);
   await expect(movieChip).toHaveAttribute('aria-pressed', 'true');

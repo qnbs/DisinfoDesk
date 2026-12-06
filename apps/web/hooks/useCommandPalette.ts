@@ -134,8 +134,20 @@ function restoreUsableFocus(previous: HTMLElement | null): void {
   fallback?.focus();
 }
 
+let pendingDestinationFocusFrame: number | null = null;
+
+function cancelPendingDestinationFocus(): void {
+  if (pendingDestinationFocusFrame !== null) {
+    cancelAnimationFrame(pendingDestinationFocusFrame);
+    pendingDestinationFocusFrame = null;
+  }
+}
+
 function focusDestinationMain(): void {
-  requestAnimationFrame(() => {
+  cancelPendingDestinationFocus();
+  pendingDestinationFocusFrame = requestAnimationFrame(() => {
+    pendingDestinationFocusFrame = null;
+    if (document.querySelector('[data-omnisearch-dialog="true"]')) return;
     document.getElementById('main-content')?.focus();
   });
 }
@@ -148,6 +160,7 @@ function usePaletteFocusLifecycle(isOpen: boolean, onClose: () => void) {
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    cancelPendingDestinationFocus();
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     focusModeRef.current = 'restore';
     // Focus the non-editable dialog container so virtual keyboards do not auto-popup on open.

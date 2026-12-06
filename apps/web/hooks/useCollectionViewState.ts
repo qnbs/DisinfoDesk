@@ -189,10 +189,10 @@ function useCollectionEntrySnapshot(route: CollectionRoute): {
   const identity = `${location.pathname}${location.search}`;
   const returnLocation = getCollectionReturnLocation(location.state);
   const explicitReturn = returnLocation?.route === route && returnLocation.identity === identity;
-  const snapshot = returnLocation?.route === route && returnLocation.identity === identity
-    ? getCollectionSnapshot(route, returnLocation.entryKey, identity)
-    : navigationType === 'POP'
-      ? getCollectionSnapshot(route, location.key, identity)
+  const snapshot = navigationType === 'POP'
+    ? getCollectionSnapshot(route, location.key, identity)
+    : explicitReturn && returnLocation
+      ? getCollectionSnapshot(route, returnLocation.entryKey, identity)
       : undefined;
 
   return {
@@ -406,6 +406,17 @@ export function useAuthorCollectionViewState(authorCount: number) {
     12,
     shouldRestoreState,
   );
+  const [debouncedSearch, setDebouncedSearch] = useEntryState(
+    entryToken,
+    searchTerm,
+    searchTerm,
+    shouldRestoreState,
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => window.clearTimeout(timer);
+  }, [entryToken, searchTerm, setDebouncedSearch]);
 
   const collectionState = useMemo<AuthorCollectionState>(
     () => ({ searchTerm, viewMode, activeCategory, visibleCount }),
@@ -414,12 +425,13 @@ export function useAuthorCollectionViewState(authorCount: number) {
   const collection = useCollectionRestoration({
     route: 'authors',
     state: collectionState,
-    ready: authorCount > 0,
+    ready: authorCount > 0 && debouncedSearch === searchTerm,
   });
 
   return {
     searchTerm,
     setSearchTerm,
+    debouncedSearch,
     viewMode,
     setViewMode,
     activeCategory,

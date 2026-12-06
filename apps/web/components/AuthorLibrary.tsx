@@ -310,9 +310,9 @@ const useAuthorLibraryLogic = () => {
       setVisibleCount,
       entryToken,
       restoredState,
+      debouncedSearch,
       collection,
   } = useAuthorCollectionViewState(authors.length);
-  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
 
     const onNavigateToDetail = (id: string) => {
         collection.capture();
@@ -327,11 +327,6 @@ const useAuthorLibraryLogic = () => {
         HISTORY: { label: t('authors.cats.history'), icon: <Landmark size={14} />, keywords: ['History', 'Banking', 'Economics', 'Wall Street'], color: 'text-yellow-400' },
         ESOTERIC: { label: t('authors.cats.esoteric'), icon: <Ghost size={14} />, keywords: ['Occult', 'Spirituality', 'Cryptozoology', 'Magic'], color: 'text-cyan-400' }
     }), [t]);
-
-    useEffect(() => {
-        const handler = setTimeout(() => setDebouncedSearch(searchTerm), 300);
-        return () => clearTimeout(handler);
-    }, [searchTerm]);
 
     useAuthorVisibleCountReset({
         search: searchTerm,

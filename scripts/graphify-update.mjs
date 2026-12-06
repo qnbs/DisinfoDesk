@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import process from 'node:process';
+import { URL, fileURLToPath } from 'node:url';
 
 const command = process.platform === 'win32' ? 'graphify.exe' : 'graphify';
 const child = spawn(command, ['update', '.'], {
@@ -19,10 +20,13 @@ if (exitCode !== 0) {
   const reportPath = fileURLToPath(new URL('../graphify-out/GRAPH_REPORT.md', import.meta.url));
   const report = await readFile(reportPath, 'utf8');
   const generatedHint = '- Run `git rev-parse HEAD` and compare to check if the graph is stale.';
-  if (!report.includes(generatedHint)) {
+  const previousRepositoryHint = '- A different HEAD alone does not establish staleness; compare source changes since the recorded commit (see [the source-diff procedure](../docs/GRAPHIFY_MCP.md#3)).';
+  const repositoryHint = '- A different HEAD alone does not establish staleness; compare source changes since the recorded commit (see [the source-diff procedure](../docs/GRAPHIFY_MCP.md#3-build-or-update-the-graph-locally)).';
+  const updatedReport = report
+    .replaceAll(generatedHint, repositoryHint)
+    .replaceAll(previousRepositoryHint, repositoryHint);
+  if (updatedReport === report && !report.includes(repositoryHint)) {
     throw new Error(`Expected Graphify freshness hint was not found in ${reportPath}`);
   }
-
-  const repositoryHint = '- A different HEAD alone does not establish staleness; compare source changes since the recorded commit (see [the source-diff procedure](../docs/GRAPHIFY_MCP.md#3)).';
-  await writeFile(reportPath, report.replace(generatedHint, repositoryHint), 'utf8');
+  if (updatedReport !== report) await writeFile(reportPath, updatedReport, 'utf8');
 }

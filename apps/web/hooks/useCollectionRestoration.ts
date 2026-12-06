@@ -57,7 +57,12 @@ export interface CollectionReturnState {
 }
 
 const MAX_SNAPSHOTS = 16;
+/** Browser-session state only; a full reload or data reset clears this bounded cache. */
 const snapshots = new Map<string, CollectionSnapshot>();
+
+export function clearCollectionSnapshots(): void {
+  snapshots.clear();
+}
 
 export function getCollectionSnapshot(
   route: CollectionRoute,
@@ -90,7 +95,9 @@ function isCollectionRoute(value: unknown): value is CollectionRoute {
 
 function isCollectionIdentity(route: CollectionRoute, identity: string): boolean {
   const expectedPath = route === 'archive' ? '/archive' : '/authors';
-  return identity === expectedPath || identity.startsWith(`${expectedPath}?`);
+  return [expectedPath, `${expectedPath}/`].some(
+    (path) => identity === path || identity.startsWith(`${path}?`),
+  );
 }
 
 export function getCollectionReturnLocation(state: unknown): CollectionReturnLocation | undefined {
@@ -160,6 +167,7 @@ function saveRegistrationSnapshot(
 }
 
 function restorePosition(container: HTMLElement, snapshot: CollectionSnapshot): void {
+  // Restore once against the current layout; a missing anchor falls back to the saved pixel offset.
   let scrollTop = snapshot.scrollTop;
   if (snapshot.anchorId && snapshot.anchorOffset !== null) {
     const anchor = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-anchor]'))
@@ -297,10 +305,10 @@ export function useCollectionRestoration(registration: CollectionRegistration) {
   const returnLocation = getCollectionReturnLocation(location.state);
   const explicitReturn = returnLocation?.route === registration.route && returnLocation.identity === identity;
   const entryToken = `${registration.route}:${location.key}:${identity}`;
-  const snapshot = explicitReturn && returnLocation
-    ? getCollectionSnapshot(registration.route, returnLocation.entryKey, identity)
-    : navigationType === 'POP'
-      ? getCollectionSnapshot(registration.route, location.key, identity)
+  const snapshot = navigationType === 'POP'
+    ? getCollectionSnapshot(registration.route, location.key, identity)
+    : explicitReturn && returnLocation
+      ? getCollectionSnapshot(registration.route, returnLocation.entryKey, identity)
       : undefined;
   const [restoredEntry, setRestoredEntry] = useState<string | null>(null);
   const { captureForNavigation } = useCollectionCapture({

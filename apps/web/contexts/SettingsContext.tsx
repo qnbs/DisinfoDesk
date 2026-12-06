@@ -10,6 +10,7 @@ import { persistor } from '../store/store';
 import { useOptionalToast } from '@/contexts/useOptionalToast';
 import { useAppearanceSynchronization } from '@/contexts/useAppearanceSynchronization';
 import { useClearData } from '@/contexts/useClearData';
+import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
 
 interface SettingsContextType {
   settings: AppSettings;
@@ -51,6 +52,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     dbService.onClearedElsewhere(() => {
       persistor.pause();
+      clearCollectionSnapshots();
       window.location.reload();
     });
   }, []);

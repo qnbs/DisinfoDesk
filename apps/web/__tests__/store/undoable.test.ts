@@ -47,8 +47,8 @@ describe('undoable history reducer enhancer', () => {
     expect(branched.present).toEqual({ value: 2 });
   });
 
-  it('enforces the configured history limit and updates excluded actions in place', () => {
-    const reducer = undoable(counterReducer, { limit: 2, excludeTypes: ['reset'] });
+  it('enforces the configured history limit, falls back on NaN, and updates excluded actions in place', () => {
+    const reducer = undoable(counterReducer, { limit: 2.9, excludeTypes: ['reset'] });
     let state = reducer(undefined, { type: '@@INIT' });
     state = reducer(state, { type: 'inc' });
     state = reducer(state, { type: 'inc' });
@@ -56,9 +56,18 @@ describe('undoable history reducer enhancer', () => {
     expect(state.past).toEqual([{ value: 1 }, { value: 2 }]);
     expect(state.present).toEqual({ value: 3 });
 
-    // Excluded reset updates present without appending to past
-    const reset = reducer(state, { type: 'reset' });
-    expect(reset.past).toEqual([{ value: 1 }, { value: 2 }]);
+    // Undo once so future is populated, then run excluded reset and verify past/future stay intact
+    const undone = reducer(state, HistoryActions.undo());
+    expect(undone.future).toEqual([{ value: 3 }]);
+    const reset = reducer(undone, { type: 'reset' });
+    expect(reset.past).toEqual([{ value: 1 }]);
     expect(reset.present).toEqual({ value: 0 });
+    expect(reset.future).toEqual([{ value: 3 }]);
+
+    // Non-finite limits fall back to bounded default (50)
+    const fallback = undoable(counterReducer, { limit: Number.NaN });
+    let bounded = fallback(undefined, { type: '@@INIT' });
+    for (let i = 0; i < 60; i += 1) bounded = fallback(bounded, { type: 'inc' });
+    expect(bounded.past).toHaveLength(50);
   });
 });

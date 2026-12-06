@@ -54,7 +54,7 @@ export function undoable<S>(
   reducer: Reducer<S, UnknownAction>,
   options: UndoableOptions = {},
 ): Reducer<HistoryState<S>, UnknownAction> {
-  const limit = Math.max(1, options.limit ?? 50);
+  const limit = Number.isFinite(options.limit) ? Math.max(1, Math.floor(options.limit as number)) : 50;
   const excluded = new Set(options.excludeTypes ?? []);
 
   return (state, action) => {

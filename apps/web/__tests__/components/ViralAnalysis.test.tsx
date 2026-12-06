@@ -19,14 +19,17 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import en from '@/locales/en/viralPage.json';
 import de from '@/locales/de/viralPage.json';
 import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
-import simulationReducer, { DEFAULT_SIMULATION_PARAMS } from '@/store/slices/simulationSlice';
+import simulationReducer, { DEFAULT_SIMULATION_PARAMS, resetParams } from '@/store/slices/simulationSlice';
 import uiReducer from '@/store/slices/uiSlice';
 
 function renderVirality(language: 'en' | 'de' = 'en') {
   const store = configureStore({
     reducer: {
       settings: settingsReducer,
-      simulation: undoable(simulationReducer),
+      simulation: undoable(simulationReducer, {
+        limit: 50,
+        excludeTypes: [resetParams.type],
+      }),
       ui: uiReducer,
     },
   });

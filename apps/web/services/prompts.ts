@@ -36,7 +36,7 @@ export const mediaPrompt = ({ title, type, year }: MediaItem, language: Language
 
 export function satirePrompt(language: Language, options: SatireOptions | undefined): string {
   const satire = part('satire', language, {
-    topic: wrapUserContent('TOPIC', options?.topic || 'Office Supplies', 200),
+    topic: wrapUserContent('TOPIC', options?.topic || 'Fictional archival anomaly', 240),
     archetype: options?.archetype || 'General',
     level: String(options?.paranoiaLevel ?? 50),
     langLabel: promptLangLabel(language),

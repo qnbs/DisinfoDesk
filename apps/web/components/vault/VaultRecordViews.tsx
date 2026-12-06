@@ -3,6 +3,11 @@ import { CheckSquare, Clock, Cpu, FileText, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ScrambleText } from '../ui/ScrambleText';
 import { Badge } from '../ui/Common';
+import {
+  resolveSatireArchetypeLabel,
+  resolveSatireOriginLabel,
+  resolveSatireSubjectLabel,
+} from '../../utils/satireCatalog';
 import { getVaultRecordSummary, type VaultRecord } from '../../utils/vaultRecords';
 
 const BINARY = '010101010101<>?#%_';
@@ -99,10 +104,28 @@ export const RecordPreview: React.FC<{ record: VaultRecord }> = ({ record }) => 
     );
   }
   if ('content' in record) {
+    const params = record.params;
+    const formatKey = params?.format ? params.format.toLowerCase() : null;
+    const metadataItems = params
+      ? [
+          resolveSatireOriginLabel(params.origin, t),
+          resolveSatireSubjectLabel(params.subject, t),
+          resolveSatireArchetypeLabel(params.archetype, t),
+          Number.isFinite(params.paranoia) ? `${params.paranoia}%` : null,
+          formatKey ? t(`satire.formats.${formatKey}`, { defaultValue: params.format }) : null,
+        ].filter(Boolean)
+      : [];
     return (
       <div className="bg-[#f4f4f5] text-black p-6 font-serif shadow-xl rounded-sm">
-        <div className="inline-block mb-3 bg-black text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest">
-          {t('satire.ui.fictionalStamp')}
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="inline-block bg-black text-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest">
+            {t('satire.ui.fictionalStamp')}
+          </div>
+          {metadataItems.length > 0 && (
+            <div className="border border-black/25 bg-black/5 px-2 py-0.5 font-mono text-[10px] font-semibold text-black">
+              {metadataItems.join(' · ')}
+            </div>
+          )}
         </div>
         <h2 className="font-black text-xl mb-4 uppercase border-b-2 border-black pb-2">{record.title}</h2>
         <div className="text-sm leading-relaxed whitespace-pre-wrap">{record.content}</div>

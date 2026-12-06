@@ -36,6 +36,7 @@ const SATIRE_RECORD = {
   content: 'A clearly fictional satire specimen for testing.',
   fictional: true as const,
   timestamp: 1_765_000_000_000,
+  params: { subject: 'CATS', archetype: 'CYBER', paranoia: 75, format: 'LEAK', origin: 'specimen' as const },
 };
 
 vi.mock('@/services/dbService', () => ({
@@ -109,8 +110,10 @@ describe('DatabaseManager (The Vault #381)', () => {
     const recordBtn = await screen.findByRole('button', { name: /^Operation Pigeon Mesh/ });
     fireEvent.click(recordBtn);
 
-    // Inspector opens immediately (no fake 600ms decrypt overlay) with fictional satire stamp
+    // Inspector opens immediately (no fake 600ms decrypt overlay) with fictional satire stamp and resolved provenance
     expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
+    const metadataLine = screen.getByText(enSatire.ui.specimenOrigin, { exact: false });
+    expect(metadataLine).toHaveTextContent(enSatire.legacySubjects.CATS);
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
     const closeInspector = screen.getByRole('button', { name: enVault.closePanel });
     expect(closeInspector.closest('[data-vault-inspector-panel]')).toHaveClass('lg:w-[450px]', 'lg:bg-[var(--dd-color-glass)]');

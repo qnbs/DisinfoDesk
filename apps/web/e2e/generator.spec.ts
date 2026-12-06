@@ -8,7 +8,7 @@ async function expectVaultDraftThroughResize(page: Page, recordTrigger: Locator)
   const draft = await editor.inputValue();
   await editor.fill('{');
   await page.getByRole('button', { name: /Änderungen speichern|Save changes/i }).click();
-  const notice = page.getByRole('dialog', { name: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).getByRole('status');
+  const notice = page.getByRole('dialog', { name: /NACHTFREQUENZ 108,4|LATE-NIGHT SIGNAL 108\.4/i }).getByRole('status');
   await expect(notice).toContainText(/Ungültiges JSON|Invalid JSON/i);
   await expect(editor).toHaveValue('{');
   await editor.fill(`${draft}\n`);
@@ -40,7 +40,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     await broadcastBtn.click();
     await expect(page.getByText('108.4 MHz')).toBeVisible();
 
-    const specimenBtn = page.getByRole('button', { name: /Fiktives Muster laden|Load fictional specimen/i });
+    const specimenBtn = page.getByRole('button', { name: /Kuratiertes Muster laden|Load curated specimen/i });
     const formats: Array<[RegExp, RegExp]> = [
       [/Geleaktes Memo|Leaked Memo/i, /TOP SECRET|STRENG GEHEIM/],
       [/Foren-Rant|Forum Rant/i, /TruthSeeker_99/],
@@ -66,7 +66,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
     await expect(page.getByText(/Im Tresor gespeichert|Saved to the Vault/i)).toBeVisible();
     await page.goto('./#/database');
     await page.getByRole('tab', { name: /Satire/i }).first().click();
-    const recordTrigger = page.getByRole('button', { includeHidden: true }).filter({ hasText: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i }).first();
+    const recordTrigger = page.getByRole('button', { includeHidden: true }).filter({ hasText: /NACHTFREQUENZ 108,4|LATE-NIGHT SIGNAL 108\.4/i }).first();
     const overlayViewports = [
       { width: 390, height: 844 },
       { width: 900, height: 844 },
@@ -78,7 +78,7 @@ test.describe('Generator Studio (#372, #373, #374)', () => {
       await recordTrigger.click();
       const inspector = page.getByTestId('vault-inspector');
       const closeInspector = page.getByRole('button', { name: /Inspektor schließen|Close inspector/i });
-      await expect(page.getByRole('dialog', { name: /NACHTFREQUENZ|MIDNIGHT FREQUENCY/i })).toBeVisible();
+      await expect(page.getByRole('dialog', { name: /NACHTFREQUENZ 108,4|LATE-NIGHT SIGNAL 108\.4/i })).toBeVisible();
       await expect(inspector).toHaveAttribute('aria-modal', 'true');
       await expect(closeInspector).toBeFocused();
       await expect(page.getByText(/FIKTIVE SATIRE|FICTIONAL SATIRE/i).first()).toBeVisible();

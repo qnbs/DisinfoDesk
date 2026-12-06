@@ -3,11 +3,11 @@ import React, {
   useState, createContext, useContext, useEffect, useMemo, useRef,
 } from 'react';
 import {
-  RefreshCw, Check, Copy, Database, Cpu, Download, Save, Activity, Skull, Dna, Newspaper, Fingerprint, TriangleAlert, X, Sparkles,
+  RefreshCw, Check, Copy, Cpu, Download, Save, Skull, Fingerprint, TriangleAlert, X, Sparkles,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
-import { SatireSubject, SatireArchetype, SatireParams } from '../types';
+import type { SatireParams } from '../types';
 import { Button, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
@@ -16,30 +16,36 @@ import {
   loadOfflineSpecimen,
   cancelSatire,
   resetSatire,
-  SATIRE_FORMATS,
   type SatireFormat,
 } from '../store/slices/satireSlice';
 import { PROVIDER_NAMES } from '../config/providerNames';
 import { useToast } from '../contexts/ToastContext';
 import { ArtifactStage } from './generator/ArtifactStage';
 import { ArtifactDocument } from './generator/ArtifactRenderers';
+import {
+  ArchetypePicker,
+  FormatSelector,
+  ParanoiaSlider,
+  SubjectCatalogPicker,
+  type SelectableArchetype,
+} from './generator/ConfigDeckPanels';
 import { NoiseField } from './generator/NoiseField';
 import { RhetoricBreakdown } from './generator/RhetoricBreakdown';
+import {
+  DEFAULT_SATIRE_ARCHETYPE,
+  DEFAULT_SATIRE_SUBJECT,
+  isActiveSubjectId,
+  isKnownArchetype,
+  resolveSatireArchetypeLabel,
+  resolveSatireOriginLabel,
+  resolveSatireSubjectLabel,
+  resolveSatireSubjectPremise,
+  SATIRE_ARCHETYPE_IDS,
+  type SatireArchetypeId,
+  type SatireSubjectId,
+} from '../utils/satireCatalog';
 import { formatSafeExportText, getOfflineSpecimen } from './generator/satireSpecimens';
 import { useReducedMotion } from './ui/useReducedMotion';
-
-const SUBJECT_META = [
-  { id: 'CATS', icon: '🐈' },
-  { id: 'INTERNET', icon: '🌐' },
-  { id: 'FOOD', icon: '🍔' },
-  { id: 'CLOUDS', icon: '☁️' },
-  { id: 'OFFICE', icon: '📎' },
-  { id: 'SOCKS', icon: '🧦' },
-  { id: 'MATH', icon: '➗' },
-  { id: 'TIME', icon: '⏰' },
-] as const;
-
-const ARCHETYPE_IDS = ['ANCIENT', 'CYBER', 'GOV', 'BIO'] as const;
 
 function downloadTextFile(filename: string, contents: string): void {
   const blob = new Blob([contents], { type: 'text/plain;charset=utf-8' });
@@ -72,8 +78,8 @@ const useSatireLogic = () => {
   const isFabricating = status === 'loading';
   const isRetainedAfterError = status === 'failed' && Boolean(result);
 
-  const [subject, setSubject] = useState('CATS');
-  const [archetype, setArchetype] = useState('CYBER');
+  const [subject, setSubject] = useState<SatireSubjectId>(DEFAULT_SATIRE_SUBJECT);
+  const [archetype, setArchetype] = useState<SatireArchetypeId>(DEFAULT_SATIRE_ARCHETYPE);
   const [format, setFormat] = useState<SatireFormat>('LEAK');
   const [paranoia, setParanoia] = useState(75);
   const [copiedGen, setCopiedGen] = useState<number | null>(null);
@@ -91,12 +97,12 @@ const useSatireLogic = () => {
     };
   }, []);
 
-  const subjects: SatireSubject[] = useMemo(
-    () => SUBJECT_META.map(({ id, icon }) => ({ id, label: t(`satire.subjects.${id}`), icon })),
-    [t],
-  );
-  const archetypes: SatireArchetype[] = useMemo(
-    () => ARCHETYPE_IDS.map((id) => ({ id, label: t(`satire.archetypes.${id}.label`), desc: t(`satire.archetypes.${id}.desc`) })),
+  const archetypes: SelectableArchetype[] = useMemo(
+    () => SATIRE_ARCHETYPE_IDS.map((id) => ({
+      id,
+      label: t(`satire.archetypes.${id}.label`),
+      desc: t(`satire.archetypes.${id}.desc`),
+    })),
     [t],
   );
   const activeFormat: SatireFormat = resultFormat ?? 'LEAK';
@@ -104,10 +110,15 @@ const useSatireLogic = () => {
   // One request at a time; the button is disabled meanwhile, and cancel/reset aborts the request (#373).
   const handleGenerate = () => {
     if (isFabricating || !canGenerate) return;
-    const subjItem = subjects.find((s) => s.id === subject);
+    const subjLabel = resolveSatireSubjectLabel(subject, t);
+    const subjPremise = resolveSatireSubjectPremise(subject, t);
     const archItem = archetypes.find((a) => a.id === archetype);
-    const params: SatireParams = { subject, archetype, paranoia, format };
-    const options = { topic: subjItem?.label, archetype: `${archItem?.label} (Style: ${format})`, paranoiaLevel: paranoia };
+    const params: SatireParams = { subject, archetype, paranoia, format, origin: 'provider' };
+    const options = {
+      topic: subjPremise ? `${subjLabel} — ${subjPremise}` : subjLabel,
+      archetype: archItem ? `${archItem.label}: ${archItem.desc} (Style: ${format})` : `${archetype} (Style: ${format})`,
+      paranoiaLevel: paranoia,
+    };
     activeSatireRequest = dispatch(generateSatire({ language, options, format, params }));
   };
 
@@ -116,8 +127,8 @@ const useSatireLogic = () => {
     if (isFabricating) return;
     const specimen = getOfflineSpecimen(format, t);
     dispatch(loadOfflineSpecimen(specimen));
-    setSubject(specimen.params.subject);
-    setArchetype(specimen.params.archetype);
+    if (isActiveSubjectId(specimen.params.subject)) setSubject(specimen.params.subject);
+    if (isKnownArchetype(specimen.params.archetype)) setArchetype(specimen.params.archetype);
     setParanoia(specimen.params.paranoia);
     showToast(t('satire.ui.specimenLoaded'), 'info');
   };
@@ -178,7 +189,7 @@ const useSatireLogic = () => {
   };
 
   return {
-    t, language, subjects, archetypes, subject, setSubject, archetype, setArchetype, format, setFormat, paranoia, setParanoia,
+    t, language, archetypes, subject, setSubject, archetype, setArchetype, format, setFormat, paranoia, setParanoia,
     copied, isFabricating, isRetainedAfterError, generation,
     providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
     result, resultFormat: activeFormat, resultParams, error,
@@ -195,123 +206,7 @@ const useSatire = () => {
   return ctx;
 };
 
-// --- 3. CONTROLS ---
-
-const ModuleSelector: React.FC<{
-  options: { id: string; label: string; icon?: string; desc?: string }[];
-  selected: string;
-  onChange: (id: string) => void;
-  title: string;
-  icon: React.ElementType;
-}> = ({ options, selected, onChange, title, icon: Icon }) => (
-  <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-    <div className="mb-3 flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-      <Icon size={12} aria-hidden="true" className="text-accent-cyan" /> {title}
-    </div>
-    <div className="grid grid-cols-2 gap-2">
-      {options.map((opt) => (
-        <button
-          key={opt.id}
-          type="button"
-          aria-pressed={selected === opt.id}
-          onClick={() => onChange(opt.id)}
-          className={`
-            group relative overflow-hidden rounded-lg border p-2 text-left text-xs transition-all
-            ${selected === opt.id
-              ? 'border-accent-cyan bg-accent-cyan/10 text-white'
-              : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500'}
-          `}
-        >
-          <div className="relative z-10 flex items-center justify-between">
-            <span className="flex items-center gap-2 font-bold">
-              {opt.icon && <span className="opacity-80">{opt.icon}</span>}
-              {opt.label}
-            </span>
-            {selected === opt.id && <Check size={10} aria-hidden="true" className="text-accent-cyan" />}
-          </div>
-          {opt.desc && <div className="mt-1 line-clamp-1 text-[10px] text-slate-400">{opt.desc}</div>}
-          {selected === opt.id && <div className="absolute inset-0 animate-pulse bg-accent-cyan/5" />}
-        </button>
-      ))}
-    </div>
-  </div>
-);
-
-const ParanoiaSlider: React.FC = () => {
-  const { paranoia, setParanoia, t } = useSatire();
-  const glitchIntensity = (paranoia / 100) * 5;
-  const glitchX = ((paranoia * 7) % 10) / 2;
-  const glitchY = ((paranoia * 11) % 10) / 2;
-
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <label
-          htmlFor="paranoia-slider"
-          className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase"
-        >
-          <Activity size={12} aria-hidden="true" className={paranoia > 80 ? 'animate-pulse text-red-400' : 'text-slate-400'} />
-          {t('satire.params.paranoia')}
-        </label>
-        <div
-          className={`font-mono text-xl font-black ${paranoia > 80 ? 'text-red-400' : 'text-accent-cyan'}`}
-          style={{ textShadow: `${glitchX * glitchIntensity}px ${glitchY * glitchIntensity}px 0px rgba(255,0,255,0.45)` }}
-        >
-          {paranoia}%
-        </div>
-      </div>
-
-      <input
-        id="paranoia-slider"
-        type="range"
-        min="1"
-        max="100"
-        value={paranoia}
-        aria-valuetext={`${paranoia}%`}
-        onChange={(e) => setParanoia(parseInt(e.target.value, 10))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-accent-cyan"
-      />
-
-      <div className="mt-2 flex justify-between font-mono text-[9px] text-slate-400 uppercase">
-        <span>{t('satire.ui.rational')}</span>
-        <span>{t('satire.ui.skeptical')}</span>
-        <span className="font-bold text-red-400">{t('satire.ui.unhinged')}</span>
-      </div>
-    </div>
-  );
-};
-
-const FormatSelector: React.FC = () => {
-  const { format, setFormat, t } = useSatire();
-
-  return (
-    <div className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-      <div className="mb-3 flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-        <Newspaper size={12} aria-hidden="true" className="text-accent-cyan" /> {t('satire.ui.outputFormat')}
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        {SATIRE_FORMATS.map((fmt) => (
-          <button
-            key={fmt}
-            type="button"
-            aria-pressed={format === fmt}
-            onClick={() => setFormat(fmt)}
-            className={`
-              min-h-10 rounded border px-2 py-2 text-[10px] font-bold tracking-wider uppercase transition-all
-              ${format === fmt
-                ? 'border-white bg-white text-black shadow-[0_0_10px_rgba(255,255,255,0.3)]'
-                : 'border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-300'}
-            `}
-          >
-            {t(`satire.formats.${fmt.toLowerCase()}`)}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// --- 4. FABRICATION LOG & DECK ---
+// --- 3. FABRICATION LOG & DECK ---
 
 /** The comic fabrication log, while the provider writes. Its lines are jokes, not progress; it names who is at work. */
 const FabricationLog: React.FC = () => {
@@ -361,16 +256,17 @@ const FabricationLog: React.FC = () => {
 
 const ConfigDeck: React.FC = () => {
   const {
-    subjects, archetypes,
+    archetypes,
     subject, setSubject,
     archetype, setArchetype,
+    paranoia, setParanoia,
+    format, setFormat,
     isFabricating,
     canGenerate, handleGenerate, handleLoadSpecimen, t,
   } = useSatire();
 
   return (
-    <div className="space-y-6">
-      {/* 1. Entropy */}
+    <div className="space-y-5">
       <div className="space-y-2">
         <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
           <Fingerprint size={12} aria-hidden="true" className="text-accent-purple" />
@@ -380,19 +276,19 @@ const ConfigDeck: React.FC = () => {
         <p className="text-[11px] text-slate-400">{t('satire.ui.noiseHint')}</p>
       </div>
 
-      {/* 2. Modules */}
-      <div className="animate-fade-in-up grid grid-cols-1 gap-4 opacity-0 md:grid-cols-2" style={{ animationDelay: '100ms', animationFillMode: 'forwards' }}>
-        <ModuleSelector title={t('satire.params.subject')} icon={Database} options={subjects} selected={subject} onChange={setSubject} />
-        <ModuleSelector title={t('satire.params.archetype')} icon={Dna} options={archetypes} selected={archetype} onChange={setArchetype} />
+      <SubjectCatalogPicker selected={subject} onChange={setSubject} />
+      <ArchetypePicker
+        archetypes={archetypes}
+        selected={archetype}
+        onChange={setArchetype}
+        onSelectExampleSubject={setSubject}
+      />
+
+      <div className="space-y-4">
+        <ParanoiaSlider paranoia={paranoia} onChange={setParanoia} />
+        <FormatSelector format={format} onChange={setFormat} />
       </div>
 
-      {/* 3. Fine Tuning */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <ParanoiaSlider />
-        <FormatSelector />
-      </div>
-
-      {/* 4. Actions */}
       <div className="space-y-2.5">
         <Button
           onClick={handleGenerate}
@@ -421,13 +317,73 @@ const ConfigDeck: React.FC = () => {
   );
 };
 
-// --- 5. RESULT VIEWER & MAIN ---
+// --- 4. RESULT VIEWER & MAIN ---
+
+const ResultStatusHeader: React.FC = () => {
+  const { isFabricating, isRetainedAfterError, resultParams, t } = useSatire();
+  const originLabel = resolveSatireOriginLabel(resultParams?.origin, t);
+
+  if (isRetainedAfterError) {
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center gap-2 font-mono text-xs text-amber-300">
+          <TriangleAlert size={14} aria-hidden="true" /> {t('satire.ui.retainedPrevious')}
+        </div>
+        {originLabel && <div className="font-mono text-[10px] tracking-wider text-accent-purple uppercase">{originLabel}</div>}
+      </div>
+    );
+  }
+
+  if (isFabricating) {
+    return (
+      <div className="flex items-center gap-2 font-mono text-xs text-accent-cyan">
+        <Cpu size={14} aria-hidden="true" /> {t('satire.ui.fabricatingReality')}
+      </div>
+    );
+  }
+
+  if (resultParams?.origin === 'specimen') {
+    return (
+      <div className="flex items-center gap-2 font-mono text-xs text-accent-purple">
+        <Sparkles size={14} aria-hidden="true" /> {t('satire.ui.specimenOrigin')}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-2 font-mono text-xs text-green-400">
+        <Check size={14} aria-hidden="true" /> {t('satire.ui.fabricationComplete')}
+      </div>
+      {originLabel && <div className="font-mono text-[10px] tracking-wider text-accent-purple uppercase">{originLabel}</div>}
+    </div>
+  );
+};
+
+const ResultActionBar: React.FC = () => {
+  const { copied, handleCopy, handleExportTxt, handleSave, handleReset, t } = useSatire();
+  const copyIcon = copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="ghost" size="sm" onClick={() => void handleCopy()} icon={copyIcon}>
+        {copied ? t('satire.copied') : t('satire.copy')}
+      </Button>
+      <Button variant="ghost" size="sm" onClick={handleExportTxt} icon={<Download size={14} aria-hidden="true" />}>
+        {t('satire.ui.exportTxt')}
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => void handleSave()} icon={<Save size={14} aria-hidden="true" />}>
+        {t('satire.saveVault')}
+      </Button>
+      <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} aria-hidden="true" />}>
+        {t('common.reset')}
+      </Button>
+    </div>
+  );
+};
 
 const ResultViewer: React.FC = () => {
-  const {
-    result, resultFormat: format, resultParams, isRetainedAfterError, generation, copied,
-    handleCopy, handleExportTxt, handleReset, handleSave, t,
-  } = useSatire();
+  const { result, resultFormat: format, resultParams, isRetainedAfterError, generation } = useSatire();
   const still = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -439,32 +395,13 @@ const ResultViewer: React.FC = () => {
 
   if (!result) return null;
 
+  const borderTone = isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800';
+
   return (
     <div ref={containerRef} className="animate-fade-in scroll-mt-4 space-y-6">
-      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-slate-900/80 p-4 shadow-2xl backdrop-blur ${isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800'}`}>
-        {isRetainedAfterError ? (
-          <div className="flex items-center gap-2 font-mono text-xs text-amber-300">
-            <TriangleAlert size={14} aria-hidden="true" /> {t('satire.ui.retainedPrevious')}
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 font-mono text-xs text-green-400">
-            <Check size={14} aria-hidden="true" /> {t('satire.ui.fabricationComplete')}
-          </div>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" size="sm" onClick={() => void handleCopy()} icon={copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}>
-            {copied ? t('satire.copied') : t('satire.copy')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleExportTxt} icon={<Download size={14} aria-hidden="true" />}>
-            {t('satire.ui.exportTxt')}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => void handleSave()} icon={<Save size={14} aria-hidden="true" />}>
-            {t('satire.saveVault')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} aria-hidden="true" />}>
-            {t('common.reset')}
-          </Button>
-        </div>
+      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-slate-900/80 p-4 shadow-2xl backdrop-blur ${borderTone}`}>
+        <ResultStatusHeader />
+        <ResultActionBar />
       </div>
 
       {/* The artifact leaves the printer; keying by generation restarts the reveal for every new fabrication. */}
@@ -472,7 +409,12 @@ const ResultViewer: React.FC = () => {
         <ArtifactDocument format={format} title={result.title} content={result.content} />
       </div>
 
-      <RhetoricBreakdown format={format} params={resultParams} />
+      <RhetoricBreakdown
+        format={format}
+        params={resultParams}
+        title={result.title}
+        content={result.content}
+      />
       <AIDisclaimer />
     </div>
   );
@@ -506,8 +448,8 @@ const FabricationErrorAlert: React.FC = () => {
 export const SatireGenerator: React.FC = () => {
   const logic = useSatireLogic();
   const hasOutput = Boolean(logic.result || logic.error);
-  const subjectLabel = logic.subjects.find(({ id }) => id === logic.subject)?.label ?? '';
-  const archetypeLabel = logic.archetypes.find(({ id }) => id === logic.archetype)?.label ?? '';
+  const subjectLabel = resolveSatireSubjectLabel(logic.subject, logic.t);
+  const archetypeLabel = resolveSatireArchetypeLabel(logic.archetype, logic.t);
 
   return (
     <SatireContext.Provider value={logic}>
@@ -518,14 +460,14 @@ export const SatireGenerator: React.FC = () => {
           icon={Skull}
         />
 
-        <div className="relative grid min-h-[600px] grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="relative grid min-h-[600px] grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
           {logic.isFabricating && <FabricationLog />}
 
           <div className="min-w-0">
             <ConfigDeck />
           </div>
 
-          <div className={`relative min-w-0 ${hasOutput ? 'order-first lg:order-none' : ''}`}>
+          <div className={`relative min-w-0 lg:sticky lg:top-6 ${hasOutput ? 'order-first lg:order-none' : ''}`}>
             <FabricationErrorAlert />
             {!hasOutput && (
               <ArtifactStage

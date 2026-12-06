@@ -84,6 +84,8 @@ export interface SatireParams {
   paranoia: number;
   /** The artifact the text was written for; missing in records saved before #373. */
   format?: string;
+  /** Distinguishes fixed offline specimens from parameter-aware AI generations (#372). */
+  origin?: 'specimen' | 'provider';
 }
 
 export interface StoredSatire {

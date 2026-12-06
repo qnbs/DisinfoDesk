@@ -46,6 +46,7 @@ import {
 } from '../utils/satireCatalog';
 import { formatSafeExportText, getOfflineSpecimen } from './generator/satireSpecimens';
 import { useReducedMotion } from './ui/useReducedMotion';
+import { useGeneratorRouteCommands } from '../hooks/useWorkspaceRouteCommands';
 
 function downloadTextFile(filename: string, contents: string): void {
   const blob = new Blob([contents], { type: 'text/plain;charset=utf-8' });
@@ -445,6 +446,21 @@ const FabricationErrorAlert: React.FC = () => {
   );
 };
 
+const GeneratorCommandBridge: React.FC = () => {
+  const { t, result, isFabricating, handleLoadSpecimen, handleCopy, handleExportTxt, handleSave, handleReset } = useSatire();
+  useGeneratorRouteCommands({
+    t,
+    hasResult: Boolean(result),
+    isFabricating,
+    onLoadSpecimen: handleLoadSpecimen,
+    onCopy: () => void handleCopy(),
+    onExportTxt: handleExportTxt,
+    onSave: () => void handleSave(),
+    onReset: handleReset,
+  });
+  return null;
+};
+
 export const SatireGenerator: React.FC = () => {
   const logic = useSatireLogic();
   const hasOutput = Boolean(logic.result || logic.error);
@@ -453,6 +469,7 @@ export const SatireGenerator: React.FC = () => {
 
   return (
     <SatireContext.Provider value={logic}>
+      <GeneratorCommandBridge />
       <PageFrame>
         <PageHeader
           title={logic.t('satire.pageTitle')}

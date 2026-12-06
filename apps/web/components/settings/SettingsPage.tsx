@@ -16,6 +16,7 @@ import { NeuralEngineConfig } from './sections/NeuralEngineConfig';
 import { InterfaceMatrix } from './sections/InterfaceMatrix';
 import { DataSovereignty } from './sections/DataSovereignty';
 import { SystemDiagnostics } from './sections/SystemDiagnostics';
+import { useSettingsRouteCommands } from '../../hooks/useWorkspaceRouteCommands';
 
 const TAB_LOOK: Record<SettingsTab, { icon: React.ReactNode; color: string }> = {
   GENERAL: { icon: <Cpu size={16} aria-hidden="true" />, color: 'text-blue-400' },
@@ -208,11 +209,23 @@ const LogTerminal: React.FC = () => {
   );
 };
 
+const SettingsCommandBridge: React.FC = () => {
+  const { t } = useTranslation();
+  const { activeTab, handleSetActiveTab } = useSettingsPage();
+  useSettingsRouteCommands({
+    t,
+    activeTab,
+    onSelectTab: handleSetActiveTab,
+  });
+  return null;
+};
+
 export const Settings: React.FC = () => {
   const { t } = useTranslation();
 
   return (
     <SettingsPageProvider>
+      <SettingsCommandBridge />
       <div className="max-w-6xl mx-auto animate-fade-in pb-20">
         <PageHeader
           title={t('settings.headerTitle')}

@@ -99,7 +99,12 @@
           {
             "subtitle": "Global Trigger",
             "text": "Press Ctrl+K (or Cmd+K on macOS), click the Command Palette bar in the sidebar, or tap the terminal/search trigger in the page header to open quick navigation and offline catalog search.",
-            "details": ["Ctrl+K / Cmd+K: Toggle Command Palette", "Type / or >: Filter workspace actions", "Arrow Up/Down, Home/End, Enter, Escape: Keyboard navigation"]
+            "details": [
+              "Ctrl+K / Cmd+K: Toggle Command Palette (focuses dialog without auto-popping touch keyboards)",
+              "Type / or >: Filter view-local (THIS VIEW) and workspace commands",
+              "1-edit typo tolerance and German umlaut/eszett folding work offline",
+              "Arrow Up/Down, Home/End, Enter, Escape, or direct typing on hardware keyboards"
+            ]
           }
         ]
       }

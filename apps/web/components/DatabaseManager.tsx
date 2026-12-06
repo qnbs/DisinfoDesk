@@ -22,6 +22,7 @@ import {
 import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
 import { VaultInspectorDialog } from './vault/VaultInspectorDialog';
 import { useVaultInspectorViewport } from './vault/useVaultInspectorViewport';
+import { useVaultRouteCommands } from '../hooks/useWorkspaceRouteCommands';
 
 type SaveNotice = { recordId: string; message: string };
 
@@ -171,7 +172,7 @@ const useVaultLogic = () => {
     }, [selectedRecord]);
 
     return {
-        t, activeTab, handleTabChange, closeInspector,
+        t, activeTab, handleTabChange, closeInspector, refreshData,
         stats, loading, data: filteredData,
         selectedId, selectedRecord, selectedIds, selectedCount,
         handleSelect, handleBatchDelete, handleSaveEdit, handleExport, saveNotice,
@@ -517,12 +518,25 @@ const VaultTelemetry: React.FC = () => {
 
 // --- 4. MAIN LAYOUT ---
 
+const VaultCommandBridge: React.FC = () => {
+    const { t, activeTab, handleTabChange, refreshData, handleExport } = useVault();
+    useVaultRouteCommands({
+        t,
+        activeTab,
+        onSelectTab: handleTabChange,
+        onRefresh: () => void refreshData(),
+        onExport: () => void handleExport(),
+    });
+    return null;
+};
+
 export const DatabaseManager: React.FC = () => {
     const vault = useVaultLogic();
     const backgroundInert = Boolean(vault.selectedRecord && vault.isOverlayViewport);
 
     return (
         <VaultContext.Provider value={vault}>
+            <VaultCommandBridge />
             <PageFrame>
                 <div className="contents" inert={backgroundInert}>
                     <VaultTelemetry />

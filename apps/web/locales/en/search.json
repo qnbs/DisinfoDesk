@@ -67,7 +67,22 @@
     "editTheory": "Edit in Theory Lab",
     "backToArchive": "Back to The Archive",
     "exportMediaReport": "Export Media Report",
-    "backToMedia": "Back to Media & Culture"
+    "backToMedia": "Back to Media & Culture",
+    "loadSpecimen": "Load Offline Specimen",
+    "copyOutput": "Copy Satire Output",
+    "exportSatireTxt": "Export Safe TXT",
+    "saveToVault": "Save Specimen to Vault",
+    "resetGenerator": "Reset Generator Workspace",
+    "vaultAnalyses": "Vault Bank: Analyses",
+    "vaultMedia": "Vault Bank: Media Analyses",
+    "vaultChats": "Vault Bank: Debunk Chats",
+    "vaultSatires": "Vault Bank: Satire Archive",
+    "refreshVault": "Refresh Vault Records",
+    "settingsGeneral": "Settings Section: General",
+    "settingsIntelligence": "Settings Section: Intelligence & Providers",
+    "settingsInterface": "Settings Section: Interface & Appearance",
+    "settingsPrivacy": "Settings Section: Privacy & Data",
+    "settingsSystem": "Settings Section: System & Diagnostics"
   },
   "hints": {
     "tryPrefix": "Type",

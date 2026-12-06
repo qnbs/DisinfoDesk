@@ -273,3 +273,63 @@ test('Media Culture restores filters, scroll position, and focus on explicit Bac
   await expect(movieChip).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator(`[data-navigation-focus-key="${focusKey}"]`)).toBeFocused();
 });
+
+test('Archive keeps the restored anchor locked across post-mount layout reflow and yields to user scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/archive');
+  await dismissOnboarding(page);
+
+  const cards = page.locator('#main-content [data-navigation-anchor]');
+  await expect(cards.nth(5)).toBeVisible();
+  const anchorEl = cards.nth(5);
+  const anchorId = await anchorEl.getAttribute('data-navigation-anchor');
+  if (!anchorId) throw new Error('Expected Archive card to expose data-navigation-anchor');
+
+  // Scroll down so card 5 sits partway down the viewport
+  await anchorEl.scrollIntoViewIfNeeded();
+  await page.locator('#route-scroll-container').evaluate((el) => { el.scrollTop += 120; });
+  const beforeTop = await anchorEl.evaluate((el) => el.getBoundingClientRect().top);
+
+  await anchorEl.locator('a').first().click();
+  await expect(page).toHaveURL(/#\/archive\/[^/]+$/);
+
+  // Control timers deterministically so runner latency cannot expire the 1200ms stabilization window
+  await page.clock.install();
+  await page.getByRole('button', { name: /back|zurück/i }).click();
+  await expect(page).toHaveURL(/#\/archive$/);
+
+  const restoredAnchor = page.locator(`#main-content [data-navigation-anchor="${anchorId}"]`);
+  await expect(restoredAnchor).toBeVisible();
+
+  // Simulate async content expansion (+160px) above the grid within the controlled settling window
+  await page.evaluate(() => {
+    const container = document.getElementById('route-scroll-container');
+    const firstChild = container?.firstElementChild;
+    if (!firstChild) return;
+    const spacer = document.createElement('div');
+    spacer.id = 'e2e-reflow-spacer';
+    spacer.style.height = '160px';
+    firstChild.prepend(spacer);
+  });
+  await page.clock.runFor(64);
+
+  await expect.poll(async () => {
+    const afterReflowTop = await restoredAnchor.evaluate((el) => el.getBoundingClientRect().top);
+    return Math.abs(afterReflowTop - beforeTop);
+  }).toBeLessThanOrEqual(6);
+
+  // User wheel scroll immediately cancels stabilization so subsequent reflow does not snap back
+  await page.locator('#route-scroll-container').dispatchEvent('wheel');
+  const userScrollTop = await page.locator('#route-scroll-container').evaluate((el) => {
+    el.scrollTop = 40;
+    return el.scrollTop;
+  });
+  await page.evaluate(() => {
+    const spacer = document.getElementById('e2e-reflow-spacer');
+    if (spacer) spacer.style.height = '320px';
+  });
+  await page.clock.runFor(64);
+
+  const finalScrollTop = await page.locator('#route-scroll-container').evaluate((el) => el.scrollTop);
+  expect(finalScrollTop).toBe(userScrollTop);
+});

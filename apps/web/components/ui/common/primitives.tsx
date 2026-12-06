@@ -95,7 +95,7 @@ export const Button = React.memo(forwardRef<HTMLButtonElement, ButtonProps>(({ c
       {/* Subtle inner shine */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/[0.08] to-transparent pointer-events-none rounded-lg opacity-0 group-hover/btn:opacity-100 transition-opacity" />
       {isLoading && <Loader2 size={size === 'sm' ? 12 : 16} className="animate-spin absolute z-20" />}
-      <span className={cn("relative z-10 flex items-center justify-center transition-opacity", isLoading ? 'opacity-0' : 'opacity-100', size === 'sm' ? 'gap-1.5' : 'gap-2')}>
+      <span className={cn("relative z-10 flex min-w-0 items-center justify-center transition-opacity", isLoading ? 'opacity-0' : 'opacity-100', size === 'sm' ? 'gap-1.5' : 'gap-2')}>
         {icon}
         {children}
       </span>

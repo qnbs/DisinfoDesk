@@ -59,7 +59,7 @@ export const HelpNavigation: React.FC<HelpNavigationProps> = ({
       <div
         role="tablist"
         aria-label={tablistLabel}
-        className="scrollbar-hide mb-8 flex gap-1.5 overflow-x-auto border-b border-slate-800/50 pb-2 md:gap-2"
+        className="scrollbar-hide mb-8 flex gap-1.5 overflow-x-auto border-b border-slate-800/50 pb-2 md:flex-wrap md:gap-2 md:overflow-visible"
       >
         {HELP_TABS.map((tab, index) => {
           const isActive = activeTab === tab.id;
@@ -77,7 +77,7 @@ export const HelpNavigation: React.FC<HelpNavigationProps> = ({
               tabIndex={isActive ? 0 : -1}
               onClick={() => onSelect(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
-              className={`group relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-t-lg px-3 py-2.5 text-xs font-bold tracking-wide whitespace-nowrap uppercase outline-none transition-all focus-visible:ring-2 focus-visible:ring-accent-cyan md:gap-2 md:px-5 md:py-3 md:tracking-wider ${
+              className={`group relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-t-lg px-3 py-2.5 text-xs font-bold tracking-wide whitespace-nowrap uppercase outline-none transition-all focus-visible:ring-2 focus-visible:ring-accent-cyan md:gap-2 md:px-3.5 md:py-3 xl:px-5 xl:tracking-wider ${
                 isActive
                   ? 'border-b-2 border-accent-cyan bg-slate-900/80 text-accent-cyan'
                   : 'text-slate-400 hover:bg-slate-800/30 hover:text-white'

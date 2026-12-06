@@ -116,8 +116,8 @@ describe('DatabaseManager (The Vault #381)', () => {
     expect(metadataLine).toHaveTextContent(enSatire.legacySubjects.CATS);
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
     const closeInspector = screen.getByRole('button', { name: enVault.closePanel });
-    expect(closeInspector.closest('[data-vault-inspector-panel]')).toHaveClass('lg:w-[450px]', 'lg:bg-[var(--dd-color-glass)]');
-    expect(closeInspector).toHaveClass('lg:hidden');
+    expect(closeInspector.closest('[data-vault-inspector-panel]')).toHaveClass('xl:w-[380px]', '2xl:w-[450px]', 'xl:bg-[var(--dd-color-glass)]');
+    expect(closeInspector).toHaveClass('xl:hidden');
     expect(screen.getByRole('button', { name: `${enVault.purge} (1)` })).toBeEnabled();
 
     // Unchecking the explicit checkbox disables Delete Selected even while the record stays open in the inspector
@@ -156,10 +156,10 @@ describe('DatabaseManager (The Vault #381)', () => {
       showModal(this: HTMLDialogElement) { this.open = true; },
       close(this: HTMLDialogElement) { this.open = false; },
     });
-    let viewportWidth = 900;
+    let viewportWidth = 1024;
     const changeListeners = new Set<() => void>();
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      get matches() { return query === VAULT_OVERLAY_MEDIA_QUERY && viewportWidth < 1024; },
+      get matches() { return query === VAULT_OVERLAY_MEDIA_QUERY && viewportWidth < 1280; },
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -181,7 +181,7 @@ describe('DatabaseManager (The Vault #381)', () => {
       // Nested StoredAnalysis.data.fullDescription is rendered in Visual mode
       expect(await screen.findByText(ANALYSIS_RECORD.data.fullDescription)).toBeInTheDocument();
 
-      // Mobile inspector moves keyboard focus to the Close button on open
+      // Mobile/compact inspector moves keyboard focus to the Close button on open
       const closeBtn = screen.getByRole('button', { name: enVault.closePanel });
       expect(document.activeElement).toBe(closeBtn);
       expect(tablist.closest('[inert]')).not.toBeNull();
@@ -191,7 +191,7 @@ describe('DatabaseManager (The Vault #381)', () => {
       screen.getByLabelText(enVault.jsonEditorLabel).focus();
 
       act(() => {
-        viewportWidth = 1024;
+        viewportWidth = 1280;
         changeListeners.forEach((notify) => notify());
       });
       await waitFor(() => {
@@ -201,7 +201,7 @@ describe('DatabaseManager (The Vault #381)', () => {
       });
 
       act(() => {
-        viewportWidth = 900;
+        viewportWidth = 1024;
         changeListeners.forEach((notify) => notify());
       });
       await waitFor(() => expect(tablist.closest('[inert]')).not.toBeNull());

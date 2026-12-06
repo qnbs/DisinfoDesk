@@ -124,7 +124,7 @@ export const SubjectCatalogPicker: React.FC<SubjectCatalogPickerProps> = ({ sele
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {visibleSubjects.map(({ id }) => {
           const Icon = SUBJECT_ICONS[id];
           const isSelected = selected === id;
@@ -134,24 +134,24 @@ export const SubjectCatalogPicker: React.FC<SubjectCatalogPickerProps> = ({ sele
               type="button"
               aria-pressed={isSelected}
               onClick={() => onChange(id)}
-              className={`group relative flex min-h-11 flex-col justify-start rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+              className={`group relative flex min-h-11 min-w-0 flex-col justify-start rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
                 isSelected
                   ? 'border-accent-cyan bg-accent-cyan/10 text-white'
                   : 'border-slate-700/90 bg-slate-950/90 text-slate-300 hover:border-slate-500 hover:text-white'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="flex items-start gap-2 text-xs leading-snug font-bold">
+              <div className="flex min-w-0 w-full items-start justify-between gap-2">
+                <span className="flex min-w-0 items-start gap-2 text-xs leading-snug font-bold">
                   <Icon
                     size={14}
                     aria-hidden="true"
                     className={`mt-0.5 shrink-0 ${isSelected ? 'text-accent-cyan' : 'text-slate-400 group-hover:text-slate-200'}`}
                   />
-                  <span>{t(`satire.subjects.${id}.label`)}</span>
+                  <span className="min-w-0 break-words hyphens-auto">{t(`satire.subjects.${id}.label`)}</span>
                 </span>
                 {isSelected && <Check size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-cyan" />}
               </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 break-words">
                 {t(`satire.subjects.${id}.premise`)}
               </p>
             </button>
@@ -201,7 +201,7 @@ export const ArchetypePicker: React.FC<ArchetypePickerProps> = ({
         <Dna size={13} aria-hidden="true" className="text-accent-cyan" />
         {t('satire.params.archetype')}
       </h2>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {archetypes.map((opt) => {
           const isSelected = selected === opt.id;
           return (
@@ -210,17 +210,17 @@ export const ArchetypePicker: React.FC<ArchetypePickerProps> = ({
               type="button"
               aria-pressed={isSelected}
               onClick={() => onChange(opt.id)}
-              className={`group relative flex min-h-11 flex-col justify-start rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+              className={`group relative flex min-h-11 min-w-0 flex-col justify-start rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
                 isSelected
                   ? 'border-accent-cyan bg-accent-cyan/10 text-white'
                   : 'border-slate-700/90 bg-slate-950/90 text-slate-300 hover:border-slate-500 hover:text-white'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs leading-snug font-bold">{opt.label}</span>
+              <div className="flex min-w-0 w-full items-start justify-between gap-2">
+                <span className="min-w-0 text-xs leading-snug font-bold break-words hyphens-auto">{opt.label}</span>
                 {isSelected && <Check size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-cyan" />}
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{opt.desc}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400 break-words">{opt.desc}</p>
             </button>
           );
         })}

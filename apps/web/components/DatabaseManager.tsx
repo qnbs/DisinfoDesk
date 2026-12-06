@@ -225,7 +225,7 @@ const DataBankSelector: React.FC = () => {
         <div
             role="tablist"
             aria-label={t('vault.directory')}
-            className="flex md:flex-col gap-2 p-2 md:p-4 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/50 backdrop-blur-xl w-full md:w-64 shrink-0 overflow-x-auto md:overflow-visible"
+            className="flex md:flex-col gap-2 p-2 md:p-4 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/50 backdrop-blur-xl w-full md:w-52 xl:w-60 2xl:w-64 shrink-0 overflow-x-auto md:overflow-visible"
         >
             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 items-center gap-2 hidden md:flex">
                 <Server size={12} aria-hidden="true" /> {t('vault.directory')}
@@ -330,7 +330,7 @@ const HoloGrid: React.FC = () => {
                 {data.length === 0 ? (
                     <EmptyState title={t('vault.empty')} description={t('vault.emptyDesc')} icon={HardDrive} />
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-3">
                         {data.map((item, idx) => (
                             <VaultRecordCard
                                 key={item.id}
@@ -369,7 +369,7 @@ const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
     } = useVault();
     if (!selectedRecord) {
         return (
-            <div className="hidden lg:flex w-96 bg-slate-950 border-l border-slate-800 flex-col items-center justify-center p-8 text-center">
+            <div className="hidden xl:flex xl:w-80 2xl:w-96 shrink-0 bg-slate-950 border-l border-slate-800 flex-col items-center justify-center p-8 text-center">
                 <div className="p-4 bg-slate-900/50 rounded-full mb-4 border border-slate-800 animate-pulse motion-reduce:animate-none">
                     <Lock size={32} aria-hidden="true" className="text-slate-400" />
                 </div>
@@ -384,9 +384,9 @@ const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
             {...(overlay ? {} : { 'data-vault-inspector': '', 'data-testid': 'vault-inspector' })}
             data-vault-inspector-panel
             tabIndex={-1}
-            className="lg:w-[450px] bg-[var(--dd-color-surface)] lg:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left"
+            className="xl:w-[380px] 2xl:w-[450px] xl:shrink-0 bg-[var(--dd-color-surface)] xl:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left"
         >
-            <div aria-hidden="true" className="lg:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
+            <div aria-hidden="true" className="xl:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
 
             {/* Header */}
             <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/50 pt-safe-top">
@@ -422,7 +422,7 @@ const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
                         size="sm"
                         variant="ghost"
                         onClick={closeInspector}
-                        className="lg:hidden"
+                        className="xl:hidden"
                         icon={<X size={14} aria-hidden="true" />}
                         aria-label={t('vault.closePanel')}
                     />

@@ -119,17 +119,17 @@ export const SimulationSidebar: React.FC<SimulationSidebarProps> = ({
         <div className="mb-2.5 px-1 font-mono text-[10px] font-bold tracking-widest text-slate-400 uppercase">
           {t('viralPage.sim.scenarios.title')}
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" size="sm" onClick={() => onScenario('ECHO')} className="justify-start text-[11px]" icon={<Layers size={13} aria-hidden="true" />}>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <Button variant="secondary" size="sm" onClick={() => onScenario('ECHO')} className="min-w-0 w-full justify-start text-left text-[11px] whitespace-normal leading-snug" icon={<Layers size={13} aria-hidden="true" className="shrink-0" />}>
             {t('viralPage.sim.scenarios.echo')}
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => onScenario('BOTS')} className="justify-start text-[11px]" icon={<Zap size={13} aria-hidden="true" />}>
+          <Button variant="secondary" size="sm" onClick={() => onScenario('BOTS')} className="min-w-0 w-full justify-start text-left text-[11px] whitespace-normal leading-snug" icon={<Zap size={13} aria-hidden="true" className="shrink-0" />}>
             {t('viralPage.sim.scenarios.bot')}
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => onScenario('ORGANIC')} className="justify-start text-[11px]" icon={<Users size={13} aria-hidden="true" />}>
+          <Button variant="secondary" size="sm" onClick={() => onScenario('ORGANIC')} className="min-w-0 w-full justify-start text-left text-[11px] whitespace-normal leading-snug" icon={<Users size={13} aria-hidden="true" className="shrink-0" />}>
             {t('viralPage.sim.scenarios.organic')}
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => onScenario('LOCKDOWN')} className="justify-start text-[11px]" icon={<Lock size={13} aria-hidden="true" />}>
+          <Button variant="secondary" size="sm" onClick={() => onScenario('LOCKDOWN')} className="min-w-0 w-full justify-start text-left text-[11px] whitespace-normal leading-snug" icon={<Lock size={13} aria-hidden="true" className="shrink-0" />}>
             {t('viralPage.sim.scenarios.lockdown')}
           </Button>
         </div>

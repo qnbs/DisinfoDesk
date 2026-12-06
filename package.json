@@ -2,6 +2,7 @@
   "name": "disinfodesk",
   "private": true,
   "version": "2.1.0",
+  "license": "Apache-2.0",
   "description": "Interactive disinformation research & analysis desk — AI-powered conspiracy theory database, fact-checking, threat matrix, and media literacy tools",
   "keywords": [
     "disinformation",

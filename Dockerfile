@@ -19,6 +19,7 @@ COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 
 # Pre-built PWA bundle (root target, from pnpm run build:root / CI artifact)
 COPY apps/web/dist-root /usr/share/nginx/html
+COPY LICENSE NOTICE /usr/share/doc/disinfodesk/
 
 RUN chown -R appuser:appgroup /usr/share/nginx/html && \
     chown -R appuser:appgroup /var/cache/nginx && \

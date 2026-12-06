@@ -2,13 +2,13 @@
   "title": "Privacy Policy & Terms of Use",
   "subtitle": "Which data the app stores and where it goes",
   "lastUpdated": "Last updated",
-  "updatedDate": "2026-12-01",
+  "updatedDate": "2026-12-06",
   "sections": [
     {
       "title": "1. Controller & Purpose",
       "content": "DisinfoDesk is an open-source educational project for analyzing disinformation and conspiracy theories. The application serves exclusively educational and research purposes.",
       "details": [
-        "No commercial purpose — fully Open Source (MIT License)",
+        "No commercial purpose — fully Open Source (Apache-2.0 License)",
         "No registration or account creation required",
         "Hosted via GitHub Pages (static deployment)"
       ]
@@ -93,7 +93,7 @@
       "title": "9. Contact & Open Source",
       "content": "DisinfoDesk is an open-source project. Questions, suggestions, and contributions are welcome.",
       "details": [
-        "Source code: GitHub Repository (MIT License)",
+        "Source code: GitHub Repository (Apache-2.0 License)",
         "Issues and Pull Requests via GitHub",
         "The project receives no data from you through the app. For information about data held by GitHub or an AI provider, contact them"
       ]

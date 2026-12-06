@@ -2,13 +2,13 @@
   "title": "Datenschutz & Nutzungsbedingungen",
   "subtitle": "Welche Daten die App speichert und wohin sie gehen",
   "lastUpdated": "Letzte Aktualisierung",
-  "updatedDate": "2026-12-01",
+  "updatedDate": "2026-12-06",
   "sections": [
     {
       "title": "1. Verantwortlicher & Zweck",
       "content": "DisinfoDesk ist ein Open-Source-Bildungsprojekt zur Analyse von Desinformation und Verschwörungstheorien. Die Anwendung dient ausschließlich Bildungs- und Forschungszwecken.",
       "details": [
-        "Kein kommerzieller Zweck — vollständig Open Source (MIT-Lizenz)",
+        "Kein kommerzieller Zweck — vollständig Open Source (Apache-2.0-Lizenz)",
         "Keine Registrierung oder Kontoerstellung erforderlich",
         "Hosting über GitHub Pages (statische Bereitstellung)"
       ]
@@ -93,7 +93,7 @@
       "title": "9. Kontakt & Open Source",
       "content": "DisinfoDesk ist ein Open-Source-Projekt. Fragen, Anregungen und Beiträge sind willkommen.",
       "details": [
-        "Quellcode: GitHub Repository (MIT-Lizenz)",
+        "Quellcode: GitHub Repository (Apache-2.0-Lizenz)",
         "Issues und Pull Requests über GitHub",
         "Das Projekt erhält über die App keine Daten von dir. Für Auskunft über Daten bei GitHub oder einem KI-Anbieter wende dich an diese"
       ]

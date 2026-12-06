@@ -15,13 +15,14 @@ Use this skill when qualifying a DisinfoDesk change locally, converging hosted C
 
 ## 2. Standard Local Gate (Before Pushing)
 
-Run focused checks first, then the exact verification gate for your scope:
+Run focused checks with fail-fast execution (`set -euo pipefail`) so no earlier failure is masked:
 
 ```bash
+set -euo pipefail
 corepack pnpm run lint          # ESLint --max-warnings 0
 corepack pnpm run typecheck     # app TypeScript strict check
 corepack pnpm run typecheck:tests
-corepack pnpm exec vitest run <targeted-test-files>
+corepack pnpm exec vitest run --config ./apps/web/vitest.config.ts <targeted-test-files>
 corepack pnpm run build
 node scripts/ci/check-bundle.mjs
 node scripts/ci/check-offline.mjs apps/web/dist
@@ -29,20 +30,32 @@ node scripts/ci/check-docs.mjs
 git diff --check
 ```
 
+Before pushing, run `corepack pnpm run ci:local` (which also covers full coverage thresholds, the root build, and the root offline check). On resource-constrained hosts, `CONTRIBUTING.md` allows running focused checks locally and relying on hosted CI for full coverage and matrices rather than weakening checks.
+
 ### Repository-Specific Gotchas
 
 - **`check-offline.mjs`** requires the explicit `apps/web/dist` argument.
-- **`contrast.test.ts`** scans all `.tsx` files in `apps/web/components/` and `apps/web/contexts/` for `text-*` classes and enforces WCAG 2.2 AA (`>= 4.5:1`) against `slate-900`, plus specific dark/light surface contracts (for example `OmniSearch.tsx` selected subtitle and `appearance-dark-island`). Run `apps/web/__tests__/components/contrast.test.ts` after any UI edit.
-- **`translationParity.test.ts`** verifies DE/EN key parity across all locale namespaces (`apps/web/locales/{de,en}/*.json`). Run it after any string edit.
+- **`contrast.test.ts`** statically checks `text-<color>-<shade>` utilities in `apps/web/components/` and `apps/web/contexts/` against `slate-900` plus explicit light-theme contracts. Run `corepack pnpm exec vitest run --config ./apps/web/vitest.config.ts apps/web/__tests__/components/contrast.test.ts` after UI edits, and pair with browser `axe-core` checks for colours not covered by the static regex.
+- **`translationParity.test.ts`** verifies DE/EN key parity across locale JSON namespaces (`apps/web/locales/{de,en}/*.json`). Run it after any locale edit.
 - **`docsDrift.test.ts`** and `scripts/ci/check-docs.mjs` enforce parity across `docs/CANONICAL_FACTS.md`, `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `budget.json`, `lighthouserc.json`, and `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ### Local Playwright E2E & Accessibility Against Production Preview
 
-Avoid Playwright's `webServer` cwd mismatch by serving the built preview externally with the `/DisinfoDesk/` base path:
+Start a dedicated preview process on a verified port, wait for it to listen, always stop it on exit, and pass both `--config apps/web/playwright.config.ts` and `E2E_BASE_URL` (so Playwright skips its internal `webServer` and uses the exact preview you started):
 
 ```bash
-./node_modules/.bin/vite preview --config apps/web/vite.config.ts --port 4173 --strictPort --host 127.0.0.1 &
-BASE_URL="http://127.0.0.1:4173/DisinfoDesk/" corepack pnpm exec playwright test <spec>
+set -euo pipefail
+PORT=4173
+./node_modules/.bin/vite preview --config apps/web/vite.config.ts --port "$PORT" --strictPort --host 127.0.0.1 >/tmp/dd-preview.log 2>&1 &
+SRV_PID=$!
+trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+for _ in $(seq 1 20); do
+  kill -0 "$SRV_PID" 2>/dev/null || { cat /tmp/dd-preview.log; exit 1; }
+  curl -sf "http://127.0.0.1:${PORT}/DisinfoDesk/" >/dev/null 2>&1 && break
+  sleep 0.5
+done
+kill -0 "$SRV_PID" 2>/dev/null && curl -sf "http://127.0.0.1:${PORT}/DisinfoDesk/" >/dev/null
+E2E_BASE_URL="http://127.0.0.1:${PORT}/DisinfoDesk/" corepack pnpm exec playwright test --config apps/web/playwright.config.ts <spec>
 ```
 
 First-visit onboarding/consent blocks routes until accepted; reuse `dismissOnboarding()` from `apps/web/e2e/onboarding.ts`.

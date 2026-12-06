@@ -12,7 +12,7 @@ Use this skill when modifying or remastering any DisinfoDesk view, shell compone
 - **De-slopping is never creative destruction.** Remove deception, broken controls, unsupported claims, and genuine complexity — never flatten atmosphere, deliberate infotainment, humor, or visual craft into generic minimalism.
 - **Preserve established feature names and iconography** (`apps/web/components/layout/navigation.ts`):
   - The Archive (`Scroll`), Author Library (`Feather`), Virality Simulator (`Activity`), Generator / Fabricator (`💀` / `Skull`), The Vault (`Database`), Threat Matrix (`ShieldAlert`), Media Library (`Film`).
-  - Keep the approved Earth Globe, boot console, oscilloscope `PageHeader`, Printer Bay, entropy field, and Reality Distortion controls intact unless an issue explicitly directs an upgrade.
+  - Treat the approved Earth Globe, boot console, oscilloscope `PageHeader`, Printer Bay, entropy field, and Reality Distortion controls as the minimum baseline — not the ceiling — preserving their recognizable identity when refining or advancing them.
 - **No generic SaaS restyle:** favor restrained luminous cyan/purple console accents, glass/layered hierarchy, monospaced metadata labels, and high-craft typography over flat grey cards.
 
 ## 2. Functional Honesty Boundary
@@ -29,10 +29,10 @@ Decorative, fictional, simulated, or illustrative elements are welcome when clea
 Both Dark (`:root[data-appearance='dark']`) and Light (`:root[data-appearance='light']`) themes are first-class citizens (`apps/web/utils/appearance.ts` and `packages/ui` / `apps/web/styles.css`):
 
 - Verify every changed surface in **both** Dark and Light appearances (and System preference).
-- Respect `apps/web/__tests__/components/contrast.test.ts`:
-  - Every `text-*` class in `apps/web/components/` and `apps/web/contexts/` is statically checked for `>= 4.5:1` contrast against `slate-900`.
-  - Use explicit paper-ink / dark-island styling (`appearance-dark-island` when intentionally dark inside Light mode) rather than faint mid-slates (`text-slate-700`, `text-slate-500`) that fail contrast checks.
-  - Never apply blanket grey overrides that erase deliberate accent readability.
+- Respect `apps/web/__tests__/components/contrast.test.ts` and verify beyond its static scope:
+  - Its static regex checks standard `text-<color>-<shade>` tokens in `apps/web/components/` and `apps/web/contexts/` against `slate-900` plus explicit light-theme contracts, but it does **not** measure `text-black`, arbitrary/CSS-variable colours, or very dark shades like `text-slate-950` on dark surfaces.
+  - Always verify real rendered contrast in both Dark and Light appearances with browser `axe-core` checks (`a11y.spec.ts` or targeted Playwright axe scans) rather than relying solely on the static regex test.
+  - Use explicit paper-ink or dark-island styling (`appearance-dark-island` when intentionally dark inside Light mode) rather than faint mid-slates (`text-slate-700`, `text-slate-500`), and never apply blanket grey overrides that erase deliberate accent readability.
 
 ## 4. Motion, Accessibility & Responsive Verification
 

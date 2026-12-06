@@ -11,7 +11,7 @@ Use this skill when authoring or refining catalog entries (`apps/web/data/`), me
 
 - **Separate material types explicitly** (`docs/METHODOLOGY.md`):
   - *Primary/peer-reviewed evidence* vs. *editorial reach estimates* (e.g. catalog danger levels are author estimates, not validated harm ratings) vs. *educational simulations* (Virality Simulator) vs. *fictional satire artifacts* (Generator).
-- **Never fabricate citations, DOIs, URLs, statistics, or quotes.** Only cite verifiable scholarly works, primary documents, or recognized fact-check/media-literacy publications.
+- **Never fabricate citations, DOIs, URLs, statistics, or quotes.** Only cite verifiable sources permitted by `docs/CONTENT_SCHEMA.md` (including scholarly/peer-reviewed works, primary documents, recognized fact-checks, media-literacy publications, and verifiable journalism).
 - **Keep heuristic text inspection transparent:** when surfacing rule-based rhetoric or framing cues, clearly distinguish user-selected parameters from surface text cues and never present keyword heuristics as truth verdicts.
 
 ## 2. Editorial Tone (`apps/web/data/STYLE_GUIDE.md`)
@@ -29,6 +29,8 @@ Apply all seven style-guide rules to catalog entries and explanatory copy:
 ## 3. Language Policy & Localization Parity
 
 - **Repository artifacts are English-only:** code comments, docs, commits, PRs, issues, review replies, and skills must be written in professional English (`AGENTS.md`).
-- **Application UI & catalog are bilingual DE/EN:** update both `apps/web/locales/en/<ns>.json` and `apps/web/locales/de/<ns>.json` together and verify with `apps/web/__tests__/locales/translationParity.test.ts`.
-- **Prompt cache safety:** do not bump `PROMPT_VERSION` in `apps/web/services/prompts.ts` unless `theoryPrompt` itself changes.
+- **Application UI & catalog are bilingual DE/EN:**
+  - For UI strings, update both `apps/web/locales/en/<ns>.json` and `apps/web/locales/de/<ns>.json` together and verify with `apps/web/__tests__/locales/translationParity.test.ts` (which checks locale JSON keys only).
+  - For catalog entries in `apps/web/data/` (parallel DE/EN arrays and bilingual fields), update and compare the corresponding German and English entries together so catalog parity never drifts silently.
+- **Prompt cache safety:** bump `PROMPT_VERSION` in `apps/web/services/prompts.ts` with every change to prompts, prompt-shaping helpers, or localized prompt inputs that can alter generated results, as required by the `prompts.ts` header comment.
 - **Non-destructive Vault compatibility:** when renaming or replacing catalog/satire subject keys or adding provenance fields, preserve read compatibility for existing IndexedDB Vault records (e.g. legacy label maps and fallback resolvers) and cover them in unit tests.

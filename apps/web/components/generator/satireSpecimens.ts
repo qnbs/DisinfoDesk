@@ -16,7 +16,7 @@ export interface OfflineSpecimen {
 const SPECIMEN_PARAMS: Record<SatireFormat, SatireParams> = {
   LEAK: { subject: 'ORBITAL_ARCHIVE', archetype: 'GOV', paranoia: 76, format: 'LEAK', origin: 'specimen' },
   FORUM: { subject: 'SYNTHETIC_INDEX', archetype: 'EPISTEMIC', paranoia: 84, format: 'FORUM', origin: 'specimen' },
-  ARTICLE: { subject: 'STRATIGRAPHY', archetype: 'CHRONOLOGY', paranoia: 64, format: 'ARTICLE', origin: 'specimen' },
+  ARTICLE: { subject: 'CHRONOLOGY_GAP', archetype: 'CHRONOLOGY', paranoia: 64, format: 'ARTICLE', origin: 'specimen' },
   BROADCAST: { subject: 'OBSERVATORY_LOG', archetype: 'COSMIC', paranoia: 89, format: 'BROADCAST', origin: 'specimen' },
 };
 

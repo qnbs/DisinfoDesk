@@ -112,8 +112,8 @@ describe('DatabaseManager (The Vault #381)', () => {
 
     // Inspector opens immediately (no fake 600ms decrypt overlay) with fictional satire stamp and resolved provenance
     expect(screen.getByText(enSatire.ui.fictionalStamp)).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(enSatire.ui.specimenOrigin))).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(enSatire.legacySubjects.CATS.replace(/[()]/g, '\\$&')))).toBeInTheDocument();
+    const metadataLine = screen.getByText(enSatire.ui.specimenOrigin, { exact: false });
+    expect(metadataLine).toHaveTextContent(enSatire.legacySubjects.CATS);
     expect(screen.queryByText(/DECRYPTING_SHARD/i)).toBeNull();
     const closeInspector = screen.getByRole('button', { name: enVault.closePanel });
     expect(closeInspector.closest('[data-vault-inspector-panel]')).toHaveClass('lg:w-[450px]', 'lg:bg-[var(--dd-color-glass)]');

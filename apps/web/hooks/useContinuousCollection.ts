@@ -42,25 +42,29 @@ interface AutoAdvanceContext {
   readonly now: number;
 }
 
-function canAutoAdvance({
+type AdvanceDecision = 'allow' | 'cooldown' | 'block';
+
+function decideAutoAdvance({
   container,
   sentinel,
   lastIntentAt,
   lastLoadAt,
   now,
-}: AutoAdvanceContext): boolean {
-  if (container.scrollTop <= 0) return false;
-  if (now - lastIntentAt > USER_SCROLL_WINDOW_MS) return false;
-  if (now - lastLoadAt < AUTO_LOAD_COOLDOWN_MS) return false;
-  if (sentinel && sentinel.contains(document.activeElement)) return false;
-  return true;
+}: AutoAdvanceContext): AdvanceDecision {
+  if (container.scrollTop <= 0) return 'block';
+  if (now - lastIntentAt > USER_SCROLL_WINDOW_MS) return 'block';
+  if (sentinel && sentinel.contains(document.activeElement)) return 'block';
+  if (now - lastLoadAt < AUTO_LOAD_COOLDOWN_MS) return 'cooldown';
+  return 'allow';
 }
 
 interface AttachListenersInput {
   readonly container: HTMLElement;
   readonly sentinel: HTMLElement;
+  readonly pointerDraggingRef: React.RefObject<boolean>;
   readonly onMarkIntent: () => void;
   readonly onTryAdvance: () => void;
+  readonly onCancelRetry: () => void;
 }
 
 function createSentinelObserver(
@@ -82,23 +86,23 @@ function createSentinelObserver(
 function attachContinuousListeners({
   container,
   sentinel,
+  pointerDraggingRef,
   onMarkIntent,
   onTryAdvance,
+  onCancelRetry,
 }: AttachListenersInput): () => void {
-  let pointerDragging = false;
-
   const onPointerDown = () => {
-    pointerDragging = true;
+    pointerDraggingRef.current = true;
     onMarkIntent();
   };
   const onPointerEnd = () => {
-    pointerDragging = false;
+    pointerDraggingRef.current = false;
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (!isEditableTarget(event.target) && SCROLL_INTENT_KEYS.has(event.key)) onMarkIntent();
   };
   const onScroll = () => {
-    if (pointerDragging) onMarkIntent();
+    if (pointerDraggingRef.current) onMarkIntent();
     if (isNearBottom(container)) onTryAdvance();
   };
 
@@ -113,6 +117,7 @@ function attachContinuousListeners({
   const observer = createSentinelObserver(container, sentinel, onTryAdvance);
 
   return () => {
+    onCancelRetry();
     observer?.disconnect();
     container.removeEventListener('wheel', onMarkIntent);
     container.removeEventListener('touchmove', onMarkIntent);
@@ -130,24 +135,45 @@ interface AdvanceRefs {
   readonly lastLoadAtRef: React.RefObject<number>;
 }
 
-function createAdvanceRunner(
+function createAdvanceController(
   container: HTMLElement,
   sentinel: HTMLElement,
   refs: AdvanceRefs,
-): () => void {
-  return () => {
+): { tryAdvance: () => void; cancelRetry: () => void } {
+  let retryTimer: number | null = null;
+
+  const cancelRetry = () => {
+    if (retryTimer !== null) {
+      window.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
+
+  const tryAdvance = () => {
     const now = performance.now();
-    const allowed = canAutoAdvance({
+    const decision = decideAutoAdvance({
       container,
       sentinel,
       lastIntentAt: refs.lastIntentAtRef.current,
       lastLoadAt: refs.lastLoadAtRef.current,
       now,
     });
-    if (!allowed) return;
-    refs.lastLoadAtRef.current = now;
-    refs.onLoadMoreRef.current();
+    if (decision === 'allow') {
+      cancelRetry();
+      refs.lastLoadAtRef.current = now;
+      refs.onLoadMoreRef.current();
+      return;
+    }
+    if (decision === 'cooldown' && retryTimer === null) {
+      const remaining = Math.max(1, AUTO_LOAD_COOLDOWN_MS - (now - refs.lastLoadAtRef.current));
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        if (isNearBottom(container)) tryAdvance();
+      }, remaining);
+    }
   };
+
+  return { tryAdvance, cancelRetry };
 }
 
 function scrollCollectionToTop(reducedMotion: boolean): void {
@@ -169,8 +195,9 @@ export function useContinuousCollection({
 }: ContinuousCollectionOptions) {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const onLoadMoreRef = useRef(onLoadMore);
-  const lastIntentAtRef = useRef(0);
-  const lastLoadAtRef = useRef(0);
+  const lastIntentAtRef = useRef(Number.NEGATIVE_INFINITY);
+  const lastLoadAtRef = useRef(Number.NEGATIVE_INFINITY);
+  const pointerDraggingRef = useRef(false);
 
   useEffect(() => {
     onLoadMoreRef.current = onLoadMore;
@@ -181,7 +208,7 @@ export function useContinuousCollection({
     const sentinel = sentinelRef.current;
     if (!container || !sentinel) return undefined;
 
-    const onTryAdvance = createAdvanceRunner(container, sentinel, {
+    const { tryAdvance, cancelRetry } = createAdvanceController(container, sentinel, {
       onLoadMoreRef,
       lastIntentAtRef,
       lastLoadAtRef,
@@ -189,10 +216,19 @@ export function useContinuousCollection({
     const onMarkIntent = () => {
       lastIntentAtRef.current = performance.now();
     };
-    return attachContinuousListeners({ container, sentinel, onMarkIntent, onTryAdvance });
+    return attachContinuousListeners({
+      container,
+      sentinel,
+      pointerDraggingRef,
+      onMarkIntent,
+      onTryAdvance: tryAdvance,
+      onCancelRetry: cancelRetry,
+    });
   }, [enabled, hasMore, loadedCount]);
 
   const scrollToTop = useCallback((reducedMotion: boolean) => {
+    pointerDraggingRef.current = false;
+    lastIntentAtRef.current = Number.NEGATIVE_INFINITY;
     scrollCollectionToTop(reducedMotion);
   }, []);
 

@@ -342,12 +342,14 @@ test('Archive auto-loads additional batches on user scroll without manual clicks
   const records = page.locator('#main-content a[href*="/archive/"]');
   await expect(records).toHaveCount(12);
 
-  // Scroll the route scroll container near the bottom with real wheel intent (no Load More click)
+  // Control timers deterministically so runner latency cannot expire the 800ms wheel-intent window
   const container = page.locator('#route-scroll-container');
+  await page.clock.install();
   await container.dispatchEvent('wheel', { deltaY: 200 });
   await container.evaluate((el) => {
     el.scrollTop = el.scrollHeight - el.clientHeight - 40;
   });
+  await page.clock.runFor(16);
 
   await expect(records).toHaveCount(24);
 

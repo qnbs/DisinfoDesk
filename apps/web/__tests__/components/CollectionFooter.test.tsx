@@ -46,6 +46,8 @@ afterEach(() => {
 describe('CollectionFooter continuous browsing (#472)', () => {
   it('auto-loads the next batch on user wheel scroll near the bottom without requiring a click', async () => {
     await i18n.changeLanguage('en');
+    let now = 500;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
     const { container, setScrollTop } = setupScrollShell();
     const onLoadMore = vi.fn();
 
@@ -64,13 +66,14 @@ describe('CollectionFooter continuous browsing (#472)', () => {
 
     expect(screen.getByText('Showing 12 of 36')).toBeInTheDocument();
 
-    // Scroll without user scroll intent (e.g., synthetic scrollIntoView) does NOT flee
+    // Scroll without user scroll intent (even at early performance.now() === 500) does NOT flee
     setScrollTop(1100);
     fireEvent.scroll(container);
     expect(onLoadMore).not.toHaveBeenCalled();
 
     // User wheel intent near the bottom automatically advances one batch
     fireEvent.wheel(container, { deltaY: 120 });
+    now += 16;
     setScrollTop(1150);
     fireEvent.scroll(container);
     expect(onLoadMore).toHaveBeenCalledTimes(1);
@@ -78,6 +81,8 @@ describe('CollectionFooter continuous browsing (#472)', () => {
 
   it('keeps explicit Load More stable when focused by keyboard users and executes on click', async () => {
     await i18n.changeLanguage('en');
+    const now = 2000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
     const { container, setScrollTop } = setupScrollShell();
     const onLoadMore = vi.fn();
 
@@ -103,6 +108,35 @@ describe('CollectionFooter continuous browsing (#472)', () => {
 
     fireEvent.click(button);
     expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('invalidates auto-load intent before Back to top scrolls so smooth scrolling cannot append another batch', async () => {
+    await i18n.changeLanguage('en');
+    let now = 3000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { container, setScrollTop } = setupScrollShell();
+    const onLoadMore = vi.fn();
+
+    render(
+      <Provider store={makeStore(false)}>
+        <CollectionFooter
+          loadedCount={24}
+          totalCount={36}
+          hasMore={true}
+          loadMoreLabel="Load Additional Records"
+          onLoadMore={onLoadMore}
+        />
+      </Provider>,
+      { container },
+    );
+
+    const backToTop = screen.getByRole('button', { name: 'Back to top' });
+    fireEvent.pointerDown(container);
+    fireEvent.click(backToTop);
+    now += 16;
+    setScrollTop(1150);
+    fireEvent.scroll(container);
+    expect(onLoadMore).not.toHaveBeenCalled();
   });
 
   it('renders end-of-catalog status and reduced-motion-aware Back to top once past the first batch', async () => {

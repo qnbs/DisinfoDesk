@@ -1,6 +1,6 @@
 
 import React, {
-  useState, useMemo, useCallback, createContext, useContext, useEffect, lazy
+  useMemo, useCallback, createContext, useContext, lazy
 } from 'react';
 import { ChartSuspense } from './charts/ChartSuspense';
 
@@ -23,69 +23,145 @@ import {
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
+import { useMediaCollectionViewState, useMediaVisibleCountReset } from '@/hooks/useCollectionViewState';
 
-// --- 1. Logic Hook ---
+// --- 1. Pure Catalog Helpers & Logic Hook ---
+
+interface MediaFilterCriteria {
+    readonly filter: MediaType | 'ALL';
+    readonly verdictFilter: string;
+    readonly authorFilter: string;
+    readonly theoryTagFilter: string;
+    readonly search: string;
+    readonly language: 'de' | 'en';
+}
+
+function collectMediaTheoryTags(items: readonly MediaItem[]): string[] {
+    const tagSet = new Set<string>();
+    items.forEach((item) => (item.relatedTheoryTags || []).forEach((tag) => tagSet.add(tag)));
+    return Array.from(tagSet).sort((a, b) => a.localeCompare(b)).slice(0, 80);
+}
+
+function collectMediaAuthors(items: readonly MediaItem[]): { authorId: string; name: string }[] {
+    const set = new Set<string>();
+    items.forEach((item) => (item.linkedAuthorIds || []).forEach((authorId) => set.add(authorId)));
+    return Array.from(set)
+        .map((authorId) => ({ authorId, name: AUTHORS_FULL.find((author) => author.id === authorId)?.name || authorId }))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .slice(0, 120);
+}
+
+function matchesListFilter(list: readonly string[] | undefined, selected: string): boolean {
+    if (selected === 'ALL') return true;
+    return list ? list.includes(selected) : false;
+}
+
+function matchesMediaSearch(item: MediaItem, search: string, language: 'de' | 'en'): boolean {
+    if (!search) return true;
+    if (item.title.toLowerCase().includes(search)) return true;
+    return pickLocalized(language, item.descriptionDe, item.descriptionEn).toLowerCase().includes(search);
+}
+
+function matchesMediaCriteria(item: MediaItem, criteria: MediaFilterCriteria): boolean {
+    if (criteria.filter !== 'ALL' && item.type !== criteria.filter) return false;
+    if (criteria.verdictFilter !== 'ALL' && item.factCheckVerdict !== criteria.verdictFilter) return false;
+    if (!matchesListFilter(item.linkedAuthorIds, criteria.authorFilter)) return false;
+    if (!matchesListFilter(item.relatedTheoryTags, criteria.theoryTagFilter)) return false;
+    return matchesMediaSearch(item, criteria.search, criteria.language);
+}
+
+function computeMediaStats(items: readonly MediaItem[]) {
+    if (items.length === 0) return null;
+    const total = items.length;
+    const avgReality = Math.round(items.reduce((acc, i) => acc + i.realityScore, 0) / total);
+    const complexityCounts: Record<string, number> = {};
+    items.forEach((i) => { complexityCounts[i.complexity] = (complexityCounts[i.complexity] || 0) + 1; });
+    const topComplexity = Object.entries(complexityCounts).sort((a, b) => b[1] - a[1])[0][0];
+    return { total, avgReality, topComplexity };
+}
+
+function parseDroppedMediaItems(text: string): MediaItem[] {
+    const parsed = JSON.parse(text) as MediaItem[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+        .filter((item): item is MediaItem => Boolean(item?.id && item?.title && item?.type))
+        .map((item, idx) => ({
+            ...item,
+            id: item.id || `import_${Date.now()}_${idx}`,
+            tags: item.tags || ['Imported'],
+            relatedTheoryTags: item.relatedTheoryTags || ['Imported'],
+            factCheckVerdict: item.factCheckVerdict || 'UNVERIFIED',
+        }));
+}
+
+function mergeUniqueMediaItems(prev: readonly MediaItem[], incoming: readonly MediaItem[]): MediaItem[] {
+    const existing = new Set([...MEDIA_ITEMS.map((m) => m.id), ...prev.map((m) => m.id)]);
+    const fresh: MediaItem[] = [];
+    for (const item of incoming) {
+        if (existing.has(item.id)) continue;
+        existing.add(item.id);
+        fresh.push(item);
+    }
+    return [...prev, ...fresh];
+}
 
 const useMediaCultureLogic = () => {
     const { language } = useLanguage();
-  const { t } = useTranslation();
+    const { t } = useTranslation();
     const navigate = useNavigate();
-    const [viewMode, setViewMode] = useState<'GRID' | 'ANALYTICS'>('GRID');
-    const [filter, setFilter] = useState<MediaType | 'ALL'>('ALL');
-    const [verdictFilter, setVerdictFilter] = useState<NonNullable<MediaItem['factCheckVerdict']> | 'ALL'>('ALL');
-    const [authorFilter, setAuthorFilter] = useState<string>('ALL');
-    const [theoryTagFilter, setTheoryTagFilter] = useState<string>('ALL');
-    const [searchTerm, setSearchTerm] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [importedMedia, setImportedMedia] = useState<MediaItem[]>([]);
-    
-    // Pagination
-    const [visibleCount, setVisibleCount] = useState(12);
 
-    // Debounce Effect
-    useEffect(() => {
-        const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300);
-        return () => clearTimeout(timer);
-    }, [searchTerm]);
-
-    // Reset pagination on filter change
-    useEffect(() => {
-        const timer = window.setTimeout(() => setVisibleCount(12), 0);
-        return () => window.clearTimeout(timer);
-    }, [filter, verdictFilter, authorFilter, theoryTagFilter, debouncedSearch]);
+    const {
+        viewMode,
+        setViewMode,
+        filter,
+        setFilter,
+        verdictFilter,
+        setVerdictFilter,
+        authorFilter,
+        setAuthorFilter,
+        theoryTagFilter,
+        setTheoryTagFilter,
+        searchTerm,
+        setSearchTerm,
+        debouncedSearch,
+        visibleCount,
+        setVisibleCount,
+        importedMedia,
+        setImportedMedia,
+        entryToken,
+        restoredState,
+        collection,
+    } = useMediaCollectionViewState(MEDIA_ITEMS.length);
 
     const allMedia = useMemo(() => [...MEDIA_ITEMS, ...importedMedia], [importedMedia]);
 
-    const allTheoryTags = useMemo(() => {
-        const tagSet = new Set<string>();
-        allMedia.forEach((item) => (item.relatedTheoryTags || []).forEach((tag) => tagSet.add(tag)));
-        return Array.from(tagSet).sort((a, b) => a.localeCompare(b)).slice(0, 80);
-    }, [allMedia]);
+    useMediaVisibleCountReset({
+        filter,
+        verdictFilter,
+        authorFilter,
+        theoryTagFilter,
+        debouncedSearch,
+        setVisibleCount,
+        entryToken,
+        restoredState,
+    });
 
-    const allAuthors = useMemo(() => {
-        const set = new Set<string>();
-        allMedia.forEach((item) => (item.linkedAuthorIds || []).forEach((authorId) => set.add(authorId)));
-        return Array.from(set)
-            .map((authorId) => ({ authorId, name: AUTHORS_FULL.find((author) => author.id === authorId)?.name || authorId }))
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .slice(0, 120);
-    }, [allMedia]);
+    const allTheoryTags = useMemo(() => collectMediaTheoryTags(allMedia), [allMedia]);
+    const allAuthors = useMemo(() => collectMediaAuthors(allMedia), [allMedia]);
 
     const filteredMedia = useMemo(() => {
-        return allMedia.filter(item => {
-            const matchesType = filter === 'ALL' || item.type === filter;
-            const matchesVerdict = verdictFilter === 'ALL' || item.factCheckVerdict === verdictFilter;
-            const matchesAuthor = authorFilter === 'ALL' || (item.linkedAuthorIds || []).includes(authorFilter);
-            const matchesTheoryTag = theoryTagFilter === 'ALL' || (item.relatedTheoryTags || []).includes(theoryTagFilter);
-            const matchesSearch = item.title.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-                                  pickLocalized(language, item.descriptionDe, item.descriptionEn).toLowerCase().includes(debouncedSearch.toLowerCase());
-            return matchesType && matchesVerdict && matchesAuthor && matchesTheoryTag && matchesSearch;
-        });
+        const criteria: MediaFilterCriteria = {
+            filter,
+            verdictFilter,
+            authorFilter,
+            theoryTagFilter,
+            search: debouncedSearch.toLowerCase(),
+            language,
+        };
+        return allMedia.filter((item) => matchesMediaCriteria(item, criteria));
     }, [allMedia, filter, verdictFilter, authorFilter, theoryTagFilter, debouncedSearch, language]);
 
-    const displayedMedia = useMemo(() => {
-        return filteredMedia.slice(0, visibleCount);
-    }, [filteredMedia, visibleCount]);
+    const displayedMedia = useMemo(() => filteredMedia.slice(0, visibleCount), [filteredMedia, visibleCount]);
 
     const spotlightItem = useMemo(() => {
         if (filteredMedia.length === 0) return null;
@@ -95,18 +171,7 @@ const useMediaCultureLogic = () => {
         return filteredMedia[index];
     }, [filteredMedia]);
 
-    const stats = useMemo(() => {
-        if (filteredMedia.length === 0) return null;
-        const total = filteredMedia.length;
-        const avgReality = Math.round(filteredMedia.reduce((acc, i) => acc + i.realityScore, 0) / total);
-        
-        // Find most common complexity
-        const complexityCounts: Record<string, number> = {};
-        filteredMedia.forEach(i => { complexityCounts[i.complexity] = (complexityCounts[i.complexity] || 0) + 1; });
-        const topComplexity = Object.entries(complexityCounts).sort((a,b) => b[1] - a[1])[0][0];
-
-        return { total, avgReality, topComplexity };
-    }, [filteredMedia]);
+    const stats = useMemo(() => computeMediaStats(filteredMedia), [filteredMedia]);
 
     const handleClearFilters = useCallback(() => {
         setFilter('ALL');
@@ -114,33 +179,17 @@ const useMediaCultureLogic = () => {
         setAuthorFilter('ALL');
         setTheoryTagFilter('ALL');
         setSearchTerm('');
-    }, []);
+    }, [setAuthorFilter, setFilter, setSearchTerm, setTheoryTagFilter, setVerdictFilter]);
 
     const handleDropImport = useCallback(async (file: File) => {
         try {
-            const text = await file.text();
-            const parsed = JSON.parse(text) as MediaItem[];
-            if (!Array.isArray(parsed)) return;
-
-            const normalized = parsed
-                .filter((item): item is MediaItem => !!item?.id && !!item?.title && !!item?.type)
-                .map((item, idx) => ({
-                    ...item,
-                    id: item.id || `import_${Date.now()}_${idx}`,
-                    tags: item.tags || ['Imported'],
-                    relatedTheoryTags: item.relatedTheoryTags || ['Imported'],
-                    factCheckVerdict: item.factCheckVerdict || 'UNVERIFIED',
-                }));
-
-            setImportedMedia((prev) => {
-                const existing = new Set(prev.map((m) => m.id));
-                const fresh = normalized.filter((item) => !existing.has(item.id));
-                return [...prev, ...fresh];
-            });
+            const normalized = parseDroppedMediaItems(await file.text());
+            if (normalized.length === 0) return;
+            setImportedMedia((prev) => mergeUniqueMediaItems(prev, normalized));
         } catch {
             // silent fail in UI flow
         }
-    }, []);
+    }, [setImportedMedia]);
 
     const handleLoadMore = () => setVisibleCount(prev => prev + 12);
 
@@ -156,7 +205,10 @@ const useMediaCultureLogic = () => {
     ];
 
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
-    const onNavigateToDetail = (id: string) => navigate(`/media/${id}`);
+    const onNavigateToDetail = (id: string) => {
+        collection.capture();
+        navigate(`/media/${id}`, { state: collection.returnState });
+    };
 
     return {
         t,
@@ -249,9 +301,13 @@ const SpotlightHero: React.FC = () => {
     if (!spotlightItem) return null;
 
     return (
-        <article className="appearance-dark-island relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in">
+        <article
+            data-navigation-anchor={`spotlight:${spotlightItem.id}`}
+            className="appearance-dark-island relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in"
+        >
             <button
                 type="button"
+                data-navigation-focus-key={`media-spotlight:${spotlightItem.id}`}
                 onClick={() => onNavigateToDetail(spotlightItem.id)}
                 className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
             >
@@ -279,7 +335,13 @@ const SpotlightHero: React.FC = () => {
                     {pickLocalized(language, spotlightItem.descriptionDe, spotlightItem.descriptionEn)}
                 </p>
                 <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-                    <Button className="pointer-events-auto" variant="primary" icon={<Play size={16} fill="currentColor" />} onClick={() => onNavigateToDetail(spotlightItem.id)}>
+                    <Button
+                        className="pointer-events-auto"
+                        data-navigation-focus-key={`media-spotlight-cta:${spotlightItem.id}`}
+                        variant="primary"
+                        icon={<Play size={16} fill="currentColor" />}
+                        onClick={() => onNavigateToDetail(spotlightItem.id)}
+                    >
                         {t('mediaPage.analyzeFile')}
                     </Button>
                 </div>
@@ -291,9 +353,13 @@ const SpotlightHero: React.FC = () => {
 const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => void, onOpen: () => void }> = React.memo(({ item, onTagClick, onOpen }) => {
     const { language, t } = useMediaCulture();
     return (
-        <article className="group relative h-[380px] rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden flex flex-col">
+        <article
+            data-navigation-anchor={item.id}
+            className="group relative h-[380px] rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden flex flex-col"
+        >
             <button
                 type="button"
+                data-navigation-focus-key={`media:${item.id}`}
                 onClick={onOpen}
                 className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
             >

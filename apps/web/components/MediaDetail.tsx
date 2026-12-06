@@ -15,26 +15,36 @@ import { useSettings } from '../contexts/SettingsContext';
 import { Button, Card, Badge, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { ReferencesModal } from './ui/ReferencesModal';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
 import { buildMediaReport } from '../utils/mediaReport';
 import { pickLocalized } from '../utils/localizedContent';
+import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
 
 // --- 1. Logic Hook ---
 
 const useMediaDetailLogic = () => {
     const { mediaId } = useParams<{ mediaId: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
     const { language } = useLanguage();
   const { t } = useTranslation();
     const { settings } = useSettings();
+    const returnLocation = getCollectionReturnLocation(location.state);
     
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
 
     const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
 
-    const onBack = () => navigate('/media');
+    const onBack = () => {
+        if (returnLocation?.route === 'media') {
+            const hasLiveSnapshot = hasCollectionSnapshot(returnLocation.entryKey, returnLocation.identity);
+            navigate(returnLocation.identity, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
+        } else {
+            navigate('/media', { replace: true });
+        }
+    };
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToAuthor = (authorId: string) => navigate(`/authors/${authorId}`);
 

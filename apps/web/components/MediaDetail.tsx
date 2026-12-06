@@ -42,12 +42,13 @@ const useMediaDetailLogic = () => {
     const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
 
     const onBack = useCallback(() => {
-        if (returnRoute === 'media' && returnEntryKey && returnIdentity) {
-            const hasLiveSnapshot = hasCollectionSnapshot(returnEntryKey, returnIdentity);
-            navigate(returnIdentity, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
-        } else {
+        if (returnRoute !== 'media') {
             navigate('/media', { replace: true });
+            return;
         }
+        const target = returnIdentity ?? '/media';
+        const hasLiveSnapshot = returnEntryKey ? hasCollectionSnapshot(returnEntryKey, target) : false;
+        navigate(target, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
     }, [location.state, navigate, returnEntryKey, returnIdentity, returnRoute]);
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToAuthor = (authorId: string) => navigate(`/authors/${authorId}`);

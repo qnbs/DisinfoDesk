@@ -17,13 +17,17 @@ interface ViewModeSpec<M extends string> {
   readonly order: number;
 }
 
-function buildViewModeCommands<M extends string>(
-  specs: readonly ViewModeSpec<M>[],
-  currentMode: M,
-  subtitle: string,
-  t: TFunction,
-  onSetViewMode: (mode: M) => void,
-): ContextualCommand[] {
+interface BuildViewModesInput<M extends string> {
+  readonly specs: readonly ViewModeSpec<M>[];
+  readonly currentMode: M;
+  readonly subtitle: string;
+  readonly t: TFunction;
+  readonly onSetViewMode: (mode: M) => void;
+}
+
+function buildViewModeCommands<M extends string>({
+  specs, currentMode, subtitle, t, onSetViewMode,
+}: BuildViewModesInput<M>): ContextualCommand[] {
   return specs.map((spec) => ({
     id: spec.id,
     title: t(spec.titleKey),
@@ -36,7 +40,17 @@ function buildViewModeCommands<M extends string>(
   }));
 }
 
-function buildClearFiltersCommand(id: string, subtitle: string, order: number, t: TFunction, onClear: () => void): ContextualCommand {
+interface ClearFiltersCommandInput {
+  readonly id: string;
+  readonly subtitle: string;
+  readonly order: number;
+  readonly t: TFunction;
+  readonly onClear: () => void;
+}
+
+function buildClearFiltersCommand({
+  id, subtitle, order, t, onClear,
+}: ClearFiltersCommandInput): ContextualCommand {
   return {
     id,
     title: t('search.context.clearFilters'),
@@ -46,6 +60,34 @@ function buildClearFiltersCommand(id: string, subtitle: string, order: number, t
     order,
     execute: onClear,
   };
+}
+
+interface CollectionViewCommandsInput<M extends string> {
+  readonly t: TFunction;
+  readonly subtitleKey: string;
+  readonly specs: readonly ViewModeSpec<M>[];
+  readonly viewMode: M;
+  readonly hasActiveFilters: boolean;
+  readonly clearCommandId: string;
+  readonly clearOrder: number;
+  readonly onSetViewMode: (mode: M) => void;
+  readonly onClearFilters: () => void;
+}
+
+function useCollectionViewRouteCommands<M extends string>({
+  t, subtitleKey, specs, viewMode, hasActiveFilters,
+  clearCommandId, clearOrder, onSetViewMode, onClearFilters,
+}: CollectionViewCommandsInput<M>): void {
+  const commands = useMemo<ContextualCommand[]>(() => {
+    const subtitle = t(subtitleKey);
+    const items = buildViewModeCommands({ specs, currentMode: viewMode, subtitle, t, onSetViewMode });
+    if (hasActiveFilters) {
+      items.push(buildClearFiltersCommand({ id: clearCommandId, subtitle, order: clearOrder, t, onClear: onClearFilters }));
+    }
+    return items;
+  }, [clearCommandId, clearOrder, hasActiveFilters, onClearFilters, onSetViewMode, specs, subtitleKey, t, viewMode]);
+
+  useRegisterContextualCommands(commands);
 }
 
 const ARCHIVE_VIEW_SPECS: readonly ViewModeSpec<ArchiveViewMode>[] = [
@@ -83,19 +125,19 @@ export function useArchiveRouteCommands({
 }: ArchiveCommandsInput): void {
   const hasActiveFilters = activeFilterValues.some(Boolean) || activeFilterCounts.some((count) => count > 0);
   const commands = useMemo<ContextualCommand[]>(() => {
-    const sub = t('nav.archive');
+    const subtitle = t('nav.archive');
     const items: ContextualCommand[] = [
       {
         id: 'ctx-archive-filters',
         title: isFilterOpen ? t('search.context.hideFilters') : t('search.context.showFilters'),
-        subtitle: sub,
+        subtitle,
         aliases: ['filter', 'filters', 'drawer', 'panel', 'filtern', 'archive', 'archiv'],
         icon: SlidersHorizontal,
         isCurrent: isFilterOpen,
         order: 10,
         execute: onToggleFilters,
       },
-      ...buildViewModeCommands(ARCHIVE_VIEW_SPECS, viewMode, sub, t, onSetViewMode),
+      ...buildViewModeCommands({ specs: ARCHIVE_VIEW_SPECS, currentMode: viewMode, subtitle, t, onSetViewMode }),
       {
         id: 'ctx-archive-new',
         title: t('search.context.newTheory'),
@@ -107,7 +149,9 @@ export function useArchiveRouteCommands({
         execute: onCreateTheory,
       },
     ];
-    if (hasActiveFilters) items.push(buildClearFiltersCommand('ctx-archive-clear', sub, 14, t, onClearFilters));
+    if (hasActiveFilters) {
+      items.push(buildClearFiltersCommand({ id: 'ctx-archive-clear', subtitle, order: 14, t, onClear: onClearFilters }));
+    }
     return items;
   }, [hasActiveFilters, isFilterOpen, onClearFilters, onCreateTheory, onSetViewMode, onToggleFilters, t, viewMode]);
 
@@ -139,29 +183,31 @@ export function useTheoryDetailRouteCommands({
         execute: onBack,
       },
     ];
-    if (theoryTitle && onDiscuss) {
-      items.unshift({
-        id: 'ctx-theory-discuss',
-        title: t('search.context.discussTheory'),
-        subtitle: theoryTitle,
-        aliases: ['discuss', 'chat', 'veritas', 'debunk', 'besprechen', 'fragen'],
-        icon: MessageSquare,
-        navigates: true,
-        order: 10,
-        execute: onDiscuss,
-      });
-    }
-    if (theoryTitle && isUserCreated && onEdit) {
-      items.push({
-        id: 'ctx-theory-edit',
-        title: t('search.context.editTheory'),
-        subtitle: theoryTitle,
-        aliases: ['edit', 'bearbeiten', 'editor', 'draft', 'entwurf'],
-        icon: Edit3,
-        navigates: true,
-        order: 11,
-        execute: onEdit,
-      });
+    if (theoryTitle) {
+      if (onDiscuss) {
+        items.unshift({
+          id: 'ctx-theory-discuss',
+          title: t('search.context.discussTheory'),
+          subtitle: theoryTitle,
+          aliases: ['discuss', 'chat', 'veritas', 'debunk', 'besprechen', 'fragen'],
+          icon: MessageSquare,
+          navigates: true,
+          order: 10,
+          execute: onDiscuss,
+        });
+      }
+      if (isUserCreated && onEdit) {
+        items.push({
+          id: 'ctx-theory-edit',
+          title: t('search.context.editTheory'),
+          subtitle: theoryTitle,
+          aliases: ['edit', 'bearbeiten', 'editor', 'draft', 'entwurf'],
+          icon: Edit3,
+          navigates: true,
+          order: 11,
+          execute: onEdit,
+        });
+      }
     }
     return items;
   }, [isUserCreated, onBack, onDiscuss, onEdit, t, theoryTitle]);
@@ -181,15 +227,17 @@ interface AuthorLibraryCommandsInput {
 export function useAuthorLibraryRouteCommands({
   t, viewMode, searchTerm, activeCategory, onSetViewMode, onClearFilters,
 }: AuthorLibraryCommandsInput): void {
-  const hasActiveFilters = Boolean(searchTerm) || activeCategory !== 'ALL';
-  const commands = useMemo<ContextualCommand[]>(() => {
-    const sub = t('nav.authors');
-    const items = buildViewModeCommands(AUTHOR_VIEW_SPECS, viewMode, sub, t, onSetViewMode);
-    if (hasActiveFilters) items.push(buildClearFiltersCommand('ctx-authors-clear', sub, 13, t, onClearFilters));
-    return items;
-  }, [hasActiveFilters, onClearFilters, onSetViewMode, t, viewMode]);
-
-  useRegisterContextualCommands(commands);
+  useCollectionViewRouteCommands({
+    t,
+    subtitleKey: 'nav.authors',
+    specs: AUTHOR_VIEW_SPECS,
+    viewMode,
+    hasActiveFilters: Boolean(searchTerm) || activeCategory !== 'ALL',
+    clearCommandId: 'ctx-authors-clear',
+    clearOrder: 13,
+    onSetViewMode,
+    onClearFilters,
+  });
 }
 
 interface MediaCultureCommandsInput {
@@ -204,15 +252,17 @@ interface MediaCultureCommandsInput {
 export function useMediaCultureRouteCommands({
   t, viewMode, activeFilterSelections, searchTerm, onSetViewMode, onClearFilters,
 }: MediaCultureCommandsInput): void {
-  const hasActiveFilters = Boolean(searchTerm) || activeFilterSelections.some((value) => value !== 'ALL');
-  const commands = useMemo<ContextualCommand[]>(() => {
-    const sub = t('nav.media');
-    const items = buildViewModeCommands(MEDIA_VIEW_SPECS, viewMode, sub, t, onSetViewMode);
-    if (hasActiveFilters) items.push(buildClearFiltersCommand('ctx-media-clear', sub, 12, t, onClearFilters));
-    return items;
-  }, [hasActiveFilters, onClearFilters, onSetViewMode, t, viewMode]);
-
-  useRegisterContextualCommands(commands);
+  useCollectionViewRouteCommands({
+    t,
+    subtitleKey: 'nav.media',
+    specs: MEDIA_VIEW_SPECS,
+    viewMode,
+    hasActiveFilters: Boolean(searchTerm) || activeFilterSelections.some((value) => value !== 'ALL'),
+    clearCommandId: 'ctx-media-clear',
+    clearOrder: 12,
+    onSetViewMode,
+    onClearFilters,
+  });
 }
 
 interface MediaDetailCommandsInput {

@@ -25,12 +25,13 @@ function useArchiveReturn(): () => void {
   const returnEntryKey = returnLocation?.entryKey;
   const returnIdentity = returnLocation?.identity;
   return useCallback(() => {
-    if (returnRoute === 'archive' && returnEntryKey && returnIdentity) {
-      const hasLive = hasCollectionSnapshot(returnEntryKey, returnIdentity);
-      navigate(returnIdentity, hasLive ? { replace: true, state: location.state } : { replace: true });
-    } else {
+    if (returnRoute !== 'archive') {
       navigate('/archive', { replace: true });
+      return;
     }
+    const target = returnIdentity ?? '/archive';
+    const hasLive = returnEntryKey ? hasCollectionSnapshot(returnEntryKey, target) : false;
+    navigate(target, hasLive ? { replace: true, state: location.state } : { replace: true });
   }, [location.state, navigate, returnEntryKey, returnIdentity, returnRoute]);
 }
 

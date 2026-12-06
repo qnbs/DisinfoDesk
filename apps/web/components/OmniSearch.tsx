@@ -1,413 +1,190 @@
-import React, {
-  useState, useEffect, useMemo, useRef, useCallback, createContext, useContext
-} from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Search, FileText, User, Film, Settings, Database, ShieldAlert, Activity, MessageSquare, Globe, Eye, RefreshCw, Download, Terminal, Command, ChevronRight, Cpu
-} from 'lucide-react';
-import { MEDIA_ITEMS } from '../constants';
-import { AUTHORS_FULL } from '../data/enriched';
-import { useLanguage } from '../contexts/LanguageContext';
+import React, { useEffect, useRef } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { updateSetting, setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
-import { selectAllTheories } from '../store/slices/theoriesSlice';
-import { dbService } from '../services/dbService';
-import { getCachedRetrievalIndex, type RetrievalHit } from '../services/hybrid/localRetrieval';
+import { useCommandPalette } from '../hooks/useCommandPalette';
+import type { PaletteGroupId } from '../utils/commandRegistry';
 import { Badge } from './ui/Common';
+import {
+  groupIcon,
+  optionDomId,
+  type PaletteDisplayItem,
+} from './search/omniSearchHelpers';
+import {
+  EmptyResults,
+  SearchFooter,
+  SearchHeader,
+  StatusBanner,
+} from './search/OmniSearchParts';
 
-interface SearchResult {
-  id: string;
-  type: 'THEORY' | 'AUTHOR' | 'MEDIA' | 'REFERENCE' | 'NAV' | 'ACTION';
-  title: string;
-  subtitle: string;
-  link?: string;
-  action?: () => void;
-  icon: React.ReactNode;
+interface ResultRowProps {
+  readonly item: PaletteDisplayItem;
+  readonly isSelected: boolean;
+  readonly index: number;
+  readonly onHover: (index: number) => void;
+  readonly onSelect: (item: PaletteDisplayItem) => void;
+  readonly t: ReturnType<typeof useTranslation>['t'];
 }
 
-const HIT_TYPE_MAP: Readonly<Record<RetrievalHit['entityType'], SearchResult['type']>> = {
-  theory: 'THEORY',
-  author: 'AUTHOR',
-  media: 'MEDIA',
-  reference: 'REFERENCE',
+const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover, onSelect, t }) => {
+  const rowRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (isSelected) rowRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [isSelected]);
+
+  return (
+    <button
+      ref={rowRef}
+      type="button"
+      tabIndex={-1}
+      role="option"
+      id={optionDomId(item)}
+      aria-selected={isSelected}
+      onClick={() => onSelect(item)}
+      onMouseEnter={() => onHover(index)}
+      className={`group relative flex min-h-11 w-full items-center justify-between gap-3 overflow-hidden rounded-lg border-l-2 px-3 py-2.5 text-left font-mono transition-colors ${
+        isSelected
+          ? 'border-l-accent-cyan bg-slate-900 text-white shadow-md'
+          : 'border-l-transparent text-slate-300 hover:bg-slate-900/60 hover:text-white'
+      }`}
+    >
+      {isSelected && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-accent-cyan/5 motion-reduce:hidden" />}
+      <div className="relative z-10 flex min-w-0 items-center gap-3.5">
+        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
+          isSelected
+            ? 'border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan'
+            : 'border-slate-800 bg-slate-950 text-slate-300'
+        }`}
+        >
+          {item.icon}
+        </div>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide">
+            <span className="truncate">{item.title}</span>
+            {item.kind === 'ACTION' && (
+              <Badge label={t('search.badgeCmd')} className="border-slate-700 px-1.5 py-0 text-[9px] text-slate-300" />
+            )}
+            {item.isCurrent && (
+              <Badge
+                label={item.kind === 'NAV' ? t('search.status.currentRoute') : t('search.status.active')}
+                className="border-accent-cyan/40 bg-accent-cyan/10 px-1.5 py-0 text-[9px] text-accent-cyan"
+              />
+            )}
+          </div>
+          <div className={`truncate text-[11px] ${isSelected ? 'text-accent-cyan' : 'text-slate-400'}`}>
+            {item.subtitle}
+          </div>
+        </div>
+      </div>
+      {isSelected && <ChevronRight size={15} aria-hidden="true" className="relative z-10 shrink-0 text-accent-cyan" />}
+    </button>
+  );
 };
 
-function hitIcon(entityType: RetrievalHit['entityType']): React.ReactNode {
-  if (entityType === 'author') return <User size={14} />;
-  if (entityType === 'media') return <Film size={14} />;
-  return <FileText size={14} />;
-}
+const GROUP_LABEL_KEY: Readonly<Record<PaletteGroupId, string>> = {
+  RECENT: 'search.groups.recent',
+  COMMANDS: 'search.groups.commands',
+  NAVIGATION: 'search.groups.navigation',
+  DATABASE: 'search.groups.database',
+};
 
-function retrievalHitToSearchResult(hit: RetrievalHit): SearchResult {
-  const subtitle = hit.verificationStatus
-    ? `${hit.subtitle} · ${hit.verificationStatus}`
-    : hit.subtitle;
-  return {
-    id: hit.id,
-    type: HIT_TYPE_MAP[hit.entityType],
-    title: hit.title,
-    subtitle,
-    link: hit.link,
-    icon: hitIcon(hit.entityType),
-  };
-}
-
-// --- 1. Logic Hook ---
-
-const useOmniSearchLogic = (isOpen: boolean, onClose: () => void) => {
-  const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
-  const { language, setLanguage } = useLanguage();
-  const { t } = useTranslation();
-  const dispatch = useAppDispatch();
-  const settings = useAppSelector(state => state.settings.config);
-  const theories = useAppSelector(selectAllTheories);
-
-  // Focus input on open
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => {
-        if (window.innerWidth >= 768) {
-            inputRef.current?.focus();
-        }
-        setQuery('');
-        setSelectedIndex(0);
-      }, 50);
-    }
-  }, [isOpen]);
-
-  // Actions Logic
-  const handleToggleLanguage = useCallback(() => {
-    const newLang = language === 'de' ? 'en' : 'de';
-    setLanguage(newLang);
-    dispatch(setReduxLanguage(newLang));
-    onClose();
-  }, [language, setLanguage, dispatch, onClose]);
-
-  const handleToggleContrast = useCallback(() => {
-    dispatch(updateSetting({ key: 'highContrast', value: !settings.highContrast }));
-    onClose();
-  }, [dispatch, settings.highContrast, onClose]);
-
-  const handleExport = useCallback(async () => {
-    const blob = await dbService.exportFullDatabase();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `disinfodesk_quick_export.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onClose();
-  }, [onClose]);
-
-  const handleReload = () => {
-    window.location.reload();
-  };
-
-  // Data Aggregation
-  const flatResults: SearchResult[] = useMemo(() => {
-    // SYSTEM NAVIGATION
-    const navItems: SearchResult[] = [
-        { id: 'nav-dash', type: 'NAV', title: t('nav.dashboard'), subtitle: t('search.navSub.dashboard'), link: '/', icon: <Activity size={14}/> },
-        { id: 'nav-arch', type: 'NAV', title: t('nav.archive'), subtitle: t('search.navSub.archive'), link: '/archive', icon: <FileText size={14}/> },
-        { id: 'nav-dang', type: 'NAV', title: t('nav.dangerous'), subtitle: t('search.navSub.dangerous'), link: '/dangerous', icon: <ShieldAlert size={14}/> },
-        { id: 'nav-vir', type: 'NAV', title: t('nav.virality'), subtitle: t('search.navSub.virality'), link: '/virality', icon: <Globe size={14}/> },
-        { id: 'nav-chat', type: 'NAV', title: t('nav.chat'), subtitle: t('search.navSub.chat'), link: '/chat', icon: <MessageSquare size={14}/> },
-        { id: 'nav-vault', type: 'NAV', title: t('nav.database'), subtitle: t('search.navSub.database'), link: '/database', icon: <Database size={14}/> },
-        { id: 'nav-set', type: 'NAV', title: t('nav.settings'), subtitle: t('search.navSub.settings'), link: '/settings', icon: <Settings size={14}/> },
-    ];
-
-    // SYSTEM ACTIONS
-    const actionItems: SearchResult[] = [
-        { id: 'act-lang', type: 'ACTION', title: language === 'de' ? t('search.switchLanguageEn') : t('search.switchLanguageDe'), subtitle: t('search.localization'), action: handleToggleLanguage, icon: <Globe size={14}/> },
-        { id: 'act-cont', type: 'ACTION', title: settings.highContrast ? t('search.actions.disableHighContrast') : t('search.actions.enableHighContrast'), subtitle: t('search.actions.visualMode'), action: handleToggleContrast, icon: <Eye size={14}/> },
-        { id: 'act-rel', type: 'ACTION', title: t('search.actions.systemReboot'), subtitle: t('search.actions.flushCache'), action: handleReload, icon: <RefreshCw size={14}/> },
-        { id: 'act-exp', type: 'ACTION', title: t('search.actions.dataDump'), subtitle: t('search.actions.exportVault'), action: handleExport, icon: <Download size={14}/> },
-    ];
-
-    // Handle Slash Commands
-    if (query.startsWith('/')) {
-        return actionItems.filter(item => 
-            item.title.toLowerCase().includes(query.substring(1).toLowerCase()) ||
-            item.subtitle.toLowerCase().includes(query.substring(1).toLowerCase())
-        );
-    }
-
-    // Default View (Empty Query) - Show Nav
-    if (!query.trim()) {
-        return navItems;
-    }
-
-    const lowerQ = query.toLowerCase();
-    const res: SearchResult[] = [];
-    const seen = new Set<string>();
-    const pushUnique = (entry: SearchResult) => {
-      const key = `${entry.type}:${entry.id}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        res.push(entry);
-      }
-    };
-
-    // Filter Nav & Actions
-    [...navItems, ...actionItems].forEach(item => {
-        if (item.title.toLowerCase().includes(lowerQ) || item.subtitle.toLowerCase().includes(lowerQ)) {
-            pushUnique(item);
-        }
-    });
-
-    // Offline DE/EN BM25+ ranking over curated + user theories, authors, media, and references (#434)
-    const retrievalIndex = getCachedRetrievalIndex({
-      language,
-      theories,
-      authors: AUTHORS_FULL,
-      media: MEDIA_ITEMS,
-    });
-    const ranked = retrievalIndex.search(query, { limit: 20, includeExcerpts: false });
-    ranked.hits.forEach((hit) => pushUnique(retrievalHitToSearchResult(hit)));
-
-    return res.slice(0, 24);
-  }, [query, t, language, theories, settings.highContrast, handleToggleLanguage, handleToggleContrast, handleExport]);
-
-  // Group Results for Display
-  const groupedResults = useMemo((): Record<string, SearchResult[]> => {
-      if (query.startsWith('/')) {
-          return { 'COMMANDS': flatResults };
-      }
-
-      const system = flatResults.filter(r => r.type === 'NAV' || r.type === 'ACTION');
-      const database = flatResults.filter(
-        r => r.type === 'THEORY' || r.type === 'MEDIA' || r.type === 'AUTHOR' || r.type === 'REFERENCE',
-      );
-
-      const groups: Record<string, SearchResult[]> = {};
-      
-      if (system.length > 0) groups['SYSTEM'] = system;
-      if (database.length > 0) groups['DATABASE'] = database;
-      
-      return groups;
-  }, [flatResults, query]);
-
-  const handleSelect = (result: SearchResult) => {
-    if (result.type === 'ACTION' && result.action) {
-        result.action();
-    } else if (result.link) {
-        navigate(result.link);
-    }
-    onClose();
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev + 1) % flatResults.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex(prev => (prev - 1 + flatResults.length) % flatResults.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (flatResults[selectedIndex]) handleSelect(flatResults[selectedIndex]);
-    } else if (e.key === 'Escape') {
-      onClose();
-    }
-  };
-
-  return {
-    query,
-    setQuery,
-    selectedIndex,
-    setSelectedIndex,
+const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
+  const {
+    dialogRef,
     inputRef,
+    query,
+    groups,
     flatResults,
-    groupedResults,
+    safeSelectedIndex,
+    setSelectedIndex,
+    isExporting,
+    actionError,
+    handleQueryChange,
     handleSelect,
     handleKeyDown,
     t,
-    onClose
-  };
-};
+  } = useCommandPalette(isOpen, onClose);
 
-// --- 2. Context & Provider ---
+  const activeItem = safeSelectedIndex >= 0 ? flatResults[safeSelectedIndex] : undefined;
+  const activeOptionId = activeItem ? optionDomId(activeItem) : undefined;
+  let runningIndex = 0;
 
-type OmniSearchContextType = ReturnType<typeof useOmniSearchLogic>;
-const OmniSearchContext = createContext<OmniSearchContextType | undefined>(undefined);
-
-const useOmniSearch = () => {
-    const context = useContext(OmniSearchContext);
-    if (!context) throw new Error('useOmniSearch must be used within a OmniSearchProvider');
-    return context;
-};
-
-const OmniSearchProvider: React.FC<{ isOpen: boolean; onClose: () => void; children: React.ReactNode }> = ({ isOpen, onClose, children }) => {
-    const logic = useOmniSearchLogic(isOpen, onClose);
-    return <OmniSearchContext.Provider value={logic}>{children}</OmniSearchContext.Provider>;
-};
-
-// --- 3. Sub-Components ---
-
-const SearchHeader: React.FC = () => {
-    const { inputRef, query, setQuery, handleKeyDown, t, onClose } = useOmniSearch();
-    return (
-        <div className="flex items-center gap-3 p-4 border-b border-slate-800 bg-slate-950/50 relative overflow-hidden">
-            <div className="absolute inset-0 bg-accent-cyan/5 animate-pulse-slow pointer-events-none"></div>
-            <div className="text-accent-cyan animate-pulse hidden md:block font-mono">{'>'}</div>
-            <input
-                ref={inputRef}
-                type="text"
-                className="flex-1 bg-transparent text-lg text-white placeholder-slate-400 outline-none font-mono tracking-wide"
-                placeholder={t('search.placeholder')}
-                aria-label={t('search.placeholder')}
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                onKeyDown={handleKeyDown}
-                autoComplete="off"
-            />
-            <div className="flex gap-2 items-center">
-                {!query && (
-                    <div className="hidden md:flex items-center gap-1 text-[10px] text-slate-400 font-mono bg-slate-900 border border-slate-700 px-2 py-1 rounded">
-                        <span>{t('search.hints.tryPrefix')}</span>
-                        <span className="text-accent-purple font-bold">/</span>
-                        <span>{t('search.hints.trySuffix')}</span>
-                    </div>
-                )}
-                <button onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-white rounded hover:bg-slate-800 transition-colors touch-action-manipulation">
-                    <span className="sr-only">{t('search.hints.close')}</span>
-                    <kbd className="hidden md:inline font-mono text-[10px] border border-slate-700 rounded px-1.5 py-0.5">ESC</kbd>
-                    <span className="md:hidden"><Command size={18}/></span>
-                </button>
-            </div>
-        </div>
-    );
-};
-
-const SearchResults: React.FC = () => {
-    const { groupedResults, flatResults, selectedIndex, setSelectedIndex, handleSelect, t } = useOmniSearch();
-
-    const groupLabels: Record<string, string> = {
-        COMMANDS: t('search.groups.commands'),
-        SYSTEM: t('search.groups.system'),
-        DATABASE: t('search.groups.database'),
-    };
-
-    let globalIndex = 0;
-
-    return (
-        <div className="flex-1 overflow-y-auto bg-[var(--dd-color-glass)] scrollbar-thin scrollbar-thumb-slate-800 relative">
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/75 px-2 pt-[calc(1rem+env(safe-area-inset-top))] backdrop-blur-md animate-fade-in motion-reduce:animate-none md:px-4 md:pt-[12vh]"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('search.ariaLabel')}
+      data-omnisearch-dialog="true"
+    >
+      <div
+        ref={dialogRef}
+        className="flex max-h-[78dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/90 bg-[var(--dd-color-surface)] shadow-[0_24px_80px_rgba(0,0,0,0.75)] ring-1 ring-accent-cyan/20 animate-fade-in-scale motion-reduce:animate-none md:max-h-[70vh]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <SearchHeader
+          inputRef={inputRef}
+          query={query}
+          activeOptionId={activeOptionId}
+          onQueryChange={handleQueryChange}
+          onKeyDown={handleKeyDown}
+          onDismiss={onClose}
+          t={t}
+        />
+        <StatusBanner isBusy={isExporting} errorMessage={actionError} t={t} />
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {flatResults.length === 0
+            ? t('search.status.noResultsAnnounce')
+            : t('search.status.resultsCount', { count: flatResults.length })}
+        </p>
+        <div
+          id="omnisearch-listbox"
+          role="listbox"
+          aria-label={t('search.resultsLabel')}
+          className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain bg-[var(--dd-color-surface)]"
+        >
           {flatResults.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-48 text-slate-400 opacity-70">
-              <Search size={32} className="mb-2" />
-              <div className="font-mono text-xs uppercase tracking-widest">{t('search.noResults')}</div>
-            </div>
+            <EmptyResults t={t} />
           ) : (
-            <div className="p-2 space-y-4">
-                {Object.entries(groupedResults).map(([group, items]) => (
-                    <div key={group}>
-                        <div className="px-2 mb-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono flex items-center gap-2">
-                            {group === 'SYSTEM' && <Terminal size={10} />}
-                            {group === 'DATABASE' && <Database size={10} />}
-                            {groupLabels[group] ?? group}
-                        </div>
-                        <div className="space-y-1">
-                            {(items as SearchResult[]).map((res) => {
-                                const currentIndex = globalIndex++;
-                                const isSelected = currentIndex === selectedIndex;
-                                
-                                return (
-                                    <button
-                                        key={`${res.type}-${res.id}`}
-                                        onClick={() => handleSelect(res)}
-                                        onMouseEnter={() => setSelectedIndex(currentIndex)}
-                                        className={`
-                                            w-full flex items-center justify-between p-3 rounded-md text-left transition-all group relative overflow-hidden font-mono
-                                            ${isSelected 
-                                                ? 'bg-slate-900 border-l-2 border-l-accent-cyan text-white shadow-lg' 
-                                                : 'border-l-2 border-l-transparent text-slate-400 hover:bg-slate-900/50'}
-                                        `}
-                                    >
-                                        {/* Highlight Scanline */}
-                                        {isSelected && <div className="absolute inset-0 bg-accent-cyan/5 pointer-events-none animate-scan"></div>}
-                                        
-                                        <div className="flex items-center gap-4 relative z-10">
-                                            <div className={`p-1.5 rounded transition-colors ${isSelected ? 'text-accent-cyan bg-accent-cyan/10' : 'text-slate-400 bg-slate-950'}`}>
-                                                {res.icon}
-                                            </div>
-                                            <div>
-                                                <div className="font-bold text-xs flex items-center gap-2 tracking-wide">
-                                                    {res.title}
-                                                    {res.type === 'ACTION' && <Badge label={t('search.badgeCmd')} className="text-[8px] py-0 px-1 border-slate-700 text-slate-400"/>}
-                                                </div>
-                                                <div className={`text-[10px] ${isSelected ? 'text-accent-cyan' : 'text-slate-400'}`}>
-                                                    {res.subtitle}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {isSelected && <ChevronRight size={14} className="text-accent-cyan animate-pulse mr-1" />}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                ))}
+            <div className="space-y-4 p-2.5">
+              {groups.map((group) => (
+                <div key={group.id} role="group" aria-labelledby={`omnisearch-group-${group.id}`}>
+                  <div
+                    id={`omnisearch-group-${group.id}`}
+                    className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[10px] font-bold tracking-widest text-slate-300 uppercase"
+                  >
+                    {groupIcon(group.id)}
+                    <span>{t(GROUP_LABEL_KEY[group.id])}</span>
+                  </div>
+                  <div className="space-y-1">
+                    {group.items.map((item) => {
+                      const idx = runningIndex++;
+                      return (
+                        <ResultRow
+                          key={`${group.id}-${item.kind}-${item.id}`}
+                          item={item}
+                          isSelected={idx === safeSelectedIndex}
+                          index={idx}
+                          onHover={setSelectedIndex}
+                          onSelect={handleSelect}
+                          t={t}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
-    );
+        <SearchFooter resultCount={flatResults.length} activeItem={activeItem} t={t} />
+      </div>
+    </div>
+  );
 };
-
-const SearchFooter: React.FC = () => {
-    const { flatResults, t, selectedIndex } = useOmniSearch();
-    const currentItem = flatResults[selectedIndex];
-
-    return (
-        <div className="p-2 border-t border-slate-800 bg-slate-950 text-[10px] text-slate-400 flex justify-between font-mono px-4 h-8 items-center">
-            <div className="flex gap-4">
-                <span className="flex items-center gap-1"><Cpu size={10} className="text-accent-cyan"/> {t('search.footerLeft')}</span>
-            </div>
-            <div className="flex items-center gap-4">
-                {currentItem && (
-                    <span className="text-slate-400 uppercase hidden md:inline truncate max-w-[150px]">
-                        {t('search.hints.target')}: {currentItem.id}
-                    </span>
-                )}
-                <span className="font-bold text-slate-300">{flatResults.length} {t('search.hints.nodes').toUpperCase()}</span>
-            </div>
-        </div>
-    );
-};
-
-const OmniSearchLayout: React.FC = () => {
-    const { onClose, t } = useOmniSearch();
-    return (
-        <div 
-            className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xl flex items-start justify-center pt-safe-top md:pt-[15vh] px-2 md:px-4 animate-fade-in" 
-            onClick={onClose}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('search.ariaLabel')}
-        >
-            <div 
-                className="w-full max-w-2xl bg-slate-900/70 backdrop-blur-2xl border border-white/[0.1] rounded-xl shadow-[0_16px_64px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden flex flex-col max-h-[70vh] ring-1 ring-white/[0.06] animate-fade-in-scale"
-                onClick={e => e.stopPropagation()}
-            >
-                <SearchHeader />
-                <SearchResults />
-                <SearchFooter />
-            </div>
-        </div>
-    );
-};
-
-// --- 4. Main Component ---
 
 export const OmniSearch: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
-
-  return (
-      <OmniSearchProvider isOpen={isOpen} onClose={onClose}>
-          <OmniSearchLayout />
-      </OmniSearchProvider>
-  );
+  return <OmniSearchModal isOpen={isOpen} onClose={onClose} />;
 };

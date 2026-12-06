@@ -227,18 +227,27 @@ export const Layout: React.FC = () => {
   const { close: closeMenu } = menu;
   const install = useInstallPrompt();
   const reducedMotion = useAppSelector((state) => state.settings.config.reducedMotion);
+  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
   // The search lies above the menu; two things that Escape closes must not be open at once.
   const openSearch = useCallback(() => {
     closeMenu();
     dispatch(setSearchOpen(true));
   }, [closeMenu, dispatch]);
+  const toggleSearch = useCallback(() => {
+    if (isSearchOpen) {
+      dispatch(setSearchOpen(false));
+      return;
+    }
+    closeMenu();
+    dispatch(setSearchOpen(true));
+  }, [closeMenu, dispatch, isSearchOpen]);
   // On small screens the sheet disappears together with the link that had the focus.
   const afterNavigation = () => {
     if (menu.isOpen) main.current?.focus();
     closeMenu();
   };
 
-  useSearchShortcut(openSearch);
+  useSearchShortcut(toggleSearch);
   useEffect(() => void dispatch(syncStaticData()), [dispatch]);
   usePageScrollReset(page, location.key, pathname, shouldResetPageScroll);
 
@@ -251,7 +260,7 @@ export const Layout: React.FC = () => {
       <SearchOverlay />
       <News />
       <MobileHeader onSearch={openSearch} inert={menu.isOpen} />
-      <Sidebar onNavigate={afterNavigation} onInstall={install} />
+      <Sidebar onNavigate={afterNavigation} onInstall={install} onSearch={openSearch} />
       {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page.
           The page keeps the height of the bottom dock free: its 58px row, its 1px border and the safe-area inset. */}
       <main

@@ -152,9 +152,9 @@ test('Compact 1024px German layouts avoid crushed Vault grid, clipped Virality/G
   const vaultWidth = await vaultPanel.evaluate((el) => el.getBoundingClientRect().width);
   expect(vaultWidth).toBeGreaterThanOrEqual(360);
 
-  const assertNoButtonOverflow = async (route: string) => {
+  const assertNoButtonOverflow = async (route: string, readySelector: string) => {
     await page.goto(route);
-    await expect(page.locator('#main-content')).toBeVisible();
+    await expect(page.locator(readySelector).first()).toBeVisible();
     const overflows = await page.locator('#main-content button, #main-content [role="tab"], #main-content [role="switch"]').evaluateAll((els) =>
       els
         .filter((el) => {
@@ -171,10 +171,10 @@ test('Compact 1024px German layouts avoid crushed Vault grid, clipped Virality/G
     expect(overflows, `Overflowing controls on ${route}`).toEqual([]);
   };
 
-  await assertNoButtonOverflow('./#/virality');
-  await assertNoButtonOverflow('./#/satire');
-  await assertNoButtonOverflow('./#/settings');
-  await assertNoButtonOverflow('./#/help');
+  await assertNoButtonOverflow('./#/virality', '[data-testid="r-value-readout"]');
+  await assertNoButtonOverflow('./#/satire', '#satire-archetype-heading');
+  await assertNoButtonOverflow('./#/settings', 'input[name="appearancePreference"]');
+  await assertNoButtonOverflow('./#/help', '#main-content [role="tablist"]');
 
   // Help tablist wraps cleanly at 1024px so all 5 tabs remain visible without horizontal clipping
   const helpTablist = page.locator('#main-content [role="tablist"]');

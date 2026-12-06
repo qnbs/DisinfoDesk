@@ -24,6 +24,7 @@ describe('authorConnections (#376)', () => {
       makeTheory({ id: 't-mention', title: 'Reptilian Myth', shortDescription: 'Popularized by David Icke in the 1990s.' }),
       makeTheory({ id: 't-linked', title: 'Explicit Link', shortDescription: 'No name here.', linkedAuthorIds: ['a5'] }),
       makeTheory({ id: 't-false', title: 'David Ickesdale', shortDescription: 'Different surname should not match.' }),
+      makeTheory({ id: 't-boundary', title: 'King David', shortDescription: 'Icke is a surname.' }),
     ];
 
     const result = findAuthorRelatedTheories(author, theories);

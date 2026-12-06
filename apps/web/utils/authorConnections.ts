@@ -21,10 +21,8 @@ function containsNormalizedPhrase(haystack: string, phrase: string): boolean {
 
 function theoryMentionsAuthor(theory: Theory, normalizedName: string): boolean {
   if (!normalizedName) return false;
-  const searchable = normalizeForTokenMatch(
-    `${theory.title} ${theory.shortDescription} ${theory.tags.join(' ')}`,
-  );
-  return containsNormalizedPhrase(searchable, normalizedName);
+  const fields = [theory.title, theory.shortDescription, ...theory.tags];
+  return fields.some((field) => containsNormalizedPhrase(normalizeForTokenMatch(field), normalizedName));
 }
 
 /**

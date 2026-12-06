@@ -72,12 +72,15 @@ const useAuthorDetailLogic = () => {
     navigate('/archive');
   };
 
+  const peerLinkState = returnLocation?.route === 'authors' ? location.state : undefined;
+
   return {
     t,
     language,
     author,
     relatedTheories,
     coIndexedAuthors,
+    peerLinkState,
     onBack,
     onSearchRelated,
   };
@@ -271,7 +274,10 @@ const RelatedArchiveCard: React.FC<{
   );
 };
 
-const SharedTopicsCard: React.FC<{ readonly coIndexed: readonly CoIndexedAuthor[] }> = ({ coIndexed }) => {
+const SharedTopicsCard: React.FC<{
+  readonly coIndexed: readonly CoIndexedAuthor[];
+  readonly returnState: unknown;
+}> = ({ coIndexed, returnState }) => {
   const { t } = useTranslation();
   if (coIndexed.length === 0) return null;
 
@@ -287,6 +293,7 @@ const SharedTopicsCard: React.FC<{ readonly coIndexed: readonly CoIndexedAuthor[
           <li key={peer.id}>
             <Link
               to={`/authors/${peer.id}`}
+              state={returnState}
               aria-label={`${t('authors.detail.openProfile')}: ${peer.name}`}
               className="group flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 transition-colors hover:border-accent-purple/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
@@ -310,7 +317,7 @@ const SharedTopicsCard: React.FC<{ readonly coIndexed: readonly CoIndexedAuthor[
 };
 
 const DetailContent: React.FC = () => {
-  const { author, t, language, relatedTheories, coIndexedAuthors, onSearchRelated } = useAuthorDetail();
+  const { author, t, language, relatedTheories, coIndexedAuthors, peerLinkState, onSearchRelated } = useAuthorDetail();
   if (!author) {
     return (
       <div className="text-center p-20 text-red-500 font-mono">
@@ -373,7 +380,7 @@ const DetailContent: React.FC = () => {
 
         <RelatedArchiveCard theories={relatedTheories} onSearchRelated={onSearchRelated} />
 
-        <SharedTopicsCard coIndexed={coIndexedAuthors} />
+        <SharedTopicsCard coIndexed={coIndexedAuthors} returnState={peerLinkState} />
       </div>
     </div>
   );

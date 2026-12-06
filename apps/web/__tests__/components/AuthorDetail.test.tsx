@@ -100,4 +100,51 @@ describe.each([['de', de], ['en', en]] as const)('author page (%s)', (language, 
     expect(await screen.findByTestId('archive-destination')).toBeInTheDocument();
     expect(store.getState().theories.filterSearch).toBe(author.name);
   });
+
+  it('preserves Author Library collection return state across peer profile navigation (#471, #376)', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    const { useLocation } = await import('react-router-dom');
+    const author = CHECKED_LIVING_AUTHORS[0];
+    const store = configureStore({
+      reducer: { settings: settingsReducer, authors: authorsReducer },
+    });
+    store.dispatch(setLanguage(language));
+
+    const AuthorsProbe = () => {
+      const loc = useLocation();
+      return <div data-testid="authors-return" data-search={loc.search} data-has-state={String(Boolean(loc.state))} />;
+    };
+
+    const initialState = {
+      disinfoDeskCollectionReturn: { route: 'authors', entryKey: 'entry-1', identity: '/authors?from=test' },
+    };
+
+    render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <MemoryRouter initialEntries={[{ pathname: `/authors/${author.id}`, state: initialState }]}>
+            <Routes>
+              <Route path="/authors/:authorId" element={<AuthorDetail />} />
+              <Route path="/authors" element={<AuthorsProbe />} />
+            </Routes>
+          </MemoryRouter>
+        </LanguageProvider>
+      </Provider>,
+    );
+
+    const peerLinks = (await screen.findAllByRole('link')).filter((link) =>
+      link.getAttribute('href')?.startsWith('/authors/'),
+    );
+    expect(peerLinks.length).toBeGreaterThan(0);
+
+    fireEvent.click(peerLinks[0]);
+    const backBtn = await screen.findByRole('button', {
+      name: language === 'de' ? 'Zurück zu den Personen' : 'Back to the people',
+    });
+    fireEvent.click(backBtn);
+
+    const probe = await screen.findByTestId('authors-return');
+    expect(probe).toHaveAttribute('data-search', '?from=test');
+    expect(probe).toHaveAttribute('data-has-state', 'true');
+  });
 });

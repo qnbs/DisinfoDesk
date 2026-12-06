@@ -10,7 +10,7 @@ export type VaultRecord = StoredAnalysis | StoredChat | StoredSatire | StoredMed
 export type VaultStoreName = 'analyses' | 'media_analyses' | 'chats' | 'satires';
 
 export const VAULT_BANK_IDS: readonly VaultTab[] = ['ANALYSES', 'MEDIA', 'CHATS', 'SATIRES'];
-export const VAULT_OVERLAY_MEDIA_QUERY = '(width < 64rem)';
+export const VAULT_OVERLAY_MEDIA_QUERY = '(width < 80rem)';
 
 export const VAULT_STORE_MAP: Record<VaultTab, VaultStoreName> = {
   ANALYSES: 'analyses',

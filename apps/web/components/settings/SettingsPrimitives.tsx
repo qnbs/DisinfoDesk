@@ -83,29 +83,29 @@ export const ControlToggle: React.FC<{
     aria-checked={checked}
     onClick={() => onChange(!checked)}
     className={`
-      w-full flex items-center justify-between p-4 rounded-xl border transition-all cursor-pointer group select-none relative overflow-hidden text-left
+      w-full flex items-center justify-between gap-3 p-4 rounded-xl border transition-all cursor-pointer group select-none relative overflow-hidden text-left
       ${checked ? 'bg-[color-mix(in_srgb,var(--color-accent-cyan)_5%,var(--dd-color-surface))] border-accent-cyan/50 shadow-[0_0_15px_rgba(6,182,212,0.1)]' : 'bg-slate-950/30 border-slate-800 hover:border-slate-600 hover:bg-slate-900/50'}
     `}
   >
-    <div className="flex items-center gap-4 relative z-10">
+    <div className="flex min-w-0 flex-1 items-center gap-3.5 relative z-10">
       <div
-        className={`p-2.5 rounded-lg transition-all duration-300 ${checked ? 'text-accent-cyan bg-accent-cyan/10 scale-110' : 'text-slate-400 bg-slate-900'}`}
+        className={`shrink-0 p-2.5 rounded-lg transition-all duration-300 ${checked ? 'text-accent-cyan bg-accent-cyan/10 scale-110' : 'text-slate-400 bg-slate-900'}`}
       >
         {icon}
       </div>
-      <div>
+      <div className="min-w-0 flex-1">
         <div
-          className={`font-bold text-xs uppercase tracking-wide transition-colors ${checked ? 'text-white' : 'text-slate-400'}`}
+          className={`font-bold text-xs uppercase tracking-wide break-words transition-colors ${checked ? 'text-white' : 'text-slate-400'}`}
         >
           {label}
         </div>
         {description && (
-          <div className="text-xs text-slate-300 mt-0.5">{description}</div>
+          <div className="text-xs text-slate-300 mt-0.5 break-words">{description}</div>
         )}
       </div>
     </div>
     <div
-      className={`w-10 h-5 rounded-full p-0.5 transition-all duration-300 border ${checked ? 'bg-accent-cyan/20 border-accent-cyan' : 'bg-slate-900 border-slate-700'}`}
+      className={`w-10 h-5 shrink-0 rounded-full p-0.5 transition-all duration-300 border ${checked ? 'bg-accent-cyan/20 border-accent-cyan' : 'bg-slate-900 border-slate-700'}`}
     >
       <div
         className={`w-3.5 h-3.5 rounded-full bg-current shadow-sm transition-all duration-300 ${checked ? 'translate-x-5 text-accent-cyan shadow-[0_0_8px_cyan]' : 'translate-x-0 text-slate-400'}`}

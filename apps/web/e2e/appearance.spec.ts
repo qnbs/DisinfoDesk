@@ -139,6 +139,50 @@ test('Author Library category buttons never crush on mobile (#376) and live Dark
   await expect(firstCardTitle).toHaveCSS('color', 'rgb(23, 37, 58)');
 });
 
+test('Compact 1024px German layouts avoid crushed Vault grid, clipped Virality/Generator/Settings controls, and overflowing Help tabs (#189)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('./#/database');
+  await dismissOnboarding(page);
+
+  // Vault: uses overlay below 80rem (1280px) so the middle record-list panel never crushes to ~62px
+  await expect(page.getByTestId('vault-card')).toHaveAttribute('data-vault-overlay', 'true');
+  const vaultPanel = page.locator('[data-testid="vault-card"] [role="tabpanel"]');
+  await expect(vaultPanel).toBeVisible();
+  const vaultWidth = await vaultPanel.evaluate((el) => el.getBoundingClientRect().width);
+  expect(vaultWidth).toBeGreaterThanOrEqual(360);
+
+  const assertNoButtonOverflow = async (route: string) => {
+    await page.goto(route);
+    await expect(page.locator('#main-content')).toBeVisible();
+    const overflows = await page.locator('#main-content button, #main-content [role="tab"], #main-content [role="switch"]').evaluateAll((els) =>
+      els
+        .filter((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        })
+        .filter((el) => el.scrollWidth > el.clientWidth + 3)
+        .map((el) => ({
+          text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
+          scrollWidth: Math.round(el.scrollWidth),
+          clientWidth: Math.round(el.clientWidth),
+        })),
+    );
+    expect(overflows, `Overflowing controls on ${route}`).toEqual([]);
+  };
+
+  await assertNoButtonOverflow('./#/virality');
+  await assertNoButtonOverflow('./#/satire');
+  await assertNoButtonOverflow('./#/settings');
+  await assertNoButtonOverflow('./#/help');
+
+  // Help tablist wraps cleanly at 1024px so all 5 tabs remain visible without horizontal clipping
+  const helpTablist = page.locator('#main-content [role="tablist"]');
+  await expect(helpTablist).toBeVisible();
+  const tabOverflow = await helpTablist.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(tabOverflow).toBeLessThanOrEqual(2);
+});
+
 function measureContrast(locator: Locator) {
   return locator.evaluate((element) => {
     const styles = getComputedStyle(element);

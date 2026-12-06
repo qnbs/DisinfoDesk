@@ -32,20 +32,36 @@ import { getCollectionReturnLocation } from '@/hooks/useCollectionRestoration';
 
 const EMPTY_THEORIES: readonly Theory[] = [];
 
+const selectTheoriesOrEmpty = (state: RootState): readonly Theory[] =>
+  state.theories ? selectAllTheories(state) : EMPTY_THEORIES;
+
+const resolveAuthorNavigation = (locationState: unknown) => {
+  const returnLocation = getCollectionReturnLocation(locationState);
+  if (returnLocation?.route === 'authors') {
+    return {
+      backTarget: returnLocation.identity,
+      backState: locationState,
+      peerLinkState: locationState,
+    };
+  }
+  return {
+    backTarget: '/authors',
+    backState: undefined,
+    peerLinkState: undefined,
+  };
+};
+
 const useAuthorDetailLogic = () => {
   const { language } = useLanguage();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { authorId } = useParams<{ authorId: string }>();
-  const returnLocation = getCollectionReturnLocation(location.state);
+  const { authorId = '' } = useParams<{ authorId: string }>();
 
-  const author = useAppSelector((state: RootState) => selectAuthorById(state, authorId || ''));
+  const author = useAppSelector((state: RootState) => selectAuthorById(state, authorId));
   const allAuthors = useAppSelector((state: RootState) => selectAllAuthors(state));
-  const allTheories = useAppSelector((state: RootState) =>
-    state.theories ? selectAllTheories(state) : EMPTY_THEORIES,
-  );
+  const allTheories = useAppSelector(selectTheoriesOrEmpty);
 
   const relatedTheories = useMemo(
     () => (author ? findAuthorRelatedTheories(author, allTheories) : []),
@@ -57,22 +73,14 @@ const useAuthorDetailLogic = () => {
     [author, allAuthors],
   );
 
-  const onBack = () => {
-    if (returnLocation?.route === 'authors') {
-      navigate(returnLocation.identity, { replace: true, state: location.state });
-    } else {
-      navigate('/authors', { replace: true });
-    }
-  };
+  const { backTarget, backState, peerLinkState } = resolveAuthorNavigation(location.state);
+
+  const onBack = () => navigate(backTarget, { replace: true, state: backState });
 
   const onSearchRelated = () => {
-    if (author) {
-      dispatch(setSearch(author.name));
-    }
+    if (author) dispatch(setSearch(author.name));
     navigate('/archive');
   };
-
-  const peerLinkState = returnLocation?.route === 'authors' ? location.state : undefined;
 
   return {
     t,

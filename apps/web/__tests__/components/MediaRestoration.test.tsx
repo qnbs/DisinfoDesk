@@ -106,4 +106,19 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
 
     expect(screen.getByPlaceholderText(enMedia.searchPlaceholder)).toHaveValue('');
   });
+
+  it('restores focus to the Spotlight Analyze CTA when returning from MediaDetail', async () => {
+    await renderMediaFlow('/media');
+
+    const cta = document.querySelector<HTMLButtonElement>('[data-navigation-focus-key^="media-spotlight-cta:"]');
+    expect(cta).not.toBeNull();
+    const key = cta?.dataset.navigationFocusKey;
+    cta?.focus();
+    if (cta) fireEvent.click(cta);
+
+    fireEvent.click(screen.getByRole('button', { name: enDetail.backToLibrary }));
+
+    const restoredCta = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="${key}"]`);
+    expect(restoredCta).toHaveFocus();
+  });
 });

@@ -484,7 +484,7 @@ interface MediaVisibleCountResetOptions {
   verdictFilter: MediaVerdictFilter;
   authorFilter: string;
   theoryTagFilter: string;
-  searchTerm: string;
+  debouncedSearch: string;
   setVisibleCount: Dispatch<SetStateAction<number>>;
   entryToken: string;
   restoredState: MediaCollectionState | undefined;
@@ -495,20 +495,28 @@ export function useMediaVisibleCountReset({
   verdictFilter,
   authorFilter,
   theoryTagFilter,
-  searchTerm,
+  debouncedSearch,
   setVisibleCount,
   entryToken,
   restoredState,
 }: MediaVisibleCountResetOptions): void {
   useFilteredVisibleCountReset({
-    filterSignature: getMediaFilterSignature({ filter, verdictFilter, authorFilter, theoryTagFilter, searchTerm }),
+    filterSignature: getMediaFilterSignature({
+      filter,
+      verdictFilter,
+      authorFilter,
+      theoryTagFilter,
+      searchTerm: debouncedSearch,
+    }),
     restoredFilterSignature: restoredState ? getMediaFilterSignature(restoredState) : null,
     entryToken,
     setVisibleCount,
   });
 }
 
-export function useMediaCollectionViewState(mediaCount: number) {
+const EMPTY_IMPORTED_MEDIA: MediaCollectionState['importedMedia'] = [];
+
+export function useMediaCollectionViewState(builtInCount: number) {
   const { entryToken, shouldRestoreState, snapshot } = useCollectionEntrySnapshot('media');
   const restoredState = snapshot?.route === 'media' ? snapshot.state : undefined;
 
@@ -533,6 +541,9 @@ export function useMediaCollectionViewState(mediaCount: number) {
   const [visibleCount, setVisibleCount] = useEntryState<number>(
     entryToken, getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'visibleCount' }), 12, shouldRestoreState,
   );
+  const [importedMedia, setImportedMedia] = useEntryState<MediaCollectionState['importedMedia']>(
+    entryToken, getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'importedMedia' }), EMPTY_IMPORTED_MEDIA, shouldRestoreState,
+  );
   const [debouncedSearch, setDebouncedSearch] = useEntryState<string>(
     entryToken, searchTerm, searchTerm, shouldRestoreState,
   );
@@ -543,19 +554,20 @@ export function useMediaCollectionViewState(mediaCount: number) {
   }, [entryToken, searchTerm, setDebouncedSearch]);
 
   const collectionState = useMemo<MediaCollectionState>(
-    () => ({ viewMode, filter, verdictFilter, authorFilter, theoryTagFilter, searchTerm, visibleCount }),
-    [authorFilter, filter, searchTerm, theoryTagFilter, verdictFilter, viewMode, visibleCount],
+    () => ({ viewMode, filter, verdictFilter, authorFilter, theoryTagFilter, searchTerm, visibleCount, importedMedia }),
+    [authorFilter, filter, importedMedia, searchTerm, theoryTagFilter, verdictFilter, viewMode, visibleCount],
   );
   const collection = useCollectionRestoration({
     route: 'media',
     state: collectionState,
-    ready: mediaCount > 0 && debouncedSearch === searchTerm,
+    ready: builtInCount + importedMedia.length > 0 && debouncedSearch === searchTerm,
   });
 
   return {
     viewMode, setViewMode, filter, setFilter, verdictFilter, setVerdictFilter,
     authorFilter, setAuthorFilter, theoryTagFilter, setTheoryTagFilter,
     searchTerm, setSearchTerm, debouncedSearch, visibleCount, setVisibleCount,
+    importedMedia, setImportedMedia,
     entryToken, restoredState, collection,
   };
 }

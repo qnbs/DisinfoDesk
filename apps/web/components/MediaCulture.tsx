@@ -1,6 +1,6 @@
 
 import React, {
-  useState, useMemo, useCallback, createContext, useContext, lazy
+  useMemo, useCallback, createContext, useContext, lazy
 } from 'react';
 import { ChartSuspense } from './charts/ChartSuspense';
 
@@ -31,8 +31,6 @@ const useMediaCultureLogic = () => {
     const { language } = useLanguage();
   const { t } = useTranslation();
     const navigate = useNavigate();
-    const [importedMedia, setImportedMedia] = useState<MediaItem[]>([]);
-    const allMedia = useMemo(() => [...MEDIA_ITEMS, ...importedMedia], [importedMedia]);
 
     const {
         viewMode,
@@ -50,17 +48,21 @@ const useMediaCultureLogic = () => {
         debouncedSearch,
         visibleCount,
         setVisibleCount,
+        importedMedia,
+        setImportedMedia,
         entryToken,
         restoredState,
         collection,
-    } = useMediaCollectionViewState(allMedia.length);
+    } = useMediaCollectionViewState(MEDIA_ITEMS.length);
+
+    const allMedia = useMemo(() => [...MEDIA_ITEMS, ...importedMedia], [importedMedia]);
 
     useMediaVisibleCountReset({
         filter,
         verdictFilter,
         authorFilter,
         theoryTagFilter,
-        searchTerm,
+        debouncedSearch,
         setVisibleCount,
         entryToken,
         restoredState,
@@ -143,14 +145,19 @@ const useMediaCultureLogic = () => {
                 }));
 
             setImportedMedia((prev) => {
-                const existing = new Set(prev.map((m) => m.id));
-                const fresh = normalized.filter((item) => !existing.has(item.id));
+                const existing = new Set([...MEDIA_ITEMS.map((m) => m.id), ...prev.map((m) => m.id)]);
+                const fresh: MediaItem[] = [];
+                for (const item of normalized) {
+                    if (existing.has(item.id)) continue;
+                    existing.add(item.id);
+                    fresh.push(item);
+                }
                 return [...prev, ...fresh];
             });
         } catch {
             // silent fail in UI flow
         }
-    }, []);
+    }, [setImportedMedia]);
 
     const handleLoadMore = () => setVisibleCount(prev => prev + 12);
 
@@ -296,7 +303,13 @@ const SpotlightHero: React.FC = () => {
                     {pickLocalized(language, spotlightItem.descriptionDe, spotlightItem.descriptionEn)}
                 </p>
                 <div className="flex gap-4 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
-                    <Button className="pointer-events-auto" variant="primary" icon={<Play size={16} fill="currentColor" />} onClick={() => onNavigateToDetail(spotlightItem.id)}>
+                    <Button
+                        className="pointer-events-auto"
+                        data-navigation-focus-key={`media-spotlight-cta:${spotlightItem.id}`}
+                        variant="primary"
+                        icon={<Play size={16} fill="currentColor" />}
+                        onClick={() => onNavigateToDetail(spotlightItem.id)}
+                    >
                         {t('mediaPage.analyzeFile')}
                     </Button>
                 </div>

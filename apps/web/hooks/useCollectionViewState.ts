@@ -468,14 +468,14 @@ export function useAuthorCollectionViewState(authorCount: number) {
 }
 
 function getMediaFilterSignature(
-  filters: Pick<MediaCollectionState, 'filter' | 'verdictFilter' | 'authorFilter' | 'theoryTagFilter' | 'searchTerm'>,
+  filters: Pick<MediaCollectionState, 'filter' | 'verdictFilter' | 'authorFilter' | 'theoryTagFilter' | 'appliedSearch'>,
 ): string {
   return JSON.stringify([
     filters.filter,
     filters.verdictFilter,
     filters.authorFilter,
     filters.theoryTagFilter,
-    filters.searchTerm,
+    filters.appliedSearch,
   ]);
 }
 
@@ -506,7 +506,7 @@ export function useMediaVisibleCountReset({
       verdictFilter,
       authorFilter,
       theoryTagFilter,
-      searchTerm: debouncedSearch,
+      appliedSearch: debouncedSearch,
     }),
     restoredFilterSignature: restoredState ? getMediaFilterSignature(restoredState) : null,
     entryToken,
@@ -544,8 +544,9 @@ export function useMediaCollectionViewState(builtInCount: number) {
   const [importedMedia, setImportedMedia] = useEntryState<MediaCollectionState['importedMedia']>(
     entryToken, getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'importedMedia' }), EMPTY_IMPORTED_MEDIA, shouldRestoreState,
   );
+  const restoredAppliedSearch = getRestoredValue({ state: restoredState, shouldRestore: shouldRestoreState, key: 'appliedSearch' });
   const [debouncedSearch, setDebouncedSearch] = useEntryState<string>(
-    entryToken, searchTerm, searchTerm, shouldRestoreState,
+    entryToken, restoredAppliedSearch ?? searchTerm, searchTerm, shouldRestoreState,
   );
 
   useEffect(() => {
@@ -554,13 +555,17 @@ export function useMediaCollectionViewState(builtInCount: number) {
   }, [entryToken, searchTerm, setDebouncedSearch]);
 
   const collectionState = useMemo<MediaCollectionState>(
-    () => ({ viewMode, filter, verdictFilter, authorFilter, theoryTagFilter, searchTerm, visibleCount, importedMedia }),
-    [authorFilter, filter, importedMedia, searchTerm, theoryTagFilter, verdictFilter, viewMode, visibleCount],
+    () => ({
+      viewMode, filter, verdictFilter, authorFilter, theoryTagFilter,
+      searchTerm, appliedSearch: debouncedSearch, visibleCount, importedMedia,
+    }),
+    [authorFilter, debouncedSearch, filter, importedMedia, searchTerm, theoryTagFilter, verdictFilter, viewMode, visibleCount],
   );
+  const expectedSearch = shouldRestoreState && restoredState ? restoredState.appliedSearch : searchTerm;
   const collection = useCollectionRestoration({
     route: 'media',
     state: collectionState,
-    ready: builtInCount + importedMedia.length > 0 && debouncedSearch === searchTerm,
+    ready: builtInCount + importedMedia.length > 0 && debouncedSearch === expectedSearch,
   });
 
   return {

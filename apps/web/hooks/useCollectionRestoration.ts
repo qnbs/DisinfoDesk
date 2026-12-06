@@ -35,6 +35,7 @@ export interface MediaCollectionState {
   authorFilter: string;
   theoryTagFilter: string;
   searchTerm: string;
+  appliedSearch: string;
   visibleCount: number;
   importedMedia: MediaItem[];
 }

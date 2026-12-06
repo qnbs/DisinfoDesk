@@ -19,7 +19,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
 import { buildMediaReport } from '../utils/mediaReport';
 import { pickLocalized } from '../utils/localizedContent';
-import { getCollectionReturnLocation } from '@/hooks/useCollectionRestoration';
+import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
 
 // --- 1. Logic Hook ---
 
@@ -39,7 +39,8 @@ const useMediaDetailLogic = () => {
 
     const onBack = () => {
         if (returnLocation?.route === 'media') {
-            navigate(returnLocation.identity, { replace: true, state: location.state });
+            const hasLiveSnapshot = hasCollectionSnapshot(returnLocation.entryKey, returnLocation.identity);
+            navigate(returnLocation.identity, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
         } else {
             navigate('/media', { replace: true });
         }

@@ -121,4 +121,47 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     const restoredCta = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="${key}"]`);
     expect(restoredCta).toHaveFocus();
   });
+
+  it('restores the rendered list and focus target when navigating before a pending search debounce settles', async () => {
+    vi.useFakeTimers();
+    await renderMediaFlow('/media');
+
+    const secondItem = MEDIA_ITEMS[1];
+    const searchInput = screen.getByPlaceholderText(enMedia.searchPlaceholder);
+    fireEvent.change(searchInput, { target: { value: 'nonexistent-pending-query' } });
+
+    // Open a still-visible card before the 300ms debounce fires
+    const cardButton = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="media:${secondItem.id}"]`);
+    expect(cardButton).not.toBeNull();
+    cardButton?.focus();
+    if (cardButton) fireEvent.click(cardButton);
+
+    fireEvent.click(screen.getByRole('button', { name: enDetail.backToLibrary }));
+
+    // Pending search text is preserved while the rendered card is immediately restored and focused
+    expect(screen.getByPlaceholderText(enMedia.searchPlaceholder)).toHaveValue('nonexistent-pending-query');
+    const restoredCard = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="media:${secondItem.id}"]`);
+    expect(restoredCard).toHaveFocus();
+  });
+
+  it('drops the stale restoration marker on Back when the snapshot was evicted from cache', async () => {
+    await renderMediaFlow('/media');
+
+    const movieFilter = screen.getByRole('button', { name: enMedia.filter.movie });
+    fireEvent.click(movieFilter);
+    const firstMovie = MEDIA_ITEMS.find((item) => item.type === 'MOVIE');
+    expect(firstMovie).toBeDefined();
+    if (!firstMovie) return;
+
+    const cardButton = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="media:${firstMovie.id}"]`);
+    if (cardButton) fireEvent.click(cardButton);
+
+    // Simulate cache eviction or data reset while viewing MediaDetail
+    clearCollectionSnapshots();
+
+    fireEvent.click(screen.getByRole('button', { name: enDetail.backToLibrary }));
+
+    // Fresh /media view without stale filter state
+    expect(screen.getByRole('button', { name: enMedia.filter.movie })).toHaveAttribute('aria-pressed', 'false');
+  });
 });

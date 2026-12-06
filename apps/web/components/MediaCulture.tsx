@@ -25,11 +25,80 @@ import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
 import { useMediaCollectionViewState, useMediaVisibleCountReset } from '@/hooks/useCollectionViewState';
 
-// --- 1. Logic Hook ---
+// --- 1. Pure Catalog Helpers & Logic Hook ---
+
+interface MediaFilterCriteria {
+    readonly filter: MediaType | 'ALL';
+    readonly verdictFilter: string;
+    readonly authorFilter: string;
+    readonly theoryTagFilter: string;
+    readonly search: string;
+    readonly language: 'de' | 'en';
+}
+
+function collectMediaTheoryTags(items: readonly MediaItem[]): string[] {
+    const tagSet = new Set<string>();
+    items.forEach((item) => (item.relatedTheoryTags || []).forEach((tag) => tagSet.add(tag)));
+    return Array.from(tagSet).sort((a, b) => a.localeCompare(b)).slice(0, 80);
+}
+
+function collectMediaAuthors(items: readonly MediaItem[]): { authorId: string; name: string }[] {
+    const set = new Set<string>();
+    items.forEach((item) => (item.linkedAuthorIds || []).forEach((authorId) => set.add(authorId)));
+    return Array.from(set)
+        .map((authorId) => ({ authorId, name: AUTHORS_FULL.find((author) => author.id === authorId)?.name || authorId }))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .slice(0, 120);
+}
+
+function matchesMediaCriteria(item: MediaItem, criteria: MediaFilterCriteria): boolean {
+    if (criteria.filter !== 'ALL' && item.type !== criteria.filter) return false;
+    if (criteria.verdictFilter !== 'ALL' && item.factCheckVerdict !== criteria.verdictFilter) return false;
+    if (criteria.authorFilter !== 'ALL' && !(item.linkedAuthorIds || []).includes(criteria.authorFilter)) return false;
+    if (criteria.theoryTagFilter !== 'ALL' && !(item.relatedTheoryTags || []).includes(criteria.theoryTagFilter)) return false;
+    if (!criteria.search) return true;
+    const desc = pickLocalized(criteria.language, item.descriptionDe, item.descriptionEn).toLowerCase();
+    return item.title.toLowerCase().includes(criteria.search) || desc.includes(criteria.search);
+}
+
+function computeMediaStats(items: readonly MediaItem[]) {
+    if (items.length === 0) return null;
+    const total = items.length;
+    const avgReality = Math.round(items.reduce((acc, i) => acc + i.realityScore, 0) / total);
+    const complexityCounts: Record<string, number> = {};
+    items.forEach((i) => { complexityCounts[i.complexity] = (complexityCounts[i.complexity] || 0) + 1; });
+    const topComplexity = Object.entries(complexityCounts).sort((a, b) => b[1] - a[1])[0][0];
+    return { total, avgReality, topComplexity };
+}
+
+function parseDroppedMediaItems(text: string): MediaItem[] {
+    const parsed = JSON.parse(text) as MediaItem[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+        .filter((item): item is MediaItem => Boolean(item?.id && item?.title && item?.type))
+        .map((item, idx) => ({
+            ...item,
+            id: item.id || `import_${Date.now()}_${idx}`,
+            tags: item.tags || ['Imported'],
+            relatedTheoryTags: item.relatedTheoryTags || ['Imported'],
+            factCheckVerdict: item.factCheckVerdict || 'UNVERIFIED',
+        }));
+}
+
+function mergeUniqueMediaItems(prev: readonly MediaItem[], incoming: readonly MediaItem[]): MediaItem[] {
+    const existing = new Set([...MEDIA_ITEMS.map((m) => m.id), ...prev.map((m) => m.id)]);
+    const fresh: MediaItem[] = [];
+    for (const item of incoming) {
+        if (existing.has(item.id)) continue;
+        existing.add(item.id);
+        fresh.push(item);
+    }
+    return [...prev, ...fresh];
+}
 
 const useMediaCultureLogic = () => {
     const { language } = useLanguage();
-  const { t } = useTranslation();
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     const {
@@ -68,36 +137,22 @@ const useMediaCultureLogic = () => {
         restoredState,
     });
 
-    const allTheoryTags = useMemo(() => {
-        const tagSet = new Set<string>();
-        allMedia.forEach((item) => (item.relatedTheoryTags || []).forEach((tag) => tagSet.add(tag)));
-        return Array.from(tagSet).sort((a, b) => a.localeCompare(b)).slice(0, 80);
-    }, [allMedia]);
-
-    const allAuthors = useMemo(() => {
-        const set = new Set<string>();
-        allMedia.forEach((item) => (item.linkedAuthorIds || []).forEach((authorId) => set.add(authorId)));
-        return Array.from(set)
-            .map((authorId) => ({ authorId, name: AUTHORS_FULL.find((author) => author.id === authorId)?.name || authorId }))
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .slice(0, 120);
-    }, [allMedia]);
+    const allTheoryTags = useMemo(() => collectMediaTheoryTags(allMedia), [allMedia]);
+    const allAuthors = useMemo(() => collectMediaAuthors(allMedia), [allMedia]);
 
     const filteredMedia = useMemo(() => {
-        return allMedia.filter(item => {
-            const matchesType = filter === 'ALL' || item.type === filter;
-            const matchesVerdict = verdictFilter === 'ALL' || item.factCheckVerdict === verdictFilter;
-            const matchesAuthor = authorFilter === 'ALL' || (item.linkedAuthorIds || []).includes(authorFilter);
-            const matchesTheoryTag = theoryTagFilter === 'ALL' || (item.relatedTheoryTags || []).includes(theoryTagFilter);
-            const matchesSearch = item.title.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-                                  pickLocalized(language, item.descriptionDe, item.descriptionEn).toLowerCase().includes(debouncedSearch.toLowerCase());
-            return matchesType && matchesVerdict && matchesAuthor && matchesTheoryTag && matchesSearch;
-        });
+        const criteria: MediaFilterCriteria = {
+            filter,
+            verdictFilter,
+            authorFilter,
+            theoryTagFilter,
+            search: debouncedSearch.toLowerCase(),
+            language,
+        };
+        return allMedia.filter((item) => matchesMediaCriteria(item, criteria));
     }, [allMedia, filter, verdictFilter, authorFilter, theoryTagFilter, debouncedSearch, language]);
 
-    const displayedMedia = useMemo(() => {
-        return filteredMedia.slice(0, visibleCount);
-    }, [filteredMedia, visibleCount]);
+    const displayedMedia = useMemo(() => filteredMedia.slice(0, visibleCount), [filteredMedia, visibleCount]);
 
     const spotlightItem = useMemo(() => {
         if (filteredMedia.length === 0) return null;
@@ -107,18 +162,7 @@ const useMediaCultureLogic = () => {
         return filteredMedia[index];
     }, [filteredMedia]);
 
-    const stats = useMemo(() => {
-        if (filteredMedia.length === 0) return null;
-        const total = filteredMedia.length;
-        const avgReality = Math.round(filteredMedia.reduce((acc, i) => acc + i.realityScore, 0) / total);
-        
-        // Find most common complexity
-        const complexityCounts: Record<string, number> = {};
-        filteredMedia.forEach(i => { complexityCounts[i.complexity] = (complexityCounts[i.complexity] || 0) + 1; });
-        const topComplexity = Object.entries(complexityCounts).sort((a,b) => b[1] - a[1])[0][0];
-
-        return { total, avgReality, topComplexity };
-    }, [filteredMedia]);
+    const stats = useMemo(() => computeMediaStats(filteredMedia), [filteredMedia]);
 
     const handleClearFilters = useCallback(() => {
         setFilter('ALL');
@@ -130,30 +174,9 @@ const useMediaCultureLogic = () => {
 
     const handleDropImport = useCallback(async (file: File) => {
         try {
-            const text = await file.text();
-            const parsed = JSON.parse(text) as MediaItem[];
-            if (!Array.isArray(parsed)) return;
-
-            const normalized = parsed
-                .filter((item): item is MediaItem => !!item?.id && !!item?.title && !!item?.type)
-                .map((item, idx) => ({
-                    ...item,
-                    id: item.id || `import_${Date.now()}_${idx}`,
-                    tags: item.tags || ['Imported'],
-                    relatedTheoryTags: item.relatedTheoryTags || ['Imported'],
-                    factCheckVerdict: item.factCheckVerdict || 'UNVERIFIED',
-                }));
-
-            setImportedMedia((prev) => {
-                const existing = new Set([...MEDIA_ITEMS.map((m) => m.id), ...prev.map((m) => m.id)]);
-                const fresh: MediaItem[] = [];
-                for (const item of normalized) {
-                    if (existing.has(item.id)) continue;
-                    existing.add(item.id);
-                    fresh.push(item);
-                }
-                return [...prev, ...fresh];
-            });
+            const normalized = parseDroppedMediaItems(await file.text());
+            if (normalized.length === 0) return;
+            setImportedMedia((prev) => mergeUniqueMediaItems(prev, normalized));
         } catch {
             // silent fail in UI flow
         }

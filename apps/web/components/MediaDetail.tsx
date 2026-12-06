@@ -132,7 +132,7 @@ const MediaDetailHeader: React.FC = () => {
                         {t('detail.report')}
                     </Button>
                     <Button variant="ghost" onClick={onBack} size="sm" icon={<ArrowLeft size={16} />}>
-                        {t('detail.backToLibrary')}
+                        {t('search.context.backToMedia')}
                     </Button>
                 </div>
             }

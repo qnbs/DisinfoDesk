@@ -271,23 +271,33 @@
 :root[data-appearance='light'] .appearance-dark-control { color: #020617; }
 :root[data-appearance='light'] .appearance-dark-emerald-control { color: #ecfdf5; }
 
+/* Suspend transitions for one synchronous reflow when flipping appearance so Chromium never stalls oklch↔hex transitions (#189). */
+:root[data-appearance-switching='true'] *,
+:root[data-appearance-switching='true'] *::before,
+:root[data-appearance-switching='true'] *::after {
+  transition-duration: 0s !important;
+}
+
 /* Light-surface foreground remaps stay outside dark islands, whose local palette must remain readable. */
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-200'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-500'],
-:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-600'] { --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-700); --color-red-500: var(--color-red-700); --color-red-600: var(--color-red-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-600'] { --color-red-200: var(--color-red-700); --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-700); --color-red-500: var(--color-red-700); --color-red-600: var(--color-red-700); }
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-500'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-600'] { --color-orange-300: var(--color-orange-700); --color-orange-400: var(--color-orange-700); --color-orange-500: var(--color-orange-700); --color-orange-600: var(--color-orange-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-200'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-500'],
-:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-600'] { --color-amber-300: var(--color-amber-700); --color-amber-400: var(--color-amber-700); --color-amber-500: var(--color-amber-700); --color-amber-600: var(--color-amber-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-amber-600'] { --color-amber-200: var(--color-amber-700); --color-amber-300: var(--color-amber-700); --color-amber-400: var(--color-amber-700); --color-amber-500: var(--color-amber-700); --color-amber-600: var(--color-amber-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-200'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-500'],
-:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-600'] { --color-yellow-300: var(--color-yellow-700); --color-yellow-400: var(--color-yellow-700); --color-yellow-500: var(--color-yellow-700); --color-yellow-600: var(--color-yellow-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-yellow-600'] { --color-yellow-200: var(--color-yellow-700); --color-yellow-300: var(--color-yellow-700); --color-yellow-400: var(--color-yellow-700); --color-yellow-500: var(--color-yellow-700); --color-yellow-600: var(--color-yellow-700); }
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-lime-500'],

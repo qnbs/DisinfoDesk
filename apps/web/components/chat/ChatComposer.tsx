@@ -106,7 +106,7 @@ export const ChatQuickActions: React.FC<{
         key={i}
         type="button"
         onClick={() => onTrigger(action.prompt)}
-        className="px-3 py-2.5 rounded-full border border-slate-700 bg-slate-800/50 text-[10px] font-bold uppercase text-slate-300 hover:text-accent-cyan hover:border-accent-cyan/50 transition-all whitespace-nowrap flex items-center gap-1 hover:bg-slate-800 hover:shadow-[0_0_10px_rgba(6,182,212,0.1)] min-h-[44px] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+        className="shrink-0 px-3 py-2.5 rounded-full border border-slate-700 bg-slate-800/50 text-[10px] font-bold uppercase text-slate-300 hover:text-accent-cyan hover:border-accent-cyan/50 transition-all whitespace-nowrap flex items-center gap-1 hover:bg-slate-800 hover:shadow-[0_0_10px_rgba(6,182,212,0.1)] min-h-[44px] outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
       >
         <Zap size={10} aria-hidden="true" /> {action.label}
       </button>

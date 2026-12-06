@@ -10,8 +10,8 @@ import { MEDIA_ITEMS } from '@/constants';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
-import enDetail from '@/locales/en/detail.json';
 import enMedia from '@/locales/en/mediaPage.json';
+import enSearch from '@/locales/en/search.json';
 import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
 import theoriesReducer from '@/store/slices/theoriesSlice';
 import uiReducer from '@/store/slices/uiSlice';
@@ -89,7 +89,7 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     if (cardButton) fireEvent.click(cardButton);
 
     // Now on MediaDetail — click explicit Back button
-    const backBtn = screen.getByRole('button', { name: enDetail.backToLibrary });
+    const backBtn = screen.getByRole('button', { name: enSearch.context.backToMedia });
     fireEvent.click(backBtn);
 
     // MediaCulture filter chip and search term must be restored
@@ -101,7 +101,7 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     const firstItem = MEDIA_ITEMS[0];
     await renderMediaFlow(`/media/${firstItem.id}`);
 
-    const backBtn = screen.getByRole('button', { name: enDetail.backToLibrary });
+    const backBtn = screen.getByRole('button', { name: enSearch.context.backToMedia });
     fireEvent.click(backBtn);
 
     expect(screen.getByPlaceholderText(enMedia.searchPlaceholder)).toHaveValue('');
@@ -116,7 +116,7 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     cta?.focus();
     if (cta) fireEvent.click(cta);
 
-    fireEvent.click(screen.getByRole('button', { name: enDetail.backToLibrary }));
+    fireEvent.click(screen.getByRole('button', { name: enSearch.context.backToMedia }));
 
     const restoredCta = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="${key}"]`);
     expect(restoredCta).toHaveFocus();
@@ -136,7 +136,7 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     cardButton?.focus();
     if (cardButton) fireEvent.click(cardButton);
 
-    fireEvent.click(screen.getByRole('button', { name: enDetail.backToLibrary }));
+    fireEvent.click(screen.getByRole('button', { name: enSearch.context.backToMedia }));
 
     // Pending search text is preserved while the rendered card is immediately restored and focused
     expect(screen.getByPlaceholderText(enMedia.searchPlaceholder)).toHaveValue('nonexistent-pending-query');
@@ -159,7 +159,7 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     // Simulate cache eviction or data reset while viewing MediaDetail
     clearCollectionSnapshots();
 
-    fireEvent.click(screen.getByRole('button', { name: enDetail.backToLibrary }));
+    fireEvent.click(screen.getByRole('button', { name: enSearch.context.backToMedia }));
 
     // Fresh /media view without stale filter state
     expect(screen.getByRole('button', { name: enMedia.filter.movie })).toHaveAttribute('aria-pressed', 'false');

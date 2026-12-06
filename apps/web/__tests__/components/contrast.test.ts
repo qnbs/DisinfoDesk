@@ -285,4 +285,15 @@ describe('contrast', () => {
   it('looks at all components', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(40);
   });
+
+  it('suspends transitions during live appearance switches and remaps 200-shade editorial warnings in Light mode', () => {
+    expect(theme).toContain(":root[data-appearance-switching='true'] *");
+    expect(theme).toContain('transition-duration: 0s !important;');
+    expect(theme).toContain("[class*='text-yellow-200']");
+    expect(theme).toContain("[class*='text-amber-200']");
+    expect(theme).toContain("[class*='text-red-200']");
+    const ambience = Object.entries(sources).find(([path]) => path.endsWith('/layout/Ambience.tsx'))?.[1] ?? '';
+    expect(ambience).toContain('var(--dd-color-canvas)');
+    expect(ambience).not.toContain('#020617');
+  });
 });

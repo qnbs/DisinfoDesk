@@ -16,7 +16,19 @@ export function resolveAppearance(preference: AppearancePreference, systemPrefer
 /** Apply a resolved preference to the document without inline styles, so the desktop CSP stays effective. */
 export function applyAppearance(preference: AppearancePreference, systemPrefersDark: boolean): ResolvedAppearance {
   const appearance = resolveAppearance(preference, systemPrefersDark);
-  document.documentElement.dataset.appearance = appearance;
+  const root = document.documentElement;
+  const previous = root.dataset.appearance;
+  const isLiveSwitch = Boolean(previous && previous !== appearance);
+
+  if (isLiveSwitch) root.dataset.appearanceSwitching = 'true';
+  root.dataset.appearance = appearance;
+  if (isLiveSwitch) {
+    // Force a single synchronous style flush while transitions are suspended so Chromium
+    // never stalls oklch↔hex custom-property color transitions mid-switch (#189).
+    void root.offsetHeight;
+    delete root.dataset.appearanceSwitching;
+  }
+
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (themeColor) themeColor.content = APPEARANCE_THEME_COLORS[appearance];
   return appearance;

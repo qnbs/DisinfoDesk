@@ -51,14 +51,23 @@ function collectMediaAuthors(items: readonly MediaItem[]): { authorId: string; n
         .slice(0, 120);
 }
 
+function matchesListFilter(list: readonly string[] | undefined, selected: string): boolean {
+    if (selected === 'ALL') return true;
+    return list ? list.includes(selected) : false;
+}
+
+function matchesMediaSearch(item: MediaItem, search: string, language: 'de' | 'en'): boolean {
+    if (!search) return true;
+    if (item.title.toLowerCase().includes(search)) return true;
+    return pickLocalized(language, item.descriptionDe, item.descriptionEn).toLowerCase().includes(search);
+}
+
 function matchesMediaCriteria(item: MediaItem, criteria: MediaFilterCriteria): boolean {
     if (criteria.filter !== 'ALL' && item.type !== criteria.filter) return false;
     if (criteria.verdictFilter !== 'ALL' && item.factCheckVerdict !== criteria.verdictFilter) return false;
-    if (criteria.authorFilter !== 'ALL' && !(item.linkedAuthorIds || []).includes(criteria.authorFilter)) return false;
-    if (criteria.theoryTagFilter !== 'ALL' && !(item.relatedTheoryTags || []).includes(criteria.theoryTagFilter)) return false;
-    if (!criteria.search) return true;
-    const desc = pickLocalized(criteria.language, item.descriptionDe, item.descriptionEn).toLowerCase();
-    return item.title.toLowerCase().includes(criteria.search) || desc.includes(criteria.search);
+    if (!matchesListFilter(item.linkedAuthorIds, criteria.authorFilter)) return false;
+    if (!matchesListFilter(item.relatedTheoryTags, criteria.theoryTagFilter)) return false;
+    return matchesMediaSearch(item, criteria.search, criteria.language);
 }
 
 function computeMediaStats(items: readonly MediaItem[]) {

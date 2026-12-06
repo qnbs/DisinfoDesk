@@ -122,6 +122,9 @@ export default defineConfig(({ mode }) => {
           '@': path.resolve(import.meta.dirname, '.'),
           /** Workspace package stub (siehe packages/ui) — CSS @import @domain/ui/theme.css */
           '@domain/ui': path.resolve(import.meta.dirname, '../../packages/ui/src'),
+          /** Optional jsPDF rasterizers unused by pdfExportService.ts (vector jsPDF only; #237). */
+          html2canvas: path.resolve(import.meta.dirname, 'config/unusedOptionalDepStub.ts'),
+          canvg: path.resolve(import.meta.dirname, 'config/unusedOptionalDepStub.ts'),
         },
       },
     };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isSharedHelper, packageOf, vendorChunkOf, vendorGroups } from '../../config/vendorChunks';
+import unusedOptionalDepStub from '../../config/unusedOptionalDepStub';
 
 const pnpm = (folder: string, name: string) => `/repo/node_modules/.pnpm/${folder}/node_modules/${name}/dist/index.js`;
 
@@ -53,5 +54,9 @@ describe('vendor chunks', () => {
     for (const id of ['/r/node_modules/.pnpm/react@19/node_modules/react/index.js', '/r/node_modules/.pnpm/recharts@3/node_modules/recharts/lib/index.js', '/r/node_modules/zod/index.js']) {
       expect(vendorChunkOf(windows(id))).toBe(vendorChunkOf(id));
     }
+  });
+
+  it('rejects calls to the unused optional jsPDF rasterizer stub', () => {
+    expect(() => unusedOptionalDepStub()).toThrow(/not bundled/i);
   });
 });

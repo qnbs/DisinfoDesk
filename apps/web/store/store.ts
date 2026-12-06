@@ -9,7 +9,7 @@ import {
   type PersistedState,
   FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER
 } from 'redux-persist';
-import undoable, { excludeAction } from 'redux-undo';
+import { undoable } from './undoable';
 import { migrateSettingsV3ToV4 } from './migrations/settingsV4';
 import { migrateSettingsV5ToV6 } from './migrations/settingsV6';
 import { migrateSettingsV6ToV7 } from './migrations/settingsV7';
@@ -137,9 +137,8 @@ const appReducer = combineReducers({
   authors: authorsReducer,
     ui: persistReducer(uiPersistConfig, uiReducer),
     simulation: undoable(simulationReducer, {
-        limit: 50, 
-        filter: excludeAction(resetParams.type),
-        syncFilter: true 
+        limit: 50,
+        excludeTypes: [resetParams.type],
     }),
     satire: persistReducer(satirePersistConfig, satireReducer),
     [aiApi.reducerPath]: aiApi.reducer,

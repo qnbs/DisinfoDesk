@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
-import undoable from 'redux-undo';
+import { undoable } from '@/store/undoable';
 import i18n from '@/i18n/init';
 import { ViralAnalysis } from '@/components/ViralAnalysis';
 import {

@@ -20,7 +20,7 @@ export const calculateR = (params: SimulationParams): number =>
     ).toFixed(2),
   );
 
-// State holds only the PRESENT; history is managed by redux-undo in store.ts.
+// State holds only the PRESENT; history is managed by store/undoable.ts in store.ts.
 interface SimulationState {
   params: SimulationParams;
   rValue: number;

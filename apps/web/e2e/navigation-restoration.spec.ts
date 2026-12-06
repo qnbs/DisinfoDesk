@@ -333,3 +333,41 @@ test('Archive keeps the restored anchor locked across post-mount layout reflow a
   const finalScrollTop = await page.locator('#route-scroll-container').evaluate((el) => el.scrollTop);
   expect(finalScrollTop).toBe(userScrollTop);
 });
+
+test('Archive auto-loads additional batches on user scroll without manual clicks and restores auto-loaded range on return (#472)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/archive');
+  await dismissOnboarding(page);
+
+  const records = page.locator('#main-content a[href*="/archive/"]');
+  await expect(records).toHaveCount(12);
+
+  // Control timers deterministically so runner latency cannot expire the 800ms wheel-intent window
+  const container = page.locator('#route-scroll-container');
+  await page.clock.install();
+  await container.dispatchEvent('wheel', { deltaY: 200 });
+  await container.evaluate((el) => {
+    el.scrollTop = el.scrollHeight - el.clientHeight - 40;
+  });
+  await page.clock.runFor(16);
+
+  await expect(records).toHaveCount(24);
+
+  // Open an auto-loaded record beyond the first batch and verify Back restores the expanded range
+  const target = records.nth(14);
+  const targetHref = await target.getAttribute('href');
+  await target.click();
+  await expect(page).toHaveURL(/#\/archive\/[^/?]+$/);
+  await page.getByRole('button', { name: /back|zurück/i }).click();
+  await expect(page).toHaveURL(/#\/archive$/);
+  await expect(records).toHaveCount(24);
+  if (targetHref) {
+    await expect(page.locator(`#main-content a[href="${targetHref}"]`)).toBeVisible();
+  }
+
+  // Back to top returns the scroll container cleanly to scrollTop 0
+  const backToTop = page.getByRole('button', { name: /back to top|nach oben/i });
+  await expect(backToTop).toBeVisible();
+  await backToTop.click();
+  await expect.poll(async () => container.evaluate((el) => el.scrollTop)).toBe(0);
+});

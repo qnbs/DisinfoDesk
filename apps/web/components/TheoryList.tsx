@@ -4,7 +4,7 @@ import React, {
 import { Theory, SortOption } from '../types';
 import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
 import {
-  Search, Scroll, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, ArrowDownCircle, Database, Activity, ChevronRight, Globe, Download, Upload
+  Search, Scroll, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, Database, Activity, ChevronRight, Globe, Download, Upload
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { useToast } from '../contexts/ToastContext';
 import {
   Button, Badge, PageFrame, PageHeader, EmptyState, Skeleton
 } from './ui/Common';
+import { CollectionFooter } from './ui/CollectionFooter';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   setSearch, toggleCategory, toggleDanger, setTag, setSort, toggleFavorite, resetFilters,
@@ -667,7 +668,7 @@ const HeaderSection: React.FC = React.memo(() => {
 // --- 3. Main List Renderer ---
 
 const TheoryListContent: React.FC = () => {
-    const { visibleTheories, viewMode, t, handleResetFilters, hasMore, handleLoadMore } = useTheoryList();
+    const { visibleTheories, totalCount, viewMode, t, handleResetFilters, hasMore, handleLoadMore } = useTheoryList();
 
     if (visibleTheories.length === 0) {
         return (
@@ -711,18 +712,13 @@ const TheoryListContent: React.FC = () => {
                 </div>
             )}
 
-            {hasMore && (
-                <div className="flex justify-center mt-12">
-                    <Button 
-                        variant="secondary" 
-                        onClick={handleLoadMore} 
-                        className="w-full md:w-auto min-w-[200px] py-4 border-slate-700 hover:border-accent-cyan bg-slate-900"
-                        icon={<ArrowDownCircle size={16} />}
-                    >
-                        {t('list.loadAdditionalRecords')}
-                    </Button>
-                </div>
-            )}
+            <CollectionFooter
+                loadedCount={visibleTheories.length}
+                totalCount={totalCount}
+                hasMore={hasMore}
+                loadMoreLabel={t('list.loadAdditionalRecords')}
+                onLoadMore={handleLoadMore}
+            />
         </div>
     );
 };

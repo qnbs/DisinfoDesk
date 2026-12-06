@@ -14,6 +14,12 @@
   "closeFilter": "Filter schließen",
   "resetQueryParameters": "Abfrageparameter zurücksetzen",
   "loadAdditionalRecords": "Weitere Datensätze laden",
+  "continuous": {
+    "progress": "{{loaded}} von {{total}} angezeigt",
+    "endOfCatalog": "Ende des Katalogs · Alle {{total}} Einträge geladen",
+    "scrollHint": "Zum automatischen Weiterladen scrollen",
+    "backToTop": "Nach oben"
+  },
   "databaseQueryNull": "DATENBANKABFRAGE: NULL",
   "telemetry": {
     "totalRecords": "Datensätze gesamt",

@@ -16,11 +16,12 @@ import { MEDIA_ITEMS } from '../constants';
 import { MediaItem, MediaType } from '../types';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
-  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Activity, Sliders, X, Clapperboard, FilterX, Star, Clock, ArrowDownCircle, Play, Upload
+  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Activity, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload
 } from 'lucide-react';
 import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
+import { CollectionFooter } from './ui/CollectionFooter';
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
 import { useMediaCollectionViewState, useMediaVisibleCountReset } from '@/hooks/useCollectionViewState';
@@ -675,18 +676,13 @@ const ContentSwitcher: React.FC = () => {
                 ))}
             </div>
 
-            {hasMore && (
-                <div className="flex justify-center mt-12">
-                    <Button 
-                        variant="secondary" 
-                        onClick={handleLoadMore} 
-                        className="w-full md:w-auto min-w-[200px] py-4 border-slate-700 hover:border-accent-cyan"
-                        icon={<ArrowDownCircle size={16} />}
-                    >
-                        {t('mediaPage.loadMoreEntries')}
-                    </Button>
-                </div>
-            )}
+            <CollectionFooter
+                loadedCount={displayedMedia.length}
+                totalCount={filteredMedia.length}
+                hasMore={hasMore}
+                loadMoreLabel={t('mediaPage.loadMoreEntries')}
+                onLoadMore={handleLoadMore}
+            />
         </div>
     );
 };

@@ -14,6 +14,12 @@
   "closeFilter": "Close Filter",
   "resetQueryParameters": "Reset Query Parameters",
   "loadAdditionalRecords": "Load Additional Records",
+  "continuous": {
+    "progress": "Showing {{loaded}} of {{total}}",
+    "endOfCatalog": "End of catalog · All {{total}} entries loaded",
+    "scrollHint": "Scroll to continue automatically",
+    "backToTop": "Back to top"
+  },
   "databaseQueryNull": "DATABASE QUERY: NULL",
   "telemetry": {
     "totalRecords": "Total Records",

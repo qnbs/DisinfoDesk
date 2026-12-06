@@ -7,8 +7,9 @@ import { useTranslation } from 'react-i18next';
 import {
   PageFrame, PageHeader, Card, Badge, EmptyState, Button
 } from './ui/Common';
+import { CollectionFooter } from './ui/CollectionFooter';
 import {
-  Feather, Search, Users, LayoutGrid, List, Rocket, GlobeLock, Landmark, Ghost, Hash, ArrowRight, Star, X, ArrowDownCircle, Network
+  Feather, Search, Users, LayoutGrid, List, Rocket, GlobeLock, Landmark, Ghost, Hash, ArrowRight, Star, X, Network
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
@@ -536,8 +537,14 @@ const LibraryContent: React.FC = () => {
                 </div>
             )}
 
-            {hasMore && viewMode !== 'NETWORK' && (
-                <div className="flex justify-center mt-12"><Button variant="secondary" onClick={handleLoadMore} className="w-full md:w-auto min-w-[200px]" icon={<ArrowDownCircle size={16} />}>{t('authors.loadMoreProfiles')}</Button></div>
+            {viewMode !== 'NETWORK' && (
+                <CollectionFooter
+                    loadedCount={displayAuthors.length}
+                    totalCount={filteredAuthors.length}
+                    hasMore={hasMore}
+                    loadMoreLabel={t('authors.loadMoreProfiles')}
+                    onLoadMore={handleLoadMore}
+                />
             )}
         </div>
     );

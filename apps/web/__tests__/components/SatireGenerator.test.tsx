@@ -10,7 +10,7 @@ import {
   DEFAULT_SATIRE_SUBJECT,
   SATIRE_ARCHETYPE_IDS,
   SATIRE_SUBJECT_META,
-} from '@/components/generator/satireCatalog';
+} from '@/utils/satireCatalog';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import en from '@/locales/en/satire.json';
@@ -58,6 +58,10 @@ function show(preloadedSatire?: Partial<SatireState>) {
 }
 const fabricate = () => screen.getByRole('button', { name: en.ui.initiateFabrication });
 const format = (name: string) => screen.getByRole('button', { name });
+const subjectRegion = () => screen.getByRole('region', { name: en.params.subject });
+const archetypeRegion = () => screen.getByRole('region', { name: en.params.archetype });
+const subjectBtn = (label: string) => within(subjectRegion()).getByRole('button', { name: new RegExp(label) });
+const archetypeBtn = (label: string) => within(archetypeRegion()).getByRole('button', { name: new RegExp(label) });
 
 beforeEach(async () => {
   await i18n.changeLanguage('en');
@@ -97,7 +101,7 @@ describe('Generator', () => {
   it('previews the chosen artifact with the chosen subject before anything is fabricated', () => {
     show();
     expect(screen.getByText('TOP SECRET')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.SYNTHETIC_INDEX.label) }));
+    fireEvent.click(subjectBtn(en.subjects.SYNTHETIC_INDEX.label));
     fireEvent.click(format(en.formats.article));
     expect(screen.getByText('The Daily Truth')).toBeInTheDocument();
     expect(screen.getAllByText(en.subjects.SYNTHETIC_INDEX.label).length).toBeGreaterThan(1);
@@ -108,36 +112,41 @@ describe('Generator', () => {
 
   it('reads out the fabrication order: exactly the four choices of the deck', () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.COSMIC.label) }));
+    fireEvent.click(archetypeBtn(en.archetypes.COSMIC.label));
     fireEvent.click(format(en.formats.forum));
     const order = screen.getByText(en.ui.workOrder).parentElement as HTMLElement;
     const rows = within(order).getAllByRole('definition').map((value) => value.textContent);
     expect(rows).toEqual([en.subjects[DEFAULT_SATIRE_SUBJECT].label, en.archetypes.COSMIC.label, '75%', en.formats.forum]);
   });
 
-  it('shows every mature fictional subject, supports domain filtering, and exposes all eight archetypes', () => {
+  it('shows every mature fictional subject, supports domain filtering, exposes all eight archetypes, and applies compatible examples', () => {
     show();
     for (const { id } of SATIRE_SUBJECT_META) {
-      expect(screen.getByRole('button', { name: new RegExp(en.subjects[id].label) })).toBeVisible();
+      expect(subjectBtn(en.subjects[id].label)).toBeVisible();
     }
-    expect(screen.getByRole('button', { name: new RegExp(en.subjects[DEFAULT_SATIRE_SUBJECT].label) })).toHaveAttribute('aria-pressed', 'true');
+    expect(subjectBtn(en.subjects[DEFAULT_SATIRE_SUBJECT].label)).toHaveAttribute('aria-pressed', 'true');
 
     // Filter to a single thematic domain
-    fireEvent.click(screen.getByRole('button', { name: en.subjectGroups.ARCHAEOLOGY }));
-    expect(screen.getByRole('button', { name: new RegExp(en.subjects.STRATIGRAPHY.label) })).toBeVisible();
-    expect(screen.queryByRole('button', { name: new RegExp(en.subjects.ORBITAL_ARCHIVE.label) })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: en.ui.allGroups }));
+    fireEvent.click(within(subjectRegion()).getByRole('button', { name: en.subjectGroups.ARCHAEOLOGY }));
+    expect(subjectBtn(en.subjects.STRATIGRAPHY.label)).toBeVisible();
+    expect(within(subjectRegion()).queryByRole('button', { name: new RegExp(en.subjects.ORBITAL_ARCHIVE.label) })).toBeNull();
+    fireEvent.click(within(subjectRegion()).getByRole('button', { name: en.ui.allGroups }));
 
     for (const id of SATIRE_ARCHETYPE_IDS) {
-      expect(screen.getByRole('button', { name: new RegExp(en.archetypes[id].label) })).toBeVisible();
+      expect(archetypeBtn(en.archetypes[id].label)).toBeVisible();
     }
+
+    // Selecting ANCIENT exposes compatible fictional example premises and clicking one updates the active target
+    fireEvent.click(archetypeBtn(en.archetypes.ANCIENT.label));
+    fireEvent.click(within(archetypeRegion()).getByRole('button', { name: en.subjects.PALIMPSEST.label }));
+    expect(subjectBtn(en.subjects.PALIMPSEST.label)).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('saves the immutable parameters from generation time even after all controls change', async () => {
     generate.mockResolvedValue({ title: 'Archive Drift Thread', content: 'Body' });
     show();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.SYNTHETIC_INDEX.label) }));
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.EPISTEMIC.label) }));
+    fireEvent.click(subjectBtn(en.subjects.SYNTHETIC_INDEX.label));
+    fireEvent.click(archetypeBtn(en.archetypes.EPISTEMIC.label));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '91' } });
     fireEvent.click(format(en.formats.forum));
     fireEvent.click(fabricate());
@@ -145,8 +154,8 @@ describe('Generator', () => {
     expect(screen.getByText('TruthSeeker_99')).toBeInTheDocument();
 
     // Change every control after generation; neither rendered format nor saved metadata may drift.
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.CHRONOLOGY_GAP.label) }));
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.archetypes.GOV.label) }));
+    fireEvent.click(subjectBtn(en.subjects.CHRONOLOGY_GAP.label));
+    fireEvent.click(archetypeBtn(en.archetypes.GOV.label));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '12' } });
     fireEvent.click(format(en.formats.article));
     expect(format(en.formats.article)).toHaveAttribute('aria-pressed', 'true');
@@ -190,7 +199,7 @@ describe('Generator', () => {
     await screen.findByText(en.ui.fabricationComplete);
 
     // Change controls and fail regeneration
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.subjects.LAB_NOTEBOOK.label) }));
+    fireEvent.click(subjectBtn(en.subjects.LAB_NOTEBOOK.label));
     fireEvent.click(format(en.formats.article));
     generate.mockRejectedValueOnce(new Error('PROVIDER_TIMEOUT'));
     fireEvent.click(fabricate());
@@ -267,6 +276,7 @@ describe('Generator', () => {
     expect(screen.getByText(en.broadcast.station)).toBeInTheDocument();
     expect(screen.getByText(en.broadcast.onAir)).toBeInTheDocument();
     expect(screen.getByText(en.ui.specimenOrigin)).toBeInTheDocument();
+    expect(screen.queryByText(en.ui.fabricationComplete)).toBeNull();
     expect(screen.getByText(en.literacy.heading)).toBeInTheDocument();
     expect(screen.getByText(en.literacy.formats.broadcast.title)).toBeInTheDocument();
     expect(screen.getByText(en.literacy.archetypes.COSMIC.title)).toBeInTheDocument();

@@ -17,7 +17,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Changed
 
-- Generator replaces its legacy everyday-object subjects and offline specimens with twelve curated fictional research premises across six domains, expands the narrative archetypes from four to eight while preserving the existing four, separates parameter framing from rule-based text cues in the Rhetorical Mechanics Breakdown with verified media-literacy references, and preserves read compatibility for previously saved Vault satire records (#372, #371).
+- Generator replaces its legacy everyday-object subjects and offline specimens with twelve curated fictional research premises across six domains, expands the narrative archetypes from four to eight while preserving the existing four, separates parameter framing from rule-based text cues in the Rhetorical Mechanics Breakdown with verified media-literacy references, and preserves read compatibility for previously saved Vault satire records (#484).
 
 ### Fixed
 

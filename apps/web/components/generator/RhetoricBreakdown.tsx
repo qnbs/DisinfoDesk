@@ -7,7 +7,7 @@ import {
   isKnownArchetype,
   MEDIA_LITERACY_REFERENCES,
   observeTextSignals,
-} from './satireCatalog';
+} from '../../utils/satireCatalog';
 
 type ParanoiaTier = 'low' | 'mid' | 'high';
 

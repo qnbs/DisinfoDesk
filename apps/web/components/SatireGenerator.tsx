@@ -37,12 +37,13 @@ import {
   isActiveSubjectId,
   isKnownArchetype,
   resolveSatireArchetypeLabel,
+  resolveSatireOriginLabel,
   resolveSatireSubjectLabel,
   resolveSatireSubjectPremise,
   SATIRE_ARCHETYPE_IDS,
   type SatireArchetypeId,
   type SatireSubjectId,
-} from './generator/satireCatalog';
+} from '../utils/satireCatalog';
 import { formatSafeExportText, getOfflineSpecimen } from './generator/satireSpecimens';
 import { useReducedMotion } from './ui/useReducedMotion';
 
@@ -266,7 +267,6 @@ const ConfigDeck: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* 1. Entropy reactor */}
       <div className="space-y-2">
         <div className="flex items-center gap-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">
           <Fingerprint size={12} aria-hidden="true" className="text-accent-purple" />
@@ -276,19 +276,19 @@ const ConfigDeck: React.FC = () => {
         <p className="text-[11px] text-slate-400">{t('satire.ui.noiseHint')}</p>
       </div>
 
-      {/* 2. Categorized Fictional Research Targets */}
       <SubjectCatalogPicker selected={subject} onChange={setSubject} />
+      <ArchetypePicker
+        archetypes={archetypes}
+        selected={archetype}
+        onChange={setArchetype}
+        onSelectExampleSubject={setSubject}
+      />
 
-      {/* 3. Scalable Narrative Archetype Picker */}
-      <ArchetypePicker archetypes={archetypes} selected={archetype} onChange={setArchetype} />
-
-      {/* 4. Distortion & Artifact Format */}
       <div className="space-y-4">
         <ParanoiaSlider paranoia={paranoia} onChange={setParanoia} />
         <FormatSelector format={format} onChange={setFormat} />
       </div>
 
-      {/* 5. Fabrication Actions */}
       <div className="space-y-2.5">
         <Button
           onClick={handleGenerate}
@@ -319,11 +319,71 @@ const ConfigDeck: React.FC = () => {
 
 // --- 4. RESULT VIEWER & MAIN ---
 
+const ResultStatusHeader: React.FC = () => {
+  const { isFabricating, isRetainedAfterError, resultParams, t } = useSatire();
+  const originLabel = resolveSatireOriginLabel(resultParams?.origin, t);
+
+  if (isRetainedAfterError) {
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center gap-2 font-mono text-xs text-amber-300">
+          <TriangleAlert size={14} aria-hidden="true" /> {t('satire.ui.retainedPrevious')}
+        </div>
+        {originLabel && <div className="font-mono text-[10px] tracking-wider text-accent-purple uppercase">{originLabel}</div>}
+      </div>
+    );
+  }
+
+  if (isFabricating) {
+    return (
+      <div className="flex items-center gap-2 font-mono text-xs text-accent-cyan">
+        <Cpu size={14} aria-hidden="true" /> {t('satire.ui.fabricatingReality')}
+      </div>
+    );
+  }
+
+  if (resultParams?.origin === 'specimen') {
+    return (
+      <div className="flex items-center gap-2 font-mono text-xs text-accent-purple">
+        <Sparkles size={14} aria-hidden="true" /> {t('satire.ui.specimenOrigin')}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-2 font-mono text-xs text-green-400">
+        <Check size={14} aria-hidden="true" /> {t('satire.ui.fabricationComplete')}
+      </div>
+      {originLabel && <div className="font-mono text-[10px] tracking-wider text-accent-purple uppercase">{originLabel}</div>}
+    </div>
+  );
+};
+
+const ResultActionBar: React.FC = () => {
+  const { copied, handleCopy, handleExportTxt, handleSave, handleReset, t } = useSatire();
+  const copyIcon = copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="ghost" size="sm" onClick={() => void handleCopy()} icon={copyIcon}>
+        {copied ? t('satire.copied') : t('satire.copy')}
+      </Button>
+      <Button variant="ghost" size="sm" onClick={handleExportTxt} icon={<Download size={14} aria-hidden="true" />}>
+        {t('satire.ui.exportTxt')}
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => void handleSave()} icon={<Save size={14} aria-hidden="true" />}>
+        {t('satire.saveVault')}
+      </Button>
+      <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} aria-hidden="true" />}>
+        {t('common.reset')}
+      </Button>
+    </div>
+  );
+};
+
 const ResultViewer: React.FC = () => {
-  const {
-    result, resultFormat: format, resultParams, isRetainedAfterError, generation, copied,
-    handleCopy, handleExportTxt, handleReset, handleSave, t,
-  } = useSatire();
+  const { result, resultFormat: format, resultParams, isRetainedAfterError, generation } = useSatire();
   const still = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -335,41 +395,13 @@ const ResultViewer: React.FC = () => {
 
   if (!result) return null;
 
-  const isSpecimen = resultParams?.origin === 'specimen';
+  const borderTone = isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800';
 
   return (
     <div ref={containerRef} className="animate-fade-in scroll-mt-4 space-y-6">
-      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-slate-900/80 p-4 shadow-2xl backdrop-blur ${isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800'}`}>
-        <div className="space-y-1">
-          {isRetainedAfterError ? (
-            <div className="flex items-center gap-2 font-mono text-xs text-amber-300">
-              <TriangleAlert size={14} aria-hidden="true" /> {t('satire.ui.retainedPrevious')}
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 font-mono text-xs text-green-400">
-              <Check size={14} aria-hidden="true" /> {t('satire.ui.fabricationComplete')}
-            </div>
-          )}
-          {resultParams?.origin && (
-            <div className="font-mono text-[10px] tracking-wider text-accent-purple uppercase">
-              {isSpecimen ? t('satire.ui.specimenOrigin') : t('satire.ui.providerOrigin')}
-            </div>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" size="sm" onClick={() => void handleCopy()} icon={copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}>
-            {copied ? t('satire.copied') : t('satire.copy')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleExportTxt} icon={<Download size={14} aria-hidden="true" />}>
-            {t('satire.ui.exportTxt')}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => void handleSave()} icon={<Save size={14} aria-hidden="true" />}>
-            {t('satire.saveVault')}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={handleReset} icon={<RefreshCw size={14} aria-hidden="true" />}>
-            {t('common.reset')}
-          </Button>
-        </div>
+      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-slate-900/80 p-4 shadow-2xl backdrop-blur ${borderTone}`}>
+        <ResultStatusHeader />
+        <ResultActionBar />
       </div>
 
       {/* The artifact leaves the printer; keying by generation restarts the reveal for every new fabrication. */}

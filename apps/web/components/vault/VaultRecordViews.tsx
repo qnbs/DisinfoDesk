@@ -3,7 +3,11 @@ import { CheckSquare, Clock, Cpu, FileText, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ScrambleText } from '../ui/ScrambleText';
 import { Badge } from '../ui/Common';
-import { resolveSatireArchetypeLabel, resolveSatireSubjectLabel } from '../generator/satireCatalog';
+import {
+  resolveSatireArchetypeLabel,
+  resolveSatireOriginLabel,
+  resolveSatireSubjectLabel,
+} from '../../utils/satireCatalog';
 import { getVaultRecordSummary, type VaultRecord } from '../../utils/vaultRecords';
 
 const BINARY = '010101010101<>?#%_';
@@ -104,6 +108,7 @@ export const RecordPreview: React.FC<{ record: VaultRecord }> = ({ record }) => 
     const formatKey = params?.format ? params.format.toLowerCase() : null;
     const metadataItems = params
       ? [
+          resolveSatireOriginLabel(params.origin, t),
           resolveSatireSubjectLabel(params.subject, t),
           resolveSatireArchetypeLabel(params.archetype, t),
           Number.isFinite(params.paranoia) ? `${params.paranoia}%` : null,

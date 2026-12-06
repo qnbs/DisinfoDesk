@@ -1,19 +1,4 @@
 import type { TFunction } from 'i18next';
-import {
-  BookMarked,
-  Compass,
-  Cpu,
-  FlaskConical,
-  GitBranch,
-  History,
-  Layers,
-  Network,
-  Orbit,
-  Scale,
-  ScrollText,
-  Telescope,
-  type LucideIcon,
-} from 'lucide-react';
 
 /**
  * Curated thematic domains for mature fictional Generator targets (#372, #371).
@@ -31,25 +16,24 @@ export const SATIRE_SUBJECT_GROUPS = [
 
 export type SatireSubjectGroupId = (typeof SATIRE_SUBJECT_GROUPS)[number];
 
-export interface SatireSubjectMeta {
+export interface SatireSubjectRecord {
   readonly id: SatireSubjectId;
   readonly group: SatireSubjectGroupId;
-  readonly icon: LucideIcon;
 }
 
 export const SATIRE_SUBJECT_META = [
-  { id: 'STRATIGRAPHY', group: 'ARCHAEOLOGY', icon: Layers },
-  { id: 'PALIMPSEST', group: 'ARCHAEOLOGY', icon: ScrollText },
-  { id: 'ORBITAL_ARCHIVE', group: 'COSMOLOGY', icon: Orbit },
-  { id: 'OBSERVATORY_LOG', group: 'COSMOLOGY', icon: Telescope },
-  { id: 'CHRONOLOGY_GAP', group: 'EPISTEMOLOGY', icon: History },
-  { id: 'LAB_NOTEBOOK', group: 'EPISTEMOLOGY', icon: FlaskConical },
-  { id: 'SYNTHETIC_INDEX', group: 'INFO_ECOLOGY', icon: BookMarked },
-  { id: 'ALGO_TAXONOMY', group: 'INFO_ECOLOGY', icon: Cpu },
-  { id: 'COSMOGRAPHY', group: 'ESOTERICISM', icon: Compass },
-  { id: 'RITUAL_CIPHER', group: 'ESOTERICISM', icon: GitBranch },
-  { id: 'PHANTOM_INSTITUTE', group: 'INFRASTRUCTURE', icon: Scale },
-  { id: 'GRID_ANOMALY', group: 'INFRASTRUCTURE', icon: Network },
+  { id: 'STRATIGRAPHY', group: 'ARCHAEOLOGY' },
+  { id: 'PALIMPSEST', group: 'ARCHAEOLOGY' },
+  { id: 'ORBITAL_ARCHIVE', group: 'COSMOLOGY' },
+  { id: 'OBSERVATORY_LOG', group: 'COSMOLOGY' },
+  { id: 'CHRONOLOGY_GAP', group: 'EPISTEMOLOGY' },
+  { id: 'LAB_NOTEBOOK', group: 'EPISTEMOLOGY' },
+  { id: 'SYNTHETIC_INDEX', group: 'INFO_ECOLOGY' },
+  { id: 'ALGO_TAXONOMY', group: 'INFO_ECOLOGY' },
+  { id: 'COSMOGRAPHY', group: 'ESOTERICISM' },
+  { id: 'RITUAL_CIPHER', group: 'ESOTERICISM' },
+  { id: 'PHANTOM_INSTITUTE', group: 'INFRASTRUCTURE' },
+  { id: 'GRID_ANOMALY', group: 'INFRASTRUCTURE' },
 ] as const;
 
 export type SatireSubjectId = (typeof SATIRE_SUBJECT_META)[number]['id'];
@@ -89,6 +73,21 @@ export type SatireArchetypeId = (typeof SATIRE_ARCHETYPE_IDS)[number];
 
 export const DEFAULT_SATIRE_ARCHETYPE: SatireArchetypeId = 'CYBER';
 
+/**
+ * Compatible fictional research examples paired with every accepted archetype (#372).
+ * Guarantees all eight archetypes expose concrete bilingual fictional pairings in the deck and debrief.
+ */
+export const ARCHETYPE_EXAMPLE_SUBJECTS: Readonly<Record<SatireArchetypeId, readonly [SatireSubjectId, SatireSubjectId]>> = {
+  ANCIENT: ['PALIMPSEST', 'COSMOGRAPHY'],
+  CYBER: ['ALGO_TAXONOMY', 'ORBITAL_ARCHIVE'],
+  GOV: ['PHANTOM_INSTITUTE', 'GRID_ANOMALY'],
+  BIO: ['LAB_NOTEBOOK', 'STRATIGRAPHY'],
+  COSMIC: ['OBSERVATORY_LOG', 'ORBITAL_ARCHIVE'],
+  PSEUDOSCIENCE: ['LAB_NOTEBOOK', 'PHANTOM_INSTITUTE'],
+  CHRONOLOGY: ['CHRONOLOGY_GAP', 'STRATIGRAPHY'],
+  EPISTEMIC: ['SYNTHETIC_INDEX', 'RITUAL_CIPHER'],
+};
+
 const ACTIVE_SUBJECT_SET = new Set<string>(SATIRE_SUBJECT_META.map((item) => item.id));
 const LEGACY_SUBJECT_SET = new Set<string>(LEGACY_SATIRE_SUBJECT_IDS);
 const ARCHETYPE_SET = new Set<string>(SATIRE_ARCHETYPE_IDS);
@@ -120,6 +119,13 @@ export function resolveSatireSubjectPremise(id: string, t: TFunction): string | 
 /** Resolves any known archetype ID to its localized label, falling back cleanly for unknown values. */
 export function resolveSatireArchetypeLabel(id: string, t: TFunction): string {
   return isKnownArchetype(id) ? t(`satire.archetypes.${id}.label`) : id;
+}
+
+/** Resolves artifact origin metadata to its localized provenance label (#372). */
+export function resolveSatireOriginLabel(origin: 'specimen' | 'provider' | undefined, t: TFunction): string | null {
+  if (origin === 'specimen') return t('satire.ui.specimenOrigin');
+  if (origin === 'provider') return t('satire.ui.providerOrigin');
+  return null;
 }
 
 /** Transparent, deterministic surface-cue IDs observed directly in displayed artifact text (#372). */

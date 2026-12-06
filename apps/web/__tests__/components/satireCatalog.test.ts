@@ -1,26 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import i18n from '@/i18n/init';
 import {
+  ARCHETYPE_EXAMPLE_SUBJECTS,
   DEFAULT_SATIRE_ARCHETYPE,
   DEFAULT_SATIRE_SUBJECT,
   LEGACY_SATIRE_SUBJECT_IDS,
   MEDIA_LITERACY_REFERENCES,
   observeTextSignals,
   resolveSatireArchetypeLabel,
+  resolveSatireOriginLabel,
   resolveSatireSubjectLabel,
   resolveSatireSubjectPremise,
   SATIRE_ARCHETYPE_IDS,
   SATIRE_SUBJECT_GROUPS,
   SATIRE_SUBJECT_META,
-} from '@/components/generator/satireCatalog';
+} from '@/utils/satireCatalog';
 import en from '@/locales/en/satire.json';
 import de from '@/locales/de/satire.json';
 
 describe('satireCatalog (#372)', () => {
-  it('replaces banal default subjects while preserving read compatibility for all legacy IDs', async () => {
+  it('replaces banal default subjects with unique IDs while preserving read compatibility for all legacy IDs', async () => {
+    const subjectIds = SATIRE_SUBJECT_META.map((item) => item.id);
     expect(LEGACY_SATIRE_SUBJECT_IDS).not.toContain(DEFAULT_SATIRE_SUBJECT);
-    expect(SATIRE_SUBJECT_META.length).toBe(12);
+    expect(subjectIds.length).toBe(12);
+    expect(new Set(subjectIds).size).toBe(12);
     expect(SATIRE_SUBJECT_GROUPS.length).toBe(6);
+    expect(new Set(SATIRE_SUBJECT_GROUPS).size).toBe(6);
 
     await i18n.changeLanguage('en');
     const tEn = i18n.t.bind(i18n);
@@ -33,6 +38,9 @@ describe('satireCatalog (#372)', () => {
       expect(resolveSatireSubjectPremise(legacyId, tEn)).toBeNull();
     }
     expect(resolveSatireSubjectLabel('CUSTOM_UNKNOWN', tEn)).toBe('CUSTOM_UNKNOWN');
+    expect(resolveSatireOriginLabel('specimen', tEn)).toBe(en.ui.specimenOrigin);
+    expect(resolveSatireOriginLabel('provider', tEn)).toBe(en.ui.providerOrigin);
+    expect(resolveSatireOriginLabel(undefined, tEn)).toBeNull();
 
     await i18n.changeLanguage('de');
     const tDe = i18n.t.bind(i18n);
@@ -40,18 +48,25 @@ describe('satireCatalog (#372)', () => {
     expect(resolveSatireSubjectLabel(DEFAULT_SATIRE_SUBJECT, tDe)).toBe(de.subjects[DEFAULT_SATIRE_SUBJECT].label);
   });
 
-  it('preserves the four established archetypes and defines four distinct additions with bilingual debriefs', async () => {
+  it('preserves the four established archetypes and defines four distinct additions with bilingual debriefs and example pairings', async () => {
     expect(SATIRE_ARCHETYPE_IDS).toEqual([
       'ANCIENT', 'CYBER', 'GOV', 'BIO', 'COSMIC', 'PSEUDOSCIENCE', 'CHRONOLOGY', 'EPISTEMIC',
     ]);
+    expect(new Set(SATIRE_ARCHETYPE_IDS).size).toBe(8);
     expect(SATIRE_ARCHETYPE_IDS).toContain(DEFAULT_SATIRE_ARCHETYPE);
 
     await i18n.changeLanguage('en');
     const tEn = i18n.t.bind(i18n);
+    const activeIds = new Set<string>(SATIRE_SUBJECT_META.map((item) => item.id));
     for (const id of SATIRE_ARCHETYPE_IDS) {
       expect(resolveSatireArchetypeLabel(id, tEn)).toBe(en.archetypes[id].label);
       expect(en.literacy.archetypes[id].title.length).toBeGreaterThan(0);
       expect(de.literacy.archetypes[id].title.length).toBeGreaterThan(0);
+      const examples = ARCHETYPE_EXAMPLE_SUBJECTS[id];
+      expect(new Set(examples).size).toBe(2);
+      for (const exampleId of examples) {
+        expect(activeIds.has(exampleId)).toBe(true);
+      }
     }
     expect(resolveSatireArchetypeLabel('UNKNOWN_ARCHETYPE', tEn)).toBe('UNKNOWN_ARCHETYPE');
   });

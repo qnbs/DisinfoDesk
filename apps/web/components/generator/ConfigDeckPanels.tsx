@@ -1,14 +1,49 @@
 import React, { useState } from 'react';
-import { Activity, Check, Database, Dna, Newspaper } from 'lucide-react';
+import {
+  Activity,
+  BookMarked,
+  Check,
+  Compass,
+  Cpu,
+  Database,
+  Dna,
+  FlaskConical,
+  GitBranch,
+  History,
+  Layers,
+  Network,
+  Newspaper,
+  Orbit,
+  Scale,
+  ScrollText,
+  Telescope,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SATIRE_FORMATS, type SatireFormat } from '../../store/slices/satireSlice';
 import {
+  ARCHETYPE_EXAMPLE_SUBJECTS,
   SATIRE_SUBJECT_GROUPS,
   SATIRE_SUBJECT_META,
   type SatireArchetypeId,
   type SatireSubjectGroupId,
   type SatireSubjectId,
-} from './satireCatalog';
+} from '../../utils/satireCatalog';
+
+const SUBJECT_ICONS: Readonly<Record<SatireSubjectId, LucideIcon>> = {
+  STRATIGRAPHY: Layers,
+  PALIMPSEST: ScrollText,
+  ORBITAL_ARCHIVE: Orbit,
+  OBSERVATORY_LOG: Telescope,
+  CHRONOLOGY_GAP: History,
+  LAB_NOTEBOOK: FlaskConical,
+  SYNTHETIC_INDEX: BookMarked,
+  ALGO_TAXONOMY: Cpu,
+  COSMOGRAPHY: Compass,
+  RITUAL_CIPHER: GitBranch,
+  PHANTOM_INSTITUTE: Scale,
+  GRID_ANOMALY: Network,
+};
 
 export interface SelectableArchetype {
   readonly id: SatireArchetypeId;
@@ -23,7 +58,7 @@ interface SubjectCatalogPickerProps {
 
 /**
  * Categorized fictional research-object selector (#371, #372).
- * Uses domain tabs so 12 curated premises stay scannable without flat-grid clutter or clipped text.
+ * Uses wrapping domain filter chips so 12 curated premises stay scannable without flat-grid clutter or clipped text.
  */
 export const SubjectCatalogPicker: React.FC<SubjectCatalogPickerProps> = ({ selected, onChange }) => {
   const { t } = useTranslation();
@@ -90,7 +125,8 @@ export const SubjectCatalogPicker: React.FC<SubjectCatalogPickerProps> = ({ sele
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {visibleSubjects.map(({ id, icon: Icon }) => {
+        {visibleSubjects.map(({ id }) => {
+          const Icon = SUBJECT_ICONS[id];
           const isSelected = selected === id;
           return (
             <button
@@ -137,14 +173,21 @@ interface ArchetypePickerProps {
   readonly archetypes: readonly SelectableArchetype[];
   readonly selected: SatireArchetypeId;
   readonly onChange: (id: SatireArchetypeId) => void;
+  readonly onSelectExampleSubject: (id: SatireSubjectId) => void;
 }
 
 /**
  * Full-width scalable archetype picker (#371, #372).
- * Displays all 8 archetypes without truncating descriptions even on long German labels.
+ * Displays all 8 archetypes without truncating descriptions and offers one-click compatible fictional examples.
  */
-export const ArchetypePicker: React.FC<ArchetypePickerProps> = ({ archetypes, selected, onChange }) => {
+export const ArchetypePicker: React.FC<ArchetypePickerProps> = ({
+  archetypes,
+  selected,
+  onChange,
+  onSelectExampleSubject,
+}) => {
   const { t } = useTranslation();
+  const exampleSubjects = ARCHETYPE_EXAMPLE_SUBJECTS[selected];
 
   return (
     <section
@@ -181,6 +224,22 @@ export const ArchetypePicker: React.FC<ArchetypePickerProps> = ({ archetypes, se
             </button>
           );
         })}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-2 text-[11px]">
+        <span className="font-mono text-[10px] font-bold tracking-wider text-accent-purple uppercase">
+          {t('satire.ui.examplePremises')}:
+        </span>
+        {exampleSubjects.map((subjectId) => (
+          <button
+            key={subjectId}
+            type="button"
+            onClick={() => onSelectExampleSubject(subjectId)}
+            className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:border-accent-cyan hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          >
+            {t(`satire.subjects.${subjectId}.label`)}
+          </button>
+        ))}
       </div>
     </section>
   );

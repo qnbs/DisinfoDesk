@@ -421,16 +421,16 @@ const LibraryHeader: React.FC = React.memo(() => {
             icon={Feather}
             actions={
                 <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
-                    <button onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} className={`p-2 rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><LayoutGrid size={16} /></button>
-                    <button onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} className={`p-2 rounded transition-colors ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><List size={16} /></button>
-                    <button onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} className={`p-2 rounded transition-colors ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><Network size={16} /></button>
+                    <button type="button" onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} aria-pressed={viewMode === 'GRID'} className={`p-2 rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><LayoutGrid size={16} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} aria-pressed={viewMode === 'LIST'} className={`p-2 rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><List size={16} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} aria-pressed={viewMode === 'NETWORK'} className={`p-2 rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><Network size={16} aria-hidden="true" /></button>
                 </div>
             }
         >
             <div className="flex flex-col gap-6">
-                <p className="text-xs text-yellow-200 rounded border border-yellow-700/40 bg-yellow-950/20 p-3">{t('authors.unreviewedList')}</p>
+                <p className="text-xs text-yellow-200 rounded border border-yellow-700/40 bg-amber-500/10 p-3">{t('authors.unreviewedList')}</p>
                 <div className="relative w-full max-w-2xl group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={16} />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={16} aria-hidden="true" />
                     <input 
                         type="text" 
                         placeholder={t('authors.searchPlaceholder')}
@@ -439,28 +439,27 @@ const LibraryHeader: React.FC = React.memo(() => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
                     />
-                    {searchTerm && <button onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-full hover:bg-slate-800"><X size={14} /></button>}
+                    {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"><X size={14} aria-hidden="true" /></button>}
                 </div>
                 
-                <div className="relative">
-                <div className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-slate-950 to-transparent pointer-events-none md:hidden z-10" />
-                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                <div className="flex gap-2 overflow-x-auto pb-2 pr-2 md:pr-0 scrollbar-hide">
                     {(Object.entries(categoryConfig) as [CategoryKey, typeof categoryConfig[CategoryKey]][]).map(([key, config]) => (
                         <button
                             key={key}
+                            type="button"
+                            aria-pressed={activeCategory === key}
                             onClick={() => setActiveCategory(key)}
                             className={`
-                                flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all border whitespace-nowrap outline-none
+                                shrink-0 flex min-h-11 items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all border whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan
                                 ${activeCategory === key 
                                     ? `bg-slate-800 text-white border-slate-600 shadow-[0_0_15px_rgba(255,255,255,0.05)]` 
                                     : 'bg-slate-900/50 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-300'}
                             `}
                         >
-                            <span className={activeCategory === key ? config.color : 'text-slate-400'}>{config.icon}</span>
-                            {config.label}
+                            <span aria-hidden="true" className={activeCategory === key ? config.color : 'text-slate-400'}>{config.icon}</span>
+                            <span>{config.label}</span>
                         </button>
                     ))}
-                </div>
                 </div>
             </div>
         </PageHeader>

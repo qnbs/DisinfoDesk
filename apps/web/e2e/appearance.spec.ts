@@ -90,6 +90,55 @@ test('Light appearance preserves dark-console and image-overlay foreground contr
   expect(hovered.ratio, `${hovered.foreground} on ${hovered.background}`).toBeGreaterThanOrEqual(4.5);
 });
 
+test('Author Library category buttons never crush on mobile (#376) and live Dark-to-Light switch updates Sidebar and Archive colors (#189)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#/authors');
+  await dismissOnboarding(page);
+
+  const categoryButtons = page.locator('#main-content button[aria-pressed]');
+  await expect(categoryButtons).toHaveCount(8); // 3 view toggles + 5 category buttons
+  const overflowMetrics = await categoryButtons.evaluateAll((buttons) =>
+    buttons
+      .filter((btn) => (btn.textContent ?? '').trim().length > 0)
+      .map((btn) => ({
+        text: (btn.textContent ?? '').trim(),
+        scrollWidth: btn.scrollWidth,
+        clientWidth: btn.clientWidth,
+        left: btn.getBoundingClientRect().left,
+        right: btn.getBoundingClientRect().right,
+      })),
+  );
+  expect(overflowMetrics.length).toBe(5);
+  for (let i = 0; i < overflowMetrics.length; i += 1) {
+    expect(
+      overflowMetrics[i].scrollWidth,
+      `Category button "${overflowMetrics[i].text}" overflowed`,
+    ).toBeLessThanOrEqual(overflowMetrics[i].clientWidth + 2);
+    if (i > 0) {
+      expect(overflowMetrics[i].left).toBeGreaterThanOrEqual(overflowMetrics[i - 1].right - 1);
+    }
+  }
+
+  // Switch live from Dark to Light on Desktop and verify Sidebar + Archive titles snap to Light ink immediately
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./#/archive');
+  await expect(page.locator('#main-content article h3').first()).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  const dialog = page.locator('[data-omnisearch-dialog="true"]');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('combobox').fill('/light');
+  await expect(dialog.locator('#omnisearch-option-action-act-theme-light')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute('data-appearance', 'light');
+
+  const inactiveSidebarLink = page.locator('#nav-sidebar a[href="#/"]');
+  await expect(inactiveSidebarLink).toHaveCSS('color', 'rgb(51, 65, 85)');
+  const firstCardTitle = page.locator('#main-content article h3').first();
+  await expect(firstCardTitle).toHaveCSS('color', 'rgb(23, 37, 58)');
+});
+
 function measureContrast(locator: Locator) {
   return locator.evaluate((element) => {
     const styles = getComputedStyle(element);

@@ -99,7 +99,12 @@
           {
             "subtitle": "Globaler Aufruf",
             "text": "Drücken Sie Strg+K (oder Cmd+K auf macOS), klicken Sie auf die Befehlspalette in der Seitenleiste oder tippen Sie auf das Terminal-/Suchsymbol in der Kopfzeile für schnelle Navigation und lokale Katalogsuche.",
-            "details": ["Strg+K / Cmd+K: Befehlspalette umschalten", "/ oder > tippen: Arbeitsbereichs-Befehle filtern", "Pfeiltasten, Pos1/Ende, Enter, Escape: Tastaturnavigation"]
+            "details": [
+              "Strg+K / Cmd+K: Befehlspalette umschalten (fokussiert Dialog ohne automatisches Touch-Keyboard)",
+              "/ oder > tippen: Ansichtsspezifische (AKTUELLE ANSICHT) und Arbeitsbereichs-Befehle filtern",
+              "1-Edit-Tippfehlertoleranz und Umlaut-/ß-Normalisierung funktionieren vollständig offline",
+              "Pfeiltasten, Pos1/Ende, Enter, Escape oder direktes Tippen mit Hardware-Tastatur"
+            ]
           }
         ]
       }

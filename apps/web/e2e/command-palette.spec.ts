@@ -104,11 +104,48 @@ test.describe('Command Palette (#474)', () => {
     await page.keyboard.press('Control+k');
     await expect(dialog).toBeVisible();
     await input.fill('genrator');
+    await expect(dialog.locator('#omnisearch-option-nav-nav-generator')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/#\/satire/);
 
-    // On /satire (which registers no Archive commands), Archive contextual group is gone
+    // On /satire, Archive commands are gone and Generator contextual specimen command runs offline
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await input.fill('/specimen');
+    await expect(dialog.locator('#omnisearch-option-context-ctx-generator-specimen')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+
+    // Confirm specimen loaded by verifying conditional Generator output action now appears, then navigate to Settings
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('#omnisearch-option-context-ctx-generator-export')).toBeVisible();
+    await input.fill('einstelungen');
+    await expect(dialog.locator('#omnisearch-option-nav-nav-settings')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#\/settings/);
+    await expect(page.locator('#settings-tab-privacy')).toBeVisible();
+
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await input.fill('/datenschutz');
+    await expect(dialog.locator('#omnisearch-option-context-ctx-settings-privacy')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#settings-tab-privacy')).toHaveAttribute('aria-selected', 'true');
+
+    // Navigate to Help (no route-contextual commands) and confirm clean unmount
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await input.fill('hilfe');
+    await expect(dialog.locator('#omnisearch-option-nav-nav-help')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#\/help/);
+    await expect(page.locator('#main-content h1')).toBeVisible();
+
     await page.keyboard.press('Control+k');
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('#omnisearch-group-CONTEXT')).toHaveCount(0);

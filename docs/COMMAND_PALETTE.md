@@ -5,7 +5,7 @@ This document defines how DisinfoDesk routes register contextual actions in the 
 ## Architecture Overview
 
 - **Global routes & workspace commands** live in [`apps/web/utils/commandRegistry.ts`](../apps/web/utils/commandRegistry.ts). Every canonical route in `NAV_GROUPS` is mapped automatically to a `nav-<id>` command with bilingual DE/EN aliases.
-- **Route-scoped contextual commands** live in [`apps/web/utils/contextualCommands.ts`](../apps/web/utils/contextualCommands.ts) and are composed per route in [`apps/web/hooks/useRouteCommands.ts`](../apps/web/hooks/useRouteCommands.ts).
+- **Route-scoped contextual commands** live in [`apps/web/utils/contextualCommands.ts`](../apps/web/utils/contextualCommands.ts) and are composed per route in [`apps/web/hooks/useRouteCommands.ts`](../apps/web/hooks/useRouteCommands.ts) (Archive, Theory Detail, Author Library, Media & Culture, Media Detail) and [`apps/web/hooks/useWorkspaceRouteCommands.ts`](../apps/web/hooks/useWorkspaceRouteCommands.ts) (Generator, The Vault, Settings).
 - **Presentation & keyboard orchestration** live in [`apps/web/hooks/useCommandPalette.ts`](../apps/web/hooks/useCommandPalette.ts) and [`apps/web/components/OmniSearch.tsx`](../apps/web/components/OmniSearch.tsx).
 
 ## Registering Route Commands

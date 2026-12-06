@@ -290,4 +290,50 @@ describe('OmniSearch Command Palette (#474)', () => {
     expect(input).toHaveFocus();
     expect(input).toHaveValue('/');
   });
+
+  it('cancels deferred destination focus when reopened quickly so #main-content never steals focus from the dialog', async () => {
+    await i18n.changeLanguage('en');
+    const store = makeStore();
+    store.dispatch(setLanguage('en'));
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextId = 1;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      const id = nextId++;
+      frames.set(id, cb);
+      return id;
+    });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      frames.delete(id);
+    });
+
+    const Wrapper = ({ open }: { open: boolean }) => (
+      <Provider store={store}>
+        <LanguageProvider>
+          <SettingsProvider>
+            <MemoryRouter initialEntries={['/archive']}>
+              <Routes>
+                <Route path="*" element={<LocationProbe />} />
+              </Routes>
+              <OmniSearch isOpen={open} onClose={vi.fn()} />
+            </MemoryRouter>
+          </SettingsProvider>
+        </LanguageProvider>
+      </Provider>
+    );
+
+    const { rerender } = render(<Wrapper open={true} />);
+    const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+    fireEvent.change(input, { target: { value: 'Settings' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    rerender(<Wrapper open={false} />);
+
+    // Reopen before the deferred destination-focus rAF runs
+    rerender(<Wrapper open={true} />);
+    const reopenedInput = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+    reopenedInput.focus();
+    for (const cb of [...frames.values()]) cb(0);
+
+    expect(reopenedInput).toHaveFocus();
+    expect(screen.getByTestId('current-path')).not.toHaveFocus();
+  });
 });

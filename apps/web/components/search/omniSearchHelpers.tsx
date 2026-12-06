@@ -22,7 +22,7 @@ const HIT_KIND_MAP: Readonly<Record<RetrievalHit['entityType'], PaletteItemKind>
   reference: 'REFERENCE',
 };
 
-const FOCUSABLE_SELECTOR = 'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_SELECTOR = 'input:not([disabled]), button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
 
 export function trapDialogFocus(container: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab') return;

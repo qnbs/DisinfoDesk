@@ -78,33 +78,26 @@ describe('commandRegistry (#474)', () => {
       hasRecents: false,
     });
 
-    const fabricatorHits = rankCommands(nav, 'Fabricator');
-    expect(fabricatorHits[0]?.id).toBe('nav-generator');
-
-    const umlautHits = rankCommands(nav, 'viralitaet');
-    expect(umlautHits[0]?.id).toBe('nav-virality');
-
-    const featherHits = rankCommands(nav, 'autoren');
-    expect(featherHits[0]?.id).toBe('nav-authors');
-
-    expect(rankCommands(nav, 'zzzz-nonexistent-query')).toEqual([]);
+    expect(rankCommands({ commands: nav, rawQuery: 'Fabricator' })[0]?.id).toBe('nav-generator');
+    expect(rankCommands({ commands: nav, rawQuery: 'viralitaet' })[0]?.id).toBe('nav-virality');
+    expect(rankCommands({ commands: nav, rawQuery: 'autoren' })[0]?.id).toBe('nav-authors');
+    expect(rankCommands({ commands: nav, rawQuery: 'zzzz-nonexistent-query' })).toEqual([]);
   });
 
   it('persists bounded recent command IDs (max 5), rejects unknown IDs, and clears cleanly', () => {
-    const valid = new Set(['nav-a', 'nav-b', 'nav-c', 'nav-d', 'nav-e', 'nav-f']);
-    for (const id of ['nav-a', 'nav-b', 'nav-c', 'nav-d', 'nav-e', 'nav-f']) {
-      recordRecentCommandId(id, valid);
+    const validIds = new Set(['nav-a', 'nav-b', 'nav-c', 'nav-d', 'nav-e', 'nav-f']);
+    for (const commandId of ['nav-a', 'nav-b', 'nav-c', 'nav-d', 'nav-e', 'nav-f']) {
+      recordRecentCommandId({ commandId, validIds });
     }
-    recordRecentCommandId('unknown-injected-query-text', valid);
-    recordRecentCommandId('act-clear-recents', valid);
+    recordRecentCommandId({ commandId: 'unknown-injected-query-text', validIds });
+    recordRecentCommandId({ commandId: 'act-clear-recents', validIds });
 
-    expect(readRecentCommandIds(valid)).toEqual(['nav-f', 'nav-e', 'nav-d', 'nav-c', 'nav-b']);
+    expect(readRecentCommandIds(validIds)).toEqual(['nav-f', 'nav-e', 'nav-d', 'nav-c', 'nav-b']);
 
-    // Re-running an existing recent command moves it to the front without duplicating
-    recordRecentCommandId('nav-c', valid);
-    expect(readRecentCommandIds(valid)).toEqual(['nav-c', 'nav-f', 'nav-e', 'nav-d', 'nav-b']);
+    recordRecentCommandId({ commandId: 'nav-c', validIds });
+    expect(readRecentCommandIds(validIds)).toEqual(['nav-c', 'nav-f', 'nav-e', 'nav-d', 'nav-b']);
 
     clearRecentCommandIds();
-    expect(readRecentCommandIds(valid)).toEqual([]);
+    expect(readRecentCommandIds(validIds)).toEqual([]);
   });
 });

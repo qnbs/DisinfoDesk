@@ -7,6 +7,7 @@ import i18n from '@/i18n/init';
 import { OmniSearch } from '@/components/OmniSearch';
 import { APP_VERSION } from '@/config/appInfo';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
 import enNav from '@/locales/en/nav.json';
 import enSearch from '@/locales/en/search.json';
 import { dbService } from '@/services/dbService';
@@ -17,7 +18,7 @@ import { clearRecentCommandIds } from '@/utils/commandRegistry';
 
 const LocationProbe = () => {
   const { pathname } = useLocation();
-  return <div data-testid="current-path">{pathname}</div>;
+  return <main id="main-content" tabIndex={-1} data-testid="current-path">{pathname}</main>;
 };
 
 function makeStore() {
@@ -33,13 +34,15 @@ async function renderPalette(initialPath = '/', onClose = vi.fn()) {
   const utils = render(
     <Provider store={store}>
       <LanguageProvider>
-        <MemoryRouter initialEntries={[initialPath]}>
-          <button type="button" data-testid="outside-trigger">Trigger</button>
-          <Routes>
-            <Route path="*" element={<LocationProbe />} />
-          </Routes>
-          <OmniSearch isOpen={true} onClose={onClose} />
-        </MemoryRouter>
+        <SettingsProvider>
+          <MemoryRouter initialEntries={[initialPath]}>
+            <button type="button" data-testid="outside-trigger">Trigger</button>
+            <Routes>
+              <Route path="*" element={<LocationProbe />} />
+            </Routes>
+            <OmniSearch isOpen={true} onClose={onClose} />
+          </MemoryRouter>
+        </SettingsProvider>
       </LanguageProvider>
     </Provider>,
   );
@@ -57,7 +60,7 @@ afterEach(() => {
 });
 
 describe('OmniSearch Command Palette (#474)', () => {
-  it('exposes WAI-ARIA dialog/combobox/listbox semantics, real APP_VERSION, and all 15 routes', async () => {
+  it('exposes WAI-ARIA dialog/combobox/listbox semantics, tabIndex=-1 on options, real APP_VERSION, and all 15 routes', async () => {
     await renderPalette('/archive');
 
     const dialog = screen.getByRole('dialog', { name: enSearch.ariaLabel });
@@ -70,9 +73,9 @@ describe('OmniSearch Command Palette (#474)', () => {
 
     const listbox = screen.getByRole('listbox', { name: enSearch.resultsLabel });
     const options = within(listbox).getAllByRole('option');
-    expect(options.length).toBeGreaterThanOrEqual(23); // 15 routes + 8 system actions
+    expect(options.length).toBeGreaterThanOrEqual(23);
+    expect(options.every((opt) => opt.getAttribute('tabindex') === '-1')).toBe(true);
 
-    // Real version shown — never the hardcoded legacy "v2.7"
     expect(dialog).toHaveTextContent(`DISINFODESK v${APP_VERSION}`);
     expect(dialog.textContent).not.toContain('v2.7');
     expect(within(listbox).getByText(enNav.generator)).toBeInTheDocument();
@@ -80,7 +83,7 @@ describe('OmniSearch Command Palette (#474)', () => {
     expect(within(listbox).getByText(enNav.privacy)).toBeInTheDocument();
   });
 
-  it('handles ArrowDown, ArrowUp, Home, End, and empty-results keyboard safety without NaN', async () => {
+  it('handles ArrowDown, ArrowUp, empty-query Home/End, preserves non-empty Home/End editing, and prevents NaN on empty results', async () => {
     await renderPalette('/');
     const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
     const listbox = screen.getByRole('listbox');
@@ -88,6 +91,7 @@ describe('OmniSearch Command Palette (#474)', () => {
 
     expect(options[0]).toHaveAttribute('aria-selected', 'true');
 
+    // Empty query: Home/End jump to list bounds
     fireEvent.keyDown(input, { key: 'End' });
     expect(options[options.length - 1]).toHaveAttribute('aria-selected', 'true');
 
@@ -97,7 +101,14 @@ describe('OmniSearch Command Palette (#474)', () => {
     fireEvent.keyDown(input, { key: 'ArrowUp' });
     expect(options[options.length - 1]).toHaveAttribute('aria-selected', 'true');
 
-    // Unmatched query -> 0 options; ArrowDown/ArrowUp/Enter must remain safe and never throw or produce NaN
+    // Non-empty query: Home/End stay native text-cursor keys instead of hijacking list selection
+    fireEvent.change(input, { target: { value: 'a' } });
+    const filtered = within(listbox).getAllByRole('option');
+    expect(filtered[0]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(input, { key: 'End' });
+    expect(filtered[0]).toHaveAttribute('aria-selected', 'true');
+
+    // Unmatched query -> 0 options; arrows/Enter stay safe
     fireEvent.change(input, { target: { value: 'zzzz-unmatched-item-xyz' } });
     expect(screen.getByText(enSearch.noResults)).toBeInTheDocument();
     expect(input).not.toHaveAttribute('aria-activedescendant');
@@ -120,7 +131,7 @@ describe('OmniSearch Command Palette (#474)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('executes slash commands for appearance switching, reduced motion, and high contrast', async () => {
+  it('executes slash commands through SettingsContext (updating appearance preference)', async () => {
     const onClose = vi.fn();
     const { store } = await renderPalette('/', onClose);
     const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
@@ -147,12 +158,13 @@ describe('OmniSearch Command Palette (#474)', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('ignores Enter during IME composition and dismisses cleanly on Escape', async () => {
+  it('ignores Enter and Escape during IME composition and dismisses cleanly on non-composing Escape', async () => {
     const onClose = vi.fn();
     await renderPalette('/', onClose);
     const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
 
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(document, { key: 'Escape', isComposing: true });
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.keyDown(document, { key: 'Escape' });

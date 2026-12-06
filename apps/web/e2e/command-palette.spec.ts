@@ -1,13 +1,18 @@
 import { test, expect } from '@playwright/test';
 import { dismissOnboarding } from './onboarding';
 
+const LOCAL_URL_PREFIXES = ['http://127.0.0.1', 'http://localhost', 'data:', 'blob:'] as const;
+
+function isLocalOrInlineUrl(url: string): boolean {
+  return LOCAL_URL_PREFIXES.some((prefix) => url.startsWith(prefix));
+}
+
 test.describe('Command Palette (#474)', () => {
   test('opens via Ctrl+K and sidebar trigger, navigates via alias, switches appearance, and avoids external requests', async ({ page }) => {
     const externalRequests: string[] = [];
     page.on('request', (req) => {
-      const url = req.url();
-      if (!url.startsWith('http://127.0.0.1') && !url.startsWith('http://localhost') && !url.startsWith('data:') && !url.startsWith('blob:')) {
-        externalRequests.push(url);
+      if (!isLocalOrInlineUrl(req.url())) {
+        externalRequests.push(req.url());
       }
     });
 

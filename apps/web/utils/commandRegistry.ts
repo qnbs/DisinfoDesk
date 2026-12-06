@@ -11,21 +11,6 @@ export type PaletteItemKind = 'NAV' | 'ACTION' | 'THEORY' | 'AUTHOR' | 'MEDIA' |
 
 export type PaletteGroupId = 'RECENT' | 'COMMANDS' | 'NAVIGATION' | 'DATABASE';
 
-export interface PaletteCommand {
-  readonly id: string;
-  readonly kind: 'NAV' | 'ACTION';
-  readonly title: string;
-  readonly subtitle: string;
-  readonly aliases: readonly string[];
-  readonly link?: string;
-  readonly icon: LucideIcon;
-  readonly emoji?: string;
-  readonly shortcutHint?: string;
-  readonly isCurrent?: boolean;
-  readonly actionId?: SystemActionId;
-  readonly order: number;
-}
-
 export type SystemActionId =
   | 'toggle-language'
   | 'theme-dark'
@@ -37,6 +22,20 @@ export type SystemActionId =
   | 'reload-app'
   | 'clear-recents';
 
+export interface PaletteCommand {
+  readonly id: string;
+  readonly kind: 'NAV' | 'ACTION';
+  readonly title: string;
+  readonly subtitle: string;
+  readonly aliases: readonly string[];
+  readonly link?: string;
+  readonly icon: LucideIcon;
+  readonly emoji?: string;
+  readonly isCurrent?: boolean;
+  readonly actionId?: SystemActionId;
+  readonly order: number;
+}
+
 export interface CommandBuildContext {
   readonly t: TFunction;
   readonly language: Language;
@@ -47,7 +46,50 @@ export interface CommandBuildContext {
   readonly hasRecents: boolean;
 }
 
+interface RouteMatchInput {
+  readonly pathname: string;
+  readonly routePath: string;
+}
+
+interface FieldScoreInput {
+  readonly normalizedField: string;
+  readonly query: string;
+  readonly tokens: readonly string[];
+}
+
+interface CommandScoreInput {
+  readonly command: PaletteCommand;
+  readonly normalizedQuery: string;
+  readonly tokens: readonly string[];
+}
+
+interface RankCommandsInput {
+  readonly commands: readonly PaletteCommand[];
+  readonly rawQuery: string;
+}
+
+export interface RecordRecentInput {
+  readonly commandId: string;
+  readonly validIds: ReadonlySet<string>;
+}
+
 const MAX_RECENT_COMMANDS = 5;
+
+const SYSTEM_COMMAND_IDS = [
+  'act-lang',
+  'act-theme-dark',
+  'act-theme-light',
+  'act-theme-system',
+  'act-contrast',
+  'act-motion',
+  'act-export',
+  'act-reload',
+] as const;
+
+export const KNOWN_COMMAND_IDS: ReadonlySet<string> = new Set([
+  ...NAV_GROUPS.flatMap(({ pages }) => pages.map((page) => `nav-${page.id}`)),
+  ...SYSTEM_COMMAND_IDS,
+]);
 
 /** Bilingual aliases for canonical routes so both DE and EN queries resolve reliably (#474). */
 export const ROUTE_ALIASES: Readonly<Record<string, readonly string[]>> = {
@@ -89,53 +131,34 @@ export function isCommandModeQuery(rawQuery: string): boolean {
 
 export function stripCommandPrefix(rawQuery: string): string {
   const trimmed = rawQuery.trimStart();
-  if (trimmed.startsWith('/') || trimmed.startsWith('>')) {
-    return trimmed.slice(1).trim();
-  }
-  return trimmed.trim();
+  return isCommandModeQuery(trimmed) ? trimmed.slice(1).trim() : trimmed.trim();
 }
 
-function isRouteActive(pathname: string, routePath: string): boolean {
+function isRouteActive({ pathname, routePath }: RouteMatchInput): boolean {
   const clean = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   if (routePath === '/') return clean === '/' || clean === '';
   return clean === routePath || clean.startsWith(`${routePath}/`);
 }
 
 export function buildNavigationCommands(ctx: CommandBuildContext): PaletteCommand[] {
-  const items: PaletteCommand[] = [];
-  let order = 0;
-  for (const group of NAV_GROUPS) {
-    for (const page of group.pages) {
-      items.push({
-        id: `nav-${page.id}`,
-        kind: 'NAV',
-        title: ctx.t(`nav.${page.id}`),
-        subtitle: ctx.t(`search.navSub.${page.id}`),
-        aliases: [page.id, page.path.replace(/^\//, ''), ...(ROUTE_ALIASES[page.id] ?? [])],
-        link: page.path,
-        icon: page.Icon,
-        emoji: NAV_EMOJI[page.id],
-        isCurrent: isRouteActive(ctx.pathname, page.path),
-        order: order++,
-      });
-    }
-  }
-  return items;
+  const pages = NAV_GROUPS.flatMap(({ pages: groupPages }) => [...groupPages]);
+  return pages.map((page, order) => ({
+    id: `nav-${page.id}`,
+    kind: 'NAV',
+    title: ctx.t(`nav.${page.id}`),
+    subtitle: ctx.t(`search.navSub.${page.id}`),
+    aliases: [page.id, page.path.replace(/^\//, ''), ...(ROUTE_ALIASES[page.id] ?? [])],
+    link: page.path,
+    icon: page.Icon,
+    emoji: NAV_EMOJI[page.id],
+    isCurrent: isRouteActive({ pathname: ctx.pathname, routePath: page.path }),
+    order,
+  }));
 }
 
-export function buildSystemActionCommands(ctx: CommandBuildContext): PaletteCommand[] {
-  const { t, language, appearancePreference, highContrast, reducedMotion, hasRecents } = ctx;
-  const actions: PaletteCommand[] = [
-    {
-      id: 'act-lang',
-      kind: 'ACTION',
-      actionId: 'toggle-language',
-      title: language === 'de' ? t('search.switchLanguageEn') : t('search.switchLanguageDe'),
-      subtitle: t('search.localization'),
-      aliases: ['language', 'sprache', 'english', 'deutsch', 'en', 'de', 'locale', 'i18n'],
-      icon: Globe,
-      order: 100,
-    },
+function buildAppearanceActions(ctx: CommandBuildContext): PaletteCommand[] {
+  const { t, appearancePreference, highContrast, reducedMotion } = ctx;
+  return [
     {
       id: 'act-theme-dark',
       kind: 'ACTION',
@@ -191,6 +214,22 @@ export function buildSystemActionCommands(ctx: CommandBuildContext): PaletteComm
       isCurrent: reducedMotion,
       order: 105,
     },
+  ];
+}
+
+function buildUtilityActions(ctx: CommandBuildContext): PaletteCommand[] {
+  const { t, language, hasRecents } = ctx;
+  const actions: PaletteCommand[] = [
+    {
+      id: 'act-lang',
+      kind: 'ACTION',
+      actionId: 'toggle-language',
+      title: language === 'de' ? t('search.switchLanguageEn') : t('search.switchLanguageDe'),
+      subtitle: t('search.localization'),
+      aliases: ['language', 'sprache', 'english', 'deutsch', 'en', 'de', 'locale', 'i18n'],
+      icon: Globe,
+      order: 100,
+    },
     {
       id: 'act-export',
       kind: 'ACTION',
@@ -212,7 +251,6 @@ export function buildSystemActionCommands(ctx: CommandBuildContext): PaletteComm
       order: 107,
     },
   ];
-
   if (hasRecents) {
     actions.push({
       id: 'act-clear-recents',
@@ -225,73 +263,77 @@ export function buildSystemActionCommands(ctx: CommandBuildContext): PaletteComm
       order: 108,
     });
   }
-
   return actions;
 }
 
-function scoreField(normalizedField: string, query: string, tokens: readonly string[]): number {
+export function buildSystemActionCommands(ctx: CommandBuildContext): PaletteCommand[] {
+  return [...buildUtilityActions(ctx), ...buildAppearanceActions(ctx)].sort((a, b) => a.order - b.order);
+}
+
+function scoreField({ normalizedField, query, tokens }: FieldScoreInput): number {
   if (!normalizedField) return 0;
   if (normalizedField === query) return 100;
   if (normalizedField.startsWith(query)) return 80;
   const words = normalizedField.split(/[\s/\-_.:]+/);
   if (words.some((w) => w.startsWith(query))) return 65;
   if (normalizedField.includes(query)) return 45;
-  if (tokens.length > 1 && tokens.every((tok) => normalizedField.includes(tok))) return 35;
-  return 0;
+  return tokens.length > 1 && tokens.every((tok) => normalizedField.includes(tok)) ? 35 : 0;
 }
 
-function scoreCommand(command: PaletteCommand, normalizedQuery: string, tokens: readonly string[]): number {
-  const titleScore = scoreField(normalizeCommandText(command.title), normalizedQuery, tokens) * 3;
-  const idScore = scoreField(normalizeCommandText(command.id), normalizedQuery, tokens) * 2;
-  const subtitleScore = scoreField(normalizeCommandText(command.subtitle), normalizedQuery, tokens) * 1.5;
-  let aliasScore = 0;
-  for (const alias of command.aliases) {
-    aliasScore = Math.max(aliasScore, scoreField(normalizeCommandText(alias), normalizedQuery, tokens) * 2.2);
-  }
+function scoreCommand({ command, normalizedQuery, tokens }: CommandScoreInput): number {
+  const titleScore = scoreField({ normalizedField: normalizeCommandText(command.title), query: normalizedQuery, tokens }) * 3;
+  const idScore = scoreField({ normalizedField: normalizeCommandText(command.id), query: normalizedQuery, tokens }) * 2;
+  const subtitleScore = scoreField({ normalizedField: normalizeCommandText(command.subtitle), query: normalizedQuery, tokens }) * 1.5;
+  const aliasScore = command.aliases.reduce(
+    (best, alias) => Math.max(best, scoreField({ normalizedField: normalizeCommandText(alias), query: normalizedQuery, tokens }) * 2.2),
+    0,
+  );
   const combined = normalizeCommandText([command.title, command.subtitle, ...command.aliases].join(' '));
   const multiTokenFallback = tokens.length > 1 && tokens.every((tok) => combined.includes(tok)) ? 40 : 0;
   return Math.max(titleScore, idScore, subtitleScore, aliasScore, multiTokenFallback);
 }
 
 /** Deterministic local ranking: exact > prefix > word prefix > alias > substring > multi-token; ties break by order then id. */
-export function rankCommands(commands: readonly PaletteCommand[], rawQuery: string): PaletteCommand[] {
+export function rankCommands({ commands, rawQuery }: RankCommandsInput): PaletteCommand[] {
   const normalizedQuery = normalizeCommandText(rawQuery);
   if (!normalizedQuery) return [...commands];
   const tokens = normalizedQuery.split(' ').filter(Boolean);
 
   return commands
-    .map((command) => ({ command, score: scoreCommand(command, normalizedQuery, tokens) }))
+    .map((command) => ({ command, score: scoreCommand({ command, normalizedQuery, tokens }) }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => (b.score - a.score) || (a.command.order - b.command.order) || a.command.id.localeCompare(b.command.id))
     .map((entry) => entry.command);
 }
 
-/** Read bounded list of recent command IDs (never query text or private content). */
-export function readRecentCommandIds(validIds?: ReadonlySet<string>): string[] {
-  const raw = readItem(RECENT_COMMANDS_KEY);
+function parseStoredIds(raw: string | null): string[] {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const seen = new Set<string>();
-    const ids: string[] = [];
-    for (const entry of parsed) {
-      if (typeof entry !== 'string' || !entry || seen.has(entry)) continue;
-      if (validIds && !validIds.has(entry)) continue;
-      seen.add(entry);
-      ids.push(entry);
-      if (ids.length >= MAX_RECENT_COMMANDS) break;
-    }
-    return ids;
+    return Array.isArray(parsed) ? parsed.filter((entry): entry is string => typeof entry === 'string') : [];
   } catch {
     return [];
   }
 }
 
-export function recordRecentCommandId(commandId: string, validIds?: ReadonlySet<string>): string[] {
-  if (!commandId || commandId === 'act-clear-recents') return readRecentCommandIds(validIds);
-  if (validIds && !validIds.has(commandId)) return readRecentCommandIds(validIds);
-  const next = [commandId, ...readRecentCommandIds(validIds).filter((id) => id !== commandId)].slice(0, MAX_RECENT_COMMANDS);
+function filterValidUniqueIds(ids: readonly string[], validIds: ReadonlySet<string>): string[] {
+  const unique = new Set<string>();
+  for (const id of ids) {
+    if (validIds.has(id)) unique.add(id);
+    if (unique.size >= MAX_RECENT_COMMANDS) break;
+  }
+  return Array.from(unique);
+}
+
+/** Read bounded list of validated command IDs (never arbitrary query text or private content). */
+export function readRecentCommandIds(validIds: ReadonlySet<string> = KNOWN_COMMAND_IDS): string[] {
+  return filterValidUniqueIds(parseStoredIds(readItem(RECENT_COMMANDS_KEY)), validIds);
+}
+
+export function recordRecentCommandId({ commandId, validIds }: RecordRecentInput): string[] {
+  const current = readRecentCommandIds(validIds);
+  if (!validIds.has(commandId) || commandId === 'act-clear-recents') return current;
+  const next = [commandId, ...current.filter((id) => id !== commandId)].slice(0, MAX_RECENT_COMMANDS);
   writeItem(RECENT_COMMANDS_KEY, JSON.stringify(next));
   return next;
 }

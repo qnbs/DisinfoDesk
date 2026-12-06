@@ -37,9 +37,10 @@ export function useInstallPrompt(): (() => void) | null {
   };
 }
 
-/** Ctrl+K, or Cmd+K on a Mac; case-insensitive for Caps Lock and ignores IME composition. */
+/** Ctrl+K, or Cmd+K on a Mac; case-insensitive for Caps Lock, ignores repeats and IME composition. */
 const isSearchShortcut = (event: KeyboardEvent): boolean => (
-  !event.isComposing
+  !event.repeat
+  && !event.isComposing
   && !event.altKey
   && event.key.toLowerCase() === 'k'
   && (event.ctrlKey || event.metaKey)

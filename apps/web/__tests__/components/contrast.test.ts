@@ -291,7 +291,7 @@ describe('contrast', () => {
     expect(theme).toContain('transition-duration: 0s !important;');
     expect(theme).toContain("[class*='text-yellow-200']");
     expect(theme).toContain("[class*='text-amber-200']");
-    expect(theme).toContain("[class*='text-red-200']");
+    expect(theme).not.toContain("[class*='text-red-200']");
     const ambience = Object.entries(sources).find(([path]) => path.endsWith('/layout/Ambience.tsx'))?.[1] ?? '';
     expect(ambience).toContain('var(--dd-color-canvas)');
     expect(ambience).not.toContain('#020617');

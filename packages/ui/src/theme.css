@@ -279,11 +279,10 @@
 }
 
 /* Light-surface foreground remaps stay outside dark islands, whose local palette must remain readable. */
-:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-200'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-500'],
-:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-600'] { --color-red-200: var(--color-red-700); --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-700); --color-red-500: var(--color-red-700); --color-red-600: var(--color-red-700); }
+:root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-red-600'] { --color-red-300: var(--color-red-700); --color-red-400: var(--color-red-700); --color-red-500: var(--color-red-700); --color-red-600: var(--color-red-700); }
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-300'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-400'],
 :root[data-appearance='light'] :where(:not(.appearance-dark-island):not(.appearance-dark-island *))[class*='text-orange-500'],

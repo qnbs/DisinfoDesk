@@ -428,7 +428,7 @@ const LibraryHeader: React.FC = React.memo(() => {
             }
         >
             <div className="flex flex-col gap-6">
-                <p className="text-xs text-yellow-200 rounded border border-yellow-700/40 bg-yellow-950/20 p-3">{t('authors.unreviewedList')}</p>
+                <p className="text-xs text-yellow-200 rounded border border-yellow-700/40 bg-amber-500/10 p-3">{t('authors.unreviewedList')}</p>
                 <div className="relative w-full max-w-2xl group">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={16} aria-hidden="true" />
                     <input 
@@ -442,9 +442,7 @@ const LibraryHeader: React.FC = React.memo(() => {
                     {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"><X size={14} aria-hidden="true" /></button>}
                 </div>
                 
-                <div className="relative">
-                <div aria-hidden="true" className="absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-[var(--dd-color-surface)] to-transparent pointer-events-none md:hidden z-10" />
-                <div className="flex gap-2 overflow-x-auto pb-2 pr-6 md:pr-0 scrollbar-hide">
+                <div className="flex gap-2 overflow-x-auto pb-2 pr-2 md:pr-0 scrollbar-hide">
                     {(Object.entries(categoryConfig) as [CategoryKey, typeof categoryConfig[CategoryKey]][]).map(([key, config]) => (
                         <button
                             key={key}
@@ -462,7 +460,6 @@ const LibraryHeader: React.FC = React.memo(() => {
                             <span>{config.label}</span>
                         </button>
                     ))}
-                </div>
                 </div>
             </div>
         </PageHeader>

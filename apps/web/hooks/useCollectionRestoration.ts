@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import type { MediaItem, MediaType, SortOption } from '@/types';
+import { computeAnchorScrollTop, layoutTop, startAnchorStabilization } from '@/utils/scrollAnchorStabilizer';
 
 export type CollectionRoute = 'archive' | 'authors' | 'media';
 export type ArchiveViewMode = 'GRID' | 'LIST' | 'COMPACT';
@@ -135,17 +136,6 @@ function getRouteScrollContainer(): HTMLElement | null {
   return document.getElementById('route-scroll-container');
 }
 
-function layoutTop(element: HTMLElement): number {
-  let top = 0;
-  let current: HTMLElement | null = element;
-  while (current) {
-    top += current.offsetTop;
-    const offsetParent: Element | null = current.offsetParent;
-    current = offsetParent instanceof HTMLElement ? offsetParent : null;
-  }
-  return top;
-}
-
 function capturePosition(container: HTMLElement): CollectionPosition {
   const anchor = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-anchor]')).find((item) => {
     const top = layoutTop(item) - layoutTop(container) - container.clientTop;
@@ -190,23 +180,27 @@ function saveRegistrationSnapshot(
   }
 }
 
-function restorePosition(container: HTMLElement, snapshot: CollectionSnapshot): void {
-  // Restore once against the current layout; a missing anchor falls back to the saved pixel offset.
-  let scrollTop = snapshot.scrollTop;
-  if (snapshot.anchorId && snapshot.anchorOffset !== null) {
-    const anchor = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-anchor]'))
-      .find((item) => item.dataset.navigationAnchor === snapshot.anchorId);
-    if (anchor) {
-      scrollTop = layoutTop(anchor) - layoutTop(container) - container.clientTop - snapshot.anchorOffset;
-    }
-  }
-  container.scrollTop = Math.max(0, scrollTop);
+function buildAnchorTarget(snapshot: CollectionSnapshot) {
+  if (!snapshot.anchorId || snapshot.anchorOffset === null) return null;
+  return {
+    anchorId: snapshot.anchorId,
+    anchorOffset: snapshot.anchorOffset,
+    fallbackScrollTop: snapshot.scrollTop,
+  };
+}
+
+function restorePosition(container: HTMLElement, snapshot: CollectionSnapshot): () => void {
+  const target = buildAnchorTarget(snapshot);
+  const scrollTop = target ? computeAnchorScrollTop(container, target) : Math.max(0, snapshot.scrollTop);
+  container.scrollTop = scrollTop;
 
   if (snapshot.focusKey) {
-    const target = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-focus-key]'))
+    const focusTarget = Array.from(container.querySelectorAll<HTMLElement>('[data-navigation-focus-key]'))
       .find((item) => item.dataset.navigationFocusKey === snapshot.focusKey);
-    target?.focus({ preventScroll: true });
+    focusTarget?.focus({ preventScroll: true });
   }
+
+  return target ? startAnchorStabilization({ container, target }) : () => {};
 }
 
 interface CaptureGuard {
@@ -335,6 +329,18 @@ export function useCollectionRestoration(registration: CollectionRegistration) {
       ? getCollectionSnapshot(registration.route, returnLocation.entryKey, identity)
       : undefined;
   const [restoredEntry, setRestoredEntry] = useState<string | null>(null);
+  const stabilizerStopRef = useRef<(() => void) | null>(null);
+  const stopStabilizer = useCallback(() => {
+    stabilizerStopRef.current?.();
+    stabilizerStopRef.current = null;
+  }, []);
+
+  useLayoutEffect(() => {
+    return () => {
+      stopStabilizer();
+    };
+  }, [entryToken, stopStabilizer]);
+
   const { captureForNavigation } = useCollectionCapture({
     registration,
     entryKey: location.key,
@@ -344,12 +350,17 @@ export function useCollectionRestoration(registration: CollectionRegistration) {
     entryToken,
     restoredEntry,
   });
+  const capture = useCallback(() => {
+    stopStabilizer();
+    captureForNavigation();
+  }, [captureForNavigation, stopStabilizer]);
   const restore = useCallback(() => {
     const container = getRouteScrollContainer();
     if (!container || !snapshot) return;
+    stopStabilizer();
     setRestoredEntry(entryToken);
-    restorePosition(container, snapshot);
-  }, [entryToken, setRestoredEntry, snapshot]);
+    stabilizerStopRef.current = restorePosition(container, snapshot);
+  }, [entryToken, setRestoredEntry, snapshot, stopStabilizer]);
   useCollectionPositionRestoration({
     navigationType,
     snapshot,
@@ -365,5 +376,5 @@ export function useCollectionRestoration(registration: CollectionRegistration) {
     [identity, location.key, registration.route],
   );
 
-  return { capture: captureForNavigation, entryToken, returnState };
+  return { capture, entryToken, returnState };
 }

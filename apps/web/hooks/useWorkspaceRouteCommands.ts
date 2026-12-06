@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import type { TFunction } from 'i18next';
 import {
   Activity, Brain, Copy, Cpu, Download, FileText, Film, Layout,
@@ -8,6 +8,16 @@ import {
 import type { SettingsTab } from '../config/settingsTabs';
 import type { VaultTab } from '../utils/vaultRecords';
 import { useRegisterContextualCommands, type ContextualCommand } from '../utils/contextualCommands';
+
+function useLatestCallback<Args extends unknown[]>(fn: (...args: Args) => void): (...args: Args) => void {
+  const ref = useRef(fn);
+  useLayoutEffect(() => {
+    ref.current = fn;
+  });
+  return useCallback((...args: Args) => {
+    ref.current(...args);
+  }, []);
+}
 
 interface TabCommandSpec<T extends string> {
   readonly tab: T;
@@ -52,7 +62,7 @@ const SETTINGS_TAB_SPECS: readonly TabCommandSpec<SettingsTab>[] = [
   { tab: 'GENERAL', id: 'ctx-settings-general', titleKey: 'search.context.settingsGeneral', aliases: ['general', 'allgemein', 'settings', 'einstellungen'], icon: Cpu, order: 10 },
   { tab: 'INTELLIGENCE', id: 'ctx-settings-intelligence', titleKey: 'search.context.settingsIntelligence', aliases: ['intelligence', 'ai', 'ki', 'provider', 'api', 'key', 'ollama', 'gemini'], icon: Brain, order: 11 },
   { tab: 'INTERFACE', id: 'ctx-settings-interface', titleKey: 'search.context.settingsInterface', aliases: ['interface', 'appearance', 'darstellung', 'theme', 'motion', 'contrast'], icon: Layout, order: 12 },
-  { tab: 'PRIVACY', id: 'ctx-settings-privacy', titleKey: 'search.context.settingsPrivacy', aliases: ['privacy', 'datenschutz', 'data', 'consent', 'export', 'sovereignty'], icon: Shield, order: 13 },
+  { tab: 'PRIVACY', id: 'ctx-settings-privacy', titleKey: 'search.context.settingsPrivacy', aliases: ['privacy', 'datenschutz', 'data', 'consent', 'sovereignty'], icon: Shield, order: 13 },
   { tab: 'SYSTEM', id: 'ctx-settings-system', titleKey: 'search.context.settingsSystem', aliases: ['system', 'diagnostics', 'diagnose', 'logs', 'pwa'], icon: Activity, order: 14 },
 ];
 
@@ -122,6 +132,12 @@ function buildGeneratorResultCommands({
 export function useGeneratorRouteCommands({
   t, hasResult, isFabricating, onLoadSpecimen, onCopy, onExportTxt, onSave, onReset,
 }: GeneratorCommandsInput): void {
+  const stableLoadSpecimen = useLatestCallback(onLoadSpecimen);
+  const stableCopy = useLatestCallback(onCopy);
+  const stableExportTxt = useLatestCallback(onExportTxt);
+  const stableSave = useLatestCallback(onSave);
+  const stableReset = useLatestCallback(onReset);
+
   const commands = useMemo<ContextualCommand[]>(() => {
     const subtitle = t('nav.generator');
     const items: ContextualCommand[] = [];
@@ -133,14 +149,21 @@ export function useGeneratorRouteCommands({
         aliases: ['specimen', 'beispiel', 'offline', 'sample', 'demo', 'satire', 'generator'],
         icon: Sparkles,
         order: 10,
-        execute: onLoadSpecimen,
+        execute: stableLoadSpecimen,
       });
     }
     if (hasResult) {
-      items.push(...buildGeneratorResultCommands({ subtitle, t, onCopy, onExportTxt, onSave, onReset }));
+      items.push(...buildGeneratorResultCommands({
+        subtitle,
+        t,
+        onCopy: stableCopy,
+        onExportTxt: stableExportTxt,
+        onSave: stableSave,
+        onReset: stableReset,
+      }));
     }
     return items;
-  }, [hasResult, isFabricating, onCopy, onExportTxt, onLoadSpecimen, onReset, onSave, t]);
+  }, [hasResult, isFabricating, stableCopy, stableExportTxt, stableLoadSpecimen, stableReset, stableSave, t]);
 
   useRegisterContextualCommands(commands);
 }
@@ -150,16 +173,18 @@ export interface VaultCommandsInput {
   readonly activeTab: VaultTab;
   readonly onSelectTab: (tab: VaultTab) => void;
   readonly onRefresh: () => void;
-  readonly onExport: () => void;
 }
 
 export function useVaultRouteCommands({
-  t, activeTab, onSelectTab, onRefresh, onExport,
+  t, activeTab, onSelectTab, onRefresh,
 }: VaultCommandsInput): void {
+  const stableSelectTab = useLatestCallback(onSelectTab);
+  const stableRefresh = useLatestCallback(onRefresh);
+
   const commands = useMemo<ContextualCommand[]>(() => {
     const subtitle = t('nav.database');
     return [
-      ...buildTabCommands({ specs: VAULT_TAB_SPECS, activeTab, subtitle, t, onSelect: onSelectTab }),
+      ...buildTabCommands({ specs: VAULT_TAB_SPECS, activeTab, subtitle, t, onSelect: stableSelectTab }),
       {
         id: 'ctx-vault-refresh',
         title: t('search.context.refreshVault'),
@@ -167,19 +192,10 @@ export function useVaultRouteCommands({
         aliases: ['refresh', 'reload', 'aktualisieren', 'neu laden', 'vault', 'tresor'],
         icon: RefreshCw,
         order: 14,
-        execute: onRefresh,
-      },
-      {
-        id: 'ctx-vault-export',
-        title: t('search.actions.dataDump'),
-        subtitle,
-        aliases: ['export', 'backup', 'json', 'download', 'sicherung', 'tresor'],
-        icon: Download,
-        order: 15,
-        execute: onExport,
+        execute: stableRefresh,
       },
     ];
-  }, [activeTab, onExport, onRefresh, onSelectTab, t]);
+  }, [activeTab, stableRefresh, stableSelectTab, t]);
 
   useRegisterContextualCommands(commands);
 }
@@ -193,10 +209,12 @@ export interface SettingsCommandsInput {
 export function useSettingsRouteCommands({
   t, activeTab, onSelectTab,
 }: SettingsCommandsInput): void {
+  const stableSelectTab = useLatestCallback(onSelectTab);
+
   const commands = useMemo<ContextualCommand[]>(() => {
     const subtitle = t('nav.settings');
-    return buildTabCommands({ specs: SETTINGS_TAB_SPECS, activeTab, subtitle, t, onSelect: onSelectTab });
-  }, [activeTab, onSelectTab, t]);
+    return buildTabCommands({ specs: SETTINGS_TAB_SPECS, activeTab, subtitle, t, onSelect: stableSelectTab });
+  }, [activeTab, stableSelectTab, t]);
 
   useRegisterContextualCommands(commands);
 }

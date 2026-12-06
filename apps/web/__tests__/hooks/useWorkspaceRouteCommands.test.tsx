@@ -64,12 +64,11 @@ describe('useWorkspaceRouteCommands (#474 Slice C)', () => {
     expect(getContextualCommandsSnapshot()).toEqual([]);
   });
 
-  it('registers all four Vault bank tabs plus refresh and export without bypassing destructive confirmations', async () => {
+  it('registers all four Vault bank tabs plus refresh without duplicating global export or bypassing confirmations', async () => {
     await i18n.changeLanguage('en');
     const t = i18n.getFixedT('en');
     const onSelectTab = vi.fn();
     const onRefresh = vi.fn();
-    const onExport = vi.fn();
 
     const Probe: React.FC = () => {
       useVaultRouteCommands({
@@ -77,7 +76,6 @@ describe('useWorkspaceRouteCommands (#474 Slice C)', () => {
         activeTab: 'MEDIA',
         onSelectTab,
         onRefresh,
-        onExport,
       });
       return null;
     };
@@ -90,7 +88,6 @@ describe('useWorkspaceRouteCommands (#474 Slice C)', () => {
       'ctx-vault-chats',
       'ctx-vault-satires',
       'ctx-vault-refresh',
-      'ctx-vault-export',
     ]);
     expect(snapshot.find((c) => c.id === 'ctx-vault-media')?.isCurrent).toBe(true);
 
@@ -100,7 +97,7 @@ describe('useWorkspaceRouteCommands (#474 Slice C)', () => {
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
-  it('registers all five Settings section tabs and marks the active section', async () => {
+  it('registers all five Settings section tabs, marks active section, and avoids colliding with global /export', async () => {
     await i18n.changeLanguage('en');
     const t = i18n.getFixedT('en');
     const onSelectTab = vi.fn();
@@ -123,7 +120,9 @@ describe('useWorkspaceRouteCommands (#474 Slice C)', () => {
       'ctx-settings-privacy',
       'ctx-settings-system',
     ]);
-    expect(snapshot.find((c) => c.id === 'ctx-settings-privacy')?.isCurrent).toBe(true);
+    const privacyCmd = snapshot.find((c) => c.id === 'ctx-settings-privacy');
+    expect(privacyCmd?.isCurrent).toBe(true);
+    expect(privacyCmd?.aliases).not.toContain('export');
 
     executeContextualCommand('ctx-settings-interface');
     expect(onSelectTab).toHaveBeenCalledWith('INTERFACE');

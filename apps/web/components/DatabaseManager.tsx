@@ -144,14 +144,18 @@ const useVaultLogic = () => {
     };
 
     const handleExport = async () => {
-        const blob = await dbService.exportFullDatabase();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `vault_dump_${Date.now()}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(t('vault.exportedToast'), 'success');
+        try {
+            const blob = await dbService.exportFullDatabase();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `vault_dump_${Date.now()}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(t('vault.exportedToast'), 'success');
+        } catch {
+            showToast(t('search.status.exportError'), 'error');
+        }
     };
 
     const filteredData = useMemo(() => {
@@ -519,13 +523,12 @@ const VaultTelemetry: React.FC = () => {
 // --- 4. MAIN LAYOUT ---
 
 const VaultCommandBridge: React.FC = () => {
-    const { t, activeTab, handleTabChange, refreshData, handleExport } = useVault();
+    const { t, activeTab, handleTabChange, refreshData } = useVault();
     useVaultRouteCommands({
         t,
         activeTab,
         onSelectTab: handleTabChange,
         onRefresh: () => void refreshData(),
-        onExport: () => void handleExport(),
     });
     return null;
 };

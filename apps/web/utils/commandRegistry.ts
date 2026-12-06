@@ -33,6 +33,7 @@ export interface PaletteCommand {
   readonly emoji?: string;
   readonly isCurrent?: boolean;
   readonly isContextual?: boolean;
+  readonly navigates?: boolean;
   readonly actionId?: SystemActionId;
   readonly order: number;
 }

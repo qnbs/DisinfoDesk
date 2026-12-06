@@ -32,6 +32,9 @@ const useMediaDetailLogic = () => {
     const { t } = useTranslation();
     const { settings } = useSettings();
     const returnLocation = getCollectionReturnLocation(location.state);
+    const returnRoute = returnLocation?.route;
+    const returnEntryKey = returnLocation?.entryKey;
+    const returnIdentity = returnLocation?.identity;
     
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
@@ -39,13 +42,13 @@ const useMediaDetailLogic = () => {
     const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
 
     const onBack = useCallback(() => {
-        if (returnLocation?.route === 'media') {
-            const hasLiveSnapshot = hasCollectionSnapshot(returnLocation.entryKey, returnLocation.identity);
-            navigate(returnLocation.identity, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
+        if (returnRoute === 'media' && returnEntryKey && returnIdentity) {
+            const hasLiveSnapshot = hasCollectionSnapshot(returnEntryKey, returnIdentity);
+            navigate(returnIdentity, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
         } else {
             navigate('/media', { replace: true });
         }
-    }, [location.state, navigate, returnLocation]);
+    }, [location.state, navigate, returnEntryKey, returnIdentity, returnRoute]);
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToAuthor = (authorId: string) => navigate(`/authors/${authorId}`);
 

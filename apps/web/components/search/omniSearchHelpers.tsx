@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, Compass, Database, FileText, Film, SlidersHorizontal, Terminal, User } from 'lucide-react';
 import type { RetrievalHit } from '@/services/hybrid/localRetrieval';
-import type { PaletteCommand, PaletteGroupId, PaletteItemKind } from '@/utils/commandRegistry';
+import { normalizeCommandText, type PaletteCommand, type PaletteGroupId, type PaletteItemKind } from '@/utils/commandRegistry';
 
 export interface PaletteDisplayItem {
   readonly id: string;
@@ -13,6 +13,7 @@ export interface PaletteDisplayItem {
   readonly icon: React.ReactNode;
   readonly isCurrent?: boolean;
   readonly isContextual?: boolean;
+  readonly navigates?: boolean;
   readonly isRecent?: boolean;
 }
 
@@ -63,6 +64,7 @@ export function commandToDisplayItem(command: PaletteCommand, isRecent = false):
       : <Icon size={15} aria-hidden="true" />,
     isCurrent: command.isCurrent,
     isContextual: command.isContextual,
+    navigates: command.navigates,
     isRecent,
   };
 }
@@ -95,30 +97,58 @@ export function groupIcon(group: PaletteGroupId): React.ReactNode {
   return <Database size={11} aria-hidden="true" />;
 }
 
-function findMatchRange(text: string, rawQuery: string): { start: number; end: number } | null {
-  const trimmed = rawQuery.trim();
-  if (trimmed.length < 2) return null;
-  const lowerText = text.toLowerCase();
-  const lowerQuery = trimmed.toLowerCase();
-  const fullIdx = lowerText.indexOf(lowerQuery);
-  if (fullIdx >= 0) return { start: fullIdx, end: fullIdx + lowerQuery.length };
+const GERMAN_CHAR_FOLDS: Readonly<Record<string, string>> = {
+  ä: 'ae',
+  ö: 'oe',
+  ü: 'ue',
+  ß: 'ss',
+};
 
-  for (const token of lowerQuery.split(/\s+/)) {
+function foldSingleChar(char: string): string {
+  const lower = char.toLowerCase();
+  if (lower in GERMAN_CHAR_FOLDS) return GERMAN_CHAR_FOLDS[lower];
+  return lower.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function buildNormalizedIndex(text: string): { normalized: string; starts: number[]; ends: number[] } {
+  let normalized = '';
+  const starts: number[] = [];
+  const ends: number[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const folded = foldSingleChar(text[i]);
+    for (let k = 0; k < folded.length; k += 1) {
+      normalized += folded[k];
+      starts.push(i);
+      ends.push(i + 1);
+    }
+  }
+  return { normalized, starts, ends };
+}
+
+function findMatchRange(text: string, rawQuery: string): { start: number; end: number } | null {
+  const normalizedQuery = normalizeCommandText(rawQuery);
+  if (normalizedQuery.length < 2) return null;
+  const { normalized, starts, ends } = buildNormalizedIndex(text);
+  const fullIdx = normalized.indexOf(normalizedQuery);
+  if (fullIdx >= 0) {
+    return { start: starts[fullIdx], end: ends[fullIdx + normalizedQuery.length - 1] };
+  }
+  for (const token of normalizedQuery.split(' ')) {
     if (token.length < 2) continue;
-    const idx = lowerText.indexOf(token);
-    if (idx >= 0) return { start: idx, end: idx + token.length };
+    const idx = normalized.indexOf(token);
+    if (idx >= 0) return { start: starts[idx], end: ends[idx + token.length - 1] };
   }
   return null;
 }
 
-/** Safe React highlight without innerHTML; search input is always rendered as plain text nodes. */
+/** Safe React highlight without innerHTML; supports DE umlaut/eszett folding while rendering plain text nodes. */
 export function renderHighlightedText(text: string, query: string): React.ReactNode {
   const range = findMatchRange(text, query);
   if (!range) return text;
   return (
     <>
       {text.slice(0, range.start)}
-      <mark className="rounded-xs bg-accent-cyan/20 px-0.5 text-accent-cyan">
+      <mark className="rounded-xs bg-accent-cyan/20 px-0.5 font-extrabold text-white ring-1 ring-accent-cyan/40">
         {text.slice(range.start, range.end)}
       </mark>
       {text.slice(range.end)}

@@ -150,7 +150,8 @@ function usePaletteFocusLifecycle(isOpen: boolean, onClose: () => void) {
     if (!isOpen) return undefined;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     focusModeRef.current = 'restore';
-    const rafId = requestAnimationFrame(() => inputRef.current?.focus());
+    // Focus the non-editable dialog container so virtual keyboards do not auto-popup on open.
+    dialogRef.current?.focus({ preventScroll: true });
 
     const onDocKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -163,7 +164,6 @@ function usePaletteFocusLifecycle(isOpen: boolean, onClose: () => void) {
     };
     document.addEventListener('keydown', onDocKeyDown);
     return () => {
-      cancelAnimationFrame(rafId);
       document.removeEventListener('keydown', onDocKeyDown);
       if (focusModeRef.current === 'destination') {
         focusDestinationMain();
@@ -355,6 +355,38 @@ function usePaletteKeyboard({ queryLength, safeSelectedIndex, flatResults, setSe
   }, [flatResults, onSelect, queryLength, safeSelectedIndex, setSelectedIndex]);
 }
 
+function isPrintableKeyEvent(event: React.KeyboardEvent): boolean {
+  if (event.ctrlKey || event.metaKey) return false;
+  if (event.altKey) return false;
+  return event.key.length === 1;
+}
+
+interface DialogKeyboardOptions {
+  readonly inputRef: React.RefObject<HTMLInputElement | null>;
+  readonly query: string;
+  readonly handleInputKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  readonly handleQueryChange: (value: string) => void;
+}
+
+function useDialogKeyboard({
+  inputRef,
+  query,
+  handleInputKeyDown,
+  handleQueryChange,
+}: DialogKeyboardOptions) {
+  return useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.target === inputRef.current || event.target instanceof HTMLButtonElement) return;
+    if (event.nativeEvent.isComposing) return;
+    if (isPrintableKeyEvent(event)) {
+      event.preventDefault();
+      inputRef.current?.focus();
+      handleQueryChange(`${query}${event.key}`);
+      return;
+    }
+    handleInputKeyDown(event as unknown as React.KeyboardEvent<HTMLInputElement>);
+  }, [handleInputKeyDown, handleQueryChange, inputRef, query]);
+}
+
 interface SelectItemDeps {
   readonly actionHandlers: Record<SystemActionId, () => void>;
   readonly recordRecent: (commandId: string) => void;
@@ -366,6 +398,7 @@ interface SelectItemDeps {
 
 function selectPaletteItem(item: PaletteDisplayItem, deps: SelectItemDeps): void {
   if (item.isContextual) {
+    deps.focusModeRef.current = item.navigates ? 'destination' : 'restore';
     executeContextualCommand(item.id);
     deps.onClose();
     return;
@@ -419,10 +452,13 @@ export function useCommandPalette(isOpen: boolean, onClose: () => void) {
   const handleKeyDown = usePaletteKeyboard({
     queryLength: query.length, safeSelectedIndex, flatResults, setSelectedIndex, onSelect: handleSelect,
   });
+  const handleDialogKeyDown = useDialogKeyboard({
+    inputRef, query, handleInputKeyDown: handleKeyDown, handleQueryChange,
+  });
 
   return {
     dialogRef, inputRef, query, highlightQuery: stripCommandPrefix(query), groups, flatResults,
     safeSelectedIndex, setSelectedIndex, isExporting, actionError,
-    handleQueryChange, handleSelect, handleKeyDown, t,
+    handleQueryChange, handleSelect, handleKeyDown, handleDialogKeyDown, t,
   };
 }

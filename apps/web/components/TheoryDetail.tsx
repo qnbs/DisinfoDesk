@@ -21,14 +21,17 @@ function useArchiveReturn(): () => void {
   const navigate = useNavigate();
   const location = useLocation();
   const returnLocation = getCollectionReturnLocation(location.state);
+  const returnRoute = returnLocation?.route;
+  const returnEntryKey = returnLocation?.entryKey;
+  const returnIdentity = returnLocation?.identity;
   return useCallback(() => {
-    if (returnLocation?.route === 'archive') {
-      const hasLive = hasCollectionSnapshot(returnLocation.entryKey, returnLocation.identity);
-      navigate(returnLocation.identity, hasLive ? { replace: true, state: location.state } : { replace: true });
+    if (returnRoute === 'archive' && returnEntryKey && returnIdentity) {
+      const hasLive = hasCollectionSnapshot(returnEntryKey, returnIdentity);
+      navigate(returnIdentity, hasLive ? { replace: true, state: location.state } : { replace: true });
     } else {
       navigate('/archive', { replace: true });
     }
-  }, [location.state, navigate, returnLocation]);
+  }, [location.state, navigate, returnEntryKey, returnIdentity, returnRoute]);
 }
 
 const BackLink: React.FC<{ onBack: () => void }> = ({ onBack }) => {
@@ -128,20 +131,30 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   );
 };
 
-export const TheoryDetail: React.FC = () => {
+const TheoryNotFound: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const { t } = useTranslation();
-  const { theoryId } = useParams<{ theoryId: string }>();
-  const { language } = useLanguage();
-  const onBack = useArchiveReturn();
-  const theory = useAppSelector(selectAllTheories).find(({ id }) => id === theoryId);
-  // A new entry or language starts anew, so that a late answer cannot appear under another heading.
-  if (theory) return <TheoryPage key={`${theory.id}/${language}`} theory={theory} />;
+  useTheoryDetailRouteCommands({
+    t,
+    theoryTitle: null,
+    isUserCreated: false,
+    onBack,
+  });
   return (
     <PageFrame>
       <h1 className="mb-4 text-2xl font-semibold text-white">{t('detail.notFound')}</h1>
       <BackLink onBack={onBack} />
     </PageFrame>
   );
+};
+
+export const TheoryDetail: React.FC = () => {
+  const { theoryId } = useParams<{ theoryId: string }>();
+  const { language } = useLanguage();
+  const onBack = useArchiveReturn();
+  const theory = useAppSelector(selectAllTheories).find(({ id }) => id === theoryId);
+  // A new entry or language starts anew, so that a late answer cannot appear under another heading.
+  if (theory) return <TheoryPage key={`${theory.id}/${language}`} theory={theory} />;
+  return <TheoryNotFound onBack={onBack} />;
 };
 
 export default TheoryDetail;

@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { PaletteCommand } from './commandRegistry';
 
@@ -9,6 +9,7 @@ export interface ContextualCommand {
   readonly aliases: readonly string[];
   readonly icon: LucideIcon;
   readonly isCurrent?: boolean;
+  readonly navigates?: boolean;
   readonly order: number;
   readonly execute: () => void;
 }
@@ -82,19 +83,23 @@ export function toPaletteCommand(command: ContextualCommand): PaletteCommand {
     icon: command.icon,
     isCurrent: command.isCurrent,
     isContextual: true,
+    navigates: command.navigates,
     order: command.order,
   };
 }
 
-/** Register route-scoped commands that update in place and clean up automatically on unmount. */
+/**
+ * Register route-scoped commands synchronously in layout phase so detail route transitions
+ * and unmounts never leave a paint window with stale handlers (#474 §5).
+ */
 export function useRegisterContextualCommands(commands: readonly ContextualCommand[]): void {
   const [source] = useState(() => Symbol('contextual-commands'));
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     registerContextualCommands(source, commands);
   }, [source, commands]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
       unregisterContextualCommands(source);
     };

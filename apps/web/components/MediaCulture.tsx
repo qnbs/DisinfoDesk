@@ -106,6 +106,19 @@ function mergeUniqueMediaItems(prev: readonly MediaItem[], incoming: readonly Me
     return [...prev, ...fresh];
 }
 
+function buildMediaTypeFilters(t: ReturnType<typeof useTranslation>['t']): { id: MediaType | 'ALL'; label: string; icon: React.ReactNode }[] {
+    return [
+        { id: 'ALL', label: t('mediaPage.filter.all'), icon: <LayoutGrid size={14} /> },
+        { id: 'MOVIE', label: t('mediaPage.filter.movie'), icon: <Film size={14} /> },
+        { id: 'SERIES', label: t('mediaPage.filter.series'), icon: <Tv size={14} /> },
+        { id: 'BOOK', label: t('mediaPage.filter.book'), icon: <Book size={14} /> },
+        { id: 'GAME', label: t('mediaPage.filter.game'), icon: <Gamepad2 size={14} /> },
+        { id: 'VIDEO', label: t('mediaPage.filter.video'), icon: <Play size={14} /> },
+        { id: 'ARTICLE', label: t('mediaPage.filter.article'), icon: <ExternalLink size={14} /> },
+        { id: 'IMAGE', label: t('mediaPage.filter.image'), icon: <LayoutGrid size={14} /> },
+    ];
+}
+
 const useMediaCultureLogic = () => {
     const { language } = useLanguage();
     const { t } = useTranslation();
@@ -193,18 +206,7 @@ const useMediaCultureLogic = () => {
     }, [setImportedMedia]);
 
     const handleLoadMore = () => setVisibleCount(prev => prev + 12);
-
-    const filters: { id: MediaType | 'ALL', label: string, icon: React.ReactNode }[] = [
-        { id: 'ALL', label: t('mediaPage.filter.all'), icon: <LayoutGrid size={14} /> },
-        { id: 'MOVIE', label: t('mediaPage.filter.movie'), icon: <Film size={14} /> },
-        { id: 'SERIES', label: t('mediaPage.filter.series'), icon: <Tv size={14} /> },
-        { id: 'BOOK', label: t('mediaPage.filter.book'), icon: <Book size={14} /> },
-        { id: 'GAME', label: t('mediaPage.filter.game'), icon: <Gamepad2 size={14} /> },
-        { id: 'VIDEO', label: t('mediaPage.filter.video'), icon: <Play size={14} /> },
-        { id: 'ARTICLE', label: t('mediaPage.filter.article'), icon: <ExternalLink size={14} /> },
-        { id: 'IMAGE', label: t('mediaPage.filter.image'), icon: <LayoutGrid size={14} /> },
-    ];
-
+    const filters = useMemo(() => buildMediaTypeFilters(t), [t]);
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToDetail = (id: string) => {
         collection.capture();
@@ -212,12 +214,8 @@ const useMediaCultureLogic = () => {
     };
 
     useMediaCultureRouteCommands({
-        t,
-        viewMode,
-        activeFilterSelections: [filter, verdictFilter, authorFilter, theoryTagFilter],
-        searchTerm,
-        onSetViewMode: setViewMode,
-        onClearFilters: handleClearFilters,
+        t, viewMode, activeFilterSelections: [filter, verdictFilter, authorFilter, theoryTagFilter],
+        searchTerm, onSetViewMode: setViewMode, onClearFilters: handleClearFilters,
     });
 
     return {

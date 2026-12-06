@@ -624,6 +624,8 @@ const HeaderSection: React.FC = React.memo(() => {
                                 {(['GRID', 'LIST', 'COMPACT'] as const).map(mode => (
                                     <button
                                         key={mode}
+                                        type="button"
+                                        aria-pressed={viewMode === mode}
                                         onClick={() => setViewMode(mode)}
                                         className={`p-2 rounded-md transition-all ${viewMode === mode ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}
                                         title={mode === 'GRID' ? t('list.view.grid') : mode === 'LIST' ? t('list.view.list') : t('list.view.compact')}

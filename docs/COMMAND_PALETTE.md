@@ -24,6 +24,7 @@ Use `useRegisterContextualCommands(commands)` inside a route-specific hook (see 
 - **Live execution-time recheck:** `executeContextualCommand(id)` looks up the command from the live mounted registry immediately before invoking `execute()`. If a route unmounted between render and activation, execution safely becomes a no-op.
 - **Recent command storage:** Only validated global IDs in `KNOWN_COMMAND_IDS` are persisted in `disinfodesk:recent-commands` (bounded to 5 entries). Ephemeral contextual commands and user search text are never written to `localStorage`.
 - **Untrusted query rendering:** Match highlighting uses pure React text slicing (`renderHighlightedText`) and `<mark>` nodes without `dangerouslySetInnerHTML`.
+- **No automatic virtual keyboard pop-up:** Opening the palette focuses the non-editable dialog panel (`tabIndex={-1}`) rather than the `<input>`, so mobile/touch virtual keyboards stay closed until the user taps the search field. Arrow/Enter navigation and printable-key type-to-search still work immediately from a hardware keyboard.
 
 ## Local Ranking Order
 

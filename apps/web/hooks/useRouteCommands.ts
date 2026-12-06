@@ -3,9 +3,67 @@ import type { TFunction } from 'i18next';
 import {
   ArrowLeft, BarChart2, Download, Edit3, FilterX, LayoutGrid, List,
   MessageSquare, Network, PlusCircle, SlidersHorizontal, Table as TableIcon,
+  type LucideIcon,
 } from 'lucide-react';
 import type { ArchiveViewMode, AuthorViewMode, MediaViewMode } from './useCollectionRestoration';
 import { useRegisterContextualCommands, type ContextualCommand } from '../utils/contextualCommands';
+
+interface ViewModeSpec<M extends string> {
+  readonly mode: M;
+  readonly id: string;
+  readonly titleKey: string;
+  readonly aliases: readonly string[];
+  readonly icon: LucideIcon;
+  readonly order: number;
+}
+
+function buildViewModeCommands<M extends string>(
+  specs: readonly ViewModeSpec<M>[],
+  currentMode: M,
+  subtitle: string,
+  t: TFunction,
+  onSetViewMode: (mode: M) => void,
+): ContextualCommand[] {
+  return specs.map((spec) => ({
+    id: spec.id,
+    title: t(spec.titleKey),
+    subtitle,
+    aliases: spec.aliases,
+    icon: spec.icon,
+    isCurrent: currentMode === spec.mode,
+    order: spec.order,
+    execute: () => onSetViewMode(spec.mode),
+  }));
+}
+
+function buildClearFiltersCommand(id: string, subtitle: string, order: number, t: TFunction, onClear: () => void): ContextualCommand {
+  return {
+    id,
+    title: t('search.context.clearFilters'),
+    subtitle,
+    aliases: ['clear', 'reset', 'leeren', 'zuruecksetzen', 'filter'],
+    icon: FilterX,
+    order,
+    execute: onClear,
+  };
+}
+
+const ARCHIVE_VIEW_SPECS: readonly ViewModeSpec<ArchiveViewMode>[] = [
+  { mode: 'GRID', id: 'ctx-archive-grid', titleKey: 'search.context.viewGrid', aliases: ['grid', 'cards', 'raster', 'kacheln', 'view', 'ansicht'], icon: LayoutGrid, order: 11 },
+  { mode: 'LIST', id: 'ctx-archive-list', titleKey: 'search.context.viewList', aliases: ['list', 'liste', 'rows', 'view', 'ansicht'], icon: List, order: 12 },
+  { mode: 'COMPACT', id: 'ctx-archive-compact', titleKey: 'search.context.viewCompact', aliases: ['compact', 'table', 'kompakt', 'tabelle', 'view', 'ansicht'], icon: TableIcon, order: 13 },
+];
+
+const AUTHOR_VIEW_SPECS: readonly ViewModeSpec<AuthorViewMode>[] = [
+  { mode: 'GRID', id: 'ctx-authors-grid', titleKey: 'search.context.viewGrid', aliases: ['grid', 'cards', 'raster', 'view', 'ansicht', 'authors', 'autoren'], icon: LayoutGrid, order: 10 },
+  { mode: 'LIST', id: 'ctx-authors-list', titleKey: 'search.context.viewList', aliases: ['list', 'liste', 'view', 'ansicht', 'authors', 'autoren'], icon: List, order: 11 },
+  { mode: 'NETWORK', id: 'ctx-authors-network', titleKey: 'search.context.viewNetwork', aliases: ['network', 'graph', 'netzwerk', 'verbindungen', 'view', 'ansicht'], icon: Network, order: 12 },
+];
+
+const MEDIA_VIEW_SPECS: readonly ViewModeSpec<MediaViewMode>[] = [
+  { mode: 'GRID', id: 'ctx-media-grid', titleKey: 'search.context.viewGrid', aliases: ['grid', 'cards', 'raster', 'view', 'ansicht', 'media', 'medien'], icon: LayoutGrid, order: 10 },
+  { mode: 'ANALYTICS', id: 'ctx-media-analytics', titleKey: 'search.context.viewAnalytics', aliases: ['analytics', 'charts', 'statistik', 'diagramme', 'view', 'ansicht'], icon: BarChart2, order: 11 },
+];
 
 interface ArchiveCommandsInput {
   readonly t: TFunction;
@@ -19,18 +77,11 @@ interface ArchiveCommandsInput {
   readonly onCreateTheory: () => void;
 }
 
-function hasAnyActiveArchiveFilter(
-  values: readonly (string | null)[],
-  counts: readonly number[],
-): boolean {
-  return values.some(Boolean) || counts.some((count) => count > 0);
-}
-
 export function useArchiveRouteCommands({
   t, isFilterOpen, viewMode, activeFilterValues, activeFilterCounts,
   onToggleFilters, onSetViewMode, onClearFilters, onCreateTheory,
 }: ArchiveCommandsInput): void {
-  const hasActiveFilters = hasAnyActiveArchiveFilter(activeFilterValues, activeFilterCounts);
+  const hasActiveFilters = activeFilterValues.some(Boolean) || activeFilterCounts.some((count) => count > 0);
   const commands = useMemo<ContextualCommand[]>(() => {
     const sub = t('nav.archive');
     const items: ContextualCommand[] = [
@@ -44,57 +95,19 @@ export function useArchiveRouteCommands({
         order: 10,
         execute: onToggleFilters,
       },
-      {
-        id: 'ctx-archive-grid',
-        title: t('search.context.viewGrid'),
-        subtitle: sub,
-        aliases: ['grid', 'cards', 'raster', 'kacheln', 'view', 'ansicht'],
-        icon: LayoutGrid,
-        isCurrent: viewMode === 'GRID',
-        order: 11,
-        execute: () => onSetViewMode('GRID'),
-      },
-      {
-        id: 'ctx-archive-list',
-        title: t('search.context.viewList'),
-        subtitle: sub,
-        aliases: ['list', 'liste', 'rows', 'view', 'ansicht'],
-        icon: List,
-        isCurrent: viewMode === 'LIST',
-        order: 12,
-        execute: () => onSetViewMode('LIST'),
-      },
-      {
-        id: 'ctx-archive-compact',
-        title: t('search.context.viewCompact'),
-        subtitle: sub,
-        aliases: ['compact', 'table', 'kompakt', 'tabelle', 'view', 'ansicht'],
-        icon: TableIcon,
-        isCurrent: viewMode === 'COMPACT',
-        order: 13,
-        execute: () => onSetViewMode('COMPACT'),
-      },
+      ...buildViewModeCommands(ARCHIVE_VIEW_SPECS, viewMode, sub, t, onSetViewMode),
       {
         id: 'ctx-archive-new',
         title: t('search.context.newTheory'),
         subtitle: t('nav.editor'),
         aliases: ['new', 'create', 'draft', 'neu', 'erstellen', 'theorie', 'editor', 'lab'],
         icon: PlusCircle,
+        navigates: true,
         order: 15,
         execute: onCreateTheory,
       },
     ];
-    if (hasActiveFilters) {
-      items.push({
-        id: 'ctx-archive-clear',
-        title: t('search.context.clearFilters'),
-        subtitle: sub,
-        aliases: ['clear', 'reset', 'leeren', 'zuruecksetzen', 'filter'],
-        icon: FilterX,
-        order: 14,
-        execute: onClearFilters,
-      });
-    }
+    if (hasActiveFilters) items.push(buildClearFiltersCommand('ctx-archive-clear', sub, 14, t, onClearFilters));
     return items;
   }, [hasActiveFilters, isFilterOpen, onClearFilters, onCreateTheory, onSetViewMode, onToggleFilters, t, viewMode]);
 
@@ -103,10 +116,10 @@ export function useArchiveRouteCommands({
 
 interface TheoryDetailCommandsInput {
   readonly t: TFunction;
-  readonly theoryTitle: string;
+  readonly theoryTitle: string | null;
   readonly isUserCreated: boolean;
-  readonly onDiscuss: () => void;
-  readonly onEdit: () => void;
+  readonly onDiscuss?: () => void;
+  readonly onEdit?: () => void;
   readonly onBack: () => void;
 }
 
@@ -116,31 +129,36 @@ export function useTheoryDetailRouteCommands({
   const commands = useMemo<ContextualCommand[]>(() => {
     const items: ContextualCommand[] = [
       {
-        id: 'ctx-theory-discuss',
-        title: t('search.context.discussTheory'),
-        subtitle: theoryTitle,
-        aliases: ['discuss', 'chat', 'veritas', 'debunk', 'besprechen', 'fragen'],
-        icon: MessageSquare,
-        order: 10,
-        execute: onDiscuss,
-      },
-      {
         id: 'ctx-theory-back',
         title: t('search.context.backToArchive'),
         subtitle: t('nav.archive'),
         aliases: ['back', 'return', 'zurueck', 'archive', 'archiv'],
         icon: ArrowLeft,
+        navigates: true,
         order: 12,
         execute: onBack,
       },
     ];
-    if (isUserCreated) {
+    if (theoryTitle && onDiscuss) {
+      items.unshift({
+        id: 'ctx-theory-discuss',
+        title: t('search.context.discussTheory'),
+        subtitle: theoryTitle,
+        aliases: ['discuss', 'chat', 'veritas', 'debunk', 'besprechen', 'fragen'],
+        icon: MessageSquare,
+        navigates: true,
+        order: 10,
+        execute: onDiscuss,
+      });
+    }
+    if (theoryTitle && isUserCreated && onEdit) {
       items.push({
         id: 'ctx-theory-edit',
         title: t('search.context.editTheory'),
         subtitle: theoryTitle,
         aliases: ['edit', 'bearbeiten', 'editor', 'draft', 'entwurf'],
         icon: Edit3,
+        navigates: true,
         order: 11,
         execute: onEdit,
       });
@@ -163,52 +181,11 @@ interface AuthorLibraryCommandsInput {
 export function useAuthorLibraryRouteCommands({
   t, viewMode, searchTerm, activeCategory, onSetViewMode, onClearFilters,
 }: AuthorLibraryCommandsInput): void {
-  const hasActiveFilters = Boolean(searchTerm.trim()) || activeCategory !== 'ALL';
+  const hasActiveFilters = Boolean(searchTerm) || activeCategory !== 'ALL';
   const commands = useMemo<ContextualCommand[]>(() => {
     const sub = t('nav.authors');
-    const items: ContextualCommand[] = [
-      {
-        id: 'ctx-authors-grid',
-        title: t('search.context.viewGrid'),
-        subtitle: sub,
-        aliases: ['grid', 'cards', 'raster', 'view', 'ansicht', 'authors', 'autoren'],
-        icon: LayoutGrid,
-        isCurrent: viewMode === 'GRID',
-        order: 10,
-        execute: () => onSetViewMode('GRID'),
-      },
-      {
-        id: 'ctx-authors-list',
-        title: t('search.context.viewList'),
-        subtitle: sub,
-        aliases: ['list', 'liste', 'view', 'ansicht', 'authors', 'autoren'],
-        icon: List,
-        isCurrent: viewMode === 'LIST',
-        order: 11,
-        execute: () => onSetViewMode('LIST'),
-      },
-      {
-        id: 'ctx-authors-network',
-        title: t('search.context.viewNetwork'),
-        subtitle: sub,
-        aliases: ['network', 'graph', 'netzwerk', 'verbindungen', 'view', 'ansicht'],
-        icon: Network,
-        isCurrent: viewMode === 'NETWORK',
-        order: 12,
-        execute: () => onSetViewMode('NETWORK'),
-      },
-    ];
-    if (hasActiveFilters) {
-      items.push({
-        id: 'ctx-authors-clear',
-        title: t('search.context.clearFilters'),
-        subtitle: sub,
-        aliases: ['clear', 'reset', 'leeren', 'zuruecksetzen', 'filter'],
-        icon: FilterX,
-        order: 13,
-        execute: onClearFilters,
-      });
-    }
+    const items = buildViewModeCommands(AUTHOR_VIEW_SPECS, viewMode, sub, t, onSetViewMode);
+    if (hasActiveFilters) items.push(buildClearFiltersCommand('ctx-authors-clear', sub, 13, t, onClearFilters));
     return items;
   }, [hasActiveFilters, onClearFilters, onSetViewMode, t, viewMode]);
 
@@ -227,42 +204,11 @@ interface MediaCultureCommandsInput {
 export function useMediaCultureRouteCommands({
   t, viewMode, activeFilterSelections, searchTerm, onSetViewMode, onClearFilters,
 }: MediaCultureCommandsInput): void {
-  const hasActiveFilters = Boolean(searchTerm.trim()) || activeFilterSelections.some((value) => value !== 'ALL');
+  const hasActiveFilters = Boolean(searchTerm) || activeFilterSelections.some((value) => value !== 'ALL');
   const commands = useMemo<ContextualCommand[]>(() => {
     const sub = t('nav.media');
-    const items: ContextualCommand[] = [
-      {
-        id: 'ctx-media-grid',
-        title: t('search.context.viewGrid'),
-        subtitle: sub,
-        aliases: ['grid', 'cards', 'raster', 'view', 'ansicht', 'media', 'medien'],
-        icon: LayoutGrid,
-        isCurrent: viewMode === 'GRID',
-        order: 10,
-        execute: () => onSetViewMode('GRID'),
-      },
-      {
-        id: 'ctx-media-analytics',
-        title: t('search.context.viewAnalytics'),
-        subtitle: sub,
-        aliases: ['analytics', 'charts', 'statistik', 'diagramme', 'view', 'ansicht'],
-        icon: BarChart2,
-        isCurrent: viewMode === 'ANALYTICS',
-        order: 11,
-        execute: () => onSetViewMode('ANALYTICS'),
-      },
-    ];
-    if (hasActiveFilters) {
-      items.push({
-        id: 'ctx-media-clear',
-        title: t('search.context.clearFilters'),
-        subtitle: sub,
-        aliases: ['clear', 'reset', 'leeren', 'zuruecksetzen', 'filter'],
-        icon: FilterX,
-        order: 12,
-        execute: onClearFilters,
-      });
-    }
+    const items = buildViewModeCommands(MEDIA_VIEW_SPECS, viewMode, sub, t, onSetViewMode);
+    if (hasActiveFilters) items.push(buildClearFiltersCommand('ctx-media-clear', sub, 12, t, onClearFilters));
     return items;
   }, [hasActiveFilters, onClearFilters, onSetViewMode, t, viewMode]);
 
@@ -287,6 +233,7 @@ export function useMediaDetailRouteCommands({
         subtitle: t('nav.media'),
         aliases: ['back', 'return', 'zurueck', 'media', 'medien'],
         icon: ArrowLeft,
+        navigates: true,
         order: 11,
         execute: onBack,
       },

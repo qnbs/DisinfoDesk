@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Licenses } from '@/components/settings/sections/Licenses';
+import rootLicense from '../../../../LICENSE?raw';
+import rootNotice from '../../../../NOTICE?raw';
+import publicLicense from '../../public/licenses/LICENSE-APACHE-2.0.txt?raw';
+import publicNotice from '../../public/licenses/NOTICE.txt?raw';
 import rust from '../../licenses-desktop/THIRD-PARTY-RUST.txt?raw';
 import workbox from '../../public/licenses/workbox-MIT.txt?raw';
 
@@ -10,13 +14,15 @@ afterEach(() => {
 });
 
 describe('Licenses', () => {
-  it('shows a license file of the app itself', async () => {
-    const fetched = vi.fn().mockResolvedValue({ ok: true, text: async () => 'MIT License text' });
+  it('shows the project Apache-2.0 license and NOTICE alongside third-party notices', async () => {
+    const fetched = vi.fn().mockResolvedValue({ ok: true, text: async () => 'Apache License Version 2.0' });
     vi.stubGlobal('fetch', fetched);
     render(<Licenses />);
-    fireEvent.click(screen.getByRole('button', { name: 'THIRD-PARTY-JAVASCRIPT.txt' }));
-    expect(await screen.findByText('MIT License text')).toBeTruthy();
-    expect(fetched.mock.calls[0][0]).toMatch(/^\/.*licenses\/THIRD-PARTY-JAVASCRIPT\.txt$/);
+    fireEvent.click(screen.getByRole('button', { name: 'LICENSE-APACHE-2.0.txt' }));
+    expect(await screen.findByText('Apache License Version 2.0')).toBeTruthy();
+    expect(fetched.mock.calls[0][0]).toMatch(/^\/.*licenses\/LICENSE-APACHE-2\.0\.txt$/);
+    expect(screen.getByRole('button', { name: 'NOTICE.txt' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'THIRD-PARTY-JAVASCRIPT.txt' })).toBeTruthy();
   });
 
   it('announces loading and ignores an answer that arrives too late', async () => {
@@ -41,6 +47,15 @@ describe('Licenses', () => {
     render(<Licenses />);
     fireEvent.click(screen.getByRole('button', { name: 'workbox-MIT.txt' }));
     expect(await screen.findByText(/geladen werden|could not be loaded/)).toBeTruthy();
+  });
+
+  it('keeps the bundled Apache-2.0 LICENSE and NOTICE identical to the repository root', () => {
+    expect(publicLicense).toBe(rootLicense);
+    expect(rootLicense).toContain('Apache License');
+    expect(rootLicense).toContain('Version 2.0, January 2004');
+    expect(publicNotice).toBe(rootNotice);
+    expect(rootNotice).toContain('Copyright 2025-2026 qnbs');
+    expect(rootNotice).toContain('Natural Earth');
   });
 
   it('ships notices without strong copyleft licenses', () => {

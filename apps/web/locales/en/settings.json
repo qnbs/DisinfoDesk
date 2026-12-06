@@ -1,7 +1,7 @@
 {
   "licenses": {
     "title": "Open-source licenses",
-    "intro": "DisinfoDesk contains the work of others. These are the license texts of all libraries and fonts that are part of it.",
+    "intro": "DisinfoDesk is licensed under Apache-2.0 (see LICENSE and NOTICE) and includes third-party libraries and SIL OFL fonts under their own licenses.",
     "unavailable": "The file could not be loaded."
   },
   "title": "System Configuration",

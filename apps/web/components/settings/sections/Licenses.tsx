@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/** JavaScript notices are written by the build itself; only the desktop app contains Rust code. */
+/** Project license and notices plus build-generated JavaScript notices; desktop builds also include Rust notices. */
 const FILES = [
+  'LICENSE-APACHE-2.0.txt', 'NOTICE.txt',
   'THIRD-PARTY-JAVASCRIPT.txt', 'workbox-MIT.txt', 'inter-OFL.txt', 'space-grotesk-OFL.txt', 'fira-code-OFL.txt',
   ...(import.meta.env.MODE === 'desktop' ? ['THIRD-PARTY-RUST.txt'] : []),
 ];

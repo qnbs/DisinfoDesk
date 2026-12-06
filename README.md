@@ -26,7 +26,7 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/e2e.yml/badge.svg?event=pull_request" alt="Latest pull request E2E"></a>
   <a href="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/qnbs/DisinfoDesk/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="Main-branch CodeQL"></a>
   <a href="https://app.codecov.io/gh/qnbs/DisinfoDesk"><img src="https://codecov.io/gh/qnbs/DisinfoDesk/branch/main/graph/badge.svg" alt="Coverage (Codecov)"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=06b6d4&style=flat-square" alt="MIT licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/qnbs/DisinfoDesk?color=06b6d4&style=flat-square" alt="Apache-2.0 license"></a>
 </p>
 </div>
 
@@ -441,6 +441,10 @@ the [contributor workflow](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUC
 When citing DisinfoDesk, include the project name, the release tag or exact commit you used and its URL.
 Cite original sources separately for factual claims. [Software citation metadata](CITATION.cff)
 
-The code is licensed under [MIT](LICENSE). Globe land data is public domain from
-[Natural Earth](https://www.naturalearthdata.com/). Bundled fonts use the SIL Open Font License.
-Find the included notices in **Settings → System Diagnostic → Open-source licenses**.
+The project source code is licensed under the [Apache License, Version 2.0](LICENSE) (see [NOTICE](NOTICE) for copyright
+and attribution notices; earlier releases through v2.1.0 remain available under their original MIT grant). Redistribution
+under Apache-2.0 requires preserving the license and `NOTICE` file and does not grant trademark rights. Third-party
+JavaScript and Rust dependencies remain under their own licenses. Globe land data is public domain from
+[Natural Earth](https://www.naturalearthdata.com/). Bundled fonts use the SIL Open Font License 1.1. Container images
+build on `nginx:1.30.8-alpine`, and externally cited sources remain the property of their respective rights holders.
+Find the included license and notice texts in **Settings → System Diagnostic → Open-source licenses**.

@@ -8,4 +8,4 @@ authors:
   - name: "DisinfoDesk contributors"
 repository-code: "https://github.com/qnbs/DisinfoDesk"
 url: "https://qnbs.github.io/DisinfoDesk/"
-license: MIT
+license: Apache-2.0

@@ -1,0 +1,28 @@
+DisinfoDesk
+Copyright 2025-2026 qnbs
+https://github.com/qnbs/DisinfoDesk
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Historical license grant notice:
+Earlier commits and releases of DisinfoDesk (including v2.1.0 and earlier)
+were distributed under the MIT License. Those prior license grants remain
+effective for those historical versions.
+
+Third-party software, fonts, data, container base, and cited sources:
+- Bundled JavaScript, service-worker, and (for desktop builds) Rust
+  dependencies remain under their respective open-source licenses. See
+  THIRD-PARTY-JAVASCRIPT.txt, workbox-MIT.txt, and THIRD-PARTY-RUST.txt.
+- Bundled variable fonts (Inter, Space Grotesk, Fira Code) are licensed
+  under the SIL Open Font License, Version 1.1 (see inter-OFL.txt,
+  space-grotesk-OFL.txt, and fira-code-OFL.txt) and are not licensed
+  under the Apache License, Version 2.0.
+- Earth globe land coordinates in apps/web/components/dashboard/worldDots.ts
+  are derived from Natural Earth 1:110m land data (public domain,
+  https://www.naturalearthdata.com/about/terms-of-use/).
+- Container images built from Dockerfile are based on nginx:1.30.8-alpine
+  (nginx BSD-2-Clause and Alpine Linux base packages under their respective
+  licenses).
+- External sources, publications, institutions, media titles, and links
+  cited in the educational catalog remain the property and responsibility
+  of their respective authors and rights holders.

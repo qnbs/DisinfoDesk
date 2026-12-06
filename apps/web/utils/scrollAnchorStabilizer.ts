@@ -104,6 +104,17 @@ function computeAdjustedScrollTop(
   return Math.abs(container.scrollTop - nextTop) > tolerancePx ? nextTop : null;
 }
 
+function isExpectedOrAnchoredScroll(
+  container: HTMLElement,
+  target: ScrollAnchorTarget,
+  expectedScrollTop: number,
+  tolerancePx: number,
+): boolean {
+  if (Math.abs(container.scrollTop - expectedScrollTop) <= tolerancePx) return true;
+  const alignedTop = computeAnchorScrollTop(container, target);
+  return Math.abs(container.scrollTop - alignedTop) <= tolerancePx;
+}
+
 export function startAnchorStabilization({
   container,
   target,
@@ -123,9 +134,9 @@ export function startAnchorStabilization({
     if (!findNavigationAnchor(container, target.anchorId)) return stop();
     const nextTop = computeAdjustedScrollTop(container, target, tolerancePx);
     if (nextTop === null) return;
-    expectedScrollTop = nextTop;
     container.scrollTop = nextTop;
-    onAdjust?.(nextTop);
+    expectedScrollTop = container.scrollTop;
+    onAdjust?.(expectedScrollTop);
   };
 
   const scheduleReconcile = () => {
@@ -138,7 +149,11 @@ export function startAnchorStabilization({
   };
 
   const onScroll = () => {
-    if (Math.abs(container.scrollTop - expectedScrollTop) > tolerancePx) stop();
+    if (isExpectedOrAnchoredScroll(container, target, expectedScrollTop, tolerancePx)) {
+      expectedScrollTop = container.scrollTop;
+      return;
+    }
+    stop();
   };
 
   const observer = observeLayoutTargets(container, scheduleReconcile);

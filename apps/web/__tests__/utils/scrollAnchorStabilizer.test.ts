@@ -152,4 +152,52 @@ describe('scrollAnchorStabilizer (#471)', () => {
       fallbackScrollTop: 325,
     })).toBe(325);
   });
+
+  it('continues stabilizing after clamped scrollTop and browser-initiated native scroll anchoring, but stops on manual scroll away from anchor', () => {
+    const { container, anchor, setAnchorTop } = createFixture(500);
+    let currentScroll = 400;
+    let maxScroll = 450;
+    Object.defineProperty(container, 'scrollTop', {
+      configurable: true,
+      get: () => currentScroll,
+      set: (value: number) => {
+        currentScroll = Math.min(value, maxScroll);
+      },
+    });
+    const onAdjust = vi.fn();
+
+    const stop = startAnchorStabilization({
+      container,
+      target: { anchorId: 'card-7', anchorOffset: 100, fallbackScrollTop: 400 },
+      onAdjust,
+    });
+
+    // 1. Clamped correction: requested 580, browser clamps to 450 -> scroll event must NOT stop stabilization
+    setAnchorTop(680);
+    anchor.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(32);
+    expect(container.scrollTop).toBe(450);
+    container.dispatchEvent(new Event('scroll'));
+
+    // 2. Native scroll anchoring keeps anchor aligned when content expands further
+    maxScroll = 900;
+    setAnchorTop(760);
+    container.scrollTop = 660;
+    container.dispatchEvent(new Event('scroll'));
+
+    // 3. Subsequent reflow still adjusts cleanly because stabilization remained active
+    setAnchorTop(820);
+    anchor.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(32);
+    expect(container.scrollTop).toBe(720);
+
+    // 4. Manual scroll away from anchor immediately stops stabilization
+    container.scrollTop = 120;
+    container.dispatchEvent(new Event('scroll'));
+    setAnchorTop(940);
+    anchor.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(32);
+    expect(container.scrollTop).toBe(120);
+    stop();
+  });
 });

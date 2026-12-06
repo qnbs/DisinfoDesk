@@ -293,13 +293,15 @@ test('Archive keeps the restored anchor locked across post-mount layout reflow a
   await anchorEl.locator('a').first().click();
   await expect(page).toHaveURL(/#\/archive\/[^/]+$/);
 
+  // Control timers deterministically so runner latency cannot expire the 1200ms stabilization window
+  await page.clock.install();
   await page.getByRole('button', { name: /back|zurück/i }).click();
   await expect(page).toHaveURL(/#\/archive$/);
 
   const restoredAnchor = page.locator(`#main-content [data-navigation-anchor="${anchorId}"]`);
   await expect(restoredAnchor).toBeVisible();
 
-  // Simulate async content expansion (+160px) above the grid within the settling window
+  // Simulate async content expansion (+160px) above the grid within the controlled settling window
   await page.evaluate(() => {
     const container = document.getElementById('route-scroll-container');
     const firstChild = container?.firstElementChild;
@@ -309,10 +311,12 @@ test('Archive keeps the restored anchor locked across post-mount layout reflow a
     spacer.style.height = '160px';
     firstChild.prepend(spacer);
   });
-  await page.waitForTimeout(120);
+  await page.clock.runFor(64);
 
-  const afterReflowTop = await restoredAnchor.evaluate((el) => el.getBoundingClientRect().top);
-  expect(Math.abs(afterReflowTop - beforeTop)).toBeLessThanOrEqual(6);
+  await expect.poll(async () => {
+    const afterReflowTop = await restoredAnchor.evaluate((el) => el.getBoundingClientRect().top);
+    return Math.abs(afterReflowTop - beforeTop);
+  }).toBeLessThanOrEqual(6);
 
   // User wheel scroll immediately cancels stabilization so subsequent reflow does not snap back
   await page.locator('#route-scroll-container').dispatchEvent('wheel');
@@ -324,7 +328,7 @@ test('Archive keeps the restored anchor locked across post-mount layout reflow a
     const spacer = document.getElementById('e2e-reflow-spacer');
     if (spacer) spacer.style.height = '320px';
   });
-  await page.waitForTimeout(120);
+  await page.clock.runFor(64);
 
   const finalScrollTop = await page.locator('#route-scroll-container').evaluate((el) => el.scrollTop);
   expect(finalScrollTop).toBe(userScrollTop);

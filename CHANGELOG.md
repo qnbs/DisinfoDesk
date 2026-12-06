@@ -18,6 +18,7 @@ packages were checked. Entries describe what a change does for users; purely int
 ### Changed
 
 - Generator replaces its legacy everyday-object subjects and offline specimens with twelve curated fictional research premises across six domains, expands the narrative archetypes from four to eight while preserving the existing four, separates parameter framing from rule-based text cues in the Rhetorical Mechanics Breakdown with verified media-literacy references, and preserves read compatibility for previously saved Vault satire records (#484).
+- Command Palette (`Ctrl+K` / `Cmd+K`, sidebar trigger, and mobile search button) now covers all 15 application routes with bilingual DE/EN alias ranking, adds Dark/Light/System appearance and reduced-motion workspace commands, persists bounded local recent command IDs (never query text), enforces WAI-ARIA combobox/listbox semantics with focus restoration and IME/modal guards, removes the legacy hardcoded `v2.7` footer string in favor of the live app version, and eliminates modal background bleed-through across Dark and Light themes (#474).
 
 ### Fixed
 

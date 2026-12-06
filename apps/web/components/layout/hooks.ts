@@ -37,20 +37,34 @@ export function useInstallPrompt(): (() => void) | null {
   };
 }
 
-/** Ctrl+K, or Cmd+K on a Mac. */
-const isSearchShortcut = ({ key, ctrlKey, metaKey }: KeyboardEvent): boolean => key === 'k' && [ctrlKey, metaKey].includes(true);
+/** Ctrl+K, or Cmd+K on a Mac; case-insensitive for Caps Lock and ignores IME composition. */
+const isSearchShortcut = (event: KeyboardEvent): boolean => (
+  !event.isComposing
+  && !event.altKey
+  && event.key.toLowerCase() === 'k'
+  && (event.ctrlKey || event.metaKey)
+);
 
-export function useSearchShortcut(open: () => void): void {
+function hasBlockingModal(target: EventTarget | null): boolean {
+  if (target instanceof Element && target.closest('dialog[open]')) return true;
+  if (typeof document === 'undefined') return false;
+  if (document.querySelector('dialog[open]')) return true;
+  return Boolean(
+    document.querySelector('[role="dialog"][aria-modal="true"]:not([data-omnisearch-dialog="true"]):not(#mobile-nav-sheet)'),
+  );
+}
+
+export function useSearchShortcut(onTrigger: () => void): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isSearchShortcut(event)) return;
+      if (hasBlockingModal(event.target)) return;
       event.preventDefault();
-      if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
-      open();
+      onTrigger();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+  }, [onTrigger]);
 }
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 768px)';

@@ -91,6 +91,17 @@
         "content": [
           { "subtitle": "IndexedDB Abstraction", "text": "The dbService acts as an asynchronous wrapper around the browser database. Enables storage of blobs and large text payloads.", "codeSnippet": "await dbService.put(\"analyses\", { id, data, timestamp });" }
         ]
+      },
+      {
+        "id": "SHORTCUTS",
+        "title": "Command Palette & Shortcuts",
+        "content": [
+          {
+            "subtitle": "Global Trigger",
+            "text": "Press Ctrl+K (or Cmd+K on macOS), click the Command Palette bar in the sidebar, or tap the terminal/search trigger in the page header to open quick navigation and offline catalog search.",
+            "details": ["Ctrl+K / Cmd+K: Toggle Command Palette", "Type / or >: Filter workspace actions", "Arrow Up/Down, Home/End, Enter, Escape: Keyboard navigation"]
+          }
+        ]
       }
     ]
   }

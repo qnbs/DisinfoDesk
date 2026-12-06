@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, GlobeLock, type LucideIcon } from 'lucide-react';
+import { Download, GlobeLock, Search, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
@@ -7,6 +7,11 @@ import { cn } from '../ui/Common';
 import { ICON_FLOURISH, NAV_EMOJI, NAV_GROUPS } from './navigation';
 
 const LINK = 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan';
+
+function isMacPlatform(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
+}
 
 /** The mark of the app: the globe behind its lock, in a tile that lights up when pointed at. */
 const Brand: React.FC = () => (
@@ -68,10 +73,14 @@ interface SidebarProps {
   readonly onNavigate: () => void;
   /** Only while the browser offers to install the app. */
   readonly onInstall: (() => void) | null;
+  /** Opens the app-wide Command Palette (#474). */
+  readonly onSearch?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall, onSearch }) => {
   const { t } = useTranslation();
+  const shortcutLabel = isMacPlatform() ? '⌘ K' : t('search.hints.shortcutLabel');
+
   return (
     <nav
       id="nav-sidebar"
@@ -80,6 +89,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall }) => {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-accent-cyan/25 to-transparent" />
       <Brand />
+      {onSearch && (
+        <div className="px-3 pb-2">
+          <button
+            type="button"
+            onClick={onSearch}
+            aria-label={t('common.openSearch')}
+            aria-keyshortcuts="Control+K Meta+K"
+            className="group flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/75 px-3 py-2 text-left font-mono text-xs text-slate-300 outline-none transition-all hover:border-accent-cyan/45 hover:bg-slate-900 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-accent-cyan" />
+              <span className="truncate">{t('search.hints.quickSearch')}</span>
+            </span>
+            <kbd className="shrink-0 rounded border border-slate-700 bg-slate-950/90 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+              {shortcutLabel}
+            </kbd>
+          </button>
+        </div>
+      )}
       <div className="flex-1 space-y-6 overflow-y-auto p-3 md:pt-2">
         {NAV_GROUPS.map(({ id, pages }) => (
           <div key={id} role="group" aria-labelledby={`nav-${id}`} className="space-y-0.5">

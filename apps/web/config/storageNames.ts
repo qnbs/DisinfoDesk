@@ -7,6 +7,7 @@ export const STORAGE_PREFIX = 'disinfodesk:';
 export const LAST_SEEN_VERSION_KEY = `${STORAGE_PREFIX}last-seen-version`;
 export const LIFETIME_COST_KEY = `${STORAGE_PREFIX}cost-lifetime`;
 export const SESSION_COST_KEY = `${STORAGE_PREFIX}cost-session`;
+export const RECENT_COMMANDS_KEY = `${STORAGE_PREFIX}recent-commands`;
 
 export const IMAGE_CACHE = 'disinfodesk-images';
 

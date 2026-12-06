@@ -2,7 +2,8 @@ DisinfoDesk
 Copyright 2025-2026 qnbs
 https://github.com/qnbs/DisinfoDesk
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This product is licensed under the Apache License, Version 2.0 (see LICENSE
+in the repository or LICENSE-APACHE-2.0.txt in distributed builds).
 
 Historical license grant notice:
 Earlier commits and releases of DisinfoDesk (including v2.1.0 and earlier)
@@ -12,11 +13,16 @@ effective for those historical versions.
 Third-party software, fonts, data, container base, and cited sources:
 - Bundled JavaScript, service-worker, and (for desktop builds) Rust
   dependencies remain under their respective open-source licenses. See
-  THIRD-PARTY-JAVASCRIPT.txt, workbox-MIT.txt, and THIRD-PARTY-RUST.txt.
+  THIRD-PARTY-JAVASCRIPT.txt (generated at build time in distributed builds),
+  apps/web/public/licenses/workbox-MIT.txt, and (desktop builds only)
+  apps/web/licenses-desktop/THIRD-PARTY-RUST.txt.
 - Bundled variable fonts (Inter, Space Grotesk, Fira Code) are licensed
-  under the SIL Open Font License, Version 1.1 (see inter-OFL.txt,
-  space-grotesk-OFL.txt, and fira-code-OFL.txt) and are not licensed
-  under the Apache License, Version 2.0.
+  under the SIL Open Font License, Version 1.1 (see
+  apps/web/public/licenses/inter-OFL.txt,
+  apps/web/public/licenses/space-grotesk-OFL.txt, and
+  apps/web/public/licenses/fira-code-OFL.txt; also readable in-app under
+  Settings -> System Diagnostic -> Open-source licenses) and are not
+  licensed under the Apache License, Version 2.0.
 - Earth globe land coordinates in apps/web/components/dashboard/worldDots.ts
   are derived from Natural Earth 1:110m land data (public domain,
   https://www.naturalearthdata.com/about/terms-of-use/).

@@ -47,7 +47,7 @@
     "check:bundle": "node scripts/ci/check-bundle.mjs",
     "check:offline": "node scripts/ci/check-offline.mjs",
     "licenses:rust": "node scripts/licenses/rust-notices.mjs",
-    "graphify:update": "graphify update .",
+    "graphify:update": "node scripts/graphify-update.mjs",
     "locales:extract": "node scripts/extract-locales.mjs"
   },
   "dependencies": {

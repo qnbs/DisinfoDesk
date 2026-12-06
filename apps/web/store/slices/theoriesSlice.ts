@@ -51,6 +51,19 @@ export const theoriesSlice = createSlice({
     },
     setTag: (state, action: PayloadAction<string | null>) => { state.filterTag = action.payload; },
     setSort: (state, action: PayloadAction<SortOption>) => { state.sortOption = action.payload; },
+    restoreFilterState: (state, action: PayloadAction<{
+      filterSearch: string;
+      filterCategories: string[];
+      filterDanger: string[];
+      filterTag: string | null;
+      sortOption: SortOption;
+    }>) => {
+      state.filterSearch = action.payload.filterSearch;
+      state.filterCategories = action.payload.filterCategories;
+      state.filterDanger = action.payload.filterDanger;
+      state.filterTag = action.payload.filterTag;
+      state.sortOption = action.payload.sortOption;
+    },
     toggleFavorite: (state, action: PayloadAction<string>) => {
       const id = action.payload;
       if (state.favorites.includes(id)) state.favorites = state.favorites.filter(f => f !== id);
@@ -95,7 +108,7 @@ export const theoriesSlice = createSlice({
 });
 
 export const { 
-    setSearch, toggleCategory, toggleDanger, setTag, setSort, toggleFavorite, resetFilters,
+    setSearch, toggleCategory, toggleDanger, setTag, setSort, restoreFilterState, toggleFavorite, resetFilters,
     addTheory, updateTheory, deleteTheory, syncStaticData 
 } = theoriesSlice.actions;
 

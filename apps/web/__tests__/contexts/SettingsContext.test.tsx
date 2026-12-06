@@ -11,8 +11,10 @@ import { APPEARANCE_PREFERENCE_KEY } from '@/utils/appearance';
 
 const persistor = vi.hoisted(() => ({ pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) }));
 const safeStorage = vi.hoisted(() => ({ writeItem: vi.fn(), removeItem: vi.fn() }));
+const collectionSnapshots = vi.hoisted(() => ({ clear: vi.fn() }));
 vi.mock('@/store/store', () => ({ persistor }));
 vi.mock('@/services/localData', () => ({ deleteAllData: vi.fn() }));
+vi.mock('@/hooks/useCollectionRestoration', () => ({ clearCollectionSnapshots: collectionSnapshots.clear }));
 const db = vi.hoisted(() => ({ onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(), waitForRootSettingsWrite: vi.fn() }));
 vi.mock('@/services/dbService', () => ({ dbService: db }));
 vi.mock('@/utils/safeStorage', () => safeStorage);
@@ -69,6 +71,7 @@ it('reloads without writing anything back when another tab has deleted everythin
   const [[clearedElsewhere]] = db.onClearedElsewhere.mock.calls;
   clearedElsewhere();
   expect(persistor.pause).toHaveBeenCalledOnce();
+  expect(collectionSnapshots.clear).toHaveBeenCalledOnce();
   expect(reload).toHaveBeenCalledOnce();
 });
 
@@ -81,6 +84,7 @@ describe('clearData', () => {
     expect(persistor.pause.mock.invocationCallOrder[0]).toBeLessThan(deletion.mock.invocationCallOrder[0]);
     expect(persistor.flush.mock.invocationCallOrder[0]).toBeLessThan(deletion.mock.invocationCallOrder[0]);
     expect(safeStorage.removeItem).toHaveBeenCalledWith(APPEARANCE_PREFERENCE_KEY);
+    expect(collectionSnapshots.clear).toHaveBeenCalledOnce();
     expect(reload).toHaveBeenCalledOnce();
     expect(persistor.persist).not.toHaveBeenCalled();
   });

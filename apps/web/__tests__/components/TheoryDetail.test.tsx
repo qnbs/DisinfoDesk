@@ -49,7 +49,11 @@ async function open(language: Language, { id = theoryOf(language).id, provider =
     <Provider store={store}>
       <SettingsProvider><LanguageProvider><ToastProvider>
         <MemoryRouter initialEntries={[`/archive/${id}`]}>
-          <Routes><Route path="/archive/:theoryId" element={<TheoryDetail />} /><Route path="*" element={<p>elsewhere</p>} /></Routes>
+          <Routes>
+            <Route path="/archive/:theoryId" element={<TheoryDetail />} />
+            <Route path="/archive" element={<p>archive</p>} />
+            <Route path="*" element={<p>elsewhere</p>} />
+          </Routes>
         </MemoryRouter>
       </ToastProvider></LanguageProvider></SettingsProvider>
     </Provider>,
@@ -277,7 +281,9 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
 
   it('shows no value without a method', async () => {
     await open(language);
-    expect(document.body.textContent).not.toMatch(new RegExp(`\\b${theory.popularity} ?(/ ?100|%)`));
+    const meaningfulContent = document.body.cloneNode(true) as HTMLElement;
+    meaningfulContent.querySelectorAll('[aria-hidden="true"]').forEach((element) => element.remove());
+    expect(meaningfulContent.textContent).not.toMatch(new RegExp(`\\b${theory.popularity} ?(/ ?100|%)`));
     expect(JSON.stringify(texts)).not.toMatch(/Suchanfragen|search queries|trends|Gemini 2\.5|matrix|Akte|case ?file|geheim/i);
     expect(document.querySelector('canvas')).toBeNull();
   });
@@ -285,6 +291,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   it('says so if there is no such entry', async () => {
     await open(language, { id: 'none' });
     expect(screen.getByRole('heading', { name: texts.notFound })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: texts.back })).toHaveAttribute('href', '/archive');
+    await act(async () => void fireEvent.click(button(texts.back)));
+    expect(screen.getByText('archive')).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
@@ -14,13 +14,24 @@ import { TheoryImage } from './TheoryImage';
 import { TheoryReferences } from './theory/TheoryReferences';
 import { Button, PageFrame, PageHeader } from './ui/Common';
 import { useAskInChat } from './useAskInChat';
+import { getCollectionReturnLocation } from '@/hooks/useCollectionRestoration';
 
 const BackLink: React.FC = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const returnLocation = getCollectionReturnLocation(location.state);
+  const onBack = () => {
+    if (returnLocation?.route === 'archive') {
+      navigate(returnLocation.identity, { replace: true, state: location.state });
+    } else {
+      navigate('/archive', { replace: true });
+    }
+  };
   return (
-    <Link to="/archive" className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white">
+    <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white">
       <ArrowLeft size={16} aria-hidden="true" /> {t('detail.back')}
-    </Link>
+    </button>
   );
 };
 
@@ -40,6 +51,7 @@ const Summary: React.FC<{ theory: Theory }> = ({ theory: { shortDescription, tag
 
 const Related: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
+  const location = useLocation();
   const related = resolveLinkedTheories(theory, useAppSelector(selectAllTheories));
   if (related.length === 0) return null;
   return (
@@ -47,7 +59,7 @@ const Related: React.FC<{ theory: Theory }> = ({ theory }) => {
       <h2 id="related" className="mb-3 text-lg font-semibold text-white">{t('detail.related')}</h2>
       <ul className="space-y-2">
         {related.map(({ id, title }) => (
-          <li key={id}><Link to={`/archive/${id}`} className="text-slate-200 hover:text-accent-cyan">{title}</Link></li>
+        <li key={id}><Link to={`/archive/${id}`} state={location.state} className="text-slate-200 hover:text-accent-cyan">{title}</Link></li>
         ))}
       </ul>
     </section>

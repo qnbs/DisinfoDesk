@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { TFunction } from 'i18next';
 import type { SystemLog } from '@/types';
 import type { ToastContextType } from '@/contexts/toastContextTypes';
+import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
 import { deleteAllData } from '@/services/localData';
 import { persistor } from '@/store/store';
 import { APPEARANCE_PREFERENCE_KEY } from '@/utils/appearance';
@@ -24,6 +25,7 @@ async function clearStoredData({ clearing, addLog, showToast, t }: ClearDataOpti
   try {
     await persistor.flush();
     const remaining = await deleteAllData();
+    clearCollectionSnapshots();
     removeItem(APPEARANCE_PREFERENCE_KEY);
     if (remaining.length > 0) {
       const parts = remaining.map((part) => t(`settings.wipe.parts.${part}`)).join(', ');

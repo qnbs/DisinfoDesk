@@ -1,6 +1,6 @@
 
 import React, {
-  useState, useMemo, useCallback, createContext, useContext, useEffect, lazy
+  useState, useMemo, useCallback, createContext, useContext, lazy
 } from 'react';
 import { ChartSuspense } from './charts/ChartSuspense';
 
@@ -23,6 +23,7 @@ import {
 } from './ui/Common';
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
+import { useMediaCollectionViewState, useMediaVisibleCountReset } from '@/hooks/useCollectionViewState';
 
 // --- 1. Logic Hook ---
 
@@ -30,31 +31,40 @@ const useMediaCultureLogic = () => {
     const { language } = useLanguage();
   const { t } = useTranslation();
     const navigate = useNavigate();
-    const [viewMode, setViewMode] = useState<'GRID' | 'ANALYTICS'>('GRID');
-    const [filter, setFilter] = useState<MediaType | 'ALL'>('ALL');
-    const [verdictFilter, setVerdictFilter] = useState<NonNullable<MediaItem['factCheckVerdict']> | 'ALL'>('ALL');
-    const [authorFilter, setAuthorFilter] = useState<string>('ALL');
-    const [theoryTagFilter, setTheoryTagFilter] = useState<string>('ALL');
-    const [searchTerm, setSearchTerm] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
     const [importedMedia, setImportedMedia] = useState<MediaItem[]>([]);
-    
-    // Pagination
-    const [visibleCount, setVisibleCount] = useState(12);
-
-    // Debounce Effect
-    useEffect(() => {
-        const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300);
-        return () => clearTimeout(timer);
-    }, [searchTerm]);
-
-    // Reset pagination on filter change
-    useEffect(() => {
-        const timer = window.setTimeout(() => setVisibleCount(12), 0);
-        return () => window.clearTimeout(timer);
-    }, [filter, verdictFilter, authorFilter, theoryTagFilter, debouncedSearch]);
-
     const allMedia = useMemo(() => [...MEDIA_ITEMS, ...importedMedia], [importedMedia]);
+
+    const {
+        viewMode,
+        setViewMode,
+        filter,
+        setFilter,
+        verdictFilter,
+        setVerdictFilter,
+        authorFilter,
+        setAuthorFilter,
+        theoryTagFilter,
+        setTheoryTagFilter,
+        searchTerm,
+        setSearchTerm,
+        debouncedSearch,
+        visibleCount,
+        setVisibleCount,
+        entryToken,
+        restoredState,
+        collection,
+    } = useMediaCollectionViewState(allMedia.length);
+
+    useMediaVisibleCountReset({
+        filter,
+        verdictFilter,
+        authorFilter,
+        theoryTagFilter,
+        searchTerm,
+        setVisibleCount,
+        entryToken,
+        restoredState,
+    });
 
     const allTheoryTags = useMemo(() => {
         const tagSet = new Set<string>();
@@ -114,7 +124,7 @@ const useMediaCultureLogic = () => {
         setAuthorFilter('ALL');
         setTheoryTagFilter('ALL');
         setSearchTerm('');
-    }, []);
+    }, [setAuthorFilter, setFilter, setSearchTerm, setTheoryTagFilter, setVerdictFilter]);
 
     const handleDropImport = useCallback(async (file: File) => {
         try {
@@ -156,7 +166,10 @@ const useMediaCultureLogic = () => {
     ];
 
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
-    const onNavigateToDetail = (id: string) => navigate(`/media/${id}`);
+    const onNavigateToDetail = (id: string) => {
+        collection.capture();
+        navigate(`/media/${id}`, { state: collection.returnState });
+    };
 
     return {
         t,
@@ -249,9 +262,13 @@ const SpotlightHero: React.FC = () => {
     if (!spotlightItem) return null;
 
     return (
-        <article className="appearance-dark-island relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in">
+        <article
+            data-navigation-anchor={`spotlight:${spotlightItem.id}`}
+            className="appearance-dark-island relative w-full h-[350px] md:h-[400px] rounded-2xl overflow-hidden mb-12 group border border-slate-800 shadow-2xl animate-fade-in"
+        >
             <button
                 type="button"
+                data-navigation-focus-key={`media-spotlight:${spotlightItem.id}`}
                 onClick={() => onNavigateToDetail(spotlightItem.id)}
                 className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
             >
@@ -291,9 +308,13 @@ const SpotlightHero: React.FC = () => {
 const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => void, onOpen: () => void }> = React.memo(({ item, onTagClick, onOpen }) => {
     const { language, t } = useMediaCulture();
     return (
-        <article className="group relative h-[380px] rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden flex flex-col">
+        <article
+            data-navigation-anchor={item.id}
+            className="group relative h-[380px] rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl overflow-hidden flex flex-col"
+        >
             <button
                 type="button"
+                data-navigation-focus-key={`media:${item.id}`}
                 onClick={onOpen}
                 className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
             >

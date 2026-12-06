@@ -7,6 +7,9 @@ describe('getCollectionReturnLocation', () => {
     ['archive', '/archive/?view=list'],
     ['authors', '/authors/'],
     ['authors', '/authors/?category=history'],
+    ['media', '/media'],
+    ['media', '/media/'],
+    ['media', '/media/?type=movie'],
   ] as const)('accepts the %s collection identity %s', (route, identity) => {
     expect(getCollectionReturnLocation({
       disinfoDeskCollectionReturn: { route, entryKey: 'entry', identity },
@@ -16,7 +19,9 @@ describe('getCollectionReturnLocation', () => {
   it.each([
     ['archive', '/archive/item'],
     ['authors', '/authors/profile'],
+    ['media', '/media/item-1'],
     ['archive', '/authors/'],
+    ['media', '/archive/'],
   ] as const)('rejects unsupported %s identity %s', (route, identity) => {
     expect(getCollectionReturnLocation({
       disinfoDeskCollectionReturn: { route, entryKey: 'entry', identity },

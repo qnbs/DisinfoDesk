@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
-import type { SortOption } from '@/types';
+import type { MediaItem, MediaType, SortOption } from '@/types';
 
-export type CollectionRoute = 'archive' | 'authors';
+export type CollectionRoute = 'archive' | 'authors' | 'media';
 export type ArchiveViewMode = 'GRID' | 'LIST' | 'COMPACT';
 export type AuthorViewMode = 'GRID' | 'LIST' | 'NETWORK';
 export type AuthorCategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
+export type MediaViewMode = 'GRID' | 'ANALYTICS';
+export type MediaVerdictFilter = NonNullable<MediaItem['factCheckVerdict']> | 'ALL';
 
 export interface ArchiveCollectionState {
   isFilterOpen: boolean;
@@ -26,6 +28,16 @@ export interface AuthorCollectionState {
   visibleCount: number;
 }
 
+export interface MediaCollectionState {
+  viewMode: MediaViewMode;
+  filter: MediaType | 'ALL';
+  verdictFilter: MediaVerdictFilter;
+  authorFilter: string;
+  theoryTagFilter: string;
+  searchTerm: string;
+  visibleCount: number;
+}
+
 interface CollectionPosition {
   scrollTop: number;
   anchorId: string | null;
@@ -40,11 +52,13 @@ interface CollectionSnapshotBase extends CollectionPosition {
 
 export type CollectionSnapshot =
   | (CollectionSnapshotBase & { route: 'archive'; state: ArchiveCollectionState })
-  | (CollectionSnapshotBase & { route: 'authors'; state: AuthorCollectionState });
+  | (CollectionSnapshotBase & { route: 'authors'; state: AuthorCollectionState })
+  | (CollectionSnapshotBase & { route: 'media'; state: MediaCollectionState });
 
 type CollectionRegistration =
   | { route: 'archive'; state: ArchiveCollectionState; ready: boolean }
-  | { route: 'authors'; state: AuthorCollectionState; ready: boolean };
+  | { route: 'authors'; state: AuthorCollectionState; ready: boolean }
+  | { route: 'media'; state: MediaCollectionState; ready: boolean };
 
 export interface CollectionReturnLocation {
   route: CollectionRoute;
@@ -55,6 +69,12 @@ export interface CollectionReturnLocation {
 export interface CollectionReturnState {
   disinfoDeskCollectionReturn: CollectionReturnLocation;
 }
+
+const ROUTE_PATHS: Readonly<Record<CollectionRoute, string>> = {
+  archive: '/archive',
+  authors: '/authors',
+  media: '/media',
+};
 
 const MAX_SNAPSHOTS = 16;
 /** Browser-session state only; a full reload or data reset clears this bounded cache. */
@@ -90,11 +110,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isCollectionRoute(value: unknown): value is CollectionRoute {
-  return value === 'archive' || value === 'authors';
+  return value === 'archive' || value === 'authors' || value === 'media';
 }
 
 function isCollectionIdentity(route: CollectionRoute, identity: string): boolean {
-  const expectedPath = route === 'archive' ? '/archive' : '/authors';
+  const expectedPath = ROUTE_PATHS[route];
   return [expectedPath, `${expectedPath}/`].some(
     (path) => identity === path || identity.startsWith(`${path}?`),
   );
@@ -161,8 +181,10 @@ function saveRegistrationSnapshot(
 ): void {
   if (registration.route === 'archive') {
     saveSnapshot({ route: 'archive', entryKey, identity, state: registration.state, ...position });
-  } else {
+  } else if (registration.route === 'authors') {
     saveSnapshot({ route: 'authors', entryKey, identity, state: registration.state, ...position });
+  } else {
+    saveSnapshot({ route: 'media', entryKey, identity, state: registration.state, ...position });
   }
 }
 

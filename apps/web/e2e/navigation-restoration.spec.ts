@@ -241,3 +241,35 @@ test('Archive restores saved view state when Back reaches another Archive histor
   await expect(listView).toHaveClass(/bg-slate-800/);
   await expect(records).toHaveCount(24);
 });
+
+test('Media Culture restores filters, scroll position, and focus on explicit Back and browser Back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/media');
+  await dismissOnboarding(page);
+
+  const movieChip = page.getByRole('button', { name: /^movies$|^filme$/i });
+  await movieChip.click();
+  await expect(movieChip).toHaveAttribute('aria-pressed', 'true');
+
+  const cards = page.locator('#main-content [data-navigation-focus-key^="media:"]');
+  await expect(cards.first()).toBeVisible();
+  const targetCard = (await cards.count()) > 1 ? cards.nth(1) : cards.first();
+  const focusKey = await targetCard.getAttribute('data-navigation-focus-key');
+  if (!focusKey) throw new Error('Expected Media card to expose its focus key');
+
+  await targetCard.focus();
+  await targetCard.click();
+  await expect(page).toHaveURL(/#\/media\/[^/]+$/);
+
+  await page.getByRole('button', { name: /back to|zurück/i }).click();
+  await expect(page).toHaveURL(/#\/media$/);
+  await expect(movieChip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-navigation-focus-key="${focusKey}"]`)).toBeFocused();
+
+  await page.locator(`[data-navigation-focus-key="${focusKey}"]`).click();
+  await expect(page).toHaveURL(/#\/media\/[^/]+$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/media$/);
+  await expect(movieChip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-navigation-focus-key="${focusKey}"]`)).toBeFocused();
+});

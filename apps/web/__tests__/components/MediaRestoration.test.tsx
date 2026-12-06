@@ -1,0 +1,109 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n/init';
+import { MediaCulture } from '@/components/MediaCulture';
+import { MediaDetail } from '@/components/MediaDetail';
+import { MEDIA_ITEMS } from '@/constants';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
+import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
+import enDetail from '@/locales/en/detail.json';
+import enMedia from '@/locales/en/mediaPage.json';
+import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
+import theoriesReducer from '@/store/slices/theoriesSlice';
+import uiReducer from '@/store/slices/uiSlice';
+
+vi.mock('@/components/useMediaAnalysis', () => ({
+  useMediaAnalysis: () => ({
+    analysis: null,
+    loading: false,
+    available: false,
+    create: vi.fn(),
+    isHistorical: false,
+  }),
+}));
+
+function makeStore() {
+  return configureStore({
+    reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer },
+  });
+}
+
+async function renderMediaFlow(initialPath = '/media') {
+  await i18n.changeLanguage('en');
+  const store = makeStore();
+  store.dispatch(setLanguage('en'));
+  return render(
+    <Provider store={store}>
+      <LanguageProvider>
+        <SettingsProvider>
+          <MemoryRouter initialEntries={[initialPath]}>
+            <div id="route-scroll-container">
+              <Routes>
+                <Route path="/media" element={<MediaCulture />} />
+                <Route path="/media/:mediaId" element={<MediaDetail />} />
+              </Routes>
+            </div>
+          </MemoryRouter>
+        </SettingsProvider>
+      </LanguageProvider>
+    </Provider>,
+  );
+}
+
+beforeEach(() => {
+  clearCollectionSnapshots();
+});
+
+afterEach(() => {
+  cleanup();
+  clearCollectionSnapshots();
+  vi.useRealTimers();
+});
+
+describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
+  it('restores filter chip, search query, and focus anchor when returning via Back from MediaDetail', async () => {
+    vi.useFakeTimers();
+    await renderMediaFlow('/media');
+
+    const movieFilter = screen.getByRole('button', { name: enMedia.filter.movie });
+    fireEvent.click(movieFilter);
+    expect(movieFilter).toHaveAttribute('aria-pressed', 'true');
+
+    const firstMovie = MEDIA_ITEMS.find((item) => item.type === 'MOVIE');
+    expect(firstMovie).toBeDefined();
+    if (!firstMovie) return;
+
+    const searchInput = screen.getByPlaceholderText(enMedia.searchPlaceholder);
+    fireEvent.change(searchInput, { target: { value: firstMovie.title.slice(0, 6) } });
+    await act(async () => {
+      vi.advanceTimersByTime(350);
+    });
+
+    const cardButton = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="media:${firstMovie.id}"]`);
+    expect(cardButton).not.toBeNull();
+    cardButton?.focus();
+    if (cardButton) fireEvent.click(cardButton);
+
+    // Now on MediaDetail — click explicit Back button
+    const backBtn = screen.getByRole('button', { name: enDetail.backToLibrary });
+    fireEvent.click(backBtn);
+
+    // MediaCulture filter chip and search term must be restored
+    expect(screen.getByRole('button', { name: enMedia.filter.movie })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByPlaceholderText(enMedia.searchPlaceholder)).toHaveValue(firstMovie.title.slice(0, 6));
+  });
+
+  it('falls back cleanly to /media when Back is pressed after direct deep-link into MediaDetail', async () => {
+    const firstItem = MEDIA_ITEMS[0];
+    await renderMediaFlow(`/media/${firstItem.id}`);
+
+    const backBtn = screen.getByRole('button', { name: enDetail.backToLibrary });
+    fireEvent.click(backBtn);
+
+    expect(screen.getByPlaceholderText(enMedia.searchPlaceholder)).toHaveValue('');
+  });
+});

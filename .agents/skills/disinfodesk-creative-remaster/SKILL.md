@@ -1,0 +1,41 @@
+---
+name: disinfodesk-creative-remaster
+description: Preserve and elevate DisinfoDesk's cyber-intelligence visual identity, dual Dark/Light theme parity, decorative motion with calm reduced-motion alternatives, and functional honesty during UI/UX or route remasters. Use when designing, styling, or refactoring React components, layouts, or CSS in DisinfoDesk. Do not use for backend/CI-only tasks or non-UI refactors.
+---
+
+# DisinfoDesk Creative Direction & Dual-Theme UI Engineering
+
+Use this skill when modifying or remastering any DisinfoDesk view, shell component, modal, or styling token. Authoritative creative direction lives in `AGENTS.md` (*Creative identity*) and `docs/CREATIVE_AUDIT_2026-12-02.md`.
+
+## 1. Creative Identity North Star
+
+- **De-slopping is never creative destruction.** Remove deception, broken controls, unsupported claims, and genuine complexity — never flatten atmosphere, deliberate infotainment, humor, or visual craft into generic minimalism.
+- **Preserve established feature names and iconography** (`apps/web/components/layout/navigation.ts`):
+  - The Archive (`Scroll`), Author Library (`Feather`), Virality Simulator (`Activity`), Generator / Fabricator (`💀` / `Skull`), The Vault (`Database`), Threat Matrix (`ShieldAlert`), Media Library (`Film`).
+  - Keep the approved Earth Globe, boot console, oscilloscope `PageHeader`, Printer Bay, entropy field, and Reality Distortion controls intact unless an issue explicitly directs an upgrade.
+- **No generic SaaS restyle:** favor restrained luminous cyan/purple console accents, glass/layered hierarchy, monospaced metadata labels, and high-craft typography over flat grey cards.
+
+## 2. Functional Honesty Boundary
+
+Decorative, fictional, simulated, or illustrative elements are welcome when clearly framed as such, but **never**:
+
+- restore fabricated live telemetry, invented security operations, fake version strings, or synthetic scores about real people;
+- add nonfunctional settings or dead controls;
+- trigger automatic billable AI requests without explicit user intent;
+- bypass age/privacy consent (`ConsentGuard`) or KeyVault/BYOK boundaries.
+
+## 3. Dual-Theme Dark & Light Parity
+
+Both Dark (`:root[data-appearance='dark']`) and Light (`:root[data-appearance='light']`) themes are first-class citizens (`apps/web/utils/appearance.ts` and `packages/ui` / `apps/web/styles.css`):
+
+- Verify every changed surface in **both** Dark and Light appearances (and System preference).
+- Respect `apps/web/__tests__/components/contrast.test.ts`:
+  - Every `text-*` class in `apps/web/components/` and `apps/web/contexts/` is statically checked for `>= 4.5:1` contrast against `slate-900`.
+  - Use explicit paper-ink / dark-island styling (`appearance-dark-island` when intentionally dark inside Light mode) rather than faint mid-slates (`text-slate-700`, `text-slate-500`) that fail contrast checks.
+  - Never apply blanket grey overrides that erase deliberate accent readability.
+
+## 4. Motion, Accessibility & Responsive Verification
+
+- **Motion as a product quality:** preserve purposeful animations (`animate-scan`, `animate-trace`, `nav-rattle`, reveal effects) and provide a calm `prefers-reduced-motion` / `motion-reduce:` alternative instead of deleting motion globally.
+- **WAI-ARIA & keyboard discipline:** follow WAI-ARIA APG patterns for dialogs, comboboxes, tabs, and disclosures; guard IME composition (`event.isComposing`), manage focus cleanly on open/dismiss, and enforce `>= 44px` touch targets on interactive mobile controls.
+- **Visual proof:** capture real browser screenshots in Playwright against the built preview across Desktop (e.g. `1440×900`) and Mobile (`320px` / `390px`), Dark and Light, and DE and EN locales (German strings are frequently longer — check for label clipping and border crowding). Run `a11y.spec.ts` for changed routes.

@@ -1,17 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { dismissOnboarding } from './onboarding';
 
-const LOCAL_URL_PREFIXES = ['http://127.0.0.1', 'http://localhost', 'data:', 'blob:'] as const;
+const INLINE_PROTOCOLS = ['data:', 'blob:'] as const;
 
-function isLocalOrInlineUrl(url: string): boolean {
-  return LOCAL_URL_PREFIXES.some((prefix) => url.startsWith(prefix));
+function isAllowedAppRequest(url: string, allowedOrigin: string | null): boolean {
+  if (INLINE_PROTOCOLS.some((protocol) => url.startsWith(protocol))) return true;
+  try {
+    const parsed = new URL(url);
+    return Boolean(allowedOrigin && parsed.origin === allowedOrigin);
+  } catch {
+    return false;
+  }
 }
 
 test.describe('Command Palette (#474)', () => {
-  test('opens via Ctrl+K and sidebar trigger, navigates via alias, switches appearance, and avoids external requests', async ({ page }) => {
+  test('opens via Ctrl+K and sidebar trigger, navigates via alias, switches appearance, and avoids external requests', async ({ page, baseURL }) => {
+    const allowedOrigin = baseURL ? new URL(baseURL).origin : null;
     const externalRequests: string[] = [];
     page.on('request', (req) => {
-      if (!isLocalOrInlineUrl(req.url())) {
+      if (!isAllowedAppRequest(req.url(), allowedOrigin)) {
         externalRequests.push(req.url());
       }
     });

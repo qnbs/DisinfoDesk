@@ -15,6 +15,7 @@ import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
 import theoriesReducer from '@/store/slices/theoriesSlice';
 import uiReducer from '@/store/slices/uiSlice';
 import { clearRecentCommandIds } from '@/utils/commandRegistry';
+import { optionDomId } from '@/components/search/omniSearchHelpers';
 
 const LocationProbe = () => {
   const { pathname } = useLocation();
@@ -169,5 +170,23 @@ describe('OmniSearch Command Palette (#474)', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('navigates to parent section (/authors) when triggered from a detail route (/authors/test-id)', async () => {
+    const onClose = vi.fn();
+    await renderPalette('/authors/test-id', onClose);
+    const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+
+    fireEvent.change(input, { target: { value: 'Author Library' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(screen.getByTestId('current-path')).toHaveTextContent('/authors');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('generates injective option DOM IDs that distinguish punctuation variants like a:b and a_b', () => {
+    const colonId = optionDomId({ id: 'a:b', kind: 'THEORY', title: 'A', subtitle: 'B', icon: null });
+    const underscoreId = optionDomId({ id: 'a_b', kind: 'THEORY', title: 'A', subtitle: 'B', icon: null });
+    expect(colonId).not.toBe(underscoreId);
   });
 });

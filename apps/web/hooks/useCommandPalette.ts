@@ -91,8 +91,16 @@ function nextKeyboardIndex({ key, current, total, allowBoundaryKeys }: KeyMoveIn
   return null;
 }
 
+function normalizePathname(pathname: string): string {
+  return pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+}
+
+function isUsableFocusTarget(element: HTMLElement | null): element is HTMLElement {
+  return Boolean(element?.isConnected && element !== document.body && element !== document.documentElement);
+}
+
 function restoreUsableFocus(previous: HTMLElement | null): void {
-  if (previous?.isConnected) {
+  if (isUsableFocusTarget(previous)) {
     previous.focus();
     return;
   }
@@ -208,20 +216,56 @@ function createSystemActionHandlers(deps: ActionHandlerDeps): Record<SystemActio
   };
 }
 
-export function useCommandPalette(isOpen: boolean, onClose: () => void) {
-  const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
+interface VaultExportOptions {
+  readonly isOpen: boolean;
+  readonly exportData: () => Promise<void>;
+  readonly recordRecent: (commandId: string) => void;
+  readonly onClose: () => void;
+  readonly errorLabel: string;
+}
+
+function useVaultQuickExport({ isOpen, exportData, recordRecent, onClose, errorLabel }: VaultExportOptions) {
   const [isExporting, setIsExporting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const { dialogRef, inputRef, focusModeRef } = usePaletteFocusLifecycle(isOpen, onClose);
-  const { recentIds, recordRecent, clearRecents } = useSyncedRecents();
+  const activeSessionRef = useRef(isOpen);
 
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const { language, setLanguage } = useLanguage();
-  const { settings, updateSetting, exportData } = useSettings();
+  useEffect(() => {
+    activeSessionRef.current = isOpen;
+    return () => {
+      activeSessionRef.current = false;
+    };
+  }, [isOpen]);
+
+  const clearError = useCallback(() => setActionError(null), []);
+
+  const runVaultExport = useCallback(async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    setActionError(null);
+    try {
+      await exportData();
+      recordRecent('act-export');
+      if (activeSessionRef.current) onClose();
+    } catch {
+      if (activeSessionRef.current) setActionError(errorLabel);
+    } finally {
+      if (activeSessionRef.current) setIsExporting(false);
+    }
+  }, [errorLabel, exportData, isExporting, onClose, recordRecent]);
+
+  return { isExporting, actionError, clearError, runVaultExport };
+}
+
+interface PaletteResultsInput {
+  readonly query: string;
+  readonly pathname: string;
+  readonly recentIds: readonly string[];
+}
+
+function usePaletteResults({ query, pathname, recentIds }: PaletteResultsInput) {
+  const { language } = useLanguage();
+  const { settings } = useSettings();
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
   const theories = useAppSelector(selectAllTheories);
 
   const commandCtx = useMemo(() => ({
@@ -249,91 +293,102 @@ export function useCommandPalette(isOpen: boolean, onClose: () => void) {
     [query, navCommands, actionCommands, recentIds, retrievalItems],
   );
   const flatResults = useMemo(() => groups.flatMap((group) => group.items), [groups]);
-  const safeSelectedIndex = flatResults.length > 0 ? Math.min(selectedIndex, flatResults.length - 1) : -1;
 
-  const handleQueryChange = useCallback((value: string) => {
-    setQuery(value);
-    setSelectedIndex(0);
-    setActionError(null);
-  }, []);
+  return { groups, flatResults, t };
+}
 
-  const runVaultExport = useCallback(async () => {
-    if (isExporting) return;
-    setIsExporting(true);
-    setActionError(null);
-    try {
-      await exportData();
-      recordRecent('act-export');
-      onClose();
-    } catch {
-      setActionError(t('search.status.exportError'));
-    } finally {
-      setIsExporting(false);
-    }
-  }, [exportData, isExporting, onClose, recordRecent, t]);
+interface KeyboardOptions {
+  readonly queryLength: number;
+  readonly safeSelectedIndex: number;
+  readonly flatResults: readonly PaletteDisplayItem[];
+  readonly setSelectedIndex: (index: number) => void;
+  readonly onSelect: (item: PaletteDisplayItem) => void;
+}
 
-  const resetSelection = useCallback(() => setSelectedIndex(0), []);
-  const actionHandlers = useMemo(
-    () => createSystemActionHandlers({
-      language,
-      setLanguage,
-      dispatch,
-      updateSetting,
-      highContrast: settings.highContrast,
-      reducedMotion: settings.reducedMotion,
-      runVaultExport,
-      clearRecents,
-      recordRecent,
-      resetSelection,
-      onClose,
-    }),
-    [clearRecents, dispatch, language, onClose, recordRecent, resetSelection, runVaultExport, setLanguage, settings.highContrast, settings.reducedMotion, updateSetting],
-  );
-
-  const handleSelect = useCallback((item: PaletteDisplayItem) => {
-    if (item.kind === 'ACTION' && item.actionId) {
-      actionHandlers[item.actionId]();
-      return;
-    }
-    if (!item.link) return;
-    if (item.kind === 'NAV') recordRecent(item.id);
-    focusModeRef.current = item.isCurrent ? 'restore' : 'destination';
-    if (!item.isCurrent) navigate(item.link);
-    onClose();
-  }, [actionHandlers, focusModeRef, navigate, onClose, recordRecent]);
-
-  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
+function usePaletteKeyboard({ queryLength, safeSelectedIndex, flatResults, setSelectedIndex, onSelect }: KeyboardOptions) {
+  return useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
     const next = nextKeyboardIndex({
       key: event.key,
       current: safeSelectedIndex,
       total: flatResults.length,
-      allowBoundaryKeys: query.length === 0,
+      allowBoundaryKeys: queryLength === 0,
     });
     if (next !== null) {
       event.preventDefault();
       setSelectedIndex(next);
       return;
     }
-    if (event.key === 'Enter' && safeSelectedIndex >= 0 && flatResults[safeSelectedIndex]) {
+    const activeItem = safeSelectedIndex >= 0 ? flatResults[safeSelectedIndex] : undefined;
+    if (event.key === 'Enter' && activeItem) {
       event.preventDefault();
-      handleSelect(flatResults[safeSelectedIndex]);
+      onSelect(activeItem);
     }
-  }, [flatResults, handleSelect, query.length, safeSelectedIndex]);
+  }, [flatResults, onSelect, queryLength, safeSelectedIndex, setSelectedIndex]);
+}
+
+interface SelectItemDeps {
+  readonly actionHandlers: Record<SystemActionId, () => void>;
+  readonly recordRecent: (commandId: string) => void;
+  readonly pathname: string;
+  readonly focusModeRef: React.RefObject<'restore' | 'destination'>;
+  readonly navigate: ReturnType<typeof useNavigate>;
+  readonly onClose: () => void;
+}
+
+function selectPaletteItem(item: PaletteDisplayItem, deps: SelectItemDeps): void {
+  if (item.kind === 'ACTION' && item.actionId) {
+    deps.actionHandlers[item.actionId]();
+    return;
+  }
+  if (!item.link) return;
+  if (item.kind === 'NAV') deps.recordRecent(item.id);
+  const isExactPage = item.link === normalizePathname(deps.pathname);
+  deps.focusModeRef.current = isExactPage ? 'restore' : 'destination';
+  if (!isExactPage) deps.navigate(item.link);
+  deps.onClose();
+}
+
+export function useCommandPalette(isOpen: boolean, onClose: () => void) {
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const { dialogRef, inputRef, focusModeRef } = usePaletteFocusLifecycle(isOpen, onClose);
+  const { recentIds, recordRecent, clearRecents } = useSyncedRecents();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { language, setLanguage } = useLanguage();
+  const { settings, updateSetting, exportData } = useSettings();
+  const dispatch = useAppDispatch();
+
+  const { groups, flatResults, t } = usePaletteResults({ query, pathname, recentIds });
+  const safeSelectedIndex = flatResults.length > 0 ? Math.min(selectedIndex, flatResults.length - 1) : -1;
+  const resetSelection = useCallback(() => setSelectedIndex(0), []);
+  const { isExporting, actionError, clearError, runVaultExport } = useVaultQuickExport({
+    isOpen, exportData, recordRecent, onClose, errorLabel: t('search.status.exportError'),
+  });
+
+  const handleQueryChange = useCallback((value: string) => {
+    setQuery(value);
+    setSelectedIndex(0);
+    clearError();
+  }, [clearError]);
+
+  const actionHandlers = useMemo(() => createSystemActionHandlers({
+    language, setLanguage, dispatch, updateSetting,
+    highContrast: settings.highContrast, reducedMotion: settings.reducedMotion,
+    runVaultExport, clearRecents, recordRecent, resetSelection, onClose,
+  }), [clearRecents, dispatch, language, onClose, recordRecent, resetSelection, runVaultExport, setLanguage, settings.highContrast, settings.reducedMotion, updateSetting]);
+
+  const handleSelect = useCallback(
+    (item: PaletteDisplayItem) => selectPaletteItem(item, { actionHandlers, recordRecent, pathname, focusModeRef, navigate, onClose }),
+    [actionHandlers, focusModeRef, navigate, onClose, pathname, recordRecent],
+  );
+  const handleKeyDown = usePaletteKeyboard({
+    queryLength: query.length, safeSelectedIndex, flatResults, setSelectedIndex, onSelect: handleSelect,
+  });
 
   return {
-    dialogRef,
-    inputRef,
-    query,
-    groups,
-    flatResults,
-    safeSelectedIndex,
-    setSelectedIndex,
-    isExporting,
-    actionError,
-    handleQueryChange,
-    handleSelect,
-    handleKeyDown,
-    t,
+    dialogRef, inputRef, query, groups, flatResults, safeSelectedIndex, setSelectedIndex,
+    isExporting, actionError, handleQueryChange, handleSelect, handleKeyDown, t,
   };
 }

@@ -39,9 +39,13 @@ export function trapDialogFocus(container: HTMLElement, event: KeyboardEvent): v
   }
 }
 
+function encodeDomIdSegment(value: string): string {
+  return value.replace(/[^a-zA-Z0-9-]/g, (char) => `_${char.codePointAt(0)?.toString(16) ?? '0'}_`);
+}
+
 export function optionDomId(item: PaletteDisplayItem): string {
   const scope = item.isRecent ? 'recent' : item.kind.toLowerCase();
-  return `omnisearch-option-${scope}-${item.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  return `omnisearch-option-${scope}-${encodeDomIdSegment(item.id)}`;
 }
 
 export function commandToDisplayItem(command: PaletteCommand, isRecent = false): PaletteDisplayItem {

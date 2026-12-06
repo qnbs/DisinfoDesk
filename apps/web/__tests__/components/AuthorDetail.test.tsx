@@ -65,4 +65,39 @@ describe.each([['de', de], ['en', en]] as const)('author page (%s)', (language, 
     expect(await screen.findByText(texts.detail.unreviewed)).toBeInTheDocument();
     expect(screen.queryByText(texts.detail.sources)).toBeNull();
   });
+
+  it('shows generated-artwork disclosure, references matching Archive entries, and searches Archive by author name (#376)', async () => {
+    const { default: theoriesReducer } = await import('@/store/slices/theoriesSlice');
+    const { fireEvent } = await import('@testing-library/react');
+    const author = CHECKED_LIVING_AUTHORS[0];
+    const store = configureStore({
+      reducer: { settings: settingsReducer, authors: authorsReducer, theories: theoriesReducer },
+    });
+    store.dispatch(setLanguage(language));
+    render(
+      <Provider store={store}>
+        <LanguageProvider>
+          <MemoryRouter initialEntries={[`/authors/${author.id}`]}>
+            <Routes>
+              <Route path="/authors/:authorId" element={<AuthorDetail />} />
+              <Route path="/archive" element={<div data-testid="archive-destination" />} />
+            </Routes>
+          </MemoryRouter>
+        </LanguageProvider>
+      </Provider>,
+    );
+
+    expect(await screen.findByText(texts.detail.generatedArtNote)).toBeInTheDocument();
+    expect(screen.getByText(texts.detail.relatedArchive)).toBeInTheDocument();
+    expect(screen.getByText(texts.detail.sharedTopicsNote)).toBeInTheDocument();
+
+    const archiveLinks = screen
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('href')?.startsWith('/archive/'));
+    expect(archiveLinks.length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: texts.detail.searchDatabaseForAuthor }));
+    expect(await screen.findByTestId('archive-destination')).toBeInTheDocument();
+    expect(store.getState().theories.filterSearch).toBe(author.name);
+  });
 });

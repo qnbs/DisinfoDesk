@@ -33,8 +33,18 @@
     "influence": "Einfluss",
     "profileSummary": "Profilzusammenfassung",
     "focusAreas": "Fokusbereiche",
-    "searchDatabaseForAuthor": "Datenbank nach Autor durchsuchen",
-    "notAvailable": "k. A."
+    "searchDatabaseForAuthor": "Archiv nach Autor durchsuchen",
+    "notAvailable": "k. A.",
+    "generatedArtNote": "Generierte abstrakte Grafik — kein echtes Foto",
+    "sourceCheckedBadge": "Quellen geprüft",
+    "unreviewedBadge": "Ungeprüftes Profil",
+    "relatedArchive": "Im Archiv erwähnt",
+    "relatedArchiveNote": "Archiv-Einträge, die mit diesem Profil verknüpft sind oder diesen Namen im Katalogtext nennen.",
+    "noArchiveMatches": "Noch kein Katalogtext nennt dieses Profil direkt.",
+    "sharedTopics": "Gemeinsame Katalogthemen",
+    "sharedTopicsNote": "Weitere Profile unter denselben Fokusbereichen. Ein gemeinsames Thema ist kein Beleg für eine Beziehung, Zustimmung oder Zusammenarbeit.",
+    "openTheory": "Archiv-Eintrag öffnen",
+    "openProfile": "Profil öffnen"
   },
   "cats": {
     "all": "Alle Profile",

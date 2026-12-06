@@ -33,8 +33,18 @@
     "influence": "Influence",
     "profileSummary": "Profile Summary",
     "focusAreas": "Focus Areas",
-    "searchDatabaseForAuthor": "Search Database for Author",
-    "notAvailable": "n/a"
+    "searchDatabaseForAuthor": "Search Archive for Author",
+    "notAvailable": "n/a",
+    "generatedArtNote": "Generated abstract graphic — not a real photograph",
+    "sourceCheckedBadge": "Sources checked",
+    "unreviewedBadge": "Unreviewed profile",
+    "relatedArchive": "Referenced in The Archive",
+    "relatedArchiveNote": "Archive entries linked to or naming this profile in their catalog summary.",
+    "noArchiveMatches": "No catalog summary directly names this profile yet.",
+    "sharedTopics": "Shared Catalog Topics",
+    "sharedTopicsNote": "Other profiles indexed under the same focus areas. A shared topic is not evidence of a relationship, agreement, or cooperation.",
+    "openTheory": "Open archive entry",
+    "openProfile": "Open profile"
   },
   "cats": {
     "all": "All Profiles",

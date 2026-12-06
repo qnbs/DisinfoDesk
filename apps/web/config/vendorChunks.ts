@@ -5,8 +5,8 @@
  */
 const CHUNKS: Record<string, (string | RegExp)[]> = {
   'vendor-react': [
-    'react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom', 'react-redux', 'react-error-boundary',
-    '@reduxjs/toolkit', 'redux', 'redux-thunk', 'redux-persist', 'redux-undo', 'immer', 'reselect',
+    'react', 'react-dom', 'scheduler', 'react-router', 'react-router-dom', 'react-redux',
+    '@reduxjs/toolkit', 'redux', 'redux-thunk', 'redux-persist', 'immer', 'reselect',
     'use-sync-external-store', /^@standard-schema\//, 'lucide-react', 'clsx', 'tailwind-merge',
   ],
   'vendor-i18n': ['i18next', 'react-i18next'],
@@ -16,8 +16,7 @@ const CHUNKS: Record<string, (string | RegExp)[]> = {
     'recharts', /^d3-/, 'victory-vendor', 'internmap', 'decimal.js-light', 'eventemitter3', 'tiny-invariant', 'es-toolkit',
   ],
   'vendor-pdf': [
-    'jspdf', 'html2canvas', 'canvg', 'core-js', 'pako', 'fast-png', 'iobuffer', 'fflate', 'svg-pathdata', 'rgbcolor',
-    'stackblur-canvas', 'css-line-break', 'raf', 'performance-now', '@babel/runtime',
+    'jspdf', 'pako', 'fast-png', 'iobuffer', 'fflate', '@babel/runtime',
   ],
 };
 

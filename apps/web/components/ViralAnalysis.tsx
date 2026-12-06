@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Activity, Info, Redo, RefreshCw, Undo } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ActionCreators } from 'redux-undo';
+import { HistoryActions } from '../store/undoable';
 import type { SimulationParams } from '../types';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { resetParams, setParams } from '../store/slices/simulationSlice';
@@ -87,7 +87,7 @@ export const ViralAnalysis: React.FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => dispatch(ActionCreators.undo())}
+              onClick={() => dispatch(HistoryActions.undo())}
               disabled={!canUndo}
               aria-label={t('viralPage.sim.actions.undo')}
               icon={<Undo size={15} aria-hidden="true" />}
@@ -95,7 +95,7 @@ export const ViralAnalysis: React.FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => dispatch(ActionCreators.redo())}
+              onClick={() => dispatch(HistoryActions.redo())}
               disabled={!canRedo}
               aria-label={t('viralPage.sim.actions.redo')}
               icon={<Redo size={15} aria-hidden="true" />}

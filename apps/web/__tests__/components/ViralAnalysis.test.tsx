@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
-import undoable from 'redux-undo';
+import { undoable } from '@/store/undoable';
 import i18n from '@/i18n/init';
 import { ViralAnalysis } from '@/components/ViralAnalysis';
 import {
@@ -19,14 +19,17 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import en from '@/locales/en/viralPage.json';
 import de from '@/locales/de/viralPage.json';
 import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
-import simulationReducer, { DEFAULT_SIMULATION_PARAMS } from '@/store/slices/simulationSlice';
+import simulationReducer, { DEFAULT_SIMULATION_PARAMS, resetParams } from '@/store/slices/simulationSlice';
 import uiReducer from '@/store/slices/uiSlice';
 
 function renderVirality(language: 'en' | 'de' = 'en') {
   const store = configureStore({
     reducer: {
       settings: settingsReducer,
-      simulation: undoable(simulationReducer),
+      simulation: undoable(simulationReducer, {
+        limit: 50,
+        excludeTypes: [resetParams.type],
+      }),
       ui: uiReducer,
     },
   });

@@ -26,14 +26,6 @@ vi.mock('jspdf', () => ({
   },
 }));
 
-vi.mock('html2canvas', () => ({
-  default: vi.fn(async () => ({
-    width: 800,
-    height: 600,
-    toDataURL: () => 'data:image/png;base64,abc',
-  })),
-}));
-
 import { exportFactCheckPDF, exportChatPDF } from '../../services/pdfExportService';
 
 const sampleReport: FactCheckReport = {

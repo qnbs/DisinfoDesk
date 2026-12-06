@@ -51,12 +51,17 @@
     "entropySource": "Entropiefeld",
     "outputFormat": "Ausgabeformat",
     "initiateFabrication": "FABRIKATION STARTEN",
-    "loadSpecimen": "Fiktives Muster laden (Offline)",
-    "specimenLoaded": "Fiktives Muster offline geladen",
+    "loadSpecimen": "Kuratiertes Muster laden (Offline)",
+    "specimenLoaded": "Kuratiertes fiktives Muster offline geladen",
+    "specimenOrigin": "KURATIERTES OFFLINE-MUSTER · FESTER TEXT",
+    "providerOrigin": "PROVIDER-GENERIERTE FIKTION",
+    "allGroups": "Alle Themenfelder",
+    "selectedTarget": "Gewählte Prämisse",
+    "groupFilterLabel": "Fiktive Forschungsfelder filtern",
     "fabricationComplete": "FABRIKATION ABGESCHLOSSEN",
     "fabricatingReality": "REALITÄT WIRD FABRIZIERT",
     "outputBufferEmpty": "Ausgabepuffer leer",
-    "outputBufferHint": "Wähle ein Thema, einen Archetyp und ein Format und starte die Fabrikation. Alles, was sie druckt, ist erfunden.",
+    "outputBufferHint": "Wähle ein fiktives Forschungsobjekt, einen Narrativ-Archetyp und ein Format und starte die Fabrikation. Alles, was sie druckt, ist erfunden.",
     "rational": "Rational",
     "skeptical": "Skeptisch",
     "unhinged": "Enthemmt",
@@ -77,7 +82,10 @@
   },
   "literacy": {
     "heading": "Analyse der rhetorischen Mechanik",
-    "intro": "Diese Medienkompetenz-Linse erklärt, welche Framing- und Überzeugungsmuster durch das gewählte Format, den Archetyp und die Verzerrungsstufe dieses fiktiven Artefakts erzeugt werden.",
+    "intro": "Diese Medienkompetenz-Linse trennt die durch gewählte Parameter angelegten Framing-Muster von direkt beobachtbaren Textmerkmalen im angezeigten Artefakt.",
+    "specimenNote": "Offline-Muster sind feste zweisprachige Beispiele je Format. Geänderte Regler verändern den Text erst bei einer Live-Provider-Generierung.",
+    "providerNote": "Von deinem konfigurierten Provider mit den unten fixierten Parametern erzeugt. Der Text bleibt rein fiktiv.",
+    "parametersHeading": "Framing aus gewählten Parametern",
     "spotLabel": "Woran man es im Alltag erkennt",
     "categories": {
       "format": "Format-Framing",
@@ -109,29 +117,49 @@
     "archetypes": {
       "ANCIENT": {
         "title": "Geheime Abstammung & verborgenes Urwissen",
-        "mechanism": "Verknüpft banale Alltagsphänomene mit uralten Gilden oder Symbolen, um ihnen mythische Bedeutung und Unwiderlegbarkeit zu verleihen.",
-        "spot": "Behauptungen über jahrhundertealte Geheimorganisationen halten historischen und archäologischen Prüfungen kaum stand."
+        "mechanism": "Verknüpft gegenwärtige Unstimmigkeiten mit vergessenen Gilden oder angeblich ungebrochenen Traditionen, um ihnen mythisches Gewicht und Unwiderlegbarkeit zu verleihen.",
+        "spot": "Behauptungen über jahrhundertealte Geheimlinien halten grundlegender Archiv-Provenienz und archäologischer Prüfung kaum stand."
       },
       "CYBER": {
         "title": "Black-Box-Technikangst",
-        "mechanism": "Macht undurchsichtige Infrastruktur (Netze, Algorithmen, Sensorik) zum allmächtigen Gegenspieler, weil komplexe Technik leicht rätselhaft wirkt.",
-        "spot": "Frage nach konkreten technischen Mechanismen und unabhängigen Sicherheitsprüfungen statt nach vagen Schlagwörtern wie „Telemetrie“."
+        "mechanism": "Macht undurchsichtige Infrastruktur (Netze, Algorithmen, Telemetrie) zum allmächtigen Gegenspieler, weil komplexe Systeme leicht rätselhaft wirken.",
+        "spot": "Frage nach konkreten technischen Mechanismen, reproduzierbaren Protokollen und unabhängigen Sicherheitsprüfungen statt nach vagen Schlagwörtern."
       },
       "GOV": {
         "title": "Allmachts-Fehlschluss der Bürokratie",
         "mechanism": "Unterstellt riesigen Gremien fehlerlose Geheimoperationen über Jahrzehnte — ohne Akten, Haushaltsstellen oder menschliche Fehler.",
-        "spot": "Reale Verwaltungen sind sichtbar und fehleranfällig; Gesetze, Haushaltspläne und Kontrollberichte lassen sich öffentlich prüfen."
+        "spot": "Reale Verwaltungen sind arbeitsteilig und dokumentiert; Gesetze, Haushaltspläne und Kontrollberichte lassen sich öffentlich prüfen."
       },
       "BIO": {
-        "title": "Biologischer Alarm- & Ekelreiz",
-        "mechanism": "Setzt körperliche oder ökologische Bedrohungsbilder ein, um schnelle Angstreaktionen auszulösen, die analytische Prüfung verdrängen.",
-        "spot": "Dramatische Gesundheits- oder Biologie-Behauptungen verlangen begutachtete Studien und Fachgesellschaften — keine Schreckensmetaphern."
+        "title": "Biologischer Alarm- & Anomalie-Reiz",
+        "mechanism": "Setzt biologische, ökologische oder Mutationsbilder ein, um schnelle Angstreaktionen auszulösen, die methodische Prüfung verdrängen.",
+        "spot": "Dramatische biologische oder ökologische Behauptungen verlangen begutachtete empirische Replikation — keine Bedrohungsmetaphern."
+      },
+      "COSMIC": {
+        "title": "Unterdrücktes Signal & kosmische Geheimhaltung",
+        "mechanism": "Deutet mehrdeutige astronomische Daten, Kalibrierungsartefakte oder Messrauschen als absichtlich verheimlichten Kontakt oder verborgene Himmelsphänomene.",
+        "spot": "Prüfe, ob unabhängige Observatorien die Beobachtung reproduziert haben und ob Kalibrierungs- oder Optikfehler sie zwanglos erklären."
+      },
+      "PSEUDOSCIENCE": {
+        "title": "Geborgte Wissenschafts-Autorität",
+        "mechanism": "Ahmt Laborjargon, erfundene Maßeinheiten und die Rolle des verkannten Einzelgenies nach, um Strenge vorzutäuschen und Peer-Review zu umgehen.",
+        "spot": "Achte auf prüfbare Vorhersagen, offene Methodik, Fehlerbalken und unabhängige Replikation statt auf bloß fachlich klingendes Vokabular."
+      },
+      "CHRONOLOGY": {
+        "title": "Gelöschte Zeitlinie & Archiv-Revisionismus",
+        "mechanism": "Behandelt Kalenderabweichungen, Kataloglücken oder Übertragungsfehler als Beleg dafür, dass ganze Epochen oder Register systematisch umgeschrieben wurden.",
+        "spot": "Vergleiche unabhängige regionale Archive, naturwissenschaftliche Datierungen und zeitgenössische Parallelquellen über mehrere Räume hinweg."
+      },
+      "EPISTEMIC": {
+        "title": "Selbstimmunisierende Zirkellogik",
+        "mechanism": "Deutet fehlende Belege — oder jede Widerlegung durch unabhängige Stellen — als Beweis dafür, wie gründlich die angebliche Vertuschung arbeitet.",
+        "spot": "Frage, welcher prüfbare Befund die Behauptung widerlegen würde. Wenn jeder Gegenbeleg als Teil der Vertuschung gilt, ist sie nicht falsifizierbar."
       }
     },
     "tiers": {
       "low": {
         "title": "Plausibler Einstieg (niedrige Verzerrung)",
-        "mechanism": "Bleibt nah am Alltag und stellt scheinbar vernünftige Fragen, um die kritische Wachsamkeit zu senken.",
+        "mechanism": "Bleibt nah an realistischen Archivdetails und stellt scheinbar vorsichtige Fragen, um die kritische Wachsamkeit zu senken.",
         "spot": "Achte darauf, wann eine harmlose Ausgangsbeobachtung leise für einen unbelegten Gedankensprung genutzt wird."
       },
       "mid": {
@@ -141,8 +169,45 @@
       },
       "high": {
         "title": "Absolutistische Eskalation (hohe Verzerrung)",
-        "mechanism": "Ersetzt Nuancen durch totale Gewissheit, allmächtige Gegner und „Wacht auf!“-Appelle, wodurch sich die Erzählung gegen Widerlegung abschottet.",
+        "mechanism": "Ersetzt Nuancen durch totale Gewissheit, allmächtige Hintermänner und „Wacht auf!“-Appelle, wodurch sich die Erzählung gegen Widerlegung abschottet.",
         "spot": "Sobald jedes Gegenargument als weiterer Beweis für die Vertuschung gilt, ist die Behauptung nicht mehr falsifizierbar."
+      }
+    },
+    "textSignals": {
+      "heading": "Beobachtbare Oberflächenmerkmale im angezeigten Text",
+      "intro": "Einfache regelbasierte Prüfung des sichtbaren Titels und Textkörpers (keine KI-Forensik).",
+      "noneDetected": "Keine zusätzlichen Alarm- oder Sprachsignale über das gewählte Parameter-Framing hinaus erkannt.",
+      "items": {
+        "ALL_CAPS_URGENCY": {
+          "label": "Versalien-Betonung",
+          "detail": "Mehrere Wörter in Großbuchstaben simulieren Alarmstimmung oder offizielle Geheimhaltungsstempel."
+        },
+        "EXCLAMATION_PRESSURE": {
+          "label": "Ausrufezeichen-Dringlichkeit",
+          "detail": "Ausrufezeichen signalisieren emotionale Zuspitzung statt nüchterner Dokumentation."
+        },
+        "INSIDER_SECRECY": {
+          "label": "Geheimhaltungs- & Schwärzungsvokabular",
+          "detail": "Begriffe rund um interne Vermerke, Schwärzung oder Verschweigen inszenieren unbelegte Behauptungen als verbotenes Wissen."
+        },
+        "RHETORICAL_QUESTIONING": {
+          "label": "Rhetorische Fragetechnik",
+          "detail": "Suggestivfragen überlassen es dem Publikum, eine verschwörerische Schlussfolgerung ohne Beleg zu ergänzen."
+        },
+        "TRANSCRIPT_DIALOGUE": {
+          "label": "Dialog- & Transkript-Rahmung",
+          "detail": "Wechsel zwischen Moderation und Anrufenden ahmen Live-Zeugenaussagen nach und verbinden Anekdoten mit Dringlichkeit."
+        }
+      }
+    },
+    "references": {
+      "heading": "Weiterführende Medienkompetenz-Quellen",
+      "intro": "Unabhängig überprüfbare Fach- und Bildungsquellen zu verschwörungstheoretischer Rhetorik und kognitiver Inokulation:",
+      "items": {
+        "lewandowsky2020": "Fasst die CONSPIR-Merkmale (darunter selbstimmunisierende Logik und generelles Misstrauen) sowie evidenzbasierte Gegenstrategien zusammen.",
+        "roozenbeek2019": "Empirische Studie dazu, wie das aktive Nachvollziehen fiktiver Manipulationstechniken Widerstandskraft gegen reale Desinformation stärkt.",
+        "wardle2017": "Grundlegende Typologie, die Satire, irreführendes Framing und fabrizierte Inhalte in Informationsökosystemen abgrenzt.",
+        "caulfield2017": "Praxisnahe Methoden für laterales Lesen und Provenienzprüfung bei unbekannten Quellen."
       }
     }
   },
@@ -151,59 +216,133 @@
     "paranoia": "Realitätsverzerrung",
     "archetype": "Archetyp"
   },
+  "subjectGroups": {
+    "ARCHAEOLOGY": "Anomale Archäologie",
+    "COSMOLOGY": "Astronomie & Kosmologie",
+    "EPISTEMOLOGY": "Wissenschaftsgeschichte",
+    "INFO_ECOLOGY": "Informationsökologie",
+    "ESOTERICISM": "Esoterik & Folklore",
+    "INFRASTRUCTURE": "Institutionenmythologie"
+  },
   "subjects": {
-    "CATS": "Katzen",
-    "INTERNET": "Das Internet",
-    "FOOD": "Fast Food",
-    "CLOUDS": "Wolken",
-    "OFFICE": "Büromaterial",
-    "SOCKS": "Socken",
-    "MATH": "Mathematik",
-    "TIME": "Zeitzonen"
+    "STRATIGRAPHY": {
+      "label": "Unmögliche Stratigraphie",
+      "premise": "Fiktive Grabungsschnitte, deren katalogisierte Sedimentschichten zeitfremde Messing-Vermessungsstifte zeigen."
+    },
+    "PALIMPSEST": {
+      "label": "Der gefälschte Palimpsest",
+      "premise": "Umstrittene fiktive Handschriften-Provenienz, bei der UV-Scans widersprüchliche Randglossen enthüllen."
+    },
+    "ORBITAL_ARCHIVE": {
+      "label": "Das Phantom-Orbitalarchiv",
+      "premise": "Imaginäre ausgemusterte Telemetrieboje, die ungefragte Kalibrierungs-Fußnoten aus einem Lagrange-Drift sendet."
+    },
+    "OBSERVATORY_LOG": {
+      "label": "Apokryphe Observatoriums-Logbücher",
+      "premise": "Fiktive Sternplatten aus dem 19. Jahrhundert mit einem Transit, der in gedruckten Ephemeriden fehlt."
+    },
+    "CHRONOLOGY_GAP": {
+      "label": "Die verschwundene Chronologie",
+      "premise": "Imaginäre Archivabweichung zwischen zwei konkurrierenden Kalenderreformen und einer fehlenden Schalttabelle."
+    },
+    "LAB_NOTEBOOK": {
+      "label": "Das umstrittene Laborbuch",
+      "premise": "Fiktives Metrologie-Register über eine Kalibrierungsdrift, die sich angeblich jeden zweiten Dienstag umkehrte."
+    },
+    "SYNTHETIC_INDEX": {
+      "label": "Synthetischer Archiv-Drift",
+      "premise": "Erfundener Bibliothekskatalog, dessen Querverweise rekursiv nie gedruckte Ausgaben zitieren."
+    },
+    "ALGO_TAXONOMY": {
+      "label": "Phantom-Klassifikationssystem",
+      "premise": "Fiktives Indexierungsskript, das Wetterbojen stillschweigend in mittelalterliche Kartografie-Ordner verschiebt."
+    },
+    "COSMOGRAPHY": {
+      "label": "Die apokryphe Kosmographie",
+      "premise": "Imaginärer Holzschnitt-Atlas über nicht existierende unterirdische Handelsrouten und fiktive Sternengilden."
+    },
+    "RITUAL_CIPHER": {
+      "label": "Fiktive Ritual-Chiffre",
+      "premise": "Erfundenes Zunftzeichen-Glossar, dessen Buchdruck-Ornamente als ungebrochener Geheimcode gedeutet werden."
+    },
+    "PHANTOM_INSTITUTE": {
+      "label": "Institut für Sub-Norm-Gewichte",
+      "premise": "Fiktives Eichamt mit Rundschreiben über Toleranzen für imaginäre Platin-Elle-Prototypen."
+    },
+    "GRID_ANOMALY": {
+      "label": "Mythos der Untergrund-Trasse",
+      "premise": "Erfundener Stadtplan mit einer unkartierten Rohrpost-Ringleitung unter einem imaginären Hafenviertel."
+    }
+  },
+  "legacySubjects": {
+    "CATS": "Katzen (Altbestand)",
+    "INTERNET": "Das Internet (Altbestand)",
+    "FOOD": "Fast Food (Altbestand)",
+    "CLOUDS": "Wolken (Altbestand)",
+    "OFFICE": "Büromaterial (Altbestand)",
+    "SOCKS": "Socken (Altbestand)",
+    "MATH": "Mathematik (Altbestand)",
+    "TIME": "Zeitzonen (Altbestand)"
   },
   "archetypes": {
     "ANCIENT": {
       "label": "Antike Mystik",
-      "desc": "Runen, Flüche und vergessene Götter."
+      "desc": "Verlorene Codices, vergessene Linien und ungebrochene Geheimgilden."
     },
     "CYBER": {
-      "label": "Cyber Dystopie",
-      "desc": "KI, Glitches und Überwachung."
+      "label": "Cyber-Dystopie",
+      "desc": "Undurchsichtige Netze, Phantom-Protokolle und Algorithmen-Mythen."
     },
     "GOV": {
-      "label": "Bürokratie",
-      "desc": "Formulare, Akten und geheime Komitees."
+      "label": "Geheim-Bürokratie",
+      "desc": "Geschwärzte Rundschreiben, Unterausschüsse und allmächtige Register."
     },
     "BIO": {
-      "label": "Bio-Horror",
-      "desc": "Mutationen, Schleim und DNA."
+      "label": "Biologische Spekulation",
+      "desc": "Ökologische Anomalien, Kontaminations-Tropen und spekulative Genetik."
+    },
+    "COSMIC": {
+      "label": "Kosmische Anomalie",
+      "desc": "Unterdrückte Signale, fehlende Sternkarten und orbitale Rätsel."
+    },
+    "PSEUDOSCIENCE": {
+      "label": "Pseudowissenschaft",
+      "desc": "Geborgter Laborjargon, erfundene Einheiten und verkannte Einzelgenies."
+    },
+    "CHRONOLOGY": {
+      "label": "Chronologie-Revisionismus",
+      "desc": "Phantom-Jahrhunderte, gelöschte Register und umstrittene Kalender."
+    },
+    "EPISTEMIC": {
+      "label": "Selbstimmunisierende Logik",
+      "desc": "Zirkelschlüsse, bei denen jeder fehlende Beleg die Vertuschung beweist."
     }
   },
   "log": [
     "Initialisiere Narrativ-Vektoren…",
-    "Befrage die Akasha-Chronik…",
+    "Indexiere apokryphe Fußnoten…",
     "Injiziere kognitive Dissonanz…",
     "Fälsche Geheimhaltungsstempel…",
-    "Besteche digitale Zeugen…",
+    "Prüfe Phantom-Kataloge quer…",
     "Kompiliere Realitätsverzerrung…",
-    "Kalibriere das Aluhut-Array neu…"
+    "Kalibriere die rhetorische Linse neu…"
   ],
   "specimens": {
     "LEAK": {
-      "title": "PROJEKT SCHNURR-NET: KATZEN STEUERN DAS HEIM-WLAN",
-      "content": "INTERNES MEMO // NUR FÜR DEN DIENSTGEBRAUCH.\n\nUnterausschuss 42B bestätigt: Hauskatzen sitzen nicht aus Wärmebedarf auf Routern. Feldmessungen zeigen, dass rhythmisches Schwanzwedeln 5-GHz-Pakete drosselt, sobald Menschen ein Abo kündigen wollen.\n\nEMPFEHLUNG: Reguläre Futterausgabe fortsetzen, bis Firmware-Patch v9.2 („Laserpunkt-Ablenkung“) freigegeben ist. Direkten Blickkontakt mit getigerten Exemplaren nahe Glasfaserverteilern vermeiden."
+      "title": "VERMERK 09-C: UNBEKANNTES RELAIS AM LAGRANGE-PUNKT L-NULL",
+      "content": "INTERNES RUNDSCHREIBEN // NUR FÜR DEN DIENSTGEBRAUCH — INTER-OBSERVATORIALES KALIBRIERUNGSDIREKTORAT.\n\nUnterausschuss 14-B bestätigt: Die 1974 ausgemusterte Messing-Telemetrieboje „Orbitalarchiv Null“ sendet wieder ungefragte Fußnoten an unvollendete Archivkataloge. Die Auswertung der Modulationskadenz zeigt drei Nachkommastellen unerklärter bürokratischer Präzision.\n\nANWEISUNG: Alle auffälligen Bibliografie-Einträge bis zur Prüfung von Anhang IX als „orbitales Hintergrundrauschen“ verbuchen. Das Kalibrierungsbuch darf keinesfalls mit roter Tinte annotiert werden."
     },
     "FORUM": {
-      "title": "WACHT AUF: Die Einzelsocken-Quote steht in der Geräteverordnung",
-      "content": "Denkt doch mal nach. Habt ihr JEMALS erlebt, dass zwei passende Socken den Schleudergang ohne Flusensteuer überstehen? Jede Waschmaschine seit 1998 besitzt ein winziges Behördenventil der Bundesstelle für Textilsymmetrie.\n\nIch habe sechs Monate lang Buch geführt: Elf linke Socken verschwanden ausgerechnet dienstags. Zufall? Fragt euch, wer profitiert, wenn ihr jeden Herbst ein frisches Zwölferpack kauft."
+      "title": "THREAD: Die Fußnote von 1911, die sich selbst zitiert — Warum jeder Katalog Regal 404 verschweigt",
+      "content": "Schaut euch die Querverweise genau an. Zwölf fiktive Regionalbibliografien zitieren Band III des „Kompendiums nicht existierender Protokolle“ (1911), doch keine einzige Bibliothek gibt zu, ihn im Bestand zu haben.\n\nAls ich nach dem Leihschein fragte, hieß es, die Regalnummer springe wegen einer Renovierung von 403 auf 405. Zufall? Wenn das Buch wirklich nie existiert hat, warum stimmen alle Kataloge bei der Seitenzahl überein? Verbindet die Punkte selbst."
     },
     "ARTICLE": {
-      "title": "KUMULUS-KARTELL RECYCELT MITTELALTERLICHES WETTER!",
-      "content": "ENTHÜLLUNG: Hobby-Himmelsbeobachter mit Fernglas berichten, dass exakt dieselbe Amboss-Wolke aus dem Jahr 1412 am vergangenen Donnerstag erneut über einem Baumarktparkplatz schwebte.\n\nInsider flüstern, eine uralte Gilde der Barometerwächter vermiete eine Flotte aus sieben Mehrweg-Wolken, um Kondensationsgebühren zu sparen. Offizielle Wetterdienste schwiegen auffällig und spannten demonstrativ ihre Schirme auf."
+      "title": "EXKLUSIV: DER VERSCHWUNDENE DREIZEHNTE MONAT IN FIKTIVEN AMTSBÜCHERN ENTDECKT!",
+      "content": "ENTHÜLLUNG: Hobby-Chronologen, die einen imaginären Vermessungsgraben aus dem 19. Jahrhundert prüften, melden einen falsch nummerierten Randvermerk mit dem Datum „Oktober-Dreizehn, 32.“\n\nUngenannte Sammler flüstern, ein geheimes Syndikat von Kalenderstechern habe 1884 stillschweigend einen ganzen Herbstmonat versteigert, um Druckerschwärze für Amtsalmanache zu sparen. Reguläre Historiker lehnten jede Stellungnahme ab und blätterten auffällig in gewöhnlichen Zwölf-Monats-Kalendern."
     },
     "BROADCAST": {
-      "title": "NACHTFREQUENZ: WO BLEIBT DIE GESTOHLENE STUNDE?",
-      "content": "[MODERATION — 02:14 ORTSZEIT]: Ihr hört Sub-Harmonie 108,4. Jeden Frühling heißt es: Uhr vorstellen — eine ganze Stunde einfach verschwunden.\n\n[ANRUFER #4 — „UHRENMACHER“]: Schaut euch die Zimmerpflanzen an! Mein Farn hat in der Zeitumstellungsnacht zwei neue Wedel getrieben. Sie zapfen sechzig Minuten Schlaf ab, um unterirdisches Ziermoos im Zeitraffer zu züchten.\n\n[MODERATION]: Bleibt wach, Leute. Legt eine mechanische Taschenuhr unters Kopfkissen."
+      "title": "NACHTFREQUENZ 108,4: DIE GLASPLATTE, DIE ZURÜCKBLINZELTE",
+      "content": "[MODERATION — 02:14 ORTSZEIT]: Ihr hört Sub-Harmonie 108,4. Heute Nacht geht es um eine apokryphe Sternen-Glasplatte von 1898, die im gedruckten Himmelsatlas schlicht fehlt.\n\n[ANRUFER #4 — „MERIDIAN-7“]: Ich habe eine Fotokopie dritter Generation unter der Schreibtischlampe geprüft — dieser „Tintenfleck“ deckt sich fast exakt mit der Bahnresonanz eines fiktiven Kometen! Sollen wir wirklich glauben, das war nur eine ungenaue Dunkelkammer-Uhr?\n\n[MODERATION]: Wir stellen hier nur Fragen, Leute. Haltet eure Sternkarten griffbereit und bleibt skeptisch gegenüber offiziellen Ephemeriden."
     }
   }
 }

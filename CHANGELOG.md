@@ -15,6 +15,10 @@ packages were checked. Entries describe what a change does for users; purely int
 - A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance (#469).
 - Back navigation from Archive and Authors details restores the originating list context—filters, loaded range, scroll position, and focus—from a bounded in-memory snapshot for the current page session (#483). Snapshots clear on data reset or reload. Restoration uses the matching item and relative offset when available, otherwise the saved pixel offset; it runs once so later user input is not overridden. Later layout reflow can shift the view, and broader browser, tab-switch, and Tauri/PWA restoration remain tracked in #471.
 
+### Changed
+
+- Generator replaces its legacy everyday-object subjects and offline specimens with twelve curated fictional research premises across six domains, expands the narrative archetypes from four to eight while preserving the existing four, separates parameter framing from rule-based text cues in the Rhetorical Mechanics Breakdown with verified media-literacy references, and preserves read compatibility for previously saved Vault satire records (#372, #371).
+
 ### Fixed
 
 - Restored native keyboard and assistive-technology activation for Media Culture and Author Library spotlights and cards, named the Media Culture filters, and associated Theory Lab metadata labels with their controls (#468).

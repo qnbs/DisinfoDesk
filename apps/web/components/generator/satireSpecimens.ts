@@ -14,10 +14,10 @@ export interface OfflineSpecimen {
  * so i18n parity tests cover every specimen and no German copy is embedded in TypeScript.
  */
 const SPECIMEN_PARAMS: Record<SatireFormat, SatireParams> = {
-  LEAK: { subject: 'CATS', archetype: 'CYBER', paranoia: 78, format: 'LEAK' },
-  FORUM: { subject: 'SOCKS', archetype: 'GOV', paranoia: 84, format: 'FORUM' },
-  ARTICLE: { subject: 'CLOUDS', archetype: 'ANCIENT', paranoia: 62, format: 'ARTICLE' },
-  BROADCAST: { subject: 'TIME', archetype: 'BIO', paranoia: 91, format: 'BROADCAST' },
+  LEAK: { subject: 'ORBITAL_ARCHIVE', archetype: 'GOV', paranoia: 76, format: 'LEAK', origin: 'specimen' },
+  FORUM: { subject: 'SYNTHETIC_INDEX', archetype: 'EPISTEMIC', paranoia: 84, format: 'FORUM', origin: 'specimen' },
+  ARTICLE: { subject: 'STRATIGRAPHY', archetype: 'CHRONOLOGY', paranoia: 64, format: 'ARTICLE', origin: 'specimen' },
+  BROADCAST: { subject: 'OBSERVATORY_LOG', archetype: 'COSMIC', paranoia: 89, format: 'BROADCAST', origin: 'specimen' },
 };
 
 export function getOfflineSpecimen(format: SatireFormat, t: TFunction): OfflineSpecimen {

@@ -30,6 +30,69 @@ const countRecords = (page: Page, database: string, store: string) =>
     [database, store] as const,
   );
 
+/** Returns a change-detection marker (timestamp + payload length) for an app_state record. */
+async function readStoredMarker(page: Page, key: string): Promise<string | null> {
+  return page.evaluate(
+    (recordKey) =>
+      new Promise<string | null>((resolve) => {
+        const open = indexedDB.open('DisinfoDesk_Vault');
+        open.onerror = () => resolve(null);
+        open.onsuccess = () => {
+          if (!open.result.objectStoreNames.contains('app_state')) {
+            open.result.close();
+            resolve(null);
+            return;
+          }
+          const read = open.result.transaction(['app_state']).objectStore('app_state').get(recordKey);
+          read.onerror = () => {
+            open.result.close();
+            resolve(null);
+          };
+          read.onsuccess = () => {
+            open.result.close();
+            const record = read.result as { timestamp?: number; value?: unknown } | undefined;
+            if (!record) {
+              resolve(null);
+              return;
+            }
+            const serialized = typeof record.value === 'string' ? record.value : JSON.stringify(record.value ?? '');
+            resolve(`${record.timestamp ?? 0}:${serialized.length}`);
+          };
+        };
+      }),
+    key,
+  );
+}
+
+/** Waits until redux-persist writes stop changing (and optionally differ from a pre-action marker). */
+async function waitForStableStored(
+  page: Page,
+  key: string,
+  previous: string | null,
+  requireChange: boolean,
+): Promise<string | null> {
+  let last: string | null = null;
+  let stableReads = 0;
+  await expect
+    .poll(
+      async () => {
+        const current = await readStoredMarker(page, key);
+        if (current !== last) {
+          last = current;
+          stableReads = 0;
+          return false;
+        }
+        stableReads += 1;
+        if (stableReads < 3) return false;
+        if (!requireChange) return true;
+        return current !== null && current !== previous;
+      },
+      { timeout: 15_000, intervals: [200] },
+    )
+    .toBe(true);
+  return last;
+}
+
 /** Waits until redux-persist has written the record after the given time. */
 async function waitForStored(page: Page, key: string, since: number): Promise<void> {
   await page.waitForFunction(
@@ -64,10 +127,12 @@ test.describe('persistence', () => {
     await waitForStored(page, 'persist:root_settings', started);
 
     await page.goto(`${baseURL}#/archive`);
-    const changed = Date.now();
-    await page.getByRole('button', { name: FAVORITE_ADD }).first().click();
+    const addFavorite = page.getByRole('button', { name: FAVORITE_ADD }).first();
+    await expect(addFavorite).toBeVisible();
+    const previousMarker = await waitForStableStored(page, 'persist:theory_data', null, false);
+    await addFavorite.click();
     await expect(page.getByRole('button', { name: FAVORITE_REMOVE })).toHaveCount(1);
-    await waitForStored(page, 'persist:theory_data', changed);
+    await waitForStableStored(page, 'persist:theory_data', previousMarker, true);
 
     await page.reload();
     await expect(page.getByRole('button', { name: FAVORITE_REMOVE })).toHaveCount(1);

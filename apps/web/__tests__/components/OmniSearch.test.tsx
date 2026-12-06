@@ -189,4 +189,52 @@ describe('OmniSearch Command Palette (#474)', () => {
     const underscoreId = optionDomId({ id: 'a_b', kind: 'THEORY', title: 'A', subtitle: 'B', icon: null });
     expect(colonId).not.toBe(underscoreId);
   });
+
+  it('surfaces route-registered contextual commands in THIS VIEW group, executes live handler, and keeps localStorage recents clean', async () => {
+    const { registerContextualCommands, clearContextualCommandsForTest } = await import('@/utils/contextualCommands');
+    const { SlidersHorizontal } = await import('lucide-react');
+    const runSpy = vi.fn();
+    const src = Symbol('test-route');
+    registerContextualCommands(src, [
+      {
+        id: 'ctx-test-filters',
+        title: 'Show Filter Panel',
+        subtitle: 'The Archive',
+        aliases: ['filter', 'drawer'],
+        icon: SlidersHorizontal,
+        order: 1,
+        execute: runSpy,
+      },
+    ]);
+
+    try {
+      const onClose = vi.fn();
+      await renderPalette('/archive', onClose);
+      const listbox = screen.getByRole('listbox');
+      expect(within(listbox).getByText(enSearch.groups.context)).toBeInTheDocument();
+      expect(within(listbox).getByText('Show Filter Panel')).toBeInTheDocument();
+
+      const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+      fireEvent.change(input, { target: { value: '/filter' } });
+      const mark = listbox.querySelector('mark');
+      expect(mark?.textContent).toBe('Filter');
+
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(runSpy).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(localStorage.getItem('disinfodesk:recent-commands')).toBeNull();
+    } finally {
+      act(() => {
+        clearContextualCommandsForTest();
+      });
+    }
+  });
+
+  it('treats untrusted search strings as plain text without HTML injection', async () => {
+    await renderPalette('/');
+    const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+    fireEvent.change(input, { target: { value: '<img src=x onerror=alert(1)>' } });
+    expect(document.querySelector('img[onerror]')).toBeNull();
+    expect(screen.getByText(enSearch.noResults)).toBeInTheDocument();
+  });
 });

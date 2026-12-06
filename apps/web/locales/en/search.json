@@ -46,11 +46,28 @@
     "recentCommands": "Local command history (IDs only)"
   },
   "groups": {
+    "context": "THIS VIEW",
     "recent": "RECENT",
     "commands": "COMMANDS",
     "navigation": "NAVIGATION",
     "system": "SYSTEM",
     "database": "CATALOG & VAULT"
+  },
+  "context": {
+    "showFilters": "Show Filter Panel",
+    "hideFilters": "Hide Filter Panel",
+    "viewGrid": "Switch View: Grid",
+    "viewList": "Switch View: List",
+    "viewCompact": "Switch View: Compact Table",
+    "viewNetwork": "Switch View: Network Graph",
+    "viewAnalytics": "Switch View: Analytics",
+    "clearFilters": "Clear Active Filters",
+    "newTheory": "New Theory Draft",
+    "discussTheory": "Discuss with Dr. Veritas",
+    "editTheory": "Edit in Theory Lab",
+    "backToArchive": "Back to The Archive",
+    "exportMediaReport": "Export Media Report",
+    "backToMedia": "Back to Media & Culture"
   },
   "hints": {
     "tryPrefix": "Type",
@@ -73,6 +90,7 @@
     "noResultsAnnounce": "No matching commands or records"
   },
   "badgeCmd": "CMD",
+  "badgeView": "VIEW",
   "ariaLabel": "Command Palette",
   "resultsLabel": "Command and search results"
 }

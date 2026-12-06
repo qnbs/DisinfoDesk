@@ -16,6 +16,7 @@ import { selectAllAuthors } from '../store/slices/authorsSlice';
 import { RootState } from '../store/store';
 import { pickLocalized } from '../utils/localizedContent';
 import { useAuthorCollectionViewState, useAuthorVisibleCountReset } from '@/hooks/useCollectionViewState';
+import { useAuthorLibraryRouteCommands } from '@/hooks/useRouteCommands';
 
 // --- Types & Constants ---
 type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
@@ -366,6 +367,20 @@ const useAuthorLibraryLogic = () => {
     const featuredAuthor = useMemo(() => {
         return authors[new Date().getHours() % Math.max(1, authors.length)];
     }, [authors]);
+
+    const handleClearAuthorFilters = useCallback(() => {
+        setSearchTerm('');
+        setActiveCategory('ALL');
+    }, [setActiveCategory, setSearchTerm]);
+
+    useAuthorLibraryRouteCommands({
+        t,
+        viewMode,
+        searchTerm,
+        activeCategory,
+        onSetViewMode: setViewMode,
+        onClearFilters: handleClearAuthorFilters,
+    });
 
     return {
         t, language, searchTerm, setSearchTerm, viewMode, setViewMode, activeCategory, setActiveCategory,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Compass, Database, FileText, Film, Terminal, User } from 'lucide-react';
+import { Clock, Compass, Database, FileText, Film, SlidersHorizontal, Terminal, User } from 'lucide-react';
 import type { RetrievalHit } from '@/services/hybrid/localRetrieval';
 import type { PaletteCommand, PaletteGroupId, PaletteItemKind } from '@/utils/commandRegistry';
 
@@ -12,6 +12,7 @@ export interface PaletteDisplayItem {
   readonly actionId?: PaletteCommand['actionId'];
   readonly icon: React.ReactNode;
   readonly isCurrent?: boolean;
+  readonly isContextual?: boolean;
   readonly isRecent?: boolean;
 }
 
@@ -44,7 +45,7 @@ function encodeDomIdSegment(value: string): string {
 }
 
 export function optionDomId(item: PaletteDisplayItem): string {
-  const scope = item.isRecent ? 'recent' : item.kind.toLowerCase();
+  const scope = item.isRecent ? 'recent' : item.isContextual ? 'context' : item.kind.toLowerCase();
   return `omnisearch-option-${scope}-${encodeDomIdSegment(item.id)}`;
 }
 
@@ -61,6 +62,7 @@ export function commandToDisplayItem(command: PaletteCommand, isRecent = false):
       ? <span aria-hidden="true" className="text-sm leading-none">{command.emoji}</span>
       : <Icon size={15} aria-hidden="true" />,
     isCurrent: command.isCurrent,
+    isContextual: command.isContextual,
     isRecent,
   };
 }
@@ -86,8 +88,40 @@ export function retrievalHitToDisplayItem(hit: RetrievalHit): PaletteDisplayItem
 }
 
 export function groupIcon(group: PaletteGroupId): React.ReactNode {
+  if (group === 'CONTEXT') return <SlidersHorizontal size={11} aria-hidden="true" />;
   if (group === 'RECENT') return <Clock size={11} aria-hidden="true" />;
   if (group === 'COMMANDS') return <Terminal size={11} aria-hidden="true" />;
   if (group === 'NAVIGATION') return <Compass size={11} aria-hidden="true" />;
   return <Database size={11} aria-hidden="true" />;
+}
+
+function findMatchRange(text: string, rawQuery: string): { start: number; end: number } | null {
+  const trimmed = rawQuery.trim();
+  if (trimmed.length < 2) return null;
+  const lowerText = text.toLowerCase();
+  const lowerQuery = trimmed.toLowerCase();
+  const fullIdx = lowerText.indexOf(lowerQuery);
+  if (fullIdx >= 0) return { start: fullIdx, end: fullIdx + lowerQuery.length };
+
+  for (const token of lowerQuery.split(/\s+/)) {
+    if (token.length < 2) continue;
+    const idx = lowerText.indexOf(token);
+    if (idx >= 0) return { start: idx, end: idx + token.length };
+  }
+  return null;
+}
+
+/** Safe React highlight without innerHTML; search input is always rendered as plain text nodes. */
+export function renderHighlightedText(text: string, query: string): React.ReactNode {
+  const range = findMatchRange(text, query);
+  if (!range) return text;
+  return (
+    <>
+      {text.slice(0, range.start)}
+      <mark className="rounded-xs bg-accent-cyan/20 px-0.5 text-accent-cyan">
+        {text.slice(range.start, range.end)}
+      </mark>
+      {text.slice(range.end)}
+    </>
+  );
 }

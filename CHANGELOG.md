@@ -15,6 +15,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance (#469).
 - Back navigation from Archive and Authors details restores the originating list context—filters, loaded range, scroll position, and focus—from a bounded in-memory snapshot for the current page session (#483). Snapshots clear on data reset or reload. Restoration uses the matching item and relative offset when available, otherwise the saved pixel offset; it runs once so later user input is not overridden. Later layout reflow can shift the view, and broader browser, tab-switch, and Tauri/PWA restoration remain tracked in #471.
 - Back navigation from Media Detail now restores Media Culture view state (filters, search query, view mode, loaded range, scroll position, and focus anchor) using the same bounded in-memory session snapshot (#471).
+- Command Palette now surfaces route-scoped contextual actions (`THIS VIEW` / `AKTUELLE ANSICHT`) across The Archive, Theory Detail, Author Library, Media & Culture, and Media Detail with automatic unmount cleanup and live execution-time checks, adds bounded 1-edit typo tolerance in local ranking, and highlights matched title substrings safely without HTML injection (#474).
 
 ### Changed
 

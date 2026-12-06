@@ -25,6 +25,11 @@ import {
   type SystemActionId,
 } from '../utils/commandRegistry';
 import {
+  executeContextualCommand,
+  toPaletteCommand,
+  useContextualCommands,
+} from '../utils/contextualCommands';
+import {
   commandToDisplayItem,
   retrievalHitToDisplayItem,
   trapDialogFocus,
@@ -38,37 +43,58 @@ export interface PaletteGroup {
 
 interface BuildGroupsInput {
   readonly query: string;
+  readonly contextualCommands: readonly PaletteCommand[];
   readonly navCommands: readonly PaletteCommand[];
   readonly actionCommands: readonly PaletteCommand[];
   readonly recentIds: readonly string[];
   readonly retrievalItems: readonly PaletteDisplayItem[];
 }
 
-function buildEmptyQueryGroups({ navCommands, actionCommands, recentIds }: Pick<BuildGroupsInput, 'navCommands' | 'actionCommands' | 'recentIds'>): PaletteGroup[] {
+function buildEmptyQueryGroups({
+  contextualCommands,
+  navCommands,
+  actionCommands,
+  recentIds,
+}: Pick<BuildGroupsInput, 'contextualCommands' | 'navCommands' | 'actionCommands' | 'recentIds'>): PaletteGroup[] {
   const commandMap = new Map([...navCommands, ...actionCommands].map((c) => [c.id, c]));
   const recentItems = recentIds
     .map((id) => commandMap.get(id))
     .filter((c): c is PaletteCommand => Boolean(c))
     .map((c) => commandToDisplayItem(c, true));
   const groups: PaletteGroup[] = [];
+  if (contextualCommands.length > 0) groups.push({ id: 'CONTEXT', items: contextualCommands.map((c) => commandToDisplayItem(c)) });
   if (recentItems.length > 0) groups.push({ id: 'RECENT', items: recentItems });
   groups.push({ id: 'NAVIGATION', items: navCommands.map((c) => commandToDisplayItem(c)) });
   groups.push({ id: 'COMMANDS', items: actionCommands.map((c) => commandToDisplayItem(c)) });
   return groups;
 }
 
+function buildCommandModeGroups(
+  rawQuery: string,
+  contextualCommands: readonly PaletteCommand[],
+  actionCommands: readonly PaletteCommand[],
+): PaletteGroup[] {
+  const groups: PaletteGroup[] = [];
+  const matchedContext = rankCommands({ commands: contextualCommands, rawQuery }).map((c) => commandToDisplayItem(c));
+  const matchedActions = rankCommands({ commands: actionCommands, rawQuery }).map((c) => commandToDisplayItem(c));
+  if (matchedContext.length > 0) groups.push({ id: 'CONTEXT', items: matchedContext });
+  if (matchedActions.length > 0) groups.push({ id: 'COMMANDS', items: matchedActions });
+  return groups;
+}
+
 function buildPaletteGroups(input: BuildGroupsInput): PaletteGroup[] {
-  const { query, navCommands, actionCommands, recentIds, retrievalItems } = input;
+  const { query, contextualCommands, navCommands, actionCommands, recentIds, retrievalItems } = input;
   if (isCommandModeQuery(query)) {
-    const matched = rankCommands({ commands: actionCommands, rawQuery: stripCommandPrefix(query) }).map((c) => commandToDisplayItem(c));
-    return matched.length > 0 ? [{ id: 'COMMANDS', items: matched }] : [];
+    return buildCommandModeGroups(stripCommandPrefix(query), contextualCommands, actionCommands);
   }
   const trimmed = query.trim();
-  if (!trimmed) return buildEmptyQueryGroups({ navCommands, actionCommands, recentIds });
+  if (!trimmed) return buildEmptyQueryGroups({ contextualCommands, navCommands, actionCommands, recentIds });
 
+  const matchedContext = rankCommands({ commands: contextualCommands, rawQuery: trimmed }).slice(0, 5).map((c) => commandToDisplayItem(c));
   const matchedNav = rankCommands({ commands: navCommands, rawQuery: trimmed }).slice(0, 8).map((c) => commandToDisplayItem(c));
   const matchedActions = rankCommands({ commands: actionCommands, rawQuery: trimmed }).slice(0, 6).map((c) => commandToDisplayItem(c));
   const groups: PaletteGroup[] = [];
+  if (matchedContext.length > 0) groups.push({ id: 'CONTEXT', items: matchedContext });
   if (matchedNav.length > 0) groups.push({ id: 'NAVIGATION', items: matchedNav });
   if (matchedActions.length > 0) groups.push({ id: 'COMMANDS', items: matchedActions });
   if (retrievalItems.length > 0) groups.push({ id: 'DATABASE', items: retrievalItems });
@@ -267,6 +293,7 @@ function usePaletteResults({ query, pathname, recentIds }: PaletteResultsInput) 
   const { settings } = useSettings();
   const { t } = useTranslation();
   const theories = useAppSelector(selectAllTheories);
+  const rawContextual = useContextualCommands();
 
   const commandCtx = useMemo(() => ({
     t,
@@ -278,6 +305,7 @@ function usePaletteResults({ query, pathname, recentIds }: PaletteResultsInput) 
     hasRecents: recentIds.length > 0,
   }), [t, language, pathname, settings.appearancePreference, settings.highContrast, settings.reducedMotion, recentIds.length]);
 
+  const contextualCommands = useMemo(() => rawContextual.map(toPaletteCommand), [rawContextual]);
   const navCommands = useMemo(() => buildNavigationCommands(commandCtx), [commandCtx]);
   const actionCommands = useMemo(() => buildSystemActionCommands(commandCtx), [commandCtx]);
 
@@ -289,8 +317,8 @@ function usePaletteResults({ query, pathname, recentIds }: PaletteResultsInput) 
   }, [query, language, theories]);
 
   const groups = useMemo(
-    () => buildPaletteGroups({ query, navCommands, actionCommands, recentIds, retrievalItems }),
-    [query, navCommands, actionCommands, recentIds, retrievalItems],
+    () => buildPaletteGroups({ query, contextualCommands, navCommands, actionCommands, recentIds, retrievalItems }),
+    [query, contextualCommands, navCommands, actionCommands, recentIds, retrievalItems],
   );
   const flatResults = useMemo(() => groups.flatMap((group) => group.items), [groups]);
 
@@ -337,6 +365,11 @@ interface SelectItemDeps {
 }
 
 function selectPaletteItem(item: PaletteDisplayItem, deps: SelectItemDeps): void {
+  if (item.isContextual) {
+    executeContextualCommand(item.id);
+    deps.onClose();
+    return;
+  }
   if (item.kind === 'ACTION' && item.actionId) {
     deps.actionHandlers[item.actionId]();
     return;
@@ -388,7 +421,8 @@ export function useCommandPalette(isOpen: boolean, onClose: () => void) {
   });
 
   return {
-    dialogRef, inputRef, query, groups, flatResults, safeSelectedIndex, setSelectedIndex,
-    isExporting, actionError, handleQueryChange, handleSelect, handleKeyDown, t,
+    dialogRef, inputRef, query, highlightQuery: stripCommandPrefix(query), groups, flatResults,
+    safeSelectedIndex, setSelectedIndex, isExporting, actionError,
+    handleQueryChange, handleSelect, handleKeyDown, t,
   };
 }

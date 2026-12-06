@@ -6,6 +6,7 @@ import {
   buildSystemActionCommands,
   clearRecentCommandIds,
   isCommandModeQuery,
+  isWithinOneEdit,
   normalizeCommandText,
   rankCommands,
   readRecentCommandIds,
@@ -99,5 +100,31 @@ describe('commandRegistry (#474)', () => {
 
     clearRecentCommandIds();
     expect(readRecentCommandIds(validIds)).toEqual([]);
+  });
+
+  it('tolerates bounded 1-edit typos (deletion, insertion, substitution, transposition) below exact/prefix matches', async () => {
+    expect(isWithinOneEdit('archve', 'archive')).toBe(true);
+    expect(isWithinOneEdit('genrator', 'generator')).toBe(true);
+    expect(isWithinOneEdit('arhcive', 'archive')).toBe(true);
+    expect(isWithinOneEdit('setings', 'settings')).toBe(true);
+    expect(isWithinOneEdit('abc', 'abcdef')).toBe(false);
+
+    await i18n.changeLanguage('en');
+    const t = i18n.getFixedT('en');
+    const nav = buildNavigationCommands({
+      t,
+      language: 'en',
+      pathname: '/',
+      appearancePreference: 'dark',
+      highContrast: false,
+      reducedMotion: false,
+      hasRecents: false,
+    });
+
+    expect(rankCommands({ commands: nav, rawQuery: 'genrator' })[0]?.id).toBe('nav-generator');
+    expect(rankCommands({ commands: nav, rawQuery: 'archve' })[0]?.id).toBe('nav-archive');
+    expect(rankCommands({ commands: nav, rawQuery: 'einstelungen' })[0]?.id).toBe('nav-settings');
+    // Short queries (<4 chars) do not trigger noisy typo matches
+    expect(rankCommands({ commands: nav, rawQuery: 'xyz' })).toEqual([]);
   });
 });

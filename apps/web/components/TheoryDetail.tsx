@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -14,20 +14,25 @@ import { TheoryImage } from './TheoryImage';
 import { TheoryReferences } from './theory/TheoryReferences';
 import { Button, PageFrame, PageHeader } from './ui/Common';
 import { useAskInChat } from './useAskInChat';
-import { getCollectionReturnLocation } from '@/hooks/useCollectionRestoration';
+import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
+import { useTheoryDetailRouteCommands } from '@/hooks/useRouteCommands';
 
-const BackLink: React.FC = () => {
-  const { t } = useTranslation();
+function useArchiveReturn(): () => void {
   const navigate = useNavigate();
   const location = useLocation();
   const returnLocation = getCollectionReturnLocation(location.state);
-  const onBack = () => {
+  return useCallback(() => {
     if (returnLocation?.route === 'archive') {
-      navigate(returnLocation.identity, { replace: true, state: location.state });
+      const hasLive = hasCollectionSnapshot(returnLocation.entryKey, returnLocation.identity);
+      navigate(returnLocation.identity, hasLive ? { replace: true, state: location.state } : { replace: true });
     } else {
       navigate('/archive', { replace: true });
     }
-  };
+  }, [location.state, navigate, returnLocation]);
+}
+
+const BackLink: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const { t } = useTranslation();
   return (
     <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white">
       <ArrowLeft size={16} aria-hidden="true" /> {t('detail.back')}
@@ -66,11 +71,9 @@ const Related: React.FC<{ theory: Theory }> = ({ theory }) => {
   );
 };
 
-const Discuss: React.FC<{ theory: Theory }> = ({ theory: { id, title } }) => {
+const Discuss: React.FC<{ onDiscuss: () => void }> = ({ onDiscuss }) => {
   const { t } = useTranslation();
-  const askInChat = useAskInChat();
-  const discuss = () => askInChat(id, t('detail.question', { title }));
-  return <Button variant="secondary" className="w-full" onClick={discuss} icon={<MessageSquare size={16} />}>{t('detail.discuss')}</Button>;
+  return <Button variant="secondary" className="w-full" onClick={onDiscuss} icon={<MessageSquare size={16} />}>{t('detail.discuss')}</Button>;
 };
 
 const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
@@ -78,7 +81,21 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { language } = useLanguage();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const askInChat = useAskInChat();
+  const onBack = useArchiveReturn();
+  const onDiscuss = useCallback(() => askInChat(theory.id, t('detail.question', { title: theory.title })), [askInChat, t, theory.id, theory.title]);
+  const onEdit = useCallback(() => navigate(`/editor/${theory.id}`), [navigate, theory.id]);
+
   useEffect(() => void dispatch(setActiveFile(theory.id)), [theory.id, dispatch]);
+  useTheoryDetailRouteCommands({
+    t,
+    theoryTitle: theory.title,
+    isUserCreated: Boolean(theory.isUserCreated),
+    onDiscuss,
+    onEdit,
+    onBack,
+  });
+
   const facts = [theory.category, theory.dangerLevel, theory.originYear && t('detail.since', { year: theory.originYear })];
 
   return (
@@ -89,9 +106,9 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
         icon={BookOpen}
         actions={
           <>
-            <BackLink />
+            <BackLink onBack={onBack} />
             <ShareButton theory={theory} />
-            {theory.isUserCreated && <Button variant="ghost" size="sm" onClick={() => navigate(`/editor/${theory.id}`)} icon={<Edit3 size={16} />}>{t('detail.edit')}</Button>}
+            {theory.isUserCreated && <Button variant="ghost" size="sm" onClick={onEdit} icon={<Edit3 size={16} />}>{t('detail.edit')}</Button>}
           </>
         }
       />
@@ -102,7 +119,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
           <TheoryAnalysis theory={theory} />
         </div>
         <div className="space-y-6">
-          <Discuss theory={theory} />
+          <Discuss onDiscuss={onDiscuss} />
           <Related theory={theory} />
           <TheoryImage theory={theory} />
         </div>
@@ -115,13 +132,14 @@ export const TheoryDetail: React.FC = () => {
   const { t } = useTranslation();
   const { theoryId } = useParams<{ theoryId: string }>();
   const { language } = useLanguage();
+  const onBack = useArchiveReturn();
   const theory = useAppSelector(selectAllTheories).find(({ id }) => id === theoryId);
   // A new entry or language starts anew, so that a late answer cannot appear under another heading.
   if (theory) return <TheoryPage key={`${theory.id}/${language}`} theory={theory} />;
   return (
     <PageFrame>
       <h1 className="mb-4 text-2xl font-semibold text-white">{t('detail.notFound')}</h1>
-      <BackLink />
+      <BackLink onBack={onBack} />
     </PageFrame>
   );
 };

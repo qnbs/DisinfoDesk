@@ -78,4 +78,35 @@ test.describe('Command Palette (#474)', () => {
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/#\/authors/);
   });
+
+  test('executes route-contextual Archive commands, tolerates typos, and clears route commands after navigation', async ({ page }) => {
+    await page.goto('./#/archive');
+    await dismissOnboarding(page);
+
+    // Open Command Palette on /archive and verify THIS VIEW / AKTUELLE ANSICHT contextual group
+    await page.keyboard.press('Control+k');
+    const dialog = page.locator('[data-omnisearch-dialog="true"]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('#omnisearch-group-CONTEXT')).toBeVisible();
+
+    // Execute Archive contextual command to switch to List view
+    const input = dialog.getByRole('combobox');
+    await input.fill('/liste');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+
+    // Re-open and navigate to Generator via a 1-edit typo ("genrator")
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await input.fill('genrator');
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/#\/satire/);
+
+    // On /satire (which registers no Archive commands), Archive contextual group is gone
+    await page.keyboard.press('Control+k');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('#omnisearch-group-CONTEXT')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  });
 });

@@ -1,5 +1,5 @@
 import React, {
-  useState, useMemo, useEffect, useLayoutEffect, createContext, useContext, useRef
+  useState, useMemo, useEffect, useLayoutEffect, useCallback, createContext, useContext, useRef
 } from 'react';
 import { Theory, SortOption } from '../types';
 import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
@@ -23,6 +23,7 @@ import { DATA_VERSION } from '../data';
 import { archiveStats, dangerBadgeClass, isSevere } from './archive/archiveStats';
 import { useOnline } from './layout/hooks';
 import { useArchiveCollectionViewState } from '@/hooks/useCollectionViewState';
+import { useArchiveRouteCommands } from '@/hooks/useRouteCommands';
 
 // --- 0. Helper Components ---
 
@@ -136,8 +137,26 @@ const useTheoryListLogic = () => {
     collection.capture();
     navigate(`/archive/${theory.id}`, { state: collection.returnState });
   };
+  const handleToggleFilters = useCallback(() => setIsFilterOpen((prev) => !prev), [setIsFilterOpen]);
+  const handleResetFilters = useCallback(() => {
+    setLocalSearch('');
+    dispatch(resetFilters());
+  }, [dispatch, setLocalSearch]);
+  const handleCreateTheory = useCallback(() => navigate('/editor'), [navigate]);
   const handleLoadMore = () => setVisibleCount(prev => Math.min(prev + 12, totalCount));
   const visibleTheories = useMemo(() => processedTheories.slice(0, visibleCount), [processedTheories, visibleCount]);
+
+  useArchiveRouteCommands({
+    t,
+    isFilterOpen,
+    viewMode,
+    activeFilterValues: [localSearch, selectedTag],
+    activeFilterCounts: [selectedCategories.length, selectedDanger.length],
+    onToggleFilters: handleToggleFilters,
+    onSetViewMode: setViewMode,
+    onClearFilters: handleResetFilters,
+    onCreateTheory: handleCreateTheory,
+  });
 
   return {
     t, language, isFilterOpen, setIsFilterOpen, viewMode, setViewMode,
@@ -147,7 +166,7 @@ const useTheoryListLogic = () => {
     captureForDetail: collection.capture,
     detailLocationState: collection.returnState,
     handleToggleFavorite: (id: string) => dispatch(toggleFavorite(id)),
-    handleResetFilters: () => { setLocalSearch(''); dispatch(resetFilters()); },
+    handleResetFilters,
     handleSetSort: (val: SortOption) => dispatch(setSort(val)),
     handleToggleCategory: (cat: string) => dispatch(toggleCategory(cat)),
     handleToggleDanger: (lvl: string) => dispatch(toggleDanger(lvl)),

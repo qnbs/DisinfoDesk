@@ -24,6 +24,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
 import { useMediaCollectionViewState, useMediaVisibleCountReset } from '@/hooks/useCollectionViewState';
+import { useMediaCultureRouteCommands } from '@/hooks/useRouteCommands';
 
 // --- 1. Pure Catalog Helpers & Logic Hook ---
 
@@ -209,6 +210,15 @@ const useMediaCultureLogic = () => {
         collection.capture();
         navigate(`/media/${id}`, { state: collection.returnState });
     };
+
+    useMediaCultureRouteCommands({
+        t,
+        viewMode,
+        activeFilterSelections: [filter, verdictFilter, authorFilter, theoryTagFilter],
+        searchTerm,
+        onSetViewMode: setViewMode,
+        onClearFilters: handleClearFilters,
+    });
 
     return {
         t,

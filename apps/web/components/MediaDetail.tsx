@@ -1,5 +1,5 @@
 
-import React, { useState, createContext, useContext, useMemo } from 'react';
+import React, { useCallback, useState, createContext, useContext, useMemo } from 'react';
 import { MediaItem, MediaType } from '../types';
 import { useMediaAnalysis } from './useMediaAnalysis';
 import { MEDIA_ITEMS } from '../constants';
@@ -20,6 +20,7 @@ import { downloadFactCheckReport } from '../utils/factCheckReport';
 import { buildMediaReport } from '../utils/mediaReport';
 import { pickLocalized } from '../utils/localizedContent';
 import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
+import { useMediaDetailRouteCommands } from '@/hooks/useRouteCommands';
 
 // --- 1. Logic Hook ---
 
@@ -28,7 +29,7 @@ const useMediaDetailLogic = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { language } = useLanguage();
-  const { t } = useTranslation();
+    const { t } = useTranslation();
     const { settings } = useSettings();
     const returnLocation = getCollectionReturnLocation(location.state);
     
@@ -37,20 +38,27 @@ const useMediaDetailLogic = () => {
 
     const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
 
-    const onBack = () => {
+    const onBack = useCallback(() => {
         if (returnLocation?.route === 'media') {
             const hasLiveSnapshot = hasCollectionSnapshot(returnLocation.entryKey, returnLocation.identity);
             navigate(returnLocation.identity, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
         } else {
             navigate('/media', { replace: true });
         }
-    };
+    }, [location.state, navigate, returnLocation]);
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToAuthor = (authorId: string) => navigate(`/authors/${authorId}`);
 
-    const onExportReport = () => {
+    const onExportReport = useCallback(() => {
         if (item) downloadFactCheckReport(buildMediaReport(item, analysis, language, t));
-    };
+    }, [analysis, item, language, t]);
+
+    useMediaDetailRouteCommands({
+        t,
+        itemTitle: item?.title ?? null,
+        onExportReport,
+        onBack,
+    });
 
     return {
         item,

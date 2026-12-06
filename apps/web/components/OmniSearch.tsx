@@ -7,6 +7,7 @@ import { Badge } from './ui/Common';
 import {
   groupIcon,
   optionDomId,
+  renderHighlightedText,
   type PaletteDisplayItem,
 } from './search/omniSearchHelpers';
 import {
@@ -18,6 +19,7 @@ import {
 
 interface ResultRowProps {
   readonly item: PaletteDisplayItem;
+  readonly highlightQuery: string;
   readonly isSelected: boolean;
   readonly index: number;
   readonly onHover: (index: number) => void;
@@ -25,7 +27,7 @@ interface ResultRowProps {
   readonly t: ReturnType<typeof useTranslation>['t'];
 }
 
-const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover, onSelect, t }) => {
+const ResultRow: React.FC<ResultRowProps> = ({ item, highlightQuery, isSelected, index, onHover, onSelect, t }) => {
   const rowRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -60,9 +62,12 @@ const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover,
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide">
-            <span className="truncate">{item.title}</span>
+            <span className="truncate">{renderHighlightedText(item.title, highlightQuery)}</span>
             {item.kind === 'ACTION' && (
-              <Badge label={t('search.badgeCmd')} className="border-slate-700 px-1.5 py-0 text-[9px] text-slate-300" />
+              <Badge
+                label={item.isContextual ? t('search.badgeView') : t('search.badgeCmd')}
+                className="border-slate-700 px-1.5 py-0 text-[9px] text-slate-300"
+              />
             )}
             {item.isCurrent && (
               <Badge
@@ -82,6 +87,7 @@ const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover,
 };
 
 const GROUP_LABEL_KEY: Readonly<Record<PaletteGroupId, string>> = {
+  CONTEXT: 'search.groups.context',
   RECENT: 'search.groups.recent',
   COMMANDS: 'search.groups.commands',
   NAVIGATION: 'search.groups.navigation',
@@ -93,6 +99,7 @@ const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
     dialogRef,
     inputRef,
     query,
+    highlightQuery,
     groups,
     flatResults,
     safeSelectedIndex,
@@ -164,6 +171,7 @@ const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
                         <ResultRow
                           key={`${group.id}-${item.kind}-${item.id}`}
                           item={item}
+                          highlightQuery={highlightQuery}
                           isSelected={idx === safeSelectedIndex}
                           index={idx}
                           onHover={setSelectedIndex}

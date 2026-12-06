@@ -46,11 +46,28 @@
     "recentCommands": "Lokaler Befehlsverlauf (nur IDs)"
   },
   "groups": {
+    "context": "AKTUELLE ANSICHT",
     "recent": "ZULETZT",
     "commands": "BEFEHLE",
     "navigation": "NAVIGATION",
     "system": "SYSTEM",
     "database": "KATALOG & TRESOR"
+  },
+  "context": {
+    "showFilters": "Filterleiste einblenden",
+    "hideFilters": "Filterleiste ausblenden",
+    "viewGrid": "Ansicht wechseln: Raster",
+    "viewList": "Ansicht wechseln: Liste",
+    "viewCompact": "Ansicht wechseln: Kompakte Tabelle",
+    "viewNetwork": "Ansicht wechseln: Netzwerkgraph",
+    "viewAnalytics": "Ansicht wechseln: Statistik",
+    "clearFilters": "Aktive Filter zurücksetzen",
+    "newTheory": "Neuer Theorie-Entwurf",
+    "discussTheory": "Mit Dr. Veritas besprechen",
+    "editTheory": "Im Theorie-Labor bearbeiten",
+    "backToArchive": "Zurück zum Archiv",
+    "exportMediaReport": "Medienbericht exportieren",
+    "backToMedia": "Zurück zu Medien & Kultur"
   },
   "hints": {
     "tryPrefix": "Tippe",
@@ -73,6 +90,7 @@
     "noResultsAnnounce": "Keine passenden Befehle oder Einträge"
   },
   "badgeCmd": "CMD",
+  "badgeView": "ANSICHT",
   "ariaLabel": "Befehlspalette",
   "resultsLabel": "Befehls- und Suchergebnisse"
 }

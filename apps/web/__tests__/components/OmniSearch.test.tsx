@@ -189,4 +189,105 @@ describe('OmniSearch Command Palette (#474)', () => {
     const underscoreId = optionDomId({ id: 'a_b', kind: 'THEORY', title: 'A', subtitle: 'B', icon: null });
     expect(colonId).not.toBe(underscoreId);
   });
+
+  it('renders route-registered contextual commands in the THIS VIEW group', async () => {
+    const { registerContextualCommands, clearContextualCommandsForTest } = await import('@/utils/contextualCommands');
+    const { SlidersHorizontal } = await import('lucide-react');
+    const src = Symbol('test-route-group');
+    registerContextualCommands(src, [
+      { id: 'ctx-test-filters', title: 'Show Filter Panel', subtitle: 'The Archive', aliases: ['filter'], icon: SlidersHorizontal, order: 1, execute: vi.fn() },
+    ]);
+
+    try {
+      await renderPalette('/archive');
+      const listbox = screen.getByRole('listbox');
+      expect(within(listbox).getByText(enSearch.groups.context)).toBeInTheDocument();
+      expect(within(listbox).getByText('Show Filter Panel')).toBeInTheDocument();
+    } finally {
+      act(() => clearContextualCommandsForTest());
+    }
+  });
+
+  it('executes a matched contextual command without writing ephemeral IDs to recent-commands storage', async () => {
+    const { registerContextualCommands, clearContextualCommandsForTest } = await import('@/utils/contextualCommands');
+    const { SlidersHorizontal } = await import('lucide-react');
+    const runSpy = vi.fn();
+    const src = Symbol('test-route-exec');
+    registerContextualCommands(src, [
+      { id: 'ctx-test-exec', title: 'Show Filter Panel', subtitle: 'The Archive', aliases: ['filter'], icon: SlidersHorizontal, order: 1, execute: runSpy },
+    ]);
+
+    try {
+      const onClose = vi.fn();
+      await renderPalette('/archive', onClose);
+      const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+      fireEvent.change(input, { target: { value: '/filter' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+
+      expect(runSpy).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(localStorage.getItem('disinfodesk:recent-commands')).toBeNull();
+    } finally {
+      act(() => clearContextualCommandsForTest());
+    }
+  });
+
+  it('highlights German umlaut and eszett matches when queried with ASCII fallbacks', async () => {
+    const { registerContextualCommands, clearContextualCommandsForTest } = await import('@/utils/contextualCommands');
+    const { SlidersHorizontal } = await import('lucide-react');
+    const src = Symbol('test-route-de-mark');
+    registerContextualCommands(src, [
+      { id: 'ctx-de-mark', title: 'Große Übersicht Straße', subtitle: 'DE', aliases: ['strasse', 'uebersicht'], icon: SlidersHorizontal, order: 1, execute: vi.fn() },
+    ]);
+
+    try {
+      await renderPalette('/archive');
+      const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+      const listbox = screen.getByRole('listbox');
+
+      fireEvent.change(input, { target: { value: '/strasse' } });
+      expect(listbox.querySelector('mark')?.textContent).toBe('Straße');
+
+      fireEvent.change(input, { target: { value: '/uebersicht' } });
+      expect(listbox.querySelector('mark')?.textContent).toBe('Übersicht');
+    } finally {
+      act(() => clearContextualCommandsForTest());
+    }
+  });
+
+  it('highlights matching untrusted markup strings as plain text without HTML injection', async () => {
+    const { registerContextualCommands, clearContextualCommandsForTest } = await import('@/utils/contextualCommands');
+    const { SlidersHorizontal } = await import('lucide-react');
+    const src = Symbol('test-route-xss');
+    registerContextualCommands(src, [
+      { id: 'ctx-xss', title: 'Inspect <img src=x onerror=alert(1)> payload', subtitle: 'Test', aliases: ['img'], icon: SlidersHorizontal, order: 1, execute: vi.fn() },
+    ]);
+
+    try {
+      await renderPalette('/archive');
+      const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+      const listbox = screen.getByRole('listbox');
+
+      fireEvent.change(input, { target: { value: '/<img' } });
+      expect(listbox.querySelector('mark')?.textContent).toBe('<img');
+      expect(document.querySelector('img[onerror]')).toBeNull();
+    } finally {
+      act(() => clearContextualCommandsForTest());
+    }
+  });
+
+  it('focuses the dialog panel rather than the text input on open so virtual keyboards do not auto-popup, while still supporting type-to-search', async () => {
+    await renderPalette('/');
+    const dialog = screen.getByRole('dialog', { name: enSearch.ariaLabel });
+    const panel = dialog.querySelector<HTMLDivElement>('[tabindex="-1"]');
+    const input = screen.getByRole('combobox', { name: enSearch.ariaLabel });
+
+    expect(panel).toHaveFocus();
+    expect(input).not.toHaveFocus();
+
+    // Typing a printable key on a hardware keyboard seamlessly hands off to the input
+    if (panel) fireEvent.keyDown(panel, { key: '/' });
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('/');
+  });
 });

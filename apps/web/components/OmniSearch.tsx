@@ -7,6 +7,7 @@ import { Badge } from './ui/Common';
 import {
   groupIcon,
   optionDomId,
+  renderHighlightedText,
   type PaletteDisplayItem,
 } from './search/omniSearchHelpers';
 import {
@@ -18,6 +19,7 @@ import {
 
 interface ResultRowProps {
   readonly item: PaletteDisplayItem;
+  readonly highlightQuery: string;
   readonly isSelected: boolean;
   readonly index: number;
   readonly onHover: (index: number) => void;
@@ -25,12 +27,39 @@ interface ResultRowProps {
   readonly t: ReturnType<typeof useTranslation>['t'];
 }
 
-const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover, onSelect, t }) => {
+const ResultBadges: React.FC<{
+  readonly item: PaletteDisplayItem;
+  readonly t: ReturnType<typeof useTranslation>['t'];
+}> = ({ item, t }) => (
+  <>
+    {item.kind === 'ACTION' && (
+      <Badge
+        label={item.isContextual ? t('search.badgeView') : t('search.badgeCmd')}
+        className="border-slate-700 px-1.5 py-0 text-[9px] text-slate-300"
+      />
+    )}
+    {item.isCurrent && (
+      <Badge
+        label={item.kind === 'NAV' ? t('search.status.currentRoute') : t('search.status.active')}
+        className="border-accent-cyan/40 bg-accent-cyan/10 px-1.5 py-0 text-[9px] text-accent-cyan"
+      />
+    )}
+  </>
+);
+
+const ResultRow: React.FC<ResultRowProps> = ({ item, highlightQuery, isSelected, index, onHover, onSelect, t }) => {
   const rowRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (isSelected) rowRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [isSelected]);
+
+  const rowTone = isSelected
+    ? 'border-l-accent-cyan bg-slate-900 text-white shadow-md'
+    : 'border-l-transparent text-slate-300 hover:bg-slate-900/60 hover:text-white';
+  const iconTone = isSelected
+    ? 'border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan'
+    : 'border-slate-800 bg-slate-950 text-slate-300';
 
   return (
     <button
@@ -42,34 +71,17 @@ const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover,
       aria-selected={isSelected}
       onClick={() => onSelect(item)}
       onMouseEnter={() => onHover(index)}
-      className={`group relative flex min-h-11 w-full items-center justify-between gap-3 overflow-hidden rounded-lg border-l-2 px-3 py-2.5 text-left font-mono transition-colors ${
-        isSelected
-          ? 'border-l-accent-cyan bg-slate-900 text-white shadow-md'
-          : 'border-l-transparent text-slate-300 hover:bg-slate-900/60 hover:text-white'
-      }`}
+      className={`group relative flex min-h-11 w-full items-center justify-between gap-3 overflow-hidden rounded-lg border-l-2 px-3 py-2.5 text-left font-mono transition-colors ${rowTone}`}
     >
       {isSelected && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-accent-cyan/5 motion-reduce:hidden" />}
       <div className="relative z-10 flex min-w-0 items-center gap-3.5">
-        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
-          isSelected
-            ? 'border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan'
-            : 'border-slate-800 bg-slate-950 text-slate-300'
-        }`}
-        >
+        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${iconTone}`}>
           {item.icon}
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wide">
-            <span className="truncate">{item.title}</span>
-            {item.kind === 'ACTION' && (
-              <Badge label={t('search.badgeCmd')} className="border-slate-700 px-1.5 py-0 text-[9px] text-slate-300" />
-            )}
-            {item.isCurrent && (
-              <Badge
-                label={item.kind === 'NAV' ? t('search.status.currentRoute') : t('search.status.active')}
-                className="border-accent-cyan/40 bg-accent-cyan/10 px-1.5 py-0 text-[9px] text-accent-cyan"
-              />
-            )}
+            <span className="truncate">{renderHighlightedText(item.title, highlightQuery)}</span>
+            <ResultBadges item={item} t={t} />
           </div>
           <div className={`truncate text-[11px] ${isSelected ? 'text-accent-cyan' : 'text-slate-400'}`}>
             {item.subtitle}
@@ -82,6 +94,7 @@ const ResultRow: React.FC<ResultRowProps> = ({ item, isSelected, index, onHover,
 };
 
 const GROUP_LABEL_KEY: Readonly<Record<PaletteGroupId, string>> = {
+  CONTEXT: 'search.groups.context',
   RECENT: 'search.groups.recent',
   COMMANDS: 'search.groups.commands',
   NAVIGATION: 'search.groups.navigation',
@@ -93,6 +106,7 @@ const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
     dialogRef,
     inputRef,
     query,
+    highlightQuery,
     groups,
     flatResults,
     safeSelectedIndex,
@@ -102,6 +116,7 @@ const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
     handleQueryChange,
     handleSelect,
     handleKeyDown,
+    handleDialogKeyDown,
     t,
   } = useCommandPalette(isOpen, onClose);
 
@@ -120,7 +135,9 @@ const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
     >
       <div
         ref={dialogRef}
-        className="flex max-h-[78dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/90 bg-[var(--dd-color-surface)] shadow-[0_24px_80px_rgba(0,0,0,0.75)] ring-1 ring-accent-cyan/20 animate-fade-in-scale motion-reduce:animate-none md:max-h-[70vh]"
+        tabIndex={-1}
+        onKeyDown={handleDialogKeyDown}
+        className="flex max-h-[78dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700/90 bg-[var(--dd-color-surface)] shadow-[0_24px_80px_rgba(0,0,0,0.75)] ring-1 ring-accent-cyan/20 outline-none animate-fade-in-scale motion-reduce:animate-none md:max-h-[70vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <SearchHeader
@@ -164,6 +181,7 @@ const OmniSearchModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ i
                         <ResultRow
                           key={`${group.id}-${item.kind}-${item.id}`}
                           item={item}
+                          highlightQuery={highlightQuery}
                           isSelected={idx === safeSelectedIndex}
                           index={idx}
                           onHover={setSelectedIndex}

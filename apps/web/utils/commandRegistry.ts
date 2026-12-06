@@ -9,7 +9,7 @@ import { readItem, removeItem, writeItem } from './safeStorage';
 
 export type PaletteItemKind = 'NAV' | 'ACTION' | 'THEORY' | 'AUTHOR' | 'MEDIA' | 'REFERENCE';
 
-export type PaletteGroupId = 'RECENT' | 'COMMANDS' | 'NAVIGATION' | 'DATABASE';
+export type PaletteGroupId = 'CONTEXT' | 'RECENT' | 'COMMANDS' | 'NAVIGATION' | 'DATABASE';
 
 export type SystemActionId =
   | 'toggle-language'
@@ -32,6 +32,8 @@ export interface PaletteCommand {
   readonly icon: LucideIcon;
   readonly emoji?: string;
   readonly isCurrent?: boolean;
+  readonly isContextual?: boolean;
+  readonly navigates?: boolean;
   readonly actionId?: SystemActionId;
   readonly order: number;
 }
@@ -280,6 +282,47 @@ function scoreField({ normalizedField, query, tokens }: FieldScoreInput): number
   return tokens.length > 1 && tokens.every((tok) => normalizedField.includes(tok)) ? 35 : 0;
 }
 
+function firstMismatchIndex(a: string, b: string): number {
+  const len = Math.min(a.length, b.length);
+  for (let i = 0; i < len; i += 1) {
+    if (a[i] !== b[i]) return i;
+  }
+  return len;
+}
+
+function isOneEqualLengthEdit(a: string, b: string): boolean {
+  const i = firstMismatchIndex(a, b);
+  if (i === a.length) return true;
+  if (a.slice(i + 1) === b.slice(i + 1)) return true;
+  const isAdjacentSwap = a[i] === b[i + 1] && a[i + 1] === b[i];
+  return isAdjacentSwap && a.slice(i + 2) === b.slice(i + 2);
+}
+
+function isOneDeletion(shorter: string, longer: string): boolean {
+  const i = firstMismatchIndex(shorter, longer);
+  return shorter.slice(i) === longer.slice(i + 1);
+}
+
+/** Bounded 1-edit Damerau-Levenshtein check (substitution, insertion, deletion, adjacent transposition). */
+export function isWithinOneEdit(a: string, b: string): boolean {
+  if (a.length === b.length) return isOneEqualLengthEdit(a, b);
+  if (a.length + 1 === b.length) return isOneDeletion(a, b);
+  if (b.length + 1 === a.length) return isOneDeletion(b, a);
+  return false;
+}
+
+function collectCommandWords(command: PaletteCommand): string[] {
+  const sources = [command.title, ...command.aliases];
+  return sources.flatMap((text) => normalizeCommandText(text).split(/[\s/\-_.:]+/)).filter((word) => word.length >= 3);
+}
+
+function scoreTypoFallback(command: PaletteCommand, tokens: readonly string[]): number {
+  if (tokens.length === 0 || tokens.some((tok) => tok.length < 4)) return 0;
+  const words = collectCommandWords(command);
+  const allMatch = tokens.every((tok) => words.some((word) => word.includes(tok) || isWithinOneEdit(tok, word)));
+  return allMatch ? 22 : 0;
+}
+
 function scoreCommand({ command, normalizedQuery, tokens }: CommandScoreInput): number {
   const titleScore = scoreField({ normalizedField: normalizeCommandText(command.title), query: normalizedQuery, tokens }) * 3;
   const idScore = scoreField({ normalizedField: normalizeCommandText(command.id), query: normalizedQuery, tokens }) * 2;
@@ -290,7 +333,8 @@ function scoreCommand({ command, normalizedQuery, tokens }: CommandScoreInput): 
   );
   const combined = normalizeCommandText([command.title, command.subtitle, ...command.aliases].join(' '));
   const multiTokenFallback = tokens.length > 1 && tokens.every((tok) => combined.includes(tok)) ? 40 : 0;
-  return Math.max(titleScore, idScore, subtitleScore, aliasScore, multiTokenFallback);
+  const primary = Math.max(titleScore, idScore, subtitleScore, aliasScore, multiTokenFallback);
+  return primary > 0 ? primary : scoreTypoFallback(command, tokens);
 }
 
 /** Deterministic local ranking: exact > prefix > word prefix > alias > substring > multi-token; ties break by order then id. */

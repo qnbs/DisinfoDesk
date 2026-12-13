@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { cn } from '../ui/Common';
+import { SECTION_HAIRLINE_CLASSES, cn } from '../ui/Common';
+import { useReducedMotion } from '../ui/useReducedMotion';
 
 interface ConsolePanelProps {
   title: string;
@@ -18,12 +19,20 @@ interface ConsolePanelProps {
 /** A panel of the console: glass, corner marks, a monospaced header. It rises into place; reduced motion skips that. */
 export const ConsolePanel: React.FC<ConsolePanelProps> = ({ title, Icon, children, className, delay = 0, accent = 'text-accent-cyan', aside }) => {
   const id = useId();
+  const reducedMotion = useReducedMotion();
   return (
     <section
       aria-labelledby={id}
-      style={{ animationDelay: `${delay}ms` }}
-      className={cn('relative animate-fade-in-up overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 opacity-0 shadow-elevation-2 backdrop-blur-sm md:p-6', className)}
+      style={reducedMotion ? undefined : { animationDelay: `${delay}ms` }}
+      className={cn(
+        'relative overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 shadow-elevation-2 backdrop-blur-sm md:p-6',
+        reducedMotion
+          ? 'opacity-100'
+          : 'animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100',
+        className,
+      )}
     >
+      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r', SECTION_HAIRLINE_CLASSES.cyan)} />
       <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-3 w-3 rounded-tl-xl border-t border-l border-accent-cyan/50" />
       <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 rounded-br-xl border-r border-b border-accent-cyan/50" />
       <div className="mb-4 flex items-center justify-between gap-3">

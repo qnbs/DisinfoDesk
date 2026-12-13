@@ -287,8 +287,50 @@ function drawHud(ctx: CanvasRenderingContext2D, view: View) {
   ctx.restore();
 }
 
+const TIP_WIDTH = 224;
+const TIP_EDGE_PAD = 12;
+const TIP_TOP_FLIP_PX = 96;
+
+export interface TipPosition {
+  left: number;
+  top: number;
+  placement: 'above' | 'below';
+}
+
+/** Clamps a globe hover card within the canvas bounds and flips it below northern-rim markers. */
+export function clampTipPosition(
+  hit: Spot,
+  bounds: { width: number; height: number },
+): TipPosition {
+  const effectiveWidth = Math.min(TIP_WIDTH, Math.max(0, bounds.width - TIP_EDGE_PAD * 2));
+  const half = effectiveWidth / 2 + TIP_EDGE_PAD;
+  const left = bounds.width <= half * 2
+    ? bounds.width / 2
+    : Math.min(bounds.width - half, Math.max(half, hit.x));
+  const flipBelow = hit.y < TIP_TOP_FLIP_PX && bounds.height >= TIP_TOP_FLIP_PX * 2;
+  return { left, top: hit.y, placement: flipBelow ? 'below' : 'above' };
+}
+
+function drawHighlightReticle(ctx: CanvasRenderingContext2D, hit: Hit, palette: GlobePalette) {
+  ctx.save();
+  ctx.strokeStyle = palette.hudSweep;
+  ctx.lineWidth = 1.6;
+  circle(ctx, hit, 10);
+  ctx.stroke();
+  ctx.strokeStyle = palette.seaStroke;
+  ctx.lineWidth = 1;
+  circle(ctx, hit, 6);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** Paints one frame and returns where the located entries are. `time` 0 is the still frame of reduced motion. */
-export function drawGlobe({ ctx, width, height, appearance }: Frame, scene: Scene, time: number): Hit[] {
+export function drawGlobe(
+  { ctx, width, height, appearance }: Frame,
+  scene: Scene,
+  time: number,
+  highlightedId: string | null = null,
+): Hit[] {
   const radius = Math.max(0, Math.min(width / 2 / 1.55, height / 2 / 1.55));
   const palette = PALETTES[appearance];
   const view: View = { cx: width / 2, cy: height / 2, radius, spin: START + time * SPIN, time, palette };
@@ -302,6 +344,10 @@ export function drawGlobe({ ctx, width, height, appearance }: Frame, scene: Scen
   drawPoints(ctx, LAND, view, { color: palette.land, near: true, size: 1.9, alpha: 0.95 });
   drawArcs(ctx, scene.arcs, view);
   const hits = drawPlaces(ctx, scene.located, view);
+  if (highlightedId) {
+    const target = hits.find((hit) => hit.id === highlightedId);
+    if (target) drawHighlightReticle(ctx, target, palette);
+  }
   drawOrbit(ctx, scene.orbiting, view, true);
   return hits;
 }

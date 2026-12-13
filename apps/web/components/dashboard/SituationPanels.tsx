@@ -1,21 +1,24 @@
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { BarChart3, Gauge, Globe2 } from 'lucide-react';
+import { BarChart3, ChevronDown, Gauge, Globe2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { CATALOG_PLACES } from '../../data/places';
 import type { Theory } from '../../types';
+import { useReducedMotion } from '../ui/useReducedMotion';
 import { ConsolePanel } from './ConsolePanel';
 import { EarthGlobe } from './EarthGlobe';
 import { TIERS, countCategories, countTiers, globeEntries, tierName, type Tier } from './catalog';
 
 /** False on the first paint and true right after, so that bars and arcs grow into place (instantly with reduced motion). */
 function useArrived(): boolean {
-  const [arrived, setArrived] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const [arrived, setArrived] = useState(reducedMotion);
   useEffect(() => {
+    if (reducedMotion) return undefined;
     const request = requestAnimationFrame(() => setArrived(true));
     return () => cancelAnimationFrame(request);
-  }, []);
-  return arrived;
+  }, [reducedMotion]);
+  return reducedMotion || arrived;
 }
 
 /** The card of an entry on the globe: title, place, year. */
@@ -38,6 +41,9 @@ export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories 
   const relations = useMemo(() => new Map(theories.map(({ id, relatedIds }) => [id, relatedIds ?? []])), [theories]);
   const located = entries.filter(({ place }) => place).map(({ id }) => id);
   const counts = countTiers(entries.map(({ tier }) => tier));
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const highlightedId = hoveredId ?? focusedId;
   const placeOf = useCallback((id: string) => CATALOG_PLACES[id]?.name[language] ?? '', [language]);
   const renderTip = useCallback((id: string) => <GlobeTip theory={byId.get(id)} place={placeOf(id)} />, [byId, placeOf]);
   const open = useCallback((id: string) => navigate(`/archive/${id}`), [navigate]);
@@ -47,13 +53,14 @@ export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories 
       Icon={Globe2}
       className="md:col-span-2 xl:row-span-2"
       delay={100}
-      aside={<span className="font-mono text-[11px] text-slate-400">{t('dashboard.status.entries', { count: entries.length })}</span>}
+      aside={<span className="font-mono text-[11px] tabular-nums text-slate-400">{t('dashboard.status.entries', { count: entries.length })}</span>}
     >
       <div className="relative h-80 sm:h-[26rem] lg:h-[30rem]">
         <EarthGlobe
           entries={entries}
           relations={relations}
           label={t('dashboard.globe.label', { located: located.length, orbiting: entries.length - located.length })}
+          highlightedId={highlightedId}
           renderTip={renderTip}
           onPick={open}
         />
@@ -63,22 +70,32 @@ export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories 
           <li key={tier} className="flex items-center gap-2">
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: `var(--dd-tier-${tier})`, boxShadow: `0 0 8px var(--dd-tier-${tier})` }} />
             <span className="text-slate-300">{tierName(tier, language)}</span>
-            <span className="font-semibold" style={{ color: `var(--dd-tier-${tier})` }}>{counts[tier]}</span>
+            <span className="font-semibold tabular-nums" style={{ color: `var(--dd-tier-${tier})` }}>{counts[tier]}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 font-mono text-[11px] text-slate-300">
+      <p className="mt-2 font-mono text-[11px] tabular-nums text-slate-300">
         {t('dashboard.globe.located', { count: located.length })} · {t('dashboard.globe.orbiting', { count: entries.length - located.length })}
       </p>
-      <details className="mt-3">
-        <summary className="cursor-pointer font-mono text-[11px] tracking-wider text-accent-cyan uppercase outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan">
-          {t('dashboard.globe.places', { count: located.length })}
+      <details className="group mt-3 rounded-lg border border-slate-800/70 bg-slate-950/35 px-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-mono text-[11px] tracking-wider text-accent-cyan uppercase outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan [&::-webkit-details-marker]:hidden">
+          <span>{t('dashboard.globe.places', { count: located.length })}</span>
+          <ChevronDown size={14} aria-hidden="true" className="shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
-        <ul className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
+        <ul className="mt-1 grid gap-1 border-t border-slate-800/70 py-2 text-xs sm:grid-cols-2">
           {located.map((id) => (
             <li key={id}>
-              <Link to={`/archive/${id}`} className="text-slate-200 transition-colors hover:text-accent-cyan">
-                <span className="font-mono text-accent-cyan">{placeOf(id)}</span> · {byId.get(id)?.title}
+              <Link
+                to={`/archive/${id}`}
+                onMouseEnter={() => setHoveredId(id)}
+                onMouseLeave={() => setHoveredId((cur) => (cur === id ? null : cur))}
+                onFocus={() => setFocusedId(id)}
+                onBlur={() => setFocusedId((cur) => (cur === id ? null : cur))}
+                className="flex min-h-11 items-center rounded-md px-2 py-1.5 text-slate-200 transition-colors hover:bg-slate-900/70 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+              >
+                <span>
+                  <span className="font-mono text-accent-cyan">{placeOf(id)}</span> · {byId.get(id)?.title}
+                </span>
               </Link>
             </li>
           ))}
@@ -120,11 +137,11 @@ export const SeverityGauge: React.FC<{ tiers: readonly Tier[] }> = ({ tiers }) =
             strokeLinecap="round"
             strokeDasharray={ARC_LENGTH}
             strokeDashoffset={ARC_LENGTH * (1 - (arrived ? share : 0) / 100)}
-            className="drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] transition-[stroke-dashoffset] duration-1000 ease-out"
+            className="drop-shadow-[0_0_6px_rgba(248,113,113,0.6)] transition-[stroke-dashoffset] duration-1000 ease-out motion-reduce:transition-none"
           />
         </svg>
         <div className="min-w-0 flex-1 basis-40">
-          <p className="font-display text-4xl font-bold text-white">{share} %</p>
+          <p className="font-display text-4xl font-bold tabular-nums text-white">{share} %</p>
           <p className="text-sm text-slate-300">{t('dashboard.gauge.caption', { severe, total: tiers.length })}</p>
         </div>
       </div>
@@ -146,11 +163,11 @@ export const CategoryBars: React.FC<{ theories: readonly Theory[] }> = ({ theori
           <li key={category}>
             <div className="mb-1 flex justify-between gap-3 text-xs">
               <span className="truncate text-slate-300">{category}</span>
-              <span className="font-mono text-slate-100">{count}</span>
+              <span className="font-mono tabular-nums text-slate-100">{count}</span>
             </div>
             <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-slate-800">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-accent-cyan to-accent-purple shadow-[0_0_8px_rgba(6,182,212,0.5)] transition-[width] duration-1000 ease-out"
+                className="h-full rounded-full bg-gradient-to-r from-accent-cyan to-accent-purple shadow-[0_0_8px_rgba(6,182,212,0.5)] transition-[width] duration-1000 ease-out motion-reduce:transition-none"
                 style={{ width: `${arrived ? (count / largest) * 100 : 0}%` }}
               />
             </div>

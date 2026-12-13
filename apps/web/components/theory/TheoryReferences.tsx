@@ -60,9 +60,22 @@ const SourceMetaBadges: React.FC<{ source: TheorySource }> = ({ source }) => {
   );
 };
 
+const SourceNoteBox: React.FC<{ label: string; text: string }> = ({ label, text }) => (
+  <p className="mt-2 flex items-start gap-1.5 rounded-md border border-slate-800 bg-slate-950/60 px-2.5 py-2 text-xs leading-relaxed text-slate-300">
+    <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-400" />
+    <span>
+      <strong className="font-mono text-[10px] tracking-wider text-slate-300 uppercase">
+        {label}:
+      </strong>{' '}
+      {text}
+    </span>
+  </p>
+);
+
 const ReferenceItem: React.FC<{ source: TheorySource; language: Language; day: Intl.DateTimeFormat }> = ({ source, language, day }) => {
   const { t } = useTranslation();
   const note = pickLocalized(language, source.noteDe, source.noteEn);
+  const claimScope = pickLocalized(language, source.claimScopeDe, source.claimScopeEn);
   const limitations = pickLocalized(language, source.limitationsDe, source.limitationsEn);
   const checkedDay = formatCheckedDay(source.checkedOn, day);
   const meta = formatMetadata(source);
@@ -87,18 +100,9 @@ const ReferenceItem: React.FC<{ source: TheorySource; language: Language; day: I
           <span className="font-medium text-slate-100">{title}</span>
         )}
         {meta && <p className="mt-1 font-mono text-[11px] text-slate-400">{meta}</p>}
+        {claimScope && <SourceNoteBox label={t('detail.claimScopeLabel')} text={claimScope} />}
         {note && <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-200">{note}</p>}
-        {limitations && (
-          <p className="mt-2 flex items-start gap-1.5 rounded-md border border-slate-800 bg-slate-950/60 px-2.5 py-2 text-xs leading-relaxed text-slate-300">
-            <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-400" />
-            <span>
-              <strong className="font-mono text-[10px] tracking-wider text-slate-300 uppercase">
-                {t('detail.sourceLimitationsLabel')}:
-              </strong>{' '}
-              {limitations}
-            </span>
-          </p>
-        )}
+        {limitations && <SourceNoteBox label={t('detail.sourceLimitationsLabel')} text={limitations} />}
         {checkedDay && (
           <p className="mt-2 font-mono text-[11px] text-slate-400">
             {t('detail.checkedOn', { date: checkedDay })}

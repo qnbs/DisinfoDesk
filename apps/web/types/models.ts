@@ -73,6 +73,9 @@ export interface TheorySource {
   kind?: SourceKind;
   /** How this specific source relates to the core claim (#145, #400). */
   claimRelation?: ClaimRelation;
+  /** Narrower subclaim this source actually addresses, preventing over-broad attribution (#145, #400). */
+  claimScopeDe?: string;
+  claimScopeEn?: string;
   authors?: string;
   doi?: string;
   /** What the source documents for this entry, per language: the claim it supports or challenges. */

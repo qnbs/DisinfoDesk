@@ -63,7 +63,9 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
   t11: [
     {
       kind: 'scholarly',
-      claimRelation: 'supports',
+      claimRelation: 'contextualizes',
+      claimScopeEn: 'Addresses only the geological ~12.9 ka Younger Dryas impact hypothesis; provides no evidence for a lost advanced Ice Age civilization.',
+      claimScopeDe: 'Betrifft ausschließlich die geologische Einschlags-Hypothese vor ~12.900 Jahren und liefert keine Belege für eine untergegangene eiszeitliche Hochzivilisation.',
       url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1994902/',
       doi: '10.1073/pnas.0706977104',
       titleEn: 'Evidence for an extraterrestrial impact 12,900 years ago that contributed to the megafaunal extinctions and the Younger Dryas cooling',
@@ -81,6 +83,8 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
     {
       kind: 'scholarly',
       claimRelation: 'contextualizes',
+      claimScopeEn: 'Evaluates competing impact vs. volcanic explanations for the Greenland GISP2 platinum anomaly near the Younger Dryas boundary.',
+      claimScopeDe: 'Prüft konkurrierende Einschlags- und Vulkanismuserklärungen für die grönländische GISP2-Platinanomalie nahe der Jüngeren-Dryas-Grenze.',
       url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12445550/',
       doi: '10.1371/journal.pone.0331811',
       titleEn: 'A possible volcanic origin for the Greenland ice core Pt anomaly near the Bølling-Allerød/Younger Dryas boundary',
@@ -98,6 +102,8 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
     {
       kind: 'scholarly',
       claimRelation: 'refutes',
+      claimScopeEn: 'Challenges impact-based explanations for the ~12.9 ka Younger Dryas cooling onset using North American volcanic osmium-isotope proxies.',
+      claimScopeDe: 'Widerspricht Einschlagsmodellen für den Kälteeinbruch der Jüngeren Dryas (~12,9 ka) anhand nordamerikanischer vulkanischer Osmium-Isotopen-Proxys.',
       url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13127594/',
       doi: '10.1126/sciadv.aec9030',
       titleEn: 'Volcanic forcing of global climate cooling at the Younger Dryas onset preserved in North American sediments',

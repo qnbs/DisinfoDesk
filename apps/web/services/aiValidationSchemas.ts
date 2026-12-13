@@ -142,6 +142,8 @@ export const TheorySourceSchema = z.object({
   // Source engineering (#368, #145, #400): validated, not stripped, so that a validated entry keeps what its page shows.
   kind: z.enum(['primary', 'official', 'scholarly', 'journalism', 'reference']).optional(),
   claimRelation: z.enum(['supports', 'refutes', 'contextualizes', 'documents_narrative', 'lead']).optional(),
+  claimScopeDe: z.string().min(1).optional(),
+  claimScopeEn: z.string().min(1).optional(),
   authors: z.string().min(1).optional(),
   doi: z.string().regex(/^10\.\d{4,9}\/\S+$/).optional(),
   noteDe: z.string().min(1).optional(),

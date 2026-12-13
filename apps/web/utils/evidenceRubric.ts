@@ -110,9 +110,9 @@ function resolvePosture(
 ): EvidencePosture {
   if (curatedCount === 0) return 'NO_CURATED_SOURCES';
   if (hasCompetingFindings(curatedCount, counts, hasContested)) return 'COMPETING_EVIDENCE';
-  if (curatedCount === 1) return 'SINGLE_SOURCE';
-  const hasDirectionalEvidence = counts.supports > 0 || counts.refutes > 0;
-  return hasDirectionalEvidence ? 'CONVERGENT_EVIDENCE' : 'CONTEXT_ONLY';
+  const maxDirectional = Math.max(counts.supports, counts.refutes);
+  if (maxDirectional >= 2) return 'CONVERGENT_EVIDENCE';
+  return maxDirectional === 1 ? 'SINGLE_SOURCE' : 'CONTEXT_ONLY';
 }
 
 function resolveUpdateTriggers(

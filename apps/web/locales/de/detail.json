@@ -10,6 +10,7 @@
   "limitsWithSources": "Zusammenfassung und Einstufung stammen von den Autoren der App und wurden nicht unabhängig geprüft. Die folgenden Quellen belegen einzelne Angaben; jede wurde gelesen, bevor sie aufgenommen wurde.",
   "furtherReading": "Quellen und weiterführende Literatur",
   "bibliographyEyebrow": "Kuratierte Bibliografie",
+  "claimScopeLabel": "Geltungsbereich",
   "sourceLimitationsLabel": "Grenzen & Kontext",
   "checkedOn": "Für diesen Eintrag gelesen und geprüft am {{date}}",
   "sourceKind": {
@@ -44,8 +45,8 @@
         "description": "Für diesen Katalogeintrag wurden noch keine direkt gelesenen Primär- oder Fachquellen hinterlegt."
       },
       "SINGLE_SOURCE": {
-        "label": "Einzelquelle geprüft",
-        "description": "Eine direkt gelesene Quelle ist dokumentiert; für eine robuste Einordnung bleiben unabhängige Gegenprüfungen erforderlich."
+        "label": "Einzelbeleg geprüft",
+        "description": "Eine direkt gelesene richtungsgebende Quelle ist dokumentiert; für eine konvergente Einordnung bleiben weitere unabhängige Belege erforderlich."
       },
       "COMPETING_EVIDENCE": {
         "label": "Konkurrierende Befunde",
@@ -68,7 +69,7 @@
     },
     "independence": {
       "MULTIPLE_INDEPENDENT": "{{origins}} verschiedene Herausgeber ({{sources}} Quellen)",
-      "SINGLE_ORIGIN_LIMIT": "Einzelner Herausgeber ({{sources}} Quelle) – unabhängige Prüfung ausstehend",
+      "SINGLE_ORIGIN_LIMIT": "Einzelner Herausgeber ({{sources}} geprüft) – unabhängige Prüfung ausstehend",
       "UNASSESSED": "Keine unabhängigen Herkunftsquellen hinterlegt"
     },
     "triggers": {

@@ -10,6 +10,7 @@
   "limitsWithSources": "Summary and classification are by the authors of the app and have not been reviewed independently. The sources below document individual facts; each was read before it was listed.",
   "furtherReading": "Sources and further reading",
   "bibliographyEyebrow": "Curated Bibliography",
+  "claimScopeLabel": "Claim scope",
   "sourceLimitationsLabel": "Limitations & scope",
   "checkedOn": "Read and checked for this entry on {{date}}",
   "sourceKind": {
@@ -44,8 +45,8 @@
         "description": "No directly read primary or scholarly references have been curated for this catalog entry yet."
       },
       "SINGLE_SOURCE": {
-        "label": "Single source checked",
-        "description": "One directly read reference is recorded; independent corroboration from additional origins remains pending."
+        "label": "Single directional source",
+        "description": "One directly read directional reference is recorded; additional independent directional sources are required for convergence."
       },
       "COMPETING_EVIDENCE": {
         "label": "Competing findings",
@@ -68,7 +69,7 @@
     },
     "independence": {
       "MULTIPLE_INDEPENDENT": "{{origins}} distinct publishers ({{sources}} sources)",
-      "SINGLE_ORIGIN_LIMIT": "Single publisher ({{sources}} source) — independent corroboration pending",
+      "SINGLE_ORIGIN_LIMIT": "Single publisher ({{sources}} checked) — independent corroboration pending",
       "UNASSESSED": "No independent origins recorded"
     },
     "triggers": {

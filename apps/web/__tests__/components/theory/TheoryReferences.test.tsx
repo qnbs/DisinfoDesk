@@ -44,7 +44,7 @@ describe.each([['de', de], ['en', en]] as const)('theory references (%s)', (lang
     }
   });
 
-  it('shows claim relations, contested status, source limitations, and neutralizes unsafe URLs (#145, #401)', async () => {
+  it('shows claim relations, narrower claim scope, contested status, source limitations, and neutralizes unsafe URLs (#145, #401)', async () => {
     await i18n.changeLanguage(language);
     const [firestone] = CATALOG_REFERENCES.t11;
     render(
@@ -57,7 +57,8 @@ describe.each([['de', de], ['en', en]] as const)('theory references (%s)', (lang
       />,
     );
     const region = within(screen.getByRole('region', { name: texts.furtherReading }));
-    expect(region.getAllByText(texts.claimRelation.supports)).toHaveLength(2);
+    expect(region.getAllByText(texts.claimRelation.contextualizes)).toHaveLength(2);
+    expect(region.getAllByText((content) => content.includes(texts.claimScopeLabel))).toHaveLength(2);
     expect(region.getAllByText(texts.sourceStatus.CONTESTED)).toHaveLength(2);
     expect(region.getAllByText((content) => content.includes(texts.sourceLimitationsLabel))).toHaveLength(2);
     expect(region.getAllByRole('link')).toHaveLength(1);

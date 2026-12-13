@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       pages-artifact: ${{ steps.pages.outputs.artifact }}
+      pages-expected-assets: ${{ steps.pages.outputs.expected_assets }}
     timeout-minutes: 35
 
     steps:
@@ -131,7 +132,9 @@ jobs:
       # of the name, and the name an output, so that every kind of rerun finds exactly one artifact.
       - name: Name the pages artifact
         id: pages
-        run: echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          echo "expected_assets=$(node scripts/ci/verify-pages-deploy.mjs --print-expected-assets apps/web/dist/index.html)" >> "$GITHUB_OUTPUT"
 
       - name: Upload pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -329,7 +332,10 @@ jobs:
           artifact_name: ${{ needs.ci.outputs.pages-artifact }}
 
       - name: Verify live Pages deployment assets
-        run: node scripts/ci/verify-pages-deploy.mjs --url "${{ steps.deployment.outputs.page_url }}" --retries 5 --delay-ms 15000
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGES_EXPECTED_ASSETS: ${{ needs.ci.outputs.pages-expected-assets }}
+        run: node scripts/ci/verify-pages-deploy.mjs --url "$PAGES_URL" --expected-assets "$PAGES_EXPECTED_ASSETS" --retries 5 --delay-ms 15000
 
   # ════════════════════════════════════════════════════════════════════════════
   # RETENTION: keep the newest three Pages deployment records

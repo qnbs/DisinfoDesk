@@ -172,7 +172,14 @@ describe('boot recovery guard (#516)', () => {
     vi.advanceTimersByTime(10000);
     expect(document.querySelector('.boot-recovery__title')?.textContent).toBe('DisinfoDesk could not finish loading');
 
-    // Reset and test Case 3: German default
+    // Reset and test Case 3: English browser with explicit persisted German preference
+    document.body.innerHTML = '<div id="root"></div>';
+    localStorage.setItem('disinfodesk:language-preference', 'de');
+    runBootstrapInDom({ browserLang: 'en-US', readyState: 'complete' });
+    vi.advanceTimersByTime(10000);
+    expect(document.querySelector('.boot-recovery__title')?.textContent).toContain('konnte nicht vollständig geladen werden');
+
+    // Reset and test Case 4: German default
     document.body.innerHTML = '<div id="root"></div>';
     localStorage.clear();
     runBootstrapInDom({ browserLang: 'de-DE', readyState: 'complete' });

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import {
+  extractExpectedAssetPaths,
   extractStartupAssetUrls,
   validatePayload,
   verifyPagesDeployment,
@@ -32,9 +33,13 @@ describe('verify-pages-deploy (#516)', () => {
     ]);
   });
 
-  it('rejects 0-byte payloads and HTML error pages disguised as JS/CSS assets', () => {
+  it('rejects 0-byte payloads and HTML error pages disguised as JS/CSS assets (including comment-prefixed HTML)', () => {
     expect(validatePayload(`${BASE_URL}assets/models-xyz.js`, '', 'asset')).toContain('0-byte');
     expect(validatePayload(`${BASE_URL}assets/models-xyz.js`, '<!DOCTYPE html><html></html>', 'asset')).toContain('HTML error');
+    expect(
+      validatePayload(`${BASE_URL}assets/models-xyz.js`, '<!-- CDN error -->\n<!DOCTYPE html><html>Unavailable</html>', 'asset'),
+    ).toContain('HTML error');
+    expect(validatePayload(`${BASE_URL}assets/models-xyz.js`, '/* license comment */\nexport const t = 1;', 'asset')).toBeNull();
     expect(validatePayload(BASE_URL, '<html><body>missing root</body></html>', 'html')).toContain('#root');
     expect(validatePayload(`${BASE_URL}assets/models-xyz.js`, 'export const t = 1;', 'asset')).toBeNull();
   });
@@ -156,6 +161,62 @@ describe('verify-pages-deploy (#516)', () => {
         bytes: 0,
         etag: '"stream-reset"',
         error: 'Body read error: Premature close',
+      }),
+    ]);
+  });
+
+  it('retries stale CDN HTML until expected deployment assets appear and verifies the new build', async () => {
+    const staleHtml = SAMPLE_HTML.replace('index-abc.js', 'index-old.js');
+    const expectedAssets = extractExpectedAssetPaths(SAMPLE_HTML);
+    let htmlCalls = 0;
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === BASE_URL) {
+        htmlCalls += 1;
+        return makeResponse(htmlCalls === 1 ? staleHtml : SAMPLE_HTML);
+      }
+      return makeResponse('/* ok */');
+    });
+
+    const receipt = await verifyPagesDeployment({
+      url: BASE_URL,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      expectedAssets,
+      retries: 3,
+      delayMs: 0,
+      waitImpl: async () => undefined,
+    });
+
+    expect(receipt.ok).toBe(true);
+    expect(receipt.attempt).toBe(2);
+    expect(receipt.failures).toEqual([]);
+  });
+
+  it('fails closed when CDN continues serving an older deployment build past retry limit', async () => {
+    const staleHtml = SAMPLE_HTML.replace('index-abc.js', 'index-old.js');
+    const expectedAssets = extractExpectedAssetPaths(SAMPLE_HTML);
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === BASE_URL) return makeResponse(staleHtml);
+      return makeResponse('/* ok */');
+    });
+
+    const receipt = await verifyPagesDeployment({
+      url: BASE_URL,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      expectedAssets,
+      retries: 2,
+      delayMs: 0,
+      waitImpl: async () => undefined,
+    });
+
+    expect(receipt.ok).toBe(false);
+    expect(receipt.attempt).toBe(2);
+    expect(receipt.failures).toEqual([
+      expect.objectContaining({
+        error: expect.stringContaining('index-abc.js'),
       }),
     ]);
   });

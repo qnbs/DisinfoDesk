@@ -1,6 +1,7 @@
 // Verifies that a live GitHub Pages deployment serves non-empty index.html, sw.js, and startup assets.
 // Usage: node scripts/ci/verify-pages-deploy.mjs --url https://qnbs.github.io/DisinfoDesk/ [--retries 5] [--delay-ms 15000]
 import { Buffer } from 'node:buffer';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -84,6 +85,37 @@ export function extractStartupAssetUrls(html, baseUrl) {
 }
 
 /**
+ * Extracts normalized startup asset pathnames from built HTML for build-identity matching.
+ * @param {string} html
+ * @returns {string[]}
+ */
+export function extractExpectedAssetPaths(html) {
+  const base = new URL('https://expected.local/');
+  const paths = new Set();
+  for (const match of html.matchAll(ASSET_TAG_RE)) {
+    const attrs = parseTagAttrs(match[2]);
+    const resolved = resolveSameOrigin(pickAssetRef(match[1].toLowerCase(), attrs), base);
+    if (resolved) paths.add(new URL(resolved).pathname);
+  }
+  return [...paths];
+}
+
+/**
+ * Strips leading HTML comments so comment-prefixed error documents are still detected.
+ * @param {string} text
+ * @returns {string}
+ */
+function stripLeadingHtmlComments(text) {
+  let slice = text.trimStart();
+  while (slice.startsWith('<!--')) {
+    const end = slice.indexOf('-->');
+    if (end === -1) break;
+    slice = slice.slice(end + 3).trimStart();
+  }
+  return slice;
+}
+
+/**
  * Validates that an HTTP 200 payload is non-empty and matches its expected asset type.
  * @param {string} assetUrl
  * @param {string} body
@@ -97,7 +129,7 @@ export function validatePayload(assetUrl, body, kind) {
   if (kind === 'html') {
     return ROOT_MOUNT_RE.test(body) ? null : `Served HTML missing #root mount element for ${assetUrl}`;
   }
-  const head = body.slice(0, 256).trimStart();
+  const head = stripLeadingHtmlComments(body.slice(0, 1024));
   return HTML_DOC_RE.test(head) ? `Served HTML error document instead of asset for ${assetUrl}` : null;
 }
 
@@ -171,11 +203,24 @@ async function checkOneUrl(targetUrl, kind, fetchImpl) {
 }
 
 /**
+ * Finds expected built asset pathnames missing from the served HTML.
+ * @param {string[]} assetUrls
+ * @param {string[]} expectedAssets
+ * @returns {string[]}
+ */
+function findMissingExpectedAssets(assetUrls, expectedAssets) {
+  if (expectedAssets.length === 0) return [];
+  const servedPaths = new Set(assetUrls.map((assetUrl) => new URL(assetUrl).pathname));
+  return expectedAssets.filter((expectedPath) => !servedPaths.has(expectedPath));
+}
+
+/**
  * Runs a single full pass checking `index.html`, extracted startup assets, and `sw.js`.
  * @param {string} url
  * @param {typeof fetch} fetchImpl
+ * @param {string[]} expectedAssets
  */
-async function runSinglePass(url, fetchImpl) {
+async function runSinglePass(url, fetchImpl, expectedAssets) {
   const indexCheck = await checkOneUrl(url, 'html', fetchImpl);
   if (indexCheck.error) {
     return { ok: false, checkedAssets: 1, failures: [toFailureRecord(indexCheck)] };
@@ -190,6 +235,20 @@ async function runSinglePass(url, fetchImpl) {
     };
   }
 
+  const missingExpected = findMissingExpectedAssets(assetUrls, expectedAssets);
+  if (missingExpected.length > 0) {
+    return {
+      ok: false,
+      checkedAssets: 1,
+      failures: [
+        toFailureRecord({
+          ...indexCheck,
+          error: `Served HTML does not match expected deployment assets (missing: ${missingExpected.join(', ')})`,
+        }),
+      ],
+    };
+  }
+
   const failures = [];
   for (const assetUrl of assetUrls) {
     const check = await checkOneUrl(assetUrl, 'asset', fetchImpl);
@@ -201,11 +260,12 @@ async function runSinglePass(url, fetchImpl) {
 
 /**
  * Verifies a live Pages deployment with bounded retries for CDN propagation.
- * @param {{ url: string; fetchImpl?: typeof fetch; retries?: number; delayMs?: number; waitImpl?: (ms: number) => Promise<void> }} options
+ * @param {{ url: string; fetchImpl?: typeof fetch; expectedAssets?: string[]; retries?: number; delayMs?: number; waitImpl?: (ms: number) => Promise<void> }} options
  */
 export async function verifyPagesDeployment({
   url,
   fetchImpl = globalThis.fetch,
+  expectedAssets = [],
   retries = DEFAULT_RETRIES,
   delayMs = DEFAULT_DELAY_MS,
   waitImpl = sleep,
@@ -214,12 +274,22 @@ export async function verifyPagesDeployment({
   let lastResult = { ok: false, checkedAssets: 0, failures: [] };
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    lastResult = await runSinglePass(url, fetchImpl);
+    lastResult = await runSinglePass(url, fetchImpl, expectedAssets);
     if (lastResult.ok) return { ok: true, url, attempt, ...lastResult };
     if (attempt < maxAttempts) await waitImpl(delayMs);
   }
 
   return { ok: false, url, attempt: maxAttempts, ...lastResult };
+}
+
+/**
+ * Parses a comma-separated list of expected asset pathnames.
+ * @param {string | undefined} raw
+ * @returns {string[]}
+ */
+function parseExpectedAssetsOption(raw) {
+  if (!raw) return [];
+  return raw.split(',').map((entry) => entry.trim()).filter(Boolean);
 }
 
 /**
@@ -242,20 +312,29 @@ async function main(argv) {
     args: argv,
     options: {
       url: { type: 'string' },
+      'expected-assets': { type: 'string' },
+      'print-expected-assets': { type: 'string' },
       retries: { type: 'string', default: String(DEFAULT_RETRIES) },
       'delay-ms': { type: 'string', default: String(DEFAULT_DELAY_MS) },
     },
     strict: true,
   });
 
+  if (values['print-expected-assets']) {
+    const html = readFileSync(resolve(values['print-expected-assets']), 'utf8');
+    process.stdout.write(`${extractExpectedAssetPaths(html).join(',')}\n`);
+    return;
+  }
+
   if (!values.url) {
-    process.stderr.write('Usage: node scripts/ci/verify-pages-deploy.mjs --url <pages-url>\n');
+    process.stderr.write('Usage: node scripts/ci/verify-pages-deploy.mjs --url <pages-url> [--expected-assets <csv>]\n');
     process.exitCode = 2;
     return;
   }
 
   const receipt = await verifyPagesDeployment({
     url: values.url,
+    expectedAssets: parseExpectedAssetsOption(values['expected-assets']),
     retries: parseIntOption(values.retries, DEFAULT_RETRIES),
     delayMs: parseIntOption(values['delay-ms'], DEFAULT_DELAY_MS),
   });

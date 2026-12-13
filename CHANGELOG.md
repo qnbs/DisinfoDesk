@@ -25,7 +25,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - Hardened deterministic AI prompt-boundary hygiene (`PROMPT_VERSION` bumped to `3`) by wrapping `mediaPrompt` (`title`, `type`) and `satirePrompt` (`archetype`) inputs in `wrapUserContent`, clamping/sanitizing numeric `year` and `paranoiaLevel` prompt parameters, stripping soft-hyphen and Unicode bidirectional override/isolate characters (`\u00AD`, `\u202A`–`\u202E`, `\u2066`–`\u2069`) before marker neutralization, and removing dead untranslated legacy fallback strings from `services.json` (deterministic boundary regression coverage, not a guarantee of model-level semantic instruction isolation; #148, #149, #302).
 
 ### Fixed
-- Added a CSP-safe bilingual boot-failure recovery guard in `theme-bootstrap.js` and fail-closed post-deploy live Pages asset integrity verification (`scripts/ci/verify-pages-deploy.mjs`) in `ci-cd.yml` so a 0-byte CDN/Pages startup chunk never leaves users stuck on a silent blank reload screen while preserving all local Vault and IndexedDB data (#516).
+- Added a CSP-safe bilingual boot-failure recovery guard in `theme-bootstrap.js` and fail-closed post-deploy live Pages asset integrity verification (`scripts/ci/verify-pages-deploy.mjs`) in `ci-cd.yml` so a 0-byte CDN/Pages startup chunk never leaves users stuck on a silent blank reload screen while preserving all local Vault and IndexedDB data (#516, #517).
 
 ### Changed
 

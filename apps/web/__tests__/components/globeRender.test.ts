@@ -1,7 +1,7 @@
 /** The globe joins related entries once, whichever of them names the other (#302, #358). */
 import { describe, expect, it } from 'vitest';
 import { globeEntries } from '@/components/dashboard/catalog';
-import { drawGlobe, prepareScene, type GlobeEntry } from '@/components/dashboard/globeRender';
+import { clampTipPosition, drawGlobe, prepareScene, type GlobeEntry } from '@/components/dashboard/globeRender';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 const at = (id: string, lat: number, lon: number): GlobeEntry => ({ id, tier: 'low', place: { lat, lon } });
@@ -66,5 +66,44 @@ describe('globe scene', () => {
     expect(light.strokeColors).toContain('rgba(14, 116, 144, 0.55)');
     expect(dark.strokeColors).toContain('#22d3ee');
     expect(light.strokeColors).toContain('#0e7490');
+  });
+
+  it('draws a concentric highlight reticle when a front-hemisphere entry is highlighted (#383)', () => {
+    const scene = prepareScene([at('located', 0, 0)], () => []);
+    const baseline = canvasContext();
+    const highlighted = canvasContext();
+
+    drawGlobe({ ctx: baseline.ctx, width: 640, height: 400, appearance: 'dark' }, scene, 0);
+    drawGlobe({ ctx: highlighted.ctx, width: 640, height: 400, appearance: 'dark' }, scene, 0, 'located');
+
+    expect(highlighted.strokeColors.length).toBe(baseline.strokeColors.length + 2);
+    expect(highlighted.strokeColors.slice(-3, -1)).toEqual(['rgba(34, 211, 238, 0.6)', 'rgba(103, 232, 249, 0.45)']);
+  });
+
+  it('clamps globe hover tooltips inside narrow/wide containers and flips below northern-rim markers (#383)', () => {
+    // Left rim clamps inside [124, 516] for 640px width
+    expect(clampTipPosition({ x: 18, y: 200 }, { width: 640, height: 400 })).toEqual({
+      left: 124,
+      top: 200,
+      placement: 'above',
+    });
+    // Right rim clamps inside [124, 516]
+    expect(clampTipPosition({ x: 630, y: 200 }, { width: 640, height: 400 })).toEqual({
+      left: 516,
+      top: 200,
+      placement: 'above',
+    });
+    // Top rim flips tooltip below the marker
+    expect(clampTipPosition({ x: 320, y: 40 }, { width: 640, height: 400 })).toEqual({
+      left: 320,
+      top: 40,
+      placement: 'below',
+    });
+    // Narrow 240px container centers horizontally
+    expect(clampTipPosition({ x: 10, y: 180 }, { width: 240, height: 300 })).toEqual({
+      left: 120,
+      top: 180,
+      placement: 'above',
+    });
   });
 });

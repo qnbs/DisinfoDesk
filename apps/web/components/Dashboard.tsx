@@ -54,7 +54,7 @@ const Recent: React.FC = () => {
           {items.map(({ id, title, timestamp, to }) => (
             <li key={id} className="flex items-baseline justify-between gap-4 py-2.5">
               <Link to={to} className="text-slate-100 transition-colors hover:text-accent-cyan">{title}</Link>
-              <time dateTime={new Date(timestamp).toISOString()} className="shrink-0 font-mono text-xs text-slate-400">{date.format(timestamp)}</time>
+              <time dateTime={new Date(timestamp).toISOString()} className="shrink-0 font-mono text-xs tabular-nums text-slate-400">{date.format(timestamp)}</time>
             </li>
           ))}
         </ul>
@@ -78,7 +78,7 @@ const Content: React.FC<{ theories: readonly Theory[] }> = ({ theories }) => {
         {facts.map(([key, value]) => (
           <div key={key} className="flex justify-between gap-4">
             <dt className="text-slate-300">{t(`dashboard.content.${key}`)}</dt>
-            <dd className="font-mono font-semibold text-white">{value}</dd>
+            <dd className="font-mono font-semibold tabular-nums text-white">{value}</dd>
           </div>
         ))}
       </dl>

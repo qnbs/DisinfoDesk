@@ -126,4 +126,20 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
     await show(language);
     expect(await section(texts.recent.title).findByText(texts.recent.unavailable)).toBeInTheDocument();
   });
+
+  it('provides 44px place-list disclosure/links and reduced-motion guards across situation panels (#383, #221)', async () => {
+    await show(language);
+    const globeRegion = screen.getByRole('region', { name: texts.globe.title });
+    expect(globeRegion.className).toContain('motion-reduce:animate-none');
+    expect(globeRegion.className).toContain('motion-reduce:opacity-100');
+
+    const summary = globeRegion.querySelector('summary') as HTMLElement;
+    expect(summary.className).toContain('min-h-11');
+
+    const firstLink = within(globeRegion).getAllByRole('link')[0];
+    expect(firstLink.className).toContain('min-h-11');
+
+    const gaugeRegion = screen.getByRole('region', { name: texts.gauge.title });
+    expect(gaugeRegion.querySelector('path.motion-reduce\\:transition-none')).not.toBeNull();
+  });
 });

@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { cn } from '../ui/Common';
+import { SECTION_HAIRLINE_CLASSES, cn } from '../ui/Common';
 
 interface ConsolePanelProps {
   title: string;
@@ -22,8 +22,9 @@ export const ConsolePanel: React.FC<ConsolePanelProps> = ({ title, Icon, childre
     <section
       aria-labelledby={id}
       style={{ animationDelay: `${delay}ms` }}
-      className={cn('relative animate-fade-in-up overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 opacity-0 shadow-elevation-2 backdrop-blur-sm md:p-6', className)}
+      className={cn('relative animate-fade-in-up motion-reduce:animate-none motion-reduce:opacity-100 overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900/60 p-5 opacity-0 shadow-elevation-2 backdrop-blur-sm md:p-6', className)}
     >
+      <div aria-hidden="true" className={cn('pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r', SECTION_HAIRLINE_CLASSES.cyan)} />
       <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-3 w-3 rounded-tl-xl border-t border-l border-accent-cyan/50" />
       <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 rounded-br-xl border-r border-b border-accent-cyan/50" />
       <div className="mb-4 flex items-center justify-between gap-3">

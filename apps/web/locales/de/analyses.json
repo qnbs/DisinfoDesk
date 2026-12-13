@@ -41,6 +41,7 @@
     "delete": "Löschen",
     "confirmDelete": "Löschen bestätigen",
     "cancelDelete": "Abbrechen",
-    "clearSearch": "Suche löschen"
+    "clearSearch": "Suche löschen",
+    "loadMore": "Mehr Analysen laden"
   }
 }

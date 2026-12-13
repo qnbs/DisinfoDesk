@@ -14,32 +14,32 @@ import { TheoryImage } from './TheoryImage';
 import { TheoryReferences } from './theory/TheoryReferences';
 import { Button, PageFrame, PageHeader } from './ui/Common';
 import { useAskInChat } from './useAskInChat';
-import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
+import { resolveCollectionReturn } from '@/hooks/useCollectionRestoration';
 import { useTheoryDetailRouteCommands } from '@/hooks/useRouteCommands';
 
-function useArchiveReturn(): () => void {
+type TheoryBackLabelKey = 'detail.back' | 'detail.backToAnalyses';
+
+function useArchiveReturn(): { onBack: () => void; backLabelKey: TheoryBackLabelKey; isAnalysesReturn: boolean } {
   const navigate = useNavigate();
   const location = useLocation();
-  const returnLocation = getCollectionReturnLocation(location.state);
-  const returnRoute = returnLocation?.route;
-  const returnEntryKey = returnLocation?.entryKey;
-  const returnIdentity = returnLocation?.identity;
-  return useCallback(() => {
-    if (returnRoute !== 'archive') {
-      navigate('/archive', { replace: true });
-      return;
-    }
-    const target = returnIdentity ?? '/archive';
-    const hasLive = returnEntryKey ? hasCollectionSnapshot(returnEntryKey, target) : false;
-    navigate(target, hasLive ? { replace: true, state: location.state } : { replace: true });
-  }, [location.state, navigate, returnEntryKey, returnIdentity, returnRoute]);
+  const resolved = resolveCollectionReturn(location.state, 'archive');
+  const onBack = useCallback(() => {
+    const { target, preserveState } = resolveCollectionReturn(location.state, 'archive');
+    navigate(target, preserveState ? { replace: true, state: location.state } : { replace: true });
+  }, [location.state, navigate]);
+
+  return {
+    onBack,
+    backLabelKey: resolved.isAnalysesReturn ? 'detail.backToAnalyses' : 'detail.back',
+    isAnalysesReturn: resolved.isAnalysesReturn,
+  };
 }
 
-const BackLink: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+const BackLink: React.FC<{ onBack: () => void; labelKey: TheoryBackLabelKey }> = ({ onBack, labelKey }) => {
   const { t } = useTranslation();
   return (
     <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 px-3 text-sm text-slate-300 hover:text-white">
-      <ArrowLeft size={16} aria-hidden="true" /> {t('detail.back')}
+      <ArrowLeft size={16} aria-hidden="true" /> {t(labelKey)}
     </button>
   );
 };
@@ -86,7 +86,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const askInChat = useAskInChat();
-  const onBack = useArchiveReturn();
+  const { onBack, backLabelKey, isAnalysesReturn } = useArchiveReturn();
   const onDiscuss = useCallback(() => askInChat(theory.id, t('detail.question', { title: theory.title })), [askInChat, t, theory.id, theory.title]);
   const onEdit = useCallback(() => navigate(`/editor/${theory.id}`), [navigate, theory.id]);
 
@@ -95,6 +95,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
     t,
     theoryTitle: theory.title,
     isUserCreated: Boolean(theory.isUserCreated),
+    isAnalysesReturn,
     onDiscuss,
     onEdit,
     onBack,
@@ -110,7 +111,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
         icon={BookOpen}
         actions={
           <>
-            <BackLink onBack={onBack} />
+            <BackLink onBack={onBack} labelKey={backLabelKey} />
             <ShareButton theory={theory} />
             {theory.isUserCreated && <Button variant="ghost" size="sm" onClick={onEdit} icon={<Edit3 size={16} />}>{t('detail.edit')}</Button>}
           </>
@@ -132,18 +133,21 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   );
 };
 
-const TheoryNotFound: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+const TheoryNotFound: React.FC<{ onBack: () => void; backLabelKey: TheoryBackLabelKey; isAnalysesReturn: boolean }> = ({
+  onBack, backLabelKey, isAnalysesReturn,
+}) => {
   const { t } = useTranslation();
   useTheoryDetailRouteCommands({
     t,
     theoryTitle: null,
     isUserCreated: false,
+    isAnalysesReturn,
     onBack,
   });
   return (
     <PageFrame>
       <h1 className="mb-4 text-2xl font-semibold text-white">{t('detail.notFound')}</h1>
-      <BackLink onBack={onBack} />
+      <BackLink onBack={onBack} labelKey={backLabelKey} />
     </PageFrame>
   );
 };
@@ -151,11 +155,11 @@ const TheoryNotFound: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 export const TheoryDetail: React.FC = () => {
   const { theoryId } = useParams<{ theoryId: string }>();
   const { language } = useLanguage();
-  const onBack = useArchiveReturn();
+  const { onBack, backLabelKey, isAnalysesReturn } = useArchiveReturn();
   const theory = useAppSelector(selectAllTheories).find(({ id }) => id === theoryId);
   // A new entry or language starts anew, so that a late answer cannot appear under another heading.
   if (theory) return <TheoryPage key={`${theory.id}/${language}`} theory={theory} />;
-  return <TheoryNotFound onBack={onBack} />;
+  return <TheoryNotFound onBack={onBack} backLabelKey={backLabelKey} isAnalysesReturn={isAnalysesReturn} />;
 };
 
 export default TheoryDetail;

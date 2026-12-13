@@ -6,7 +6,7 @@
 /** `available`: installed and waiting. `active`: another tab has applied it, this one still runs the old version. */
 export type UpdateState = 'none' | 'available' | 'active';
 
-const HOUR = 60 * 60 * 1000;
+const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
 
 export class AppUpdate {
   private state: UpdateState = 'none';
@@ -81,14 +81,18 @@ export class AppUpdate {
     offer();
   }
 
-  /** Browsers search when a page is loaded, which an installed app rarely does. */
+  /** Browsers search when a page is loaded, which an installed app rarely does (#210). */
   private searchWhenShown(registration: ServiceWorkerRegistration) {
     let last = Date.now();
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible' || Date.now() - last < HOUR) return;
+    const checkNow = () => {
+      if (Date.now() - last < UPDATE_CHECK_INTERVAL_MS) return;
       last = Date.now();
       registration.update().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkNow();
     });
+    window.addEventListener('online', checkNow);
   }
 }
 

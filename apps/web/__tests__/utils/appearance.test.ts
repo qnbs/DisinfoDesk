@@ -220,4 +220,54 @@ describe('boot recovery guard (#516)', () => {
     expect(deleteCache).toHaveBeenCalledWith('disinfodesk-images');
     expect(deleteCache).toHaveBeenCalledWith('workbox-precache-v2-https://qnbs.github.io/DisinfoDesk/');
   });
+
+  it('activates a waiting DisinfoDesk SW before reloading when the Reload recovery button is pressed (#210)', async () => {
+    const postMessage = vi.fn();
+    const swListeners = new Map<string, Set<() => void>>();
+    const reload = vi.fn();
+
+    const docProxy = new Proxy(document, {
+      get(target, prop) {
+        if (prop === 'currentScript') return { src: 'https://qnbs.github.io/DisinfoDesk/assets/theme-bootstrap.js' };
+        if (prop === 'readyState') return 'complete';
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+
+    runInNewContext(bootstrap, {
+      document: docProxy,
+      window: {
+        localStorage,
+        matchMedia: () => ({ matches: true }),
+        location: { href: 'https://qnbs.github.io/DisinfoDesk/', reload },
+        setTimeout: (fn: () => void, ms: number) => globalThis.setTimeout(fn, ms),
+        clearTimeout: (id: number) => globalThis.clearTimeout(id),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+      navigator: {
+        language: 'en-US',
+        languages: ['en-US'],
+        serviceWorker: {
+          getRegistrations: vi.fn(async () => [{ scope: 'https://qnbs.github.io/DisinfoDesk/', waiting: { postMessage } }]),
+          addEventListener: (type: string, fn: () => void) => {
+            if (!swListeners.has(type)) swListeners.set(type, new Set());
+            swListeners.get(type)?.add(fn);
+          },
+        },
+      },
+      MutationObserver,
+      URL,
+    });
+
+    vi.advanceTimersByTime(10000);
+    vi.useRealTimers();
+    const reloadButton = document.querySelectorAll<HTMLButtonElement>('.boot-recovery__btn')[0];
+    reloadButton.click();
+
+    await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' }));
+    for (const fn of swListeners.get('controllerchange') ?? []) fn();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
 });

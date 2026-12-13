@@ -40,7 +40,12 @@ export const manifest = {
 } satisfies Partial<ManifestOptions>;
 
 export const workbox = {
+  cacheId: 'disinfodesk-v2',
   globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'licenses/*.txt'],
+  globIgnores: ['sw-integrity.js'],
+  // Only treat genuinely content-hashed Vite bundles as immutable; unhashed assets/theme-bootstrap.js must get an MD5 revision (#210).
+  dontCacheBustURLsMatching: /^assets\/(?!theme-bootstrap\.js$).*-[A-Za-z0-9_-]{8}\.(?:js|css|woff2)$/,
+  importScripts: ['sw-integrity.js'],
   navigateFallback: 'index.html',
   navigateFallbackDenylist: [/^\/api\//],
   cleanupOutdatedCaches: true,

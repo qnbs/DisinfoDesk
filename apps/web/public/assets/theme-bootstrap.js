@@ -92,6 +92,38 @@
     };
   }
 
+  async function findOwnRegistration(appScope) {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    return registrations.find((reg) => isOwnRegistration(reg, appScope)) ?? null;
+  }
+
+  function reloadOnControllerChange() {
+    let reloaded = false;
+    const triggerReload = () => {
+      if (reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', triggerReload, { once: true });
+    window.setTimeout(triggerReload, 1500);
+  }
+
+  async function reloadWithWaitingWorker(appScope) {
+    try {
+      const own = await findOwnRegistration(appScope);
+      if (own?.waiting) {
+        reloadOnControllerChange();
+        own.waiting.postMessage({ type: 'SKIP_WAITING' });
+        return;
+      }
+      if (own) await own.update();
+    } catch {
+      // Fall through to a normal reload if SW inspection or update fails.
+    }
+    window.location.reload();
+  }
+
   async function unregisterOwnWorkers(appScope) {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
     const registrations = await navigator.serviceWorker.getRegistrations();
@@ -158,7 +190,10 @@
     const actions = document.createElement('div');
     actions.className = 'boot-recovery__actions';
     actions.append(
-      createActionButton(text.reload, true, () => window.location.reload()),
+      createActionButton(text.reload, true, (btn) => {
+        btn.disabled = true;
+        void reloadWithWaitingWorker(appScope);
+      }),
       createActionButton(text.refreshCache, false, (btn) => {
         btn.disabled = true;
         void refreshAppCacheAndReload(appScope);

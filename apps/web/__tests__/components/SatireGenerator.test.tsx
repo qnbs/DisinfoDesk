@@ -449,7 +449,7 @@ describe('Generator', () => {
       timestamp: 1_700_000_000_000 + idx * 1000,
       ...(idx === 0 ? {} : { params: { subject: 'ORBITAL_ARCHIVE', archetype: 'GOV', paranoia: 76, format: 'LEAK', origin: 'specimen' as const } }),
       fictional: true,
-    }) as unknown as StoredSatire);
+    }));
 
     // Hold initial getAll open until after a save completes to prove no race drops the newly saved record
     let resolveInitialGetAll: (records: StoredSatire[]) => void = () => undefined;
@@ -498,7 +498,31 @@ describe('Generator', () => {
     expect(store.getState().satire.params).toBeNull();
     expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
     expect(screen.queryByText(en.literacy.archetypes.CYBER.title)).toBeNull();
+    expect(screen.queryByText(en.literacy.archetypes.BIO.title)).toBeNull();
     expect(format(en.formats.leak)).toHaveAttribute('aria-pressed', 'true');
     expect(format(en.formats.broadcast)).toHaveAttribute('aria-pressed', 'false');
+
+    // Saving a reopened paramless legacy artifact must preserve omitted params rather than inventing BIO/deck controls
+    saveSatire.mockClear();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: en.saveVault }));
+    });
+    expect(saveSatire).toHaveBeenCalledTimes(1);
+    const resaved = saveSatire.mock.calls[0][0] as StoredSatire;
+    expect(resaved.title).toBe('Oldest Legacy Paramless Record');
+    expect(resaved.params).toBeUndefined();
+    expect(resaved.fictional).toBe(true);
+
+    // Reopening the newly saved copy after loading a BIO specimen still keeps params null without BIO metadata
+    fireEvent.click(format(en.formats.broadcast));
+    fireEvent.click(archetypeBtn(en.archetypes.BIO.label));
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+    expect(store.getState().satire.params?.archetype).toBe('BIO');
+    const resavedRow = within(vaultPanel).getAllByText('Oldest Legacy Paramless Record')[0].closest('li') as HTMLElement;
+    fireEvent.click(within(resavedRow).getByRole('button', { name: en.ui.reopenFromVault }));
+    expect(store.getState().satire.params).toBeNull();
+    expect(store.getState().satire.format).toBe('LEAK');
+    expect(screen.queryByText(en.literacy.archetypes.BIO.title)).toBeNull();
+    expect(format(en.formats.leak)).toHaveAttribute('aria-pressed', 'true');
   });
 });

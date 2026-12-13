@@ -93,7 +93,8 @@ export interface StoredSatire {
   title: string;
   timestamp: number;
   content: string;
-  params: SatireParams;
+  /** Parameter snapshot captured when generated/loaded; omitted for paramless legacy records (#371, #372). */
+  params?: SatireParams;
   /** Persistent marker so saved Generator outputs stay labeled as fictional satire in Vault and exports (#372). */
   fictional?: true;
 }

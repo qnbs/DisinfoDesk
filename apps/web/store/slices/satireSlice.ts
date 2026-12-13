@@ -83,14 +83,14 @@ export const generateSatire = createAsyncThunk(
 
 export const saveSatireToVault = createAsyncThunk(
   'satire/save',
-  async ({ satire, params }: { satire: SatireResponse; params: SatireParams }, { rejectWithValue }) => {
+  async ({ satire, params }: { satire: SatireResponse; params?: SatireParams | null }, { rejectWithValue }) => {
     try {
       const entry: StoredSatire = {
         id: createSatireId(),
         title: satire.title,
         content: satire.content,
         timestamp: Date.now(),
-        params: { ...params },
+        ...(params ? { params: { ...params } } : {}),
         fictional: true,
       };
       await dbService.saveSatire(entry);

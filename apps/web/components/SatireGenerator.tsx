@@ -241,9 +241,9 @@ const useSatireLogic = () => {
 
   const handleSave = async () => {
     if (!result) return;
-    const snapshot: SatireParams = resultParams
+    const snapshot: SatireParams | undefined = resultParams
       ? { ...resultParams, format: resultFormat ?? resultParams.format }
-      : { subject, archetype, paranoia, ...(resultFormat ? { format: resultFormat } : {}) };
+      : undefined;
     const saved = await dispatch(saveSatireToVault({ satire: result, params: snapshot }));
     const ok = saveSatireToVault.fulfilled.match(saved);
     if (ok) prependSaved(saved.payload);

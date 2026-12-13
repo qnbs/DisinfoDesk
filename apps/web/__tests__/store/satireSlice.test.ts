@@ -229,6 +229,27 @@ describe('satireSlice', () => {
       expect(records.every((r) => r.fictional === true)).toBe(true);
     });
 
+    it('saveSatireToVault omits params when saving a reopened paramless legacy artifact', async () => {
+      vi.mocked(dbService.saveSatire).mockResolvedValue(undefined);
+      const store = mockStore();
+      const result = await store.dispatch(
+        saveSatireToVault({
+          satire: { title: 'Legacy Without Params', content: 'Original text' },
+          params: undefined,
+        }),
+      );
+      expect(result.meta.requestStatus).toBe('fulfilled');
+      expect(result.payload).toMatchObject({
+        title: 'Legacy Without Params',
+        content: 'Original text',
+        fictional: true,
+      });
+      expect((result.payload as { params?: unknown }).params).toBeUndefined();
+      expect(vi.mocked(dbService.saveSatire)).toHaveBeenCalledWith(
+        expect.not.objectContaining({ params: expect.anything() }),
+      );
+    });
+
     it('saveSatireToVault rejects when db save fails', async () => {
       vi.mocked(dbService.saveSatire).mockRejectedValue(new Error('DB error'));
       const store = mockStore();

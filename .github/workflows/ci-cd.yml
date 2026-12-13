@@ -313,6 +313,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      - name: Checkout deployment verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci/verify-pages-deploy.mjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
@@ -321,6 +327,9 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
           artifact_name: ${{ needs.ci.outputs.pages-artifact }}
+
+      - name: Verify live Pages deployment assets
+        run: node scripts/ci/verify-pages-deploy.mjs --url "${{ steps.deployment.outputs.page_url }}" --retries 5 --delay-ms 15000
 
   # ════════════════════════════════════════════════════════════════════════════
   # RETENTION: keep the newest three Pages deployment records

@@ -41,6 +41,7 @@
     "delete": "Delete",
     "confirmDelete": "Confirm delete",
     "cancelDelete": "Cancel",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "loadMore": "Load More Analyses"
   }
 }

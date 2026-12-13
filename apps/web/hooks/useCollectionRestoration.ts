@@ -3,12 +3,15 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import type { MediaItem, MediaType, SortOption } from '@/types';
 import { computeAnchorScrollTop, layoutTop, startAnchorStabilization } from '@/utils/scrollAnchorStabilizer';
 
-export type CollectionRoute = 'archive' | 'authors' | 'media';
+export type CollectionRoute = 'archive' | 'authors' | 'media' | 'analyses';
 export type ArchiveViewMode = 'GRID' | 'LIST' | 'COMPACT';
 export type AuthorViewMode = 'GRID' | 'LIST' | 'NETWORK';
 export type AuthorCategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 export type MediaViewMode = 'GRID' | 'ANALYTICS';
 export type MediaVerdictFilter = NonNullable<MediaItem['factCheckVerdict']> | 'ALL';
+export type AnalysesFilterType = 'all' | 'theory' | 'media';
+export type AnalysesSortField = 'timestamp' | 'title';
+export type AnalysesSortDir = 'asc' | 'desc';
 
 export interface ArchiveCollectionState {
   isFilterOpen: boolean;
@@ -41,6 +44,14 @@ export interface MediaCollectionState {
   importedMedia: MediaItem[];
 }
 
+export interface AnalysesCollectionState {
+  searchQuery: string;
+  filterType: AnalysesFilterType;
+  sortField: AnalysesSortField;
+  sortDir: AnalysesSortDir;
+  visibleCount: number;
+}
+
 interface CollectionPosition {
   scrollTop: number;
   anchorId: string | null;
@@ -56,12 +67,14 @@ interface CollectionSnapshotBase extends CollectionPosition {
 export type CollectionSnapshot =
   | (CollectionSnapshotBase & { route: 'archive'; state: ArchiveCollectionState })
   | (CollectionSnapshotBase & { route: 'authors'; state: AuthorCollectionState })
-  | (CollectionSnapshotBase & { route: 'media'; state: MediaCollectionState });
+  | (CollectionSnapshotBase & { route: 'media'; state: MediaCollectionState })
+  | (CollectionSnapshotBase & { route: 'analyses'; state: AnalysesCollectionState });
 
 type CollectionRegistration =
   | { route: 'archive'; state: ArchiveCollectionState; ready: boolean }
   | { route: 'authors'; state: AuthorCollectionState; ready: boolean }
-  | { route: 'media'; state: MediaCollectionState; ready: boolean };
+  | { route: 'media'; state: MediaCollectionState; ready: boolean }
+  | { route: 'analyses'; state: AnalysesCollectionState; ready: boolean };
 
 export interface CollectionReturnLocation {
   route: CollectionRoute;
@@ -77,6 +90,7 @@ const ROUTE_PATHS: Readonly<Record<CollectionRoute, string>> = {
   archive: '/archive',
   authors: '/authors',
   media: '/media',
+  analyses: '/analyses',
 };
 
 const MAX_SNAPSHOTS = 16;
@@ -113,7 +127,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isCollectionRoute(value: unknown): value is CollectionRoute {
-  return value === 'archive' || value === 'authors' || value === 'media';
+  return value === 'archive' || value === 'authors' || value === 'media' || value === 'analyses';
 }
 
 function isCollectionIdentity(route: CollectionRoute, identity: string): boolean {
@@ -130,6 +144,28 @@ export function getCollectionReturnLocation(state: unknown): CollectionReturnLoc
   if (typeof value.entryKey !== 'string' || typeof value.identity !== 'string') return undefined;
   if (!isCollectionIdentity(value.route, value.identity)) return undefined;
   return { route: value.route, entryKey: value.entryKey, identity: value.identity };
+}
+
+export interface ResolvedCollectionReturn {
+  readonly target: string;
+  readonly preserveState: boolean;
+  readonly isAnalysesReturn: boolean;
+}
+
+export function resolveCollectionReturn(
+  locationState: unknown,
+  primaryRoute: 'archive' | 'media',
+): ResolvedCollectionReturn {
+  const returnLocation = getCollectionReturnLocation(locationState);
+  const route = returnLocation?.route;
+  if (route !== primaryRoute && route !== 'analyses') {
+    return { target: ROUTE_PATHS[primaryRoute], preserveState: false, isAnalysesReturn: false };
+  }
+  const target = returnLocation?.identity ?? ROUTE_PATHS[route];
+  const preserveState = Boolean(
+    returnLocation?.entryKey && hasCollectionSnapshot(returnLocation.entryKey, target),
+  );
+  return { target, preserveState, isAnalysesReturn: route === 'analyses' };
 }
 
 function getRouteScrollContainer(): HTMLElement | null {
@@ -171,12 +207,19 @@ function saveRegistrationSnapshot(
   identity: string,
   position: CollectionPosition,
 ): void {
-  if (registration.route === 'archive') {
-    saveSnapshot({ route: 'archive', entryKey, identity, state: registration.state, ...position });
-  } else if (registration.route === 'authors') {
-    saveSnapshot({ route: 'authors', entryKey, identity, state: registration.state, ...position });
-  } else {
-    saveSnapshot({ route: 'media', entryKey, identity, state: registration.state, ...position });
+  switch (registration.route) {
+    case 'archive':
+      saveSnapshot({ route: 'archive', entryKey, identity, state: registration.state, ...position });
+      break;
+    case 'authors':
+      saveSnapshot({ route: 'authors', entryKey, identity, state: registration.state, ...position });
+      break;
+    case 'media':
+      saveSnapshot({ route: 'media', entryKey, identity, state: registration.state, ...position });
+      break;
+    case 'analyses':
+      saveSnapshot({ route: 'analyses', entryKey, identity, state: registration.state, ...position });
+      break;
   }
 }
 

@@ -1,0 +1,220 @@
+/** Saved Analyses (#471, #472): incremental batching, state/focus restoration across TheoryDetail & MediaDetail, and 44px controls. */
+import { configureStore } from '@reduxjs/toolkit';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n/init';
+import { MyAnalyses } from '@/components/MyAnalyses';
+import { TheoryDetail } from '@/components/TheoryDetail';
+import { MediaDetail } from '@/components/MediaDetail';
+import { MEDIA_ITEMS } from '@/constants';
+import { THEORIES_EN } from '@/data/index';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
+import { dbService } from '@/services/dbService';
+import type { Language, StoredAnalysis, StoredMediaAnalysis } from '@/types';
+import deAnalyses from '@/locales/de/analyses.json';
+import enAnalyses from '@/locales/en/analyses.json';
+import deDetail from '@/locales/de/detail.json';
+import enDetail from '@/locales/en/detail.json';
+import deList from '@/locales/de/list.json';
+import enList from '@/locales/en/list.json';
+import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
+import theoriesReducer from '@/store/slices/theoriesSlice';
+import uiReducer from '@/store/slices/uiSlice';
+
+vi.mock('@/components/useMediaAnalysis', () => ({
+  useMediaAnalysis: () => ({
+    analysis: null,
+    loading: false,
+    available: false,
+    create: vi.fn(),
+    isHistorical: false,
+  }),
+}));
+
+vi.mock('@/components/TheoryAnalysis', () => ({
+  TheoryAnalysis: () => <div data-testid="theory-analysis-stub" />,
+}));
+
+vi.mock('@/components/TheoryImage', () => ({
+  TheoryImage: () => null,
+}));
+
+function makeTheoryRecord(index: number, language: Language): StoredAnalysis {
+  const theory = THEORIES_EN[index % THEORIES_EN.length];
+  return {
+    id: index === 0 ? theory.id : `${theory.id}-copy-${index}`,
+    title: index === 0 ? theory.title : `Saved Theory Analysis ${String(index).padStart(2, '0')}`,
+    timestamp: 1_700_000_000_000 + index * 1000,
+    language,
+    data: {
+      ...theory,
+      fullDescription: `Description ${index}`,
+      originStory: 'Origin',
+      claims: ['Claim 1'],
+      debunking: 'Debunk',
+      scientificConsensus: 'Consensus',
+      sources: [],
+    },
+  };
+}
+
+function makeMediaRecord(index: number, language: Language): StoredMediaAnalysis {
+  const item = MEDIA_ITEMS[index % MEDIA_ITEMS.length];
+  return {
+    id: item.id,
+    title: item.title,
+    timestamp: 1_700_000_500_000 + index * 1000,
+    language,
+    mediaType: item.type,
+    data: {
+      plotSummary: 'Plot summary',
+      hiddenSymbolism: 'Symbolism',
+      predictiveProgramming: 'Programming',
+      realWorldParallels: 'Parallels',
+    },
+  };
+}
+
+async function renderAnalysesFlow(
+  language: Language,
+  theories: StoredAnalysis[],
+  media: StoredMediaAnalysis[],
+) {
+  vi.spyOn(dbService, 'getAll').mockImplementation(async (storeName) => {
+    if (storeName === 'analyses') return theories as never[];
+    if (storeName === 'media_analyses') return media as never[];
+    return [];
+  });
+
+  await i18n.changeLanguage(language);
+  const store = configureStore({
+    reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer },
+  });
+  store.dispatch(setLanguage(language));
+
+  return render(
+    <Provider store={store}>
+      <LanguageProvider>
+        <SettingsProvider>
+          <ToastProvider>
+            <MemoryRouter initialEntries={['/analyses']}>
+              <div id="route-scroll-container">
+                <Routes>
+                  <Route path="/analyses" element={<MyAnalyses />} />
+                  <Route path="/archive/:theoryId" element={<TheoryDetail />} />
+                  <Route path="/media/:mediaId" element={<MediaDetail />} />
+                </Routes>
+              </div>
+            </MemoryRouter>
+          </ToastProvider>
+        </SettingsProvider>
+      </LanguageProvider>
+    </Provider>,
+  );
+}
+
+beforeEach(() => {
+  clearCollectionSnapshots();
+});
+
+afterEach(() => {
+  cleanup();
+  clearCollectionSnapshots();
+  vi.restoreAllMocks();
+});
+
+describe.each([
+  ['de', deAnalyses, deDetail, deList],
+  ['en', enAnalyses, enDetail, enList],
+] as const)('Saved Analyses restoration & continuous browsing (%s)', (language, analysesTexts, detailTexts, listTexts) => {
+  it('batches long lists incrementally with CollectionFooter and exposes 44px touch targets (#472)', async () => {
+    const theories = Array.from({ length: 15 }, (_, idx) => makeTheoryRecord(idx, language));
+    await renderAnalysesFlow(language, theories, []);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(12);
+    });
+
+    const loadMoreBtn = screen.getByRole('button', { name: analysesTexts.actions.loadMore });
+    fireEvent.click(loadMoreBtn);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(15);
+    });
+    expect(screen.getByRole('button', { name: listTexts.continuous.backToTop })).toBeInTheDocument();
+
+    const searchInput = screen.getByLabelText(analysesTexts.searchLabel);
+    fireEvent.change(searchInput, { target: { value: 'Saved' } });
+    const clearBtn = screen.getByRole('button', { name: analysesTexts.actions.clearSearch });
+    expect(clearBtn.className).toContain('min-h-11');
+    expect(clearBtn.className).toContain('min-w-11');
+  });
+
+  it('restores filter, search, sort, loaded range, and focus when returning from TheoryDetail (#471)', async () => {
+    const theories = Array.from({ length: 14 }, (_, idx) => makeTheoryRecord(idx, language));
+    const media = [makeMediaRecord(0, language)];
+    await renderAnalysesFlow(language, theories, media);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(12);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: analysesTexts.filter.theory }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: analysesTexts.filter.theory })).toHaveAttribute('aria-pressed', 'true');
+    });
+    // Allow useFilteredVisibleCountReset's 0ms reset tick to settle before clicking Load More.
+    await new Promise((resolve) => window.setTimeout(resolve, 20));
+    fireEvent.click(screen.getByRole('button', { name: analysesTexts.actions.loadMore }));
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(14);
+    });
+
+    const target = theories[0];
+    const openBtn = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="analysis:${target.id}"]`);
+    expect(openBtn).not.toBeNull();
+    openBtn?.focus();
+    if (openBtn) fireEvent.click(openBtn);
+
+    const backBtn = await screen.findByRole('button', { name: detailTexts.backToAnalyses });
+    fireEvent.click(backBtn);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(14);
+    });
+    expect(screen.getByRole('button', { name: analysesTexts.filter.theory })).toHaveAttribute('aria-pressed', 'true');
+    const restoredBtn = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="analysis:${target.id}"]`);
+    expect(restoredBtn).toHaveFocus();
+  });
+
+  it('returns to Saved Analyses with restored media filter and focus from MediaDetail (#471)', async () => {
+    const theories = [makeTheoryRecord(0, language)];
+    const media = [makeMediaRecord(0, language)];
+    await renderAnalysesFlow(language, theories, media);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(2);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: analysesTexts.filter.media }));
+    const openBtn = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="analysis:${media[0].id}"]`);
+    expect(openBtn).not.toBeNull();
+    openBtn?.focus();
+    if (openBtn) fireEvent.click(openBtn);
+
+    const backBtn = await screen.findByRole('button', { name: detailTexts.backToAnalyses });
+    fireEvent.click(backBtn);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: analysesTexts.filter.media })).toHaveAttribute('aria-pressed', 'true');
+      const restoredBtn = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="analysis:${media[0].id}"]`);
+      expect(restoredBtn).not.toBeNull();
+      expect(restoredBtn).toHaveFocus();
+    });
+  });
+});

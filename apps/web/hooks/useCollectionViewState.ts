@@ -58,7 +58,7 @@ interface RestoredValueOptions<State, Key extends keyof State> {
   key: Key;
 }
 
-function getRestoredValue<State, Key extends keyof State>({
+export function getRestoredValue<State, Key extends keyof State>({
   state,
   shouldRestore,
   key,
@@ -67,7 +67,7 @@ function getRestoredValue<State, Key extends keyof State>({
   return state[key];
 }
 
-function useEntryState<T>(
+export function useEntryState<T>(
   entryToken: string,
   restoredValue: T | undefined,
   defaultValue: T,
@@ -181,7 +181,7 @@ function restoreArchiveFilters({ dispatch, restoredState, status }: RestoreArchi
   }));
 }
 
-function useCollectionEntrySnapshot(route: CollectionRoute): {
+export function useCollectionEntrySnapshot(route: CollectionRoute): {
   navigationType: ReturnType<typeof useNavigationType>;
   snapshot: CollectionSnapshot | undefined;
   entryToken: string;
@@ -345,7 +345,7 @@ interface FilteredVisibleCountResetOptions {
   setVisibleCount: Dispatch<SetStateAction<number>>;
 }
 
-function useFilteredVisibleCountReset({
+export function useFilteredVisibleCountReset({
   filterSignature,
   restoredFilterSignature,
   entryToken,

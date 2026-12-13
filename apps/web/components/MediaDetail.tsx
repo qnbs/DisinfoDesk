@@ -19,7 +19,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { downloadFactCheckReport } from '../utils/factCheckReport';
 import { buildMediaReport } from '../utils/mediaReport';
 import { pickLocalized } from '../utils/localizedContent';
-import { getCollectionReturnLocation, hasCollectionSnapshot } from '@/hooks/useCollectionRestoration';
+import { resolveCollectionReturn } from '@/hooks/useCollectionRestoration';
 import { useMediaDetailRouteCommands } from '@/hooks/useRouteCommands';
 
 // --- 1. Logic Hook ---
@@ -31,10 +31,7 @@ const useMediaDetailLogic = () => {
     const { language } = useLanguage();
     const { t } = useTranslation();
     const { settings } = useSettings();
-    const returnLocation = getCollectionReturnLocation(location.state);
-    const returnRoute = returnLocation?.route;
-    const returnEntryKey = returnLocation?.entryKey;
-    const returnIdentity = returnLocation?.identity;
+    const resolvedReturn = resolveCollectionReturn(location.state, 'media');
     
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
@@ -42,14 +39,9 @@ const useMediaDetailLogic = () => {
     const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
 
     const onBack = useCallback(() => {
-        if (returnRoute !== 'media') {
-            navigate('/media', { replace: true });
-            return;
-        }
-        const target = returnIdentity ?? '/media';
-        const hasLiveSnapshot = returnEntryKey ? hasCollectionSnapshot(returnEntryKey, target) : false;
-        navigate(target, hasLiveSnapshot ? { replace: true, state: location.state } : { replace: true });
-    }, [location.state, navigate, returnEntryKey, returnIdentity, returnRoute]);
+        const { target, preserveState } = resolveCollectionReturn(location.state, 'media');
+        navigate(target, preserveState ? { replace: true, state: location.state } : { replace: true });
+    }, [location.state, navigate]);
     const onNavigateToArchive = (tag: string) => navigate(`/archive?filter=${encodeURIComponent(tag)}`);
     const onNavigateToAuthor = (authorId: string) => navigate(`/authors/${authorId}`);
 
@@ -77,6 +69,7 @@ const useMediaDetailLogic = () => {
         setIsReferencesOpen,
         onExportReport,
         onBack,
+        backLabelKey: (resolvedReturn.isAnalysesReturn ? 'detail.backToAnalyses' : 'search.context.backToMedia') as 'detail.backToAnalyses' | 'search.context.backToMedia',
         onNavigateToArchive,
         onNavigateToAuthor
     };
@@ -118,7 +111,7 @@ const COMPLEXITY_COLORS: Record<MediaItem['complexity'], string> = {
 };
 
 const MediaDetailHeader: React.FC = () => {
-    const { item, onBack, onExportReport, t } = useMediaDetail();
+    const { item, onBack, backLabelKey, onExportReport, t } = useMediaDetail();
     if (!item) return null;
 
     return (
@@ -132,7 +125,7 @@ const MediaDetailHeader: React.FC = () => {
                         {t('detail.report')}
                     </Button>
                     <Button variant="ghost" onClick={onBack} size="sm" icon={<ArrowLeft size={16} />}>
-                        {t('search.context.backToMedia')}
+                        {t(backLabelKey)}
                     </Button>
                 </div>
             }

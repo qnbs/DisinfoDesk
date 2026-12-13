@@ -19,7 +19,7 @@ import { useTheoryDetailRouteCommands } from '@/hooks/useRouteCommands';
 
 type TheoryBackLabelKey = 'detail.back' | 'detail.backToAnalyses';
 
-function useArchiveReturn(): { onBack: () => void; backLabelKey: TheoryBackLabelKey } {
+function useArchiveReturn(): { onBack: () => void; backLabelKey: TheoryBackLabelKey; isAnalysesReturn: boolean } {
   const navigate = useNavigate();
   const location = useLocation();
   const resolved = resolveCollectionReturn(location.state, 'archive');
@@ -31,6 +31,7 @@ function useArchiveReturn(): { onBack: () => void; backLabelKey: TheoryBackLabel
   return {
     onBack,
     backLabelKey: resolved.isAnalysesReturn ? 'detail.backToAnalyses' : 'detail.back',
+    isAnalysesReturn: resolved.isAnalysesReturn,
   };
 }
 
@@ -85,7 +86,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const askInChat = useAskInChat();
-  const { onBack, backLabelKey } = useArchiveReturn();
+  const { onBack, backLabelKey, isAnalysesReturn } = useArchiveReturn();
   const onDiscuss = useCallback(() => askInChat(theory.id, t('detail.question', { title: theory.title })), [askInChat, t, theory.id, theory.title]);
   const onEdit = useCallback(() => navigate(`/editor/${theory.id}`), [navigate, theory.id]);
 
@@ -94,6 +95,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
     t,
     theoryTitle: theory.title,
     isUserCreated: Boolean(theory.isUserCreated),
+    isAnalysesReturn,
     onDiscuss,
     onEdit,
     onBack,
@@ -131,12 +133,15 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   );
 };
 
-const TheoryNotFound: React.FC<{ onBack: () => void; backLabelKey: TheoryBackLabelKey }> = ({ onBack, backLabelKey }) => {
+const TheoryNotFound: React.FC<{ onBack: () => void; backLabelKey: TheoryBackLabelKey; isAnalysesReturn: boolean }> = ({
+  onBack, backLabelKey, isAnalysesReturn,
+}) => {
   const { t } = useTranslation();
   useTheoryDetailRouteCommands({
     t,
     theoryTitle: null,
     isUserCreated: false,
+    isAnalysesReturn,
     onBack,
   });
   return (
@@ -150,11 +155,11 @@ const TheoryNotFound: React.FC<{ onBack: () => void; backLabelKey: TheoryBackLab
 export const TheoryDetail: React.FC = () => {
   const { theoryId } = useParams<{ theoryId: string }>();
   const { language } = useLanguage();
-  const { onBack, backLabelKey } = useArchiveReturn();
+  const { onBack, backLabelKey, isAnalysesReturn } = useArchiveReturn();
   const theory = useAppSelector(selectAllTheories).find(({ id }) => id === theoryId);
   // A new entry or language starts anew, so that a late answer cannot appear under another heading.
   if (theory) return <TheoryPage key={`${theory.id}/${language}`} theory={theory} />;
-  return <TheoryNotFound onBack={onBack} backLabelKey={backLabelKey} />;
+  return <TheoryNotFound onBack={onBack} backLabelKey={backLabelKey} isAnalysesReturn={isAnalysesReturn} />;
 };
 
 export default TheoryDetail;

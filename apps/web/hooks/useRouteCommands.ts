@@ -158,30 +158,61 @@ export function useArchiveRouteCommands({
   useRegisterContextualCommands(commands);
 }
 
+interface DetailBackCommandInput {
+  readonly id: string;
+  readonly order: number;
+  readonly isAnalysesReturn: boolean;
+  readonly primaryTitleKey: string;
+  readonly primarySubtitleKey: string;
+  readonly primaryAliases: readonly string[];
+  readonly t: TFunction;
+  readonly onBack: () => void;
+}
+
+const ANALYSES_BACK_ALIASES: readonly string[] = [
+  'back', 'return', 'zurueck', 'analyses', 'analysen', 'saved', 'gespeichert',
+];
+
+function buildDetailBackCommand({
+  id, order, isAnalysesReturn, primaryTitleKey, primarySubtitleKey, primaryAliases, t, onBack,
+}: DetailBackCommandInput): ContextualCommand {
+  return {
+    id,
+    title: t(isAnalysesReturn ? 'search.context.backToAnalyses' : primaryTitleKey),
+    subtitle: t(isAnalysesReturn ? 'nav.analyses' : primarySubtitleKey),
+    aliases: isAnalysesReturn ? ANALYSES_BACK_ALIASES : primaryAliases,
+    icon: ArrowLeft,
+    navigates: true,
+    order,
+    execute: onBack,
+  };
+}
+
 interface TheoryDetailCommandsInput {
   readonly t: TFunction;
   readonly theoryTitle: string | null;
   readonly isUserCreated: boolean;
+  readonly isAnalysesReturn?: boolean;
   readonly onDiscuss?: () => void;
   readonly onEdit?: () => void;
   readonly onBack: () => void;
 }
 
 export function useTheoryDetailRouteCommands({
-  t, theoryTitle, isUserCreated, onDiscuss, onEdit, onBack,
+  t, theoryTitle, isUserCreated, isAnalysesReturn = false, onDiscuss, onEdit, onBack,
 }: TheoryDetailCommandsInput): void {
   const commands = useMemo<ContextualCommand[]>(() => {
     const items: ContextualCommand[] = [
-      {
+      buildDetailBackCommand({
         id: 'ctx-theory-back',
-        title: t('search.context.backToArchive'),
-        subtitle: t('nav.archive'),
-        aliases: ['back', 'return', 'zurueck', 'archive', 'archiv'],
-        icon: ArrowLeft,
-        navigates: true,
         order: 12,
-        execute: onBack,
-      },
+        isAnalysesReturn,
+        primaryTitleKey: 'search.context.backToArchive',
+        primarySubtitleKey: 'nav.archive',
+        primaryAliases: ['back', 'return', 'zurueck', 'archive', 'archiv'],
+        t,
+        onBack,
+      }),
     ];
     if (theoryTitle) {
       if (onDiscuss) {
@@ -210,7 +241,7 @@ export function useTheoryDetailRouteCommands({
       }
     }
     return items;
-  }, [isUserCreated, onBack, onDiscuss, onEdit, t, theoryTitle]);
+  }, [isAnalysesReturn, isUserCreated, onBack, onDiscuss, onEdit, t, theoryTitle]);
 
   useRegisterContextualCommands(commands);
 }
@@ -268,25 +299,26 @@ export function useMediaCultureRouteCommands({
 interface MediaDetailCommandsInput {
   readonly t: TFunction;
   readonly itemTitle: string | null;
+  readonly isAnalysesReturn?: boolean;
   readonly onExportReport: () => void;
   readonly onBack: () => void;
 }
 
 export function useMediaDetailRouteCommands({
-  t, itemTitle, onExportReport, onBack,
+  t, itemTitle, isAnalysesReturn = false, onExportReport, onBack,
 }: MediaDetailCommandsInput): void {
   const commands = useMemo<ContextualCommand[]>(() => {
     const items: ContextualCommand[] = [
-      {
+      buildDetailBackCommand({
         id: 'ctx-media-back',
-        title: t('search.context.backToMedia'),
-        subtitle: t('nav.media'),
-        aliases: ['back', 'return', 'zurueck', 'media', 'medien'],
-        icon: ArrowLeft,
-        navigates: true,
         order: 11,
-        execute: onBack,
-      },
+        isAnalysesReturn,
+        primaryTitleKey: 'search.context.backToMedia',
+        primarySubtitleKey: 'nav.media',
+        primaryAliases: ['back', 'return', 'zurueck', 'media', 'medien'],
+        t,
+        onBack,
+      }),
     ];
     if (itemTitle) {
       items.unshift({
@@ -300,7 +332,7 @@ export function useMediaDetailRouteCommands({
       });
     }
     return items;
-  }, [itemTitle, onBack, onExportReport, t]);
+  }, [isAnalysesReturn, itemTitle, onBack, onExportReport, t]);
 
   useRegisterContextualCommands(commands);
 }

@@ -52,6 +52,7 @@ const useMediaDetailLogic = () => {
     useMediaDetailRouteCommands({
         t,
         itemTitle: item?.title ?? null,
+        isAnalysesReturn: resolvedReturn.isAnalysesReturn,
         onExportReport,
         onBack,
     });

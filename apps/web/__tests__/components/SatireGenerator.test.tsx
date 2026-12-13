@@ -440,4 +440,65 @@ describe('Generator', () => {
     expect(screen.getByText(texts.literacy.formats.leak.title)).toBeInTheDocument();
     expect(screen.getByText(texts.literacy.archetypes.CYBER.title)).toBeInTheDocument();
   });
+
+  it('paginates >12 saved records, preserves null params and syncs deck format on legacy reopen, and prevents initial-load/save races (#371, #372)', async () => {
+    const olderRecords: StoredSatire[] = Array.from({ length: 14 }, (_, idx) => ({
+      id: `saved-${String(idx + 1).padStart(2, '0')}`,
+      title: idx === 0 ? 'Oldest Legacy Paramless Record' : `Saved Satire #${String(idx + 1).padStart(2, '0')}`,
+      content: `Saved body ${idx + 1}`,
+      timestamp: 1_700_000_000_000 + idx * 1000,
+      ...(idx === 0 ? {} : { params: { subject: 'ORBITAL_ARCHIVE', archetype: 'GOV', paranoia: 76, format: 'LEAK', origin: 'specimen' as const } }),
+      fictional: true,
+    }) as unknown as StoredSatire);
+
+    // Hold initial getAll open until after a save completes to prove no race drops the newly saved record
+    let resolveInitialGetAll: (records: StoredSatire[]) => void = () => undefined;
+    getAll.mockImplementationOnce(() => new Promise<StoredSatire[]>((resolve) => {
+      resolveInitialGetAll = resolve;
+    }));
+    saveSatire.mockResolvedValue(undefined);
+
+    const store = show();
+    // Verify ArtifactStage idle animations include motion-reduce guards
+    expect(document.querySelector('.animate-float')?.className).toContain('motion-reduce:animate-none');
+
+    // Switch deck format to BROADCAST, load specimen, and save before initial getAll settles
+    fireEvent.click(format(en.formats.broadcast));
+    fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: en.saveVault }));
+    });
+    // Saving prepends directly without triggering a second full Vault getAll decryption
+    expect(getAll).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveInitialGetAll(olderRecords);
+    });
+
+    const vaultToggle = screen.getByRole('button', {
+      name: (name) => name.includes(en.ui.vaultArchive),
+    });
+    fireEvent.click(vaultToggle);
+    const vaultPanel = document.getElementById('satire-vault-archive-panel') as HTMLElement;
+
+    // 15 total (14 loaded + 1 newly saved): initially bounded to 12 with Show more control
+    expect(within(vaultPanel).getAllByRole('listitem')).toHaveLength(12);
+    expect(within(vaultPanel).getByText(en.specimens.BROADCAST.title)).toBeInTheDocument();
+    expect(within(vaultPanel).queryByText('Oldest Legacy Paramless Record')).toBeNull();
+
+    const showMoreBtn = within(vaultPanel).getByRole('button', { name: /Show more saved \(3 remaining\)/ });
+    fireEvent.click(showMoreBtn);
+    expect(within(vaultPanel).getAllByRole('listitem')).toHaveLength(15);
+
+    // Reopening the oldest legacy record with omitted params must NOT fabricate CYBER/50 and must sync deck format to LEAK
+    const oldestRow = within(vaultPanel).getByText('Oldest Legacy Paramless Record').closest('li') as HTMLElement;
+    fireEvent.click(within(oldestRow).getByRole('button', { name: en.ui.reopenFromVault }));
+
+    expect(store.getState().satire.format).toBe('LEAK');
+    expect(store.getState().satire.params).toBeNull();
+    expect(screen.getByText(en.literacy.formats.leak.title)).toBeInTheDocument();
+    expect(screen.queryByText(en.literacy.archetypes.CYBER.title)).toBeNull();
+    expect(format(en.formats.leak)).toHaveAttribute('aria-pressed', 'true');
+    expect(format(en.formats.broadcast)).toHaveAttribute('aria-pressed', 'false');
+  });
 });

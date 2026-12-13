@@ -88,6 +88,7 @@
     "vaultEmpty": "No saved satire artifacts in this browser yet. Save a generated or specimen artifact to reopen it here.",
     "reopenFromVault": "Reopen",
     "reopenedToast": "Saved artifact reopened from the Vault",
+    "showMoreSaved": "Show more saved ({{remaining}} remaining)",
     "legacyRecord": "SAVED ARCHIVE RECORD"
   },
   "literacy": {

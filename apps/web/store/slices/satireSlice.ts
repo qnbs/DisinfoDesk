@@ -85,22 +85,23 @@ export const saveSatireToVault = createAsyncThunk(
   'satire/save',
   async ({ satire, params }: { satire: SatireResponse; params: SatireParams }, { rejectWithValue }) => {
     try {
-      await dbService.saveSatire({
+      const entry: StoredSatire = {
         id: createSatireId(),
         title: satire.title,
         content: satire.content,
         timestamp: Date.now(),
         params: { ...params },
         fictional: true,
-      });
-      return true;
+      };
+      await dbService.saveSatire(entry);
+      return entry;
     } catch (err) {
       return rejectWithValue((err as Error).message);
     }
   },
 );
 
-function resolveStoredFormat(format: SatireParams['format']): SatireFormat {
+export function resolveStoredFormat(format: SatireParams['format']): SatireFormat {
   return isSatireFormat(format) ? format : 'LEAK';
 }
 
@@ -118,14 +119,14 @@ export const satireSlice = createSlice({
       state.requestId = null;
       state.generation += 1;
     },
-    /** Reopens a previously saved Vault satire (including legacy records) without modifying its provenance (#371, #372). */
+    /** Reopens a previously saved Vault satire (including legacy records) without fabricating missing params (#371, #372). */
     reopenSavedSatire: (state, action: PayloadAction<StoredSatire>) => {
       const resolvedFormat = resolveStoredFormat(action.payload.params?.format);
       state.data = { title: action.payload.title, content: action.payload.content };
       state.format = resolvedFormat;
       state.params = action.payload.params
         ? { ...action.payload.params, format: resolvedFormat }
-        : { subject: 'ORBITAL_ARCHIVE', archetype: 'CYBER', paranoia: 50, format: resolvedFormat };
+        : null;
       state.status = 'succeeded';
       state.error = null;
       state.requestId = null;

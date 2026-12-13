@@ -88,6 +88,7 @@
     "vaultEmpty": "Noch keine gespeicherten Satire-Artefakte in diesem Browser. Speichere ein generiertes oder Beispiel-Artefakt, um es hier wieder zu öffnen.",
     "reopenFromVault": "Wieder öffnen",
     "reopenedToast": "Gespeichertes Artefakt aus dem Tresor geöffnet",
+    "showMoreSaved": "Mehr gespeicherte anzeigen (noch {{remaining}})",
     "legacyRecord": "GESPEICHERTER ARCHIV-EINTRAG"
   },
   "literacy": {

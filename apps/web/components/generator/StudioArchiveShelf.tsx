@@ -141,6 +141,8 @@ interface VaultReopenPanelProps {
   readonly onReopen: (record: StoredSatire) => void;
 }
 
+const VAULT_SHELF_BATCH_SIZE = 12;
+
 const VaultReopenPanel: React.FC<VaultReopenPanelProps> = ({
   savedRecords,
   isFabricating,
@@ -148,6 +150,9 @@ const VaultReopenPanel: React.FC<VaultReopenPanelProps> = ({
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(VAULT_SHELF_BATCH_SIZE);
+  const visibleRecords = savedRecords.slice(0, visibleCount);
+  const remainingCount = Math.max(0, savedRecords.length - visibleRecords.length);
 
   return (
     <section
@@ -183,42 +188,53 @@ const VaultReopenPanel: React.FC<VaultReopenPanelProps> = ({
           {savedRecords.length === 0 ? (
             <p className="text-xs text-slate-400">{t('satire.ui.vaultEmpty')}</p>
           ) : (
-            <ul className="space-y-2">
-              {savedRecords.slice(0, 12).map((record) => {
-                const subjectLabel = record.params?.subject
-                  ? resolveSatireSubjectLabel(record.params.subject, t)
-                  : t('satire.ui.legacyRecord');
-                const originLabel = resolveSatireOriginLabel(record.params?.origin, t) ?? t('satire.ui.legacyRecord');
-                const formatKey = (isSatireFormat(record.params?.format) ? record.params.format : 'LEAK').toLowerCase();
+            <>
+              <ul className="space-y-2">
+                {visibleRecords.map((record) => {
+                  const subjectLabel = record.params?.subject
+                    ? resolveSatireSubjectLabel(record.params.subject, t)
+                    : t('satire.ui.legacyRecord');
+                  const originLabel = resolveSatireOriginLabel(record.params?.origin, t) ?? t('satire.ui.legacyRecord');
+                  const formatKey = (isSatireFormat(record.params?.format) ? record.params.format : 'LEAK').toLowerCase();
 
-                return (
-                  <li
-                    key={record.id}
-                    className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-950/75 p-3 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase">
-                        <span className="rounded border border-accent-cyan/30 bg-accent-cyan/10 px-1.5 py-0.5 text-accent-cyan">
-                          {t(`satire.formats.${formatKey}`)}
-                        </span>
-                        <span className="text-slate-400">{originLabel}</span>
-                      </div>
-                      <p className="break-words text-xs font-semibold text-white">{record.title}</p>
-                      <p className="text-[11px] text-slate-400">{subjectLabel}</p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isFabricating}
-                      onClick={() => onReopen(record)}
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-accent-cyan hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                  return (
+                    <li
+                      key={record.id}
+                      className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-950/75 p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <FolderOpen size={14} aria-hidden="true" />
-                      <span>{t('satire.ui.reopenFromVault')}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase">
+                          <span className="rounded border border-accent-cyan/30 bg-accent-cyan/10 px-1.5 py-0.5 text-accent-cyan">
+                            {t(`satire.formats.${formatKey}`)}
+                          </span>
+                          <span className="text-slate-400">{originLabel}</span>
+                        </div>
+                        <p className="break-words text-xs font-semibold text-white">{record.title}</p>
+                        <p className="text-[11px] text-slate-400">{subjectLabel}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isFabricating}
+                        onClick={() => onReopen(record)}
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-accent-cyan hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                      >
+                        <FolderOpen size={14} aria-hidden="true" />
+                        <span>{t('satire.ui.reopenFromVault')}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {remainingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + VAULT_SHELF_BATCH_SIZE)}
+                  className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-accent-cyan hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                >
+                  {t('satire.ui.showMoreSaved', { remaining: remainingCount })}
+                </button>
+              )}
+            </>
           )}
         </div>
       )}

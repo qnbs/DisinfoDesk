@@ -18,6 +18,7 @@ import {
   cancelSatire,
   resetSatire,
   isSatireFormat,
+  resolveStoredFormat,
   type SatireFormat,
 } from '../store/slices/satireSlice';
 import { dbService } from '../services/dbService';
@@ -57,17 +58,21 @@ import { StudioArchiveShelf } from './generator/StudioArchiveShelf';
 import { useReducedMotion } from './ui/useReducedMotion';
 import { useGeneratorRouteCommands } from '../hooks/useWorkspaceRouteCommands';
 
+function mergeSavedSatires(
+  current: readonly StoredSatire[],
+  incoming: readonly StoredSatire[],
+): StoredSatire[] {
+  const byId = new Map<string, StoredSatire>();
+  for (const item of incoming) byId.set(item.id, item);
+  for (const item of current) byId.set(item.id, item);
+  return [...byId.values()].sort((a, b) => b.timestamp - a.timestamp);
+}
+
 function useSavedSatires() {
   const [savedRecords, setSavedRecords] = useState<StoredSatire[]>([]);
 
-  const refreshSaved = useCallback(async () => {
-    if (typeof dbService.getAll !== 'function') return;
-    try {
-      const records = await dbService.getAll<StoredSatire>('satires');
-      setSavedRecords([...records].sort((a, b) => b.timestamp - a.timestamp));
-    } catch {
-      // Non-fatal: Vault shelf degrades gracefully when IndexedDB is unavailable.
-    }
+  const prependSaved = useCallback((record: StoredSatire) => {
+    setSavedRecords((prev) => mergeSavedSatires([record], prev));
   }, []);
 
   useEffect(() => {
@@ -75,7 +80,7 @@ function useSavedSatires() {
     if (typeof dbService.getAll !== 'function') return undefined;
     dbService.getAll<StoredSatire>('satires')
       .then((records) => {
-        if (active) setSavedRecords([...records].sort((a, b) => b.timestamp - a.timestamp));
+        if (active) setSavedRecords((prev) => mergeSavedSatires(prev, records));
       })
       .catch(() => undefined);
     return () => {
@@ -83,7 +88,7 @@ function useSavedSatires() {
     };
   }, []);
 
-  return { savedRecords, refreshSaved };
+  return { savedRecords, prependSaved };
 }
 
 function downloadTextFile(filename: string, contents: string): void {
@@ -122,7 +127,7 @@ const useSatireLogic = () => {
   const [format, setFormat] = useState<SatireFormat>('LEAK');
   const [paranoia, setParanoia] = useState(75);
   const [copiedGen, setCopiedGen] = useState<number | null>(null);
-  const { savedRecords, refreshSaved } = useSavedSatires();
+  const { savedRecords, prependSaved } = useSavedSatires();
   const generationRef = useRef(generation);
   const copyTimerRef = useRef<number | null>(null);
   const copied = copiedGen === generation && generation > 0;
@@ -188,8 +193,10 @@ const useSatireLogic = () => {
 
   const handleReopenSaved = (record: StoredSatire) => {
     if (isFabricating) return;
+    const resolvedFormat = resolveStoredFormat(record.params?.format);
     dispatch(reopenSavedSatire(record));
-    if (record.params) applySpecimenParams(record.params);
+    setFormat(resolvedFormat);
+    if (record.params) applySpecimenParams({ ...record.params, format: resolvedFormat });
     showToast(t('satire.ui.reopenedToast'), 'info');
   };
 
@@ -239,7 +246,7 @@ const useSatireLogic = () => {
       : { subject, archetype, paranoia, ...(resultFormat ? { format: resultFormat } : {}) };
     const saved = await dispatch(saveSatireToVault({ satire: result, params: snapshot }));
     const ok = saveSatireToVault.fulfilled.match(saved);
-    if (ok) void refreshSaved();
+    if (ok) prependSaved(saved.payload);
     showToast(t(ok ? 'satire.ui.saved' : 'satire.ui.saveFailed'), ok ? 'success' : 'error');
   };
 

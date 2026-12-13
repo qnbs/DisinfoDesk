@@ -21,6 +21,13 @@
   "unreviewedList": "No specialist has reviewed these profiles yet; they may contain errors. Living people appear only with a profile whose facts were checked against at least two independent sources, which it lists. The pictures are generated and show no real people.",
   "graphLabel": "Graph of people in the archive. A line means that two profiles share a topic; it is no evidence of a relationship, agreement or cooperation.",
   "graphLine": "Line: shared topic, no evidence of a relationship",
+  "networkIndexTitle": "Indexed profiles in graph",
+  "networkIndexHint": "Select or focus a profile to highlight shared topics in the graph.",
+  "networkSharedTopics": "{{count}} shared-topic links",
+  "networkSharedTopicsOne": "1 shared-topic link",
+  "networkNoSharedTopics": "No shared topics in current filter",
+  "networkReducedMotion": "Static layout (reduced motion)",
+  "networkOpenProfile": "Open profile: {{name}}",
   "viewDossier": "View Dossier",
   "detail": {
     "unreviewed": "This profile has not been reviewed independently and may contain errors. The image is generated and shows no real person.",

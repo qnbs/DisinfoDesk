@@ -21,6 +21,13 @@
   "unreviewedList": "Fachleute haben diese Profile noch nicht begutachtet; sie können Fehler enthalten. Lebende Personen erscheinen nur mit einem Profil, dessen Angaben anhand von mindestens zwei unabhängigen Quellen geprüft wurden, die es nennt. Die Bilder sind generiert und zeigen keine realen Personen.",
   "graphLabel": "Graph der Personen im Archiv. Eine Linie bedeutet, dass zwei Profile ein Thema teilen; sie belegt keine Beziehung, Zustimmung oder Zusammenarbeit.",
   "graphLine": "Linie: gemeinsames Thema, kein Beleg für eine Beziehung",
+  "networkIndexTitle": "Indexierte Profile im Graphen",
+  "networkIndexHint": "Profil auswählen oder fokussieren, um gemeinsame Themen im Graphen hervorzuheben.",
+  "networkSharedTopics": "{{count}} Themen-Überschneidungen",
+  "networkSharedTopicsOne": "1 Themen-Überschneidung",
+  "networkNoSharedTopics": "Keine geteilten Themen im aktuellen Filter",
+  "networkReducedMotion": "Statisches Layout (reduzierte Bewegung)",
+  "networkOpenProfile": "Profil öffnen: {{name}}",
   "viewDossier": "Dossier ansehen",
   "detail": {
     "unreviewed": "Dieses Profil wurde nicht unabhängig geprüft und kann Fehler enthalten. Das Bild ist generiert und zeigt keine reale Person.",

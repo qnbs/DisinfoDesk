@@ -50,13 +50,16 @@ body {
 }
 
 .boot-recovery {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: var(--dd-color-canvas, #020617);
-  color: var(--dd-color-ink, #e2e8f0);
+  background: #020617;
+  color: #f8fafc;
   font-family: system-ui, -apple-system, sans-serif;
 }
 
@@ -65,14 +68,16 @@ body {
   width: 100%;
   padding: 1.5rem;
   border-radius: 0.75rem;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: #0f172a;
+  color: #f8fafc;
 }
 
 .boot-recovery__title {
   margin: 0 0 0.75rem;
   font-size: 1.125rem;
   font-weight: 700;
+  color: inherit;
 }
 
 .boot-recovery__body {
@@ -92,9 +97,9 @@ body {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  background: transparent;
-  color: inherit;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: rgba(15, 23, 42, 0.7);
+  color: #f8fafc;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -104,6 +109,33 @@ body {
   border-color: #22d3ee;
   background: #22d3ee;
   color: #020617;
+}
+
+[data-appearance='light'] .boot-recovery {
+  background: #f5f7fb;
+  color: #0f172a;
+}
+
+[data-appearance='light'] .boot-recovery__card {
+  border-color: rgba(14, 116, 144, 0.35);
+  background: #ffffff;
+  color: #0f172a;
+}
+
+[data-appearance='light'] .boot-recovery__body {
+  color: #334155;
+}
+
+[data-appearance='light'] .boot-recovery__btn {
+  border-color: #64748b;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+[data-appearance='light'] .boot-recovery__btn--primary {
+  border-color: #0e7490;
+  background: #0e7490;
+  color: #ffffff;
 }
 
 /* ── Typography ──

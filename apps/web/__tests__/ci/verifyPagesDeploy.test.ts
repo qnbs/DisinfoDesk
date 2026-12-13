@@ -92,4 +92,71 @@ describe('verify-pages-deploy (#516)', () => {
     expect(receipt.checkedAssets).toBe(6);
     expect(receipt.failures).toEqual([]);
   });
+
+  it('retries when response body consumption fails mid-stream and succeeds on recovery', async () => {
+    let modelsCalls = 0;
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === BASE_URL) return makeResponse(SAMPLE_HTML);
+      if (url.endsWith('models-xyz.js')) {
+        modelsCalls += 1;
+        if (modelsCalls === 1) {
+          return {
+            status: 200,
+            headers: new Headers({ etag: '"stream-reset"' }),
+            text: () => Promise.reject(new Error('Premature close')),
+          } as unknown as Response;
+        }
+        return makeResponse('export const t = 1;', 200, '"ok-900"');
+      }
+      return makeResponse('/* ok */');
+    });
+
+    const receipt = await verifyPagesDeployment({
+      url: BASE_URL,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      retries: 3,
+      delayMs: 0,
+      waitImpl: async () => undefined,
+    });
+
+    expect(receipt.ok).toBe(true);
+    expect(receipt.attempt).toBe(2);
+    expect(receipt.failures).toEqual([]);
+  });
+
+  it('exhausts retries and returns a structured receipt when body streaming keeps failing', async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url === BASE_URL) return makeResponse(SAMPLE_HTML);
+      if (url.endsWith('models-xyz.js')) {
+        return {
+          status: 200,
+          headers: new Headers({ etag: '"stream-reset"' }),
+          text: () => Promise.reject(new Error('Premature close')),
+        } as unknown as Response;
+      }
+      return makeResponse('/* ok */');
+    });
+
+    const receipt = await verifyPagesDeployment({
+      url: BASE_URL,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      retries: 3,
+      delayMs: 0,
+      waitImpl: async () => undefined,
+    });
+
+    expect(receipt.ok).toBe(false);
+    expect(receipt.attempt).toBe(3);
+    expect(receipt.failures).toEqual([
+      expect.objectContaining({
+        url: 'https://qnbs.github.io/DisinfoDesk/assets/models-xyz.js',
+        status: 200,
+        bytes: 0,
+        etag: '"stream-reset"',
+        error: 'Body read error: Premature close',
+      }),
+    ]);
+  });
 });

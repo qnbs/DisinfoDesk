@@ -10,14 +10,12 @@ test.describe('Production Reload & Boot Recovery (#516)', () => {
     await dismissOnboarding(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 });
 
-    // Repeated normal reloads on persisted profile must render without hanging or reopening onboarding.
     for (let attempt = 0; attempt < 2; attempt += 1) {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 });
       await expect(page.locator('[data-boot-recovery="true"]')).toHaveCount(0);
     }
 
-    // Hash subroute reload preserves active route.
     await page.goto('./#/database');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 });
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -25,28 +23,83 @@ test.describe('Production Reload & Boot Recovery (#516)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('surfaces CSP-safe boot recovery UI instead of a blank screen when a startup chunk returns 0 bytes', async ({ page }) => {
-    // Reproduce incident #516: a startup JS chunk returns HTTP 200 with 0 bytes.
+  test('remains usable without main stylesheet and strictly preserves foreign caches on shared origins', async ({ page }) => {
+    const cspErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (/Content Security Policy|CSP/i.test(msg.text())) cspErrors.push(msg.text());
+    });
+
+    // Seed both DisinfoDesk-owned and foreign sibling-project caches plus English preference before failure.
+    await page.goto('./');
+    const origin = new URL(page.url()).origin;
+    await page.evaluate(async (appOrigin) => {
+      localStorage.setItem('disinfodesk:language-preference', 'en');
+      localStorage.setItem('other-project', 'keep');
+      await (await caches.open('disinfodesk-images')).put('/DisinfoDesk/sample.png', new Response('x'));
+      await (await caches.open('other-project-cache')).put('/OtherApp/data.json', new Response('keep'));
+      await (await caches.open(`workbox-precache-v2-${appOrigin}/OtherApp/`)).put('/OtherApp/index.html', new Response('keep'));
+    }, origin);
+
+    // Simulate #516 with BOTH a 0-byte JS startup chunk AND an unavailable 0-byte main stylesheet.
     await page.route('**/assets/models-*.js', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/javascript; charset=utf-8',
-        body: '',
-      }),
+      route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8', body: '' }),
+    );
+    await page.route('**/assets/index-*.css', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/css; charset=utf-8', body: '' }),
     );
 
-    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
 
     const alert = page.locator('main.boot-recovery[role="alert"]');
     await expect(alert).toBeVisible({ timeout: 5000 });
-    const reloadButton = alert.getByRole('button', { name: /^(seite neu laden|reload page)$/i });
-    const cacheButton = alert.getByRole('button', { name: /app-cache|refresh app cache/i });
-    await expect(reloadButton).toBeVisible();
+    await expect(alert.getByRole('heading', { name: 'DisinfoDesk could not finish loading' })).toBeVisible();
+    const cacheButton = alert.getByRole('button', { name: 'Refresh app cache & reload' });
     await expect(cacheButton).toBeVisible();
+    expect(cspErrors).toEqual([]);
 
-    // Remove the simulated 0-byte intercept and verify recovery via Reload button succeeds.
+    // Lift simulated deployment failure and trigger scoped cache recovery.
     await page.unroute('**/assets/models-*.js');
-    await reloadButton.click();
+    await page.unroute('**/assets/index-*.css');
+    await cacheButton.click();
+
+    await dismissOnboarding(page);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 });
+
+    const remaining = await page.evaluate(async (appOrigin) => ({
+      ownImageCache: await caches.has('disinfodesk-images'),
+      foreignCache: await caches.has('other-project-cache'),
+      foreignWorkboxCache: await caches.has(`workbox-precache-v2-${appOrigin}/OtherApp/`),
+      foreignStorage: localStorage.getItem('other-project'),
+    }), origin);
+
+    expect(remaining).toEqual({
+      ownImageCache: false,
+      foreignCache: true,
+      foreignWorkboxCache: true,
+      foreignStorage: 'keep',
+    });
+  });
+
+  test('fires watchdog during stalled startup and auto-dismisses once a slow app mount succeeds', async ({ page }) => {
+    let releaseModule!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseModule = resolve;
+    });
+
+    await page.route('**/assets/models-*.js', async (route) => {
+      await gate;
+      await route.continue();
+    });
+
+    // Do not wait for domcontentloaded because a stalled ES module delays DOMContentLoaded.
+    await page.goto('./', { waitUntil: 'commit' });
+
+    const alert = page.locator('main.boot-recovery[role="alert"]');
+    await expect(alert).toBeVisible({ timeout: 13000 });
+
+    // Release the stalled module to prove slow legitimate startup completes and dismisses the overlay.
+    releaseModule();
+    await expect(alert).toHaveCount(0, { timeout: 10000 });
     await dismissOnboarding(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 10000 });
   });

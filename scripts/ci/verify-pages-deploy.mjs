@@ -1,9 +1,10 @@
 // Verifies that a live GitHub Pages deployment serves non-empty index.html, sw.js, and startup assets.
 // Usage: node scripts/ci/verify-pages-deploy.mjs --url https://qnbs.github.io/DisinfoDesk/ [--retries 5] [--delay-ms 15000]
+import { Buffer } from 'node:buffer';
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const DEFAULT_RETRIES = 5;
@@ -115,6 +116,31 @@ function toFailureRecord(result) {
 }
 
 /**
+ * Reads a response body as text while converting mid-stream failures into a failed check record.
+ * @param {Response} response
+ * @param {string} targetUrl
+ * @param {string | null} etag
+ */
+async function readResponseBody(response, targetUrl, etag) {
+  try {
+    return { body: await response.text(), failure: null };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      body: '',
+      failure: {
+        url: targetUrl,
+        status: response.status,
+        bytes: 0,
+        etag,
+        error: `Body read error: ${message}`,
+        body: '',
+      },
+    };
+  }
+}
+
+/**
  * Fetches one URL and validates status and payload integrity.
  * @param {string} targetUrl
  * @param {'html' | 'asset'} kind
@@ -137,9 +163,11 @@ async function checkOneUrl(targetUrl, kind, fetchImpl) {
     return { url: targetUrl, status: response.status, bytes: 0, etag, error: `Expected HTTP 200, received ${response.status}`, body: '' };
   }
 
-  const body = await response.text();
-  const bytes = Buffer.byteLength(body, 'utf8');
-  return { url: targetUrl, status: 200, bytes, etag, error: validatePayload(targetUrl, body, kind), body };
+  const read = await readResponseBody(response, targetUrl, etag);
+  if (read.failure) return read.failure;
+
+  const bytes = Buffer.byteLength(read.body, 'utf8');
+  return { url: targetUrl, status: 200, bytes, etag, error: validatePayload(targetUrl, read.body, kind), body: read.body };
 }
 
 /**

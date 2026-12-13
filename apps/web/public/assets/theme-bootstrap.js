@@ -1,18 +1,26 @@
-/* global window, document, navigator, MutationObserver */
+/* global window, document, navigator, MutationObserver, URL */
 /* Apply the saved preference before the stylesheet renders and guard against silent blank-root boot failures (#516). */
 (() => {
   const APPEARANCE_KEY = 'disinfodesk:appearance-preference';
+  const LANGUAGE_KEY = 'disinfodesk:language-preference';
+  const OWN_CACHE_PREFIX = 'disinfodesk-';
+  const RECOVERY_SELECTOR = '[data-boot-recovery="true"]';
   const VALID_PREFERENCES = new Set(['dark', 'light', 'system']);
+  const VALID_LANGUAGES = new Set(['de', 'en']);
   const BOOT_TIMEOUT_MS = 10000;
   const ERROR_GRACE_MS = 350;
 
-  function readAppearancePreference() {
+  function readStorageValue(key) {
     try {
-      const stored = window.localStorage.getItem(APPEARANCE_KEY);
-      return stored && VALID_PREFERENCES.has(stored) ? stored : 'dark';
+      return window.localStorage.getItem(key);
     } catch {
-      return 'dark';
+      return null;
     }
+  }
+
+  function readAppearancePreference() {
+    const stored = readStorageValue(APPEARANCE_KEY);
+    return stored && VALID_PREFERENCES.has(stored) ? stored : 'dark';
   }
 
   function resolveAppearance(preference) {
@@ -28,9 +36,47 @@
     if (themeColor) themeColor.content = appearance === 'dark' ? '#020617' : '#f5f7fb';
   }
 
+  function normalizeScopeUrl(rawUrl) {
+    return rawUrl.endsWith('/') ? rawUrl : `${rawUrl}/`;
+  }
+
+  function resolveAppScope() {
+    try {
+      const scriptSrc = document.currentScript?.src;
+      if (scriptSrc) return normalizeScopeUrl(new URL('../', scriptSrc).href);
+      const pageHref = window.location?.href;
+      if (pageHref) return normalizeScopeUrl(new URL('./', pageHref).href);
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function isOwnRegistration(registration, appScope) {
+    if (!appScope || !registration) return false;
+    if (typeof registration.scope !== 'string') return false;
+    return normalizeScopeUrl(registration.scope) === appScope;
+  }
+
+  function isOwnCache(cacheName, appScope) {
+    if (cacheName.startsWith(OWN_CACHE_PREFIX)) return true;
+    return Boolean(appScope && cacheName.endsWith(appScope));
+  }
+
+  function readBrowserLanguage() {
+    if (typeof navigator === 'undefined') return 'de';
+    const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || 'de';
+    return String(preferred).toLowerCase().startsWith('en') ? 'en' : 'de';
+  }
+
+  function readRecoveryLanguage() {
+    const stored = readStorageValue(LANGUAGE_KEY);
+    if (stored && VALID_LANGUAGES.has(stored)) return stored;
+    return readBrowserLanguage();
+  }
+
   function copyForRecovery() {
-    const lang = (document.documentElement.lang || navigator.language || 'de').toLowerCase();
-    if (lang.startsWith('en')) {
+    if (readRecoveryLanguage() === 'en') {
       return {
         title: 'DisinfoDesk could not finish loading',
         body: 'A required application module did not load cleanly (for example during a deployment update or stale browser cache). Your saved local Vault and IndexedDB data remain untouched.',
@@ -46,16 +92,23 @@
     };
   }
 
-  async function refreshAppCacheAndReload() {
+  async function unregisterOwnWorkers(appScope) {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const own = registrations.filter((reg) => isOwnRegistration(reg, appScope));
+    await Promise.all(own.map((reg) => reg.unregister()));
+  }
+
+  async function deleteOwnCaches(appScope) {
+    if (!('caches' in window)) return;
+    const keys = await window.caches.keys();
+    const own = keys.filter((key) => isOwnCache(key, appScope));
+    await Promise.all(own.map((key) => window.caches.delete(key)));
+  }
+
+  async function refreshAppCacheAndReload(appScope) {
     try {
-      if ('serviceWorker' in navigator) {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(registrations.map((reg) => reg.unregister()));
-      }
-      if ('caches' in window) {
-        const keys = await window.caches.keys();
-        await Promise.all(keys.map((key) => window.caches.delete(key)));
-      }
+      await Promise.all([unregisterOwnWorkers(appScope), deleteOwnCaches(appScope)]);
     } catch {
       // Fall through to a standard reload if Cache Storage or SW APIs are restricted.
     }
@@ -71,19 +124,24 @@
     return button;
   }
 
-  function canRenderRecovery(root) {
-    if (!root) return false;
-    if (root.dataset.bootRecovery === 'true') return false;
-    return root.childElementCount === 0;
+  function isAppMounted() {
+    const root = document.getElementById('root');
+    return Boolean(root && root.childElementCount > 0);
   }
 
-  function renderBootRecovery(root) {
-    if (!canRenderRecovery(root)) return;
-    root.dataset.bootRecovery = 'true';
-    const text = copyForRecovery();
+  function removeBootRecovery() {
+    document.querySelector(RECOVERY_SELECTOR)?.remove();
+  }
 
+  function renderBootRecovery(appScope) {
+    const host = document.body;
+    if (!host || isAppMounted()) return false;
+    if (document.querySelector(RECOVERY_SELECTOR)) return false;
+
+    const text = copyForRecovery();
     const main = document.createElement('main');
     main.className = 'boot-recovery';
+    main.dataset.bootRecovery = 'true';
     main.setAttribute('role', 'alert');
 
     const card = document.createElement('section');
@@ -103,84 +161,100 @@
       createActionButton(text.reload, true, () => window.location.reload()),
       createActionButton(text.refreshCache, false, (btn) => {
         btn.disabled = true;
-        void refreshAppCacheAndReload();
+        void refreshAppCacheAndReload(appScope);
       }),
     );
 
     card.append(heading, body, actions);
     main.append(card);
-    root.append(main);
+    host.append(main);
+    return true;
   }
 
-  function isAppMounted(root) {
-    if (!root) return false;
-    return root.childElementCount > 0 && root.dataset.bootRecovery !== 'true';
+  function canInstallBootGuard() {
+    if (typeof window.addEventListener !== 'function') return false;
+    if (typeof window.setTimeout !== 'function') return false;
+    return typeof document.getElementById === 'function';
   }
 
-  function installBootRecoveryGuard() {
+  function installBootRecoveryGuard(appScope) {
+    if (!canInstallBootGuard()) return;
+
     let settled = false;
-    let earlyErrorSeen = false;
+    let recoveryPending = false;
     let watchdogTimer = 0;
     let errorTimer = 0;
     let observer = null;
 
-    const cleanup = () => {
+    const stopTimersAndListeners = () => {
+      window.clearTimeout?.(watchdogTimer);
+      window.clearTimeout?.(errorTimer);
+      watchdogTimer = 0;
+      errorTimer = 0;
+      window.removeEventListener?.('error', onEarlyError);
+      window.removeEventListener?.('unhandledrejection', onEarlyError);
+    };
+
+    const dismissAndCleanup = () => {
       if (settled) return;
       settled = true;
-      window.clearTimeout(watchdogTimer);
-      window.clearTimeout(errorTimer);
+      stopTimersAndListeners();
       observer?.disconnect();
-      window.removeEventListener('error', onEarlyError);
-      window.removeEventListener('unhandledrejection', onEarlyError);
+      observer = null;
+      removeBootRecovery();
+    };
+
+    const attachRootObserver = () => {
+      if (settled || observer) return;
+      if (typeof MutationObserver === 'undefined') return;
+      if (isAppMounted()) {
+        dismissAndCleanup();
+        return;
+      }
+      const root = document.getElementById('root');
+      if (!root) return;
+      observer = new MutationObserver(() => {
+        if (isAppMounted()) dismissAndCleanup();
+      });
+      observer.observe(root, { childList: true });
     };
 
     const showIfStillBlank = () => {
-      const root = document.getElementById('root');
-      if (settled || isAppMounted(root)) {
-        cleanup();
+      if (settled || isAppMounted()) {
+        dismissAndCleanup();
         return;
       }
-      renderBootRecovery(root);
-      cleanup();
-    };
-
-    const scheduleErrorCheck = () => {
-      if (!errorTimer) errorTimer = window.setTimeout(showIfStillBlank, ERROR_GRACE_MS);
+      attachRootObserver();
+      if (!document.body) {
+        recoveryPending = true;
+        return;
+      }
+      renderBootRecovery(appScope);
+      stopTimersAndListeners();
     };
 
     const onEarlyError = () => {
-      if (settled) return;
-      earlyErrorSeen = true;
-      if (document.readyState !== 'loading') scheduleErrorCheck();
+      if (settled || errorTimer) return;
+      errorTimer = window.setTimeout(showIfStillBlank, ERROR_GRACE_MS);
     };
 
-    // Listen immediately before <script type="module"> parses/links (module SyntaxErrors fire pre-DOMContentLoaded).
+    const onDomReady = () => {
+      attachRootObserver();
+      if (recoveryPending) showIfStillBlank();
+    };
+
     window.addEventListener('error', onEarlyError);
     window.addEventListener('unhandledrejection', onEarlyError);
+    watchdogTimer = window.setTimeout(showIfStillBlank, BOOT_TIMEOUT_MS);
 
-    const attachDom = () => {
-      const root = document.getElementById('root');
-      if (isAppMounted(root)) {
-        cleanup();
-        return;
-      }
-      if (root && typeof MutationObserver !== 'undefined') {
-        observer = new MutationObserver(() => {
-          if (isAppMounted(root)) cleanup();
-        });
-        observer.observe(root, { childList: true });
-      }
-      if (earlyErrorSeen) scheduleErrorCheck();
-      watchdogTimer = window.setTimeout(showIfStillBlank, BOOT_TIMEOUT_MS);
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', attachDom, { once: true });
+    if (document.readyState === 'loading' && typeof document.addEventListener === 'function') {
+      document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
     } else {
-      attachDom();
+      onDomReady();
     }
   }
 
+  const APP_SCOPE = resolveAppScope();
   applySavedAppearance();
-  installBootRecoveryGuard();
+  installBootRecoveryGuard(APP_SCOPE);
 })();

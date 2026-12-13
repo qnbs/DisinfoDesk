@@ -98,30 +98,101 @@
     return registrations.find((reg) => isOwnRegistration(reg, appScope)) ?? null;
   }
 
-  function reloadOnControllerChange() {
+  function armSingleShotReload(deadlineMs, onCleanup) {
     let reloaded = false;
+    let timerId = 0;
     const triggerReload = () => {
       if (reloaded) return;
       reloaded = true;
+      window.clearTimeout?.(timerId);
+      onCleanup();
       window.location.reload();
     };
-    navigator.serviceWorker.addEventListener('controllerchange', triggerReload, { once: true });
-    window.setTimeout(triggerReload, 1500);
+    timerId = window.setTimeout(triggerReload, deadlineMs);
+    return triggerReload;
+  }
+
+  function handleWorkerState(registration, worker, callbacks) {
+    if (worker.state === 'installed') {
+      callbacks.onInstalled(registration.waiting || worker);
+      return true;
+    }
+    if (worker.state === 'redundant') {
+      callbacks.onFailed();
+      return true;
+    }
+    return false;
+  }
+
+  function attachWorkerObserver(registration, worker, callbacks, cleanups) {
+    if (!worker || handleWorkerState(registration, worker, callbacks)) return;
+    const onStateChange = () => {
+      handleWorkerState(registration, worker, callbacks);
+    };
+    worker.addEventListener('statechange', onStateChange);
+    cleanups.push(() => worker.removeEventListener?.('statechange', onStateChange));
+  }
+
+  function watchInstallingWorker(registration, callbacks) {
+    const cleanups = [];
+    const onUpdateFound = () => attachWorkerObserver(registration, registration.installing, callbacks, cleanups);
+    attachWorkerObserver(registration, registration.installing, callbacks, cleanups);
+    registration.addEventListener?.('updatefound', onUpdateFound);
+    cleanups.push(() => registration.removeEventListener?.('updatefound', onUpdateFound));
+    return () => {
+      while (cleanups.length > 0) cleanups.pop()?.();
+    };
+  }
+
+  async function updateAndActivateWorker(own, activateWorker, triggerReload, setCleanup) {
+    let activationStarted = false;
+    const activateOnce = (worker) => {
+      if (activationStarted) return;
+      activationStarted = true;
+      activateWorker(worker);
+    };
+
+    setCleanup(
+      watchInstallingWorker(own, {
+        onInstalled: activateOnce,
+        onFailed: () => {
+          if (!activationStarted) triggerReload();
+        },
+      }),
+    );
+
+    await own.update();
+    if (own.waiting) {
+      activateOnce(own.waiting);
+      return;
+    }
+    if (!own.installing && !activationStarted) triggerReload();
   }
 
   async function reloadWithWaitingWorker(appScope) {
+    let cleanupListeners = () => undefined;
+    const triggerReload = armSingleShotReload(2500, () => cleanupListeners());
+    const activateWorker = (worker) => {
+      navigator.serviceWorker.addEventListener('controllerchange', triggerReload, { once: true });
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    };
+
     try {
       const own = await findOwnRegistration(appScope);
-      if (own?.waiting) {
-        reloadOnControllerChange();
-        own.waiting.postMessage({ type: 'SKIP_WAITING' });
+      if (!own) {
+        triggerReload();
         return;
       }
-      if (own) await own.update();
+      if (own.waiting) {
+        activateWorker(own.waiting);
+        return;
+      }
+      await updateAndActivateWorker(own, activateWorker, triggerReload, (fn) => {
+        cleanupListeners = fn;
+      });
     } catch {
-      // Fall through to a normal reload if SW inspection or update fails.
+      triggerReload();
     }
-    window.location.reload();
   }
 
   async function unregisterOwnWorkers(appScope) {

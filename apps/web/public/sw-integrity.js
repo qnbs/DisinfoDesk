@@ -1,5 +1,5 @@
 /* global self, caches, URL */
-/* Service worker precache integrity guard and conditional self-heal for corrupted profiles (#210). */
+/* Service worker precache payload-sanity guard (non-empty/HTTP-200/non-HTML, not cryptographic SRI) and conditional self-heal (#210, #518). */
 (() => {
   const LEGACY_PRECACHE_PREFIX = 'workbox-precache-v2-';
   const CURRENT_PRECACHE_PREFIX = 'disinfodesk-v2-precache-v2-';
@@ -29,8 +29,11 @@
     return HTML_DOC_RE.test(stripLeadingHtmlComments(body.slice(0, 1024)));
   }
 
+  /** Required full static assets must return HTTP 200 with a non-empty, non-HTML-error body (rejects 204/206/empty 2xx). */
   async function isResponseCorrupted(url, response) {
-    if (!response || response.status !== 200) return false;
+    if (!response) return false;
+    if (response.status < 200 || response.status >= 300) return false;
+    if (response.status !== 200) return true;
     if (response.headers.get('content-length') === '0') return true;
     const text = await response.clone().text();
     return isCorruptedAssetBody(url, text);
@@ -75,47 +78,38 @@
     return startupPaths.some((assetPath) => !cachedPaths.has(assetPath));
   }
 
-  async function scanCachedAssets(cache, requests, scrubCorrupted) {
-    let corrupted = false;
+  async function hasCorruptedCachedAsset(cache, requests) {
     for (const req of requests) {
       if (!ASSET_EXT_RE.test(req.url)) continue;
       const resp = await cache.match(req);
-      if (!(await isResponseCorrupted(req.url, resp))) continue;
-      if (!scrubCorrupted) return true;
-      corrupted = true;
-      await cache.delete(req);
+      if (await isResponseCorrupted(req.url, resp)) return true;
     }
-    return corrupted;
+    return false;
   }
 
-  async function checkIndexIntegrity(cache, requests, scopeUrl, scrubCorrupted) {
+  async function hasBrokenIndex(cache, requests, scopeUrl) {
     const expectedPath = `${new URL(scopeUrl).pathname}index.html`;
     const indexReq = requests.find((req) => new URL(req.url).pathname === expectedPath);
     if (!indexReq) return false;
-    const cachedPaths = buildCachedPathSet(requests);
-    if (!(await hasMissingIndexAssets(cache, indexReq, scopeUrl, cachedPaths))) return false;
-    if (scrubCorrupted) await cache.delete(indexReq);
-    return true;
+    return hasMissingIndexAssets(cache, indexReq, scopeUrl, buildCachedPathSet(requests));
   }
 
-  async function inspectPrecache(cacheName, scopeUrl, scrubCorrupted) {
-    const cache = await caches.open(cacheName);
+  async function isPrecacheCorrupted(cacheName, scopeUrl, openRawCache) {
+    const cache = await openRawCache(cacheName);
     const requests = await cache.keys();
-    const assetCorrupted = await scanCachedAssets(cache, requests, scrubCorrupted);
-    if (assetCorrupted && !scrubCorrupted) return true;
-    const indexCorrupted = await checkIndexIntegrity(cache, requests, scopeUrl, scrubCorrupted);
-    return assetCorrupted || indexCorrupted;
+    if (await hasCorruptedCachedAsset(cache, requests)) return true;
+    return hasBrokenIndex(cache, requests, scopeUrl);
   }
 
-  async function inspectCacheIfPresent(existing, cacheName, scopeUrl, scrubCorrupted) {
+  async function inspectCacheIfPresent(existing, cacheName, scopeUrl, openRawCache) {
     if (!existing.has(cacheName)) return false;
-    return inspectPrecache(cacheName, scopeUrl, scrubCorrupted);
+    return isPrecacheCorrupted(cacheName, scopeUrl, openRawCache);
   }
 
-  async function inspectAndHealOwnPrecaches(scopeUrl) {
+  async function inspectOwnPrecachesReadOnly(scopeUrl, openRawCache) {
     const existing = new Set(await caches.keys());
-    const legacyBroken = await inspectCacheIfPresent(existing, `${LEGACY_PRECACHE_PREFIX}${scopeUrl}`, scopeUrl, false);
-    const currentBroken = await inspectCacheIfPresent(existing, `${CURRENT_PRECACHE_PREFIX}${scopeUrl}`, scopeUrl, true);
+    const legacyBroken = await inspectCacheIfPresent(existing, `${LEGACY_PRECACHE_PREFIX}${scopeUrl}`, scopeUrl, openRawCache);
+    const currentBroken = await inspectCacheIfPresent(existing, `${CURRENT_PRECACHE_PREFIX}${scopeUrl}`, scopeUrl, openRawCache);
     return legacyBroken || currentBroken;
   }
 
@@ -124,16 +118,70 @@
     return input && typeof input.url === 'string' ? input.url : '';
   }
 
+  function createInstallEventProxy(event, workboxPromises) {
+    return new Proxy(event, {
+      get(target, prop) {
+        if (prop === 'waitUntil') {
+          return (promise) => {
+            workboxPromises.push(Promise.resolve(promise));
+          };
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+  }
+
+  function runSerializedInstall(event, listener, ctx) {
+    const workboxPromises = [];
+    const origWaitUntil = event.waitUntil.bind(event);
+    const proxyEvent = createInstallEventProxy(event, workboxPromises);
+
+    ctx.setInstallPhase(true);
+    origWaitUntil(
+      (async () => {
+        // Stage 1: strictly read-only inspection before Workbox starts precaching.
+        const hadCorruptedPrecache = await inspectOwnPrecachesReadOnly(ctx.scopeUrl, ctx.nativeOpen);
+        // Stage 2: run Workbox precache install (with fail-closed fetch guard and caches.match corrupted-hit miss validation).
+        listener.call(self, proxyEvent);
+        await Promise.all(workboxPromises);
+        // Stage 3: verify every required entry in the new precache exists and passes validation before succeeding.
+        if (await isPrecacheCorrupted(ctx.currentName, ctx.scopeUrl, ctx.nativeOpen)) {
+          throw new Error('Post-install precache integrity validation failed');
+        }
+        // Stage 4: conditionally activate only after full installation qualification succeeds.
+        if (hadCorruptedPrecache) {
+          await self.skipWaiting();
+        }
+      })(),
+    );
+  }
+
   function installIntegrityHandlers() {
     const scopeUrl = normalizeScope(self.registration.scope);
+    const currentName = `${CURRENT_PRECACHE_PREFIX}${scopeUrl}`;
+    const legacyName = `${LEGACY_PRECACHE_PREFIX}${scopeUrl}`;
     const nativeFetch = self.fetch.bind(self);
+    const nativeOpen = caches.open.bind(caches);
+    const nativeMatch = caches.match.bind(caches);
+    const rawAddEventListener = self.addEventListener.bind(self);
     let installPhase = false;
+    let wrappedInstall = false;
+    const isInstalling = () => installPhase || self.serviceWorker?.state === 'installing';
 
-    // Fail closed throughout SW install if CDN/Origin serves a 0-byte or HTML-error asset.
+    // Workbox PrecacheStrategy calls caches.match(req, { cacheName }) during install; treat corrupted hits as misses without deleting active entries.
+    caches.match = async (request, options) => {
+      const resp = await nativeMatch(request, options);
+      if (!isInstalling() || !resp) return resp;
+      if (options?.cacheName !== currentName) return resp;
+      const url = resolveRequestUrl(request);
+      if (!ASSET_EXT_RE.test(url)) return resp;
+      return (await isResponseCorrupted(url, resp)) ? undefined : resp;
+    };
+
     self.fetch = async (input, init) => {
       const response = await nativeFetch(input, init);
-      const isInstalling = installPhase || self.serviceWorker?.state === 'installing';
-      if (!isInstalling) return response;
+      if (!isInstalling()) return response;
       const url = resolveRequestUrl(input);
       if (!url.startsWith(scopeUrl) || !ASSET_EXT_RE.test(url)) return response;
       if (await isResponseCorrupted(url, response)) {
@@ -142,22 +190,27 @@
       return response;
     };
 
-    self.addEventListener('install', (event) => {
-      installPhase = true;
-      event.waitUntil(
-        (async () => {
-          const hadCorruptedPrecache = await inspectAndHealOwnPrecaches(scopeUrl);
-          // Only bypass waiting when the active profile's own precache is proven corrupted.
-          if (hadCorruptedPrecache) {
-            await self.skipWaiting();
-          }
-        })(),
-      );
-    });
+    const installCtx = {
+      scopeUrl,
+      currentName,
+      nativeOpen,
+      setInstallPhase: (value) => { installPhase = value; },
+    };
 
-    self.addEventListener('activate', (event) => {
+    // Serialize Workbox's install listener deterministically between read-only pre-scan and post-install qualification.
+    self.addEventListener = (type, listener, options) => {
+      if (type !== 'install' || wrappedInstall) {
+        return rawAddEventListener(type, listener, options);
+      }
+      if (typeof listener !== 'function') {
+        return rawAddEventListener(type, listener, options);
+      }
+      wrappedInstall = true;
+      return rawAddEventListener(type, (event) => runSerializedInstall(event, listener, installCtx), options);
+    };
+
+    rawAddEventListener('activate', (event) => {
       installPhase = false;
-      const legacyName = `${LEGACY_PRECACHE_PREFIX}${scopeUrl}`;
       event.waitUntil(caches.delete(legacyName).catch(() => false));
     });
   }

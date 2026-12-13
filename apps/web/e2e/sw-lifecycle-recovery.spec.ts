@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, expect, test, type Page } from '@playwright/test';
+import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 const SPEC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(SPEC_DIR, '../dist');
@@ -19,10 +19,9 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-type ServerMode = 'legacy-corrupted' | 'repaired-v1' | 'repaired-v2' | 'future-corrupted';
+type ServerMode = 'legacy-corrupted' | 'repaired-v1' | 'repaired-v2' | 'repaired-v3' | 'future-corrupted';
 
 function createLegacySw(repairedSw: string): string {
-  // Simulate pre-#210 SW: legacy workbox-precache-v2 cache name, no sw-integrity.js, no skipWaiting.
   return repairedSw
     .replace('importScripts("sw-integrity.js"),', '')
     .replace('importScripts("sw-integrity.js");', '')
@@ -31,7 +30,6 @@ function createLegacySw(repairedSw: string): string {
 }
 
 function createFutureCorruptedSw(repairedSw: string): string {
-  // Simulate a new deployment whose newly hashed models chunk returns HTTP 200 0 bytes from CDN.
   return `/* future-corrupted */\n${repairedSw.replace(/assets\/models-[^"]+\.js/, 'assets/models-CORRUPT0.js')}`;
 }
 
@@ -67,20 +65,29 @@ function transformSwPayload(mode: ServerMode, rawBody: Buffer): Buffer {
   return Buffer.from(`/* ${mode} */\n${text}`, 'utf8');
 }
 
+function readContainedDistFile(rel: string): Buffer | null {
+  const resolved = path.resolve(DIST_DIR, rel);
+  if (!resolved.startsWith(`${DIST_DIR}${path.sep}`)) return null;
+  try {
+    return fs.readFileSync(resolved);
+  } catch {
+    return null;
+  }
+}
+
 function handleStaticRequest(mode: ServerMode, req: http.IncomingMessage, res: http.ServerResponse): void {
   const rel = resolveRelativePath(req.url);
   if (serveSyntheticOverride(mode, rel, res)) return;
 
-  const filePath = path.join(DIST_DIR, rel);
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  const rawBody = readContainedDistFile(rel);
+  if (!rawBody) {
     res.writeHead(404);
     res.end('Not found');
     return;
   }
 
-  const rawBody = fs.readFileSync(filePath);
   const body = rel === 'sw.js' ? transformSwPayload(mode, rawBody) : rawBody;
-  const contentType = MIME[path.extname(filePath)] || 'application/octet-stream';
+  const contentType = MIME[path.extname(rel)] || 'application/octet-stream';
   res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-cache' });
   res.end(body);
 }
@@ -101,45 +108,144 @@ async function startMultiVersionServer() {
   };
 }
 
-async function isLegacyModelsZeroBytes(page: Page): Promise<boolean> {
-  return page.evaluate(async () => {
-    const legacyKey = (await caches.keys()).find((k) => k.startsWith('workbox-precache-v2-'));
-    if (!legacyKey) return false;
-    const c = await caches.open(legacyKey);
+async function seedVaultRecord(page: Page, id: string, summary: string): Promise<void> {
+  await page.evaluate(
+    ([recordId, recordSummary]) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('DisinfoDesk_Vault', 4);
+        open.onerror = () => reject(open.error);
+        open.onupgradeneeded = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains('analyses')) db.createObjectStore('analyses', { keyPath: 'id' });
+        };
+        open.onsuccess = () => {
+          const tx = open.result.transaction('analyses', 'readwrite');
+          tx.objectStore('analyses').put({ id: recordId, summary: recordSummary, timestamp: Date.now() });
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    [id, summary] as const,
+  );
+}
+
+async function readVaultRecordSummary(page: Page, id: string): Promise<string | null> {
+  return page.evaluate(
+    (recordId) =>
+      new Promise<string | null>((resolve) => {
+        const open = indexedDB.open('DisinfoDesk_Vault');
+        open.onerror = () => resolve(null);
+        open.onsuccess = () => {
+          if (!open.result.objectStoreNames.contains('analyses')) {
+            open.result.close();
+            resolve(null);
+            return;
+          }
+          const read = open.result.transaction('analyses').objectStore('analyses').get(recordId);
+          read.onerror = () => {
+            open.result.close();
+            resolve(null);
+          };
+          read.onsuccess = () => {
+            open.result.close();
+            resolve((read.result as { summary?: string } | undefined)?.summary ?? null);
+          };
+        };
+      }),
+    id,
+  );
+}
+
+async function readCachedModelsByteLength(page: Page, cachePrefix: string): Promise<number> {
+  return page.evaluate(async (prefix) => {
+    const key = (await caches.keys()).find((k) => k.startsWith(prefix));
+    if (!key) return -1;
+    const c = await caches.open(key);
     const req = (await c.keys()).find((r) => /\/assets\/models-.*\.js/.test(r.url));
     const resp = req ? await c.match(req) : null;
-    return Boolean(resp && (await resp.clone().arrayBuffer()).byteLength === 0);
+    return resp ? (await resp.clone().arrayBuffer()).byteLength : -1;
+  }, cachePrefix);
+}
+
+async function poisonCurrentModelsCache(page: Page): Promise<boolean> {
+  return page.evaluate(async () => {
+    const key = (await caches.keys()).find((k) => k.startsWith('disinfodesk-v2-precache-v2-'));
+    if (!key) return false;
+    const c = await caches.open(key);
+    const req = (await c.keys()).find((r) => /\/assets\/models-.*\.js/.test(r.url));
+    if (!req) return false;
+    await c.put(req, new Response('', { status: 200, headers: { 'content-type': 'application/javascript', 'content-length': '0' } }));
+    return true;
   });
 }
 
-async function triggerUpdateAndExpectRejection(page: Page): Promise<boolean> {
-  return page.evaluate(async () => {
+async function observeSwUpdateOutcome(
+  page: Page,
+  waitForActivation = false,
+): Promise<{ updateFound: boolean; finalState: string; updateError: string | null }> {
+  return page.evaluate(async (awaitActivated) => {
     const reg = await navigator.serviceWorker.getRegistration();
-    if (!reg) return false;
-    await reg.update().catch(() => undefined);
-    const worker = reg.installing;
-    if (!worker) return true;
-    return new Promise<boolean>((resolve) => {
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'redundant') resolve(true);
-        else if (worker.state === 'installed' || worker.state === 'activated') resolve(false);
+    if (!reg) return { updateFound: false, finalState: 'no-registration', updateError: null };
+
+    const terminalStates = new Set(awaitActivated ? ['redundant', 'activated'] : ['redundant', 'installed', 'activated']);
+    return new Promise<{ updateFound: boolean; finalState: string; updateError: string | null }>((resolve) => {
+      let settled = false;
+      const finish = (result: { updateFound: boolean; finalState: string; updateError: string | null }) => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+      };
+      const checkState = (worker: ServiceWorker) => {
+        if (terminalStates.has(worker.state)) finish({ updateFound: true, finalState: worker.state, updateError: null });
+      };
+      const onUpdateFound = () => {
+        const worker = reg.installing;
+        if (!worker) {
+          finish({ updateFound: true, finalState: 'missing-installing', updateError: null });
+          return;
+        }
+        checkState(worker);
+        worker.addEventListener('statechange', () => checkState(worker));
+      };
+
+      reg.addEventListener('updatefound', onUpdateFound, { once: true });
+      reg.update().catch((err: unknown) => {
+        finish({ updateFound: false, finalState: 'update-rejected', updateError: String(err) });
       });
     });
-  });
+  }, waitForActivation);
 }
 
-test.describe('Persistent-Profile SW Update & Corruption Recovery (#210)', () => {
-  test.skip(!fs.existsSync(path.join(DIST_DIR, 'sw.js')), 'Requires built apps/web/dist with generated sw.js');
+async function runWithPersistentProfile(
+  initialMode: ServerMode,
+  fn: (srv: Awaited<ReturnType<typeof startMultiVersionServer>>, ctx: BrowserContext, page: Page) => Promise<void>,
+): Promise<void> {
+  const srv = await startMultiVersionServer();
+  srv.setMode(initialMode);
+  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dd-sw-210-'));
+  let ctx: BrowserContext | null = null;
+  try {
+    ctx = await chromium.launchPersistentContext(profileDir, { headless: true });
+    const page = ctx.pages()[0] || (await ctx.newPage());
+    await fn(srv, ctx, page);
+  } finally {
+    if (ctx) await ctx.close();
+    await srv.close();
+    fs.rmSync(profileDir, { recursive: true, force: true });
+  }
+}
 
-  test('heals a persistent profile poisoned by a 0-byte legacy precache while preserving user data and foreign caches', async () => {
+test.describe('Persistent-Profile SW Update & Corruption Recovery (#210, #518)', () => {
+  test.skip(!readContainedDistFile('sw.js'), 'Requires built apps/web/dist with generated sw.js');
+
+  test('heals a persistent profile poisoned by a 0-byte legacy precache while preserving Vault IndexedDB, localStorage, and foreign caches', async () => {
     test.slow();
-    const srv = await startMultiVersionServer();
-    const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dd-sw-heal-'));
-    try {
-      const ctx = await chromium.launchPersistentContext(profileDir, { headless: true });
-      const page = ctx.pages()[0] || (await ctx.newPage());
-
+    await runWithPersistentProfile('legacy-corrupted', async (srv, _ctx, page) => {
       await page.goto(srv.url, { waitUntil: 'load' });
+      await seedVaultRecord(page, 'vault-210-draft', 'Preserved user analysis draft');
       await page.evaluate(async (base) => {
         localStorage.setItem('disinfodesk:appearance-preference', 'light');
         localStorage.setItem('other-project', 'keep');
@@ -148,8 +254,9 @@ test.describe('Persistent-Profile SW Update & Corruption Recovery (#210)', () =>
         await navigator.serviceWorker.ready;
       }, BASE_PATH);
 
-      expect(await isLegacyModelsZeroBytes(page)).toBe(true);
+      expect(await readCachedModelsByteLength(page, 'workbox-precache-v2-')).toBe(0);
 
+      // Repaired deployment goes live; worker activates conditionally, and subsequent reload boots cleanly.
       srv.setMode('repaired-v1');
       await page.reload({ waitUntil: 'load' });
       await expect
@@ -168,55 +275,77 @@ test.describe('Persistent-Profile SW Update & Corruption Recovery (#210)', () =>
       await page.reload({ waitUntil: 'networkidle' });
       await expect.poll(() => page.evaluate(() => document.getElementById('root')?.childElementCount ?? 0), { timeout: 15000 }).toBeGreaterThan(0);
 
-      const preserved = await page.evaluate(async () => ({
-        appearance: localStorage.getItem('disinfodesk:appearance-preference'),
-        foreignStorage: localStorage.getItem('other-project'),
-        foreignCache: await caches.has('other-project-cache'),
-        recoveryCount: document.querySelectorAll('[data-boot-recovery="true"]').length,
-      }));
       expect(errors).toEqual([]);
-      expect(preserved).toEqual({
+      expect(await readVaultRecordSummary(page, 'vault-210-draft')).toBe('Preserved user analysis draft');
+      expect(
+        await page.evaluate(async () => ({
+          appearance: localStorage.getItem('disinfodesk:appearance-preference'),
+          foreignStorage: localStorage.getItem('other-project'),
+          foreignCache: await caches.has('other-project-cache'),
+          recoveryCount: document.querySelectorAll('[data-boot-recovery="true"]').length,
+        })),
+      ).toEqual({
         appearance: 'light',
         foreignStorage: 'keep',
         foreignCache: true,
         recoveryCount: 0,
       });
-      await ctx.close();
-    } finally {
-      await srv.close();
-      fs.rmSync(profileDir, { recursive: true, force: true });
-    }
+    });
   });
 
-  test('keeps new versions waiting on healthy profiles (D-7) and fails closed on future 0-byte deployments', async () => {
-    const srv = await startMultiVersionServer();
-    srv.setMode('repaired-v1');
-    const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dd-sw-healthy-'));
-    try {
-      const ctx = await chromium.launchPersistentContext(profileDir, { headless: true });
-      const page = ctx.pages()[0] || (await ctx.newPage());
-
+  test('repairs subsequent corruption inside disinfodesk-v2 precache without cache-hit reuse and boots cleanly offline', async () => {
+    test.slow();
+    await runWithPersistentProfile('repaired-v1', async (srv, ctx, page) => {
       await page.goto(srv.url, { waitUntil: 'networkidle' });
-      await page.evaluate(async () => {
-        await navigator.serviceWorker.ready;
-      });
+      await page.evaluate(() => navigator.serviceWorker.ready);
       await page.reload({ waitUntil: 'networkidle' });
 
-      srv.setMode('repaired-v2');
-      await page.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration();
-        await reg?.update();
-      });
-      await expect
-        .poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 15000 })
-        .toBe(true);
+      // Corrupt models-*.js directly inside disinfodesk-v2 precache (same hash as repaired-v2).
+      expect(await poisonCurrentModelsCache(page)).toBe(true);
+      expect(await readCachedModelsByteLength(page, 'disinfodesk-v2-precache-v2-')).toBe(0);
 
+      // Update to repaired-v2: serialized install + caches.match guard forces atomic refetch and conditional activation.
+      srv.setMode('repaired-v2');
+      expect(await observeSwUpdateOutcome(page, true)).toEqual({ updateFound: true, finalState: 'activated', updateError: null });
+      expect(await readCachedModelsByteLength(page, 'disinfodesk-v2-precache-v2-')).toBeGreaterThan(0);
+
+      // Verify repaired precache boots cleanly even while completely offline.
+      const errors: string[] = [];
+      page.on('pageerror', (err) => errors.push(err.message));
+      await ctx.setOffline(true);
+      await page.reload({ waitUntil: 'load' });
+      await expect.poll(() => page.evaluate(() => document.getElementById('root')?.childElementCount ?? 0), { timeout: 15000 }).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    });
+  });
+
+  test('preserves parallel healthy tabs (D-7), positively rejects future 0-byte installs without damaging active caches, and accepts subsequent healthy updates', async () => {
+    test.slow();
+    await runWithPersistentProfile('repaired-v1', async (srv, ctx, tab1) => {
+      await tab1.goto(srv.url, { waitUntil: 'networkidle' });
+      await tab1.evaluate(() => navigator.serviceWorker.ready);
+      await tab1.reload({ waitUntil: 'networkidle' });
+
+      const tab2 = await ctx.newPage();
+      await tab2.goto(srv.url, { waitUntil: 'networkidle' });
+      await tab2.evaluate(() => {
+        (window as unknown as { __unsavedDraft?: string }).__unsavedDraft = 'keep-me-intact';
+      });
+
+      // 1) Healthy update stays waiting (D-7): neither parallel tab reloads and unsaved draft remains intact.
+      srv.setMode('repaired-v2');
+      expect(await observeSwUpdateOutcome(tab1)).toEqual({ updateFound: true, finalState: 'installed', updateError: null });
+      expect(await tab2.evaluate(() => (window as unknown as { __unsavedDraft?: string }).__unsavedDraft)).toBe('keep-me-intact');
+
+      // 2) Future corrupted 0-byte deployment is positively rejected (redundant) without damaging active cache.
       srv.setMode('future-corrupted');
-      expect(await triggerUpdateAndExpectRejection(page)).toBe(true);
-      await ctx.close();
-    } finally {
-      await srv.close();
-      fs.rmSync(profileDir, { recursive: true, force: true });
-    }
+      expect(await observeSwUpdateOutcome(tab1)).toEqual({ updateFound: true, finalState: 'redundant', updateError: null });
+      expect(await readCachedModelsByteLength(tab1, 'disinfodesk-v2-precache-v2-')).toBeGreaterThan(0);
+      expect(await tab2.evaluate(() => (window as unknown as { __unsavedDraft?: string }).__unsavedDraft)).toBe('keep-me-intact');
+
+      // 3) Subsequent healthy deployment still installs cleanly into waiting state.
+      srv.setMode('repaired-v3');
+      expect(await observeSwUpdateOutcome(tab1)).toEqual({ updateFound: true, finalState: 'installed', updateError: null });
+    });
   });
 });

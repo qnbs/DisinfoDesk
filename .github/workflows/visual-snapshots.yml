@@ -92,6 +92,7 @@ jobs:
         working-directory: tools
         run: |
           pnpm install --frozen-lockfile
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           pnpm exec playwright install chromium ffmpeg --with-deps
 
       - name: Serve the target, take the screenshots and record the films

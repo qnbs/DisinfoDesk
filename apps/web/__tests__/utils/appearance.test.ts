@@ -221,8 +221,8 @@ describe('boot recovery guard (#516)', () => {
     expect(deleteCache).toHaveBeenCalledWith('workbox-precache-v2-https://qnbs.github.io/DisinfoDesk/');
   });
 
-  it('activates a waiting DisinfoDesk SW before reloading when the Reload recovery button is pressed (#210)', async () => {
-    const postMessage = vi.fn();
+  function runReloadRecoveryScenario(registration: Record<string, unknown>) {
+    document.body.innerHTML = '<div id="root"></div>';
     const swListeners = new Map<string, Set<() => void>>();
     const reload = vi.fn();
 
@@ -250,10 +250,11 @@ describe('boot recovery guard (#516)', () => {
         language: 'en-US',
         languages: ['en-US'],
         serviceWorker: {
-          getRegistrations: vi.fn(async () => [{ scope: 'https://qnbs.github.io/DisinfoDesk/', waiting: { postMessage } }]),
+          getRegistrations: vi.fn(async () => [registration]),
           addEventListener: (type: string, fn: () => void) => {
-            if (!swListeners.has(type)) swListeners.set(type, new Set());
-            swListeners.get(type)?.add(fn);
+            const set = swListeners.get(type) ?? new Set();
+            set.add(fn);
+            swListeners.set(type, set);
           },
         },
       },
@@ -262,12 +263,83 @@ describe('boot recovery guard (#516)', () => {
     });
 
     vi.advanceTimersByTime(10000);
-    vi.useRealTimers();
-    const reloadButton = document.querySelectorAll<HTMLButtonElement>('.boot-recovery__btn')[0];
-    reloadButton.click();
+    document.querySelectorAll<HTMLButtonElement>('.boot-recovery__btn')[0].click();
+    return { reload, swListeners };
+  }
 
-    await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' }));
-    for (const fn of swListeners.get('controllerchange') ?? []) fn();
-    expect(reload).toHaveBeenCalledTimes(1);
+  function createInstallingUpdateReg() {
+    const stateListeners: Array<() => void> = [];
+    const updateFoundListeners: Array<() => void> = [];
+    const worker = {
+      state: 'installing',
+      postMessage: vi.fn(),
+      addEventListener: (_type: string, fn: () => void) => stateListeners.push(fn),
+      removeEventListener: vi.fn(),
+    };
+    const registration: Record<string, unknown> = {
+      scope: 'https://qnbs.github.io/DisinfoDesk/',
+      waiting: null,
+      installing: null,
+      addEventListener: (type: string, fn: () => void) => {
+        if (type === 'updatefound') updateFoundListeners.push(fn);
+      },
+      removeEventListener: vi.fn(),
+      update: vi.fn(async () => {
+        registration.installing = worker;
+        for (const fn of updateFoundListeners) fn();
+      }),
+    };
+    return { registration, worker, emitState: () => stateListeners.forEach((fn) => fn()) };
+  }
+
+  it('activates an existing waiting DisinfoDesk SW and reloads once on controllerchange (#210, #518)', async () => {
+    const waitingPost = vi.fn();
+    const scenario = runReloadRecoveryScenario({
+      scope: 'https://qnbs.github.io/DisinfoDesk/',
+      waiting: { postMessage: waitingPost },
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(waitingPost).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    for (const fn of scenario.swListeners.get('controllerchange') ?? []) fn();
+    vi.advanceTimersByTime(5000);
+    expect(scenario.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for delayed replacement SW installation before sending SKIP_WAITING (#210, #518)', async () => {
+    const { registration, worker, emitState } = createInstallingUpdateReg();
+    const scenario = runReloadRecoveryScenario(registration);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(scenario.reload).not.toHaveBeenCalled();
+
+    worker.state = 'installed';
+    registration.waiting = worker;
+    emitState();
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    for (const fn of scenario.swListeners.get('controllerchange') ?? []) fn();
+    vi.advanceTimersByTime(5000);
+    expect(scenario.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to a single reload when a replacement SW install becomes redundant (#210, #518)', async () => {
+    const { registration, worker, emitState } = createInstallingUpdateReg();
+    const scenario = runReloadRecoveryScenario(registration);
+    await vi.advanceTimersByTimeAsync(50);
+
+    worker.state = 'redundant';
+    emitState();
+    vi.advanceTimersByTime(5000);
+    expect(worker.postMessage).not.toHaveBeenCalled();
+    expect(scenario.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('enforces a single-shot reload deadline when reg.update() stalls (#210, #518)', async () => {
+    const scenario = runReloadRecoveryScenario({
+      scope: 'https://qnbs.github.io/DisinfoDesk/',
+      waiting: null,
+      installing: null,
+      update: vi.fn(() => new Promise(() => undefined)),
+    });
+    await vi.advanceTimersByTimeAsync(2600);
+    expect(scenario.reload).toHaveBeenCalledTimes(1);
   });
 });

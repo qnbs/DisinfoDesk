@@ -18,6 +18,7 @@ const REACH_MOUSE = 14;
 const REACH_TOUCH = 22;
 
 interface Spot { x: number; y: number }
+interface PointerSpot extends Spot { reach: number }
 interface PointedTip extends TipPosition { id: string }
 
 const reachFor = (pointerType: string): number => (pointerType === 'touch' ? REACH_TOUCH : REACH_MOUSE);
@@ -53,7 +54,7 @@ interface GlobeAnimation {
   frame: Frame;
   scene: Scene;
   hits: MutableValue<Hit[]>;
-  pointer: MutableValue<Spot | null>;
+  pointer: MutableValue<PointerSpot | null>;
   highlighted: MutableValue<string | null>;
   setPointed: React.Dispatch<React.SetStateAction<PointedTip | null>>;
 }
@@ -64,7 +65,7 @@ function paintGlobe(animation: GlobeAnimation, time: number): void {
   const at = animation.pointer.current;
   if (!at) return;
   animation.setPointed((previous) => {
-    const next = toPointedTip(nearest(animation.hits.current, at), animation.frame);
+    const next = toPointedTip(nearest(animation.hits.current, at, at.reach), animation.frame);
     return same(previous, next) ? previous : next;
   });
 }
@@ -75,7 +76,7 @@ interface MountGlobeConfig {
   scene: Scene;
   still: boolean;
   hits: MutableValue<Hit[]>;
-  pointer: MutableValue<Spot | null>;
+  pointer: MutableValue<PointerSpot | null>;
   highlighted: MutableValue<string | null>;
   repaint: MutableValue<(() => void) | null>;
   setPointed: React.Dispatch<React.SetStateAction<PointedTip | null>>;
@@ -126,7 +127,7 @@ const GlobeTooltipCard: React.FC<{ pointed: PointedTip; children: React.ReactNod
     <div
       aria-hidden="true"
       data-globe-tip-placement={pointed.placement}
-      className={`appearance-dark-island pointer-events-none absolute z-10 w-56 ${tipTranslate} animate-fade-in motion-reduce:animate-none rounded-lg border border-accent-cyan/40 bg-slate-950/90 p-3 shadow-[0_0_24px_rgba(6,182,212,0.25)] backdrop-blur-md`}
+      className={`appearance-dark-island pointer-events-none absolute z-10 w-56 max-w-[calc(100%-1.5rem)] ${tipTranslate} animate-fade-in motion-reduce:animate-none rounded-lg border border-accent-cyan/40 bg-slate-950/90 p-3 shadow-[0_0_24px_rgba(6,182,212,0.25)] backdrop-blur-md`}
       style={{ left: pointed.left, top: pointed.top }}
     >
       {children}
@@ -162,8 +163,8 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
 }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hits = useRef<Hit[]>([]);
-  /** Where the pointer rests, so that the card follows a place that turns away under it. */
-  const pointer = useRef<Spot | null>(null);
+  /** Where the pointer rests and its active hit reach, so tooltips stay stable across animation frames. */
+  const pointer = useRef<PointerSpot | null>(null);
   const highlighted = useRef<string | null>(highlightedId);
   const repaint = useRef<(() => void) | null>(null);
   const lastPointerType = useRef<string>('mouse');
@@ -184,10 +185,11 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
   }, [scene, still]);
 
   const point = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const reach = reachFor(event.pointerType);
     lastPointerType.current = event.pointerType;
     const box = event.currentTarget.getBoundingClientRect();
-    pointer.current = { x: event.clientX - box.left, y: event.clientY - box.top };
-    setPointed(toPointedTip(nearest(hits.current, pointer.current, reachFor(event.pointerType)), box));
+    pointer.current = { x: event.clientX - box.left, y: event.clientY - box.top, reach };
+    setPointed(toPointedTip(nearest(hits.current, pointer.current, reach), box));
   };
   const leave = () => {
     pointer.current = null;
@@ -209,6 +211,7 @@ export const EarthGlobe: React.FC<EarthGlobeProps> = ({
         onPointerDown={(event) => { lastPointerType.current = event.pointerType; }}
         onPointerMove={point}
         onPointerLeave={leave}
+        onPointerCancel={leave}
         onClick={pick}
       />
       {pointed && <GlobeTooltipCard pointed={pointed}>{renderTip(pointed.id)}</GlobeTooltipCard>}

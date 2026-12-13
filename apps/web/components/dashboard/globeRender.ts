@@ -302,7 +302,8 @@ export function clampTipPosition(
   hit: Spot,
   bounds: { width: number; height: number },
 ): TipPosition {
-  const half = TIP_WIDTH / 2 + TIP_EDGE_PAD;
+  const effectiveWidth = Math.min(TIP_WIDTH, Math.max(0, bounds.width - TIP_EDGE_PAD * 2));
+  const half = effectiveWidth / 2 + TIP_EDGE_PAD;
   const left = bounds.width <= half * 2
     ? bounds.width / 2
     : Math.min(bounds.width - half, Math.max(half, hit.x));

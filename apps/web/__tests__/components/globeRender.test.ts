@@ -99,9 +99,14 @@ describe('globe scene', () => {
       top: 40,
       placement: 'below',
     });
-    // Narrow 240px container centers horizontally
+    // Narrow 240px and ultra-narrow 180px containers center horizontally
     expect(clampTipPosition({ x: 10, y: 180 }, { width: 240, height: 300 })).toEqual({
       left: 120,
+      top: 180,
+      placement: 'above',
+    });
+    expect(clampTipPosition({ x: 160, y: 180 }, { width: 180, height: 300 })).toEqual({
+      left: 90,
       top: 180,
       placement: 'above',
     });

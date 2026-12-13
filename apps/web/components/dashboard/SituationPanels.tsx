@@ -41,7 +41,9 @@ export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories 
   const relations = useMemo(() => new Map(theories.map(({ id, relatedIds }) => [id, relatedIds ?? []])), [theories]);
   const located = entries.filter(({ place }) => place).map(({ id }) => id);
   const counts = countTiers(entries.map(({ tier }) => tier));
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const highlightedId = hoveredId ?? focusedId;
   const placeOf = useCallback((id: string) => CATALOG_PLACES[id]?.name[language] ?? '', [language]);
   const renderTip = useCallback((id: string) => <GlobeTip theory={byId.get(id)} place={placeOf(id)} />, [byId, placeOf]);
   const open = useCallback((id: string) => navigate(`/archive/${id}`), [navigate]);
@@ -85,10 +87,10 @@ export const GlobeCard: React.FC<{ theories: readonly Theory[] }> = ({ theories 
             <li key={id}>
               <Link
                 to={`/archive/${id}`}
-                onMouseEnter={() => setHighlightedId(id)}
-                onMouseLeave={() => setHighlightedId((cur) => (cur === id ? null : cur))}
-                onFocus={() => setHighlightedId(id)}
-                onBlur={() => setHighlightedId((cur) => (cur === id ? null : cur))}
+                onMouseEnter={() => setHoveredId(id)}
+                onMouseLeave={() => setHoveredId((cur) => (cur === id ? null : cur))}
+                onFocus={() => setFocusedId(id)}
+                onBlur={() => setFocusedId((cur) => (cur === id ? null : cur))}
                 className="flex min-h-11 items-center rounded-md px-2 py-1.5 text-slate-200 transition-colors hover:bg-slate-900/70 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
               >
                 <span>

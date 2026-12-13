@@ -1,17 +1,18 @@
 /** The start page is the situation report of the console, and says what exists, and nothing else (#302, #305, #306). */
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { Dashboard } from '@/components/Dashboard';
 import { TIERS, countTiers, tierName, tiersOf } from '@/components/dashboard/catalog';
+import * as globeRender from '@/components/dashboard/globeRender';
 import { CATALOG_PLACES } from '@/data/places';
 import { APP_VERSION } from '@/config/appInfo';
 import de from '@/locales/de/dashboard.json';
 import en from '@/locales/en/dashboard.json';
-import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
+import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
 import uiReducer from '@/store/slices/uiSlice';
 import { getStaticTheories } from '@/utils/theoryCatalog';
@@ -23,10 +24,11 @@ vi.mock('@/services/secureApiKeyService', () => ({ secureApiKeyService: { hasPro
 
 const saved = (id: string, timestamp: number) => ({ id, title: `Analysis ${id}`, timestamp, language: 'en', data: { id: `theory-${id}` } });
 
-async function show(language: 'de' | 'en') {
+async function show(language: 'de' | 'en', reducedMotion = false) {
   await i18n.changeLanguage(language);
   const store = configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
   store.dispatch(setLanguage(language));
+  if (reducedMotion) store.dispatch(updateSetting({ key: 'reducedMotion', value: true }));
   store.dispatch(syncStaticData());
   render(<Provider store={store}><MemoryRouter><Dashboard /></MemoryRouter></Provider>);
 }
@@ -141,5 +143,52 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
 
     const gaugeRegion = screen.getByRole('region', { name: texts.gauge.title });
     expect(gaugeRegion.querySelector('path.motion-reduce\\:transition-none')).not.toBeNull();
+  });
+
+  it('respects app-level reducedMotion setting in ConsolePanel entrance state (#383)', async () => {
+    await show(language, true);
+    const globeRegion = screen.getByRole('region', { name: texts.globe.title });
+    expect(globeRegion.className).toContain('opacity-100');
+    expect(globeRegion.className).not.toContain('animate-fade-in-up');
+    expect(globeRegion.className).not.toContain('opacity-0');
+    expect(globeRegion.style.animationDelay).toBe('');
+  });
+
+  it('keeps keyboard-focused place highlight active when mouse hover ends (#383)', async () => {
+    const ctx = new Proxy({} as CanvasRenderingContext2D, {
+      get: (_target, key) => key === 'createRadialGradient'
+        ? () => ({ addColorStop: () => undefined } as unknown as CanvasGradient)
+        : () => undefined,
+      set: () => true,
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+    const drawSpy = vi.spyOn(globeRender, 'drawGlobe');
+
+    try {
+      await show(language, true);
+      const links = section(texts.globe.title).getAllByRole('link');
+      const [firstLink, secondLink] = links;
+      const firstId = firstLink.getAttribute('href')?.replace('/archive/', '') ?? '';
+      const secondId = secondLink.getAttribute('href')?.replace('/archive/', '') ?? '';
+
+      fireEvent.focus(firstLink);
+      expect(drawSpy.mock.calls.at(-1)?.[3]).toBe(firstId);
+
+      // Hovering and leaving the focused link must not clear its keyboard-driven reticle.
+      fireEvent.mouseEnter(firstLink);
+      fireEvent.mouseLeave(firstLink);
+      expect(drawSpy.mock.calls.at(-1)?.[3]).toBe(firstId);
+
+      // Hovering another link previews it, then leaving restores the focused link highlight.
+      fireEvent.mouseEnter(secondLink);
+      expect(drawSpy.mock.calls.at(-1)?.[3]).toBe(secondId);
+      fireEvent.mouseLeave(secondLink);
+      expect(drawSpy.mock.calls.at(-1)?.[3]).toBe(firstId);
+
+      fireEvent.blur(firstLink);
+      expect(drawSpy.mock.calls.at(-1)?.[3]).toBeNull();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

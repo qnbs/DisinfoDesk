@@ -530,11 +530,12 @@ const AnalysesList: React.FC<{ logic: AnalysesLogic }> = ({ logic }) => {
 };
 
 const StatsBar: React.FC<{ logic: AnalysesLogic }> = ({ logic }) => {
-  const { counts, filteredItems } = logic;
+  const { counts, filteredItems, visibleItems } = logic;
   const { t } = useTranslation();
   if (counts.total === 0) return null;
 
   const isFiltered = filteredItems.length !== counts.total;
+  const isBatched = visibleItems.length < filteredItems.length;
 
   return (
     <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-300">
@@ -547,9 +548,9 @@ const StatsBar: React.FC<{ logic: AnalysesLogic }> = ({ logic }) => {
       <span className="text-slate-400">
         {t('analyses.stats.media')}: <strong className="text-accent-purple">{counts.media}</strong>
       </span>
-      {isFiltered && (
-        <span className="text-accent-cyan">
-          ({t('analyses.stats.showing', { shown: filteredItems.length, total: counts.total })})
+      {(isFiltered || isBatched) && (
+        <span className="text-accent-cyan" data-testid="analyses-showing-stat">
+          ({t('analyses.stats.showing', { shown: visibleItems.length, total: filteredItems.length })})
         </span>
       )}
     </div>

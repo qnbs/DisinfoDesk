@@ -13,7 +13,7 @@ import { THEORIES_EN } from '@/data/index';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ToastProvider } from '@/contexts/ToastContext';
-import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
+import { clearCollectionSnapshots, createCollectionReturnState } from '@/hooks/useCollectionRestoration';
 import { dbService } from '@/services/dbService';
 import { getContextualCommandsSnapshot } from '@/utils/contextualCommands';
 import type { Language, StoredAnalysis, StoredMediaAnalysis } from '@/types';
@@ -92,6 +92,7 @@ async function renderAnalysesFlow(
   language: Language,
   theories: StoredAnalysis[],
   media: StoredMediaAnalysis[],
+  initialEntries: (string | { pathname: string; state?: unknown })[] = ['/analyses'],
 ) {
   vi.spyOn(dbService, 'getAll').mockImplementation(async (storeName) => {
     if (storeName === 'analyses') return theories as never[];
@@ -110,7 +111,7 @@ async function renderAnalysesFlow(
       <LanguageProvider>
         <SettingsProvider>
           <ToastProvider>
-            <MemoryRouter initialEntries={['/analyses']}>
+            <MemoryRouter initialEntries={initialEntries}>
               <div id="route-scroll-container">
                 <Routes>
                   <Route path="/analyses" element={<MyAnalyses />} />
@@ -124,6 +125,10 @@ async function renderAnalysesFlow(
       </LanguageProvider>
     </Provider>,
   );
+}
+
+function formatShowing(template: string, shown: number, total: number): string {
+  return `(${template.replace('{{shown}}', String(shown)).replace('{{total}}', String(total))})`;
 }
 
 beforeEach(() => {
@@ -140,13 +145,16 @@ describe.each([
   ['de', deAnalyses, deDetail, deList, deNav, deSearch],
   ['en', enAnalyses, enDetail, enList, enNav, enSearch],
 ] as const)('Saved Analyses restoration & continuous browsing (%s)', (language, analysesTexts, detailTexts, listTexts, navTexts, searchTexts) => {
-  it('batches long lists incrementally with CollectionFooter and exposes 44px touch targets (#472)', async () => {
+  it('batches long lists incrementally with CollectionFooter, truthful showing stats, and 44px touch targets (#472)', async () => {
     const theories = Array.from({ length: 15 }, (_, idx) => makeTheoryRecord(idx, language));
     await renderAnalysesFlow(language, theories, []);
 
     await waitFor(() => {
       expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(12);
     });
+    expect(screen.getByTestId('analyses-showing-stat')).toHaveTextContent(
+      formatShowing(analysesTexts.stats.showing, 12, 15),
+    );
 
     const loadMoreBtn = screen.getByRole('button', { name: analysesTexts.actions.loadMore });
     fireEvent.click(loadMoreBtn);
@@ -154,6 +162,7 @@ describe.each([
     await waitFor(() => {
       expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(15);
     });
+    expect(screen.queryByTestId('analyses-showing-stat')).toBeNull();
     expect(screen.getByRole('button', { name: listTexts.continuous.backToTop })).toBeInTheDocument();
 
     const searchInput = screen.getByLabelText(analysesTexts.searchLabel);
@@ -172,6 +181,9 @@ describe.each([
     await waitFor(() => {
       expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(12);
     });
+    expect(screen.getByTestId('analyses-showing-stat')).toHaveTextContent(
+      formatShowing(analysesTexts.stats.showing, 12, 16),
+    );
 
     // Expand past the initial batch first so the filter reset back to 12 is directly observable.
     fireEvent.click(screen.getByRole('button', { name: analysesTexts.actions.loadMore }));
@@ -187,11 +199,17 @@ describe.each([
     await waitFor(() => {
       expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(12);
     });
+    expect(screen.getByTestId('analyses-showing-stat')).toHaveTextContent(
+      formatShowing(analysesTexts.stats.showing, 12, 14),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: analysesTexts.actions.loadMore }));
     await waitFor(() => {
       expect(document.querySelectorAll('[data-navigation-anchor]')).toHaveLength(14);
     });
+    expect(screen.getByTestId('analyses-showing-stat')).toHaveTextContent(
+      formatShowing(analysesTexts.stats.showing, 14, 14),
+    );
 
     const getAnchorOrder = () =>
       Array.from(document.querySelectorAll('[data-navigation-anchor]')).map((el) => el.getAttribute('data-navigation-anchor'));
@@ -208,6 +226,7 @@ describe.each([
     const backCommand = getContextualCommandsSnapshot().find((command) => command.id === 'ctx-theory-back');
     expect(backCommand?.title).toBe(searchTexts.context.backToAnalyses);
     expect(backCommand?.subtitle).toBe(navTexts.analyses);
+    expect(backCommand?.aliases).toContain('analyses');
     fireEvent.click(backBtn);
 
     await waitFor(() => {
@@ -220,6 +239,30 @@ describe.each([
     expect(getAnchorOrder()).toEqual(expectedOrder);
     const restoredBtn = document.querySelector<HTMLButtonElement>(`[data-navigation-focus-key="analysis:${target.id}"]`);
     expect(restoredBtn).toHaveFocus();
+  });
+
+  it('aligns TheoryNotFound and direct fallback contextual commands with the resolved return target', async () => {
+    const returnFromAnalysesState = createCollectionReturnState('analyses', 'missing-snapshot', '/analyses');
+    await renderAnalysesFlow(language, [], [], [
+      { pathname: '/archive/nonexistent-theory-id', state: returnFromAnalysesState },
+    ]);
+
+    expect(await screen.findByRole('button', { name: detailTexts.backToAnalyses })).toBeInTheDocument();
+    const notFoundBackCommand = getContextualCommandsSnapshot().find((command) => command.id === 'ctx-theory-back');
+    expect(notFoundBackCommand?.title).toBe(searchTexts.context.backToAnalyses);
+    expect(notFoundBackCommand?.subtitle).toBe(navTexts.analyses);
+
+    cleanup();
+    await renderAnalysesFlow(language, [], [], [`/archive/${THEORIES_EN[0].id}`]);
+    const archiveBackCommand = getContextualCommandsSnapshot().find((command) => command.id === 'ctx-theory-back');
+    expect(archiveBackCommand?.title).toBe(searchTexts.context.backToArchive);
+    expect(archiveBackCommand?.subtitle).toBe(navTexts.archive);
+
+    cleanup();
+    await renderAnalysesFlow(language, [], [], [`/media/${MEDIA_ITEMS[0].id}`]);
+    const mediaBackCommand = getContextualCommandsSnapshot().find((command) => command.id === 'ctx-media-back');
+    expect(mediaBackCommand?.title).toBe(searchTexts.context.backToMedia);
+    expect(mediaBackCommand?.subtitle).toBe(navTexts.media);
   });
 
   it('returns to Saved Analyses with restored media filter, command label, and focus from MediaDetail (#471)', async () => {

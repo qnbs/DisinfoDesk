@@ -13,6 +13,7 @@ Use this skill when modifying or remastering any DisinfoDesk view, shell compone
 - **Preserve established feature names and iconography** (`apps/web/components/layout/navigation.ts`):
   - The Archive (`Scroll`), Author Library (`Feather`), Virality Simulator (`Activity`), Generator / Fabricator (`💀` / `Skull`), The Vault (`Database`), Threat Matrix (`ShieldAlert`), Media Library (`Film`).
   - Treat the approved Earth Globe, boot console, oscilloscope `PageHeader`, Printer Bay, entropy field, and Reality Distortion controls as the minimum baseline — not the ceiling — preserving their recognizable identity when refining or advancing them.
+- **Evolving dual-reference craft (`#381`, `#383`, `#220`, `#221`):** Earth Globe (atmospheric depth, luminous detail, deliberate motion, console bridge) and The Vault (functional workbench clarity, toolbar/list/inspector ergonomics) are *evolving exemplars*, not frozen templates. Follow `inspect -> diagnose -> refine exemplar -> promote proven shared primitives via #221 (e.g. SectionPanel, SECTION_HAIRLINE_CLASSES) -> propagate` while keeping distinct route layouts and preserving layout contracts (such as docked desktop `vault-inspector` remaining `position: static`).
 - **No generic SaaS restyle:** favor restrained luminous cyan/purple console accents, glass/layered hierarchy, monospaced metadata labels, and high-craft typography over flat grey cards.
 
 ## 2. Functional Honesty Boundary

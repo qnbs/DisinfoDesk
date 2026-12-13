@@ -1,12 +1,14 @@
 /**
- * All prompts of the app. User content only enters through wrapUserContent, so that a model can tell it
- * from instructions. Raise PROMPT_VERSION with every change that can change results.
+ * All prompts of the app. User and catalog text enters through wrapUserContent for deterministic
+ * structural delimiting and marker neutralization (defense-in-depth input hygiene, not a guarantee
+ * of semantic model-level instruction isolation). Raise PROMPT_VERSION with every change that can
+ * alter generated results.
  */
 import { promptLangLabel, translate } from '../i18n/translate';
 import type { Language, MediaItem, SatireOptions, Theory } from '../types';
 import { wrapUserContent } from './aiGuardService';
 
-export const PROMPT_VERSION = 2;
+export const PROMPT_VERSION = 3;
 
 const part = (key: string, language: Language, values: Record<string, string> = {}) =>
   translate(`services.prompts.${key}`, values, language);
@@ -25,11 +27,20 @@ export const theoryPrompt = (theory: Theory, language: Language, retrieval: Retr
     tiers: part('tiers', language),
   });
 
+function formatPromptYear(year: number): string {
+  return Number.isFinite(year) ? String(Math.trunc(year)) : 'Unknown';
+}
+
+function clampParanoiaLevel(level: number | undefined): string {
+  const numeric = typeof level === 'number' && Number.isFinite(level) ? level : 50;
+  return String(Math.min(100, Math.max(0, Math.round(numeric))));
+}
+
 export const mediaPrompt = ({ title, type, year }: MediaItem, language: Language): string =>
   part('mediaAnalyze', language, {
-    title,
-    type,
-    year: String(year),
+    title: wrapUserContent('TITLE', title, 200),
+    type: wrapUserContent('TYPE', type, 60),
+    year: formatPromptYear(year),
     langLabel: promptLangLabel(language),
     ...method(language, 'retrievalOff'),
   });
@@ -37,8 +48,8 @@ export const mediaPrompt = ({ title, type, year }: MediaItem, language: Language
 export function satirePrompt(language: Language, options: SatireOptions | undefined): string {
   const satire = part('satire', language, {
     topic: wrapUserContent('TOPIC', options?.topic || 'Fictional archival anomaly', 240),
-    archetype: options?.archetype || 'General',
-    level: String(options?.paranoiaLevel ?? 50),
+    archetype: wrapUserContent('ARCHETYPE', options?.archetype || 'General', 80),
+    level: clampParanoiaLevel(options?.paranoiaLevel),
     langLabel: promptLangLabel(language),
   });
   return `${satire}\n\n${part('satireFormat', language)}`;

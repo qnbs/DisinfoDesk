@@ -46,6 +46,7 @@
     "lighthouse:ci": "node scripts/ci/lighthouse-ci.mjs",
     "build:analyze": "vite build --config ./apps/web/vite.config.ts && echo 'Bundle report: dist/bundle-stats.html'",
     "check:bundle": "node scripts/ci/check-bundle.mjs",
+    "check:codescene": "node scripts/ci/check-codescene.mjs",
     "check:offline": "node scripts/ci/check-offline.mjs",
     "licenses:rust": "node scripts/licenses/rust-notices.mjs",
     "graphify:update": "node scripts/graphify-update.mjs",

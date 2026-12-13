@@ -46,56 +46,65 @@ const AuthorVerificationBadge: React.FC<{ readonly author: Author }> = ({ author
     );
 };
 
-// 3D Tilt Card Effect (Optimized, reduced-motion aware)
-const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
+function useHolographicTilt(reducedMotion: boolean) {
     const cardRef = useRef<HTMLDivElement>(null);
-    const { language } = useLanguage();
-    const { t } = useTranslation();
-    const reducedMotion = useReducedMotion();
     const rafRef = useRef<number | null>(null);
 
-    useEffect(() => {
-        return () => {
-            if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-        };
+    const cancelPendingFrame = useCallback(() => {
+        if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+        }
     }, []);
+
+    useEffect(() => {
+        if (!reducedMotion) return cancelPendingFrame;
+        cancelPendingFrame();
+        if (cardRef.current) {
+            cardRef.current.style.transform = '';
+            cardRef.current.style.removeProperty('--x');
+            cardRef.current.style.removeProperty('--y');
+        }
+        return cancelPendingFrame;
+    }, [reducedMotion, cancelPendingFrame]);
 
     const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
         if (reducedMotion || !cardRef.current) return;
-        
-        // Capture event data immediately for use in rAF
-        const clientX = e.clientX;
-        const clientY = e.clientY;
-
-        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-
+        const { clientX, clientY } = e;
+        cancelPendingFrame();
         rafRef.current = requestAnimationFrame(() => {
             if (!cardRef.current) return;
             const rect = cardRef.current.getBoundingClientRect();
             const x = clientX - rect.left;
             const y = clientY - rect.top;
-            
             cardRef.current.style.setProperty('--x', `${x}px`);
             cardRef.current.style.setProperty('--y', `${y}px`);
-            
-            // Reduced rotation for smoother feel and less layout thrashing
-            const rotateX = (y / rect.height - 0.5) * -5; 
+            const rotateX = (y / rect.height - 0.5) * -5;
             const rotateY = (x / rect.width - 0.5) * 5;
-            
             cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
         });
-    }, [reducedMotion]);
+    }, [reducedMotion, cancelPendingFrame]);
 
     const handleMouseLeave = useCallback(() => {
         if (reducedMotion) return;
-        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+        cancelPendingFrame();
         rafRef.current = requestAnimationFrame(() => {
             if (!cardRef.current) return;
             cardRef.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
-            cardRef.current.style.setProperty('--x', `-100%`);
-            cardRef.current.style.setProperty('--y', `-100%`);
+            cardRef.current.style.setProperty('--x', '-100%');
+            cardRef.current.style.setProperty('--y', '-100%');
         });
-    }, [reducedMotion]);
+    }, [reducedMotion, cancelPendingFrame]);
+
+    return { cardRef, handleMouseMove, handleMouseLeave };
+}
+
+// 3D Tilt Card Effect (Optimized, reduced-motion aware)
+const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
+    const { language } = useLanguage();
+    const { t } = useTranslation();
+    const reducedMotion = useReducedMotion();
+    const { cardRef, handleMouseMove, handleMouseLeave } = useHolographicTilt(reducedMotion);
 
     return (
         <div
@@ -315,9 +324,9 @@ const LibraryHeader: React.FC = React.memo(() => {
                         value={searchTerm}
                         data-navigation-focus-key="authors:search"
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-12 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
+                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-14 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
                     />
-                    {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-2 top-1/2 -translate-y-1/2 flex min-h-10 min-w-10 items-center justify-center text-slate-400 hover:text-white rounded-full hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"><X size={14} aria-hidden="true" /></button>}
+                    {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-1.5 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center text-slate-400 hover:text-white rounded-full hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"><X size={14} aria-hidden="true" /></button>}
                 </div>
                 
                 <div className="flex gap-2 overflow-x-auto pb-2 pr-2 md:pr-0 scrollbar-hide">
@@ -404,12 +413,10 @@ const LibraryContent: React.FC = () => {
                                     >
                                         <span className="sr-only">{t('authors.viewDossier')}: {author.name}</span>
                                     </button>
-                                    <div className="pointer-events-none relative z-20 flex w-full min-w-0 items-center justify-between gap-3">
-                                        <div className="flex min-w-0 items-center gap-4">
-                                            <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
-                                            <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors truncate">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono truncate">{author.lifespan} • {author.nationality}</div></div>
-                                        </div>
-                                        <div className="shrink-0">
+                                    <div className="pointer-events-none relative z-20 flex w-full min-w-0 items-center gap-4">
+                                        <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
+                                        <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors truncate">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono truncate">{author.lifespan} • {author.nationality}</div></div>
+                                        <div className="ml-auto shrink-0">
                                             <AuthorVerificationBadge author={author} />
                                         </div>
                                     </div>
@@ -437,7 +444,7 @@ const SemanticIndex: React.FC = React.memo(() => {
     return (
         <div className="mt-8 pt-8 border-t border-slate-800 animate-fade-in">
             <div className="flex items-center gap-3 mb-6"><Hash size={16} className="text-accent-cyan" /><h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('authors.semantic')}</h3><div className="h-px flex-1 bg-gradient-to-r from-slate-800 to-transparent"></div></div>
-            <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} type="button" onClick={() => handleTagClick(area)} className="min-h-9 px-3 py-1.5 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-400 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan">{area}</button>)}</div></Card>
+            <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} type="button" onClick={() => handleTagClick(area)} className="min-h-11 min-w-11 px-3 py-2 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-400 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan">{area}</button>)}</div></Card>
         </div>
     );
 });

@@ -5,31 +5,35 @@ import type { Author } from '../../types';
 import {
   buildAuthorNetworkModel,
   findAuthorNodeAtPoint,
+  SETTLED_ENERGY_EPSILON,
   STATIC_SETTLE_STEPS,
   stepAuthorNetworkPhysics,
   type AuthorGraphLink,
   type AuthorGraphNode,
+  type ViewportBounds,
 } from '../../utils/authorNetworkModel';
 import { useReducedMotion } from '../ui/useReducedMotion';
 
 const DEFAULT_ACCENT = '#06b6d4';
+const DEFAULT_BOUNDS: ViewportBounds = { width: 640, height: 350 };
+const MAX_ANIMATION_FRAMES = 240;
+
+interface NetworkDrawFrame {
+  readonly ctx: CanvasRenderingContext2D;
+  readonly nodes: readonly AuthorGraphNode[];
+  readonly links: readonly AuthorGraphLink[];
+  readonly bounds: ViewportBounds;
+  readonly accent: string;
+  readonly activeId: string | null;
+}
 
 function resolveCanvasAccent(container: HTMLElement | null): string {
   if (!container) return DEFAULT_ACCENT;
   return getComputedStyle(container).getPropertyValue('--color-accent-cyan').trim() || DEFAULT_ACCENT;
 }
 
-function drawAuthorNetworkFrame(
-  ctx: CanvasRenderingContext2D,
-  nodes: readonly AuthorGraphNode[],
-  links: readonly AuthorGraphLink[],
-  width: number,
-  height: number,
-  accent: string,
-  activeId: string | null,
-): void {
-  ctx.clearRect(0, 0, width, height);
-
+function drawNetworkLinks(frame: NetworkDrawFrame): void {
+  const { ctx, nodes, links, accent, activeId } = frame;
   for (const link of links) {
     const source = nodes[link.sourceIndex];
     const target = nodes[link.targetIndex];
@@ -39,13 +43,16 @@ function drawAuthorNetworkFrame(
 
     ctx.beginPath();
     ctx.lineWidth = isHighlighted ? 1.5 : 0.6;
-    const alpha = isHighlighted ? 0.7 : Math.max(0.08, 0.24 * (1 - dist / 240));
+    const alpha = Math.max(0.08, 0.24 * (1 - dist / 240));
     ctx.strokeStyle = isHighlighted ? accent : `rgba(148, 163, 184, ${alpha})`;
     ctx.moveTo(source.x, source.y);
     ctx.lineTo(target.x, target.y);
     ctx.stroke();
   }
+}
 
+function drawNetworkNodes(frame: NetworkDrawFrame): void {
+  const { ctx, nodes, accent, activeId } = frame;
   for (const node of nodes) {
     const isActive = node.id === activeId;
     ctx.beginPath();
@@ -56,14 +63,32 @@ function drawAuthorNetworkFrame(
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    if (isActive) {
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, node.radius + 6, 0, Math.PI * 2);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
+    if (!isActive) continue;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, node.radius + 6, 0, Math.PI * 2);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
+}
+
+function drawAuthorNetworkFrame(frame: NetworkDrawFrame): void {
+  frame.ctx.clearRect(0, 0, frame.bounds.width, frame.bounds.height);
+  drawNetworkLinks(frame);
+  drawNetworkNodes(frame);
+}
+
+function configureCanvasDpr(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  bounds: ViewportBounds,
+): void {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = bounds.width * dpr;
+  canvas.height = bounds.height * dpr;
+  canvas.style.width = `${bounds.width}px`;
+  canvas.style.height = `${bounds.height}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 function formatLinkCount(count: number, t: (key: string, options?: Record<string, unknown>) => string): string {
@@ -72,11 +97,121 @@ function formatLinkCount(count: number, t: (key: string, options?: Record<string
   return t('authors.networkSharedTopics', { count });
 }
 
+function useElementVisible(ref: React.RefObject<HTMLDivElement | null>): boolean {
+  const [isVisible, setIsVisible] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.1 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return isVisible;
+}
+
+function useElementBounds(ref: React.RefObject<HTMLDivElement | null>): ViewportBounds {
+  const [bounds, setBounds] = useState<ViewportBounds>(DEFAULT_BOUNDS);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const syncSize = () => {
+      const next: ViewportBounds = {
+        width: Math.max(el.clientWidth || DEFAULT_BOUNDS.width, 240),
+        height: Math.max(el.clientHeight || DEFAULT_BOUNDS.height, 240),
+      };
+      setBounds((prev) => (prev.width === next.width && prev.height === next.height ? prev : next));
+    };
+    syncSize();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return bounds;
+}
+
+interface CanvasControllerOptions {
+  readonly canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  readonly containerRef: React.RefObject<HTMLDivElement | null>;
+  readonly authors: readonly Author[];
+  readonly bounds: ViewportBounds;
+  readonly isVisible: boolean;
+  readonly reducedMotion: boolean;
+  readonly activeId: string | null;
+}
+
+function useAuthorNetworkCanvas(options: CanvasControllerOptions) {
+  const { canvasRef, containerRef, authors, bounds, isVisible, reducedMotion, activeId } = options;
+  const nodesRef = useRef<AuthorGraphNode[]>([]);
+  const linksRef = useRef<AuthorGraphLink[]>([]);
+  const activeIdRef = useRef<string | null>(activeId);
+
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = isVisible ? canvas?.getContext('2d') : null;
+    if (!canvas || !ctx) return undefined;
+
+    configureCanvasDpr(canvas, ctx, bounds);
+    const accent = resolveCanvasAccent(containerRef.current);
+    const model = buildAuthorNetworkModel(authors, bounds);
+    stepAuthorNetworkPhysics(model, bounds, STATIC_SETTLE_STEPS);
+    nodesRef.current = model.nodes;
+    linksRef.current = model.links;
+
+    const paint = () => drawAuthorNetworkFrame({
+      ctx,
+      nodes: model.nodes,
+      links: model.links,
+      bounds,
+      accent,
+      activeId: activeIdRef.current,
+    });
+
+    if (reducedMotion) {
+      paint();
+      return undefined;
+    }
+
+    let animationFrame = 0;
+    let ticks = 0;
+    const render = () => {
+      const energy = stepAuthorNetworkPhysics(model, bounds, 1);
+      paint();
+      ticks += 1;
+      if (ticks < MAX_ANIMATION_FRAMES && energy >= SETTLED_ENERGY_EPSILON) {
+        animationFrame = requestAnimationFrame(render);
+      }
+    };
+    render();
+    return () => cancelAnimationFrame(animationFrame);
+  }, [authors, bounds, canvasRef, containerRef, isVisible, reducedMotion]);
+
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx || nodesRef.current.length === 0) return;
+    drawAuthorNetworkFrame({
+      ctx,
+      nodes: nodesRef.current,
+      links: linksRef.current,
+      bounds,
+      accent: resolveCanvasAccent(containerRef.current),
+      activeId,
+    });
+  }, [activeId, bounds, canvasRef, containerRef]);
+
+  return nodesRef;
+}
+
 interface AuthorNetworkIndexProps {
   readonly authors: readonly Author[];
   readonly linkCountById: ReadonlyMap<string, number>;
   readonly activeId: string | null;
-  readonly onHighlight: (id: string | null) => void;
+  readonly onHover: (id: string | null) => void;
+  readonly onFocusChange: (id: string | null) => void;
   readonly onSelect: (id: string) => void;
 }
 
@@ -84,7 +219,8 @@ const AuthorNetworkIndex: React.FC<AuthorNetworkIndexProps> = ({
   authors,
   linkCountById,
   activeId,
-  onHighlight,
+  onHover,
+  onFocusChange,
   onSelect,
 }) => {
   const { t } = useTranslation();
@@ -105,16 +241,22 @@ const AuthorNetworkIndex: React.FC<AuthorNetworkIndexProps> = ({
           const linkCount = linkCountById.get(author.id) ?? 0;
           const isChecked = Boolean(author.checkedOn && author.sources && author.sources.length > 0);
           const isHighlighted = activeId === author.id;
+          const linkSummary = formatLinkCount(linkCount, t);
+          const baseLabel = t('authors.networkOpenProfile', { name: author.name });
+          const accessibleLabel = isChecked
+            ? `${baseLabel} — ${t('authors.detail.sourceCheckedBadge')}, ${linkSummary}`
+            : `${baseLabel} — ${linkSummary}`;
+
           return (
             <li key={author.id}>
               <button
                 type="button"
                 data-navigation-focus-key={`author-network:${author.id}`}
-                aria-label={t('authors.networkOpenProfile', { name: author.name })}
-                onMouseEnter={() => onHighlight(author.id)}
-                onMouseLeave={() => onHighlight(null)}
-                onFocus={() => onHighlight(author.id)}
-                onBlur={() => onHighlight(null)}
+                aria-label={accessibleLabel}
+                onMouseEnter={() => onHover(author.id)}
+                onMouseLeave={() => onHover(null)}
+                onFocus={() => onFocusChange(author.id)}
+                onBlur={() => onFocusChange(null)}
                 onClick={() => onSelect(author.id)}
                 className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
                   isHighlighted
@@ -134,7 +276,7 @@ const AuthorNetworkIndex: React.FC<AuthorNetworkIndexProps> = ({
                     )}
                   </span>
                   <span className="block font-mono text-[10px] text-slate-400 truncate">
-                    {formatLinkCount(linkCount, t)}
+                    {linkSummary}
                   </span>
                 </span>
                 <ArrowRight size={14} aria-hidden="true" className="shrink-0 text-slate-400" />
@@ -157,112 +299,34 @@ export const AuthorNetworkGraph: React.FC<AuthorNetworkGraphProps> = React.memo(
   const reducedMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const nodesRef = useRef<AuthorGraphNode[]>([]);
-  const linksRef = useRef<AuthorGraphLink[]>([]);
-  const activeIdRef = useRef<string | null>(null);
-  const [isVisible, setIsVisible] = useState(true);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [viewportSize, setViewportSize] = useState<{ width: number; height: number }>({ width: 640, height: 350 });
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    activeIdRef.current = activeId;
-  }, [activeId]);
+  const activeId = hoveredId ?? focusedId;
+  const isVisible = useElementVisible(containerRef);
+  const bounds = useElementBounds(containerRef);
 
   const summaryModel = useMemo(
-    () => buildAuthorNetworkModel(authors, viewportSize.width, viewportSize.height),
-    [authors, viewportSize.width, viewportSize.height],
+    () => buildAuthorNetworkModel(authors, bounds),
+    [authors, bounds],
   );
-
   const activeAuthor = useMemo(
     () => authors.find((author) => author.id === activeId) ?? null,
     [authors, activeId],
   );
+  const nodesRef = useAuthorNetworkCanvas({
+    canvasRef,
+    containerRef,
+    authors,
+    bounds,
+    isVisible,
+    reducedMotion,
+    activeId,
+  });
 
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.1 });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return undefined;
-    const syncSize = () => {
-      const nextWidth = Math.max(el.clientWidth || 640, 240);
-      const nextHeight = Math.max(el.clientHeight || 350, 240);
-      setViewportSize((prev) => (prev.width === nextWidth && prev.height === nextHeight
-        ? prev
-        : { width: nextWidth, height: nextHeight }));
-    };
-    syncSize();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(syncSize);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !isVisible) return undefined;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return undefined;
-
-    const { width, height } = viewportSize;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const accent = resolveCanvasAccent(containerRef.current);
-    const model = buildAuthorNetworkModel(authors, width, height);
-    stepAuthorNetworkPhysics(model.nodes, model.links, width, height, STATIC_SETTLE_STEPS);
-    nodesRef.current = model.nodes;
-    linksRef.current = model.links;
-
-    if (reducedMotion) {
-      drawAuthorNetworkFrame(ctx, model.nodes, model.links, width, height, accent, activeIdRef.current);
-      return undefined;
-    }
-
-    let animationFrame = 0;
-    const render = () => {
-      stepAuthorNetworkPhysics(model.nodes, model.links, width, height, 1);
-      drawAuthorNetworkFrame(ctx, model.nodes, model.links, width, height, accent, activeIdRef.current);
-      animationFrame = requestAnimationFrame(render);
-    };
-    render();
-    return () => cancelAnimationFrame(animationFrame);
-  }, [authors, isVisible, reducedMotion, viewportSize]);
-
-  useEffect(() => {
-    if (!reducedMotion) return;
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx || nodesRef.current.length === 0) return;
-    drawAuthorNetworkFrame(
-      ctx,
-      nodesRef.current,
-      linksRef.current,
-      viewportSize.width,
-      viewportSize.height,
-      resolveCanvasAccent(containerRef.current),
-      activeId,
-    );
-  }, [activeId, reducedMotion, viewportSize]);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const hitTestCanvas = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const hit = findAuthorNodeAtPoint(nodesRef.current, e.clientX - rect.left, e.clientY - rect.top);
-    setActiveId(hit?.id ?? null);
-  };
-
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const hit = findAuthorNodeAtPoint(nodesRef.current, e.clientX - rect.left, e.clientY - rect.top);
-    if (hit) onSelect(hit.id);
+    return findAuthorNodeAtPoint(nodesRef.current, { x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
   return (
@@ -274,25 +338,34 @@ export const AuthorNetworkGraph: React.FC<AuthorNetworkGraphProps> = React.memo(
         <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none" />
         <canvas
           ref={canvasRef}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={() => setActiveId(null)}
-          onClick={handleCanvasClick}
+          onPointerMove={(e) => setHoveredId(hitTestCanvas(e)?.id ?? null)}
+          onPointerLeave={() => setHoveredId(null)}
+          onClick={(e) => {
+            const hit = hitTestCanvas(e);
+            if (hit) onSelect(hit.id);
+          }}
           className={`block w-full h-full relative z-10 ${activeAuthor ? 'cursor-pointer' : 'cursor-crosshair'}`}
           role="img"
           aria-label={t('authors.graphLabel')}
         />
-        {activeAuthor && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="absolute top-4 left-4 right-4 sm:right-auto max-w-sm rounded-lg border border-accent-cyan/40 bg-slate-950/90 px-3.5 py-2.5 text-xs text-white shadow-lg backdrop-blur pointer-events-none z-20"
-          >
-            <div className="font-bold text-white">{activeAuthor.name}</div>
-            <div className="mt-0.5 font-mono text-[11px] text-slate-300">
-              {formatLinkCount(summaryModel.linkCountById.get(activeAuthor.id) ?? 0, t)}
-            </div>
-          </div>
-        )}
+        <div
+          role="status"
+          aria-live="polite"
+          className={
+            activeAuthor
+              ? 'absolute top-4 left-4 right-4 sm:right-auto max-w-sm rounded-lg border border-accent-cyan/40 bg-slate-950/90 px-3.5 py-2.5 text-xs text-white shadow-lg backdrop-blur pointer-events-none z-20'
+              : 'sr-only'
+          }
+        >
+          {activeAuthor && (
+            <>
+              <div className="font-bold text-white">{activeAuthor.name}</div>
+              <div className="mt-0.5 font-mono text-[11px] text-slate-300">
+                {formatLinkCount(summaryModel.linkCountById.get(activeAuthor.id) ?? 0, t)}
+              </div>
+            </>
+          )}
+        </div>
         <div className="absolute bottom-4 left-4 right-4 sm:right-auto max-w-md p-3 bg-slate-900/90 backdrop-blur rounded border border-slate-700 text-[11px] font-mono text-slate-300 pointer-events-none z-20 space-y-1">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-cyan-400 shrink-0" aria-hidden="true" />
@@ -311,7 +384,8 @@ export const AuthorNetworkGraph: React.FC<AuthorNetworkGraphProps> = React.memo(
         authors={authors}
         linkCountById={summaryModel.linkCountById}
         activeId={activeId}
-        onHighlight={setActiveId}
+        onHover={setHoveredId}
+        onFocusChange={setFocusedId}
         onSelect={onSelect}
       />
     </div>

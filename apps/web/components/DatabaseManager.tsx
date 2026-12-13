@@ -314,15 +314,22 @@ const DataBankSelector: React.FC = () => {
 
 const VaultToolbar: React.FC = () => {
     const { data, visibleData, searchTerm, setSearchTerm, t } = useVault();
+    const searchInputRef = useRef<HTMLInputElement>(null);
     const indexDisplay = visibleData.length < data.length
         ? `${visibleData.length} / ${data.length}`
         : String(data.length);
+
+    const handleClearSearch = () => {
+        searchInputRef.current?.focus();
+        setSearchTerm('');
+    };
 
     return (
         <div className="p-4 border-b border-slate-800 flex gap-4 items-center bg-slate-900/80 backdrop-blur-sm z-10">
             <div className="relative flex-1 group">
                 <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={14} />
                 <input
+                    ref={searchInputRef}
                     type="text"
                     aria-label={t('vault.searchPlaceholder')}
                     placeholder={t('vault.searchPlaceholder')}
@@ -333,7 +340,7 @@ const VaultToolbar: React.FC = () => {
                 {searchTerm && (
                     <button
                         type="button"
-                        onClick={() => setSearchTerm('')}
+                        onClick={handleClearSearch}
                         aria-label={t('vault.clearSearch')}
                         className="absolute right-0.5 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
                     >

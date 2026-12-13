@@ -295,8 +295,10 @@ describe('DatabaseManager (The Vault #381)', () => {
     const clearBtn = screen.getByRole('button', { name: vaultTexts.clearSearch });
     expect(clearBtn.className).toContain('min-h-11');
     expect(clearBtn.className).toContain('min-w-11');
+    clearBtn.focus();
     fireEvent.click(clearBtn);
     expect(searchInput).toHaveValue('');
+    expect(searchInput).toHaveFocus();
 
     // Switching to another bank resets visible batch back to 12
     fireEvent.click(screen.getByRole('tab', { name: new RegExp(vaultTexts.tabs.satires) }));

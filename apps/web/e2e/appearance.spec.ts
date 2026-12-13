@@ -91,33 +91,66 @@ test('Light appearance preserves dark-console and image-overlay foreground contr
 });
 
 test('Author Library category buttons never crush on mobile (#376) and live Dark-to-Light switch updates Sidebar and Archive colors (#189)', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./#/authors');
   await dismissOnboarding(page);
 
-  const categoryButtons = page.locator('#main-content button[aria-pressed]');
-  await expect(categoryButtons).toHaveCount(8); // 3 view toggles + 5 category buttons
-  const overflowMetrics = await categoryButtons.evaluateAll((buttons) =>
-    buttons
-      .filter((btn) => (btn.textContent ?? '').trim().length > 0)
-      .map((btn) => ({
-        text: (btn.textContent ?? '').trim(),
-        scrollWidth: btn.scrollWidth,
-        clientWidth: btn.clientWidth,
-        left: btn.getBoundingClientRect().left,
-        right: btn.getBoundingClientRect().right,
-      })),
-  );
-  expect(overflowMetrics.length).toBe(5);
-  for (let i = 0; i < overflowMetrics.length; i += 1) {
-    expect(
-      overflowMetrics[i].scrollWidth,
-      `Category button "${overflowMetrics[i].text}" overflowed`,
-    ).toBeLessThanOrEqual(overflowMetrics[i].clientWidth + 2);
-    if (i > 0) {
-      expect(overflowMetrics[i].left).toBeGreaterThanOrEqual(overflowMetrics[i - 1].right - 1);
+  const assertAuthorControls = async () => {
+    const categoryButtons = page.locator('#main-content button[aria-pressed]');
+    await expect(categoryButtons).toHaveCount(8); // 3 view toggles + 5 category buttons
+    const metrics = await categoryButtons.evaluateAll((buttons) =>
+      buttons.map((btn) => {
+        const rect = btn.getBoundingClientRect();
+        return {
+          text: (btn.textContent ?? '').trim(),
+          scrollWidth: btn.scrollWidth,
+          clientWidth: btn.clientWidth,
+          width: rect.width,
+          height: rect.height,
+          left: rect.left,
+          right: rect.right,
+        };
+      }),
+    );
+
+    const viewToggles = metrics.filter((m) => m.text.length === 0);
+    expect(viewToggles).toHaveLength(3);
+    for (const toggle of viewToggles) {
+      expect(toggle.width).toBeGreaterThanOrEqual(44);
+      expect(toggle.height).toBeGreaterThanOrEqual(44);
     }
-  }
+
+    const overflowMetrics = metrics.filter((m) => m.text.length > 0);
+    expect(overflowMetrics.length).toBe(5);
+    for (let i = 0; i < overflowMetrics.length; i += 1) {
+      expect(
+        overflowMetrics[i].scrollWidth,
+        `Category button "${overflowMetrics[i].text}" overflowed`,
+      ).toBeLessThanOrEqual(overflowMetrics[i].clientWidth + 2);
+      if (i > 0) {
+        expect(overflowMetrics[i].left).toBeGreaterThanOrEqual(overflowMetrics[i - 1].right - 1);
+      }
+    }
+  };
+
+  await assertAuthorControls();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertAuthorControls();
+
+  // Network view renders reduced-motion static layout + keyboard-accessible profile index with 0 WCAG 2.2 AA violations (#376)
+  const networkToggle = page.getByRole('button', { name: /Netzwerkansicht|Network View/i });
+  await networkToggle.click();
+  await expect(networkToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#main-content canvas[role="img"]')).toBeVisible();
+  await expect(page.locator('#main-content button[data-navigation-focus-key^="author-network:"]').first()).toBeVisible();
+  await waitForVisualReadiness(page);
+  const authorsAudit = await new AxeBuilder({ page })
+    .include('#main-content')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(authorsAudit.violations.map(({ id }) => id)).toEqual([]);
 
   // Switch live from Dark to Light on Desktop and verify Sidebar + Archive titles snap to Light ink immediately
   await page.setViewportSize({ width: 1440, height: 900 });

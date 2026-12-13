@@ -22,7 +22,6 @@ const sources = import.meta.glob('../../components/**/*.tsx', { query: '?raw', i
  * call anywhere fails the test and needs a decision: the value must never be shown as a fact.
  */
 const RANDOM_CALLS: Record<string, number> = {
-  AuthorLibrary: 4,
   // The sparks of the Generator's reactor: play that changes nothing in the result (#371).
   NoiseField: 5,
   // The scrambling characters of the Generator and the vault: decoration, shared by both (#349).

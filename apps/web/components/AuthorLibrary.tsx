@@ -1,5 +1,5 @@
 import React, {
-  useState, useMemo, createContext, useContext, useEffect, useRef, useCallback
+  useMemo, createContext, useContext, useEffect, useRef, useCallback
 } from 'react';
 import { Author } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -8,8 +8,10 @@ import {
   PageFrame, PageHeader, Card, Badge, EmptyState, Button
 } from './ui/Common';
 import { CollectionFooter } from './ui/CollectionFooter';
+import { useReducedMotion } from './ui/useReducedMotion';
+import { AuthorNetworkGraph } from './authors/AuthorNetworkGraph';
 import {
-  Feather, Search, Users, LayoutGrid, List, Rocket, GlobeLock, Landmark, Ghost, Hash, ArrowRight, Star, X, Network
+  Feather, Search, Users, LayoutGrid, List, Rocket, GlobeLock, Landmark, Ghost, Hash, ArrowRight, Star, X, Network, CheckCircle2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../store/hooks';
@@ -24,48 +26,85 @@ type CategoryKey = 'ALL' | 'COSMIC' | 'SYSTEM' | 'HISTORY' | 'ESOTERIC';
 
 // --- 0. Advanced UI Components ---
 
-// 3D Tilt Card Effect (Optimized)
-const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
-    const cardRef = useRef<HTMLDivElement>(null);
-    const { language } = useLanguage();
+const isAuthorSourceChecked = (author: Author): boolean =>
+    Boolean(author.checkedOn && author.sources && author.sources.length > 0);
+
+const AuthorVerificationBadge: React.FC<{ readonly author: Author }> = ({ author }) => {
     const { t } = useTranslation();
+    const checked = isAuthorSourceChecked(author);
+    return (
+        <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono font-semibold ${
+                checked
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+            }`}
+        >
+            {checked && <CheckCircle2 size={11} aria-hidden="true" className="shrink-0" />}
+            <span>{checked ? t('authors.detail.sourceCheckedBadge') : t('authors.detail.unreviewedBadge')}</span>
+        </span>
+    );
+};
+
+function useHolographicTilt(reducedMotion: boolean) {
+    const cardRef = useRef<HTMLDivElement>(null);
     const rafRef = useRef<number | null>(null);
 
+    const cancelPendingFrame = useCallback(() => {
+        if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!reducedMotion) return cancelPendingFrame;
+        cancelPendingFrame();
+        if (cardRef.current) {
+            cardRef.current.style.transform = '';
+            cardRef.current.style.removeProperty('--x');
+            cardRef.current.style.removeProperty('--y');
+        }
+        return cancelPendingFrame;
+    }, [reducedMotion, cancelPendingFrame]);
+
     const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-        if (!cardRef.current) return;
-        
-        // Capture event data immediately for use in rAF
-        const clientX = e.clientX;
-        const clientY = e.clientY;
-
-        if (rafRef.current) cancelAnimationFrame(rafRef.current);
-
+        if (reducedMotion || !cardRef.current) return;
+        const { clientX, clientY } = e;
+        cancelPendingFrame();
         rafRef.current = requestAnimationFrame(() => {
             if (!cardRef.current) return;
             const rect = cardRef.current.getBoundingClientRect();
             const x = clientX - rect.left;
             const y = clientY - rect.top;
-            
             cardRef.current.style.setProperty('--x', `${x}px`);
             cardRef.current.style.setProperty('--y', `${y}px`);
-            
-            // Reduced rotation for smoother feel and less layout thrashing
-            const rotateX = (y / rect.height - 0.5) * -5; 
+            const rotateX = (y / rect.height - 0.5) * -5;
             const rotateY = (x / rect.width - 0.5) * 5;
-            
             cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
         });
-    }, []);
+    }, [reducedMotion, cancelPendingFrame]);
 
     const handleMouseLeave = useCallback(() => {
-        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        if (reducedMotion) return;
+        cancelPendingFrame();
         rafRef.current = requestAnimationFrame(() => {
             if (!cardRef.current) return;
             cardRef.current.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
-            cardRef.current.style.setProperty('--x', `-100%`);
-            cardRef.current.style.setProperty('--y', `-100%`);
+            cardRef.current.style.setProperty('--x', '-100%');
+            cardRef.current.style.setProperty('--y', '-100%');
         });
-    }, []);
+    }, [reducedMotion, cancelPendingFrame]);
+
+    return { cardRef, handleMouseMove, handleMouseLeave };
+}
+
+// 3D Tilt Card Effect (Optimized, reduced-motion aware)
+const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React.memo(({ author, onClick }) => {
+    const { language } = useLanguage();
+    const { t } = useTranslation();
+    const reducedMotion = useReducedMotion();
+    const { cardRef, handleMouseMove, handleMouseLeave } = useHolographicTilt(reducedMotion);
 
     return (
         <div
@@ -73,8 +112,8 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
             data-navigation-anchor={author.id}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="group relative block h-auto min-h-[380px] md:h-[420px] w-full rounded-xl bg-slate-900 border border-slate-800 text-left cursor-pointer overflow-hidden transition-all duration-300 ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform"
-            style={{ transformStyle: 'preserve-3d' }}
+            className="group relative block h-auto min-h-[380px] md:h-[420px] w-full rounded-xl bg-slate-900 border border-slate-800 text-left cursor-pointer overflow-hidden transition-all duration-300 motion-reduce:transition-none ease-out shadow-lg hover:shadow-2xl hover:border-accent-cyan/50 select-none transform-gpu will-change-transform"
+            style={reducedMotion ? undefined : { transformStyle: 'preserve-3d' }}
         >
             <button
                 type="button"
@@ -85,29 +124,32 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                 <span className="sr-only">{t('authors.viewDossier')}: {author.name}</span>
             </button>
             {/* Holographic Sheen Layer */}
-            <div 
-                className="absolute inset-0 z-20 opacity-0 group-hover:opacity-10 pointer-events-none mix-blend-overlay transition-opacity duration-500"
-                style={{
-                    background: `radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.8) 0%, transparent 60%)`
-                }}
-            />
+            {!reducedMotion && (
+                <div 
+                    className="absolute inset-0 z-20 opacity-0 group-hover:opacity-10 pointer-events-none mix-blend-overlay transition-opacity duration-500"
+                    style={{
+                        background: `radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255,255,255,0.8) 0%, transparent 60%)`
+                    }}
+                />
+            )}
 
             {/* Background Image */}
             <div className="absolute inset-0 z-0">
-                <img src={author.imageUrl} alt="" className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity duration-700 grayscale group-hover:grayscale-0 scale-105" loading="lazy" />
+                <img src={author.imageUrl} alt="" className="w-full h-full object-cover opacity-20 group-hover:opacity-30 transition-opacity duration-700 motion-reduce:transition-none grayscale group-hover:grayscale-0 scale-105" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-950/0 via-slate-950/80 to-slate-950" />
             </div>
 
             {/* Content Layer */}
             <div className="pointer-events-none relative z-20 p-6 h-full flex flex-col transform translate-z-10">
-                <div className="flex justify-between items-start mb-4">
-                    <div className="w-16 h-16 rounded-full p-0.5 bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-600 shadow-xl overflow-hidden group-hover:border-accent-cyan transition-colors">
+                <div className="flex justify-between items-start gap-2 mb-4">
+                    <div className="w-16 h-16 shrink-0 rounded-full p-0.5 bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-600 shadow-xl overflow-hidden group-hover:border-accent-cyan transition-colors">
                         <img src={author.imageUrl} alt="" className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all" loading="lazy" />
                     </div>
-                    <div className="flex flex-col items-end gap-1">
-                        <div className="appearance-dark-island text-[9px] font-mono text-slate-400 border border-slate-800 px-1.5 rounded bg-slate-950 backdrop-blur">
+                    <div className="flex flex-col items-end gap-1.5 min-w-0">
+                        <div className="appearance-dark-island text-[9px] font-mono text-slate-300 border border-slate-800 px-1.5 py-0.5 rounded bg-slate-950 backdrop-blur">
                             ID: {author.id.toUpperCase()}
                         </div>
+                        <AuthorVerificationBadge author={author} />
                     </div>
                 </div>
 
@@ -134,161 +176,6 @@ const HolographicCard: React.FC<{ author: Author, onClick: () => void }> = React
                         ))}
                     </div>
                 </div>
-            </div>
-        </div>
-    );
-});
-
-// Network Graph Component
-const NetworkGraph: React.FC<{ authors: Author[], onSelect: (id: string) => void }> = React.memo(({ authors, onSelect }) => {
-    const { t } = useTranslation();
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [isVisible, setIsVisible] = useState(true);
-
-    // Pause physics simulation when off-screen
-    useEffect(() => {
-        const el = containerRef.current;
-        if (!el) return;
-        const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.1 });
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, []);
-
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        const container = containerRef.current;
-        if (!canvas || !container || !isVisible) return;
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        const width = container.clientWidth;
-        const height = container.clientHeight;
-        const dpr = window.devicePixelRatio || 1;
-        
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        ctx.scale(dpr, dpr);
-
-        const accent = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-cyan').trim() || 'cyan';
-
-        // Physics Simulation Data
-        const nodes = authors.map(a => ({
-            id: a.id,
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.5,
-            vy: (Math.random() - 0.5) * 0.5,
-            radius: 5,
-            color: accent,
-            data: a
-        }));
-
-        // Create Links based on shared focus areas
-        const links: { source: typeof nodes[0], target: typeof nodes[0], strength: number }[] = [];
-        for (let i = 0; i < nodes.length; i++) {
-            for (let j = i + 1; j < nodes.length; j++) {
-                const a1 = nodes[i].data;
-                const a2 = nodes[j].data;
-                const sharedTags = a1.focusAreas.filter(tag => a2.focusAreas.includes(tag));
-                if (sharedTags.length > 0) {
-                    links.push({ source: nodes[i], target: nodes[j], strength: sharedTags.length * 0.02 });
-                }
-            }
-        }
-
-        let animationFrame: number;
-
-        const render = () => {
-            ctx.clearRect(0, 0, width, height);
-            
-            // Draw Connections
-            ctx.lineWidth = 0.5;
-            links.forEach(link => {
-                const dx = link.target.x - link.source.x;
-                const dy = link.target.y - link.source.y;
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                
-                if (dist < 200) {
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(100, 116, 139, ${0.2 * (1 - dist/200)})`;
-                    ctx.moveTo(link.source.x, link.source.y);
-                    ctx.lineTo(link.target.x, link.target.y);
-                    ctx.stroke();
-                    
-                    // Attraction
-                    const fx = (dx / dist) * link.strength;
-                    const fy = (dy / dist) * link.strength;
-                    link.source.vx += fx; link.source.vy += fy;
-                    link.target.vx -= fx; link.target.vy -= fy;
-                }
-            });
-
-            // Update & Draw Nodes
-            nodes.forEach(node => {
-                // Physics
-                node.x += node.vx;
-                node.y += node.vy;
-                node.vx *= 0.95; // Friction
-                node.vy *= 0.95;
-
-                // Bounds
-                if (node.x < 20) { node.x = 20; node.vx *= -1; }
-                if (node.x > width - 20) { node.x = width - 20; node.vx *= -1; }
-                if (node.y < 20) { node.y = 20; node.vy *= -1; }
-                if (node.y > height - 20) { node.y = height - 20; node.vy *= -1; }
-
-                // Draw
-                ctx.beginPath();
-                ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-                ctx.fillStyle = node.color;
-                ctx.fill();
-                
-                // Glow
-                ctx.shadowColor = node.color;
-                ctx.shadowBlur = 10;
-                ctx.fill();
-                ctx.shadowBlur = 0;
-
-            });
-
-            animationFrame = requestAnimationFrame(render);
-        };
-
-        render();
-
-        const handleClick = (e: MouseEvent) => {
-            const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            const hit = nodes.find(n => {
-                const dx = n.x - x;
-                const dy = n.y - y;
-                return Math.sqrt(dx*dx + dy*dy) < 20; // Hit radius
-            });
-
-            if (hit) onSelect(hit.id);
-        };
-
-        canvas.addEventListener('click', handleClick);
-
-        return () => {
-            cancelAnimationFrame(animationFrame);
-            canvas.removeEventListener('click', handleClick);
-        };
-    }, [authors, onSelect, isVisible]);
-
-    return (
-        <div ref={containerRef} data-navigation-anchor="authors-network" className="w-full h-[350px] md:h-[600px] bg-slate-950 rounded-xl border border-slate-800 relative overflow-hidden shadow-inner group">
-            <div className="absolute inset-0 texture-weave opacity-20 pointer-events-none"></div>
-            <canvas ref={canvasRef} className="block w-full h-full cursor-crosshair relative z-10" role="img" aria-label={t('authors.graphLabel')} />
-            <div className="absolute bottom-4 left-4 p-3 bg-slate-900/80 backdrop-blur rounded border border-slate-700 text-[10px] font-mono text-slate-400 pointer-events-none z-20">
-                <div className="flex items-center gap-2 mb-1"><div className="w-2 h-2 rounded-full bg-cyan-500"></div> {t('authors.standardNode')}</div>
-                <div>{t('authors.graphLine')}</div>
             </div>
         </div>
     );
@@ -420,10 +307,10 @@ const LibraryHeader: React.FC = React.memo(() => {
             subtitle={t('authors.subtitle')}
             icon={Feather}
             actions={
-                <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
-                    <button type="button" onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} aria-pressed={viewMode === 'GRID'} className={`p-2 rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><LayoutGrid size={16} aria-hidden="true" /></button>
-                    <button type="button" onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} aria-pressed={viewMode === 'LIST'} className={`p-2 rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><List size={16} aria-hidden="true" /></button>
-                    <button type="button" onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} aria-pressed={viewMode === 'NETWORK'} className={`p-2 rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><Network size={16} aria-hidden="true" /></button>
+                <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800 gap-1">
+                    <button type="button" onClick={() => setViewMode('GRID')} aria-label={t('authors.viewGrid')} aria-pressed={viewMode === 'GRID'} className={`flex min-h-11 min-w-11 items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><LayoutGrid size={16} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setViewMode('LIST')} aria-label={t('authors.viewList')} aria-pressed={viewMode === 'LIST'} className={`flex min-h-11 min-w-11 items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'LIST' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><List size={16} aria-hidden="true" /></button>
+                    <button type="button" onClick={() => setViewMode('NETWORK')} aria-label={t('authors.viewNetwork')} aria-pressed={viewMode === 'NETWORK'} className={`flex min-h-11 min-w-11 items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${viewMode === 'NETWORK' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-300'}`}><Network size={16} aria-hidden="true" /></button>
                 </div>
             }
         >
@@ -437,9 +324,9 @@ const LibraryHeader: React.FC = React.memo(() => {
                         value={searchTerm}
                         data-navigation-focus-key="authors:search"
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
+                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-14 py-4 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner placeholder-slate-400"
                     />
-                    {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"><X size={14} aria-hidden="true" /></button>}
+                    {searchTerm && <button type="button" onClick={() => setSearchTerm('')} aria-label={t('authors.clearSearch')} className="absolute right-1.5 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center text-slate-400 hover:text-white rounded-full hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none"><X size={14} aria-hidden="true" /></button>}
                 </div>
                 
                 <div className="flex gap-2 overflow-x-auto pb-2 pr-2 md:pr-0 scrollbar-hide">
@@ -506,7 +393,7 @@ const LibraryContent: React.FC = () => {
             )}
 
             {viewMode === 'NETWORK' ? (
-                <NetworkGraph authors={filteredAuthors} onSelect={onNavigateToDetail} />
+                <AuthorNetworkGraph authors={filteredAuthors} onSelect={onNavigateToDetail} />
             ) : (
                 <div className={viewMode === 'GRID' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' : 'space-y-3'}>
                     {displayAuthors.map(author => (
@@ -526,9 +413,13 @@ const LibraryContent: React.FC = () => {
                                     >
                                         <span className="sr-only">{t('authors.viewDossier')}: {author.name}</span>
                                     </button>
-                                    <div className="pointer-events-none relative z-20 flex min-w-0 items-center gap-4">
+                                    <div className="pointer-events-none relative z-20 flex w-full min-w-0 items-start gap-4 sm:items-center">
                                         <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
-                                        <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono">{author.lifespan} • {author.nationality}</div></div>
+                                        <div className="flex-1 min-w-0 space-y-1">
+                                            <h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors leading-snug break-words">{author.name}</h3>
+                                            <div className="text-[10px] text-slate-400 font-mono leading-snug">{author.lifespan} • {author.nationality}</div>
+                                            <div className="pt-0.5"><AuthorVerificationBadge author={author} /></div>
+                                        </div>
                                     </div>
                                 </div>
                             )
@@ -554,7 +445,7 @@ const SemanticIndex: React.FC = React.memo(() => {
     return (
         <div className="mt-8 pt-8 border-t border-slate-800 animate-fade-in">
             <div className="flex items-center gap-3 mb-6"><Hash size={16} className="text-accent-cyan" /><h3 className="text-sm font-bold text-white uppercase tracking-widest">{t('authors.semantic')}</h3><div className="h-px flex-1 bg-gradient-to-r from-slate-800 to-transparent"></div></div>
-            <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} onClick={() => handleTagClick(area)} className="px-3 py-1.5 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-400 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5">{area}</button>)}</div></Card>
+            <Card className="p-6 bg-slate-950/30 border-slate-800/50"><div className="flex flex-wrap gap-2 max-h-[300px] overflow-y-auto custom-scrollbar">{allFocusAreas.map(area => <button key={area} type="button" onClick={() => handleTagClick(area)} className="min-h-11 min-w-11 px-3 py-2 rounded-md text-[10px] font-mono border border-slate-800 bg-slate-900/50 text-slate-400 hover:text-accent-cyan hover:border-accent-cyan/30 transition-all hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan">{area}</button>)}</div></Card>
         </div>
     );
 });

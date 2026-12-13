@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { configureStore } from '@reduxjs/toolkit';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
@@ -163,6 +164,99 @@ describe('CollectionFooter continuous browsing (#472)', () => {
     const backToTop = screen.getByRole('button', { name: 'Back to top' });
     fireEvent.click(backToTop);
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(main).toHaveFocus();
+  });
+
+  it('supports a custom scrollContainerRef for nested collection panes (The Vault #472)', async () => {
+    await i18n.changeLanguage('en');
+    let now = 4000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const pane = document.createElement('div');
+    pane.tabIndex = -1;
+    let scrollTopValue = 0;
+    Object.defineProperty(pane, 'scrollTop', {
+      configurable: true,
+      get: () => scrollTopValue,
+      set: (val: number) => { scrollTopValue = val; },
+    });
+    Object.defineProperty(pane, 'clientHeight', { configurable: true, value: 400 });
+    Object.defineProperty(pane, 'scrollHeight', { configurable: true, value: 1400 });
+    const scrollToSpy = vi.fn((options?: ScrollToOptions) => {
+      scrollTopValue = options?.top ?? 0;
+    });
+    Object.defineProperty(pane, 'scrollTo', { configurable: true, value: scrollToSpy });
+    document.body.appendChild(pane);
+
+    const paneRef = createRef<HTMLDivElement>();
+    (paneRef as { current: HTMLDivElement | null }).current = pane;
+    const onLoadMore = vi.fn();
+
+    render(
+      <Provider store={makeStore(true)}>
+        <CollectionFooter
+          loadedCount={24}
+          totalCount={36}
+          hasMore={true}
+          loadMoreLabel="Load More Records"
+          onLoadMore={onLoadMore}
+          scrollContainerRef={paneRef}
+        />
+      </Provider>,
+      { container: pane },
+    );
+
+    fireEvent.wheel(pane, { deltaY: 120 });
+    now += 16;
+    scrollTopValue = 950;
+    fireEvent.scroll(pane);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(pane).toHaveFocus();
+  });
+
+  it('falls back to #route-scroll-container when a custom scrollContainerRef does not overflow', async () => {
+    await i18n.changeLanguage('en');
+    let now = 5000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { main, container: routeContainer, scrollToSpy: routeScrollTo, setScrollTop } = setupScrollShell();
+
+    const nonScrollingPane = document.createElement('div');
+    nonScrollingPane.tabIndex = -1;
+    Object.defineProperty(nonScrollingPane, 'clientHeight', { configurable: true, value: 900 });
+    Object.defineProperty(nonScrollingPane, 'scrollHeight', { configurable: true, value: 900 });
+    const paneScrollTo = vi.fn();
+    Object.defineProperty(nonScrollingPane, 'scrollTo', { configurable: true, value: paneScrollTo });
+    routeContainer.appendChild(nonScrollingPane);
+
+    const paneRef = createRef<HTMLDivElement>();
+    (paneRef as { current: HTMLDivElement | null }).current = nonScrollingPane;
+    const onLoadMore = vi.fn();
+
+    render(
+      <Provider store={makeStore(true)}>
+        <CollectionFooter
+          loadedCount={24}
+          totalCount={36}
+          hasMore={true}
+          loadMoreLabel="Load More Records"
+          onLoadMore={onLoadMore}
+          scrollContainerRef={paneRef}
+        />
+      </Provider>,
+      { container: nonScrollingPane },
+    );
+
+    fireEvent.wheel(routeContainer, { deltaY: 120 });
+    now += 16;
+    setScrollTop(1150);
+    fireEvent.scroll(routeContainer);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(routeScrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(paneScrollTo).not.toHaveBeenCalled();
     expect(main).toHaveFocus();
   });
 });

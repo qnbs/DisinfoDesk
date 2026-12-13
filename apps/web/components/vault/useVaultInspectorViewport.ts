@@ -1,5 +1,10 @@
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { isVaultOverlayViewport, VAULT_OVERLAY_MEDIA_QUERY } from '../../utils/vaultRecords';
+import {
+  isVaultOverlayViewport,
+  isVaultSplitScrollViewport,
+  VAULT_OVERLAY_MEDIA_QUERY,
+  VAULT_SPLIT_SCROLL_MEDIA_QUERY,
+} from '../../utils/vaultRecords';
 
 const INSPECTOR_SELECTOR = '[data-vault-inspector]';
 const EDITOR_SELECTOR = '[data-vault-inspector-editor]';
@@ -33,4 +38,14 @@ export function useVaultInspectorViewport(): boolean {
   }, [overlay]);
 
   return overlay;
+}
+
+export function useVaultSplitScrollViewport(): boolean {
+  const subscribe = useCallback((notify: () => void) => {
+    if (typeof window.matchMedia !== 'function') return () => undefined;
+    const media = window.matchMedia(VAULT_SPLIT_SCROLL_MEDIA_QUERY);
+    media.addEventListener('change', notify);
+    return () => media.removeEventListener('change', notify);
+  }, []);
+  return useSyncExternalStore(subscribe, isVaultSplitScrollViewport, () => false);
 }

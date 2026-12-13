@@ -10,6 +10,8 @@
   "emptyDesc": "Keine gespeicherten Datensätze in diesem Bereich.",
   "loading": "Lokaler Index wird geladen...",
   "searchPlaceholder": "Suche nach ID / Titel...",
+  "clearSearch": "Suche löschen",
+  "loadMore": "Mehr Datensätze laden",
   "indexCount": "INDEX",
   "untitled": "Unbenannter Datensatz",
   "selectRecord": "Datensatz auswählen",

@@ -11,6 +11,7 @@ export type VaultStoreName = 'analyses' | 'media_analyses' | 'chats' | 'satires'
 
 export const VAULT_BANK_IDS: readonly VaultTab[] = ['ANALYSES', 'MEDIA', 'CHATS', 'SATIRES'];
 export const VAULT_OVERLAY_MEDIA_QUERY = '(width < 80rem)';
+export const VAULT_SPLIT_SCROLL_MEDIA_QUERY = '(min-width: 48rem)';
 
 export const VAULT_STORE_MAP: Record<VaultTab, VaultStoreName> = {
   ANALYSES: 'analyses',
@@ -46,6 +47,12 @@ export const isVaultOverlayViewport = (): boolean => {
   if (typeof window === 'undefined') return false;
   if (typeof window.matchMedia !== 'function') return false;
   return window.matchMedia(VAULT_OVERLAY_MEDIA_QUERY).matches;
+};
+
+export const isVaultSplitScrollViewport = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia(VAULT_SPLIT_SCROLL_MEDIA_QUERY).matches;
 };
 
 export const getVaultRecordSummary = (

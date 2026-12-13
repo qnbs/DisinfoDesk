@@ -5,12 +5,14 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { DatabaseManager } from '@/components/DatabaseManager';
-import { VAULT_OVERLAY_MEDIA_QUERY } from '@/utils/vaultRecords';
+import { VAULT_OVERLAY_MEDIA_QUERY, VAULT_SPLIT_SCROLL_MEDIA_QUERY } from '@/utils/vaultRecords';
 import { ToastProvider } from '@/contexts/ToastContext';
 import settingsReducer from '@/store/slices/settingsSlice';
 import uiReducer from '@/store/slices/uiSlice';
 import enVault from '@/locales/en/vault.json';
 import deVault from '@/locales/de/vault.json';
+import enList from '@/locales/en/list.json';
+import deList from '@/locales/de/list.json';
 import enSatire from '@/locales/en/satire.json';
 import { dbService } from '@/services/dbService';
 
@@ -239,6 +241,181 @@ describe('DatabaseManager (The Vault #381)', () => {
       cleanup();
       Object.assign(dialogPrototype, originalDialogMethods);
       window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it.each([
+    ['de', deVault, deList],
+    ['en', enVault, enList],
+  ] as const)('batches >12 Vault records incrementally via CollectionFooter, reports rendered/total index, and resets on search/tab change (%s) (#472)', async (language, vaultTexts, listTexts) => {
+    const manyAnalyses = Array.from({ length: 15 }, (_, idx) => ({
+      ...ANALYSIS_RECORD,
+      id: `analysis-batch-${String(idx + 1).padStart(2, '0')}`,
+      title: `Batch Vault Analysis ${String(idx + 1).padStart(2, '0')}`,
+      timestamp: 1_765_000_000_000 + idx * 1000,
+    }));
+    const manySatires = Array.from({ length: 14 }, (_, idx) => ({
+      ...SATIRE_RECORD,
+      id: `satire-batch-${String(idx + 1).padStart(2, '0')}`,
+      title: `Batch Vault Satire ${String(idx + 1).padStart(2, '0')}`,
+      timestamp: 1_765_000_000_000 + idx * 1000,
+    }));
+    vi.mocked(dbService.getStorageStats).mockResolvedValue({
+      usageBytes: 16384,
+      recordCounts: { analyses: 15, media_analyses: 0, chats: 0, satires: 14, app_state: 0, blob_storage: 0 },
+      totalRecords: 29,
+      encrypted: true,
+      compressionRatio: 1,
+    });
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) => {
+      if (storeName === 'analyses') return manyAnalyses;
+      if (storeName === 'satires') return manySatires;
+      return [];
+    });
+
+    await renderVault(language);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 15');
+    });
+    expect(screen.getAllByRole('button', { name: /^Batch Vault Analysis/ })).toHaveLength(12);
+
+    // Load More appends remaining records and shows Back to top
+    fireEvent.click(screen.getByRole('button', { name: vaultTexts.loadMore }));
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: /^Batch Vault Analysis/ })).toHaveLength(15);
+    });
+    expect(screen.getByTestId('vault-index-count')).toHaveTextContent('15');
+    expect(screen.getByRole('button', { name: listTexts.continuous.backToTop })).toBeInTheDocument();
+
+    // Filtering resets batch and exposes 44px clear-search control
+    const searchInput = screen.getByLabelText(vaultTexts.searchPlaceholder);
+    fireEvent.change(searchInput, { target: { value: 'Batch Vault Analysis' } });
+    expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 15');
+    const clearBtn = screen.getByRole('button', { name: vaultTexts.clearSearch });
+    expect(clearBtn.className).toContain('min-h-11');
+    expect(clearBtn.className).toContain('min-w-11');
+    clearBtn.focus();
+    fireEvent.click(clearBtn);
+    expect(searchInput).toHaveValue('');
+    expect(searchInput).toHaveFocus();
+
+    // Switching to another bank resets visible batch back to 12
+    fireEvent.click(screen.getByRole('tab', { name: new RegExp(vaultTexts.tabs.satires) }));
+    await waitFor(() => {
+      expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 14');
+    });
+    expect(screen.getAllByRole('button', { name: /^Batch Vault Satire/ })).toHaveLength(12);
+  });
+
+  it('targets #route-scroll-container on mobile (< md) and the inner Vault pane on desktop (>= md) for auto-load and Back to top (#472)', async () => {
+    const manyAnalyses = Array.from({ length: 16 }, (_, idx) => ({
+      ...ANALYSIS_RECORD,
+      id: `analysis-scroll-${String(idx + 1).padStart(2, '0')}`,
+      title: `Scroll Vault Analysis ${String(idx + 1).padStart(2, '0')}`,
+      timestamp: 1_765_000_000_000 + idx * 1000,
+    }));
+    vi.mocked(dbService.getStorageStats).mockResolvedValue({
+      usageBytes: 16384,
+      recordCounts: { analyses: 16, media_analyses: 0, chats: 0, satires: 0, app_state: 0, blob_storage: 0 },
+      totalRecords: 16,
+      encrypted: true,
+      compressionRatio: 1,
+    });
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? manyAnalyses : [],
+    );
+
+    let now = 6000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const originalMatchMedia = window.matchMedia;
+    let isDesktop = false;
+    const changeListeners = new Set<() => void>();
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      get matches() { return query === VAULT_SPLIT_SCROLL_MEDIA_QUERY && isDesktop; },
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn((_event: string, callback: EventListenerOrEventListenerObject) => {
+        if (typeof callback === 'function') changeListeners.add(() => callback(new Event('change')));
+      }),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.tabIndex = -1;
+    const routeContainer = document.createElement('div');
+    routeContainer.id = 'route-scroll-container';
+    let routeScrollTop = 0;
+    Object.defineProperty(routeContainer, 'scrollTop', {
+      configurable: true,
+      get: () => routeScrollTop,
+      set: (val: number) => { routeScrollTop = val; },
+    });
+    Object.defineProperty(routeContainer, 'clientHeight', { configurable: true, value: 600 });
+    Object.defineProperty(routeContainer, 'scrollHeight', { configurable: true, value: 1800 });
+    const routeScrollTo = vi.fn((options?: ScrollToOptions) => { routeScrollTop = options?.top ?? 0; });
+    Object.defineProperty(routeContainer, 'scrollTo', { configurable: true, value: routeScrollTo });
+    main.appendChild(routeContainer);
+    document.body.appendChild(main);
+
+    try {
+      await i18n.changeLanguage('en');
+      const store = configureStore({ reducer: { ui: uiReducer, settings: settingsReducer } });
+      render(
+        <Provider store={store}>
+          <MemoryRouter>
+            <ToastProvider>
+              <DatabaseManager />
+            </ToastProvider>
+          </MemoryRouter>
+        </Provider>,
+        { container: routeContainer },
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 16');
+      });
+
+      const innerPane = screen.getByTestId('vault-scroll-container');
+      expect(innerPane).not.toHaveAttribute('tabindex');
+      const innerScrollTo = vi.fn();
+      Object.defineProperty(innerPane, 'scrollTo', { configurable: true, value: innerScrollTo });
+
+      // Mobile (< md): scrolling #route-scroll-container auto-advances and Back to top scrolls routeContainer
+      fireEvent.wheel(routeContainer, { deltaY: 120 });
+      now += 16;
+      routeScrollTop = 1150;
+      fireEvent.scroll(routeContainer);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('vault-index-count')).toHaveTextContent('16');
+      });
+      fireEvent.click(screen.getByRole('button', { name: enList.continuous.backToTop }));
+      expect(routeScrollTo).toHaveBeenCalledTimes(1);
+      expect(innerScrollTo).not.toHaveBeenCalled();
+
+      // Switch to desktop (>= md): inner pane becomes focusable split scroll target
+      Object.defineProperty(innerPane, 'clientHeight', { configurable: true, value: 400 });
+      Object.defineProperty(innerPane, 'scrollHeight', { configurable: true, value: 1400 });
+      act(() => {
+        isDesktop = true;
+        changeListeners.forEach((notify) => notify());
+      });
+      await waitFor(() => {
+        expect(innerPane).toHaveAttribute('tabindex', '-1');
+      });
+      fireEvent.click(screen.getByRole('button', { name: enList.continuous.backToTop }));
+      expect(innerScrollTo).toHaveBeenCalledTimes(1);
+      expect(innerPane).toHaveFocus();
+    } finally {
+      cleanup();
+      document.body.innerHTML = '';
+      window.matchMedia = originalMatchMedia;
+      vi.restoreAllMocks();
     }
   });
 });

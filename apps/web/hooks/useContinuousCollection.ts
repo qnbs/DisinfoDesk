@@ -32,6 +32,7 @@ export interface ContinuousCollectionOptions {
   readonly hasMore: boolean;
   readonly loadedCount: number;
   readonly onLoadMore: () => void;
+  readonly scrollContainerRef?: React.RefObject<HTMLElement | null>;
 }
 
 interface AutoAdvanceContext {
@@ -176,22 +177,45 @@ function createAdvanceController(
   return { tryAdvance, cancelRetry };
 }
 
-function scrollCollectionToTop(reducedMotion: boolean): void {
-  const container = document.getElementById(SCROLL_CONTAINER_ID);
+function isOverflowing(element: HTMLElement): boolean {
+  return element.scrollHeight > element.clientHeight + 1;
+}
+
+function resolveScrollContainer(
+  scrollContainerRef?: React.RefObject<HTMLElement | null>,
+): { container: HTMLElement | null; isCustom: boolean } {
+  const custom = scrollContainerRef?.current ?? null;
+  const routeContainer = document.getElementById(SCROLL_CONTAINER_ID);
+  if (custom && (isOverflowing(custom) || !routeContainer || !isOverflowing(routeContainer))) {
+    return { container: custom, isCustom: true };
+  }
+  return { container: routeContainer, isCustom: false };
+}
+
+function scrollCollectionToTop(
+  reducedMotion: boolean,
+  scrollContainerRef?: React.RefObject<HTMLElement | null>,
+): void {
+  const { container, isCustom } = resolveScrollContainer(scrollContainerRef);
   container?.scrollTo?.({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  document.getElementById(MAIN_CONTENT_ID)?.focus({ preventScroll: true });
+  const focusTarget = isCustom && container?.hasAttribute('tabindex')
+    ? container
+    : document.getElementById(MAIN_CONTENT_ID);
+  focusTarget?.focus({ preventScroll: true });
 }
 
 /**
  * Automatically advances local collection batches while the user actively scrolls
- * `#route-scroll-container` via wheel, touch, scrollbar drag, or scroll keys, while
- * keeping keyboard tabbing and explicit Load More fallbacks stable (#472).
+ * `#route-scroll-container` (or an explicit `scrollContainerRef`) via wheel, touch,
+ * scrollbar drag, or scroll keys, while keeping keyboard tabbing and explicit Load More
+ * fallbacks stable (#472).
  */
 export function useContinuousCollection({
   enabled,
   hasMore,
   loadedCount,
   onLoadMore,
+  scrollContainerRef,
 }: ContinuousCollectionOptions) {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const onLoadMoreRef = useRef(onLoadMore);
@@ -204,7 +228,7 @@ export function useContinuousCollection({
   }, [onLoadMore]);
 
   useEffect(() => {
-    const container = enabled && hasMore ? document.getElementById(SCROLL_CONTAINER_ID) : null;
+    const container = enabled && hasMore ? resolveScrollContainer(scrollContainerRef).container : null;
     const sentinel = sentinelRef.current;
     if (!container || !sentinel) return undefined;
 
@@ -224,13 +248,13 @@ export function useContinuousCollection({
       onTryAdvance: tryAdvance,
       onCancelRetry: cancelRetry,
     });
-  }, [enabled, hasMore, loadedCount]);
+  }, [enabled, hasMore, loadedCount, scrollContainerRef]);
 
   const scrollToTop = useCallback((reducedMotion: boolean) => {
     pointerDraggingRef.current = false;
     lastIntentAtRef.current = Number.NEGATIVE_INFINITY;
-    scrollCollectionToTop(reducedMotion);
-  }, []);
+    scrollCollectionToTop(reducedMotion, scrollContainerRef);
+  }, [scrollContainerRef]);
 
   return { sentinelRef, scrollToTop };
 }

@@ -173,7 +173,8 @@ function checkRustToolchainParity(rustToolchain, canonical, workflows) {
   }
   const expectedLine = `toolchain: ${channel}`;
   for (const [file, text] of workflows) {
-    if (!text.includes(expectedLine)) {
+    const pinned = [...text.matchAll(/^[ \t]+toolchain:[ \t]*(\S+)[ \t]*(?:#.*)?$/gm)].map(([, v]) => v);
+    if (pinned.length === 0 || pinned.some((value) => value !== channel)) {
       errors.push(`${file} does not pin Rust "${expectedLine}" (rust-toolchain.toml=${channel})`);
     }
   }

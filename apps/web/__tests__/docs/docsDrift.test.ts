@@ -97,7 +97,17 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
       expect(commentErrors.some((e: string) => e.includes('Missing or disabled Lighthouse assertion for timing "first-contentful-paint"'))).toBe(true);
       expect(commentErrors.some((e: string) => e.includes('.github/PULL_REQUEST_TEMPLATE.md missing required section "## Review Disposition"'))).toBe(true);
       expect(commentErrors.some((e: string) => e.includes('.github/workflows/tauri.yml does not pin Rust "toolchain: 1.99.9"'))).toBe(true);
+      expect(commentErrors.some((e: string) => e.includes('.github/workflows/tauri-smoke.yml does not pin Rust "toolchain: 1.99.9"'))).toBe(true);
       expect(commentErrors.some((e: string) => e.includes('docs/CANONICAL_FACTS.md missing rust-toolchain.toml channel (1.99.9)'))).toBe(true);
+
+      // A stale comment mentioning the expected toolchain must not mask a drifted active input.
+      const smokePath = join(scratch, '.github/workflows/tauri-smoke.yml');
+      writeFileSync(
+        smokePath,
+        `${readFileSync(smokePath, 'utf8')}\n# toolchain: 1.99.9\n`,
+      );
+      const commentMaskErrors = collectDocsDrift(scratch);
+      expect(commentMaskErrors.some((e: string) => e.includes('.github/workflows/tauri-smoke.yml does not pin Rust "toolchain: 1.99.9"'))).toBe(true);
 
       writeFileSync(
         templatePath,

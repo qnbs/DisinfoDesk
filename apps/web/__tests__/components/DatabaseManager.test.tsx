@@ -285,7 +285,7 @@ describe('DatabaseManager (The Vault #381)', () => {
     await waitFor(() => {
       expect(screen.getAllByRole('button', { name: /^Batch Vault Analysis/ })).toHaveLength(15);
     });
-    expect(screen.getByTestId('vault-index-count')).toHaveTextContent('15');
+    expect(screen.getByTestId('vault-index-count')).toHaveTextContent(/^15$/);
     expect(screen.getByRole('button', { name: listTexts.continuous.backToTop })).toBeInTheDocument();
 
     // Filtering resets batch and exposes 44px clear-search control
@@ -379,6 +379,10 @@ describe('DatabaseManager (The Vault #381)', () => {
       await waitFor(() => {
         expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 16');
       });
+      // Flush CollectionFooter's passive scroll-listener effect before dispatching wheel/scroll events
+      await act(async () => {
+        await Promise.resolve();
+      });
 
       const innerPane = screen.getByTestId('vault-scroll-container');
       expect(innerPane).not.toHaveAttribute('tabindex');
@@ -392,7 +396,7 @@ describe('DatabaseManager (The Vault #381)', () => {
       fireEvent.scroll(routeContainer);
 
       await waitFor(() => {
-        expect(screen.getByTestId('vault-index-count')).toHaveTextContent('16');
+        expect(screen.getByTestId('vault-index-count')).toHaveTextContent(/^16$/);
       });
       fireEvent.click(screen.getByRole('button', { name: enList.continuous.backToTop }));
       expect(routeScrollTo).toHaveBeenCalledTimes(1);

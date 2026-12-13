@@ -10,6 +10,8 @@
   "emptyDesc": "No saved records in this bank.",
   "loading": "Loading local index...",
   "searchPlaceholder": "Search ID / Title...",
+  "clearSearch": "Clear search",
+  "loadMore": "Load More Records",
   "indexCount": "INDEX",
   "untitled": "Untitled record",
   "selectRecord": "Select record",

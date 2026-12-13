@@ -6,6 +6,7 @@ import { dbService, StorageStats } from '../services/dbService';
 import {
   Card, Button, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
+import { CollectionFooter } from './ui/CollectionFooter';
 import {
   Database, Trash2, Edit3, Save, Search, Server, FileText, MessageSquare, Skull, Lock, Download, ShieldCheck, Terminal, HardDrive, Film, Eye, X, Scan
 } from 'lucide-react';
@@ -25,6 +26,24 @@ import { useVaultInspectorViewport } from './vault/useVaultInspectorViewport';
 import { useVaultRouteCommands } from '../hooks/useWorkspaceRouteCommands';
 
 type SaveNotice = { recordId: string; message: string };
+
+const VAULT_BATCH_SIZE = 12;
+
+function useVaultBatch(filteredData: DatabaseRecord[]) {
+    const [visibleCount, setVisibleCount] = useState(VAULT_BATCH_SIZE);
+    const visibleData = useMemo(
+        () => filteredData.slice(0, visibleCount),
+        [filteredData, visibleCount],
+    );
+    const hasMore = visibleCount < filteredData.length;
+    const loadMore = useCallback(() => {
+        setVisibleCount((prev) => prev + VAULT_BATCH_SIZE);
+    }, []);
+    const resetBatch = useCallback(() => {
+        setVisibleCount(VAULT_BATCH_SIZE);
+    }, []);
+    return { visibleData, hasMore, loadMore, resetBatch };
+}
 
 // --- 1. LOGIC HOOK ---
 
@@ -74,15 +93,6 @@ const useVaultLogic = () => {
             void refreshData();
         });
     }, [refreshData]);
-
-    const handleTabChange = (tab: Tab) => {
-        setActiveTab(tab);
-        setSelectedId(null);
-        setSelectedIds(new Set());
-        setSearchTerm('');
-        setEditMode(false);
-        setSaveNotice(null);
-    };
 
     const closeInspector = useCallback(() => {
         restoreFocusAfterCloseRef.current = isOverlayViewport && Boolean(lastTriggerRef.current?.isConnected);
@@ -166,6 +176,23 @@ const useVaultLogic = () => {
         );
     }, [data, searchTerm]);
 
+    const { visibleData, hasMore, loadMore, resetBatch } = useVaultBatch(filteredData);
+
+    const handleSearchChange = useCallback((term: string) => {
+        setSearchTerm(term);
+        resetBatch();
+    }, [resetBatch]);
+
+    const handleTabChange = (tab: Tab) => {
+        setActiveTab(tab);
+        setSelectedId(null);
+        setSelectedIds(new Set());
+        setSearchTerm('');
+        resetBatch();
+        setEditMode(false);
+        setSaveNotice(null);
+    };
+
     const selectedRecord = useMemo(() => data.find(d => d.id === selectedId), [data, selectedId]);
     const selectedCount = selectedIds.size;
 
@@ -177,10 +204,10 @@ const useVaultLogic = () => {
 
     return {
         t, activeTab, handleTabChange, closeInspector, refreshData,
-        stats, loading, data: filteredData,
+        stats, loading, data: filteredData, visibleData, hasMore, loadMore,
         selectedId, selectedRecord, selectedIds, selectedCount,
         handleSelect, handleBatchDelete, handleSaveEdit, handleExport, saveNotice,
-        searchTerm, setSearchTerm,
+        searchTerm, setSearchTerm: handleSearchChange,
         inspectorMode, setInspectorMode,
         editMode, setEditMode, editedContent, setEditedContent,
         isOverlayViewport,
@@ -285,9 +312,50 @@ const DataBankSelector: React.FC = () => {
     );
 };
 
+const VaultToolbar: React.FC = () => {
+    const { data, visibleData, searchTerm, setSearchTerm, t } = useVault();
+    const indexDisplay = visibleData.length < data.length
+        ? `${visibleData.length} / ${data.length}`
+        : String(data.length);
+
+    return (
+        <div className="p-4 border-b border-slate-800 flex gap-4 items-center bg-slate-900/80 backdrop-blur-sm z-10">
+            <div className="relative flex-1 group">
+                <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={14} />
+                <input
+                    type="text"
+                    aria-label={t('vault.searchPlaceholder')}
+                    placeholder={t('vault.searchPlaceholder')}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full min-h-11 bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-12 py-2 text-xs text-white font-mono focus:border-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none transition-all placeholder-slate-400"
+                />
+                {searchTerm && (
+                    <button
+                        type="button"
+                        onClick={() => setSearchTerm('')}
+                        aria-label={t('vault.clearSearch')}
+                        className="absolute right-0.5 top-1/2 -translate-y-1/2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+                    >
+                        <X size={14} aria-hidden="true" />
+                    </button>
+                )}
+            </div>
+            <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400 shrink-0">
+                <span className="hidden md:inline">{t('vault.indexCount')}:</span>
+                <span className="text-white" data-testid="vault-index-count">{indexDisplay}</span>
+            </div>
+        </div>
+    );
+};
+
 // Center: Holo Grid
 const HoloGrid: React.FC = () => {
-    const { activeTab, data, loading, selectedId, handleSelect, searchTerm, setSearchTerm, selectedIds, t } = useVault();
+    const {
+        activeTab, data, visibleData, hasMore, loadMore,
+        loading, selectedId, handleSelect, selectedIds, t,
+    } = useVault();
+    const gridScrollRef = useRef<HTMLDivElement>(null);
     const bankKey = activeTab.toLowerCase();
 
     return (
@@ -305,44 +373,43 @@ const HoloGrid: React.FC = () => {
             ) : (
             <>
             <div aria-hidden="true" className="absolute inset-0 texture-weave opacity-10 pointer-events-none"></div>
-            
-            {/* Toolbar */}
-            <div className="p-4 border-b border-slate-800 flex gap-4 items-center bg-slate-900/80 backdrop-blur-sm z-10">
-                <div className="relative flex-1 group">
-                    <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-accent-cyan transition-colors" size={14} />
-                    <input 
-                        type="text" 
-                        aria-label={t('vault.searchPlaceholder')}
-                        placeholder={t('vault.searchPlaceholder')}
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-lg pl-9 pr-4 py-2 text-xs text-white font-mono focus:border-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan outline-none transition-all placeholder-slate-400"
-                    />
-                </div>
-                <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
-                    <span className="hidden md:inline">{t('vault.indexCount')}:</span>
-                    <span className="text-white">{data.length}</span>
-                </div>
-            </div>
+
+            <VaultToolbar />
 
             {/* Grid Area */}
-            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar z-0">
+            <div
+                ref={gridScrollRef}
+                tabIndex={-1}
+                data-testid="vault-scroll-container"
+                className="flex-1 overflow-y-auto p-4 custom-scrollbar z-0 focus-visible:outline-none"
+            >
                 {data.length === 0 ? (
                     <EmptyState title={t('vault.empty')} description={t('vault.emptyDesc')} icon={HardDrive} />
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-3">
-                        {data.map((item, idx) => (
-                            <VaultRecordCard
-                                key={item.id}
-                                item={item}
-                                idx={idx}
-                                isSelected={selectedId === item.id}
-                                isChecked={selectedIds.has(item.id)}
-                                onSelect={(id, trigger) => handleSelect(id, false, trigger)}
-                                onToggle={(id) => handleSelect(id, true)}
-                            />
-                        ))}
-                    </div>
+                    <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-3">
+                            {visibleData.map((item, idx) => (
+                                <VaultRecordCard
+                                    key={item.id}
+                                    item={item}
+                                    idx={idx}
+                                    isSelected={selectedId === item.id}
+                                    isChecked={selectedIds.has(item.id)}
+                                    onSelect={(id, trigger) => handleSelect(id, false, trigger)}
+                                    onToggle={(id) => handleSelect(id, true)}
+                                />
+                            ))}
+                        </div>
+                        <CollectionFooter
+                            loadedCount={visibleData.length}
+                            totalCount={data.length}
+                            hasMore={hasMore}
+                            loadMoreLabel={t('vault.loadMore')}
+                            onLoadMore={loadMore}
+                            initialBatchSize={VAULT_BATCH_SIZE}
+                            scrollContainerRef={gridScrollRef}
+                        />
+                    </>
                 )}
             </div>
             </>

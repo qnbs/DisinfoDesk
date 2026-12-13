@@ -12,6 +12,7 @@ export interface CollectionFooterProps {
   readonly loadMoreLabel: string;
   readonly onLoadMore: () => void;
   readonly initialBatchSize?: number;
+  readonly scrollContainerRef?: React.RefObject<HTMLElement | null>;
 }
 
 /**
@@ -26,6 +27,7 @@ export const CollectionFooter: React.FC<CollectionFooterProps> = ({
   loadMoreLabel,
   onLoadMore,
   initialBatchSize = 12,
+  scrollContainerRef,
 }) => {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
@@ -34,6 +36,7 @@ export const CollectionFooter: React.FC<CollectionFooterProps> = ({
     hasMore,
     loadedCount,
     onLoadMore,
+    scrollContainerRef,
   });
 
   if (totalCount === 0) return null;

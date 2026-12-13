@@ -11,6 +11,8 @@ import settingsReducer from '@/store/slices/settingsSlice';
 import uiReducer from '@/store/slices/uiSlice';
 import enVault from '@/locales/en/vault.json';
 import deVault from '@/locales/de/vault.json';
+import enList from '@/locales/en/list.json';
+import deList from '@/locales/de/list.json';
 import enSatire from '@/locales/en/satire.json';
 import { dbService } from '@/services/dbService';
 
@@ -240,5 +242,67 @@ describe('DatabaseManager (The Vault #381)', () => {
       Object.assign(dialogPrototype, originalDialogMethods);
       window.matchMedia = originalMatchMedia;
     }
+  });
+
+  it.each([
+    ['de', deVault, deList],
+    ['en', enVault, enList],
+  ] as const)('batches >12 Vault records incrementally via CollectionFooter, reports rendered/total index, and resets on search/tab change (%s) (#472)', async (language, vaultTexts, listTexts) => {
+    const manyAnalyses = Array.from({ length: 15 }, (_, idx) => ({
+      ...ANALYSIS_RECORD,
+      id: `analysis-batch-${String(idx + 1).padStart(2, '0')}`,
+      title: `Batch Vault Analysis ${String(idx + 1).padStart(2, '0')}`,
+      timestamp: 1_765_000_000_000 + idx * 1000,
+    }));
+    const manySatires = Array.from({ length: 14 }, (_, idx) => ({
+      ...SATIRE_RECORD,
+      id: `satire-batch-${String(idx + 1).padStart(2, '0')}`,
+      title: `Batch Vault Satire ${String(idx + 1).padStart(2, '0')}`,
+      timestamp: 1_765_000_000_000 + idx * 1000,
+    }));
+    vi.mocked(dbService.getStorageStats).mockResolvedValue({
+      usageBytes: 16384,
+      recordCounts: { analyses: 15, media_analyses: 0, chats: 0, satires: 14, app_state: 0, blob_storage: 0 },
+      totalRecords: 29,
+      encrypted: true,
+      compressionRatio: 1,
+    });
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) => {
+      if (storeName === 'analyses') return manyAnalyses;
+      if (storeName === 'satires') return manySatires;
+      return [];
+    });
+
+    await renderVault(language);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 15');
+    });
+    expect(screen.getAllByRole('button', { name: /^Batch Vault Analysis/ })).toHaveLength(12);
+
+    // Load More appends remaining records and shows Back to top
+    fireEvent.click(screen.getByRole('button', { name: vaultTexts.loadMore }));
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: /^Batch Vault Analysis/ })).toHaveLength(15);
+    });
+    expect(screen.getByTestId('vault-index-count')).toHaveTextContent('15');
+    expect(screen.getByRole('button', { name: listTexts.continuous.backToTop })).toBeInTheDocument();
+
+    // Filtering resets batch and exposes 44px clear-search control
+    const searchInput = screen.getByLabelText(vaultTexts.searchPlaceholder);
+    fireEvent.change(searchInput, { target: { value: 'Batch Vault Analysis' } });
+    expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 15');
+    const clearBtn = screen.getByRole('button', { name: vaultTexts.clearSearch });
+    expect(clearBtn.className).toContain('min-h-11');
+    expect(clearBtn.className).toContain('min-w-11');
+    fireEvent.click(clearBtn);
+    expect(searchInput).toHaveValue('');
+
+    // Switching to another bank resets visible batch back to 12
+    fireEvent.click(screen.getByRole('tab', { name: new RegExp(vaultTexts.tabs.satires) }));
+    await waitFor(() => {
+      expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 14');
+    });
+    expect(screen.getAllByRole('button', { name: /^Batch Vault Satire/ })).toHaveLength(12);
   });
 });

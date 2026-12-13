@@ -14,7 +14,7 @@
   "searchPlaceholder": "Suche nach ID / Titel...",
   "clearSearch": "Suche löschen",
   "selectVisible": "Sichtbare wählen",
-  "clearSelection": "Auswahl aufheben",
+  "deselectVisible": "Sichtbare abwählen",
   "loadMore": "Mehr Datensätze laden",
   "indexCount": "INDEX",
   "untitled": "Unbenannter Datensatz",

@@ -419,57 +419,127 @@ describe('DatabaseManager (The Vault #381)', () => {
     }
   });
 
+  const SECOND_ANALYSIS = {
+    ...ANALYSIS_RECORD,
+    id: 'analysis-2',
+    title: 'Second Vault Analysis Record With Long Descriptive Heading',
+    timestamp: 1_765_000_010_000,
+  };
+
   it.each([
     ['de', deVault],
     ['en', enVault],
-  ] as const)('protects unsaved inspector edits with Cancel/dirty guards, separates empty search from empty bank, and provides 44px bulk selection (%s) (#381)', async (language, texts) => {
-    const secondAnalysis = {
-      ...ANALYSIS_RECORD,
-      id: 'analysis-2',
-      title: 'Second Vault Analysis Record With Long Descriptive Heading',
-      timestamp: 1_765_000_010_000,
-    };
+  ] as const)('provides 44px bulk selection targets and preserves hidden selections across search filters (%s) (#381)', async (language, texts) => {
     vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
-      storeName === 'analyses' ? [ANALYSIS_RECORD, secondAnalysis] : [],
+      storeName === 'analyses' ? [ANALYSIS_RECORD, SECOND_ANALYSIS] : [],
+    );
+
+    await renderVault(language);
+    await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+
+    const firstCheckbox = screen.getByRole('button', {
+      name: texts.toggleSelect.replace('{{title}}', ANALYSIS_RECORD.title),
+    });
+    expect(firstCheckbox.className).toContain('min-h-11');
+    expect(firstCheckbox.className).toContain('min-w-11');
+
+    // Select first record, filter to hide it, then select visible: both remain selected
+    fireEvent.click(firstCheckbox);
+    expect(screen.getByRole('button', { name: `${texts.purge} (1)` })).toBeEnabled();
+
+    const searchInput = screen.getByLabelText(texts.searchPlaceholder);
+    fireEvent.change(searchInput, { target: { value: 'Second Vault' } });
+    const bulkBtn = screen.getByRole('button', { name: texts.selectVisible });
+    expect(bulkBtn.className).toContain('min-h-11');
+    fireEvent.click(bulkBtn);
+    expect(screen.getByRole('button', { name: `${texts.purge} (2)` })).toBeEnabled();
+
+    // Deselecting visible removes only the visible record and preserves the hidden selection
+    fireEvent.click(screen.getByRole('button', { name: texts.deselectVisible }));
+    expect(screen.getByRole('button', { name: `${texts.purge} (1)` })).toBeEnabled();
+  });
+
+  it.each([
+    ['de', deVault],
+    ['en', enVault],
+  ] as const)('normalizes search queries consistently and separates empty search from empty bank (%s) (#381)', async (language, texts) => {
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? [ANALYSIS_RECORD, SECOND_ANALYSIS] : [],
+    );
+
+    await renderVault(language);
+    await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+
+    const searchInput = screen.getByLabelText(texts.searchPlaceholder);
+
+    // Whitespace-only input keeps populated bank visible (never shows empty bank)
+    fireEvent.change(searchInput, { target: { value: '   ' } });
+    expect(screen.getByRole('button', { name: /^Hollow Moon Analysis/ })).toBeInTheDocument();
+    expect(screen.queryByText(texts.empty)).toBeNull();
+
+    // Padded query matches trimmed title
+    fireEvent.change(searchInput, { target: { value: '  Hollow Moon Analysis  ' } });
+    expect(screen.getByRole('button', { name: /^Hollow Moon Analysis/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Second Vault Analysis/ })).toBeNull();
+
+    // Unmatched query displays distinct search EmptyState with trimmed query and Clear search recovery
+    fireEvent.change(searchInput, { target: { value: '  nonexistent-query-xyz  ' } });
+    expect(screen.getByText(texts.noSearchMatches)).toBeInTheDocument();
+    expect(screen.getByText(texts.noSearchMatchesDesc.replace('{{query}}', 'nonexistent-query-xyz'))).toBeInTheDocument();
+    expect(screen.queryByText(texts.empty)).toBeNull();
+
+    const emptyClearBtn = screen.getAllByRole('button', { name: texts.clearSearch }).at(-1) as HTMLButtonElement;
+    fireEvent.click(emptyClearBtn);
+    expect(screen.getByRole('button', { name: /^Hollow Moon Analysis/ })).toBeInTheDocument();
+  });
+
+  it.each(['de', 'en'] as const)('applies motion-reduce guards and avoids artificial inspector title clipping (%s) (#381)', async (language) => {
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? [ANALYSIS_RECORD] : [],
+    );
+
+    await renderVault(language);
+    const cardBtn = await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+    fireEvent.click(cardBtn);
+
+    const inspectorPanel = document.querySelector('[data-vault-inspector-panel]') as HTMLElement;
+    expect(inspectorPanel.className).toContain('motion-reduce:animate-none');
+    const titleEl = document.getElementById('vault-inspector-title') as HTMLElement;
+    expect(titleEl.className).not.toContain('max-w-[150px]');
+  });
+
+  it.each([
+    ['de', deVault],
+    ['en', enVault],
+  ] as const)('protects unsaved inspector edits and preserves active focus when discard is declined (%s) (#381)', async (language, texts) => {
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? [ANALYSIS_RECORD, SECOND_ANALYSIS] : [],
     );
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const originalMatchMedia = window.matchMedia;
+    const dialogPrototype = HTMLDialogElement.prototype;
+    const originalDialogMethods = { showModal: dialogPrototype.showModal, close: dialogPrototype.close };
+    Object.assign(dialogPrototype, {
+      showModal(this: HTMLDialogElement) { this.open = true; },
+      close(this: HTMLDialogElement) { this.open = false; },
+    });
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === VAULT_OVERLAY_MEDIA_QUERY,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
 
     try {
       await renderVault(language);
-      await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+      const firstCardBtn = await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+      fireEvent.click(firstCardBtn);
 
-      // 44px per-card checkbox + 44px bulk Select visible / Clear selection toggle
-      const cardCheckbox = screen.getByRole('button', {
-        name: texts.toggleSelect.replace('{{title}}', ANALYSIS_RECORD.title),
-      });
-      expect(cardCheckbox.className).toContain('min-h-11');
-      expect(cardCheckbox.className).toContain('min-w-11');
-
-      const bulkBtn = screen.getByRole('button', { name: texts.selectVisible });
-      expect(bulkBtn.className).toContain('min-h-11');
-      fireEvent.click(bulkBtn);
-      expect(screen.getByRole('button', { name: `${texts.purge} (2)` })).toBeEnabled();
-      fireEvent.click(screen.getByRole('button', { name: texts.clearSelection }));
-      expect(screen.getByRole('button', { name: texts.purge })).toBeDisabled();
-
-      // Search no-matches shows distinct EmptyState with Clear search action (never "Bank Empty")
-      const searchInput = screen.getByLabelText(texts.searchPlaceholder);
-      fireEvent.change(searchInput, { target: { value: 'nonexistent-query-xyz' } });
-      expect(screen.getByText(texts.noSearchMatches)).toBeInTheDocument();
-      expect(screen.queryByText(texts.empty)).toBeNull();
-      const emptyClearBtn = screen.getAllByRole('button', { name: texts.clearSearch }).at(-1) as HTMLButtonElement;
-      fireEvent.click(emptyClearBtn);
-      const restoredCardBtn = screen.getByRole('button', { name: /^Hollow Moon Analysis/ });
-      expect(restoredCardBtn).toBeInTheDocument();
-
-      // Open inspector, verify motion-reduce guard and removal of max-w-[150px] title clipping
-      fireEvent.click(restoredCardBtn);
-      const inspectorPanel = document.querySelector('[data-vault-inspector-panel]') as HTMLElement;
-      expect(inspectorPanel.className).toContain('motion-reduce:animate-none');
-      const titleEl = document.getElementById('vault-inspector-title') as HTMLElement;
-      expect(titleEl.className).not.toContain('max-w-[150px]');
-
-      // Enter edit mode: Visual tab disabled, Cancel edit button present, dirty edits guarded by confirm
+      // Enter edit mode: Visual tab disabled, dirty edits trigger Unsaved badge & header status
       fireEvent.click(screen.getByRole('button', { name: texts.modify }));
       expect(screen.getByRole('button', { name: texts.visual })).toBeDisabled();
       const editor = screen.getByLabelText(texts.jsonEditorLabel);
@@ -477,22 +547,38 @@ describe('DatabaseManager (The Vault #381)', () => {
       expect(screen.getByText(texts.unsavedBadge)).toBeInTheDocument();
       expect(screen.getByText(texts.unsavedChanges)).toBeInTheDocument();
 
-      // Declining confirm on Cancel edit or switching record keeps unsaved draft intact
+      // Declining Cancel edit keeps draft intact
       fireEvent.click(screen.getByRole('button', { name: texts.cancelEdit }));
       expect(confirmSpy).toHaveBeenCalledWith(texts.confirmDiscard);
       expect(editor).toHaveValue('{"title":"Draft Edit"}');
 
-      fireEvent.click(screen.getByRole('button', { name: /^Second Vault Analysis/ }));
+      // Declining record switch keeps draft intact and does not corrupt trigger focus ref
+      const secondCardBtn = screen.getByRole('button', { name: /^Second Vault Analysis/ });
+      fireEvent.click(secondCardBtn);
       expect(confirmSpy).toHaveBeenCalledTimes(2);
       expect(editor).toHaveValue('{"title":"Draft Edit"}');
 
-      // Confirming Cancel edit exits edit mode cleanly without writing to dbService
+      // Declining keyboard bank-tab navigation keeps focus on the active bank tab
+      const analysesTab = screen.getByRole('tab', { name: (name) => name.includes(texts.tabs.analyses) });
+      analysesTab.focus();
+      fireEvent.keyDown(analysesTab, { key: 'ArrowRight' });
+      expect(confirmSpy).toHaveBeenCalledTimes(3);
+      expect(document.activeElement).toBe(analysesTab);
+      expect(analysesTab).toHaveAttribute('aria-selected', 'true');
+
+      // Confirming Cancel edit exits cleanly without writing to dbService
       confirmSpy.mockReturnValueOnce(true);
       fireEvent.click(screen.getByRole('button', { name: texts.cancelEdit }));
       expect(screen.queryByText(texts.unsavedBadge)).toBeNull();
       expect(screen.getByRole('button', { name: texts.visual })).toBeEnabled();
       expect(dbService.put).not.toHaveBeenCalled();
+
+      // Closing overlay inspector restores focus to the originally opened record (not the rejected switch target)
+      fireEvent.click(screen.getByRole('button', { name: texts.closePanel }));
+      expect(document.activeElement).toBe(firstCardBtn);
     } finally {
+      Object.assign(dialogPrototype, originalDialogMethods);
+      window.matchMedia = originalMatchMedia;
       confirmSpy.mockRestore();
     }
   });

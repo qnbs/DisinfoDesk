@@ -14,7 +14,7 @@
   "searchPlaceholder": "Search ID / Title...",
   "clearSearch": "Clear search",
   "selectVisible": "Select visible",
-  "clearSelection": "Clear selection",
+  "deselectVisible": "Deselect visible",
   "loadMore": "Load More Records",
   "indexCount": "INDEX",
   "untitled": "Untitled record",

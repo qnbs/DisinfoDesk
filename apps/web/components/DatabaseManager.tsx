@@ -138,9 +138,9 @@ const useVaultLogic = () => {
             setSelectedIds(newSet);
             return;
         }
-        if (trigger) lastTriggerRef.current = trigger;
         if (selectedId === id) return;
         if (!confirmDiscardIfDirty()) return;
+        if (trigger) lastTriggerRef.current = trigger;
         setSelectedId(id);
         setEditMode(false);
         setEditedContent('');
@@ -200,13 +200,16 @@ const useVaultLogic = () => {
         }
     };
 
+    const normalizedSearchTerm = searchTerm.trim();
+
     const filteredData = useMemo(() => {
-        const term = searchTerm.toLowerCase();
+        const term = normalizedSearchTerm.toLowerCase();
+        if (!term) return data;
         return data.filter(item =>
             item.title?.toLowerCase().includes(term) ||
             item.id.toLowerCase().includes(term)
         );
-    }, [data, searchTerm]);
+    }, [data, normalizedSearchTerm]);
 
     const { visibleData, hasMore, loadMore, resetBatch } = useVaultBatch(filteredData);
 
@@ -215,8 +218,8 @@ const useVaultLogic = () => {
         resetBatch();
     }, [resetBatch]);
 
-    const handleTabChange = (tab: Tab) => {
-        if (tab === activeTab || !confirmDiscardIfDirty()) return;
+    const handleTabChange = (tab: Tab): boolean => {
+        if (tab === activeTab || !confirmDiscardIfDirty()) return false;
         setActiveTab(tab);
         setSelectedId(null);
         setSelectedIds(new Set());
@@ -225,16 +228,20 @@ const useVaultLogic = () => {
         setEditMode(false);
         setEditedContent('');
         setSaveNotice(null);
+        return true;
     };
 
     const selectedCount = selectedIds.size;
     const allVisibleSelected = visibleData.length > 0 && visibleData.every((item) => selectedIds.has(item.id));
     const toggleSelectVisible = useCallback(() => {
-        if (allVisibleSelected) {
-            setSelectedIds(new Set());
-            return;
-        }
-        setSelectedIds(new Set(visibleData.map((item) => item.id)));
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            for (const item of visibleData) {
+                if (allVisibleSelected) next.delete(item.id);
+                else next.add(item.id);
+            }
+            return next;
+        });
     }, [allVisibleSelected, visibleData]);
 
     useLayoutEffect(() => {
@@ -249,7 +256,7 @@ const useVaultLogic = () => {
         selectedId, selectedRecord, selectedIds, selectedCount,
         allVisibleSelected, toggleSelectVisible,
         handleSelect, handleBatchDelete, handleSaveEdit, handleExport, saveNotice,
-        searchTerm, setSearchTerm: handleSearchChange,
+        searchTerm, normalizedSearchTerm, setSearchTerm: handleSearchChange,
         inspectorMode, setInspectorMode,
         editMode, isDirty, handleStartEdit, handleCancelEdit,
         editedContent, setEditedContent,
@@ -269,12 +276,66 @@ const useVault = () => {
 
 // --- 3. COMPONENTS ---
 
+interface VaultBankDescriptor {
+    id: Tab;
+    label: string;
+    icon: React.ElementType;
+    color: string;
+}
+
+const DataBankTabButton: React.FC<{
+    bank: VaultBankDescriptor;
+    count: number;
+    percent: number;
+    isActive: boolean;
+    buttonRef: (el: HTMLButtonElement | null) => void;
+    onSelect: () => void;
+    onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
+}> = ({ bank, count, percent, isActive, buttonRef, onSelect, onKeyDown }) => {
+    const bankKey = bank.id.toLowerCase();
+    return (
+        <button
+            ref={buttonRef}
+            id={`vault-tab-${bankKey}`}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            aria-controls={isActive ? `vault-panel-${bankKey}` : undefined}
+            tabIndex={isActive ? 0 : -1}
+            onClick={onSelect}
+            onKeyDown={onKeyDown}
+            className={`
+                relative flex flex-col p-3 md:p-4 rounded-xl border transition-all duration-300 group overflow-hidden text-left min-w-[100px] md:min-w-0 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan
+                ${isActive
+                    ? 'bg-slate-900 border-slate-600 shadow-lg'
+                    : 'bg-slate-950/30 border-slate-800 hover:bg-slate-900 hover:border-slate-700'}
+            `}
+        >
+            <div
+                aria-hidden="true"
+                className={`absolute bottom-0 left-0 h-1 transition-all duration-500 motion-reduce:transition-none ${bank.color}`}
+                style={{ width: isActive ? '100%' : `${percent}%`, opacity: isActive ? 1 : 0.3 }}
+            />
+            <div className="flex flex-col md:flex-row items-center md:justify-between mb-1 md:mb-2 relative z-10 gap-1">
+                <span className={`p-1.5 md:p-2 rounded-lg ${isActive ? 'bg-white/10 text-white' : 'bg-slate-900 text-slate-400'}`}>
+                    <bank.icon size={16} aria-hidden="true" />
+                </span>
+                <span className="font-mono text-[10px] md:text-xs font-bold tabular-nums text-slate-400">{count}</span>
+            </div>
+            <span className={`block text-[10px] md:text-xs font-bold uppercase tracking-wider relative z-10 text-center md:text-left ${isActive ? 'text-white' : 'text-slate-400'}`}>
+                {bank.label}
+            </span>
+            {isActive && <div aria-hidden="true" className="absolute inset-0 bg-white/5 animate-pulse motion-reduce:animate-none pointer-events-none" />}
+        </button>
+    );
+};
+
 // Left Panel: Data Banks
 const DataBankSelector: React.FC = () => {
     const { activeTab, handleTabChange, stats, t } = useVault();
     const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
-    const banks: { id: Tab; label: string; icon: React.ElementType; color: string }[] = [
+    const banks: VaultBankDescriptor[] = [
         { id: 'ANALYSES', label: t('vault.tabs.analyses'), icon: FileText, color: 'bg-accent-cyan' },
         { id: 'MEDIA', label: t('vault.tabs.media'), icon: Film, color: 'bg-accent-purple' },
         { id: 'CHATS', label: t('vault.tabs.chats'), icon: MessageSquare, color: 'bg-green-500' },
@@ -283,12 +344,19 @@ const DataBankSelector: React.FC = () => {
 
     const maxCount = Math.max(...(Object.values(stats.recordCounts) as number[]), 1);
 
+    const handleTabClick = (tab: Tab) => {
+        if (!handleTabChange(tab)) {
+            tabRefs.current[activeTab]?.focus();
+        }
+    };
+
     const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, current: Tab) => {
         const next = getNextVaultTab(current, e.key);
         if (!next) return;
         e.preventDefault();
-        handleTabChange(next);
-        tabRefs.current[next]?.focus();
+        if (handleTabChange(next)) {
+            tabRefs.current[next]?.focus();
+        }
     };
 
     return (
@@ -302,49 +370,20 @@ const DataBankSelector: React.FC = () => {
             </div>
             {banks.map(bank => {
                 const count = stats.recordCounts[STORE_NAME_MAP[bank.id]] || 0;
-                const percent = (count / maxCount) * 100;
-                const isActive = activeTab === bank.id;
-                const bankKey = bank.id.toLowerCase();
-
                 return (
-                    <button
+                    <DataBankTabButton
                         key={bank.id}
-                        ref={el => { tabRefs.current[bank.id] = el; }}
-                        id={`vault-tab-${bankKey}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-controls={isActive ? `vault-panel-${bankKey}` : undefined}
-                        tabIndex={isActive ? 0 : -1}
-                        onClick={() => handleTabChange(bank.id)}
-                        onKeyDown={e => handleTabKeyDown(e, bank.id)}
-                        className={`
-                            relative flex flex-col p-3 md:p-4 rounded-xl border transition-all duration-300 group overflow-hidden text-left min-w-[100px] md:min-w-0 shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan
-                            ${isActive 
-                                ? 'bg-slate-900 border-slate-600 shadow-lg' 
-                                : 'bg-slate-950/30 border-slate-800 hover:bg-slate-900 hover:border-slate-700'}
-                        `}
-                    >
-                        <div 
-                            aria-hidden="true"
-                            className={`absolute bottom-0 left-0 h-1 transition-all duration-500 motion-reduce:transition-none ${bank.color}`} 
-                            style={{ width: isActive ? '100%' : `${percent}%`, opacity: isActive ? 1 : 0.3 }}
-                        />
-                        
-                        <div className="flex flex-col md:flex-row items-center md:justify-between mb-1 md:mb-2 relative z-10 gap-1">
-                            <span className={`p-1.5 md:p-2 rounded-lg ${isActive ? 'bg-white/10 text-white' : 'bg-slate-900 text-slate-400'}`}>
-                                <bank.icon size={16} aria-hidden="true" />
-                            </span>
-                            <span className="font-mono text-[10px] md:text-xs font-bold tabular-nums text-slate-400">{count}</span>
-                        </div>
-                        <span className={`block text-[10px] md:text-xs font-bold uppercase tracking-wider relative z-10 text-center md:text-left ${isActive ? 'text-white' : 'text-slate-400'}`}>
-                            {bank.label}
-                        </span>
-                        {isActive && <div aria-hidden="true" className="absolute inset-0 bg-white/5 animate-pulse motion-reduce:animate-none pointer-events-none" />}
-                    </button>
+                        bank={bank}
+                        count={count}
+                        percent={(count / maxCount) * 100}
+                        isActive={activeTab === bank.id}
+                        buttonRef={(el) => { tabRefs.current[bank.id] = el; }}
+                        onSelect={() => handleTabClick(bank.id)}
+                        onKeyDown={(e) => handleTabKeyDown(e, bank.id)}
+                    />
                 );
             })}
-            
+
             <div className="mt-auto pt-6 border-t border-slate-800 hidden md:block">
                 <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800 flex items-center gap-3">
                     <ShieldCheck size={16} aria-hidden="true" className="text-slate-400 shrink-0" />
@@ -403,7 +442,7 @@ const VaultToolbar: React.FC = () => {
                         className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950/70 px-3 font-mono text-[10px] font-bold tracking-wider text-slate-200 uppercase transition-colors hover:border-accent-cyan/60 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
                     >
                         <CheckSquare size={13} aria-hidden="true" />
-                        <span>{t(allVisibleSelected ? 'vault.clearSelection' : 'vault.selectVisible')}</span>
+                        <span>{t(allVisibleSelected ? 'vault.deselectVisible' : 'vault.selectVisible')}</span>
                     </button>
                 )}
                 <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
@@ -420,12 +459,12 @@ const HoloGrid: React.FC = () => {
     const {
         activeTab, data, visibleData, hasMore, loadMore,
         loading, selectedId, handleSelect, selectedIds,
-        searchTerm, setSearchTerm, t,
+        normalizedSearchTerm, setSearchTerm, t,
     } = useVault();
     const gridScrollRef = useRef<HTMLDivElement>(null);
     const isSplitScroll = useVaultSplitScrollViewport();
     const bankKey = activeTab.toLowerCase();
-    const hasSearchQuery = searchTerm.trim().length > 0;
+    const hasSearchQuery = normalizedSearchTerm.length > 0;
 
     return (
         <div
@@ -457,7 +496,7 @@ const HoloGrid: React.FC = () => {
                         <EmptyState
                             variant="search"
                             title={t('vault.noSearchMatches')}
-                            description={t('vault.noSearchMatchesDesc', { query: searchTerm.trim() })}
+                            description={t('vault.noSearchMatchesDesc', { query: normalizedSearchTerm })}
                             icon={Search}
                             action={(
                                 <Button variant="secondary" size="sm" onClick={() => setSearchTerm('')}>

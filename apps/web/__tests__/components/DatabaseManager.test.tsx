@@ -504,6 +504,7 @@ describe('DatabaseManager (The Vault #381)', () => {
 
     const inspectorPanel = document.querySelector('[data-vault-inspector-panel]') as HTMLElement;
     expect(inspectorPanel.className).toContain('motion-reduce:animate-none');
+    expect(inspectorPanel.className.split(/\s+/)).not.toContain('relative');
     const titleEl = document.getElementById('vault-inspector-title') as HTMLElement;
     expect(titleEl.className).not.toContain('max-w-[150px]');
   });

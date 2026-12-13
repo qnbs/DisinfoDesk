@@ -663,9 +663,9 @@ const DeepInspector: React.FC<{ overlay?: boolean }> = ({ overlay }) => {
             {...(overlay ? {} : { 'data-vault-inspector': '', 'data-testid': 'vault-inspector' })}
             data-vault-inspector-panel
             tabIndex={-1}
-            className="relative xl:w-[380px] 2xl:w-[450px] xl:shrink-0 bg-[var(--dd-color-surface)] xl:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left motion-reduce:animate-none"
+            className="xl:w-[380px] 2xl:w-[450px] xl:shrink-0 bg-[var(--dd-color-surface)] xl:bg-[var(--dd-color-glass)] border-l border-slate-800 flex flex-col h-full shadow-2xl animate-fade-in-left motion-reduce:animate-none"
         >
-            <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r ${SECTION_HAIRLINE_CLASSES.cyan}`} />
+            <div aria-hidden="true" className={`pointer-events-none shrink-0 h-px w-full bg-gradient-to-r ${SECTION_HAIRLINE_CLASSES.cyan}`} />
             <div aria-hidden="true" className="xl:hidden h-1 w-12 bg-slate-700 rounded-full mx-auto my-2" />
 
             <InspectorHeader record={selectedRecord} />

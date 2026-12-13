@@ -1,0 +1,7 @@
+# Canonical Rust toolchain for the Tauri desktop shell (src-tauri/).
+# Keep in sync with .github/workflows/tauri-smoke.yml, .github/workflows/tauri.yml,
+# and docs/CANONICAL_FACTS.md (verified by scripts/ci/check-docs.mjs).
+# Maintenance owner: #233 / #187 (bump alongside security advisories and Tauri crate updates).
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"

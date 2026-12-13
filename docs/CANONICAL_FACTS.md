@@ -9,6 +9,7 @@ Single machine-checked reference for runtime architecture, toolchain, workflows,
 | Node (CI) | `26` | `.node-version` |
 | Node (devEngines.runtime) | `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` | `package.json` |
 | Package manager | `pnpm@12.29.0` | `package.json` (`packageManager`) |
+| Rust (desktop shell) | `1.100.1` | `rust-toolchain.toml` |
 | TypeScript compilers | Native `typescript@7.0.2` as `typescript7`; `@typescript/typescript6@6.0.2` as `typescript` for the legacy Compiler API | `package.json` |
 | Workspace packages | `packages/ui` | `packages/` |
 | Primary app | `apps/web/` | root `package.json` |

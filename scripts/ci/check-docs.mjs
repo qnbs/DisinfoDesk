@@ -156,6 +156,31 @@ function checkLocaleNamespaces(root, canonical, copilot) {
 }
 
 /**
+ * @param {string} rustToolchain
+ * @param {string} canonical
+ * @param {Array<[string, string]>} workflows
+ * @returns {string[]}
+ */
+function checkRustToolchainParity(rustToolchain, canonical, workflows) {
+  const channelMatch = /^\s*channel\s*=\s*"([^"]+)"\s*$/m.exec(rustToolchain);
+  if (!channelMatch) {
+    return ['Could not parse channel from rust-toolchain.toml'];
+  }
+  const channel = channelMatch[1];
+  const errors = [];
+  if (!canonical.includes(`\`${channel}\``)) {
+    errors.push(`docs/CANONICAL_FACTS.md missing rust-toolchain.toml channel (${channel})`);
+  }
+  const expectedLine = `toolchain: ${channel}`;
+  for (const [file, text] of workflows) {
+    if (!text.includes(expectedLine)) {
+      errors.push(`${file} does not pin Rust "${expectedLine}" (rust-toolchain.toml=${channel})`);
+    }
+  }
+  return errors;
+}
+
+/**
  * @param {string} canonical
  * @param {string} nodeVersion
  * @param {{ packageManager?: string; devEngines?: { runtime?: { version?: string } } }} pkg
@@ -272,6 +297,11 @@ export function collectDocsDrift(root = ROOT) {
   };
   const pkg = JSON.parse(readFrom('package.json'));
   const nodeVersion = readFrom('.node-version').trim();
+  const rustToolchain = readFrom('rust-toolchain.toml');
+  const rustWorkflows = [
+    ['.github/workflows/tauri-smoke.yml', readFrom('.github/workflows/tauri-smoke.yml')],
+    ['.github/workflows/tauri.yml', readFrom('.github/workflows/tauri.yml')],
+  ];
   const budgetEntries = JSON.parse(readFrom('budget.json'));
   const lhci = JSON.parse(readFrom('lighthouserc.json'));
 
@@ -281,6 +311,7 @@ export function collectDocsDrift(root = ROOT) {
     ...checkPackagesAndWorkflows(root, docs.canonical),
     ...checkLocaleNamespaces(root, docs.canonical, docs.copilot),
     ...checkToolchainParity(docs.canonical, nodeVersion, pkg),
+    ...checkRustToolchainParity(rustToolchain, docs.canonical, rustWorkflows),
     ...checkLighthouseBudgets(budgetEntries, lhci),
     ...checkPullRequestTemplate(readFrom('.github/PULL_REQUEST_TEMPLATE.md')),
   ];

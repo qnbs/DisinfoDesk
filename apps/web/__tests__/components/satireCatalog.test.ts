@@ -15,6 +15,12 @@ import {
   SATIRE_SUBJECT_GROUPS,
   SATIRE_SUBJECT_META,
 } from '@/utils/satireCatalog';
+import {
+  CURATED_SPECIMENS,
+  getOfflineSpecimen,
+  getOfflineSpecimenById,
+} from '@/components/generator/satireSpecimens';
+import { SATIRE_FORMATS } from '@/store/slices/satireSlice';
 import en from '@/locales/en/satire.json';
 import de from '@/locales/de/satire.json';
 
@@ -88,6 +94,33 @@ describe('satireCatalog (#372)', () => {
       expect(ref.url).toMatch(/^https:\/\//);
       expect(en.literacy.references.items[ref.id].length).toBeGreaterThan(10);
       expect(de.literacy.references.items[ref.id].length).toBeGreaterThan(10);
+    }
+  });
+
+  it('covers all 8 narrative archetypes and all 4 formats across 8 bilingual offline curated specimens (#372)', async () => {
+    expect(CURATED_SPECIMENS).toHaveLength(8);
+    expect(new Set(CURATED_SPECIMENS.map((item) => item.id)).size).toBe(8);
+    expect(new Set(CURATED_SPECIMENS.map((item) => item.params.archetype))).toEqual(new Set(SATIRE_ARCHETYPE_IDS));
+    expect(new Set(CURATED_SPECIMENS.map((item) => item.format))).toEqual(new Set(SATIRE_FORMATS));
+
+    for (const language of ['en', 'de'] as const) {
+      await i18n.changeLanguage(language);
+      const t = i18n.t.bind(i18n);
+      for (const meta of CURATED_SPECIMENS) {
+        const specimen = getOfflineSpecimenById(meta.id, t);
+        expect(specimen.params.origin).toBe('specimen');
+        expect(specimen.data.title.length).toBeGreaterThan(10);
+        expect(specimen.data.content.length).toBeGreaterThan(40);
+        expect(observeTextSignals(specimen.data.title, specimen.data.content).length).toBeGreaterThan(0);
+      }
+
+      // Archetype-aware resolution picks exact format+archetype pair when available
+      expect(getOfflineSpecimen('ARTICLE', t, 'ANCIENT').id).toBe('ARTICLE_ANCIENT');
+      expect(getOfflineSpecimen('FORUM', t, 'CYBER').id).toBe('FORUM_CYBER');
+      expect(getOfflineSpecimen('LEAK', t, 'PSEUDOSCIENCE').id).toBe('LEAK_PSEUDOSCIENCE');
+      expect(getOfflineSpecimen('BROADCAST', t, 'BIO').id).toBe('BROADCAST_BIO');
+      // Falls back cleanly to canonical format specimen when archetype belongs to another format
+      expect(getOfflineSpecimen('LEAK', t, 'COSMIC').id).toBe('LEAK_GOV');
     }
   });
 });

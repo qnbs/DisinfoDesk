@@ -107,9 +107,9 @@ export const ArtifactStage: React.FC<StageProps> = ({ format, subject, archetype
     <div className="relative flex h-full min-h-[520px] flex-col items-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/60 px-6 pt-10 pb-8 backdrop-blur-sm">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.10),transparent_60%)]" />
       <div aria-hidden="true" className="relative z-10 h-3 w-4/5 rounded-full border border-accent-cyan/40 bg-black shadow-[0_0_24px_rgba(34,211,238,0.35)]">
-        <div className="absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-accent-cyan to-transparent animate-pulse" />
+        <div className="absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-accent-cyan to-transparent animate-pulse motion-reduce:animate-none" />
       </div>
-      <div aria-hidden="true" className="relative -mt-1 w-[72%] max-w-sm animate-float">
+      <div aria-hidden="true" className="relative -mt-1 w-[72%] max-w-sm animate-float motion-reduce:animate-none">
         <div className={cn('h-72 overflow-hidden rounded-b-sm shadow-[0_20px_50px_rgba(0,0,0,0.6)] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]')}>
           <Silhouette headline={subject} />
         </div>

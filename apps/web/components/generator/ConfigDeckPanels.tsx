@@ -99,7 +99,7 @@ export const SubjectCatalogPicker: React.FC<SubjectCatalogPickerProps> = ({ sele
           type="button"
           aria-pressed={activeGroup === 'ALL'}
           onClick={() => setActiveGroup('ALL')}
-          className={`min-h-9 shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+          className={`min-h-11 shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
             activeGroup === 'ALL'
               ? 'border-accent-cyan bg-accent-cyan/15 text-white'
               : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 hover:text-white'
@@ -113,7 +113,7 @@ export const SubjectCatalogPicker: React.FC<SubjectCatalogPickerProps> = ({ sele
             type="button"
             aria-pressed={activeGroup === group}
             onClick={() => setActiveGroup(group)}
-            className={`min-h-9 shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
+            className={`min-h-11 shrink-0 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan ${
               activeGroup === group
                 ? 'border-accent-cyan bg-accent-cyan/15 text-white'
                 : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 hover:text-white'

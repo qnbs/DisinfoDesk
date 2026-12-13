@@ -79,7 +79,17 @@
     "exportTxt": "Als .txt exportieren",
     "exported": "Wasserzeichen-.txt exportiert",
     "copyFailed": "Kopieren in Zwischenablage fehlgeschlagen",
-    "workOrder": "Fabrikationsauftrag"
+    "workOrder": "Fabrikationsauftrag",
+    "specimenGallery": "Kuratierte Beispiel-Galerie (Offline)",
+    "specimenGalleryHint": "Acht klar fiktionale, feste zweisprachige Beispiele über alle Archetypen und Formate. Das Laden löst keine Netzwerkanfrage und keine generative KI aus.",
+    "specimenFormatFilterLabel": "Kuratierte Beispiele nach Format filtern",
+    "allFormats": "Alle Formate",
+    "vaultArchive": "Im Tresor gespeichert",
+    "vaultEmpty": "Noch keine gespeicherten Satire-Artefakte in diesem Browser. Speichere ein generiertes oder Beispiel-Artefakt, um es hier wieder zu öffnen.",
+    "reopenFromVault": "Wieder öffnen",
+    "reopenedToast": "Gespeichertes Artefakt aus dem Tresor geöffnet",
+    "showMoreSaved": "Mehr gespeicherte anzeigen (noch {{remaining}})",
+    "legacyRecord": "GESPEICHERTER ARCHIV-EINTRAG"
   },
   "literacy": {
     "heading": "Analyse der rhetorischen Mechanik",
@@ -344,6 +354,24 @@
     "BROADCAST": {
       "title": "NACHTFREQUENZ 108,4: DIE GLASPLATTE, DIE ZURÜCKBLINZELTE",
       "content": "[MODERATION — 02:14 ORTSZEIT]: Ihr hört Sub-Harmonie 108,4. Heute Nacht geht es um eine apokryphe Sternen-Glasplatte von 1898, die im gedruckten Himmelsatlas schlicht fehlt.\n\n[ANRUFER #4 — „MERIDIAN-7“]: Ich habe eine Fotokopie dritter Generation unter der Schreibtischlampe geprüft — dieser „Tintenfleck“ deckt sich fast exakt mit der Bahnresonanz eines fiktiven Kometen! Sollen wir wirklich glauben, das war nur eine ungenaue Dunkelkammer-Uhr?\n\n[MODERATION]: Wir stellen hier nur Fragen, Leute. Haltet eure Sternkarten griffbereit und bleibt skeptisch gegenüber offiziellen Ephemeriden."
+    },
+    "gallery": {
+      "LEAK_PSEUDOSCIENCE": {
+        "title": "TECHNISCHES RUNDSCHREIBEN 44-OMEGA: TORSIONSDRIFT BEI MESSING-EICHSTÄBEN",
+        "content": "INTERNER VERMERK // NUR FÜR DEN DIENSTGEBRAUCH — INSTITUT FÜR UNTERSTANDARDS.\n\nEin interner Metrologie-Entwurf behauptet, unsere Messing-Eichstäbe zeigten ein „barometrisches Gedächtnis“, sobald Gremien über Dezimaltoleranzen debattieren. Obwohl drei unabhängige Prüfbänke keinerlei messbare Abweichung feststellten, beruft sich der Entwurf auf 19,4 Milli-Ruten proprietärer „Resonanz-Impedanz“.\n\nANWEISUNG: Alle abweichenden Prüfprotokolle unter Anhang Null ablegen. Mitarbeitende werden erinnert, dass erfundene Einheiten in Fettschrift seriöser wirken."
+      },
+      "FORUM_CYBER": {
+        "title": "THREAD: Warum der Hafenbojen-Klassifizierer Nebelhörner unter mittelalterlicher Kartografie ablegt",
+        "content": "Schaut euch die Commit-Zeitstempel an — jeden Dienstag um 03:17 UTC ordnet das Phantom-Indexskript Wetterbojen stillschweigend mittelalterlicher Heraldik zu!\n\nDie Betreiber behaupten, es sei nur ein veralteter Zeichenketten-Fehler aus einer archivierten Taxonomie-Tabelle. Wirklich? Warum sollte ein „einfacher Bug“ nur bei ungeraden Gezeitentabellen auslösen? Prüft die Leerzeichen im Export-Dump, bevor das Changelog bereinigt wird."
+      },
+      "ARTICLE_ANCIENT": {
+        "title": "EXKLUSIV: UV-SCAN EINES FIKTIVEN KLOSTER-PALIMPSESTS ENTHÜLLT VERSCHOLLENE GILDE DER FUSSNOTEN-SCHREIBER!",
+        "content": "ENTHÜLLUNG: Unabhängige Sammler, die einen imaginären Handschriftenrand aus dem 16. Jahrhundert prüften, vermuten hinter verblassten Druckornamenten eine ungebrochene Geheimgilde der Errata-Hüter!\n\nReguläre Paläografen beharren darauf, dass das Pergament lediglich ein gewöhnliches Rezept für Walnusstinte und Buchbinderleim enthält. Doch niemand konnte erklären, warum drei Zierlinien vage Richtung Register zeigen!"
+      },
+      "BROADCAST_BIO": {
+        "title": "NACHTFREQUENZ 108,4: DAS GÄRPROTOKOLL, DAS JEDEN ZWEITEN DIENSTAG RÜCKWÄRTS LIEF",
+        "content": "[MODERATION — 02:41 ORTSZEIT]: Willkommen zurück bei Sub-Harmonie 108,4. Heute lesen wir aus einem fiktiven botanischen Laborbuch über einen Sauerteig, der sich angeblich mit dem Schaltzyklus städtischer Straßenlaternen synchronisierte.\n\n[ANRUFER #9 — „SPOREN-VEKTOR“]: Schau mal, der Laborassistent schrieb mit Bleistift „unerklärlicher Anstieg bei Dämmerung“! Sollen wir wirklich glauben, gewöhnliche Raumtemperatur war schuld?\n\n[MODERATION]: Gibt einem schon zu denken, oder? Haltet eure Thermometer geeicht — und hinterfragt offizielle Backtabellen."
+      }
     }
   }
 }

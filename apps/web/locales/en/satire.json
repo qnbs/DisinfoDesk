@@ -79,7 +79,17 @@
     "exportTxt": "Export .txt",
     "exported": "Watermarked .txt exported",
     "copyFailed": "Could not copy to clipboard",
-    "workOrder": "Fabrication order"
+    "workOrder": "Fabrication order",
+    "specimenGallery": "Curated Specimen Gallery (Offline)",
+    "specimenGalleryHint": "Eight clearly fictional, fixed bilingual specimens across all archetypes and formats. Loading one makes no network request and does not run generative AI.",
+    "specimenFormatFilterLabel": "Filter curated specimens by format",
+    "allFormats": "All Formats",
+    "vaultArchive": "Saved in Vault",
+    "vaultEmpty": "No saved satire artifacts in this browser yet. Save a generated or specimen artifact to reopen it here.",
+    "reopenFromVault": "Reopen",
+    "reopenedToast": "Saved artifact reopened from the Vault",
+    "showMoreSaved": "Show more saved ({{remaining}} remaining)",
+    "legacyRecord": "SAVED ARCHIVE RECORD"
   },
   "literacy": {
     "heading": "Rhetorical Mechanics Breakdown",
@@ -344,6 +354,24 @@
     "BROADCAST": {
       "title": "LATE-NIGHT SIGNAL 108.4: THE GLASS PLATE THAT BLINKED BACK",
       "content": "[HOST — 02:14 LOCAL]: You are tuned to Sub-Harmonic 108.4. Tonight we look at an apocryphal 1898 observatory glass plate that somehow missed the printed star atlas.\n\n[CALLER #4 — \"MERIDIAN-7\"]: I inspected a third-generation photocopy under a desk lamp, and that \"ink smudge\" aligns almost perfectly with a fictional comet's orbital resonance! Are we really supposed to believe it was just a sloppy darkroom timer?\n\n[HOST]: Just asking questions, folks. Keep your star charts open and stay skeptical of official ephemerides."
+    },
+    "gallery": {
+      "LEAK_PSEUDOSCIENCE": {
+        "title": "TECHNICAL BULLETIN 44-OMEGA: TORSION DRIFT IN STANDARD BRASS YARDSTICKS",
+        "content": "INTERNAL MEMO // RESTRICTED — INSTITUTE OF SUB-STANDARD WEIGHTS.\n\nAn internal metrology draft claims our reference brass yardsticks exhibit \"barometric memory\" whenever committees debate decimal tolerances. Although three independent calibration benches recorded zero measurable change, the draft cites 19.4 milli-furlongs of proprietary \"resonance impedance.\"\n\nDIRECTIVE: File all dissenting calibration logs under Appendix Zero. Remind staff that unverified proprietary units sound more authoritative when printed in bold."
+      },
+      "FORUM_CYBER": {
+        "title": "THREAD: Why the Harbor Buoy Classifier Keeps Filing Fog Horns Under Medieval Cartography",
+        "content": "Look at the commit timestamps—every Tuesday at 03:17 UTC the phantom indexing script silently re-tags coastal weather buoys as 14th-century maritime heraldry!\n\nMaintainers claim it is an outdated string-matching bug from an archived taxonomy table. Really? Why would a \"simple bug\" only trigger on odd-numbered tide tables? Check the whitespace tabs in the export dump before they scrub the changelog."
+      },
+      "ARTICLE_ANCIENT": {
+        "title": "EXCLUSIVE: ULTRAVIOLET SCAN OF FICTIONAL MONASTERY PALIMPSEST REVEALS LOST GUILD OF FOOTNOTE SCRIBES!",
+        "content": "SHOCKING DISCOVERY: Independent enthusiasts inspecting an imaginary 16th-century manuscript margin claim its faded printer ornaments encode an unbroken secret lineage of errata keepers!\n\nOrthodox paleographers insist the parchment merely preserves a mundane recipe for walnut ink and binding glue. Yet nobody has explained why three ornamental flourishes point vaguely toward the index page!"
+      },
+      "BROADCAST_BIO": {
+        "title": "LATE-NIGHT SIGNAL 108.4: THE FERMENTATION LOG THAT REVERSED EVERY SECOND TUESDAY",
+        "content": "[HOST — 02:41 LOCAL]: Welcome back to Sub-Harmonic 108.4. Tonight we read from a fictional botanical station notebook describing a sourdough starter that allegedly synced with municipal streetlamp cycles.\n\n[CALLER #9 — \"SPORE-VECTOR\"]: Look, the lab assistant wrote \"unexplained rise at dusk\" in pencil! Are we supposed to believe ordinary room temperature caused that?\n\n[HOST]: Makes you think, doesn't it? Keep your thermometers calibrated—and keep questioning official baking charts."
+      }
     }
   }
 }

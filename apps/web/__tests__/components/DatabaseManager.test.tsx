@@ -418,4 +418,82 @@ describe('DatabaseManager (The Vault #381)', () => {
       vi.restoreAllMocks();
     }
   });
+
+  it.each([
+    ['de', deVault],
+    ['en', enVault],
+  ] as const)('protects unsaved inspector edits with Cancel/dirty guards, separates empty search from empty bank, and provides 44px bulk selection (%s) (#381)', async (language, texts) => {
+    const secondAnalysis = {
+      ...ANALYSIS_RECORD,
+      id: 'analysis-2',
+      title: 'Second Vault Analysis Record With Long Descriptive Heading',
+      timestamp: 1_765_000_010_000,
+    };
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? [ANALYSIS_RECORD, secondAnalysis] : [],
+    );
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    try {
+      await renderVault(language);
+      await screen.findByRole('button', { name: /^Hollow Moon Analysis/ });
+
+      // 44px per-card checkbox + 44px bulk Select visible / Clear selection toggle
+      const cardCheckbox = screen.getByRole('button', {
+        name: texts.toggleSelect.replace('{{title}}', ANALYSIS_RECORD.title),
+      });
+      expect(cardCheckbox.className).toContain('min-h-11');
+      expect(cardCheckbox.className).toContain('min-w-11');
+
+      const bulkBtn = screen.getByRole('button', { name: texts.selectVisible });
+      expect(bulkBtn.className).toContain('min-h-11');
+      fireEvent.click(bulkBtn);
+      expect(screen.getByRole('button', { name: `${texts.purge} (2)` })).toBeEnabled();
+      fireEvent.click(screen.getByRole('button', { name: texts.clearSelection }));
+      expect(screen.getByRole('button', { name: texts.purge })).toBeDisabled();
+
+      // Search no-matches shows distinct EmptyState with Clear search action (never "Bank Empty")
+      const searchInput = screen.getByLabelText(texts.searchPlaceholder);
+      fireEvent.change(searchInput, { target: { value: 'nonexistent-query-xyz' } });
+      expect(screen.getByText(texts.noSearchMatches)).toBeInTheDocument();
+      expect(screen.queryByText(texts.empty)).toBeNull();
+      const emptyClearBtn = screen.getAllByRole('button', { name: texts.clearSearch }).at(-1) as HTMLButtonElement;
+      fireEvent.click(emptyClearBtn);
+      const restoredCardBtn = screen.getByRole('button', { name: /^Hollow Moon Analysis/ });
+      expect(restoredCardBtn).toBeInTheDocument();
+
+      // Open inspector, verify motion-reduce guard and removal of max-w-[150px] title clipping
+      fireEvent.click(restoredCardBtn);
+      const inspectorPanel = document.querySelector('[data-vault-inspector-panel]') as HTMLElement;
+      expect(inspectorPanel.className).toContain('motion-reduce:animate-none');
+      const titleEl = document.getElementById('vault-inspector-title') as HTMLElement;
+      expect(titleEl.className).not.toContain('max-w-[150px]');
+
+      // Enter edit mode: Visual tab disabled, Cancel edit button present, dirty edits guarded by confirm
+      fireEvent.click(screen.getByRole('button', { name: texts.modify }));
+      expect(screen.getByRole('button', { name: texts.visual })).toBeDisabled();
+      const editor = screen.getByLabelText(texts.jsonEditorLabel);
+      fireEvent.change(editor, { target: { value: '{"title":"Draft Edit"}' } });
+      expect(screen.getByText(texts.unsavedBadge)).toBeInTheDocument();
+      expect(screen.getByText(texts.unsavedChanges)).toBeInTheDocument();
+
+      // Declining confirm on Cancel edit or switching record keeps unsaved draft intact
+      fireEvent.click(screen.getByRole('button', { name: texts.cancelEdit }));
+      expect(confirmSpy).toHaveBeenCalledWith(texts.confirmDiscard);
+      expect(editor).toHaveValue('{"title":"Draft Edit"}');
+
+      fireEvent.click(screen.getByRole('button', { name: /^Second Vault Analysis/ }));
+      expect(confirmSpy).toHaveBeenCalledTimes(2);
+      expect(editor).toHaveValue('{"title":"Draft Edit"}');
+
+      // Confirming Cancel edit exits edit mode cleanly without writing to dbService
+      confirmSpy.mockReturnValueOnce(true);
+      fireEvent.click(screen.getByRole('button', { name: texts.cancelEdit }));
+      expect(screen.queryByText(texts.unsavedBadge)).toBeNull();
+      expect(screen.getByRole('button', { name: texts.visual })).toBeEnabled();
+      expect(dbService.put).not.toHaveBeenCalled();
+    } finally {
+      confirmSpy.mockRestore();
+    }
+  });
 });

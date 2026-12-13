@@ -49,6 +49,95 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+.boot-recovery {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: #020617;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.boot-recovery__card {
+  max-width: 32rem;
+  width: 100%;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.boot-recovery__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: inherit;
+}
+
+.boot-recovery__body {
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.boot-recovery__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.boot-recovery__btn {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: rgba(15, 23, 42, 0.7);
+  color: #f8fafc;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boot-recovery__btn--primary {
+  border-color: #22d3ee;
+  background: #22d3ee;
+  color: #020617;
+}
+
+[data-appearance='light'] .boot-recovery {
+  background: #f5f7fb;
+  color: #0f172a;
+}
+
+[data-appearance='light'] .boot-recovery__card {
+  border-color: rgba(14, 116, 144, 0.35);
+  background: #ffffff;
+  color: #0f172a;
+}
+
+[data-appearance='light'] .boot-recovery__body {
+  color: #334155;
+}
+
+[data-appearance='light'] .boot-recovery__btn {
+  border-color: #64748b;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+[data-appearance='light'] .boot-recovery__btn--primary {
+  border-color: #0e7490;
+  background: #0e7490;
+  color: #ffffff;
+}
+
 /* ── Typography ──
    In the base layer, so that utilities win. Outside the layers these rules overrode every text size of headings and
    every colour of headings, paragraphs, list items and spans, and the app looked monochrome (#302). They set no colour

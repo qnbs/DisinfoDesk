@@ -25,7 +25,7 @@ import type { Language } from '@/types';
 
 vi.mock('@/components/OmniSearch', () => ({ OmniSearch: () => null }));
 vi.mock('@/components/ui/WhatsNewModal', () => ({ WhatsNewModal: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <p>news</p> : null) }));
-vi.mock('@/utils/safeStorage', () => ({ readItem: () => APP_VERSION, writeItem: vi.fn() }));
+vi.mock('@/utils/safeStorage', () => ({ readItem: () => APP_VERSION, writeItem: vi.fn(), removeItem: vi.fn() }));
 
 const TEXTS = { de: { nav: deNav, layout: deLayout }, en: { nav: enNav, layout: enLayout } };
 let go: (path: string) => void;

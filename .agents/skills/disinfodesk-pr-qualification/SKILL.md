@@ -32,6 +32,15 @@ git diff --check
 
 Before pushing, run `corepack pnpm run ci:local` (which also covers full coverage thresholds, the root build, and the root offline check). On resource-constrained hosts, `CONTRIBUTING.md` allows running focused checks locally and relying on hosted CI for full coverage and matrices rather than weakening checks.
 
+### Local CodeScene Shift-Left Preflight (`#238`, `#244`)
+
+Run the local CodeScene CLI (`cs`) proactively before committing and before every push — never wait for remote CodeScene failures:
+
+- **Before editing:** establish baselines with `node scripts/ci/check-codescene.mjs --mode files <paths...>` (or `CS_DISABLE_VERSION_CHECK=1 cs review <file> --output-format json`).
+- **Before committing:** run `pnpm run check:codescene -- --mode staged` (invokes `cs delta --staged --error-on-warnings`).
+- **Before every push (including review fixes and rebases):** run `pnpm run check:codescene -- --mode pr --base origin/main` (resolves actual merge-base via `git merge-base`).
+- **Rules:** always set `CS_DISABLE_VERSION_CHECK=1`, never pass `--verbose`, never suppress or game Code Health via artificial fragmentation, and distinguish `clean` (exit `0`), `degraded` (exit `1`), `unavailable` (exit `2`), and `unauthenticated` (exit `3`). A green local run complements — never replaces — hosted exact-head CodeScene qualification.
+
 ### Repository-Specific Gotchas
 
 - **`check-offline.mjs`** requires the explicit `apps/web/dist` argument.
@@ -68,4 +77,4 @@ First-visit onboarding/consent blocks routes until accepted; reuse `dismissOnboa
 4. **Resolve with evidence:** reply to each resolved thread with the fixing commit SHA and concrete verification evidence, then resolve the thread.
 5. **Exact-head gate before merge:** verify `mergeStateStatus: CLEAN`, `0` unresolved review threads, and all required checks (`CI (Lint, Test, Build, Lighthouse)`, `e2e`, `Tauri Rust Smoke (Linux)`, `Docker Build (smoke)`) passing on the exact head commit SHA.
 6. **Honest issue disposition:** keep issues open whenever acceptance criteria remain partial; never auto-close an issue from a partial increment. Never bump versions or create release tags without explicit owner authorization.
-7. **Post-merge verification:** after squash-merging with `--match-head-commit <SHA>`, update local `main` and verify that the resulting `main` `CI/CD Pipeline` (including `Deploy to GitHub Pages` and `Docker Build & Push`) and `CodeQL` runs complete cleanly before opening the next PR.
+7. **Post-merge verification:** after squash-merging with `--match-head-commit <SHA>` (never pass `--delete-branch` when running inside a git worktree; delete the remote branch separately after switching away), update local `main` and verify that the resulting `main` `CI/CD Pipeline` (including `Deploy to GitHub Pages` and `Docker Build & Push`) and `CodeQL` runs complete cleanly before opening the next PR.

@@ -38,6 +38,16 @@ export interface PromptGuardResult {
   threats: string[];
 }
 
+function collectPatternThreats(input: string, patterns: readonly RegExp[], prefix: string): string[] {
+  const found: string[] = [];
+  for (const pattern of patterns) {
+    if (pattern.test(input)) {
+      found.push(`${prefix}:${pattern.source.substring(0, 40)}`);
+    }
+  }
+  return found;
+}
+
 /**
  * Scans user input for prompt injection attempts.
  * Returns sanitized text and threat list.
@@ -47,21 +57,10 @@ export function guardPromptInput(input: string, maxLength = 4000): PromptGuardRe
     return { safe: true, sanitized: '', threats: [] };
   }
 
-  const threats: string[] = [];
-
-  // Check for injection patterns
-  for (const pattern of INJECTION_PATTERNS) {
-    if (pattern.test(input)) {
-      threats.push(`injection:${pattern.source.substring(0, 40)}`);
-    }
-  }
-
-  // Check for data exfiltration attempts
-  for (const pattern of EXFIL_PATTERNS) {
-    if (pattern.test(input)) {
-      threats.push(`exfil:${pattern.source.substring(0, 40)}`);
-    }
-  }
+  const threats = [
+    ...collectPatternThreats(input, INJECTION_PATTERNS, 'injection'),
+    ...collectPatternThreats(input, EXFIL_PATTERNS, 'exfil'),
+  ];
 
   // Sanitize: remove control chars, excessive whitespace, and truncate
   let sanitized = input
@@ -121,8 +120,8 @@ export function sanitizeToPlainText(text: string): string {
   return DOMPurify.sanitize(text, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
 }
 
-/** Invisible characters, which could hide a marker from the next expression. */
-const INVISIBLE = /[\u200B-\u200F\u2060\uFEFF]/g;
+/** Invisible, soft-hyphen, and bidirectional formatting characters that could hide a marker. */
+const INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
 
 /** Anything that looks like a marker of wrapUserContent, also with other brackets or spaces. */
 const MARKER = /[[［【]\s{0,9}(USER[\s_]\w{0,60})\s{0,9}[\]］】]/gi;

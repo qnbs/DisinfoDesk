@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { Author } from '../../types';
 import {
@@ -92,7 +93,7 @@ function configureCanvasDpr(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function formatLinkCount(count: number, t: (key: string, options?: Record<string, unknown>) => string): string {
+function formatLinkCount(count: number, t: TFunction): string {
   if (count === 0) return t('authors.networkNoSharedTopics');
   if (count === 1) return t('authors.networkSharedTopicsOne');
   return t('authors.networkSharedTopics', { count });

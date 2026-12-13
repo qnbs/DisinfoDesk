@@ -108,11 +108,12 @@ function continueBootSequence(
 const BootLineItem: React.FC<{ line: BootLine; stamp: string }> = ({ line: { key, state, values }, stamp }) => {
   const { t } = useTranslation();
   const welcome = key === 'welcome';
+  const label = values ? t(`onboarding.boot.lines.${key}`, values) : t(`onboarding.boot.lines.${key}`);
   return (
     <li className={welcome ? 'flex gap-2 pt-2 text-base font-semibold text-accent-cyan' : `flex gap-2 ${TONE[state]}`}>
       <span aria-hidden="true" className="shrink-0 text-[10px] leading-6 tabular-nums text-slate-400">[{stamp}]</span>
       {!welcome && <span aria-hidden="true">{MARK[state]}</span>}
-      <span>{t(`onboarding.boot.lines.${key}`, values)}</span>
+      <span>{label}</span>
     </li>
   );
 };

@@ -294,4 +294,35 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     await act(async () => void fireEvent.click(button(texts.back)));
     expect(screen.getByText('archive')).toBeInTheDocument();
   });
+
+  it('renders the qualitative Evidence Rubric for competing sources (t11) and uncurated entries, plus the 33-portal Research Landscape drawer (#145, #375, #400, #401)', async () => {
+    // 1. Entry with competing peer-reviewed scholarship (t11 Younger Dryas)
+    await open(language, { id: 't11' });
+    const rubric = within(screen.getByRole('region', { name: texts.rubric.title }));
+    expect(rubric.getByText(texts.rubric.posture.COMPETING_EVIDENCE.label)).toBeInTheDocument();
+    expect(rubric.getByText(texts.rubric.directness.PEER_REVIEWED)).toBeInTheDocument();
+    expect(rubric.getByText(texts.rubric.absenceRule)).toBeInTheDocument();
+
+    // 2. Collapsible Pluralistic Research Landscape (33 discovery portals, zero network calls)
+    const landscapeBtn = screen.getByRole('button', {
+      name: (name) => name.includes(texts.landscape.title),
+    });
+    expect(landscapeBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(landscapeBtn);
+    expect(landscapeBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(texts.landscape.disclaimer)).toBeInTheDocument();
+    const altChip = screen.getByRole('button', { name: texts.landscape.categories.alternative_and_leaks });
+    expect(altChip.className).toContain('min-h-11');
+    fireEvent.click(altChip);
+    expect(screen.getByRole('link', { name: /Wikispooks/ })).toHaveAttribute('href', 'https://wikispooks.com/');
+    expect(analyzeTheoryRecord).not.toHaveBeenCalled();
+
+    // 3. Uncurated entry renders honest NO_CURATED_SOURCES posture without claiming falsity
+    cleanup();
+    const plain = getStaticTheories(language).find(({ references }) => !references?.length)!;
+    await open(language, { id: plain.id });
+    const plainRubric = within(screen.getByRole('region', { name: texts.rubric.title }));
+    expect(plainRubric.getByText(texts.rubric.posture.NO_CURATED_SOURCES.label)).toBeInTheDocument();
+    expect(plainRubric.getByText(texts.rubric.absenceRule)).toBeInTheDocument();
+  });
 });

@@ -8,6 +8,7 @@ import {
   resolveSatireOriginLabel,
   resolveSatireSubjectLabel,
 } from '../../utils/satireCatalog';
+import { SECTION_HAIRLINE_CLASSES, SECTION_SURFACE_CLASS, type SectionAccent } from '../ui/Common';
 import { CURATED_SPECIMENS, type CuratedSpecimenId } from './satireSpecimens';
 
 type FormatFilter = 'ALL' | SatireFormat;
@@ -20,6 +21,7 @@ interface CollapsibleShelfProps {
   readonly title: string;
   readonly count: number;
   readonly icon: LucideIcon;
+  readonly accent?: SectionAccent;
   readonly accentClass: string;
   readonly badgeClass: string;
   readonly children: React.ReactNode;
@@ -31,6 +33,7 @@ const CollapsibleShelf: React.FC<CollapsibleShelfProps> = ({
   title,
   count,
   icon: Icon,
+  accent = 'cyan',
   accentClass,
   badgeClass,
   children,
@@ -38,7 +41,11 @@ const CollapsibleShelf: React.FC<CollapsibleShelfProps> = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+    <section aria-labelledby={headingId} className={`${SECTION_SURFACE_CLASS} p-4`}>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r ${SECTION_HAIRLINE_CLASSES[accent]}`}
+      />
       <button
         type="button"
         aria-expanded={open}

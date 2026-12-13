@@ -9,6 +9,8 @@
   "limits": "Summary and classification are by the authors of the app. They contain no references and have not been reviewed independently.",
   "limitsWithSources": "Summary and classification are by the authors of the app and have not been reviewed independently. The sources below document individual facts; each was read before it was listed.",
   "furtherReading": "Sources and further reading",
+  "bibliographyEyebrow": "Curated Bibliography",
+  "sourceLimitationsLabel": "Limitations & scope",
   "checkedOn": "Read and checked for this entry on {{date}}",
   "sourceKind": {
     "primary": "Primary document",
@@ -16,6 +18,88 @@
     "scholarly": "Scholarly publication",
     "journalism": "Journalism",
     "reference": "Reference work"
+  },
+  "claimRelation": {
+    "supports": "Supports claim",
+    "refutes": "Challenges claim",
+    "contextualizes": "Contextualizes",
+    "documents_narrative": "Documents narrative",
+    "lead": "Research lead"
+  },
+  "sourceStatus": {
+    "CONTESTED": "Contested"
+  },
+  "rubric": {
+    "eyebrow": "Methodology & Uncertainty",
+    "title": "Evidence Profile",
+    "directnessLabel": "Directness",
+    "independenceLabel": "Origin independence",
+    "relationsLabel": "Claim relations",
+    "relationsNone": "No curated evidence mapped yet",
+    "updateTriggersTitle": "What would revise this assessment",
+    "absenceRule": "The absence of curated references establishes neither truth nor falsehood; source count alone never substitutes for independent claim-level verification.",
+    "posture": {
+      "NO_CURATED_SOURCES": {
+        "label": "No curated sources yet",
+        "description": "No directly read primary or scholarly references have been curated for this catalog entry yet."
+      },
+      "SINGLE_SOURCE": {
+        "label": "Single source checked",
+        "description": "One directly read reference is recorded; independent corroboration from additional origins remains pending."
+      },
+      "COMPETING_EVIDENCE": {
+        "label": "Competing findings",
+        "description": "Curated references document competing or contested findings; methodological scope and open disputes should be weighed separately."
+      },
+      "CONVERGENT_EVIDENCE": {
+        "label": "Convergent evidence",
+        "description": "Multiple checked sources point in the same evidential direction; each source's stated scope and limitations still apply."
+      },
+      "CONTEXT_ONLY": {
+        "label": "Context & narrative record",
+        "description": "Curated references document origin, context, or narrative history without claiming a final factual verdict."
+      }
+    },
+    "directness": {
+      "PRIMARY_RECORD": "Includes primary or official record",
+      "PEER_REVIEWED": "Includes peer-reviewed scholarship",
+      "SECONDARY_ONLY": "Secondary reporting only",
+      "UNASSESSED": "Not yet documented"
+    },
+    "independence": {
+      "MULTIPLE_INDEPENDENT": "{{origins}} distinct publishers ({{sources}} sources)",
+      "SINGLE_ORIGIN_LIMIT": "Single publisher ({{sources}} source) — independent corroboration pending",
+      "UNASSESSED": "No independent origins recorded"
+    },
+    "triggers": {
+      "CURATION_PENDING": "Direct reading and claim-level mapping of verifiable primary, archival, or scholarly sources.",
+      "NEW_PRIMARY_RECORD": "Release of new primary records, original datasets, or previously inaccessible archival files.",
+      "INDEPENDENT_REPLICATION": "Independent replication or corroboration across separate institutions and datasets.",
+      "METHODOLOGICAL_REVIEW": "Methodological reassessment, formal corrections, or retractions of key reference works."
+    }
+  },
+  "landscape": {
+    "eyebrow": "Pluralistic Source Discovery",
+    "title": "Research Landscape & Archives",
+    "disclaimer": "Unqualified discovery portals — not a trust whitelist or ranking. Identical claim-level evidentiary standards apply across institutional, scholarly, investigative, and alternative sources.",
+    "searchPlaceholder": "Filter archives, indexes, or research scopes …",
+    "filterLabel": "Filter research categories",
+    "allCategories": "All categories",
+    "count": "{{shown}} / {{total}} portals",
+    "noMatches": "No research portals match the current filter.",
+    "access": {
+      "open": "Open",
+      "mixed": "Mixed",
+      "registration": "Registration"
+    },
+    "categories": {
+      "official_archives": "Official & FOIA Archives",
+      "investigative_journalism": "Investigative Journalism",
+      "scholarly_indexes": "Scholarly Indexes",
+      "transparency_networks": "Transparency Registries",
+      "alternative_and_leaks": "Alternative & Leak Archives",
+      "critical_and_cultural": "Critical & Cultural Archives"
+    }
   },
   "ownEntry": "You have created this entry yourself. It is stored in this browser only.",
   "description": "What is being told",

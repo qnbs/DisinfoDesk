@@ -413,11 +413,12 @@ const LibraryContent: React.FC = () => {
                                     >
                                         <span className="sr-only">{t('authors.viewDossier')}: {author.name}</span>
                                     </button>
-                                    <div className="pointer-events-none relative z-20 flex w-full min-w-0 items-center gap-4">
+                                    <div className="pointer-events-none relative z-20 flex w-full min-w-0 items-start gap-4 sm:items-center">
                                         <div className="w-12 h-12 rounded-full bg-slate-950 border border-slate-700 overflow-hidden shrink-0 group-hover:border-accent-cyan/50"><img src={author.imageUrl} alt="" loading="lazy" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" /></div>
-                                        <div className="flex-1 min-w-0"><h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors truncate">{author.name}</h3><div className="text-[10px] text-slate-400 font-mono truncate">{author.lifespan} • {author.nationality}</div></div>
-                                        <div className="ml-auto shrink-0">
-                                            <AuthorVerificationBadge author={author} />
+                                        <div className="flex-1 min-w-0 space-y-1">
+                                            <h3 className="text-sm font-bold text-white group-hover:text-accent-cyan transition-colors leading-snug break-words">{author.name}</h3>
+                                            <div className="text-[10px] text-slate-400 font-mono leading-snug">{author.lifespan} • {author.nationality}</div>
+                                            <div className="pt-0.5"><AuthorVerificationBadge author={author} /></div>
                                         </div>
                                     </div>
                                 </div>

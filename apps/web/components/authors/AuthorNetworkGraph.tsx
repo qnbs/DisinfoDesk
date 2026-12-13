@@ -10,6 +10,7 @@ import {
   stepAuthorNetworkPhysics,
   type AuthorGraphLink,
   type AuthorGraphNode,
+  type AuthorNetworkModel,
   type ViewportBounds,
 } from '../../utils/authorNetworkModel';
 import { useReducedMotion } from '../ui/useReducedMotion';
@@ -140,6 +141,25 @@ interface CanvasControllerOptions {
   readonly activeId: string | null;
 }
 
+function runSettlingAnimation(
+  model: Pick<AuthorNetworkModel, 'nodes' | 'links'>,
+  bounds: ViewportBounds,
+  paint: () => void,
+): () => void {
+  let animationFrame = 0;
+  let ticks = 0;
+  const render = () => {
+    const energy = stepAuthorNetworkPhysics(model, bounds, 1);
+    paint();
+    ticks += 1;
+    if (ticks < MAX_ANIMATION_FRAMES && energy >= SETTLED_ENERGY_EPSILON) {
+      animationFrame = requestAnimationFrame(render);
+    }
+  };
+  render();
+  return () => cancelAnimationFrame(animationFrame);
+}
+
 function useAuthorNetworkCanvas(options: CanvasControllerOptions) {
   const { canvasRef, containerRef, authors, bounds, isVisible, reducedMotion, activeId } = options;
   const nodesRef = useRef<AuthorGraphNode[]>([]);
@@ -175,19 +195,7 @@ function useAuthorNetworkCanvas(options: CanvasControllerOptions) {
       paint();
       return undefined;
     }
-
-    let animationFrame = 0;
-    let ticks = 0;
-    const render = () => {
-      const energy = stepAuthorNetworkPhysics(model, bounds, 1);
-      paint();
-      ticks += 1;
-      if (ticks < MAX_ANIMATION_FRAMES && energy >= SETTLED_ENERGY_EPSILON) {
-        animationFrame = requestAnimationFrame(render);
-      }
-    };
-    render();
-    return () => cancelAnimationFrame(animationFrame);
+    return runSettlingAnimation(model, bounds, paint);
   }, [authors, bounds, canvasRef, containerRef, isVisible, reducedMotion]);
 
   useEffect(() => {

@@ -215,4 +215,48 @@ describe('CollectionFooter continuous browsing (#472)', () => {
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(pane).toHaveFocus();
   });
+
+  it('falls back to #route-scroll-container when a custom scrollContainerRef does not overflow', async () => {
+    await i18n.changeLanguage('en');
+    let now = 5000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const { main, container: routeContainer, scrollToSpy: routeScrollTo, setScrollTop } = setupScrollShell();
+
+    const nonScrollingPane = document.createElement('div');
+    nonScrollingPane.tabIndex = -1;
+    Object.defineProperty(nonScrollingPane, 'clientHeight', { configurable: true, value: 900 });
+    Object.defineProperty(nonScrollingPane, 'scrollHeight', { configurable: true, value: 900 });
+    const paneScrollTo = vi.fn();
+    Object.defineProperty(nonScrollingPane, 'scrollTo', { configurable: true, value: paneScrollTo });
+    routeContainer.appendChild(nonScrollingPane);
+
+    const paneRef = createRef<HTMLDivElement>();
+    (paneRef as { current: HTMLDivElement | null }).current = nonScrollingPane;
+    const onLoadMore = vi.fn();
+
+    render(
+      <Provider store={makeStore(true)}>
+        <CollectionFooter
+          loadedCount={24}
+          totalCount={36}
+          hasMore={true}
+          loadMoreLabel="Load More Records"
+          onLoadMore={onLoadMore}
+          scrollContainerRef={paneRef}
+        />
+      </Provider>,
+      { container: nonScrollingPane },
+    );
+
+    fireEvent.wheel(routeContainer, { deltaY: 120 });
+    now += 16;
+    setScrollTop(1150);
+    fireEvent.scroll(routeContainer);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to top' }));
+    expect(routeScrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(paneScrollTo).not.toHaveBeenCalled();
+    expect(main).toHaveFocus();
+  });
 });

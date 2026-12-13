@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { DatabaseManager } from '@/components/DatabaseManager';
-import { VAULT_OVERLAY_MEDIA_QUERY } from '@/utils/vaultRecords';
+import { VAULT_OVERLAY_MEDIA_QUERY, VAULT_SPLIT_SCROLL_MEDIA_QUERY } from '@/utils/vaultRecords';
 import { ToastProvider } from '@/contexts/ToastContext';
 import settingsReducer from '@/store/slices/settingsSlice';
 import uiReducer from '@/store/slices/uiSlice';
@@ -304,5 +304,116 @@ describe('DatabaseManager (The Vault #381)', () => {
       expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 14');
     });
     expect(screen.getAllByRole('button', { name: /^Batch Vault Satire/ })).toHaveLength(12);
+  });
+
+  it('targets #route-scroll-container on mobile (< md) and the inner Vault pane on desktop (>= md) for auto-load and Back to top (#472)', async () => {
+    const manyAnalyses = Array.from({ length: 16 }, (_, idx) => ({
+      ...ANALYSIS_RECORD,
+      id: `analysis-scroll-${String(idx + 1).padStart(2, '0')}`,
+      title: `Scroll Vault Analysis ${String(idx + 1).padStart(2, '0')}`,
+      timestamp: 1_765_000_000_000 + idx * 1000,
+    }));
+    vi.mocked(dbService.getStorageStats).mockResolvedValue({
+      usageBytes: 16384,
+      recordCounts: { analyses: 16, media_analyses: 0, chats: 0, satires: 0, app_state: 0, blob_storage: 0 },
+      totalRecords: 16,
+      encrypted: true,
+      compressionRatio: 1,
+    });
+    vi.mocked(dbService.getAll).mockImplementation(async (storeName: string) =>
+      storeName === 'analyses' ? manyAnalyses : [],
+    );
+
+    let now = 6000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const originalMatchMedia = window.matchMedia;
+    let isDesktop = false;
+    const changeListeners = new Set<() => void>();
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      get matches() { return query === VAULT_SPLIT_SCROLL_MEDIA_QUERY && isDesktop; },
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn((_event: string, callback: EventListenerOrEventListenerObject) => {
+        if (typeof callback === 'function') changeListeners.add(() => callback(new Event('change')));
+      }),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const main = document.createElement('main');
+    main.id = 'main-content';
+    main.tabIndex = -1;
+    const routeContainer = document.createElement('div');
+    routeContainer.id = 'route-scroll-container';
+    let routeScrollTop = 0;
+    Object.defineProperty(routeContainer, 'scrollTop', {
+      configurable: true,
+      get: () => routeScrollTop,
+      set: (val: number) => { routeScrollTop = val; },
+    });
+    Object.defineProperty(routeContainer, 'clientHeight', { configurable: true, value: 600 });
+    Object.defineProperty(routeContainer, 'scrollHeight', { configurable: true, value: 1800 });
+    const routeScrollTo = vi.fn((options?: ScrollToOptions) => { routeScrollTop = options?.top ?? 0; });
+    Object.defineProperty(routeContainer, 'scrollTo', { configurable: true, value: routeScrollTo });
+    main.appendChild(routeContainer);
+    document.body.appendChild(main);
+
+    try {
+      await i18n.changeLanguage('en');
+      const store = configureStore({ reducer: { ui: uiReducer, settings: settingsReducer } });
+      render(
+        <Provider store={store}>
+          <MemoryRouter>
+            <ToastProvider>
+              <DatabaseManager />
+            </ToastProvider>
+          </MemoryRouter>
+        </Provider>,
+        { container: routeContainer },
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('vault-index-count')).toHaveTextContent('12 / 16');
+      });
+
+      const innerPane = screen.getByTestId('vault-scroll-container');
+      expect(innerPane).not.toHaveAttribute('tabindex');
+      const innerScrollTo = vi.fn();
+      Object.defineProperty(innerPane, 'scrollTo', { configurable: true, value: innerScrollTo });
+
+      // Mobile (< md): scrolling #route-scroll-container auto-advances and Back to top scrolls routeContainer
+      fireEvent.wheel(routeContainer, { deltaY: 120 });
+      now += 16;
+      routeScrollTop = 1150;
+      fireEvent.scroll(routeContainer);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('vault-index-count')).toHaveTextContent('16');
+      });
+      fireEvent.click(screen.getByRole('button', { name: enList.continuous.backToTop }));
+      expect(routeScrollTo).toHaveBeenCalledTimes(1);
+      expect(innerScrollTo).not.toHaveBeenCalled();
+
+      // Switch to desktop (>= md): inner pane becomes focusable split scroll target
+      Object.defineProperty(innerPane, 'clientHeight', { configurable: true, value: 400 });
+      Object.defineProperty(innerPane, 'scrollHeight', { configurable: true, value: 1400 });
+      act(() => {
+        isDesktop = true;
+        changeListeners.forEach((notify) => notify());
+      });
+      await waitFor(() => {
+        expect(innerPane).toHaveAttribute('tabindex', '-1');
+      });
+      fireEvent.click(screen.getByRole('button', { name: enList.continuous.backToTop }));
+      expect(innerScrollTo).toHaveBeenCalledTimes(1);
+      expect(innerPane).toHaveFocus();
+    } finally {
+      cleanup();
+      document.body.innerHTML = '';
+      window.matchMedia = originalMatchMedia;
+      vi.restoreAllMocks();
+    }
   });
 });

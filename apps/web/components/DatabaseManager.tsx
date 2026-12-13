@@ -22,7 +22,7 @@ import {
 } from '../utils/vaultRecords';
 import { RecordPreview, VaultRecordCard } from './vault/VaultRecordViews';
 import { VaultInspectorDialog } from './vault/VaultInspectorDialog';
-import { useVaultInspectorViewport } from './vault/useVaultInspectorViewport';
+import { useVaultInspectorViewport, useVaultSplitScrollViewport } from './vault/useVaultInspectorViewport';
 import { useVaultRouteCommands } from '../hooks/useWorkspaceRouteCommands';
 
 type SaveNotice = { recordId: string; message: string };
@@ -356,6 +356,7 @@ const HoloGrid: React.FC = () => {
         loading, selectedId, handleSelect, selectedIds, t,
     } = useVault();
     const gridScrollRef = useRef<HTMLDivElement>(null);
+    const isSplitScroll = useVaultSplitScrollViewport();
     const bankKey = activeTab.toLowerCase();
 
     return (
@@ -379,7 +380,7 @@ const HoloGrid: React.FC = () => {
             {/* Grid Area */}
             <div
                 ref={gridScrollRef}
-                tabIndex={-1}
+                tabIndex={isSplitScroll ? -1 : undefined}
                 data-testid="vault-scroll-container"
                 className="flex-1 overflow-y-auto p-4 custom-scrollbar z-0 focus-visible:outline-none"
             >
@@ -407,7 +408,7 @@ const HoloGrid: React.FC = () => {
                             loadMoreLabel={t('vault.loadMore')}
                             onLoadMore={loadMore}
                             initialBatchSize={VAULT_BATCH_SIZE}
-                            scrollContainerRef={gridScrollRef}
+                            scrollContainerRef={isSplitScroll ? gridScrollRef : undefined}
                         />
                     </>
                 )}

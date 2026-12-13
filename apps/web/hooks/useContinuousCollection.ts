@@ -177,21 +177,29 @@ function createAdvanceController(
   return { tryAdvance, cancelRetry };
 }
 
+function isOverflowing(element: HTMLElement): boolean {
+  return element.scrollHeight > element.clientHeight + 1;
+}
+
 function resolveScrollContainer(
   scrollContainerRef?: React.RefObject<HTMLElement | null>,
-): HTMLElement | null {
-  return scrollContainerRef?.current ?? document.getElementById(SCROLL_CONTAINER_ID);
+): { container: HTMLElement | null; isCustom: boolean } {
+  const custom = scrollContainerRef?.current ?? null;
+  const routeContainer = document.getElementById(SCROLL_CONTAINER_ID);
+  if (custom && (isOverflowing(custom) || !routeContainer || !isOverflowing(routeContainer))) {
+    return { container: custom, isCustom: true };
+  }
+  return { container: routeContainer, isCustom: false };
 }
 
 function scrollCollectionToTop(
   reducedMotion: boolean,
   scrollContainerRef?: React.RefObject<HTMLElement | null>,
 ): void {
-  const customContainer = scrollContainerRef?.current ?? null;
-  const container = customContainer ?? document.getElementById(SCROLL_CONTAINER_ID);
+  const { container, isCustom } = resolveScrollContainer(scrollContainerRef);
   container?.scrollTo?.({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-  const focusTarget = customContainer?.hasAttribute('tabindex')
-    ? customContainer
+  const focusTarget = isCustom && container?.hasAttribute('tabindex')
+    ? container
     : document.getElementById(MAIN_CONTENT_ID);
   focusTarget?.focus({ preventScroll: true });
 }
@@ -220,7 +228,7 @@ export function useContinuousCollection({
   }, [onLoadMore]);
 
   useEffect(() => {
-    const container = enabled && hasMore ? resolveScrollContainer(scrollContainerRef) : null;
+    const container = enabled && hasMore ? resolveScrollContainer(scrollContainerRef).container : null;
     const sentinel = sentinelRef.current;
     if (!container || !sentinel) return undefined;
 

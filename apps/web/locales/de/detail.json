@@ -9,6 +9,9 @@
   "limits": "Kurztext und Einstufung stammen von den Autoren der App. Sie enthalten keine Literaturangaben und wurden nicht unabhängig geprüft.",
   "limitsWithSources": "Zusammenfassung und Einstufung stammen von den Autoren der App und wurden nicht unabhängig geprüft. Die folgenden Quellen belegen einzelne Angaben; jede wurde gelesen, bevor sie aufgenommen wurde.",
   "furtherReading": "Quellen und weiterführende Literatur",
+  "bibliographyEyebrow": "Kuratierte Bibliografie",
+  "claimScopeLabel": "Geltungsbereich",
+  "sourceLimitationsLabel": "Grenzen & Kontext",
   "checkedOn": "Für diesen Eintrag gelesen und geprüft am {{date}}",
   "sourceKind": {
     "primary": "Primärdokument",
@@ -16,6 +19,88 @@
     "scholarly": "Fachpublikation",
     "journalism": "Journalismus",
     "reference": "Nachschlagewerk"
+  },
+  "claimRelation": {
+    "supports": "Stützt Teilthese",
+    "refutes": "Widerspricht These",
+    "contextualizes": "Kontextualisiert",
+    "documents_narrative": "Dokumentiert Narrativ",
+    "lead": "Recherchespur"
+  },
+  "sourceStatus": {
+    "CONTESTED": "Umstritten"
+  },
+  "rubric": {
+    "eyebrow": "Methodik & Unsicherheit",
+    "title": "Evidenzprofil",
+    "directnessLabel": "Direktheit",
+    "independenceLabel": "Quellenunabhängigkeit",
+    "relationsLabel": "Bezug zur Behauptung",
+    "relationsNone": "Noch keine kuratierten Belege zugeordnet",
+    "updateTriggersTitle": "Was diese Einordnung ändern würde",
+    "absenceRule": "Das Fehlen kuratierter Quellen belegt weder Wahrheit noch Falschheit einer Behauptung; ebenso ersetzt die bloße Quellenanzahl keine unabhängige Überprüfung.",
+    "posture": {
+      "NO_CURATED_SOURCES": {
+        "label": "Ohne kuratierte Quellen",
+        "description": "Für diesen Katalogeintrag wurden noch keine direkt gelesenen Primär- oder Fachquellen hinterlegt."
+      },
+      "SINGLE_SOURCE": {
+        "label": "Einzelbeleg geprüft",
+        "description": "Eine direkt gelesene richtungsgebende Quelle ist dokumentiert; für eine konvergente Einordnung bleiben weitere unabhängige Belege erforderlich."
+      },
+      "COMPETING_EVIDENCE": {
+        "label": "Konkurrierende Befunde",
+        "description": "Die kuratierten Quellen dokumentieren gegensätzliche oder umstrittene Befunde; methodische Grenzen und offene Fragen sind getrennt zu gewichten."
+      },
+      "CONVERGENT_EVIDENCE": {
+        "label": "Konvergente Belege",
+        "description": "Mehrere geprüfte Quellen stützen dieselbe Richtung der Einordnung; die jeweils genannten Grenzen bleiben maßgeblich."
+      },
+      "CONTEXT_ONLY": {
+        "label": "Kontext- & Narrativdokumentation",
+        "description": "Die kuratierten Quellen ordnen Herkunft, Verlauf oder Rahmenbedingungen ein, ohne eine abschließende Tatsachenbewertung zu beanspruchen."
+      }
+    },
+    "directness": {
+      "PRIMARY_RECORD": "Primär- oder amtliches Dokument enthalten",
+      "PEER_REVIEWED": "Peer-reviewte Fachpublikation enthalten",
+      "SECONDARY_ONLY": "Nur Sekundärberichte",
+      "UNASSESSED": "Noch nicht belegt"
+    },
+    "independence": {
+      "MULTIPLE_INDEPENDENT": "{{origins}} verschiedene Herausgeber ({{sources}} Quellen)",
+      "SINGLE_ORIGIN_LIMIT": "Einzelner Herausgeber ({{sources}} geprüft) – unabhängige Prüfung ausstehend",
+      "UNASSESSED": "Keine unabhängigen Herkunftsquellen hinterlegt"
+    },
+    "triggers": {
+      "CURATION_PENDING": "Direktes Lesen und Zuordnen überprüfbarer Primär-, Archiv- oder Fachquellen zu konkreten Teilbehauptungen.",
+      "NEW_PRIMARY_RECORD": "Freigabe neuer Primärdokumente, Originaldaten oder bisher unzugänglicher Archivbestände.",
+      "INDEPENDENT_REPLICATION": "Unabhängige Replikation oder Bestätigung aus getrennten Institutionen und Datensätzen.",
+      "METHODOLOGICAL_REVIEW": "Methodische Neubewertung, Korrekturen oder Zurückziehungen zentraler Bezugsarbeiten."
+    }
+  },
+  "landscape": {
+    "eyebrow": "Pluralistische Quellensuche",
+    "title": "Recherchelandschaft & Archive",
+    "disclaimer": "Unqualifizierte Entdeckungsportale – keine Vertrauens-Whitelist und kein Ranking. Für institutionelle, wissenschaftliche, investigative und alternative Quellen gelten identische Belegmaßstäbe pro einzelner Behauptung.",
+    "searchPlaceholder": "Archive, Indizes oder Themenbereiche filtern …",
+    "filterLabel": "Recherchekategorien filtern",
+    "allCategories": "Alle Kategorien",
+    "count": "{{shown}} / {{total}} Portale",
+    "noMatches": "Keine Rechercheportale passen zum aktuellen Filter.",
+    "access": {
+      "open": "Offen",
+      "mixed": "Gemischt",
+      "registration": "Registrierung"
+    },
+    "categories": {
+      "official_archives": "Amtliche & FOIA-Archive",
+      "investigative_journalism": "Investigativjournalismus",
+      "scholarly_indexes": "Wissenschaftsindizes",
+      "transparency_networks": "Transparenzregister",
+      "alternative_and_leaks": "Alternative & Leak-Archive",
+      "critical_and_cultural": "Kritik & Kulturarchive"
+    }
   },
   "ownEntry": "Diesen Eintrag hast du selbst angelegt. Er ist nur in diesem Browser gespeichert.",
   "description": "Was erzählt wird",

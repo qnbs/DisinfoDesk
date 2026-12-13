@@ -11,8 +11,10 @@ import { resolveLinkedTheories } from '../utils/theoryCatalog';
 import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
+import { EvidenceRubricPanel } from './theory/EvidenceRubricPanel';
+import { ResearchLandscapePanel } from './theory/ResearchLandscapePanel';
 import { TheoryReferences } from './theory/TheoryReferences';
-import { Button, PageFrame, PageHeader } from './ui/Common';
+import { Button, PageFrame, PageHeader, SectionPanel } from './ui/Common';
 import { useAskInChat } from './useAskInChat';
 import { resolveCollectionReturn } from '@/hooks/useCollectionRestoration';
 import { useTheoryDetailRouteCommands } from '@/hooks/useRouteCommands';
@@ -64,14 +66,17 @@ const Related: React.FC<{ theory: Theory }> = ({ theory }) => {
   const related = resolveLinkedTheories(theory, useAppSelector(selectAllTheories));
   if (related.length === 0) return null;
   return (
-    <section aria-labelledby="related" className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
-      <h2 id="related" className="mb-3 text-lg font-semibold text-white">{t('detail.related')}</h2>
+    <SectionPanel headingId="related" title={t('detail.related')} accent="neutral">
       <ul className="space-y-2">
         {related.map(({ id, title }) => (
-        <li key={id}><Link to={`/archive/${id}`} state={location.state} className="text-slate-200 hover:text-accent-cyan">{title}</Link></li>
+          <li key={id}>
+            <Link to={`/archive/${id}`} state={location.state} className="text-slate-200 hover:text-accent-cyan">
+              {title}
+            </Link>
+          </li>
         ))}
       </ul>
-    </section>
+    </SectionPanel>
   );
 };
 
@@ -120,8 +125,10 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <Summary theory={theory} />
+          <EvidenceRubricPanel references={theory.references} />
           {theory.references && theory.references.length > 0 && <TheoryReferences references={theory.references} language={language} />}
           <TheoryAnalysis theory={theory} />
+          <ResearchLandscapePanel language={language} />
         </div>
         <div className="space-y-6">
           <Discuss onDiscuss={onDiscuss} />

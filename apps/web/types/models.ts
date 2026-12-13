@@ -49,6 +49,17 @@ export type RelatedTheoryRelation = 'PARENT' | 'CHILD' | 'SIBLING' | 'CONTRADICT
 
 export type SourceKind = 'primary' | 'official' | 'scholarly' | 'journalism' | 'reference';
 
+/**
+ * How a specific source relates to the claim under examination (#145, #153, #400).
+ * Always claim-relative — never a domain-wide trust score.
+ */
+export type ClaimRelation =
+  | 'supports'
+  | 'refutes'
+  | 'contextualizes'
+  | 'documents_narrative'
+  | 'lead';
+
 export interface TheorySource {
   url: string;
   /** The title as published; it is not translated. */
@@ -60,11 +71,19 @@ export interface TheorySource {
   archiveUrl?: string;
   /** What kind of source it is (#368). */
   kind?: SourceKind;
+  /** How this specific source relates to the core claim (#145, #400). */
+  claimRelation?: ClaimRelation;
+  /** Narrower subclaim this source actually addresses, preventing over-broad attribution (#145, #400). */
+  claimScopeDe?: string;
+  claimScopeEn?: string;
   authors?: string;
   doi?: string;
-  /** What the source documents for this entry, per language: the claim it supports. */
+  /** What the source documents for this entry, per language: the claim it supports or challenges. */
   noteDe?: string;
   noteEn?: string;
+  /** Explicit scope, methodology, or access limitations of this source (#145, #400). */
+  limitationsDe?: string;
+  limitationsEn?: string;
   /** The day the page was read and the note checked against it, as an ISO date. */
   checkedOn?: string;
 }

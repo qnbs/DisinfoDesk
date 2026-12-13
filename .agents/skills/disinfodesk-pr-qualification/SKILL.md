@@ -37,9 +37,9 @@ Before pushing, run `corepack pnpm run ci:local` (which also covers full coverag
 Run the local CodeScene CLI (`cs`) proactively before committing and before every push — never wait for remote CodeScene failures:
 
 - **Before editing:** establish baselines with `node scripts/ci/check-codescene.mjs --mode files <paths...>` (or `CS_DISABLE_VERSION_CHECK=1 cs review <file> --output-format json`).
-- **Before committing:** run `pnpm run check:codescene -- --mode staged` (invokes `cs delta --staged --error-on-warnings`).
-- **Before every push (including review fixes and rebases):** run `pnpm run check:codescene -- --mode pr --base origin/main` (resolves actual merge-base via `git merge-base`).
-- **Rules:** always set `CS_DISABLE_VERSION_CHECK=1`, never pass `--verbose`, never suppress or game Code Health via artificial fragmentation, and distinguish `clean` (exit `0`), `degraded` (exit `1`), `unavailable` (exit `2`), and `unauthenticated` (exit `3`). A green local run complements — never replaces — hosted exact-head CodeScene qualification.
+- **Pre-commit check:** run `corepack pnpm run check:codescene --mode staged` (invokes `cs delta --staged --error-on-warnings`).
+- **Pre-push check (including review fixes and rebases):** run `corepack pnpm run check:codescene --mode pr --base origin/main` (resolves actual full `merge-base` via `git merge-base`).
+- **Rules:** always set `CS_DISABLE_VERSION_CHECK=1`, never pass `--verbose`, never suppress or game Code Health via artificial fragmentation, and fail closed on malformed or incomplete CLI output. Distinguish `clean` / `empty-scope` (exit `0`), `degraded` / `malformed` / `incomplete` (exit `1`, never masked by `--allow-unavailable`), `unavailable` (exit `2`), and `unauthenticated` (exit `3`). Verify CLI version (`cs version`) and auth (`cs auth status --output-format json`) without exposing credentials. A green local run complements — never replaces — hosted exact-head CodeScene qualification.
 
 ### Repository-Specific Gotchas
 

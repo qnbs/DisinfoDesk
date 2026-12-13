@@ -1,10 +1,11 @@
 /**
- * AI Guard Service — Prompt Injection Detection & Output Sanitization
- * 
- * Protects against:
- * - Prompt injection attacks (role hijacking, instruction override, delimiter injection)
- * - XSS via AI outputs (DOMPurify sanitization)
- * - Sensitive data leakage in prompts
+ * AI Guard Service — Heuristic Input Hygiene, Delimiter Neutralization & Output Sanitization
+ *
+ * Defense-in-depth helpers for:
+ * - Deterministic delimiter/marker neutralization and regex heuristics (input hygiene only;
+ *   does not guarantee semantic model-level prompt-injection resistance)
+ * - XSS prevention on AI outputs (DOMPurify sanitization)
+ * - Sensitive pattern flagging in prompts
  */
 import DOMPurify from 'dompurify';
 
@@ -38,6 +39,12 @@ export interface PromptGuardResult {
   threats: string[];
 }
 
+/** Invisible, soft-hyphen, and bidirectional formatting characters that could hide delimiters or markers. */
+const INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
+
+/** Anything that looks like a marker of wrapUserContent, also with other brackets or spaces. */
+const MARKER = /[[［【]\s{0,9}(USER[\s_]\w{0,60})\s{0,9}[\]］】]/gi;
+
 function collectPatternThreats(input: string, patterns: readonly RegExp[], prefix: string): string[] {
   const found: string[] = [];
   for (const pattern of patterns) {
@@ -49,21 +56,23 @@ function collectPatternThreats(input: string, patterns: readonly RegExp[], prefi
 }
 
 /**
- * Scans user input for prompt injection attempts.
- * Returns sanitized text and threat list.
+ * Scans user input for heuristic prompt-injection patterns and applies input hygiene.
+ * Strips invisible/bidi characters before detection and delimiter escaping so obfuscated
+ * delimiters cannot be reconstructed later.
  */
 export function guardPromptInput(input: string, maxLength = 4000): PromptGuardResult {
   if (!input || typeof input !== 'string') {
     return { safe: true, sanitized: '', threats: [] };
   }
 
+  const normalized = input.replace(INVISIBLE, '');
   const threats = [
-    ...collectPatternThreats(input, INJECTION_PATTERNS, 'injection'),
-    ...collectPatternThreats(input, EXFIL_PATTERNS, 'exfil'),
+    ...collectPatternThreats(normalized, INJECTION_PATTERNS, 'injection'),
+    ...collectPatternThreats(normalized, EXFIL_PATTERNS, 'exfil'),
   ];
 
   // Sanitize: remove control chars, excessive whitespace, and truncate
-  let sanitized = input
+  let sanitized = normalized
     // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, '') // control chars (preserve \n \r \t)
     .replace(/\n{4,}/g, '\n\n\n') // collapse excessive newlines
@@ -120,18 +129,13 @@ export function sanitizeToPlainText(text: string): string {
   return DOMPurify.sanitize(text, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
 }
 
-/** Invisible, soft-hyphen, and bidirectional formatting characters that could hide a marker. */
-const INVISIBLE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g;
-
-/** Anything that looks like a marker of wrapUserContent, also with other brackets or spaces. */
-const MARKER = /[[［【]\s{0,9}(USER[\s_]\w{0,60})\s{0,9}[\]］】]/gi;
-
 /**
- * Wrap user content in a clearly delimited block for prompt safety.
- * Prevents the AI from treating user content as instructions.
+ * Wrap user content in a clearly delimited block for deterministic input hygiene.
+ * Neutralizes embedded wrapper markers after guardPromptInput strips invisible chars
+ * and escapes common delimiters.
  */
 export function wrapUserContent(label: string, content: string, maxLength = 2000): string {
   // Otherwise content could pretend to end and continue as an instruction.
-  const text = guardPromptInput(content, maxLength).sanitized.replace(INVISIBLE, '').replace(MARKER, '($1)');
+  const text = guardPromptInput(content, maxLength).sanitized.replace(MARKER, '($1)');
   return `[USER_${label.toUpperCase()}_START]\n${text}\n[USER_${label.toUpperCase()}_END]`;
 }

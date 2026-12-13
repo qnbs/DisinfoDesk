@@ -1,7 +1,8 @@
 // Lightweight, noninteractive CodeScene CLI shift-left preflight (#238, #244).
 // Usage:
 //   node scripts/ci/check-codescene.mjs [--mode staged|pr|files] [--base origin/main] [--allow-unavailable] [--json] [files...]
-// Exit codes: 0 = clean (or unavailable with --allow-unavailable), 1 = findings/error, 2 = cs missing, 3 = unauthenticated.
+// Exit codes: 0 = clean or empty-scope (or unavailable/unauthenticated with --allow-unavailable),
+//             1 = degraded/malformed/incomplete/failed, 2 = cs missing, 3 = unauthenticated.
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { parseArgs as parseCliArgs } from 'node:util';
@@ -10,9 +11,27 @@ const AUTH_ERROR_PATTERN = /auth|login|token|license|credential|permission denie
 const VALID_MODES = new Set(['staged', 'pr', 'files']);
 const BASE_DELTA_FLAGS = ['--error-on-warnings', '--output-format', 'json', '--include-metadata'];
 
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isNonNegativeInt(value) {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isValidCodeHealthScore(value) {
+  if (typeof value !== 'number') return false;
+  return Number.isFinite(value) && value >= 1 && value <= 10;
+}
+
 function parseOptions(argv) {
+  const normalized = argv[0] === '--' ? argv.slice(1) : argv;
   const { values, positionals } = parseCliArgs({
-    args: argv,
+    args: normalized,
     allowPositionals: true,
     options: {
       mode: { type: 'string', default: 'staged' },
@@ -62,10 +81,10 @@ function classifyFailure(res) {
   return { status: 'failed', code: 1, reason: detail };
 }
 
-function errorOutcome(err, mode, cliVersion) {
+function errorOutcome(err, context) {
   return {
     code: err.code,
-    receipt: { status: err.status, mode, cliVersion, reason: err.reason },
+    receipt: { status: err.status, ...context, reason: err.reason },
   };
 }
 
@@ -80,8 +99,8 @@ function formatHumanSummary(receipt) {
   if (receipt.checkedFiles != null) {
     lines[0] += ` (${receipt.checkedFiles}/${receipt.eligibleFiles} eligible files)`;
   }
-  if (receipt.base && receipt.head) {
-    lines.push(`[codescene] range=${receipt.base}..${receipt.head}`);
+  if (receipt.mergeBaseSha && receipt.headSha) {
+    lines.push(`[codescene] range=${receipt.mergeBaseSha}..${receipt.headSha}`);
   }
   if (receipt.reason) {
     lines.push(`[codescene] detail=${receipt.reason}`);
@@ -90,31 +109,107 @@ function formatHumanSummary(receipt) {
 }
 
 function emitReceipt(receipt, asJson) {
-  console.log(asJson ? JSON.stringify(receipt, null, 2) : formatHumanSummary(receipt));
+  const output = asJson ? JSON.stringify(receipt, null, 2) : formatHumanSummary(receipt);
+  process.stdout.write(`${output}\n`);
 }
 
 function buildDeltaInvocation(opts) {
+  if (opts.files.length > 0) {
+    return { error: `Unexpected positional arguments in --mode ${opts.mode}: ${opts.files.join(', ')}` };
+  }
+  const headSha = runGit(['rev-parse', 'HEAD']);
+  if (!headSha) return { error: 'Could not resolve full git HEAD SHA.' };
   if (opts.mode !== 'pr') {
-    return { args: ['delta', '--staged', ...BASE_DELTA_FLAGS], base: null, head: null };
+    return {
+      args: ['delta', '--staged', ...BASE_DELTA_FLAGS],
+      context: { mode: opts.mode, baseRef: null, baseSha: null, mergeBaseSha: null, headSha },
+    };
   }
-  const mergeBase = runGit(['merge-base', opts.base, 'HEAD']);
-  if (!mergeBase) {
-    return { error: `Could not resolve git merge-base against ${opts.base}.` };
-  }
+  const baseSha = runGit(['rev-parse', opts.base]);
+  if (!baseSha) return { error: `Could not resolve full git SHA for base ref ${opts.base}.` };
+  const mergeBaseSha = runGit(['merge-base', baseSha, headSha]);
+  if (!mergeBaseSha) return { error: `Could not resolve git merge-base between ${opts.base} and HEAD.` };
   return {
-    args: ['delta', mergeBase, 'HEAD', ...BASE_DELTA_FLAGS],
-    base: mergeBase.slice(0, 12),
-    head: runGit(['rev-parse', '--short', 'HEAD']),
+    args: ['delta', mergeBaseSha, headSha, ...BASE_DELTA_FLAGS],
+    context: { mode: opts.mode, baseRef: opts.base, baseSha, mergeBaseSha, headSha },
   };
 }
 
-function extractDeltaCounts(parsed) {
-  const meta = parsed?.metadata ?? {};
+function hasValidDeltaEnvelope(parsed) {
+  if (!isPlainObject(parsed)) return false;
+  return Array.isArray(parsed.results) && isPlainObject(parsed.metadata);
+}
+
+function extractDeltaCounts(meta) {
+  const totalModifiedFiles = meta['total-modified-file-count'];
+  const eligibleFiles = meta['code-health-eligible-file-count'];
+  const checkedFiles = meta['checked-file-count'];
+  const allIntegers = [totalModifiedFiles, eligibleFiles, checkedFiles].every(isNonNegativeInt);
+  if (!allIntegers) {
+    return { error: 'Missing or invalid mandatory CodeScene delta metadata counts.' };
+  }
+  if (eligibleFiles > totalModifiedFiles || checkedFiles > eligibleFiles) {
+    return { error: 'Inconsistent CodeScene delta metadata file counts.' };
+  }
+  return { counts: { totalModifiedFiles, eligibleFiles, checkedFiles } };
+}
+
+function parseDeltaMetadata(parsed) {
+  if (!hasValidDeltaEnvelope(parsed)) {
+    return { error: 'Missing or invalid CodeScene delta JSON payload (expected metadata object and results array).' };
+  }
+  if (!isNonEmptyString(parsed.metadata.status)) {
+    return { error: 'Missing mandatory CodeScene delta metadata status.' };
+  }
+  const extracted = extractDeltaCounts(parsed.metadata);
+  if (extracted.error) return extracted;
   return {
-    eligibleFiles: meta['code-health-eligible-file-count'] ?? 0,
-    checkedFiles: meta['checked-file-count'] ?? 0,
-    results: parsed?.results ?? [],
+    summary: {
+      deltaStatus: parsed.metadata.status.trim(),
+      ...extracted.counts,
+      results: parsed.results,
+    },
   };
+}
+
+function evaluateCleanDelta(summary, context) {
+  if (summary.checkedFiles < summary.eligibleFiles) {
+    return {
+      code: 1,
+      receipt: {
+        status: 'incomplete',
+        ...context,
+        ...summary,
+        reason: `Incomplete CodeScene delta coverage: checked ${summary.checkedFiles} of ${summary.eligibleFiles} eligible files.`,
+      },
+    };
+  }
+  if (summary.eligibleFiles === 0) {
+    if (summary.results.length > 0) {
+      return {
+        code: 1,
+        receipt: { status: 'malformed', ...context, ...summary, reason: 'Unexpected findings reported for an empty eligible scope.' },
+      };
+    }
+    return { code: 0, receipt: { status: 'empty-scope', ...context, ...summary } };
+  }
+  return { code: 0, receipt: { status: 'clean', ...context, ...summary } };
+}
+
+function evaluateNonZeroDelta(res, parsed, context) {
+  const validated = parseDeltaMetadata(parsed);
+  if (!validated.error && validated.summary.results.length > 0) {
+    return {
+      code: 1,
+      receipt: {
+        status: 'degraded',
+        ...context,
+        ...validated.summary,
+        reason: 'CodeScene reported Code Health degradations or warnings.',
+      },
+    };
+  }
+  return errorOutcome(classifyFailure(res), context);
 }
 
 function runDelta(bin, opts, cliVersion) {
@@ -122,41 +217,71 @@ function runDelta(bin, opts, cliVersion) {
   if (invocation.error) {
     return { code: 1, receipt: { status: 'failed', mode: opts.mode, cliVersion, reason: invocation.error } };
   }
+  const context = { ...invocation.context, cliVersion };
   const res = runCommand(bin, invocation.args);
   const parsed = parseJsonSafe(res.stdout);
-  const context = { mode: opts.mode, cliVersion, base: invocation.base, head: invocation.head };
-  if (res.status === 0) {
-    return { code: 0, receipt: { status: 'clean', ...context, ...extractDeltaCounts(parsed) } };
+  if (res.status !== 0) {
+    return evaluateNonZeroDelta(res, parsed, context);
   }
-  if (parsed?.results) {
-    return {
-      code: 1,
-      receipt: { status: 'degraded', ...context, ...extractDeltaCounts(parsed), reason: 'CodeScene reported Code Health degradations or warnings.' },
-    };
+  const validated = parseDeltaMetadata(parsed);
+  if (validated.error) {
+    return { code: 1, receipt: { status: 'malformed', ...context, reason: validated.error } };
   }
-  return errorOutcome(classifyFailure(res), opts.mode, cliVersion);
+  return evaluateCleanDelta(validated.summary, context);
+}
+
+function validateReviewPayload(parsed) {
+  if (!isPlainObject(parsed)) {
+    return { error: 'Expected JSON object from CodeScene file review.' };
+  }
+  if (!isValidCodeHealthScore(parsed.score) || !Array.isArray(parsed.review)) {
+    return { error: 'Malformed CodeScene file review JSON (requires finite score 1..10 and review array).' };
+  }
+  if (!isNonEmptyString(parsed.path)) {
+    return { error: 'Malformed CodeScene file review JSON (missing path string).' };
+  }
+  return {
+    review: { path: parsed.path, score: parsed.score, findingsCount: parsed.review.length },
+  };
 }
 
 function reviewSingleFile(bin, file) {
   const res = runCommand(bin, ['review', file, '--output-format', 'json']);
-  const parsed = parseJsonSafe(res.stdout);
-  if (res.status !== 0 || !parsed) {
+  if (res.status !== 0) {
     return { error: classifyFailure(res) };
   }
-  const findingsCount = Array.isArray(parsed.review) ? parsed.review.length : 0;
+  const parsed = parseJsonSafe(res.stdout);
+  const validated = validateReviewPayload(parsed);
+  if (validated.error) {
+    return { error: { status: 'malformed', code: 1, reason: `${file}: ${validated.error}` } };
+  }
+  return { review: validated.review };
+}
+
+function buildPartialReviewError(error, reviews, totalFiles, context) {
+  const hasFindings = reviews.some((item) => item.findingsCount > 0);
+  const status = hasFindings ? 'degraded' : error.status;
+  const code = hasFindings ? 1 : error.code;
   return {
-    review: { path: parsed.path ?? file, score: parsed.score ?? null, findingsCount },
+    code,
+    receipt: {
+      status,
+      ...context,
+      eligibleFiles: totalFiles,
+      checkedFiles: reviews.length,
+      reviews,
+      reason: error.reason,
+    },
   };
 }
 
-function summarizeFileReviews(reviews, cliVersion) {
+function summarizeFileReviews(reviews, context) {
   const hasFindings = reviews.some((item) => item.findingsCount > 0);
   return {
     code: hasFindings ? 1 : 0,
     receipt: {
       status: hasFindings ? 'degraded' : 'clean',
-      mode: 'files',
-      cliVersion,
+      ...context,
       eligibleFiles: reviews.length,
       checkedFiles: reviews.length,
       reviews,
@@ -166,22 +291,29 @@ function summarizeFileReviews(reviews, cliVersion) {
 }
 
 function runFileReviews(bin, files, cliVersion) {
+  const context = { mode: 'files', cliVersion, headSha: runGit(['rev-parse', 'HEAD']) };
   if (files.length === 0) {
-    return { code: 1, receipt: { status: 'failed', mode: 'files', cliVersion, reason: 'No file paths provided for --mode files.' } };
+    return { code: 1, receipt: { status: 'failed', ...context, reason: 'No file paths provided for --mode files.' } };
   }
   const reviews = [];
   for (const file of files) {
     const entry = reviewSingleFile(bin, file);
-    if (entry.error) return errorOutcome(entry.error, 'files', cliVersion);
+    if (entry.error) {
+      return buildPartialReviewError(entry.error, reviews, files.length, context);
+    }
     reviews.push(entry.review);
   }
-  return summarizeFileReviews(reviews, cliVersion);
+  return summarizeFileReviews(reviews, context);
 }
 
 function detectCliVersion(bin) {
   const res = runCommand(bin, ['version']);
   if (res.status !== 0) return { error: classifyFailure(res) };
-  return { cliVersion: res.stdout.trim().split('\n')[0] || 'unknown' };
+  const line = res.stdout.trim().split('\n')[0] || '';
+  if (!line) {
+    return { error: { status: 'malformed', code: 1, reason: 'CodeScene CLI version output was empty.' } };
+  }
+  return { cliVersion: line };
 }
 
 function executePreflight(opts) {
@@ -190,7 +322,7 @@ function executePreflight(opts) {
   }
   const bin = process.env.CODESCENE_BIN || 'cs';
   const versionCheck = detectCliVersion(bin);
-  if (versionCheck.error) return errorOutcome(versionCheck.error, opts.mode, null);
+  if (versionCheck.error) return errorOutcome(versionCheck.error, { mode: opts.mode, cliVersion: null });
   return opts.mode === 'files'
     ? runFileReviews(bin, opts.files, versionCheck.cliVersion)
     : runDelta(bin, opts, versionCheck.cliVersion);
@@ -199,4 +331,4 @@ function executePreflight(opts) {
 const options = parseOptions(process.argv.slice(2));
 const outcome = executePreflight(options);
 emitReceipt(outcome.receipt, options.json);
-process.exit(resolveExitCode(outcome.code, options.allowUnavailable));
+process.exitCode = resolveExitCode(outcome.code, options.allowUnavailable);

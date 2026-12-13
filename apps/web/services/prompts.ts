@@ -1,6 +1,8 @@
 /**
- * All prompts of the app. User content only enters through wrapUserContent, so that a model can tell it
- * from instructions. Raise PROMPT_VERSION with every change that can change results.
+ * All prompts of the app. User and catalog text enters through wrapUserContent for deterministic
+ * structural delimiting and marker neutralization (defense-in-depth input hygiene, not a guarantee
+ * of semantic model-level instruction isolation). Raise PROMPT_VERSION with every change that can
+ * alter generated results.
  */
 import { promptLangLabel, translate } from '../i18n/translate';
 import type { Language, MediaItem, SatireOptions, Theory } from '../types';

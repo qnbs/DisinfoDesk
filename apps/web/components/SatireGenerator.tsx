@@ -1,23 +1,26 @@
 import { planForTask } from '../services/hybrid/executionAccess';
 import React, {
-  useState, createContext, useContext, useEffect, useMemo, useRef,
+  useState, useCallback, createContext, useContext, useEffect, useMemo, useRef,
 } from 'react';
 import {
   RefreshCw, Check, Copy, Cpu, Download, Save, Skull, Fingerprint, TriangleAlert, X, Sparkles,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
-import type { SatireParams } from '../types';
+import type { SatireParams, StoredSatire } from '../types';
 import { Button, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   generateSatire,
   saveSatireToVault,
   loadOfflineSpecimen,
+  reopenSavedSatire,
   cancelSatire,
   resetSatire,
+  isSatireFormat,
   type SatireFormat,
 } from '../store/slices/satireSlice';
+import { dbService } from '../services/dbService';
 import { PROVIDER_NAMES } from '../config/providerNames';
 import { useToast } from '../contexts/ToastContext';
 import { ArtifactStage } from './generator/ArtifactStage';
@@ -44,9 +47,44 @@ import {
   type SatireArchetypeId,
   type SatireSubjectId,
 } from '../utils/satireCatalog';
-import { formatSafeExportText, getOfflineSpecimen } from './generator/satireSpecimens';
+import {
+  formatSafeExportText,
+  getOfflineSpecimen,
+  getOfflineSpecimenById,
+  type CuratedSpecimenId,
+} from './generator/satireSpecimens';
+import { StudioArchiveShelf } from './generator/StudioArchiveShelf';
 import { useReducedMotion } from './ui/useReducedMotion';
 import { useGeneratorRouteCommands } from '../hooks/useWorkspaceRouteCommands';
+
+function useSavedSatires() {
+  const [savedRecords, setSavedRecords] = useState<StoredSatire[]>([]);
+
+  const refreshSaved = useCallback(async () => {
+    if (typeof dbService.getAll !== 'function') return;
+    try {
+      const records = await dbService.getAll<StoredSatire>('satires');
+      setSavedRecords([...records].sort((a, b) => b.timestamp - a.timestamp));
+    } catch {
+      // Non-fatal: Vault shelf degrades gracefully when IndexedDB is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (typeof dbService.getAll !== 'function') return undefined;
+    dbService.getAll<StoredSatire>('satires')
+      .then((records) => {
+        if (active) setSavedRecords([...records].sort((a, b) => b.timestamp - a.timestamp));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { savedRecords, refreshSaved };
+}
 
 function downloadTextFile(filename: string, contents: string): void {
   const blob = new Blob([contents], { type: 'text/plain;charset=utf-8' });
@@ -84,6 +122,7 @@ const useSatireLogic = () => {
   const [format, setFormat] = useState<SatireFormat>('LEAK');
   const [paranoia, setParanoia] = useState(75);
   const [copiedGen, setCopiedGen] = useState<number | null>(null);
+  const { savedRecords, refreshSaved } = useSavedSatires();
   const generationRef = useRef(generation);
   const copyTimerRef = useRef<number | null>(null);
   const copied = copiedGen === generation && generation > 0;
@@ -123,15 +162,35 @@ const useSatireLogic = () => {
     activeSatireRequest = dispatch(generateSatire({ language, options, format, params }));
   };
 
-  /** Loads a curated, harmless offline fictional specimen for the selected genre without any network call (#372). */
+  const applySpecimenParams = (params: SatireParams) => {
+    if (isActiveSubjectId(params.subject)) setSubject(params.subject);
+    if (isKnownArchetype(params.archetype)) setArchetype(params.archetype);
+    if (isSatireFormat(params.format)) setFormat(params.format);
+    if (Number.isFinite(params.paranoia)) setParanoia(params.paranoia);
+  };
+
+  /** Loads a curated, harmless offline fictional specimen matching the selected format/archetype (#372). */
   const handleLoadSpecimen = () => {
     if (isFabricating) return;
-    const specimen = getOfflineSpecimen(format, t);
+    const specimen = getOfflineSpecimen(format, t, archetype);
     dispatch(loadOfflineSpecimen(specimen));
-    if (isActiveSubjectId(specimen.params.subject)) setSubject(specimen.params.subject);
-    if (isKnownArchetype(specimen.params.archetype)) setArchetype(specimen.params.archetype);
-    setParanoia(specimen.params.paranoia);
+    applySpecimenParams(specimen.params);
     showToast(t('satire.ui.specimenLoaded'), 'info');
+  };
+
+  const handleSelectSpecimen = (id: CuratedSpecimenId) => {
+    if (isFabricating) return;
+    const specimen = getOfflineSpecimenById(id, t);
+    dispatch(loadOfflineSpecimen(specimen));
+    applySpecimenParams(specimen.params);
+    showToast(t('satire.ui.specimenLoaded'), 'info');
+  };
+
+  const handleReopenSaved = (record: StoredSatire) => {
+    if (isFabricating) return;
+    dispatch(reopenSavedSatire(record));
+    if (record.params) applySpecimenParams(record.params);
+    showToast(t('satire.ui.reopenedToast'), 'info');
   };
 
   const handleCancel = () => {
@@ -180,6 +239,7 @@ const useSatireLogic = () => {
       : { subject, archetype, paranoia, ...(resultFormat ? { format: resultFormat } : {}) };
     const saved = await dispatch(saveSatireToVault({ satire: result, params: snapshot }));
     const ok = saveSatireToVault.fulfilled.match(saved);
+    if (ok) void refreshSaved();
     showToast(t(ok ? 'satire.ui.saved' : 'satire.ui.saveFailed'), ok ? 'success' : 'error');
   };
 
@@ -193,8 +253,9 @@ const useSatireLogic = () => {
     t, language, archetypes, subject, setSubject, archetype, setArchetype, format, setFormat, paranoia, setParanoia,
     copied, isFabricating, isRetainedAfterError, generation,
     providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
-    result, resultFormat: activeFormat, resultParams, error,
-    canGenerate, handleGenerate, handleLoadSpecimen, handleCancel, handleCopy, handleExportTxt, handleSave, handleReset,
+    result, resultFormat: activeFormat, resultParams, error, savedRecords,
+    canGenerate, handleGenerate, handleLoadSpecimen, handleSelectSpecimen, handleReopenSaved,
+    handleCancel, handleCopy, handleExportTxt, handleSave, handleReset,
   };
 };
 
@@ -229,18 +290,18 @@ const FabricationLog: React.FC = () => {
     <div role="status" className="absolute inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-slate-950/90 font-mono backdrop-blur-lg">
       <div className="w-full max-w-md space-y-4 px-4">
         <div className="mb-6 text-center text-accent-cyan">
-          <Cpu size={56} aria-hidden="true" className="mx-auto mb-4 animate-pulse" />
+          <Cpu size={56} aria-hidden="true" className="mx-auto mb-4 animate-pulse motion-reduce:animate-none" />
           <p className="font-display text-2xl font-bold tracking-widest text-inherit uppercase">{t('satire.ui.fabricatingReality')}</p>
           <p className="mt-2 text-xs text-slate-300">{t('satire.ui.waitingFor', { provider: providerName })}</p>
         </div>
         <div aria-hidden="true" className="relative h-40 overflow-hidden rounded-lg border border-slate-800 bg-black/80 p-4 shadow-2xl">
-          <div className="animate-scan pointer-events-none absolute inset-0 bg-accent-cyan/5" />
+          <div className="animate-scan motion-reduce:animate-none pointer-events-none absolute inset-0 bg-accent-cyan/5" />
           <div className="space-y-2 text-xs">
             {lines.map((line, i) => (
               <div key={`${shown}-${i}`} className={`flex gap-2 ${i === visible - 1 ? 'font-bold text-white' : 'text-slate-400'}`}>
                 <span className="text-accent-purple">&gt;</span>
                 <span className="text-inherit">{line}</span>
-                {i === visible - 1 && <span className="animate-pulse text-inherit">_</span>}
+                {i === visible - 1 && <span className="animate-pulse motion-reduce:animate-none text-inherit">_</span>}
               </div>
             ))}
           </div>
@@ -399,14 +460,14 @@ const ResultViewer: React.FC = () => {
   const borderTone = isRetainedAfterError ? 'border-amber-700/60' : 'border-slate-800';
 
   return (
-    <div ref={containerRef} className="animate-fade-in scroll-mt-4 space-y-6">
+    <div ref={containerRef} className="animate-fade-in motion-reduce:animate-none scroll-mt-4 space-y-6">
       <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-slate-900/80 p-4 shadow-2xl backdrop-blur ${borderTone}`}>
         <ResultStatusHeader />
         <ResultActionBar />
       </div>
 
       {/* The artifact leaves the printer; keying by generation restarts the reveal for every new fabrication. */}
-      <div key={generation} className="animate-print shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+      <div key={generation} className="animate-print motion-reduce:animate-none shadow-[0_0_50px_rgba(0,0,0,0.5)]">
         <ArtifactDocument format={format} title={result.title} content={result.content} />
       </div>
 
@@ -484,7 +545,7 @@ export const SatireGenerator: React.FC = () => {
             <ConfigDeck />
           </div>
 
-          <div className={`relative min-w-0 lg:sticky lg:top-6 ${hasOutput ? 'order-first lg:order-none' : ''}`}>
+          <div className={`relative min-w-0 space-y-6 lg:sticky lg:top-6 ${hasOutput ? 'order-first lg:order-none' : ''}`}>
             <FabricationErrorAlert />
             {!hasOutput && (
               <ArtifactStage
@@ -495,6 +556,12 @@ export const SatireGenerator: React.FC = () => {
               />
             )}
             <ResultViewer />
+            <StudioArchiveShelf
+              savedRecords={logic.savedRecords}
+              isFabricating={logic.isFabricating}
+              onSelectSpecimen={logic.handleSelectSpecimen}
+              onReopenSaved={logic.handleReopenSaved}
+            />
           </div>
         </div>
       </PageFrame>

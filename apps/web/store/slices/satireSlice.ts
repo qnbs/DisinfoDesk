@@ -1,13 +1,17 @@
 import { executionSignal } from '../../services/hybrid/executionAccess';
 import { isAbortError } from '../../services/hybrid/types';
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
-import { SatireResponse, SatireOptions, Language, SatireParams } from '../../types';
+import { SatireResponse, SatireOptions, Language, SatireParams, StoredSatire } from '../../types';
 import { dbService } from '../../services/dbService';
 import type { RootState } from '../store';
 
 /** The four fictional artifacts the Generator can print (#372). */
 export const SATIRE_FORMATS = ['LEAK', 'FORUM', 'ARTICLE', 'BROADCAST'] as const;
 export type SatireFormat = (typeof SATIRE_FORMATS)[number];
+
+export function isSatireFormat(value: string | undefined): value is SatireFormat {
+  return value !== undefined && (SATIRE_FORMATS as readonly string[]).includes(value);
+}
 
 export interface SatireState {
   data: SatireResponse | null;
@@ -96,6 +100,10 @@ export const saveSatireToVault = createAsyncThunk(
   },
 );
 
+function resolveStoredFormat(format: SatireParams['format']): SatireFormat {
+  return isSatireFormat(format) ? format : 'LEAK';
+}
+
 export const satireSlice = createSlice({
   name: 'satire',
   initialState,
@@ -105,6 +113,19 @@ export const satireSlice = createSlice({
       state.data = { ...action.payload.data };
       state.format = action.payload.format;
       state.params = { ...action.payload.params, format: action.payload.format };
+      state.status = 'succeeded';
+      state.error = null;
+      state.requestId = null;
+      state.generation += 1;
+    },
+    /** Reopens a previously saved Vault satire (including legacy records) without modifying its provenance (#371, #372). */
+    reopenSavedSatire: (state, action: PayloadAction<StoredSatire>) => {
+      const resolvedFormat = resolveStoredFormat(action.payload.params?.format);
+      state.data = { title: action.payload.title, content: action.payload.content };
+      state.format = resolvedFormat;
+      state.params = action.payload.params
+        ? { ...action.payload.params, format: resolvedFormat }
+        : { subject: 'ORBITAL_ARCHIVE', archetype: 'CYBER', paranoia: 50, format: resolvedFormat };
       state.status = 'succeeded';
       state.error = null;
       state.requestId = null;
@@ -160,5 +181,5 @@ export const satireSlice = createSlice({
   },
 });
 
-export const { loadOfflineSpecimen, cancelSatire, resetSatire } = satireSlice.actions;
+export const { loadOfflineSpecimen, reopenSavedSatire, cancelSatire, resetSatire } = satireSlice.actions;
 export default satireSlice.reducer;

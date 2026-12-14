@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Download, Search, X, type LucideIcon } from 'lucide-react';
+import { Download, X, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
@@ -10,7 +10,6 @@ interface MobileNavSheetProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
   readonly onNavigate: () => void;
-  readonly onSearch: () => void;
   readonly onInstall: (() => void) | null;
 }
 
@@ -83,7 +82,6 @@ export const MobileNavSheet: React.FC<MobileNavSheetProps> = ({
   isOpen,
   onClose,
   onNavigate,
-  onSearch,
   onInstall,
 }) => {
   const { t } = useTranslation();
@@ -128,25 +126,15 @@ export const MobileNavSheet: React.FC<MobileNavSheetProps> = ({
             <h2 id="mobile-nav-sheet-title" className="font-display text-sm font-bold tracking-wider text-white uppercase">
               {t('layout.mainNavigation')}
             </h2>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={onSearch}
-                aria-label={t('common.openSearch')}
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-200 outline-none transition-colors hover:border-accent-cyan/40 hover:text-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan"
-              >
-                <Search size={18} aria-hidden="true" />
-              </button>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={onClose}
-                aria-label={t('common.close')}
-                className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-200 outline-none transition-colors hover:border-accent-cyan/40 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label={t('common.close')}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-200 outline-none transition-colors hover:border-accent-cyan/40 hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
           </div>
         </div>
 

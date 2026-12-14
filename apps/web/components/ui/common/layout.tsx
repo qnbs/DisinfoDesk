@@ -1,8 +1,6 @@
 import React, { forwardRef } from 'react';
-import { Terminal, Wifi, WifiOff } from 'lucide-react';
+import { Wifi, WifiOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAppDispatch } from '../../../store/hooks';
-import { setSearchOpen } from '../../../store/slices/uiSlice';
 import { useOnline } from '../../layout/hooks';
 import { ScrambleText } from '../ScrambleText';
 import { cn } from './cn';
@@ -84,8 +82,6 @@ const ConnectionChip: React.FC = () => {
  * scrambles: screen readers and search read it as it is.
  */
 export const PageHeader: React.FC<PageHeaderProps> = React.memo(({ title, subtitle, icon: Icon, actions, children, status }) => {
-  const dispatch = useAppDispatch();
-  const { t } = useTranslation();
   const address = `DISINFODESK://${title.toUpperCase().replace(/\s+/g, '_')}`;
   return (
     <header className="relative mb-6 shrink-0 overflow-hidden rounded-xl border border-white/[0.08] bg-slate-950/70 shadow-elevation-2 backdrop-blur-xl">
@@ -108,17 +104,11 @@ export const PageHeader: React.FC<PageHeaderProps> = React.memo(({ title, subtit
             {status && <p role="status" className="mt-1 text-sm text-amber-300">{status}</p>}
           </div>
         </div>
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 md:w-auto md:justify-end">
-          <button
-            type="button"
-            onClick={() => dispatch(setSearchOpen(true))}
-            aria-label={t('common.openSearch')}
-            className="group flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/80 text-slate-300 outline-none transition-all hover:border-accent-cyan/50 hover:text-accent-cyan hover:shadow-[0_0_14px_rgba(6,182,212,0.25)] focus-visible:ring-2 focus-visible:ring-accent-cyan"
-          >
-            <Terminal size={18} aria-hidden="true" className="transition-transform group-hover:scale-110" />
-          </button>
-          <div className="flex flex-wrap gap-2">{actions}</div>
-        </div>
+        {actions && (
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 md:w-auto">
+            {actions}
+          </div>
+        )}
       </div>
       {children && <div className="relative border-t border-white/5 px-5 pt-3 pb-5">{children}</div>}
     </header>

@@ -125,12 +125,31 @@ function isUsableFocusTarget(element: HTMLElement | null): element is HTMLElemen
   return Boolean(element?.isConnected && element !== document.body && element !== document.documentElement);
 }
 
+const NON_TEXT_INPUT_TYPES = new Set([
+  'button', 'checkbox', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit',
+]);
+
+function isTextEntryControl(element: HTMLElement): boolean {
+  if (element.isContentEditable) return true;
+  if (element instanceof HTMLTextAreaElement) return true;
+  return element instanceof HTMLInputElement && !NON_TEXT_INPUT_TYPES.has(element.type);
+}
+
+function isCoarsePointerDevice(): boolean {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(pointer: coarse), (hover: none)').matches;
+}
+
 function restoreUsableFocus(previous: HTMLElement | null): void {
-  if (isUsableFocusTarget(previous)) {
+  const skipTextEntry = isCoarsePointerDevice() && previous !== null && isTextEntryControl(previous);
+  if (isUsableFocusTarget(previous) && !skipTextEntry) {
     previous.focus();
     return;
   }
-  const fallback = document.querySelector<HTMLElement>('[aria-controls="mobile-nav-sheet"], #main-content');
+  const fallback = document.querySelector<HTMLElement>(
+    '[data-command-palette-trigger="true"], [aria-controls="mobile-nav-sheet"], #main-content',
+  );
   fallback?.focus();
 }
 

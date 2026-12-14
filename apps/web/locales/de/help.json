@@ -98,7 +98,7 @@
         "content": [
           {
             "subtitle": "Globaler Aufruf",
-            "text": "Drücken Sie Strg+K (oder Cmd+K auf macOS), klicken Sie auf die Befehlspalette in der Seitenleiste oder tippen Sie auf das Terminal-/Suchsymbol in der Kopfzeile für schnelle Navigation und lokale Katalogsuche.",
+            "text": "Drücken Sie Strg+K (oder Cmd+K auf macOS) oder aktivieren Sie das Terminal-Symbol der Kommandopalette oben rechts in der App-Leiste für schnelle Navigation und lokale Katalogsuche.",
             "details": [
               "Strg+K / Cmd+K: Befehlspalette umschalten (fokussiert Dialog ohne automatisches Touch-Keyboard)",
               "/ oder > tippen: Ansichtsspezifische (AKTUELLE ANSICHT) und Arbeitsbereichs-Befehle filtern",

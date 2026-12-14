@@ -59,6 +59,23 @@ describe('FactCheckWizard (#380)', () => {
     vi.restoreAllMocks();
   });
 
+  it('does not auto-focus text-entry controls on mount so mobile virtual keyboards stay closed (#224, #222)', () => {
+    renderWizard();
+
+    const searchInput = screen.getByLabelText(/Search theories/i);
+    const notesTextarea = screen.getByLabelText(/Researcher Notes/i);
+    expect(searchInput).not.toHaveFocus();
+    expect(notesTextarea).not.toHaveFocus();
+    expect(document.activeElement).not.toBeInstanceOf(HTMLInputElement);
+    expect(document.activeElement).not.toBeInstanceOf(HTMLTextAreaElement);
+
+    // Intentional user interaction still works cleanly.
+    searchInput.focus();
+    fireEvent.change(searchInput, { target: { value: 'Moon' } });
+    expect(searchInput).toHaveFocus();
+    expect(searchInput).toHaveValue('Moon');
+  });
+
   it('restores saved draft without automatically triggering an AI query', () => {
     const first = getStaticTheories('en')[0];
     saveFactCheckDraft({ theoryId: first.id, searchQuery: '', notes: 'Verify dates' });

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import {
   Search, ArrowRight, ArrowLeft, CheckCircle2, Download, AlertTriangle,
   FileText, Brain, ClipboardList, BarChart3, Award, ExternalLink,
@@ -233,11 +233,6 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
     selectTheory, theoryId, draftRestored, handleReset, dismissDraftBanner, provider,
   } = wizard;
   const { t } = useTranslation();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
 
   const providerLabel = PROVIDER_NAMES[provider] ?? provider;
 
@@ -255,7 +250,6 @@ export const InputStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard 
       <div className="relative">
         <Search size={16} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
-          ref={inputRef}
           type="text"
           value={searchQuery}
           maxLength={MAX_DRAFT_SEARCH_LENGTH}

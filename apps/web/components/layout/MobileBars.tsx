@@ -1,41 +1,61 @@
 import React from 'react';
-import { GlobeLock, Menu, Search, X } from 'lucide-react';
+import { GlobeLock, Menu, Terminal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '../ui/Common';
 import { ICON_FLOURISH, MOBILE_PAGES, NAV_EMOJI, NAV_GROUPS } from './navigation';
 
-const HEADER_BUTTON =
-  'flex h-11 w-11 items-center justify-center rounded-xl border border-transparent text-slate-300 outline-none transition-colors hover:border-slate-700/80 hover:bg-slate-900/60 hover:text-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan';
+const PALETTE_TRIGGER =
+  'group flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-transparent text-slate-300 outline-none transition-all hover:border-accent-cyan/45 hover:bg-slate-900/75 hover:text-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan md:border-slate-800/90 md:bg-slate-900/75 md:px-3 md:shadow-inner md:hover:shadow-[0_0_14px_rgba(6,182,212,0.2)]';
 
 const DOCK_SLOT =
   'group relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0 py-1 text-center text-[9.5px] leading-tight font-medium tracking-[-0.025em] outline-none transition-colors active:bg-slate-800/50 focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-inset min-[360px]:gap-1 min-[360px]:text-[10.5px] min-[360px]:tracking-normal';
 
-interface MobileHeaderProps {
-  readonly onSearch: () => void;
+function isMacPlatform(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
+}
+
+interface ShellHeaderProps {
+  readonly onOpenCommandPalette: () => void;
   readonly inert?: boolean;
 }
 
 /**
- * Compact mobile top bar (#224). The redundant top-right hamburger is retired now that the
- * thumb-reachable sixth bottom dock Menu button exposes the full navigation bottom sheet.
+ * Unified top shell bar (#224, #474): compact brand + single top-right Command Palette trigger on mobile,
+ * collapsing to a slim top-right desktop/tablet utility strip without duplicate triggers or page-header overlap.
  */
-export const MobileHeader: React.FC<MobileHeaderProps> = ({ onSearch, inert }) => {
+export const ShellHeader: React.FC<ShellHeaderProps> = ({ onOpenCommandPalette, inert }) => {
   const { t } = useTranslation();
+  const shortcutLabel = isMacPlatform() ? '⌘ K' : t('search.hints.shortcutLabel');
   return (
     <header
       aria-hidden={inert || undefined}
-      className="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-slate-800/70 bg-mystic-dark/90 px-3.5 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 top-0 z-50 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-800/70 bg-mystic-dark/90 px-3.5 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:relative md:inset-x-auto md:top-auto md:z-30 md:h-13 md:shrink-0 md:justify-end md:border-slate-800/50 md:bg-mystic-dark/75 md:px-6 md:pt-0"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/35 to-transparent" />
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 md:hidden">
         <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/90 text-accent-cyan shadow-inner">
           <GlobeLock size={16} />
         </span>
         <p className="font-display text-sm font-bold tracking-wider text-white uppercase">DisinfoDesk</p>
       </div>
-      <button type="button" onClick={onSearch} tabIndex={inert ? -1 : undefined} aria-label={t('common.openSearch')} className={HEADER_BUTTON}>
-        <Search size={19} aria-hidden="true" />
+      <button
+        type="button"
+        data-command-palette-trigger="true"
+        onClick={onOpenCommandPalette}
+        tabIndex={inert ? -1 : undefined}
+        aria-label={t('common.openCommandPalette')}
+        aria-keyshortcuts="Control+K Meta+K"
+        className={PALETTE_TRIGGER}
+      >
+        <Terminal size={18} aria-hidden="true" className="shrink-0 text-accent-cyan transition-transform group-hover:scale-105" />
+        <kbd
+          aria-hidden="true"
+          className="hidden rounded border border-slate-700/90 bg-slate-950/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-300 md:inline-block"
+        >
+          {shortcutLabel}
+        </kbd>
       </button>
     </header>
   );

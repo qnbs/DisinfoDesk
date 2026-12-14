@@ -336,4 +336,55 @@ describe('OmniSearch Command Palette (#474)', () => {
     expect(reopenedInput).toHaveFocus();
     expect(screen.getByTestId('current-path')).not.toHaveFocus();
   });
+
+  it('does not passively restore focus to a text input on coarse-pointer dismiss (#224, #474)', async () => {
+    await i18n.changeLanguage('en');
+    const store = makeStore();
+    store.dispatch(setLanguage('en'));
+    const origMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn((query: string) => ({
+        matches: query === '(pointer: coarse)',
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+        onchange: null,
+      })),
+    });
+
+    try {
+      const Host = ({ open }: { open: boolean }) => (
+        <Provider store={store}>
+          <LanguageProvider>
+            <SettingsProvider>
+              <MemoryRouter initialEntries={['/archive']}>
+                <button type="button" data-command-palette-trigger="true">Open palette</button>
+                <input type="text" aria-label="Route filter" />
+                <OmniSearch isOpen={open} onClose={vi.fn()} />
+              </MemoryRouter>
+            </SettingsProvider>
+          </LanguageProvider>
+        </Provider>
+      );
+
+      const { rerender } = render(<Host open={false} />);
+      const routeInput = screen.getByLabelText('Route filter');
+      const trigger = screen.getByRole('button', { name: 'Open palette' });
+      routeInput.focus();
+      expect(routeInput).toHaveFocus();
+
+      rerender(<Host open={true} />);
+      expect(screen.getByRole('combobox', { name: enSearch.ariaLabel })).not.toHaveFocus();
+
+      rerender(<Host open={false} />);
+      expect(routeInput).not.toHaveFocus();
+      expect(trigger).toHaveFocus();
+    } finally {
+      Object.defineProperty(window, 'matchMedia', { configurable: true, value: origMatchMedia });
+    }
+  });
 });

@@ -14,8 +14,10 @@ import { MOBILE_PAGES, NAV_GROUPS } from '@/components/layout/navigation';
 import { APP_VERSION } from '@/config/appInfo';
 import { PRIVACY_POLICY_VERSION } from '@/config/system';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import deCommon from '@/locales/de/common.json';
 import deLayout from '@/locales/de/layout.json';
 import deNav from '@/locales/de/nav.json';
+import enCommon from '@/locales/en/common.json';
 import enLayout from '@/locales/en/layout.json';
 import enNav from '@/locales/en/nav.json';
 import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
@@ -27,7 +29,10 @@ vi.mock('@/components/OmniSearch', () => ({ OmniSearch: () => null }));
 vi.mock('@/components/ui/WhatsNewModal', () => ({ WhatsNewModal: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <p>news</p> : null) }));
 vi.mock('@/utils/safeStorage', () => ({ readItem: () => APP_VERSION, writeItem: vi.fn(), removeItem: vi.fn() }));
 
-const TEXTS = { de: { nav: deNav, layout: deLayout }, en: { nav: enNav, layout: enLayout } };
+const TEXTS = {
+  de: { common: deCommon, nav: deNav, layout: deLayout },
+  en: { common: enCommon, nav: enNav, layout: enLayout },
+};
 let go: (path: string) => void;
 const Page = () => {
   const navigate = useNavigate();
@@ -239,6 +244,25 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
   it('opens the search with the keyboard', async () => {
     await open(language);
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(store.getState().ui.isSearchOpen).toBe(true);
+  });
+
+  it('exposes a single top-right shell Command Palette trigger and no duplicate triggers in sidebar or mobile sheet (#474)', async () => {
+    await open(language);
+    const label = TEXTS[language].common.openCommandPalette;
+    const triggers = screen.getAllByRole('button', { name: label });
+    expect(triggers).toHaveLength(1);
+    expect(triggers[0]).toHaveAttribute('data-command-palette-trigger', 'true');
+    expect(triggers[0]).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+    expect(within(screen.getByRole('navigation', { name: layout.mainNavigation })).queryByRole('button', { name: label })).toBeNull();
+
+    // Opening mobile sheet must not expose a duplicate Command Palette trigger inside the sheet
+    fireEvent.click(screen.getByRole('button', { name: layout.openMenu }));
+    const sheet = screen.getByRole('dialog', { name: layout.mainNavigation });
+    expect(within(sheet).queryByRole('button', { name: label })).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    fireEvent.click(triggers[0]);
     expect(store.getState().ui.isSearchOpen).toBe(true);
   });
 

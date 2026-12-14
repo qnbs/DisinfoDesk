@@ -11,7 +11,7 @@ import { readItem, writeItem } from '../utils/safeStorage';
 import { ConsentGuard } from './ConsentGuard';
 import { Ambience } from './layout/Ambience';
 import { useInstallPrompt, useMenu, useOnline, useSearchShortcut } from './layout/hooks';
-import { MobileHeader, MobileNavigation } from './layout/MobileBars';
+import { MobileNavigation, ShellHeader } from './layout/MobileBars';
 import { MobileNavSheet } from './layout/MobileNavSheet';
 import { Sidebar } from './layout/Sidebar';
 import { OnboardingTour } from './OnboardingTour';
@@ -259,40 +259,41 @@ export const Layout: React.FC = () => {
       <OnboardingTour />
       <SearchOverlay />
       <News />
-      <MobileHeader onSearch={openSearch} inert={menu.isOpen} />
-      <Sidebar onNavigate={afterNavigation} onInstall={install} onSearch={openSearch} />
-      {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page.
-          The page keeps the height of the bottom dock free: its 58px row, its 1px border and the safe-area inset. */}
-      <main
-        ref={main}
-        id="main-content"
-        tabIndex={-1}
-        aria-hidden={menu.isOpen || undefined}
-        className={cn(
-          'flex min-h-0 w-full min-w-0 flex-1 flex-col pt-14 outline-none md:pt-0',
-          menu.isOpen && 'pointer-events-none select-none md:pointer-events-auto md:select-auto',
-        )}
-      >
-        <OfflineNotice />
-        <div
-          ref={page}
-          id="route-scroll-container"
+      <Sidebar onNavigate={afterNavigation} onInstall={install} />
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
+        <ShellHeader onOpenCommandPalette={openSearch} inert={menu.isOpen} />
+        {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page.
+            The page keeps the height of the bottom dock free: its 58px row, its 1px border and the safe-area inset. */}
+        <main
+          ref={main}
+          id="main-content"
+          tabIndex={-1}
+          aria-hidden={menu.isOpen || undefined}
           className={cn(
-            'custom-scrollbar flex-1 overscroll-contain pb-[calc(3.75rem+1px+env(safe-area-inset-bottom))] md:pb-0',
-            menu.isOpen ? 'overflow-hidden md:overflow-y-auto' : 'overflow-y-auto',
+            'flex min-h-0 w-full min-w-0 flex-1 flex-col pt-14 outline-none md:pt-0',
+            menu.isOpen && 'pointer-events-none select-none md:pointer-events-auto md:select-auto',
           )}
         >
-          <Suspense fallback={<Loading />}>
-            <ConsentGuard><Outlet /></ConsentGuard>
-          </Suspense>
-        </div>
-      </main>
+          <OfflineNotice />
+          <div
+            ref={page}
+            id="route-scroll-container"
+            className={cn(
+              'custom-scrollbar flex-1 overscroll-contain pb-[calc(3.75rem+1px+env(safe-area-inset-bottom))] md:pb-0',
+              menu.isOpen ? 'overflow-hidden md:overflow-y-auto' : 'overflow-y-auto',
+            )}
+          >
+            <Suspense fallback={<Loading />}>
+              <ConsentGuard><Outlet /></ConsentGuard>
+            </Suspense>
+          </div>
+        </main>
+      </div>
       <MobileNavigation isMenuOpen={menu.isOpen} onToggleMenu={menu.toggle} menuButton={menu.button} />
       <MobileNavSheet
         isOpen={menu.isOpen}
         onClose={menu.dismiss}
         onNavigate={afterNavigation}
-        onSearch={openSearch}
         onInstall={install}
       />
     </div>

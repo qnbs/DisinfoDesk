@@ -98,7 +98,7 @@
         "content": [
           {
             "subtitle": "Global Trigger",
-            "text": "Press Ctrl+K (or Cmd+K on macOS), click the Command Palette bar in the sidebar, or tap the terminal/search trigger in the page header to open quick navigation and offline catalog search.",
+            "text": "Press Ctrl+K (or Cmd+K on macOS) or activate the Command Palette terminal button in the top-right corner of the app shell for quick navigation and offline catalog search.",
             "details": [
               "Ctrl+K / Cmd+K: Toggle Command Palette (focuses dialog without auto-popping touch keyboards)",
               "Type / or >: Filter view-local (THIS VIEW) and workspace commands",

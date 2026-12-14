@@ -2,7 +2,7 @@ import {
   StoredAnalysis, StoredChat, StoredSatire, StoredMediaAnalysis
 } from '../../types';
 import { DEFAULT_SETTINGS } from '../../config/system';
-import { DEFAULT_LANGUAGE } from '../../utils/languageResolution';
+import { resolveInitialLanguage } from '../../utils/languageResolution';
 import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
@@ -10,12 +10,15 @@ import { requestResult } from './records';
 
 const ROOT_SETTINGS_STORAGE_KEY = 'persist:root_settings';
 type JsonRecord = Record<string, unknown>;
-const EMPTY_ROOT_SETTINGS_BASELINE = JSON.stringify({
-  config: JSON.stringify(DEFAULT_SETTINGS),
-  language: JSON.stringify(DEFAULT_LANGUAGE),
-  logs: JSON.stringify([]),
-  activeTab: JSON.stringify('GENERAL'),
-});
+
+function createEmptyRootSettingsBaseline(): string {
+  return JSON.stringify({
+    config: JSON.stringify(DEFAULT_SETTINGS),
+    language: JSON.stringify(resolveInitialLanguage()),
+    logs: JSON.stringify([]),
+    activeTab: JSON.stringify('GENERAL'),
+  });
+}
 
 function parseJsonRecord(value: unknown): JsonRecord | null {
   if (typeof value !== 'string') return null;
@@ -105,7 +108,7 @@ export class DatabaseService extends DatabaseServiceCore {
 
   private async persistRootSettings(write: RootSettingsWrite): Promise<void> {
     // Capture the baseline only when this write reaches the head of the same-tab queue.
-    const baseline = this.rootSettingsBaseline ?? EMPTY_ROOT_SETTINGS_BASELINE;
+    const baseline = this.rootSettingsBaseline ?? createEmptyRootSettingsBaseline();
     for (let attempt = 0; attempt < 5; attempt++) {
       const latest = await this.readRootSettings(write.key);
       const merged = mergePersistedRootSettings(baseline, write.value, latest.value);
@@ -354,7 +357,7 @@ export class DatabaseService extends DatabaseServiceCore {
         ? (await this.readRootSettings(key)).value
         : (await this.get<{ key: string; value: string }>('app_state', key))?.value ?? null;
       if (key === ROOT_SETTINGS_STORAGE_KEY) {
-        this.rootSettingsBaseline = res ?? EMPTY_ROOT_SETTINGS_BASELINE;
+        this.rootSettingsBaseline = res ?? createEmptyRootSettingsBaseline();
       }
       return res;
     },
@@ -370,7 +373,7 @@ export class DatabaseService extends DatabaseServiceCore {
       if (key === ROOT_SETTINGS_STORAGE_KEY) {
         return this.enqueueRootSettingsWrite(async () => {
           await this.delete('app_state', key);
-          this.rootSettingsBaseline = EMPTY_ROOT_SETTINGS_BASELINE;
+          this.rootSettingsBaseline = createEmptyRootSettingsBaseline();
         });
       }
       await this.delete('app_state', key);

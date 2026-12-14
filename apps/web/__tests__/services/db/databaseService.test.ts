@@ -321,4 +321,58 @@ describe('DatabaseService', () => {
     const result = await service.getImageBlob('missing');
     expect(result).toBeNull();
   });
+
+  it('does not treat a German empty-storage tab startup language as an edit over another tab saving English (#225)', async () => {
+    vi.stubGlobal('navigator', {
+      languages: ['de-DE'],
+      language: 'de-DE',
+      storage: {
+        estimate: vi.fn().mockResolvedValue({ usage: 2_000_000, quota: 10_000_000 }),
+      },
+    });
+
+    const otherTabStored = JSON.stringify({
+      config: JSON.stringify({}),
+      language: JSON.stringify('en'),
+      logs: JSON.stringify([]),
+      activeTab: JSON.stringify('GENERAL'),
+    });
+    const internal = service as unknown as {
+      readRootSettings: (key: string) => Promise<{ stored: Record<string, unknown> | undefined; value: string | null }>;
+      putIfUnchanged: (storeName: string, record: { key: string; value: string }, expected: unknown) => Promise<boolean>;
+    };
+
+    const readSpy = vi.spyOn(internal, 'readRootSettings')
+      .mockResolvedValueOnce({ stored: undefined, value: null })
+      .mockResolvedValueOnce({ stored: { key: 'persist:root_settings', value: otherTabStored }, value: otherTabStored })
+      .mockResolvedValueOnce({ stored: { key: 'persist:root_settings', value: otherTabStored }, value: otherTabStored });
+    const committedValues: string[] = [];
+    vi.spyOn(internal, 'putIfUnchanged')
+      .mockImplementationOnce(async (_store, record) => {
+        committedValues.push(record.value);
+        return false; // simulate concurrent retry before first successful commit
+      })
+      .mockImplementationOnce(async (_store, record) => {
+        committedValues.push(record.value);
+        return true;
+      });
+
+    expect(await service.reduxStorage.getItem('persist:root_settings')).toBeNull();
+
+    const germanTabCandidate = JSON.stringify({
+      config: JSON.stringify({}),
+      language: JSON.stringify('de'),
+      logs: JSON.stringify([]),
+      activeTab: JSON.stringify('PRIVACY'),
+    });
+    await service.reduxStorage.setItem('persist:root_settings', germanTabCandidate);
+
+    expect(readSpy).toHaveBeenCalledTimes(3);
+    expect(committedValues).toHaveLength(2);
+    for (const raw of committedValues) {
+      const merged = JSON.parse(raw) as { language: string; activeTab: string };
+      expect(JSON.parse(merged.language)).toBe('en');
+      expect(JSON.parse(merged.activeTab)).toBe('PRIVACY');
+    }
+  });
 });

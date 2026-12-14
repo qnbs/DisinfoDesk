@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { rootPersistConfig, uiPersistConfig, satirePersistConfig } from '../../store/store';
+import { describe, it, expect, afterEach } from 'vitest';
+import { LANGUAGE_PREFERENCE_KEY } from '../../config/storageNames';
+import { reconcileLanguageTransform, rootPersistConfig, uiPersistConfig, satirePersistConfig } from '../../store/store';
 
 describe('redux-persist whitelists', () => {
   it('persists settings activeTab in root_settings v8', () => {
@@ -63,5 +64,34 @@ describe('redux-persist whitelists', () => {
     };
     const migratedCorrupt = await satirePersistConfig.migrate(corrupt as never, 2);
     expect(migratedCorrupt).toMatchObject({ format: null, params: null });
+  });
+
+  describe('reconcileLanguageTransform (#225)', () => {
+    const originalLanguages = Object.getOwnPropertyDescriptor(window.navigator, 'languages');
+    const originalLanguage = Object.getOwnPropertyDescriptor(window.navigator, 'language');
+
+    afterEach(() => {
+      localStorage.removeItem(LANGUAGE_PREFERENCE_KEY);
+      if (originalLanguages) Object.defineProperty(window.navigator, 'languages', originalLanguages);
+      if (originalLanguage) Object.defineProperty(window.navigator, 'language', originalLanguage);
+    });
+
+    it('reconciles stale persisted German to English on an English browser without an explicit preference', () => {
+      Object.defineProperty(window.navigator, 'languages', { value: ['en-US'], configurable: true });
+      Object.defineProperty(window.navigator, 'language', { value: 'en-US', configurable: true });
+
+      const rehydrated = reconcileLanguageTransform.out('de', 'language', {});
+      expect(rehydrated).toBe('en');
+      expect(localStorage.getItem(LANGUAGE_PREFERENCE_KEY)).toBeNull();
+    });
+
+    it('preserves an explicit stored preference over browser locale during rehydration', () => {
+      Object.defineProperty(window.navigator, 'languages', { value: ['en-US'], configurable: true });
+      Object.defineProperty(window.navigator, 'language', { value: 'en-US', configurable: true });
+      localStorage.setItem(LANGUAGE_PREFERENCE_KEY, 'de');
+
+      const rehydrated = reconcileLanguageTransform.out('en', 'language', {});
+      expect(rehydrated).toBe('de');
+    });
   });
 });

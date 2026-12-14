@@ -43,7 +43,7 @@ const onboardingStep = (languageLabel) => {
   const buttons = [...dialog.querySelectorAll('button')];
   const language = buttons.find((el) => !el.dataset.snapshotChosen && new RegExp(languageLabel, 'i').test(el.textContent));
   const box = [...dialog.querySelectorAll('input[type="checkbox"]')].find((el) => !el.checked);
-  const next = buttons.find((el) => !el.disabled && /weiter|next|start|los|begin|init|verstanden|got it|akzept|accept/i.test(el.textContent));
+  const next = buttons.find((el) => !el.disabled && /weiter|continue|next|start|los|begin|init|verstanden|got it|akzept|accept/i.test(el.textContent));
   // The first that applies, in the order of the steps: language, consent, continue.
   const [kind, target] = [['language', language], ['checkbox', box], ['button', next], ['waiting', null]].find(([, el]) => el !== undefined);
   if (target) target.dataset.snapshotChosen = 'yes';

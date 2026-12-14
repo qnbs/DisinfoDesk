@@ -37,6 +37,7 @@ test.describe('Canonical English-Primary & Bilingual Localization (#225)', () =>
       await expect(page).toHaveTitle('DisinfoDesk: Das Lexikon');
       await dismissOnboarding(page);
       await expect(page.locator('[data-command-palette-trigger="true"]')).toHaveAccessibleName('Kommandopalette öffnen');
+      expect(await page.evaluate(() => localStorage.getItem('disinfodesk:language-preference'))).toBeNull();
 
       // Explicit switch to English via Settings persists across reload even on a de-DE browser.
       await page.goto(`${baseURL ?? 'http://localhost:4173/DisinfoDesk/'}#/settings`);
@@ -44,6 +45,7 @@ test.describe('Canonical English-Primary & Bilingual Localization (#225)', () =>
       await enButton.click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(page).toHaveTitle('DisinfoDesk: The Encyclopedia');
+      expect(await page.evaluate(() => localStorage.getItem('disinfodesk:language-preference'))).toBe('en');
 
       await page.reload({ waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');

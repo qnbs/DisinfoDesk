@@ -31,7 +31,7 @@ export const ShellHeader: React.FC<ShellHeaderProps> = ({ onOpenCommandPalette, 
   return (
     <header
       aria-hidden={inert || undefined}
-      className="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-slate-800/70 bg-mystic-dark/90 px-3.5 backdrop-blur-xl md:relative md:inset-x-auto md:top-auto md:z-30 md:h-13 md:shrink-0 md:justify-end md:border-slate-800/50 md:bg-mystic-dark/75 md:px-6"
+      className="fixed inset-x-0 top-0 z-50 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-800/70 bg-mystic-dark/90 px-3.5 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:relative md:inset-x-auto md:top-auto md:z-30 md:h-13 md:shrink-0 md:justify-end md:border-slate-800/50 md:bg-mystic-dark/75 md:px-6 md:pt-0"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/35 to-transparent" />
       <div className="flex items-center gap-2.5 md:hidden">

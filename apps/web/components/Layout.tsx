@@ -270,7 +270,7 @@ export const Layout: React.FC = () => {
           tabIndex={-1}
           aria-hidden={menu.isOpen || undefined}
           className={cn(
-            'flex min-h-0 w-full min-w-0 flex-1 flex-col pt-14 outline-none md:pt-0',
+            'flex min-h-0 w-full min-w-0 flex-1 flex-col pt-[calc(3.5rem+env(safe-area-inset-top))] outline-none md:pt-0',
             menu.isOpen && 'pointer-events-none select-none md:pointer-events-auto md:select-auto',
           )}
         >

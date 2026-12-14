@@ -138,7 +138,7 @@ function isTextEntryControl(element: HTMLElement): boolean {
 function isCoarsePointerDevice(): boolean {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
-    && window.matchMedia('(pointer: coarse)').matches;
+    && window.matchMedia('(pointer: coarse), (hover: none)').matches;
 }
 
 function restoreUsableFocus(previous: HTMLElement | null): void {

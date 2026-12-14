@@ -345,7 +345,7 @@ describe('OmniSearch Command Palette (#474)', () => {
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: vi.fn((query: string) => ({
-        matches: query === '(pointer: coarse)',
+        matches: query.includes('(pointer: coarse)'),
         media: query,
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),

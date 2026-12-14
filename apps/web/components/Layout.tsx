@@ -278,8 +278,9 @@ export const Layout: React.FC = () => {
           <div
             ref={page}
             id="route-scroll-container"
+            tabIndex={0}
             className={cn(
-              'custom-scrollbar flex-1 overscroll-contain pb-[calc(3.75rem+1px+env(safe-area-inset-bottom))] md:pb-0',
+              'custom-scrollbar flex-1 overscroll-contain pb-[calc(3.75rem+1px+env(safe-area-inset-bottom))] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan/70 md:pb-0',
               menu.isOpen ? 'overflow-hidden md:overflow-y-auto' : 'overflow-y-auto',
             )}
           >

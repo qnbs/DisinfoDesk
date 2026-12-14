@@ -71,8 +71,16 @@ describe('service worker', () => {
     expect(config).toContain('disable: !target.pwa');
   });
 
-  it('cleans up outdated caches and serves the page for every route', () => {
-    expect(workbox).toMatchObject({ cleanupOutdatedCaches: true, navigateFallback: 'index.html' });
+  it('cleans up outdated caches, assigns a revision to unhashed theme-bootstrap.js, and loads sw-integrity.js (#210)', () => {
+    expect(workbox).toMatchObject({
+      cacheId: 'disinfodesk-v2',
+      cleanupOutdatedCaches: true,
+      navigateFallback: 'index.html',
+      importScripts: ['sw-integrity.js'],
+    });
+    expect(workbox.dontCacheBustURLsMatching.test('assets/theme-bootstrap.js')).toBe(false);
+    expect(workbox.dontCacheBustURLsMatching.test('assets/models-BTqYnD75.js')).toBe(true);
+    expect(existsSync(resolve(web, 'public/sw-integrity.js'))).toBe(true);
   });
 
   // Fonts are part of the bundle; caching them from a third party would mean requesting them (#166).

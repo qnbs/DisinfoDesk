@@ -182,18 +182,22 @@ describe('search for versions', () => {
     document.dispatchEvent(new Event('visibilitychange'));
   };
 
-  it('happens when the app is shown again, at most once per hour', async () => {
+  it('happens when the app is shown again or returns online, throttled to 15 minutes (#210)', async () => {
     vi.useFakeTimers();
     await start();
     const { update: search } = container.registration;
     show('visible');
     expect(search).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(61 * 60 * 1000);
+    vi.advanceTimersByTime(16 * 60 * 1000);
     show('hidden');
     expect(search).not.toHaveBeenCalled();
     show('visible');
     show('visible');
     expect(search).toHaveBeenCalledOnce();
+
+    vi.advanceTimersByTime(16 * 60 * 1000);
+    window.dispatchEvent(new Event('online'));
+    expect(search).toHaveBeenCalledTimes(2);
   });
 
   it('survives being offline', async () => {
@@ -203,7 +207,7 @@ describe('search for versions', () => {
     process.once('unhandledRejection', unhandled);
     // A mock would handle the rejection itself, because it records its results.
     Object.assign(container.registration, { update: () => Promise.reject(new Error('offline')) });
-    vi.advanceTimersByTime(61 * 60 * 1000);
+    vi.advanceTimersByTime(16 * 60 * 1000);
     show('visible');
     vi.useRealTimers();
     await new Promise((resolve) => setTimeout(resolve, 20));

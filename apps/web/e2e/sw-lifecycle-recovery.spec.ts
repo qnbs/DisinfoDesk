@@ -170,16 +170,30 @@ async function readCachedModelsByteLength(page: Page, cachePrefix: string): Prom
   }, cachePrefix);
 }
 
-async function poisonCurrentModelsCache(page: Page): Promise<boolean> {
-  return page.evaluate(async () => {
+const OBSOLETE_CHUNK_NAME = 'obsolete-OLD12345.js';
+
+async function poisonCurrentPrecache(page: Page): Promise<boolean> {
+  const obsoletePath = `${BASE_PATH}assets/${OBSOLETE_CHUNK_NAME}`;
+  return page.evaluate(async (obsoleteAssetPath) => {
     const key = (await caches.keys()).find((k) => k.startsWith('disinfodesk-v2-precache-v2-'));
     if (!key) return false;
     const c = await caches.open(key);
     const req = (await c.keys()).find((r) => /\/assets\/models-.*\.js/.test(r.url));
     if (!req) return false;
-    await c.put(req, new Response('', { status: 200, headers: { 'content-type': 'application/javascript', 'content-length': '0' } }));
+    const emptyHeaders = { 'content-type': 'application/javascript', 'content-length': '0' };
+    await c.put(req, new Response('', { status: 200, headers: emptyHeaders }));
+    await c.put(new URL(obsoleteAssetPath, location.origin).href, new Response('', { status: 200, headers: emptyHeaders }));
     return true;
-  });
+  }, obsoletePath);
+}
+
+async function hasObsoleteChunkInCurrentPrecache(page: Page): Promise<boolean> {
+  return page.evaluate(async (fragment) => {
+    const key = (await caches.keys()).find((k) => k.startsWith('disinfodesk-v2-precache-v2-'));
+    if (!key) return false;
+    const c = await caches.open(key);
+    return (await c.keys()).some((r) => r.url.includes(fragment));
+  }, OBSOLETE_CHUNK_NAME);
 }
 
 async function observeSwUpdateOutcome(
@@ -239,7 +253,13 @@ async function runWithPersistentProfile(
 }
 
 test.describe('Persistent-Profile SW Update & Corruption Recovery (#210, #518)', () => {
-  test.skip(!readContainedDistFile('sw.js'), 'Requires built apps/web/dist with generated sw.js');
+  test.beforeAll(() => {
+    if (!readContainedDistFile('sw.js')) {
+      throw new Error(
+        'Missing built apps/web/dist/sw.js. Run `pnpm run build` before executing sw-lifecycle-recovery.spec.ts.',
+      );
+    }
+  });
 
   test('heals a persistent profile poisoned by a 0-byte legacy precache while preserving Vault IndexedDB, localStorage, and foreign caches', async () => {
     test.slow();
@@ -300,14 +320,16 @@ test.describe('Persistent-Profile SW Update & Corruption Recovery (#210, #518)',
       await page.evaluate(() => navigator.serviceWorker.ready);
       await page.reload({ waitUntil: 'networkidle' });
 
-      // Corrupt models-*.js directly inside disinfodesk-v2 precache (same hash as repaired-v2).
-      expect(await poisonCurrentModelsCache(page)).toBe(true);
+      // Corrupt both an unchanged hashed chunk (models-*.js) and an obsolete chunk absent from repaired-v2.
+      expect(await poisonCurrentPrecache(page)).toBe(true);
       expect(await readCachedModelsByteLength(page, 'disinfodesk-v2-precache-v2-')).toBe(0);
+      expect(await hasObsoleteChunkInCurrentPrecache(page)).toBe(true);
 
-      // Update to repaired-v2: serialized install + caches.match guard forces atomic refetch and conditional activation.
+      // Update to repaired-v2: post-install validates only new manifest keys, activates cleanly, and Workbox activate prunes the obsolete key.
       srv.setMode('repaired-v2');
       expect(await observeSwUpdateOutcome(page, true)).toEqual({ updateFound: true, finalState: 'activated', updateError: null });
       expect(await readCachedModelsByteLength(page, 'disinfodesk-v2-precache-v2-')).toBeGreaterThan(0);
+      expect(await hasObsoleteChunkInCurrentPrecache(page)).toBe(false);
 
       // Verify repaired precache boots cleanly even while completely offline.
       const errors: string[] = [];

@@ -181,6 +181,41 @@ describe('sw-integrity serialized precache guard and conditional self-heal (#210
     expect(await store.get(CURRENT_CACHE)?.entries.get(badUrl)?.text()).toBe('export const t = 1;');
   });
 
+  it('qualifies only the new manifest keys during post-install so obsolete corrupted entries do not block repair', async () => {
+    const oldIndex = `${SCOPE}index.html?__WB_REVISION__=old`;
+    const oldBadChunk = `${SCOPE}assets/models-OLD12345.js`;
+    const newIndex = `${SCOPE}index.html?__WB_REVISION__=new`;
+    const newGoodChunk = `${SCOPE}assets/models-NEW67890.js`;
+    const { store, skipWaiting, dispatch } = createSwHarness({
+      initialCaches: {
+        [CURRENT_CACHE]: {
+          [oldIndex]: new Response('<html><script src="/DisinfoDesk/assets/models-OLD12345.js"></script></html>', { status: 200 }),
+          [oldBadChunk]: new Response('', { status: 200, headers: { 'content-length': '0' } }),
+        },
+      },
+      fetchImpl: async (url) => {
+        if (url === newIndex) {
+          return new Response('<html><script src="/DisinfoDesk/assets/models-NEW67890.js"></script></html>', { status: 200 });
+        }
+        return new Response('export const repaired = true;', { status: 200 });
+      },
+      workboxInstall: async (cachesApi, fetchFn) => {
+        // Workbox checks and caches only the new manifest entries; obsolete keys remain until activate.
+        expect(await cachesApi.match(newIndex, { cacheName: CURRENT_CACHE })).toBeUndefined();
+        expect(await cachesApi.match(newGoodChunk, { cacheName: CURRENT_CACHE })).toBeUndefined();
+        const cache = await cachesApi.open(CURRENT_CACHE);
+        await cache.put(newIndex, await fetchFn(newIndex));
+        await cache.put(newGoodChunk, await fetchFn(newGoodChunk));
+      },
+    });
+
+    await dispatch('install');
+    expect(skipWaiting).toHaveBeenCalledTimes(1);
+    expect(store.get(CURRENT_CACHE)?.deleteSpy).not.toHaveBeenCalled();
+    expect(store.get(CURRENT_CACHE)?.entries.has(oldBadChunk)).toBe(true);
+    expect(await store.get(CURRENT_CACHE)?.entries.get(newGoodChunk)?.text()).toBe('export const repaired = true;');
+  });
+
   it('rejects installation and skips skipWaiting when post-install qualification detects a missing/corrupted asset', async () => {
     const { store, skipWaiting, dispatch } = createSwHarness({
       initialCaches: {

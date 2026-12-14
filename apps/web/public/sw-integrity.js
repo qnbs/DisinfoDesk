@@ -57,11 +57,11 @@
     return [...paths];
   }
 
-  function buildCachedPathSet(requests) {
+  function buildCachedPathSet(urls) {
     const paths = new Set();
-    for (const req of requests) {
+    for (const url of urls) {
       try {
-        paths.add(new URL(req.url).pathname);
+        paths.add(new URL(url).pathname);
       } catch {
         // Ignore malformed cache keys.
       }
@@ -69,8 +69,16 @@
     return paths;
   }
 
-  async function hasMissingIndexAssets(cache, indexRequest, scopeUrl, cachedPaths) {
-    const resp = await cache.match(indexRequest);
+  function matchesPathname(url, expectedPath) {
+    try {
+      return new URL(url).pathname === expectedPath;
+    } catch {
+      return false;
+    }
+  }
+
+  async function hasMissingIndexAssets(cache, indexUrl, scopeUrl, cachedPaths) {
+    const resp = await cache.match(indexUrl);
     if (!resp) return true;
     const html = await resp.clone().text();
     if (html.length === 0) return true;
@@ -78,32 +86,38 @@
     return startupPaths.some((assetPath) => !cachedPaths.has(assetPath));
   }
 
-  async function hasCorruptedCachedAsset(cache, requests) {
-    for (const req of requests) {
-      if (!ASSET_EXT_RE.test(req.url)) continue;
-      const resp = await cache.match(req);
-      if (await isResponseCorrupted(req.url, resp)) return true;
+  async function isCachedUrlInvalid(cache, url, requirePresent) {
+    const isAsset = ASSET_EXT_RE.test(url);
+    if (!requirePresent && !isAsset) return false;
+    const resp = await cache.match(url);
+    if (!resp) return requirePresent;
+    return isAsset ? isResponseCorrupted(url, resp) : false;
+  }
+
+  async function hasCorruptedCachedAsset(cache, urls, requirePresent) {
+    for (const url of urls) {
+      if (await isCachedUrlInvalid(cache, url, requirePresent)) return true;
     }
     return false;
   }
 
-  async function hasBrokenIndex(cache, requests, scopeUrl) {
+  async function hasBrokenIndex(cache, urls, scopeUrl) {
     const expectedPath = `${new URL(scopeUrl).pathname}index.html`;
-    const indexReq = requests.find((req) => new URL(req.url).pathname === expectedPath);
-    if (!indexReq) return false;
-    return hasMissingIndexAssets(cache, indexReq, scopeUrl, buildCachedPathSet(requests));
+    const indexUrl = urls.find((url) => matchesPathname(url, expectedPath));
+    if (!indexUrl) return false;
+    return hasMissingIndexAssets(cache, indexUrl, scopeUrl, buildCachedPathSet(urls));
   }
 
-  async function isPrecacheCorrupted(cacheName, scopeUrl, openRawCache) {
+  async function arePrecacheUrlsCorrupted({ cacheName, scopeUrl, openRawCache, targetUrls = null, requirePresent = false }) {
     const cache = await openRawCache(cacheName);
-    const requests = await cache.keys();
-    if (await hasCorruptedCachedAsset(cache, requests)) return true;
-    return hasBrokenIndex(cache, requests, scopeUrl);
+    const urls = targetUrls ?? (await cache.keys()).map((req) => req.url);
+    if (await hasCorruptedCachedAsset(cache, urls, requirePresent)) return true;
+    return hasBrokenIndex(cache, urls, scopeUrl);
   }
 
   async function inspectCacheIfPresent(existing, cacheName, scopeUrl, openRawCache) {
     if (!existing.has(cacheName)) return false;
-    return isPrecacheCorrupted(cacheName, scopeUrl, openRawCache);
+    return arePrecacheUrlsCorrupted({ cacheName, scopeUrl, openRawCache });
   }
 
   async function inspectOwnPrecachesReadOnly(scopeUrl, openRawCache) {
@@ -116,6 +130,21 @@
   function resolveRequestUrl(input) {
     if (typeof input === 'string') return input;
     return input && typeof input.url === 'string' ? input.url : '';
+  }
+
+  function createInstallCacheProxy(cache, recordManifestKey) {
+    return new Proxy(cache, {
+      get(target, prop) {
+        if (prop === 'put') {
+          return (request, response) => {
+            recordManifestKey(request);
+            return target.put(request, response);
+          };
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
   }
 
   function createInstallEventProxy(event, workboxPromises) {
@@ -132,6 +161,18 @@
     });
   }
 
+  async function runWorkboxInstall(listener, proxyEvent, workboxPromises, ctx) {
+    ctx.beginManifestCapture();
+    try {
+      listener.call(self, proxyEvent);
+      await Promise.all(workboxPromises);
+      return ctx.finishManifestCapture();
+    } catch (err) {
+      ctx.finishManifestCapture();
+      throw err;
+    }
+  }
+
   function runSerializedInstall(event, listener, ctx) {
     const workboxPromises = [];
     const origWaitUntil = event.waitUntil.bind(event);
@@ -140,13 +181,19 @@
     ctx.setInstallPhase(true);
     origWaitUntil(
       (async () => {
-        // Stage 1: strictly read-only inspection before Workbox starts precaching.
+        // Stage 1: strictly read-only inspection across all existing precache entries before Workbox starts precaching.
         const hadCorruptedPrecache = await inspectOwnPrecachesReadOnly(ctx.scopeUrl, ctx.nativeOpen);
-        // Stage 2: run Workbox precache install (with fail-closed fetch guard and caches.match corrupted-hit miss validation).
-        listener.call(self, proxyEvent);
-        await Promise.all(workboxPromises);
-        // Stage 3: verify every required entry in the new precache exists and passes validation before succeeding.
-        if (await isPrecacheCorrupted(ctx.currentName, ctx.scopeUrl, ctx.nativeOpen)) {
+        // Stage 2: run Workbox precache install while capturing the exact new manifest cache keys.
+        const manifestUrls = await runWorkboxInstall(listener, proxyEvent, workboxPromises, ctx);
+        // Stage 3: qualify only the new manifest's required cache keys so obsolete pre-activation keys cannot block repair.
+        const postInstallCorrupted = await arePrecacheUrlsCorrupted({
+          cacheName: ctx.currentName,
+          scopeUrl: ctx.scopeUrl,
+          openRawCache: ctx.nativeOpen,
+          targetUrls: manifestUrls,
+          requirePresent: manifestUrls !== null,
+        });
+        if (postInstallCorrupted) {
           throw new Error('Post-install precache integrity validation failed');
         }
         // Stage 4: conditionally activate only after full installation qualification succeeds.
@@ -166,17 +213,35 @@
     const nativeMatch = caches.match.bind(caches);
     const rawAddEventListener = self.addEventListener.bind(self);
     let installPhase = false;
+    let capturingManifest = false;
     let wrappedInstall = false;
+    const manifestKeys = new Set();
     const isInstalling = () => installPhase || self.serviceWorker?.state === 'installing';
+    const recordManifestKey = (request) => {
+      if (!capturingManifest) return;
+      const url = resolveRequestUrl(request);
+      if (url) manifestKeys.add(url);
+    };
 
-    // Workbox PrecacheStrategy calls caches.match(req, { cacheName }) during install; treat corrupted hits as misses without deleting active entries.
-    caches.match = async (request, options) => {
-      const resp = await nativeMatch(request, options);
-      if (!isInstalling() || !resp) return resp;
-      if (options?.cacheName !== currentName) return resp;
+    caches.open = async (name) => {
+      const cache = await nativeOpen(name);
+      if (!capturingManifest || name !== currentName) return cache;
+      return createInstallCacheProxy(cache, recordManifestKey);
+    };
+
+    async function filterCorruptedInstallHit(request, resp) {
       const url = resolveRequestUrl(request);
       if (!ASSET_EXT_RE.test(url)) return resp;
       return (await isResponseCorrupted(url, resp)) ? undefined : resp;
+    }
+
+    // Workbox PrecacheStrategy calls caches.match(req, { cacheName }) during install; treat corrupted hits as misses without deleting active entries.
+    caches.match = async (request, options) => {
+      const isCurrentCache = options?.cacheName === currentName;
+      if (isCurrentCache) recordManifestKey(request);
+      const resp = await nativeMatch(request, options);
+      if (!isCurrentCache || !isInstalling()) return resp;
+      return resp ? filterCorruptedInstallHit(request, resp) : resp;
     };
 
     self.fetch = async (input, init) => {
@@ -195,6 +260,14 @@
       currentName,
       nativeOpen,
       setInstallPhase: (value) => { installPhase = value; },
+      beginManifestCapture: () => {
+        manifestKeys.clear();
+        capturingManifest = true;
+      },
+      finishManifestCapture: () => {
+        capturingManifest = false;
+        return manifestKeys.size > 0 ? [...manifestKeys] : null;
+      },
     };
 
     // Serialize Workbox's install listener deterministically between read-only pre-scan and post-install qualification.

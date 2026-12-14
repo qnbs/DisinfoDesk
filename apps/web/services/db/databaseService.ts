@@ -2,6 +2,7 @@ import {
   StoredAnalysis, StoredChat, StoredSatire, StoredMediaAnalysis
 } from '../../types';
 import { DEFAULT_SETTINGS } from '../../config/system';
+import { DEFAULT_LANGUAGE } from '../../utils/languageResolution';
 import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
@@ -11,7 +12,7 @@ const ROOT_SETTINGS_STORAGE_KEY = 'persist:root_settings';
 type JsonRecord = Record<string, unknown>;
 const EMPTY_ROOT_SETTINGS_BASELINE = JSON.stringify({
   config: JSON.stringify(DEFAULT_SETTINGS),
-  language: JSON.stringify('de'),
+  language: JSON.stringify(DEFAULT_LANGUAGE),
   logs: JSON.stringify([]),
   activeTab: JSON.stringify('GENERAL'),
 });

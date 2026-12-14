@@ -1,6 +1,6 @@
 {
   "name": "DisinfoDesk",
-  "description": "Ein interaktives Kompendium moderner Mythen, Verschwörungstheorien und urbaner Legenden mit KI-gestützter Analyse und Faktencheck.",
+  "description": "An interactive compendium of modern myths and conspiracy theories with AI-assisted analysis and fact-checking.",
   "requestFramePermissions": [
     "microphone"
   ]

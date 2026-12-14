@@ -9,8 +9,8 @@ const SHORTCUT_ICONS = [{ src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+
 
 export const manifest = {
   short_name: 'DisinfoDesk',
-  name: 'DisinfoDesk: Das Lexikon',
-  description: 'Ein interaktives Kompendium moderner Mythen, Verschwörungstheorien und urbaner Legenden mit KI-gestützter Analyse.',
+  name: 'DisinfoDesk: The Encyclopedia',
+  description: 'An interactive compendium of modern myths and conspiracy theories with AI-assisted analysis.',
   start_url: './',
   scope: './',
   display: 'standalone',
@@ -21,7 +21,7 @@ export const manifest = {
   // The identity of installed apps. Changing it would install the app a second time.
   id: 'disinfodesk-v3',
   dir: 'ltr',
-  lang: 'de',
+  lang: 'en',
   categories: ['education', 'reference'],
   launch_handler: { client_mode: 'navigate-existing' },
   icons: [
@@ -32,10 +32,10 @@ export const manifest = {
     { src: 'icons/icon-maskable-512.png', type: 'image/png', sizes: '512x512', purpose: 'maskable' },
   ],
   shortcuts: [
-    { name: 'Das Archiv', short_name: 'Archiv', description: 'Alle Einträge durchsuchen', url: './#/archive', icons: SHORTCUT_ICONS },
-    { name: 'KI-Chat mit Dr. Veritas', short_name: 'Dr. Veritas', description: 'Behauptungen mit einer KI prüfen', url: './#/chat', icons: SHORTCUT_ICONS },
-    { name: 'Satire-Generator', short_name: 'Satire', description: 'Gekennzeichnete Satire erzeugen', url: './#/satire', icons: SHORTCUT_ICONS },
-    { name: 'Übersicht', short_name: 'Übersicht', description: 'Startseite', url: './', icons: SHORTCUT_ICONS },
+    { name: 'The Archive', short_name: 'Archive', description: 'Browse and search all entries', url: './#/archive', icons: SHORTCUT_ICONS },
+    { name: 'AI Chat with Dr. Veritas', short_name: 'Dr. Veritas', description: 'Examine claims with an AI assistant', url: './#/chat', icons: SHORTCUT_ICONS },
+    { name: 'Satire Generator', short_name: 'Satire', description: 'Generate labeled satire specimens', url: './#/satire', icons: SHORTCUT_ICONS },
+    { name: 'Dashboard', short_name: 'Dashboard', description: 'Situation report and globe overview', url: './', icons: SHORTCUT_ICONS },
   ],
 } satisfies Partial<ManifestOptions>;
 

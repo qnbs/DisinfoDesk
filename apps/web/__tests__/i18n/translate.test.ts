@@ -37,7 +37,7 @@ describe('i18n translate helpers', () => {
 
       await i18n.changeLanguage('"><img src=x onerror=alert(1)>');
       expect(i18n.language).not.toContain('<img');
-      expect(i18n.language).toBe('de');
+      expect(i18n.language).toBe('en');
     } finally {
       await i18n.changeLanguage(initial);
     }

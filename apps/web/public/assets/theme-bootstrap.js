@@ -63,16 +63,45 @@
     return Boolean(appScope && cacheName.endsWith(appScope));
   }
 
+  const DOCUMENT_TITLES = {
+    en: 'DisinfoDesk: The Encyclopedia',
+    de: 'DisinfoDesk: Das Lexikon',
+  };
+
+  function parseSupportedLanguage(raw) {
+    if (typeof raw !== 'string') return null;
+    const normalized = raw.trim().toLowerCase();
+    if (normalized === 'en' || normalized.startsWith('en-')) return 'en';
+    if (normalized === 'de' || normalized.startsWith('de-')) return 'de';
+    return null;
+  }
+
   function readBrowserLanguage() {
-    if (typeof navigator === 'undefined') return 'de';
-    const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || 'de';
-    return String(preferred).toLowerCase().startsWith('en') ? 'en' : 'de';
+    if (typeof navigator === 'undefined') return 'en';
+    const list = navigator.languages && navigator.languages.length > 0
+      ? navigator.languages
+      : navigator.language
+        ? [navigator.language]
+        : [];
+    for (const tag of list) {
+      const parsed = parseSupportedLanguage(tag);
+      if (parsed) return parsed;
+    }
+    return 'en';
   }
 
   function readRecoveryLanguage() {
     const stored = readStorageValue(LANGUAGE_KEY);
     if (stored && VALID_LANGUAGES.has(stored)) return stored;
     return readBrowserLanguage();
+  }
+
+  function applyResolvedLanguage() {
+    const lang = readRecoveryLanguage();
+    document.documentElement.lang = lang;
+    if (typeof document.title === 'string') {
+      document.title = DOCUMENT_TITLES[lang];
+    }
   }
 
   function copyForRecovery() {
@@ -362,5 +391,6 @@
 
   const APP_SCOPE = resolveAppScope();
   applySavedAppearance();
+  applyResolvedLanguage();
   installBootRecoveryGuard(APP_SCOPE);
 })();

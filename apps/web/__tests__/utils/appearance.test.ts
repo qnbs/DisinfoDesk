@@ -99,6 +99,9 @@ describe('boot recovery guard (#516)', () => {
         const value = Reflect.get(target, prop, target);
         return typeof value === 'function' ? value.bind(target) : value;
       },
+      set(target, prop, value) {
+        return Reflect.set(target, prop, value, target);
+      },
     });
 
     const winMock = {
@@ -159,32 +162,51 @@ describe('boot recovery guard (#516)', () => {
     expect(document.querySelector('[data-boot-recovery="true"]')).toBeNull();
   });
 
-  it('resolves pre-mount recovery language from stored preference and browser locale instead of static html lang', () => {
-    // Case 1: English browser with static <html lang="de">
+  it('resolves pre-mount language, document lang/title, and recovery copy with canonical English fallback (#225)', () => {
+    // Case 1: English browser syncs lang="en", English title, and English recovery copy
+    document.documentElement.lang = 'de';
+    document.title = 'DisinfoDesk: Das Lexikon';
     runBootstrapInDom({ browserLang: 'en-US', readyState: 'complete' });
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('DisinfoDesk: The Encyclopedia');
     vi.advanceTimersByTime(10000);
     expect(document.querySelector('.boot-recovery__title')?.textContent).toBe('DisinfoDesk could not finish loading');
 
-    // Reset and test Case 2: German browser with persisted English preference
+    // Case 2: German browser with persisted English preference
     document.body.innerHTML = '<div id="root"></div>';
     localStorage.setItem('disinfodesk:language-preference', 'en');
     runBootstrapInDom({ browserLang: 'de-DE', readyState: 'complete' });
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('DisinfoDesk: The Encyclopedia');
     vi.advanceTimersByTime(10000);
     expect(document.querySelector('.boot-recovery__title')?.textContent).toBe('DisinfoDesk could not finish loading');
 
-    // Reset and test Case 3: English browser with explicit persisted German preference
+    // Case 3: English browser with explicit persisted German preference
     document.body.innerHTML = '<div id="root"></div>';
     localStorage.setItem('disinfodesk:language-preference', 'de');
     runBootstrapInDom({ browserLang: 'en-US', readyState: 'complete' });
+    expect(document.documentElement.lang).toBe('de');
+    expect(document.title).toBe('DisinfoDesk: Das Lexikon');
     vi.advanceTimersByTime(10000);
     expect(document.querySelector('.boot-recovery__title')?.textContent).toContain('konnte nicht vollständig geladen werden');
 
-    // Reset and test Case 4: German default
+    // Case 4: German browser without explicit preference resolves to German
     document.body.innerHTML = '<div id="root"></div>';
     localStorage.clear();
     runBootstrapInDom({ browserLang: 'de-DE', readyState: 'complete' });
+    expect(document.documentElement.lang).toBe('de');
+    expect(document.title).toBe('DisinfoDesk: Das Lexikon');
     vi.advanceTimersByTime(10000);
     expect(document.querySelector('.boot-recovery__title')?.textContent).toContain('konnte nicht vollständig geladen werden');
+
+    // Case 5: Unsupported browser locale (fr-FR) falls back canonically to English
+    document.body.innerHTML = '<div id="root"></div>';
+    localStorage.clear();
+    runBootstrapInDom({ browserLang: 'fr-FR', readyState: 'complete' });
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('DisinfoDesk: The Encyclopedia');
+    vi.advanceTimersByTime(10000);
+    expect(document.querySelector('.boot-recovery__title')?.textContent).toBe('DisinfoDesk could not finish loading');
   });
 
   it('strictly scopes SW unregistration and Cache Storage deletion to DisinfoDesk on shared origins', async () => {
@@ -232,6 +254,9 @@ describe('boot recovery guard (#516)', () => {
         if (prop === 'readyState') return 'complete';
         const value = Reflect.get(target, prop, target);
         return typeof value === 'function' ? value.bind(target) : value;
+      },
+      set(target, prop, value) {
+        return Reflect.set(target, prop, value, target);
       },
     });
 

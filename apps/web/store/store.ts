@@ -5,10 +5,13 @@ import {
   persistStore,
   persistReducer,
   createMigrate,
+  createTransform,
   type MigrationManifest,
   type PersistedState,
   FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER
 } from 'redux-persist';
+import type { Language } from '../types';
+import { resolveInitialLanguage } from '../utils/languageResolution';
 import { undoable } from './undoable';
 import { migrateSettingsV3ToV4 } from './migrations/settingsV4';
 import { migrateSettingsV5ToV6 } from './migrations/settingsV6';
@@ -93,11 +96,19 @@ const satireMigrations: MigrationManifest = {
 
 const migrateOpts = { debug: false } as const;
 
+/** Reconcile persisted language against explicit preference -> browser locale -> English fallback (#225). */
+export const reconcileLanguageTransform = createTransform<Language, Language>(
+  (inboundState) => inboundState,
+  () => resolveInitialLanguage(),
+  { whitelist: ['language'] },
+);
+
 const rootPersistConfig = {
   key: 'root_settings',
   version: 8,
   storage: dbService.reduxStorage,
   whitelist: ['config', 'language', 'logs', 'activeTab'],
+  transforms: [reconcileLanguageTransform],
   migrate: createMigrate(settingsMigrations, migrateOpts),
   timeout: 5000,
 };

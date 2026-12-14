@@ -2,6 +2,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AppSettings, SystemLog, Language } from '../../types';
 import { DEFAULT_SETTINGS, PRIVACY_POLICY_VERSION } from '../../constants';
+import { resolveInitialLanguage } from '../../utils/languageResolution';
 
 interface SettingsState {
   config: AppSettings;
@@ -12,7 +13,7 @@ interface SettingsState {
 
 const initialState: SettingsState = {
   config: DEFAULT_SETTINGS,
-  language: 'de',
+  language: resolveInitialLanguage(),
   logs: [],
   activeTab: 'GENERAL'
 };

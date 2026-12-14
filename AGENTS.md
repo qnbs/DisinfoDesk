@@ -97,14 +97,11 @@ language. In particular:
 
 ### Language
 
-Repository-facing content—including documentation, code comments, scripts, agent rules, root `README.md`,
-GitHub issues and PRs, review comments and replies, commit messages, release notes, audit records, and handoffs—is
-written in professional English. The owner's conversational language never changes this policy. German is reserved
-for intentionally localized application content, the German locales (`apps/web/locales/de/`), German catalog data
-(`apps/web/data/`), and corresponding test fixtures. See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) for
-the machine-checked repository facts table.
+**English (`en`) is the canonical primary, default, and fallback language of DisinfoDesk (#225).**
 
-Communicate with the owner in German. Keep repository artifacts in English and preserve the application's intentional DE/EN localization.
+- Wherever only one language is technically possible—including static `apps/web/index.html` (`lang`, `<title>`, SEO/Open Graph/Twitter, `<noscript>`), PWA manifest (`apps/web/config/pwa.ts` name, description, `lang`, shortcuts), `apps/web/metadata.json`, native package metadata (`src-tauri/tauri.conf.json`), startup fallbacks, documentation, code comments, scripts, agent rules, root `README.md`, GitHub issues and PRs, review comments and replies, commit messages, release notes, audit records, and handoffs—always use English (`DisinfoDesk: The Encyclopedia` / `An interactive compendium of modern myths and conspiracy theories`).
+- Maintain complete, equally qualified German (`de`) and English (`en`) runtime localization across `apps/web/locales/{de,en}/` and `apps/web/data/`, resolving language in order: explicit persisted user preference (`disinfodesk:language-preference`) → first supported browser/system locale (`de` / `en`) → English (`en`) fallback. Keep `document.documentElement.lang` and `document.title` synchronized before and after React mount without wrong-language flashes.
+- The owner's conversational language never changes repository language policy. Communicate with the owner in German while keeping repository artifacts in English. See [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) for the machine-checked repository facts table.
 
 ### Optional (out of default cloud scope)
 

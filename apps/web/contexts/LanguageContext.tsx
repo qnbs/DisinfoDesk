@@ -4,6 +4,7 @@ import { Language } from '../types';
 import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { setLanguage as setReduxLanguage } from '../store/slices/settingsSlice';
 import { LANGUAGE_PREFERENCE_KEY } from '../config/storageNames';
+import { getDocumentTitle } from '../utils/languageResolution';
 import { writeItem } from '../utils/safeStorage';
 import i18n from '../i18n/init';
 
@@ -20,7 +21,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   useEffect(() => {
     document.documentElement.lang = language;
-    if (language !== 'de') writeItem(LANGUAGE_PREFERENCE_KEY, language);
+    document.title = getDocumentTitle(language);
     void i18n.changeLanguage(language);
   }, [language]);
 

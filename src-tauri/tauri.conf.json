@@ -38,8 +38,8 @@
       "icons/icon.ico"
     ],
     "category": "Education",
-    "shortDescription": "Interaktives Kompendium moderner Mythen und Verschwörungstheorien",
-    "longDescription": "DisinfoDesk ist ein interaktives Kompendium moderner Mythen, Verschwörungstheorien und urbaner Legenden mit KI-gestützter Analyse und Faktencheck.",
+    "shortDescription": "An interactive compendium of modern myths and conspiracy theories",
+    "longDescription": "DisinfoDesk is an interactive compendium of modern myths and conspiracy theories with AI-assisted analysis and fact-checking.",
     "linux": {
       "deb": { "depends": [] },
       "appimage": { "bundleMediaFramework": false }

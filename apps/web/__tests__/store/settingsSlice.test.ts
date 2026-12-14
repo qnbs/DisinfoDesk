@@ -14,9 +14,9 @@ const getInitialState = () => settingsReducer(undefined, { type: '@@INIT' });
 
 describe('settingsSlice', () => {
   describe('initial state', () => {
-    it('has default language set to "de"', () => {
+    it('has canonical English default language when no German preference is active (#225)', () => {
       const state = getInitialState();
-      expect(state.language).toBe('de');
+      expect(state.language).toBe('en');
     });
 
     it('has empty logs', () => {

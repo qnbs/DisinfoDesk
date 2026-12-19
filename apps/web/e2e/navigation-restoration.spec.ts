@@ -24,6 +24,8 @@ test('Archive restores its loaded records and scroll anchor after returning from
 
   await target.click();
   await expect(page).toHaveURL(/#\/archive\/[^/?]+$/);
+  // The URL changes before the detail mounts. The list still has a Back to top button.
+  await expect(page.locator('#theory-search-input')).not.toBeAttached();
   await expect(page.getByRole('button', { name: /back|zurück/i })).toBeVisible();
   await expect(page.locator('#route-scroll-container')).toHaveJSProperty('scrollTop', 0);
   await page.goBack();
@@ -72,6 +74,8 @@ test('Archive restores a pending search and loaded range after a detail return',
   expect(pendingRecordLinks).toEqual(initialRecordLinks);
   await records.first().click();
   await expect(page).toHaveURL(/#\/archive\/[^/?]+$/);
+  // The URL changes before the detail mounts. The list still has a Back to top button.
+  await expect(page.locator('#theory-search-input')).not.toBeAttached();
   await expect(page.getByRole('button', { name: /back|zurück/i })).toBeVisible();
   await page.goBack();
 
@@ -128,6 +132,7 @@ test('Authors restores its search and view mode after returning from a dossier',
   const row = headings.first().locator('xpath=../../..');
   await row.locator('button').click();
   await expect(page).toHaveURL(/#\/authors\/[^/?]+$/);
+  await expect(search).not.toBeAttached();
   await page.getByRole('button', { name: /back|zurück/i }).evaluate((element) => {
     (element as HTMLButtonElement).click();
   });
@@ -150,7 +155,8 @@ test('Authors resets the loaded range when a dossier opens during search debounc
   const headings = page.locator('#main-content [data-navigation-anchor] h3');
   const loadMore = page.getByRole('button', { name: /load more profiles|mehr profile laden/i });
 
-  await loadMore.click();
+  // Activate one batch without scrolling the sentinel into the auto-load margin.
+  await loadMore.press('Enter');
   await expect(headings).toHaveCount(24);
   const previousHeadings = await headings.allTextContents();
   await search.fill('e');
@@ -162,6 +168,7 @@ test('Authors resets the loaded range when a dossier opens during search debounc
   await expect(targetHeading).toBeVisible();
   await targetHeading.locator('xpath=../../..').locator('button').click();
   await expect(page).toHaveURL(/#\/authors\/[^/?]+$/);
+  await expect(search).not.toBeAttached();
   await page.getByRole('button', { name: /back|zurück/i }).evaluate((element) => {
     (element as HTMLButtonElement).click();
   });

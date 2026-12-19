@@ -489,8 +489,22 @@ async function verifyCandidateRecords(inPage) {
   if ((await inPage(syntheticKeyRetained)) !== true) throw new Error('The synthetic KeyVault record changed during upgrade.');
 }
 
+// Only renew privacy consent for a synthetic profile with an older policy.
+const renewPrivacy = () => {
+  const dialog = document.querySelector('[aria-labelledby="onboarding-title"]');
+  const start = [...(dialog?.querySelectorAll('button') ?? [])].find((item) => /^Initiali[sz]/.test(item.textContent.trim()));
+  const box = dialog?.querySelector('input[type="checkbox"]');
+  if (!start || !box) return false;
+  if (!box.checked) box.click();
+  else if (!start.disabled) start.click();
+  return true;
+};
+
 async function verifyCandidateProfile(inPage) {
-  await until('upgraded app content', () => inPage(() => document.querySelector('#main-content h1')?.textContent));
+  await until('upgraded app content', async () => {
+    if (await inPage(renewPrivacy)) return false;
+    return inPage(() => document.querySelector('#main-content h1')?.textContent);
+  });
   await until('candidate release notes dialog', () => inPage(() => Boolean(document.querySelector('dialog[open]'))));
   if (!(await inPage(dismissReleaseNotes))) throw new Error('Could not dismiss the candidate release notes dialog.');
   await verifyCandidateSettings(inPage);

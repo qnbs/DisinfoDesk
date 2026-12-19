@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { syncStaticData } from '../store/slices/theoriesSlice';
 import { dismissUpdateModal, hideUpdateModal, setSearchOpen, showUpdateModal } from '../store/slices/uiSlice';
 import { readItem, writeItem } from '../utils/safeStorage';
+import { isConsentGateOpen } from '../utils/consentPolicy';
 import { ConsentGuard } from './ConsentGuard';
 import { Ambience } from './layout/Ambience';
 import { useInstallPrompt, useMenu, useOnline, useSearchShortcut } from './layout/hooks';
@@ -184,14 +185,14 @@ const SearchOverlay: React.FC = () => {
 const News: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isOpen } = useAppSelector((state) => state.ui.updateModal);
-  const hasSeenOnboarding = useAppSelector((state) => state.settings.config.hasSeenOnboarding);
+  const hasConsent = useAppSelector((state) => isConsentGateOpen(state.settings.config));
   const closeModal = useCallback(() => dispatch(hideUpdateModal()), [dispatch]);
 
   useEffect(() => {
-    if (hasSeenOnboarding && readItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) dispatch(showUpdateModal());
-  }, [dispatch, hasSeenOnboarding]);
+    if (hasConsent && readItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) dispatch(showUpdateModal());
+  }, [dispatch, hasConsent]);
 
-  if (!isOpen) return null;
+  if (!hasConsent || !isOpen) return null;
 
   const dismiss = () => {
     writeItem(LAST_SEEN_VERSION_KEY, APP_VERSION);

@@ -175,8 +175,19 @@ async function stableAppStateMarker(page: Page, key: string, previous: string | 
   return last;
 }
 
+async function renewPrivacyConsent(page: Page) {
+  // RC2 already has age consent, but its privacy notice predates the current policy.
+  const privacy = page.getByRole('dialog', { name: /^(Privacy|Datenschutz)$/ });
+  await expect(privacy).toBeVisible();
+  const initialize = privacy.getByRole('button', { name: /^Initiali[sz]/ });
+  await expect(initialize).toBeDisabled();
+  await privacy.getByRole('checkbox').check();
+  await initialize.click();
+  await expect(privacy).toBeHidden();
+}
+
 async function dismissReleaseNotes(page: Page) {
-  const dialog = page.getByRole('dialog');
+  const dialog = page.locator('dialog[aria-labelledby="whats-new-modal-title"]');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Got It|Verstanden/i }).click();
   await expect(dialog).toBeHidden();
@@ -358,6 +369,7 @@ test('upgrades the released RC2 browser profile without losing synthetic user da
   const upgraded = await transition.useCandidate();
   await upgraded.goto(baseURL!);
   await expect(upgraded.locator('#root')).not.toBeEmpty();
+  await renewPrivacyConsent(upgraded);
   await dismissReleaseNotes(upgraded);
   await upgraded.goto(`${baseURL}#/settings`);
   await upgraded.getByRole('tab', { name: /Intelligence|Intelligenz/i }).click();

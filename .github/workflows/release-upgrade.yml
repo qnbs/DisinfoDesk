@@ -2,6 +2,12 @@ name: Release upgrade rehearsal
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-upgrade.yml'
+      - 'apps/web/e2e-release-upgrade/**'
+      - 'apps/web/playwright-release-upgrade.config.ts'
 
 permissions:
   contents: read
@@ -13,7 +19,7 @@ concurrency:
 jobs:
   browser-upgrade:
     name: Browser profile (v2.1.0-rc.2 to candidate)
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

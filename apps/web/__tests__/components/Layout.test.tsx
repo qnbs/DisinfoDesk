@@ -11,6 +11,7 @@ import i18n from '@/i18n/init';
 import { Layout } from '@/components/Layout';
 import { Activity, Feather, Scroll, Skull } from 'lucide-react';
 import { MOBILE_PAGES, NAV_GROUPS } from '@/components/layout/navigation';
+import { readItem } from '@/utils/safeStorage';
 import { APP_VERSION } from '@/config/appInfo';
 import { PRIVACY_POLICY_VERSION } from '@/config/system';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -27,7 +28,7 @@ import type { Language } from '@/types';
 
 vi.mock('@/components/OmniSearch', () => ({ OmniSearch: () => null }));
 vi.mock('@/components/ui/WhatsNewModal', () => ({ WhatsNewModal: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <p>news</p> : null) }));
-vi.mock('@/utils/safeStorage', () => ({ readItem: () => APP_VERSION, writeItem: vi.fn(), removeItem: vi.fn() }));
+vi.mock('@/utils/safeStorage', () => ({ readItem: vi.fn(() => APP_VERSION), writeItem: vi.fn(), removeItem: vi.fn() }));
 
 const TEXTS = {
   de: { common: deCommon, nav: deNav, layout: deLayout },
@@ -44,12 +45,12 @@ const PAGES = NAV_GROUPS.flatMap(({ pages }) => [...pages]);
 const makeStore = () => configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer, ui: uiReducer } });
 let store: ReturnType<typeof makeStore>;
 
-async function open(language: Language, consent = true) {
+async function open(language: Language, consent = true, policy = PRIVACY_POLICY_VERSION) {
   await i18n.changeLanguage(language);
   store = makeStore();
   store.dispatch(setLanguage(language));
   if (consent) {
-    for (const [key, value] of [['hasSeenOnboarding', true], ['hasAgeConsent', true], ['hasAcceptedPrivacy', true], ['acceptedPrivacyVersion', PRIVACY_POLICY_VERSION]] as const) {
+    for (const [key, value] of [['hasSeenOnboarding', true], ['hasAgeConsent', true], ['hasAcceptedPrivacy', true], ['acceptedPrivacyVersion', policy]] as const) {
       store.dispatch(updateSetting({ key, value }));
     }
   }
@@ -264,6 +265,22 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
 
     fireEvent.click(triggers[0]);
     expect(store.getState().ui.isSearchOpen).toBe(true);
+  });
+
+  it('waits for renewed privacy consent before showing release notes', async () => {
+    vi.mocked(readItem).mockReturnValue(null);
+    try {
+      await open(language, true, 'previous-policy');
+      expect(store.getState().ui.updateModal.isOpen).toBe(false);
+      expect(screen.queryByText('page content')).toBeNull();
+      await act(async () => {
+        store.dispatch(updateSetting({ key: 'acceptedPrivacyVersion', value: PRIVACY_POLICY_VERSION }));
+        store.dispatch(updateSetting({ key: 'hasSeenOnboarding', value: true }));
+      });
+      expect(store.getState().ui.updateModal.isOpen).toBe(true);
+    } finally {
+      vi.mocked(readItem).mockReturnValue(APP_VERSION);
+    }
   });
 
   it('shows no page without consent', async () => {

@@ -34,7 +34,7 @@ This guide is the **maintainer- and contributor-facing** counterpart to the user
 
 | Requirement | Source of truth |
 | --- | --- |
-| **Node.js** | 26 (`.node-version`, used by CI); `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0` enforced via `package.json` → `devEngines.runtime` |
+| **Node.js** | 26.15.1 (`.node-version`, used by CI); `^22.22.2 \|\| ^24.15.0 \|\| ^26.15.1` declared via `package.json` → `devEngines.runtime` |
 | **Package manager** | **pnpm 12.29.0** — pinned in `package.json`; use `corepack pnpm` to select the project version |
 | **Install** | `corepack pnpm install --frozen-lockfile` (matches CI) |
 

@@ -133,7 +133,7 @@
       "step2": "2. Sign in with your Google account",
       "step3": "3. Click \"Create API Key\" and select a project",
       "step4": "4. Copy the key (starts with AQ. or, for older keys, AIza) and paste it above",
-      "free": "⚡ Free: 15 requests/min, 1,500/day on free tier"
+      "free": "⚡ Some models have a free tier; its limits depend on your account. <a>Current prices and limits</a>"
     },
     "xai": {
       "title": "Guide: Create xAI Grok API Key",
@@ -141,7 +141,7 @@
       "step2": "2. Navigate to \"API Keys\" in dashboard",
       "step3": "3. Click \"Create API Key\"",
       "step4": "4. Copy the key (starts with xai-...) and paste above",
-      "free": "⚡ $25 Free Credits for new accounts"
+      "free": "Usage is billed by xAI. <a>Current prices</a>"
     },
     "anthropic": {
       "title": "Guide: Create Anthropic Claude API Key",
@@ -149,7 +149,7 @@
       "step2": "2. Create an account or sign in",
       "step3": "3. Go to \"API Keys\" → \"Create Key\"",
       "step4": "4. Copy the key (starts with sk-ant-...) and paste above",
-      "free": "⚡ $5 Free Credits for new accounts"
+      "free": "Usage is billed by Anthropic. <a>Current prices</a>"
     }
   },
   "neural": {

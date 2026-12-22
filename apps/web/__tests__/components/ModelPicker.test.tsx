@@ -12,7 +12,7 @@ import { ModelPicker } from '@/components/settings/ModelPicker';
 
 const look = { icon: null, color: '', border: '', bg: '' };
 const discover = () => fireEvent.click(screen.getByRole('button', { name: en.neural.discoverModels }));
-const open = (selected = 'claude-sonnet-5-5') => {
+const open = (selected = 'claude-sonnet-5-6') => {
   const onSelect = vi.fn();
   const store = configureStore({ reducer: { settings: settingsReducer } });
   store.dispatch(addLog({ message: 'unrelated', type: 'info' }));
@@ -29,12 +29,12 @@ beforeEach(async () => {
 describe('ModelPicker', () => {
   it('marks the model that is really called, also for a retired setting', () => {
     open('claude-opus-4-20250514');
-    expect(screen.getByRole('button', { pressed: true }).textContent).toContain('Claude Opus 5.5');
+    expect(screen.getByRole('button', { pressed: true }).textContent).toContain('Claude Opus 5.6');
   });
 
   it('states price and date', () => {
     open();
-    expect(screen.getByText(/\$2 input, \$10 output per million tokens \(as of 2026-12-01\)/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Sonnet 5\.6/ }).textContent).toContain('$2 input, $10 output per million tokens (as of 2026-12-22)');
   });
 
   it('claims nothing about availability while it is not known', async () => {
@@ -46,23 +46,23 @@ describe('ModelPicker', () => {
   });
 
   it('marks models that the key does not offer, and offers the others', async () => {
-    listAvailableModels.mockResolvedValue(['claude-sonnet-5-5', 'claude-future-9']);
+    listAvailableModels.mockResolvedValue(['claude-sonnet-5-6', 'claude-future-9']);
     const onSelect = open();
     discover();
     fireEvent.change(await screen.findByRole('combobox'), { target: { value: 'claude-future-9' } });
     expect(onSelect).toHaveBeenCalledWith('claude-future-9');
-    expect(screen.getAllByText(en.neural.notAvailable)).toHaveLength(2);
+    expect(screen.getAllByText(en.neural.notAvailable)).toHaveLength(4);
   });
 
   it('does not let the user choose a model that the key does not offer', async () => {
-    listAvailableModels.mockResolvedValue(['claude-sonnet-5-5']);
+    listAvailableModels.mockResolvedValue(['claude-sonnet-5-6']);
     const onSelect = open();
     discover();
-    await waitFor(() => expect(screen.getAllByText(en.neural.notAvailable)).toHaveLength(2));
-    fireEvent.click(screen.getByRole('button', { name: /Opus/ }));
+    await waitFor(() => expect(screen.getAllByText(en.neural.notAvailable)).toHaveLength(4));
+    fireEvent.click(screen.getByRole('button', { name: /Opus 5\.6/ }));
     expect(onSelect).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Sonnet/ }));
-    expect(onSelect).toHaveBeenCalledWith('claude-sonnet-5-5');
+    fireEvent.click(screen.getByRole('button', { name: /Sonnet 5\.6/ }));
+    expect(onSelect).toHaveBeenCalledWith('claude-sonnet-5-6');
   });
 
   it('forgets the models of another endpoint and queries only after an explicit request', async () => {

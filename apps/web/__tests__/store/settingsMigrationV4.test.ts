@@ -10,7 +10,7 @@ const migrate = (...args: Parameters<typeof persisted>) =>
 describe('settings migration v3 to v4', () => {
   it.each([
     ['gemini', 'gemini-3.1-flash', 'gemini-3.8-flash'],
-    ['anthropic', 'claude-sonnet-4-20250514', 'claude-sonnet-5-5'],
+    ['anthropic', 'claude-sonnet-4-20250514', 'claude-sonnet-5-6'],
     ['xai', 'grok-3', 'grok-4.7'],
   ])('replaces the retired model of %s and says so', (aiProvider, aiModelVersion, expected) => {
     const { config, logs } = migrate({ aiProvider, aiModelVersion, fontSize: 'large' });

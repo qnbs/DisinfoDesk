@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { isRejectedWithValue, MiddlewareAPI } from '@reduxjs/toolkit';
 import { rtkQueryErrorLogger } from '../../store/middleware/errorLogger';
 
 describe('errorLogger middleware', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
   const createMiddleware = () => {
     const dispatch = vi.fn();
     const getState = vi.fn();
@@ -61,6 +63,5 @@ describe('errorLogger middleware', () => {
 
     expect(dispatch.mock.calls[0][0].payload.message).toContain('Error with key [REDACTED] failed');
     expect(JSON.stringify(printed.map((spy) => spy.mock.calls))).not.toContain(key.slice(0, 7));
-    printed.forEach((spy) => spy.mockRestore());
   });
 });

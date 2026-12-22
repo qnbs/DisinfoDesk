@@ -1,7 +1,10 @@
+/** No provider key contains such a character. The format check rejects it, so no part of a key survives redaction. */
+export const NOT_IN_KEYS = /[^A-Za-z0-9._-]/;
+
 /** Provider keys by prefix. Google auth keys (`AQ.`) contain dots. The lookbehind keeps base64 data intact. */
-const PROVIDER_KEYS = /(?<![A-Za-z0-9+/])(?:AIza|AQ\.|xai-|sk-)[A-Za-z0-9._~-]{16,}/g;
-/** Anything else that is long enough to be a token. */
-const LONG_TOKENS = /[A-Za-z0-9_-]{39,}/g;
+const PROVIDER_KEYS = /(?<![A-Za-z0-9+/])(?:AIza|AQ\.|xai-|sk-)[A-Za-z0-9._-]{16,}/g;
+/** Anything else as long as the shortest accepted key. With dots only if there is a digit: host names stay readable. */
+const LONG_TOKENS = /(?=[A-Za-z._-]{0,200}\d)[A-Za-z0-9._-]{30,}|[A-Za-z0-9_-]{30,}/g;
 
 /** Removes provider keys and leaves all other content alone, for data the user keeps. */
 export const redactProviderKeys = (text: string): string => text.replace(PROVIDER_KEYS, '[REDACTED]');

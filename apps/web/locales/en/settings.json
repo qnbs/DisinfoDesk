@@ -100,7 +100,7 @@
   "privacyNote": "Local-First Architecture.",
   "apiKeys": {
     "keyTooShort": "Key too short (min. 30 characters)",
-    "invalidFormat": "Invalid characters – a key contains no spaces, line breaks or special symbols.",
+    "invalidFormat": "Invalid characters – a key contains only letters, digits, dots, hyphens and underscores.",
     "otherProviderKey": "This looks like a key of another provider. Gemini keys start with AQ. or AIza.",
     "unfamiliarFormat": "Unusual format – Gemini keys usually start with AQ. or AIza. The connection test decides.",
     "invalidKeyFormat": "Invalid key format. Please check.",

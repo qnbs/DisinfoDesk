@@ -2,6 +2,7 @@ import { configurationNetworkAllowed, executionSignal } from './hybrid/execution
 import { KeyDatabase } from './keyVault/keyDatabase';
 import { ProtectedKey, type KeySlot } from './keyVault/protectedKey';
 import { modelIds } from './providerMessages';
+import { NOT_IN_KEYS } from '../utils/redactSecrets';
 
 /*
  * API keys, encrypted with a key that scripts cannot export. This protects against reading the
@@ -82,8 +83,7 @@ export interface KeyFormatResult {
 /** Google does not document its key formats and has changed them, so an unknown one is only a hint: the connection test decides. */
 const GEMINI_KEY_RULES: ReadonlyArray<[RegExp, KeyFormatResult]> = [
   [/^.{0,29}$/, { valid: false, error: 'KEY_TOO_SHORT' }],
-  // Only printable ASCII without spaces can be sent in a header.
-  [/[^!-~]/, { valid: false, error: 'INVALID_KEY_FORMAT' }],
+  [NOT_IN_KEYS, { valid: false, error: 'INVALID_KEY_FORMAT' }],
   [/^(sk|xai)-/, { valid: false, error: 'OTHER_PROVIDER_KEY' }],
   [/^(?!AIza|AQ\.)/, { valid: true, hint: 'UNFAMILIAR_KEY_FORMAT' }],
 ];

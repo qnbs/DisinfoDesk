@@ -33,7 +33,7 @@ describe('secureApiKeyService', () => {
       expect(secureApiKeyService.validateKeyFormat(prefix + 'a'.repeat(40))).toEqual({ valid: false, error: 'OTHER_PROVIDER_KEY' });
     });
 
-    it.each([' ', '\n', '\u200b', '…'])('rejects a key with whitespace or non-ASCII characters inside', (inside) => {
+    it.each([' ', '\n', '\u200b', '…', '+', '=', '#'])('rejects a key with a character that no key contains', (inside) => {
       const key = 'AQ.' + 'a'.repeat(25) + inside + 'a'.repeat(25);
       expect(secureApiKeyService.validateKeyFormat(key)).toEqual({ valid: false, error: 'INVALID_KEY_FORMAT' });
     });

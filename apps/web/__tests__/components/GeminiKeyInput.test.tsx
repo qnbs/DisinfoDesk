@@ -48,7 +48,7 @@ afterEach(() => {
 });
 
 const save = (key: string) => {
-  fireEvent.change(screen.getByLabelText('Gemini API Key'), { target: { value: key } });
+  fireEvent.change(screen.getByLabelText(/Gemini API Key/), { target: { value: key } });
   fireEvent.click(screen.getAllByRole('button', { name: en.apiKeys.saveKey })[0]);
 };
 
@@ -78,7 +78,9 @@ describe('Gemini key input', () => {
 
   it('names the mistake for a key of another provider and sends nothing', () => {
     save('sk-ant-' + 'a'.repeat(40));
-    expect(screen.getByText(en.apiKeys.otherProviderKey)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Gemini API Key/)).toBeInvalid();
+    expect(screen.getByLabelText(/Gemini API Key/)).toHaveAccessibleDescription(en.apiKeys.otherProviderKey);
+    expect(screen.getAllByRole('status').map(({ textContent }) => textContent)).toContain(en.apiKeys.invalidKeyFormat);
     expect(google).not.toHaveBeenCalled();
   });
 });

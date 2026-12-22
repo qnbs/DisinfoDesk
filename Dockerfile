@@ -8,7 +8,7 @@
 # CI:   downloads the dist-root artifact, then builds this image.
 
 # nginx 1.30 stable branch; Dependabot updates tag and digest together.
-FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS production
+FROM nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS production
 
 # Security: run as non-root
 RUN addgroup -g 1001 -S appgroup && \

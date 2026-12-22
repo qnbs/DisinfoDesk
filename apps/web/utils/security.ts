@@ -36,14 +36,6 @@ export function generateNonce(): string {
 }
 
 /**
- * Validate API key format (basic check)
- */
-export function isValidApiKey(key: string): boolean {
-  // Gemini keys start with AIza and are 39 characters
-  return /^AIza[0-9A-Za-z_-]{35}$/.test(key);
-}
-
-/**
  * Hash string using SubtleCrypto API
  */
 export async function hashString(str: string): Promise<string> {
@@ -155,7 +147,6 @@ export default {
   sanitizeHtml,
   isValidUrl,
   generateNonce,
-  isValidApiKey,
   hashString,
   isSecureContext,
   sanitizeFilename,

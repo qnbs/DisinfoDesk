@@ -9,6 +9,13 @@ import { AppSettings, Language } from '../../types';
 import { secureApiKeyService } from '../../services/secureApiKeyService';
 import { translate } from '../../i18n/translate';
 
+const KEY_FORMAT_HINTS: Record<string, string> = {
+  KEY_TOO_SHORT: 'settings.apiKeys.keyTooShort',
+  INVALID_KEY_FORMAT: 'settings.apiKeys.invalidFormat',
+  OTHER_PROVIDER_KEY: 'settings.apiKeys.otherProviderKey',
+  UNFAMILIAR_KEY_FORMAT: 'settings.apiKeys.unfamiliarFormat',
+};
+
 const useSettingsPageLogic = () => {
   const {
     activeTab,
@@ -59,22 +66,9 @@ const useSettingsPageLogic = () => {
   const handleApiKeyInputChange = useCallback(
     (value: string) => {
       setApiKeyInput(value);
-      if (value.trim()) {
-        const { valid, error } = secureApiKeyService.validateKeyFormat(value);
-        if (!valid) {
-          const hintKey =
-            error === 'KEY_TOO_SHORT'
-              ? 'settings.apiKeys.keyTooShort'
-              : error === 'INVALID_KEY_FORMAT'
-                ? 'settings.apiKeys.invalidFormat'
-                : '';
-          setApiKeyFormatHint(hintKey ? translate(hintKey, {}, language) : '');
-        } else {
-          setApiKeyFormatHint('');
-        }
-      } else {
-        setApiKeyFormatHint('');
-      }
+      const { error, hint } = secureApiKeyService.validateKeyFormat(value);
+      const hintKey = KEY_FORMAT_HINTS[error ?? hint ?? ''];
+      setApiKeyFormatHint(hintKey ? translate(hintKey, {}, language) : '');
     },
     [language],
   );
@@ -90,17 +84,9 @@ const useSettingsPageLogic = () => {
     setApiKeyTesting(true);
     try {
       const testResult = await secureApiKeyService.testApiKey(apiKeyInput);
-      if (!testResult.ok) {
-        const msg =
-          testResult.error === 'INVALID_KEY'
-            ? translate('settings.apiKeys.keyInvalidAccessDenied', {}, language)
-            : translate('settings.apiKeys.connectionTestFailed', {}, language);
-        if (testResult.error === 'INVALID_KEY') {
-          setApiKeyStatus(msg);
-          setApiKeyTesting(false);
-          return;
-        }
-        setApiKeyStatus(msg);
+      if (testResult.error === 'INVALID_KEY') {
+        setApiKeyStatus(translate('settings.apiKeys.keyInvalidAccessDenied', {}, language));
+        return;
       }
       await secureApiKeyService.setApiKey(apiKeyInput);
       setApiKeySaved(true);
@@ -108,7 +94,7 @@ const useSettingsPageLogic = () => {
       setApiKeyFormatHint('');
       setApiKeyVisible(false);
       setApiKeyStatus(
-        translate('settings.apiKeys.savedEncrypted', {}, language),
+        translate(testResult.ok ? 'settings.apiKeys.savedEncrypted' : 'settings.apiKeys.connectionTestFailed', {}, language),
       );
     } catch {
       setApiKeyStatus(

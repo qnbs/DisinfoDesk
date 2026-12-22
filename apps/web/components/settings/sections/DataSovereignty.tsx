@@ -253,19 +253,21 @@ export const DataSovereignty: React.FC = () => {
 
       <div className="space-y-4 pt-4 border-t border-slate-800">
         <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-          <label className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2 block flex items-center gap-2">
-            <Shield size={14} className="text-accent-cyan" /> Gemini API Key (BYOK)
+          <label htmlFor="gemini-api-key" className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2 block flex items-center gap-2">
+            <Shield size={14} className="text-accent-cyan" aria-hidden="true" /> Gemini API Key (BYOK)
           </label>
           <p className="text-[11px] text-yellow-300 mb-3 leading-relaxed">
             {t('settings.apiKeys.securityNotice')}
           </p>
           <div className="relative">
             <input
+              id="gemini-api-key"
               type={apiKeyVisible ? 'text' : 'password'}
               value={apiKeyInput}
               onChange={(e) => setApiKeyInput(e.target.value)}
-              placeholder="AIza..."
-              aria-label="Gemini API Key"
+              placeholder="AQ.… / AIza…"
+              aria-invalid={apiKeyInput.trim() !== '' && !secureApiKeyService.validateKeyFormat(apiKeyInput).valid}
+              aria-describedby={apiKeyFormatHint ? 'gemini-api-key-hint' : undefined}
               autoComplete="off"
               spellCheck={false}
               className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 pr-10 text-sm text-white placeholder:text-slate-400 font-mono focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30 transition-colors"
@@ -280,7 +282,7 @@ export const DataSovereignty: React.FC = () => {
             </button>
           </div>
           {apiKeyFormatHint && (
-            <p className="text-[11px] text-amber-400 mt-1.5 font-mono">{apiKeyFormatHint}</p>
+            <p id="gemini-api-key-hint" className="text-[11px] text-amber-400 mt-1.5 font-mono">{apiKeyFormatHint}</p>
           )}
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <Button
@@ -322,13 +324,13 @@ export const DataSovereignty: React.FC = () => {
               }
             />
           </div>
-          {apiKeyStatus && (
-            <p
-              className={`text-[11px] mt-2 ${apiKeyStatus.startsWith('✓') ? 'text-green-400' : 'text-slate-400'}`}
-            >
-              {apiKeyStatus}
-            </p>
-          )}
+          {/* Always present: a live region added together with its text is often not announced. */}
+          <p
+            role="status"
+            className={`text-[11px] ${apiKeyStatus && 'mt-2'} ${apiKeyStatus.startsWith('✓') ? 'text-green-400' : 'text-slate-400'}`}
+          >
+            {apiKeyStatus}
+          </p>
           <div className="mt-3 p-2.5 bg-slate-900/50 border border-slate-800/50 rounded-lg">
             <p className="text-[10px] text-slate-400 leading-relaxed">
               {t('settings.apiKeys.geminiRecommendation')}

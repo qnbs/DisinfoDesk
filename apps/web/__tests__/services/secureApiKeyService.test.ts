@@ -20,10 +20,22 @@ describe('secureApiKeyService', () => {
       expect(result.error).toBe('KEY_TOO_SHORT');
     });
 
-    it('rejects keys not matching Gemini format', () => {
+    it.each(['AQ.' + 'Ab8_-'.repeat(10), 'AIza' + 'A'.repeat(35)])('accepts both Gemini key formats without a hint (%s)', (key) => {
+      expect(secureApiKeyService.validateKeyFormat(key)).toEqual({ valid: true });
+    });
+
+    it('leaves the verdict on an unfamiliar Gemini format to the connection test', () => {
       const result = secureApiKeyService.validateKeyFormat('XXXX' + 'A'.repeat(35));
-      expect(result.valid).toBe(false);
-      expect(result.error).toBe('INVALID_KEY_FORMAT');
+      expect(result).toEqual({ valid: true, hint: 'UNFAMILIAR_KEY_FORMAT' });
+    });
+
+    it.each(['sk-ant-', 'sk-proj-', 'xai-'])('rejects a key of another provider (%s)', (prefix) => {
+      expect(secureApiKeyService.validateKeyFormat(prefix + 'a'.repeat(40))).toEqual({ valid: false, error: 'OTHER_PROVIDER_KEY' });
+    });
+
+    it.each([' ', '\n', '\u200b', '…', '+', '=', '#'])('rejects a key with a character that no key contains', (inside) => {
+      const key = 'AQ.' + 'a'.repeat(25) + inside + 'a'.repeat(25);
+      expect(secureApiKeyService.validateKeyFormat(key)).toEqual({ valid: false, error: 'INVALID_KEY_FORMAT' });
     });
 
     it('accepts valid Gemini key format', () => {

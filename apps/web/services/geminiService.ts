@@ -8,7 +8,7 @@ import {
 import {
   DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, acceptsEffort, effortFor, resolveModel,
 } from '../config/aiModels';
-import { assertComplete, type GeminiEnd } from './providerMessages';
+import { assertComplete, finalImage, type GeminiEnd } from './providerMessages';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput } from './aiGuardService';
@@ -281,9 +281,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
     trackCost({ provider: 'gemini', model: GEMINI_IMAGE_MODEL, input: prompt, output: '(image)', endpoint: 'generateImage' });
     assertComplete(response);
 
-    // Interim images are marked as thoughts; only the final one is the result.
-    const image = response.candidates?.[0]?.content?.parts?.find((part) => part.inlineData?.data && !part.thought)?.inlineData;
-    return image ? `data:${image.mimeType ?? 'image/png'};base64,${image.data}` : null;
+    return finalImage(response.candidates?.[0]?.content?.parts);
   } catch (error) {
     if (import.meta.env.DEV) {
         console.error("Image Gen Error:", error);

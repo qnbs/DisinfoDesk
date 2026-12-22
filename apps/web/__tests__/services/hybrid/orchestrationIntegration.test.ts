@@ -509,7 +509,7 @@ describe('app-wide execution policy', () => {
       const session = await result;
       session.sendRealtimeInput({ audio: { data: 'sample', mimeType: 'audio/pcm;rate=16000' } });
       expect(socket.send).toHaveBeenCalledTimes(2);
-      expect(JSON.parse(socket.send.mock.calls[0][0])).toMatchObject({ setup: { model: 'models/gemini-3.8-live' } });
+      expect(JSON.parse(socket.send.mock.calls[0][0])).toMatchObject({ setup: { model: 'models/gemini-live-1' } });
     }
     updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'local-only' });
     await aborted;

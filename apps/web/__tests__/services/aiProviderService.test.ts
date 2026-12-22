@@ -254,7 +254,7 @@ describe('aiProviderService', () => {
       ['xai', 'https://api.x.ai/v1/models', 'Authorization'],
     ] as const)('%s: lists the models, without naming one and without costs', async (provider, url, header) => {
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: [{ id: 'a' }, { id: 'b' }] }));
-      await expect(testProviderConnection(provider, 'test-key')).resolves.toEqual({ ok: true, models: ['a', 'b'] });
+      await expect(testProviderConnection(provider, 'test-key')).resolves.toEqual({ ok: true, models: [{ id: 'a' }, { id: 'b' }] });
       const [calledUrl, init] = fetchSpy.mock.calls[0];
       expect(calledUrl).toBe(url);
       expect(init).toMatchObject({ method: 'GET' });
@@ -287,7 +287,7 @@ describe('aiProviderService', () => {
     it('lists the models of the stored key', async () => {
       vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');
       vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: [{ id: 'grok-4.3' }] }));
-      await expect(listAvailableModels('xai')).resolves.toEqual(['grok-4.3']);
+      await expect(listAvailableModels('xai')).resolves.toEqual([{ id: 'grok-4.3' }]);
     });
 
     it.each([Response.json({}), new Response('', { status: 500 })])('treats an unusable list as unknown', async (response) => {

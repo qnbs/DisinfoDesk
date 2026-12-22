@@ -9,8 +9,8 @@ import type { HybridTaskId } from './hybrid/types';
 import { AIProvider } from '../types';
 import { resolveModel } from '../config/aiModels';
 import {
-  anthropicBody, anthropicText, modelIds, openAIBody, openAIText,
-  type ProviderChatMessage, type ProviderConfig,
+  anthropicBody, anthropicText, availableModels, openAIBody, openAIText,
+  type AvailableModel, type ProviderChatMessage, type ProviderConfig,
 } from './providerMessages';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
@@ -165,7 +165,7 @@ interface ConnectionResult {
   ok: boolean;
   error?: string;
   /** Models that the key may use. Kept in memory only. */
-  models?: string[];
+  models?: AvailableModel[];
 }
 
 interface Credentials {
@@ -189,7 +189,7 @@ async function testHttpProvider(provider: HttpProvider, credentials: Credentials
   const signal = executionSignal(AbortSignal.timeout(10000));
   const resp = await fetch(url, { method: 'GET', headers, redirect: 'error', signal });
   if (resp.ok) {
-    const models = modelIds(provider, await resp.json());
+    const models = availableModels(provider, await resp.json());
     signal.throwIfAborted();
     return { ok: true, models };
   }
@@ -218,13 +218,13 @@ const storedKey = {
   anthropic: () => secureApiKeyService.getProviderKey('anthropic'),
 };
 
-async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Credentials): Promise<string[] | null> {
+async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Credentials): Promise<AvailableModel[] | null> {
   const { models = [] } = await testProviderConnection(provider, apiKey, ollamaEndpoint);
   return models.length > 0 ? models : null;
 }
 
 /** The models available to the user right now, or null if that is not known. */
-export async function listAvailableModels(provider: AIProvider, ollamaEndpoint?: string): Promise<string[] | null> {
+export async function listAvailableModels(provider: AIProvider, ollamaEndpoint?: string): Promise<AvailableModel[] | null> {
   if (provider === 'chrome' || !configurationNetworkAllowed(provider, ollamaEndpoint)) return null;
   const signal = executionSignal();
   if (provider === 'ollama') return listModels(provider, { ollamaEndpoint });

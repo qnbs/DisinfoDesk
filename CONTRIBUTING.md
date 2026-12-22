@@ -176,6 +176,7 @@ Workflows under [`.github/workflows/`](.github/workflows/):
 | **CodeQL default setup** | same + weekly | Static analysis for Actions, JS/TS and Rust (extended suite). Configured in repository settings; there is no workflow file. |
 | **`tauri.yml`** | tags `v*` / manual | Desktop builds. |
 | **`pages-retention.yml`** | after each Pages deployment / manual (dry run by default) | Keeps the newest three `github-pages` deployment records. |
+| **`snyk.yml`** | weekly / manual, `main` only | Snyk scan of the npm packages; a signal, not a merge gate. Skipped without `SNYK_TOKEN`; Rust is not covered. |
 | **`graphify-graph.yml`** | **manual** | Optional regeneration of `graphify-out/` artifact — see Graphify docs. |
 
 Cached CI jobs share [`.github/actions/setup-node-pnpm`](.github/actions/setup-node-pnpm/action.yml). Typecheck and coverage thresholds in **`ci-cd.yml`** are **blocking** (exit code must be 0); on `main`, neither GitHub Pages nor GHCR publishes unless `ci`, E2E, and Tauri Smoke all succeed. Use `corepack pnpm run ci:local` to run the local parity gate before pushing.

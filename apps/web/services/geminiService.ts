@@ -281,12 +281,9 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
     trackCost({ provider: 'gemini', model: GEMINI_IMAGE_MODEL, input: prompt, output: '(image)', endpoint: 'generateImage' });
     assertComplete(response);
 
-    for (const part of response.candidates?.[0]?.content?.parts || []) {
-      if (part.inlineData) {
-        return `data:image/png;base64,${part.inlineData.data}`;
-      }
-    }
-    return null;
+    // Interim images are marked as thoughts; only the final one is the result.
+    const image = response.candidates?.[0]?.content?.parts?.find((part) => part.inlineData?.data && !part.thought)?.inlineData;
+    return image ? `data:${image.mimeType ?? 'image/png'};base64,${image.data}` : null;
   } catch (error) {
     if (import.meta.env.DEV) {
         console.error("Image Gen Error:", error);

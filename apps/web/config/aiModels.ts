@@ -35,6 +35,9 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
       prices: [{ input: 0.75, output: 3.75, until: '2026-12-31' }, { input: 1.5, output: 7.5 }],
     },
     { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', effort: true, prices: [{ input: 1.5, output: 7.5 }] },
+    { id: 'gemini-helium', label: 'Gemini Helium', effort: true, prices: [{ input: 1.5, output: 7.5 }] },
+    { id: 'gemini-4-neon', label: 'Gemini 4 Neon', effort: true, prices: [{ input: 3, output: 15 }] },
+    { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', effort: true, prices: [{ input: 4, output: 20 }] },
     { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', effort: true, prices: [{ input: 0.3, output: 2.5 }] },
   ],
   xai: [
@@ -64,12 +67,9 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
   ],
 };
 
-/**
- * Models for single purposes; their prices are not per token and not tracked. Google already names successors
- * (gemini-nano-banana-3, gemini-live-1) but no shutdown date for these two.
- */
-export const GEMINI_IMAGE_MODEL = 'gemini-3.1-flash-image';
-export const GEMINI_LIVE_MODEL = 'gemini-3.8-live';
+/** Models for single purposes; their prices are not per token and not tracked. */
+export const GEMINI_IMAGE_MODEL = 'gemini-nano-banana-3';
+export const GEMINI_LIVE_MODEL = 'gemini-live-1';
 
 /** Ids that earlier versions offered or used and that the providers no longer list. */
 export const RETIRED_MODEL_IDS: Readonly<Record<string, string>> = {

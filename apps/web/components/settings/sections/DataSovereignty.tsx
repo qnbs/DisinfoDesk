@@ -264,7 +264,7 @@ export const DataSovereignty: React.FC = () => {
               type={apiKeyVisible ? 'text' : 'password'}
               value={apiKeyInput}
               onChange={(e) => setApiKeyInput(e.target.value)}
-              placeholder="AIza..."
+              placeholder="AQ.… / AIza…"
               aria-label="Gemini API Key"
               autoComplete="off"
               spellCheck={false}

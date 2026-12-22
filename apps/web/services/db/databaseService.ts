@@ -7,6 +7,7 @@ import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
 import { requestResult } from './records';
+import { redactProviderKeys } from '../../utils/redactSecrets';
 
 const ROOT_SETTINGS_STORAGE_KEY = 'persist:root_settings';
 type JsonRecord = Record<string, unknown>;
@@ -338,7 +339,10 @@ export class DatabaseService extends DatabaseServiceCore {
       media_analyses: await this.getAll('media_analyses'),
       chats: await this.getAll('chats'),
       satires: await this.getAll('satires'),
-      settings: await this.getAll('app_state'),
+      // Logs written before keys were redacted everywhere can still contain one.
+      settings: (await this.getAll<{ key: string; value: unknown }>('app_state')).map((record) => (
+        typeof record.value === 'string' ? { ...record, value: redactProviderKeys(record.value) } : record
+      )),
       meta: {
         timestamp: Date.now(),
         version: DB_VERSION,

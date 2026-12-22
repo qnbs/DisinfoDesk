@@ -100,10 +100,12 @@
   "privacyNote": "Local-First Architecture.",
   "apiKeys": {
     "keyTooShort": "Key too short (min. 30 characters)",
-    "invalidFormat": "Invalid format – expected: AIza...",
+    "invalidFormat": "Invalid characters – a key contains no spaces, line breaks or special symbols.",
+    "otherProviderKey": "This looks like a key of another provider. Gemini keys start with AQ. or AIza.",
+    "unfamiliarFormat": "Unusual format – Gemini keys usually start with AQ. or AIza. The connection test decides.",
     "invalidKeyFormat": "Invalid key format. Please check.",
-    "keyInvalidAccessDenied": "API key invalid – access denied.",
-    "connectionTestFailed": "Connection test failed. Key saved anyway.",
+    "keyInvalidAccessDenied": "Google rejected this API key; it was not saved. A newly created key can take about a minute to become active – then try again.",
+    "connectionTestFailed": "Connection test failed – the key was saved encrypted but is not verified.",
     "savedEncrypted": "✓ API key validated & stored encrypted (AES-256-GCM).",
     "saveFailed": "Save failed. Please verify API key.",
     "keyRemoved": "API key removed from KeyVault.",
@@ -119,7 +121,7 @@
     "encryptedInKeyVault": "🔐 Encrypted in KeyVault",
     "keyVaultBadge": "🔐 KeyVault",
     "securityNotice": "🔒 Security notice: The API key is stored exclusively in a dedicated IndexedDB KeyVault, encrypted with AES-256-GCM. Never in source code, .env, or localStorage.",
-    "geminiRecommendation": "💡 Recommendation: Create a dedicated API key in Google AI Studio, restrict it to your domain (*.github.io) and enable rate limits.",
+    "geminiRecommendation": "💡 Recommendation: Create a separate API key for this app in Google AI Studio. You can then revoke it without affecting your other projects.",
     "showApiKey": "Show API key",
     "hideApiKey": "Hide API key"
   },
@@ -130,7 +132,7 @@
       "step1Link": "Google AI Studio",
       "step2": "2. Sign in with your Google account",
       "step3": "3. Click \"Create API Key\" and select a project",
-      "step4": "4. Copy the key (starts with AIza...) and paste it above",
+      "step4": "4. Copy the key (starts with AQ. or, for older keys, AIza) and paste it above",
       "free": "⚡ Free: 15 requests/min, 1,500/day on free tier"
     },
     "xai": {

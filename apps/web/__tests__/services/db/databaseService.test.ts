@@ -79,6 +79,16 @@ describe('DatabaseService', () => {
     expect(parsed.analyses).toEqual([]);
   });
 
+  it('exports old logs without the provider key they contain', async () => {
+    const key = 'AQ.' + 'Ab8_-'.repeat(10);
+    const value = JSON.stringify({ logs: JSON.stringify([{ message: `bad key ${key}` }]) });
+    vi.spyOn(service, 'getAll').mockImplementation(async (name) => (name === 'app_state' ? [{ key: 'persist:root_settings', value }] : []) as never);
+    const text = await (await service.exportFullDatabase()).text();
+    expect(text).not.toContain('Ab8_-');
+    const { settings } = JSON.parse(text) as { settings: { value: string }[] };
+    expect(JSON.parse(JSON.parse(settings[0].value).logs)).toEqual([{ message: 'bad key [REDACTED]' }]);
+  });
+
   it('subscribe notifies and allows unsubscribe', () => {
     const callback = vi.fn();
     const unsubscribe = service.subscribe(callback);

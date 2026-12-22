@@ -48,29 +48,19 @@ describe('errorLogger middleware', () => {
     }
   });
 
-  it('redacts long strings that look like API keys', () => {
+  it.each(['AIzaSyB' + 'x'.repeat(32), 'AQ.' + 'Ab8_-'.repeat(10)])('keeps a key out of the log and the console (%s)', (key) => {
+    const printed = [vi.spyOn(console, 'groupCollapsed'), vi.spyOn(console, 'log')];
+    printed.forEach((spy) => spy.mockImplementation(() => {}));
     const { dispatch, invoke } = createMiddleware();
-
-    const action = {
+    invoke({
       type: 'aiApi/executeQuery/rejected',
-      payload: { data: { message: 'Error with key AIzaSyB' + 'x'.repeat(35) + ' failed' } },
-      meta: {
-        rejectedWithValue: true,
-        requestStatus: 'rejected',
-        requestId: 'test-id',
-        aborted: false,
-        condition: false,
-      },
+      payload: { data: { message: `Error with key ${key} failed` } },
+      meta: { rejectedWithValue: true, requestStatus: 'rejected', requestId: 'test-id', aborted: false, condition: false },
       error: { message: 'Rejected' },
-    };
+    });
 
-    invoke(action);
-
-    if (isRejectedWithValue(action)) {
-      const logCall = dispatch.mock.calls[0]?.[0];
-      if (logCall) {
-        expect(logCall.payload.message).toContain('[REDACTED]');
-      }
-    }
+    expect(dispatch.mock.calls[0][0].payload.message).toContain('Error with key [REDACTED] failed');
+    expect(JSON.stringify(printed.map((spy) => spy.mock.calls))).not.toContain(key.slice(0, 7));
+    printed.forEach((spy) => spy.mockRestore());
   });
 });

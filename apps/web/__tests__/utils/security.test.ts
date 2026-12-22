@@ -3,7 +3,6 @@ import {
   sanitizeHtml,
   isValidUrl,
   generateNonce,
-  isValidApiKey,
   hashString,
   isSecureContext,
   sanitizeFilename,
@@ -66,25 +65,6 @@ describe('generateNonce', () => {
   it('generates unique values', () => {
     const nonces = new Set(Array.from({ length: 50 }, () => generateNonce()));
     expect(nonces.size).toBe(50);
-  });
-});
-
-// ── isValidApiKey ──
-describe('isValidApiKey', () => {
-  it('accepts valid Gemini key format', () => {
-    expect(isValidApiKey('AIza' + 'A'.repeat(35))).toBe(true);
-  });
-
-  it('rejects keys not starting with AIza', () => {
-    expect(isValidApiKey('XXXX' + 'A'.repeat(35))).toBe(false);
-  });
-
-  it('rejects short keys', () => {
-    expect(isValidApiKey('AIzaShort')).toBe(false);
-  });
-
-  it('rejects empty string', () => {
-    expect(isValidApiKey('')).toBe(false);
   });
 });
 

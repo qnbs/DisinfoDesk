@@ -60,7 +60,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't20',
     title: 'The Great Reset',
-    shortDescription: 'Behauptung, das Weltwirtschaftsforum wolle unter dem Namen „Great Reset“ Privateigentum abschaffen und die Bevölkerung überwachen. Die Initiative gibt es: Das Forum stellte sie 2020 vor, mit allgemeinen Vorschlägen für eine gerechtere und nachhaltigere Wirtschaft nach der Pandemie. Fachleute kritisieren sie als vage und wenig schlüssig. Der Satz „You’ll own nothing, and you’ll be happy“ stammt aus einem Werbevideo des Forums zu einem Szenario von 2016, nicht aus diesem Programm. Für einen geheimen Plan nennen die Quellen keinen Beleg.',
+    shortDescription: 'Behauptung, das Weltwirtschaftsforum wolle unter dem Namen „Great Reset“ Privateigentum abschaffen und die Bevölkerung überwachen. Die Initiative gibt es: Das Forum stellte sie 2020 vor, mit allgemeinen Vorschlägen für eine gerechtere und nachhaltigere Wirtschaft nach der Pandemie. Fachleute kritisieren sie als vage und wenig schlüssig. Für einen geheimen Plan nennen die Quellen keinen Beleg.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 93,
@@ -228,7 +228,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't20',
     title: 'The Great Reset',
-    shortDescription: 'Claim that the World Economic Forum intends to abolish private property and monitor the population under the name "Great Reset." The initiative exists: the forum presented it in 2020, with general proposals for a fairer and more sustainable economy after the pandemic. Scholars criticize it as vague and not very coherent. The line "You’ll own nothing, and you’ll be happy" comes from a promotional video of the forum about a scenario from 2016, not from this program. The sources name no evidence of a secret plan.',
+    shortDescription: 'Claim that the World Economic Forum intends to abolish private property and monitor the population under the name "Great Reset." The initiative exists: the forum presented it in 2020, with general proposals for a fairer and more sustainable economy after the pandemic. Scholars criticize it as vague and not very coherent. The sources name no evidence of a secret plan.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 93,

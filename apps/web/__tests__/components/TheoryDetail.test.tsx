@@ -298,7 +298,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     expect(screen.getByText('archive')).toBeInTheDocument();
   });
 
-  it('renders the qualitative Evidence Rubric for competing sources (t11) and uncurated entries, plus the 33-portal Research Landscape drawer (#145, #375, #400, #401)', async () => {
+  it('renders the qualitative Evidence Rubric for competing sources (t11) and uncurated entries, plus the 32-portal Research Landscape drawer (#145, #375, #400, #401)', async () => {
     // 1. Entry with competing peer-reviewed scholarship (t11 Younger Dryas)
     await open(language, { id: 't11' });
     const rubric = within(screen.getByRole('region', { name: texts.rubric.title }));
@@ -306,7 +306,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     expect(rubric.getByText(texts.rubric.directness.PEER_REVIEWED)).toBeInTheDocument();
     expect(rubric.getByText(texts.rubric.absenceRule)).toBeInTheDocument();
 
-    // 2. Collapsible Pluralistic Research Landscape (33 discovery portals, zero network calls)
+    // 2. Collapsible Pluralistic Research Landscape (32 discovery portals, zero network calls)
     const landscapeBtn = screen.getByRole('button', {
       name: (name) => name.includes(texts.landscape.title),
     });

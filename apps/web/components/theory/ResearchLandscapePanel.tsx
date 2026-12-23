@@ -86,7 +86,7 @@ const CategoryChips: React.FC<CategoryChipsProps> = ({ selected, onSelect }) => 
 
 /**
  * Collapsible Pluralistic Research Candidate Registry (#400, #401, #221).
- * Surfaces 33 unqualified discovery portals with identical claim-level caution notices
+ * Surfaces 32 unqualified discovery portals with identical claim-level caution notices
  * across institutional, investigative, scholarly, and alternative archives — zero network calls.
  */
 export const ResearchLandscapePanel: React.FC<{ language: Language }> = ({ language }) => {

@@ -18,12 +18,17 @@ export interface OpenRouterRequest extends ProviderConfig, OpenRouterPrivacy {
 /** Reasoning counts towards the limit, so a limit sized for the answer alone cuts the answer off. */
 const MIN_OUTPUT_TOKENS = 16_000;
 
+const formatOf = ({ schema, responseFormat }: OpenRouterRequest) => {
+  if (schema) return { type: 'json_schema', json_schema: { ...schema, strict: true } };
+  return responseFormat === 'json' ? { type: 'json_object' } : undefined;
+};
+
 /**
  * There is never a list of `models`: it would let OpenRouter answer with another model, also with one that costs
  * money. A temperature is not sent, because many reasoning models refuse it.
  */
 export function openRouterBody(messages: ProviderChatMessage[], request: OpenRouterRequest, model: string) {
-  const { schema, stream } = request;
+  const format = formatOf(request);
   return {
     model,
     messages,
@@ -33,11 +38,11 @@ export function openRouterBody(messages: ProviderChatMessage[], request: OpenRou
       allow_fallbacks: false,
       data_collection: request.allowDataCollection ? 'allow' : 'deny',
       ...(request.zeroRetention && { zdr: true }),
-      // Otherwise a host may ignore the schema and answer with any text.
-      ...(schema && { require_parameters: true }),
+      // Otherwise a host may ignore the format and answer with any text.
+      ...(format && { require_parameters: true }),
     },
-    ...(stream && { stream: true }),
-    ...(schema && { response_format: { type: 'json_schema', json_schema: { ...schema, strict: true } } }),
+    ...(request.stream && { stream: true }),
+    ...(format && { response_format: format }),
   };
 }
 

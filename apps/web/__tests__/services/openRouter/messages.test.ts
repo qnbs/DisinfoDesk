@@ -26,6 +26,14 @@ describe('requests to OpenRouter', () => {
   });
 });
 
+describe('JSON without a schema', () => {
+  it('also requires a host that supports it', () => {
+    expect(openRouterBody(MESSAGES, { responseFormat: 'json' }, MODEL)).toMatchObject({
+      provider: { require_parameters: true }, response_format: { type: 'json_object' },
+    });
+  });
+});
+
 describe('answers of OpenRouter', () => {
   it('name the model, the host, the cost and the tokens', () => {
     expect(readAnswer({

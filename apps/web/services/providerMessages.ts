@@ -1,7 +1,6 @@
 /**
  * Request bodies and responses of the HTTP providers. No network here: see aiProviderService.ts.
  */
-import type { AIProvider } from '../types';
 import { acceptsEffort, effortFor } from '../config/aiModels';
 
 export interface ProviderChatMessage {
@@ -95,36 +94,4 @@ interface GeminiPart {
 export function finalImage(parts: GeminiPart[] = []): string | null {
   const image = parts.find(({ inlineData, thought }) => inlineData?.data && !thought)?.inlineData;
   return image ? `data:${image.mimeType ?? 'image/png'};base64,${image.data}` : null;
-}
-
-/** A model that the provider offers right now. */
-export interface AvailableModel {
-  id: string;
-  /** The name that the provider gives it. */
-  label?: string;
-}
-
-interface ModelList {
-  data?: { id: string; display_name?: string }[];
-  models?: { name: string; displayName?: string; supportedGenerationMethods?: string[] }[];
-}
-
-/** The lists also contain models for pictures, speech, search vectors and robots, which cannot write an answer. */
-const NOT_FOR_TEXT = /image|banana|imagine|video|veo|lyria|tts|audio|live|voice|transcribe|translate|embedding|robotics|computer-use/i;
-
-function listed(provider: AIProvider, { data = [], models = [] }: ModelList): AvailableModel[] {
-  switch (provider) {
-    case 'gemini':
-      return models
-        .filter(({ supportedGenerationMethods: methods }) => !methods || methods.includes('generateContent'))
-        .map(({ name, displayName }) => ({ id: name.replace(/^models\//, ''), label: displayName }));
-    case 'ollama': return models.map(({ name }) => ({ id: name.replace(/:latest$/, '') }));
-    default: return data.map(({ id, display_name }) => ({ id, label: display_name }));
-  }
-}
-
-/** The models in the answer of a list-models endpoint. What is installed locally is the user's choice and not filtered. */
-export function availableModels(provider: AIProvider, list: ModelList): AvailableModel[] {
-  const all = listed(provider, list);
-  return provider === 'ollama' ? all : all.filter(({ id }) => !NOT_FOR_TEXT.test(id));
 }

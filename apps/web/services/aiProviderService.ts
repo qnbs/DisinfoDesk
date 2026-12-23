@@ -9,9 +9,10 @@ import type { HybridTaskId } from './hybrid/types';
 import { AIProvider } from '../types';
 import { resolveModel } from '../config/aiModels';
 import {
-  anthropicBody, anthropicText, availableModels, openAIBody, openAIText,
-  type AvailableModel, type ProviderChatMessage, type ProviderConfig,
+  anthropicBody, anthropicText, openAIBody, openAIText,
+  type ProviderChatMessage, type ProviderConfig,
 } from './providerMessages';
+import { availableModels, type AvailableModel } from './modelLists';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';

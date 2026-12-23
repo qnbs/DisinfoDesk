@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, PROVIDER_MODEL_OPTIONS } from '../../config/aiModels';
-import { anthropicBody, anthropicText, availableModels, openAIBody, openAIText } from '../../services/providerMessages';
+import { anthropicBody, anthropicText, openAIBody, openAIText } from '../../services/providerMessages';
+import { availableModels } from '../../services/modelLists';
 
 const messages = [{ role: 'system' as const, content: 'S' }, { role: 'user' as const, content: 'U' }];
 

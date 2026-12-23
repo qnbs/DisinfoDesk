@@ -1,7 +1,7 @@
 import { configurationNetworkAllowed, executionSignal } from './hybrid/executionAccess';
 import { KeyDatabase } from './keyVault/keyDatabase';
 import { ProtectedKey, type KeySlot } from './keyVault/protectedKey';
-import { availableModels, type AvailableModel } from './providerMessages';
+import { availableModels, type AvailableModel } from './modelLists';
 import { NOT_IN_KEYS } from '../utils/redactSecrets';
 
 /*

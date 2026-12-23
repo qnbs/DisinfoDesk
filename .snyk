@@ -1,4 +1,42 @@
 # Snyk policy. Development packages only; every entry needs a reason and an expiry date within 90 days.
 version: v1.25.0
-ignore: {}
+ignore:
+  SNYK-JS-OPEN-22112123:
+    - '@lhci/cli > open':
+        reason: >-
+          Development only. Only the command `lhci open` uses this package; CI runs `lhci autorun` and `lhci assert`.
+          The current @lhci/cli 0.18.0 still requires open ^8.4.2, so no update is available.
+        created: 2026-12-23T00:00:00.000Z
+        expires: 2027-03-15T00:00:00.000Z
+  SNYK-JS-URIJS-19963963:
+    - 'eslint > ajv > uri-js':
+        reason: >-
+          Development only. ajv 6 in ESLint uses it to resolve identifiers of rule schemas, which come from the
+          repository and its locked packages, not from outside. 4.4.1 is the latest version, so no fix is available.
+        created: 2026-12-23T00:00:00.000Z
+        expires: 2027-03-15T00:00:00.000Z
+    - '@eslint/js > eslint > ajv > uri-js':
+        reason: >-
+          Development only. ajv 6 in ESLint uses it to resolve identifiers of rule schemas, which come from the
+          repository and its locked packages, not from outside. 4.4.1 is the latest version, so no fix is available.
+        created: 2026-12-23T00:00:00.000Z
+        expires: 2027-03-15T00:00:00.000Z
+    - 'typescript-eslint > eslint > ajv > uri-js':
+        reason: >-
+          Development only. ajv 6 in ESLint uses it to resolve identifiers of rule schemas, which come from the
+          repository and its locked packages, not from outside. 4.4.1 is the latest version, so no fix is available.
+        created: 2026-12-23T00:00:00.000Z
+        expires: 2027-03-15T00:00:00.000Z
+    - 'eslint-plugin-react-hooks > eslint > ajv > uri-js':
+        reason: >-
+          Development only. ajv 6 in ESLint uses it to resolve identifiers of rule schemas, which come from the
+          repository and its locked packages, not from outside. 4.4.1 is the latest version, so no fix is available.
+        created: 2026-12-23T00:00:00.000Z
+        expires: 2027-03-15T00:00:00.000Z
+    - 'eslint-plugin-react-refresh > eslint > ajv > uri-js':
+        reason: >-
+          Development only. ajv 6 in ESLint uses it to resolve identifiers of rule schemas, which come from the
+          repository and its locked packages, not from outside. 4.4.1 is the latest version, so no fix is available.
+        created: 2026-12-23T00:00:00.000Z
+        expires: 2027-03-15T00:00:00.000Z
 patch: {}

@@ -64,3 +64,75 @@ The provider adapters check policy again before constructing a client or reading
 An Ollama loopback address identifies the first network hop. A daemon can forward a model invocation to a cloud backend, including for a locally named model. Until the app can verify local inference, Local Only and Eco use an installed browser model or a registered heuristic. Selected Provider and Opt-in Hybrid accept an explicit Ollama destination and reject HTTP redirects. Deployment CSP can further limit reachable endpoints. Settings badges describe the address and cannot establish reachability or model location.
 
 Cloud key verification is an explicit Settings action. Since 2026-12-23 (owner decision), opening the model settings also loads the list of the selected cloud provider if a key is stored; Ollama is queried only on request. Both query provider model lists without inference. Local Only and Eco allow loopback Ollama discovery only. Heuristics Only disables network discovery. The browser checks model availability locally and starts a model download only through the dedicated Settings action in a permissive mode. Opening a media entry does not start Gemini inference.
+
+## 6. OpenRouter (#320, #321), added 2026-12-23
+
+Baselines: DisinfoDesk `8a40a35`, WorldScript-Studio `355c9ca` (read only). Facts below come from the
+[OpenRouter documentation](https://openrouter.ai/docs) and from anonymous requests to its API on 2026-12-23. No key was
+used and nothing was generated.
+
+### Verified facts
+
+| Topic | Fact | Source |
+| --- | --- | --- |
+| Browser access | `/models`, `/key`, `/chat/completions` and `/auth/keys` allow every origin. `Retry-After` and `X-RateLimit-*` can be read | response headers |
+| Key check | `GET /api/v1/key` answers 401 for an invalid key and returns limit, usage and the free requests of the day. The public model list says nothing about a key | [limits](https://openrouter.ai/docs/api-reference/limits) |
+| Account balance | `/api/v1/credits` needs a management key. The app can only show the limit of the key, never the balance | [limits](https://openrouter.ai/docs/api-reference/limits) |
+| Data policy | `provider.data_collection` is `allow` unless `deny` is sent. `provider.zdr` adds to the setting of the account and cannot loosen it | [routing](https://openrouter.ai/docs/features/provider-routing), [ZDR](https://openrouter.ai/docs/features/zdr) |
+| Fallback | `allow_fallbacks` changes the host of a model. Only a `models` array changes the model, also to one that costs money | [fallbacks](https://openrouter.ai/docs/guides/routing/model-fallbacks) |
+| Structured output | `response_format` of type `json_schema`. Without `require_parameters` it can be ignored | [structured outputs](https://openrouter.ai/docs/features/structured-outputs) |
+| Stream | Lines that begin with `:` are comments. An error after the start arrives with status 200 as a top-level `error`. The usage is in the last chunk | [streaming](https://openrouter.ai/docs/api-reference/streaming) |
+| Cost | `usage.cost` is in USD. After a cancellation, some hosts bill the complete answer | [usage](https://openrouter.ai/docs/use-cases/usage-accounting), [streaming](https://openrouter.ai/docs/api-reference/streaming) |
+| Free models | 20 requests a minute and 50 a day; 1,000 a day after buying 10 credits | [limits](https://openrouter.ai/docs/api-reference/limits) |
+| Sign-in | PKCE with `S256`; `state` comes back; the code works once and for 10 minutes | [OAuth](https://openrouter.ai/docs/use-cases/oauth-pkce) |
+
+### Default model
+
+`z-ai/glm-5.3:free`. Of the 18 free entries in the live list of 489 models, two pass the filter `zdr=strict`, and of
+these only this one declares structured outputs. A default is a dated choice: if the model disappears, the app says so
+and offers others. It never picks one itself.
+
+### Decisions
+
+1. **No SDK and no second router.** `aiProviderService.ts` stays the only place that calls HTTP providers. Building
+   requests and reading streams are separate modules without network access, like `providerMessages.ts`.
+2. **Nothing is replaced silently.** The app never sends `models` and never changes to another model, to a paid one or
+   to another provider. `openrouter/free` picks a model at random and is available only as an explicit choice.
+3. **Strict by default.** Every request sends `data_collection: "deny"`; a switch adds `zdr`. Only the user can loosen
+   this. If no host is left, the app names the setting as the cause.
+4. **Limits.** `Retry-After` is respected. A request is repeated only if no output has arrived. After repeated 429
+   answers the provider pauses for five minutes; the pause survives a restart and can be ended by hand.
+5. **Catalog.** Only a list loaded without a key is stored. One loaded with a key stays in memory and belongs to that key.
+6. **Provenance.** The model and the host named in the answer are recorded with the result, in the history and in
+   exports. An answer of a model is never a source that was read.
+7. **Consent.** OpenRouter and the host of the model receive the input. The privacy notice names both, and its version
+   changes, so the app asks again.
+8. **Sign-in.** PKCE in the web app, after a test in the subfolder of GitHub Pages; a typed key on the desktop.
+   OpenRouter advises against keeping such a key in browser storage. The app stores it encrypted in the key vault like
+   every other key, with the limits that `SECURITY.md` describes.
+
+### Compared with WorldScript-Studio
+
+| Part | Decision |
+| --- | --- |
+| Anonymous catalog for one hour, keyed catalog in memory, generation counter against late results | adopt |
+| Pause whose end is stored while the counter is not | adopt |
+| `Retry-After` with an upper bound | adopt; waiting must also end on cancellation |
+| Key check through the model list | reject: the list is public, use `/api/v1/key` |
+| Change to another provider after a limit | reject: decision 2 |
+| Unreadable parts of a stream are skipped, errors after the start are not detected | reject: an incomplete answer must be named as such |
+
+### Operations
+
+| Operation | OpenRouter |
+| --- | --- |
+| Theory analysis, enhancement, generator | structured or text output, only with models that support it |
+| Chat | streamed |
+| Media analysis | today only Gemini; decided with #327 |
+| Images, voice, web search | not supported; shown as unavailable with the reason |
+
+### Order of the pull requests
+
+Requests, streams, errors and pause (#324, #325) → key, address and consent (#322) → catalog (#323) → model picker
+(#328) → costs (#326) → all AI features and provenance (#327) → sign-in → qualification and help (#329, #330). Until the
+key exists, OpenRouter cannot be selected. It never becomes active by itself, and stored choices stay unchanged.

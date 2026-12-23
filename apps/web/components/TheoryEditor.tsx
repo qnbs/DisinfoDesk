@@ -738,7 +738,7 @@ const TheoryEditorPreview: React.FC = () => {
                         <Badge label={formState.category} className="bg-slate-800 text-slate-300 border-slate-600" />
                         <span className="text-xs font-mono text-slate-400">ORIGIN: {formState.originYear}</span>
                     </div>
-                    <h1 className="text-3xl font-black text-white uppercase tracking-tight">{formState.title || "UNTITLED PROJECT"}</h1>
+                    <h2 className="text-3xl font-black text-white uppercase tracking-tight">{formState.title || "UNTITLED PROJECT"}</h2>
                 </div>
                 <div className="hidden md:block text-right">
                     <div className="text-[10px] font-mono text-slate-400">ID: {formState.id}</div>

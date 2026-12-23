@@ -80,6 +80,8 @@ Known limits:
 - After an upgrade, the release notes wait until you accept the current privacy notice ([#528]).
 - Pages work better with keyboard and screen reader, buttons are large enough for touch, and long German words and
   filter buttons no longer overflow on narrow screens ([#468], [#492], [#493]).
+- Small text in the help, the settings and the page headers is easier to read in the light appearance, and the Theory
+  Lab has one main heading for screen readers ([#548]).
 - The boot console moves the page less while it loads, and pauses if a check fails ([#476]).
 
 ### Security
@@ -579,3 +581,4 @@ commits is open ([#293]).
 [#545]: https://github.com/qnbs/DisinfoDesk/pull/545
 [#546]: https://github.com/qnbs/DisinfoDesk/pull/546
 [#547]: https://github.com/qnbs/DisinfoDesk/pull/547
+[#548]: https://github.com/qnbs/DisinfoDesk/pull/548

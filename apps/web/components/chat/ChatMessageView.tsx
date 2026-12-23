@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Check, Copy, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BOLD_MARKUP } from '../../utils/chatConversation';
 import type { Message } from '../../types';
 import { useAppSelector } from '../../store/hooks';
 import { AIDisclaimer, Badge } from '../ui/Common';
@@ -27,6 +28,10 @@ export const ChatSkeleton: React.FC = () => {
     </div>
   );
 };
+
+/** Models and rules mark headings with `**`; shown as bold type instead of as asterisks. */
+const withBold = (text: string): React.ReactNode[] =>
+  text.split(BOLD_MARKUP).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
 const TypewriterText: React.FC<{ text: string; isStreaming: boolean }> = React.memo(({ text, isStreaming }) => {
   const reducedMotion = useAppSelector((s) => s.settings.config.reducedMotion);
@@ -58,7 +63,7 @@ const TypewriterText: React.FC<{ text: string; isStreaming: boolean }> = React.m
 
   return (
     <span className="whitespace-pre-wrap font-sans">
-      {shown}
+      {withBold(shown)}
       {isStreaming && (
         <span
           aria-hidden="true"
@@ -75,18 +80,20 @@ const VERDICT_TONE: Record<string, string> = {
   FALSE: 'border-red-500 text-red-500 bg-red-950/30',
 };
 
+const AUTHOR = { user: 'AGENT_01', model: 'DR_VERITAS_AI', rules: 'DR_VERITAS_OFFLINE', system: 'SYSTEM' } as const;
+
 const MessageMetaHeader: React.FC<{
-  isUser: boolean;
+  author: keyof typeof AUTHOR;
   timestamp?: number;
   canCopy: boolean;
   copied: boolean;
   onCopy: () => void;
-}> = ({ isUser, timestamp, canCopy, copied, onCopy }) => {
+}> = ({ author, timestamp, canCopy, copied, onCopy }) => {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 mb-1 opacity-70">
       <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-        {isUser ? 'AGENT_01' : 'DR_VERITAS_AI'}
+        {AUTHOR[author]}
       </span>
       <span className="text-[9px] text-slate-400 font-mono">
         {timestamp ? new Date(timestamp).toLocaleTimeString() : '--:--:--'}
@@ -128,15 +135,32 @@ const BUBBLE_TONE = {
     box: 'bg-[var(--dd-color-glass)] backdrop-blur-md border-l-accent-purple text-slate-300 shadow-lg',
     corner: '-left-1 border-l-2 border-t-2 border-accent-purple',
   },
+  rules: {
+    align: 'items-start',
+    box: 'bg-[var(--dd-color-glass)] backdrop-blur-md border-l-accent-cyan text-slate-300 shadow-lg',
+    corner: '-left-1 border-l-2 border-t-2 border-accent-cyan',
+  },
+  system: {
+    align: 'items-start',
+    box: 'bg-slate-900/50 border-l-amber-400 text-amber-200',
+    corner: '-left-1 border-l-2 border-t-2 border-amber-400',
+  },
 } as const;
+
+/** Says how an answer came about. A message of the app is no answer and needs no such note. */
+const AuthorNote: React.FC<{ author: keyof typeof AUTHOR }> = ({ author }) => {
+  const { t } = useTranslation();
+  if (author === 'model') return <AIDisclaimer compact />;
+  return author === 'rules' ? <p className="mt-3 text-xs text-slate-400">{t('services.hybrid.assistantLimitation')}</p> : null;
+};
 
 export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
   const [copied, setCopied] = useState(false);
   const isUser = msg.role === 'user';
-  const isSystem = !isUser;
+  const author = isUser ? 'user' : msg.origin ?? 'model';
   const hasFinishedText = !msg.isStreaming && msg.text.trim().length > 0;
-  const canCopy = isSystem && hasFinishedText;
-  const tone = isUser ? BUBBLE_TONE.user : BUBBLE_TONE.model;
+  const canCopy = hasFinishedText && (author === 'model' || author === 'rules');
+  const tone = BUBBLE_TONE[author];
 
   const handleCopy = async () => {
     try {
@@ -151,7 +175,7 @@ export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
   return (
     <div className={`flex flex-col ${tone.align} animate-fade-in-up motion-reduce:animate-none`}>
       <MessageMetaHeader
-        isUser={isUser}
+        author={author}
         timestamp={msg.timestamp}
         canCopy={canCopy}
         copied={copied}
@@ -159,13 +183,13 @@ export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
       />
       <div className={`relative max-w-[90%] md:max-w-[80%] rounded-sm p-4 text-sm leading-relaxed border-l-2 ${tone.box}`}>
         <div aria-hidden="true" className={`absolute -top-1 ${tone.corner} w-2 h-2`} />
-        {isSystem ? (
-          <TypewriterText text={msg.text} isStreaming={!!msg.isStreaming} />
-        ) : (
+        {isUser ? (
           <div className="whitespace-pre-wrap font-sans">{msg.text}</div>
+        ) : (
+          <TypewriterText text={msg.text} isStreaming={!!msg.isStreaming} />
         )}
         {msg.verdict && <MessageVerdictStamp verdict={msg.verdict} />}
-        {isSystem && <AIDisclaimer compact />}
+        <AuthorNote author={author} />
       </div>
     </div>
   );

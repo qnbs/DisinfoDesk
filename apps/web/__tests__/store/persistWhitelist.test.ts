@@ -11,8 +11,8 @@ describe('redux-persist whitelists', () => {
     );
   });
 
-  it('persists ui activeFileId in ui_state v3', () => {
-    expect(uiPersistConfig.version).toBe(3);
+  it('persists ui activeFileId in ui_state v4', () => {
+    expect(uiPersistConfig.version).toBe(4);
     expect(uiPersistConfig.whitelist).toContain('activeFileId');
     expect(uiPersistConfig.whitelist).toEqual(
       expect.arrayContaining(['chat', 'activeFileId'])

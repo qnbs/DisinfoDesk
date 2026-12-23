@@ -96,7 +96,7 @@ const ChatRecordPreview: React.FC<{ record: StoredChat }> = ({ record }) => {
           key={i}
           className={`rounded-lg border p-3 text-xs ${m.role === 'user' ? 'ml-8 border-slate-700 bg-slate-800' : 'mr-8 border-slate-800 bg-slate-900'}`}
         >
-          <div className="mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">{m.role}</div>
+          <div className="mb-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">{m.role}{m.origin === 'rules' && <> · {t('chat.deterministicAssistant')}</>}</div>
           <div className="whitespace-pre-wrap text-slate-300">{m.text}</div>
         </div>
       ))}

@@ -26,6 +26,8 @@
     "title": "No AI provider is set up",
     "needsKey": "{{provider}} needs your own API key. Nothing has been sent.",
     "rules": "Without AI, fixed rules compare this with the entries and sources in the app. They cannot tell whether a claim is true. This applies to this request only; your settings stay as they are.",
+    "examples": "The ready-made examples work without AI. Your settings stay as they are.",
+    "editor": "You can write, tag and save your entry without AI.",
     "insufficient": "Not sufficiently supported: the rules found neither a checkable statement nor a stored source. This says nothing about whether the claim is true.",
     "withoutAI": "Continue without AI",
     "setUp": "Set up key"
@@ -33,15 +35,15 @@
   "routing": {
     "policyUnavailable": "This operation is unavailable with the current AI settings.",
     "analysisSaveFailed": "The analysis could not be saved.",
-    "missingGeminiKey": "⚠️ **No Gemini API key.** Settings → Privacy → BYOK.",
-    "missingProviderKey": "⚠️ **API key missing** for the selected provider in Settings.",
-    "chromeUnavailable": "⚠️ **Chrome Built-in AI** is unavailable. Requires Chrome 138+ desktop and the Gemini Nano flag enabled.",
-    "ollamaUnreachable": "⚠️ **Ollama unreachable.** Is the server running at your configured endpoint?",
-    "connectionInterrupted": "[SYSTEM ERROR: Uplink interrupted]",
-    "modelNotFound": "⚠️ The selected model is not available. Choose another one in Settings → AI.",
-    "refused": "⚠️ The provider declined to answer this request. This says nothing about whether a claim is true.",
-    "incomplete": "⚠️ The answer is incomplete: the connection or the provider ended it early.",
-    "truncated": "⚠️ The answer was cut off and is not shown. Try a lower reasoning effort or a shorter question."
+    "missingGeminiKey": "No Gemini API key is stored. You can add one in Settings under Privacy.",
+    "missingProviderKey": "No API key is stored for the selected provider. You can add one in Settings under Privacy.",
+    "chromeUnavailable": "Chrome Built-in AI is not available. It needs Chrome 138 or later on a desktop computer with the Gemini Nano flag enabled.",
+    "ollamaUnreachable": "Ollama cannot be reached. Is the server running at the configured address?",
+    "connectionInterrupted": "The connection was interrupted. Try again.",
+    "modelNotFound": "The selected model is not available. Choose another one in Settings → AI.",
+    "refused": "The provider declined to answer this request. This says nothing about whether a claim is true.",
+    "incomplete": "The answer is incomplete: the connection or the provider ended it early.",
+    "truncated": "The answer was cut off and is not shown. Try a lower reasoning effort or a shorter question."
   },
   "chrome": {
     "noApi": "LanguageModel API not found. Use Chrome 138+ on desktop with Prompt API enabled (chrome://flags/#prompt-api-for-gemini-nano).",

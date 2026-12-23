@@ -60,11 +60,17 @@ export const uiSlice = createSlice({
         lastMsg.text = action.payload;
       }
     },
-    finalizeLastChatMessage: (state, action: PayloadAction<{ text: string, verdict: Message['verdict'] }>) => {
+    /** Known before the first word arrives, so the reply never carries the wrong name. */
+    setReplyOrigin: (state, action: PayloadAction<Message['origin']>) => {
+      const reply = state.chat.messages.at(-1);
+      if (reply?.isStreaming) reply.origin = action.payload;
+    },
+    finalizeLastChatMessage: (state, action: PayloadAction<{ text: string, verdict: Message['verdict'], origin?: Message['origin'] }>) => {
        const lastMsg = state.chat.messages[state.chat.messages.length - 1];
        if (lastMsg) {
          lastMsg.text = action.payload.text;
          lastMsg.verdict = action.payload.verdict;
+         if (action.payload.origin) lastMsg.origin = action.payload.origin;
          lastMsg.isStreaming = false;
          if (!lastMsg.timestamp) lastMsg.timestamp = Date.now();
        }
@@ -73,6 +79,7 @@ export const uiSlice = createSlice({
       const reply = state.chat.messages.at(-1);
       if (reply?.isStreaming) {
         reply.text = action.payload;
+        reply.origin = 'system';
         reply.isStreaming = false;
         reply.timestamp ??= Date.now();
       }
@@ -80,6 +87,10 @@ export const uiSlice = createSlice({
     },
     setChatInput: (state, action: PayloadAction<string>) => {
       state.chat.input = action.payload;
+    },
+    /** Leaves a draft alone that was changed after it was sent. */
+    clearSentDraft: (state, action: PayloadAction<string>) => {
+      if (state.chat.input === action.payload) state.chat.input = '';
     },
     setChatThinking: (state, action: PayloadAction<boolean>) => {
       state.chat.isThinking = action.payload;
@@ -142,8 +153,8 @@ export const selectActiveFile = (state: RootState) => state.ui.activeFileId;
 
 export const { 
   setSearchOpen, setActiveFile,
-  setChatMessages, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, cancelStreamingReply,
-  setChatInput, setChatThinking, clearChat, injectChatContext,
+  setChatMessages, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply,
+  setChatInput, clearSentDraft, setChatThinking, clearChat, injectChatContext,
   resetTransientState,
   showUpdateModal, hideUpdateModal, dismissUpdateModal
 } = uiSlice.actions;

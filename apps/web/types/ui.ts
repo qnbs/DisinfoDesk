@@ -10,6 +10,8 @@ export interface Message {
   isStreaming?: boolean;
   verdict?: 'TRUE' | 'FALSE' | 'MISLEADING' | 'UNVERIFIED' | 'DOCUMENTED' | null;
   timestamp?: number;
+  /** Who wrote a reply. Without it, an AI model did. */
+  origin?: 'rules' | 'system';
 }
 
 // --- Visualization ---

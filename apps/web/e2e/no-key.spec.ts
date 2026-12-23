@@ -6,8 +6,8 @@ import { waitForVisualReadiness } from './visualReadiness';
 /** A new profile has no key. Nothing may end there, and nothing may be sent to an AI provider. */
 const AI_HOSTS = /googleapis\.com|api\.x\.ai|api\.anthropic\.com|:11434/;
 const TEXTS = {
-  'en-US': { notice: 'No AI provider is set up', rules: 'Continue without AI', key: 'Set up key', next: 'Next', by: 'Deterministic catalog assessment', entry: 'Moon', result: 'RESULT OF THE FIXED RULES', notJudged: /^Not assessed\./, model: /AI ANALYSIS|according to the model/i },
-  'de-DE': { notice: 'Kein KI-Anbieter eingerichtet', rules: 'Ohne KI fortfahren', key: 'Schlüssel einrichten', next: 'Weiter', by: 'Deterministische Katalogbewertung', entry: 'Mond', result: 'ERGEBNIS DER FESTEN REGELN', notJudged: /^Nicht beurteilt\./, model: /KI-ANALYSE|Angabe des Modells/i },
+  'en-US': { notice: 'No AI provider is set up', rules: 'Continue without AI', key: 'Set up key', next: 'Next', by: 'Deterministic catalog assessment', entry: 'Moon', copy: 'Copy', result: 'RESULT OF THE FIXED RULES', notJudged: /^Not assessed\./, model: /AI ANALYSIS|according to the model/i },
+  'de-DE': { notice: 'Kein KI-Anbieter eingerichtet', rules: 'Ohne KI fortfahren', key: 'Schlüssel einrichten', next: 'Weiter', by: 'Deterministische Katalogbewertung', entry: 'Mond', copy: 'Kopieren', result: 'ERGEBNIS DER FESTEN REGELN', notJudged: /^Nicht beurteilt\./, model: /KI-ANALYSE|Angabe des Modells/i },
 } as const;
 
 /** Records requests of the page and of the service worker, and lets none of them out. */
@@ -24,7 +24,7 @@ async function expectAccessible(page: Page, selector: string) {
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([]);
 }
 
-for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 900 }, 'dark'], ['de-DE', { width: 390, height: 844 }, 'light']] as const) {
+for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 900 }, 'dark'], ['de-DE', { width: 390, height: 667 }, 'light']] as const) {
   const text = TEXTS[locale];
 
   test.describe(`without a key, ${locale}, ${viewport.width} px`, () => {
@@ -70,10 +70,57 @@ for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 9
       await expect(page.locator('section[aria-labelledby="analysis"]')).toBeFocused();
       await expect(page.getByText(text.by).first()).toBeVisible();
       await expectAccessible(page, 'section[aria-labelledby="analysis"]');
-      await page.getByRole('button', { name: text.key }).click();
+      await page.locator('section[aria-labelledby="analysis"]').getByRole('button', { name: text.key }).click();
       await expect(page).toHaveURL(/#\/settings/);
       await expect(page.locator('#gemini-api-key')).toBeFocused();
       await expect(page.locator('#gemini-api-key')).toBeInViewport();
+      expect(sent).toEqual([]);
+    });
+
+    test('the chat asks first, answers by rules and shows no asterisks', async ({ page, context }) => {
+      test.slow();
+      const sent = await blockAiRequests(page);
+      await page.goto('./#/settings');
+      await dismissOnboarding(page);
+      await page.locator(`input[name="appearancePreference"][value="${appearance}"]`).check();
+      await page.goto('./#/chat');
+      const question = page.locator('#main-content input[type="text"]');
+      // The bottom navigation must not cover the input.
+      await expect.poll(() => question.evaluate((input) => {
+        const { left, top, width, height } = input.getBoundingClientRect();
+        return document.elementFromPoint(left + width / 2, top + height / 2) === input;
+      })).toBe(true);
+      await question.fill(text.entry);
+      await question.press('Enter');
+      await expect(page.getByRole('heading', { name: text.notice })).toBeVisible();
+      await expect(question).toHaveValue(text.entry);
+      await expectAccessible(page, '#main-content');
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      await context.setOffline(true);
+      await page.getByRole('button', { name: text.rules }).click();
+      const log = page.getByRole('log');
+      await expect(log.getByText('DR_VERITAS_OFFLINE')).toBeVisible();
+      await expect(log.locator('strong').first()).toBeVisible();
+      await expect(log).not.toContainText('**');
+      await expect(log).not.toContainText('--:--:--');
+      await expect(log).not.toContainText('DR_VERITAS_AI');
+      await expectAccessible(page, '#main-content');
+      await context.setOffline(false);
+      expect(sent).toEqual([]);
+    });
+
+    test('generator and Theory Lab say what is missing and what works without AI', async ({ page }) => {
+      test.slow();
+      const sent = await blockAiRequests(page);
+      await page.goto('./#/satire');
+      await dismissOnboarding(page);
+      await expect(page.getByRole('heading', { name: text.notice })).toBeVisible();
+      await page.getByRole('button', { name: text.rules }).click();
+      await expect(page.getByRole('button', { name: text.copy })).toBeVisible();
+      await page.goto('./#/editor');
+      await expect(page.getByRole('heading', { name: text.notice })).toBeVisible();
+      await page.getByRole('button', { name: text.key }).click();
+      await expect(page.locator('#gemini-api-key')).toBeFocused();
       expect(sent).toEqual([]);
     });
   });

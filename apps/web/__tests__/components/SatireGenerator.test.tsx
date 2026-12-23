@@ -16,6 +16,7 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import en from '@/locales/en/satire.json';
 import de from '@/locales/de/satire.json';
 import enCommon from '@/locales/en/common.json';
+import { secureApiKeyService } from '@/services/secureApiKeyService';
 import type { StoredSatire } from '@/types';
 import satireReducer, { type SatireState } from '@/store/slices/satireSlice';
 import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
@@ -27,7 +28,7 @@ const getAll = vi.hoisted(() => vi.fn());
 vi.mock('@/services/aiOrchestrationService', () => ({ generateSatireRouted: generate, aiConfigFromSettings: () => ({ provider: 'gemini' }) }));
 vi.mock('@/services/dbService', () => ({ dbService: { saveSatire, getAll } }));
 
-function show(preloadedSatire?: Partial<SatireState>, language: 'en' | 'de' = 'en') {
+async function show(preloadedSatire?: Partial<SatireState>, language: 'en' | 'de' = 'en') {
   const store = configureStore({
     reducer: { settings: settingsReducer, satire: satireReducer, ui: uiReducer },
     ...(preloadedSatire
@@ -57,6 +58,8 @@ function show(preloadedSatire?: Partial<SatireState>, language: 'en' | 'de' = 'e
       </LanguageProvider>
     </Provider>,
   );
+  // The check for a stored key.
+  await act(async () => {});
   return store;
 }
 const fabricate = () => screen.getByRole('button', { name: en.ui.initiateFabrication });
@@ -67,6 +70,7 @@ const subjectBtn = (label: string) => within(subjectRegion()).getByRole('button'
 const archetypeBtn = (label: string) => within(archetypeRegion()).getByRole('button', { name: new RegExp(label) });
 
 beforeEach(async () => {
+  vi.spyOn(secureApiKeyService, 'hasProviderKey').mockResolvedValue(true);
   await i18n.changeLanguage('en');
   generate.mockReset();
   saveSatire.mockReset().mockResolvedValue(undefined);
@@ -78,7 +82,7 @@ describe('Generator', () => {
   it('runs without any pointer movement, once at a time, and names the provider it waits for', async () => {
     let answer: (value: { title: string; content: string }) => void = () => undefined;
     generate.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
-    show();
+    await show();
     expect(fabricate()).toBeEnabled();
     fireEvent.click(fabricate());
     expect(await screen.findByText(/Waiting for the answer of Google Gemini/)).toBeInTheDocument();
@@ -92,7 +96,7 @@ describe('Generator', () => {
 
   it('shows a failure with its reason and a way to try again', async () => {
     generate.mockRejectedValueOnce(new Error('MISSING_GEMINI_API_KEY'));
-    show();
+    await show();
     fireEvent.click(fabricate());
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(en.ui.failed);
@@ -102,8 +106,8 @@ describe('Generator', () => {
     expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();
   });
 
-  it('previews the chosen artifact with the chosen subject before anything is fabricated', () => {
-    show();
+  it('previews the chosen artifact with the chosen subject before anything is fabricated', async () => {
+    await show();
     expect(screen.getByText('TOP SECRET')).toBeInTheDocument();
     fireEvent.click(subjectBtn(en.subjects.SYNTHETIC_INDEX.label));
     fireEvent.click(format(en.formats.article));
@@ -114,8 +118,8 @@ describe('Generator', () => {
     expect(screen.queryByText('The Daily Truth')).toBeNull();
   });
 
-  it('reads out the fabrication order: exactly the four choices of the deck', () => {
-    show();
+  it('reads out the fabrication order: exactly the four choices of the deck', async () => {
+    await show();
     fireEvent.click(archetypeBtn(en.archetypes.COSMIC.label));
     fireEvent.click(format(en.formats.forum));
     const order = screen.getByText(en.ui.workOrder).parentElement as HTMLElement;
@@ -123,8 +127,8 @@ describe('Generator', () => {
     expect(rows).toEqual([en.subjects[DEFAULT_SATIRE_SUBJECT].label, en.archetypes.COSMIC.label, '75%', en.formats.forum]);
   });
 
-  it('shows every mature fictional subject, supports domain filtering, exposes all eight archetypes, and applies compatible examples', () => {
-    show();
+  it('shows every mature fictional subject, supports domain filtering, exposes all eight archetypes, and applies compatible examples', async () => {
+    await show();
     for (const { id } of SATIRE_SUBJECT_META) {
       expect(subjectBtn(en.subjects[id].label)).toBeVisible();
     }
@@ -148,7 +152,7 @@ describe('Generator', () => {
 
   it('saves the immutable parameters from generation time even after all controls change', async () => {
     generate.mockResolvedValue({ title: 'Archive Drift Thread', content: 'Body' });
-    show();
+    await show();
     fireEvent.click(subjectBtn(en.subjects.SYNTHETIC_INDEX.label));
     fireEvent.click(archetypeBtn(en.archetypes.EPISTEMIC.label));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '91' } });
@@ -175,7 +179,7 @@ describe('Generator', () => {
   });
 
   it('renders rehydrated legacy and current results in their persisted format after reload', async () => {
-    show({
+    await show({
       data: { title: 'Tabloid Headline', content: 'Front page copy.' },
       format: 'ARTICLE',
       params: { subject: 'CLOUDS', archetype: 'ANCIENT', paranoia: 42, format: 'ARTICLE' },
@@ -188,7 +192,7 @@ describe('Generator', () => {
     }));
 
     cleanup();
-    show({
+    await show({
       data: { title: 'Forum Thread', content: 'Late night post.' },
       format: 'FORUM',
       params: { subject: 'OFFICE', archetype: 'GOV', paranoia: 64, format: 'FORUM' },
@@ -198,7 +202,7 @@ describe('Generator', () => {
 
   it('exposes failed regeneration above retained previous output and distinguishes it from success', async () => {
     generate.mockResolvedValueOnce({ title: 'First Artifact', content: 'Original text.' });
-    show();
+    await show();
     fireEvent.click(fabricate());
     await screen.findByText(en.ui.fabricationComplete);
 
@@ -234,7 +238,7 @@ describe('Generator', () => {
   it('cancels an in-flight generation and drops its stale completion', async () => {
     let settle: (value: { title: string; content: string }) => void = () => undefined;
     generate.mockReturnValueOnce(new Promise((resolve) => { settle = resolve; }));
-    show();
+    await show();
     fireEvent.click(fabricate());
     expect(await screen.findByText(/Waiting for the answer/)).toBeInTheDocument();
 
@@ -249,7 +253,7 @@ describe('Generator', () => {
 
   it('restarts the printed reveal for each new fabrication without pressing Reset, but not on failed regeneration', async () => {
     generate.mockResolvedValueOnce({ title: 'First Print', content: 'Sheet one.' });
-    show();
+    await show();
     fireEvent.click(fabricate());
     await screen.findByText(en.ui.fabricationComplete);
     const firstReveal = document.querySelector('.animate-print');
@@ -271,7 +275,7 @@ describe('Generator', () => {
   });
 
   it('previews and renders the fourth BROADCAST genre offline with separated text signals and references', async () => {
-    show();
+    await show();
     fireEvent.click(format(en.formats.broadcast));
     expect(screen.getByText('108.4 MHz')).toBeInTheDocument();
 
@@ -289,8 +293,8 @@ describe('Generator', () => {
     expect(screen.getByText(en.literacy.references.heading)).toBeInTheDocument();
   });
 
-  it('toggles the deterministic rhetorical mechanics breakdown and omits aria-controls when collapsed', () => {
-    show();
+  it('toggles the deterministic rhetorical mechanics breakdown and omits aria-controls when collapsed', async () => {
+    await show();
     fireEvent.click(format(en.formats.leak));
     fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
 
@@ -305,8 +309,8 @@ describe('Generator', () => {
     expect(screen.queryByText(en.literacy.formats.leak.title)).toBeNull();
   });
 
-  it('omits archetype and distortion explanations when legacy rehydrated params are null', () => {
-    show({
+  it('omits archetype and distortion explanations when legacy rehydrated params are null', async () => {
+    await show({
       data: { title: 'Legacy Artifact', content: 'Migrated from v1.' },
       format: 'LEAK',
       params: null,
@@ -320,7 +324,7 @@ describe('Generator', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
-    show();
+    await show();
     fireEvent.click(format(en.formats.leak));
     fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
 
@@ -345,7 +349,7 @@ describe('Generator', () => {
     });
 
     try {
-      show();
+      await show();
       fireEvent.click(format(en.formats.leak));
       fireEvent.click(screen.getByRole('button', { name: en.ui.loadSpecimen }));
 
@@ -391,7 +395,7 @@ describe('Generator', () => {
     });
 
     await i18n.changeLanguage(language);
-    const store = show(undefined, language);
+    const store = await show(undefined, language);
 
     // Domain filter chips expose 44px touch targets
     const allDomainsBtn = screen.getByRole('button', { name: texts.ui.allGroups });
@@ -458,7 +462,7 @@ describe('Generator', () => {
     }));
     saveSatire.mockResolvedValue(undefined);
 
-    const store = show();
+    const store = await show();
     // Verify ArtifactStage idle animations include motion-reduce guards
     expect(document.querySelector('.animate-float')?.className).toContain('motion-reduce:animate-none');
 
@@ -524,5 +528,15 @@ describe('Generator', () => {
     expect(store.getState().satire.format).toBe('LEAK');
     expect(screen.queryByText(en.literacy.archetypes.BIO.title)).toBeNull();
     expect(format(en.formats.leak)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('says that a key is missing, and loads an example instead', async () => {
+    vi.mocked(secureApiKeyService.hasProviderKey).mockResolvedValue(false);
+    const store = await show();
+    expect(fabricate()).toBeDisabled();
+    expect(screen.getByText('No AI provider is set up')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without AI' }));
+    expect(store.getState().satire.data).not.toBeNull();
+    expect(generate).not.toHaveBeenCalled();
   });
 });

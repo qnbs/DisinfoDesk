@@ -31,6 +31,8 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
 import { executionSignal, planForTask } from '../services/hybrid/executionAccess';
+import { useMissingKey } from '../hooks/useMissingKey';
+import { NoKeyNotice } from './ui/NoKeyNotice';
 import { namedProviderError } from '../utils/providerErrors';
 
 // --- 1. Logic Hook ---
@@ -45,8 +47,10 @@ const useTheoryEditorLogic = () => {
     const allTheories = useAppSelector(selectAllTheories);
     const settings = useAppSelector((state) => state.settings.config);
     const config = aiConfigFromSettings(settings);
-    const canEnhance = planForTask('enhanceTheory', config).primary === 'provider';
-    const canGenerateImage = planForTask('generateImage', config).primary === 'provider';
+    const missingKey = useMissingKey('enhanceTheory');
+    const canEnhance = missingKey === null && planForTask('enhanceTheory', config).primary === 'provider';
+    const missingImageKey = useMissingKey('generateImage');
+    const canGenerateImage = missingImageKey === null && planForTask('generateImage', config).primary === 'provider';
     const requestRef = useRef<AbortController | null>(null);
     useEffect(() => {
         return () => { requestRef.current?.abort(); };
@@ -300,8 +304,10 @@ const useTheoryEditorLogic = () => {
         }
     };
 
+    const mayLeave = () => !touched || confirm(t('editor.discard'));
+
     const handleCancel = () => {
-        if (touched && !confirm('Discard uncommitted data?')) return;
+        if (!mayLeave()) return;
         navigate(-1);
     };
 
@@ -318,7 +324,9 @@ const useTheoryEditorLogic = () => {
         aiMode,
         aiAction,
         canEnhance,
+        missingKey,
         canGenerateImage,
+        missingImageKey,
         redTeamAnalysis,
         imagePrompt, setImagePrompt,
         relatedAuthors,
@@ -332,7 +340,8 @@ const useTheoryEditorLogic = () => {
         handleGenerateImage,
         handleProceduralArt,
         handleSave,
-        handleCancel
+        handleCancel,
+        mayLeave
     };
 };
 
@@ -353,6 +362,14 @@ const TheoryEditorProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 // --- 3. Sub-Components ---
+
+/** Who makes the image, or why nobody can. Says nothing before that is known. */
+const ImageProvider: React.FC<{ available: boolean; missingKey: ReturnType<typeof useMissingKey> }> = ({ available, missingKey }) => {
+    const { t } = useTranslation();
+    if (missingKey === undefined) return null;
+    if (available) return 'Google Gemini';
+    return t(missingKey ? 'services.noKey.title' : 'services.routing.policyUnavailable');
+};
 
 const EditorHeader: React.FC = () => {
     const { existingTheory, t, touched, handleCancel, handleSave } = useTheoryEditor();
@@ -378,7 +395,7 @@ const EditorHeader: React.FC = () => {
 };
 
 const MainInfoForm: React.FC = () => {
-    const { formState, handleChange, handleAiEnhance, canEnhance, aiMode, aiAction, t } = useTheoryEditor();
+    const { formState, handleChange, handleAiEnhance, canEnhance, missingKey, mayLeave, aiMode, aiAction, t } = useTheoryEditor();
     
     return (
         <Card className="p-6 bg-slate-900/50 border-slate-800 relative flex flex-col h-full" contentClassName="flex flex-1 flex-col space-y-6">
@@ -428,7 +445,8 @@ const MainInfoForm: React.FC = () => {
                         </button>
                     </div>
                 </div>
-                {!canEnhance && <p className="mb-2 text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+                {missingKey && <div className="mb-3"><NoKeyNotice provider={missingKey} withoutAIText={t('services.noKey.editor')} mayLeave={mayLeave} /></div>}
+                {!canEnhance && missingKey === null && <p className="mb-2 text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
                 <div className="relative flex-1">
                     <textarea 
                         value={formState.shortDescription}
@@ -601,7 +619,7 @@ const MetadataPanel: React.FC = () => {
 };
 
 const CoverArtTerminal: React.FC = () => {
-    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, t } = useTheoryEditor();
+    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, missingImageKey } = useTheoryEditor();
 
     return (
         <Card className="appearance-dark-island p-0 overflow-hidden border-slate-800 bg-black relative group">
@@ -623,8 +641,8 @@ const CoverArtTerminal: React.FC = () => {
                     </div>
                 )}
 
-                {/* Control Overlay (Hover) */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-4 z-10">
+                {/* Control Overlay (hover, focus, or always without a mouse) */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-all duration-300 flex flex-col justify-end p-4 z-10">
                     <div className="space-y-3">
                         <div>
                             <label className="text-[9px] font-bold text-slate-400 uppercase mb-1 block">Generative Prompt</label>
@@ -647,7 +665,7 @@ const CoverArtTerminal: React.FC = () => {
                             </div>
                         </div>
                         <div className="flex justify-between items-center border-t border-white/10 pt-2">
-                            <span className="text-[9px] text-slate-400">{canGenerateImage ? 'Google Gemini' : t('services.routing.policyUnavailable')}</span>
+                            <span className="text-[9px] text-slate-400"><ImageProvider available={canGenerateImage} missingKey={missingImageKey} /></span>
                             <button onClick={handleProceduralArt} className="text-[9px] text-accent-cyan hover:underline flex items-center gap-1">
                                 <RefreshCw size={10} /> Reset to Procedural
                             </button>

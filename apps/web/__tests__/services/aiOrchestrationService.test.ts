@@ -145,6 +145,10 @@ describe('aiOrchestrationService', () => {
       await analyzeTheoryRecord(theory, 'en', config);
       expect(dbService.saveAnalysis).not.toHaveBeenCalled();
 
+      vi.mocked(dbService.getAnalysis).mockRejectedValue(new Error('unreadable'));
+      await analyzeTheoryRecord(theory, 'en', config);
+      expect(dbService.saveAnalysis).not.toHaveBeenCalled();
+
       vi.mocked(dbService.getAnalysis).mockResolvedValue(storedBy('deterministic-heuristic') as never);
       await analyzeTheoryRecord(theory, 'en', config);
       expect(dbService.saveAnalysis).toHaveBeenCalledOnce();

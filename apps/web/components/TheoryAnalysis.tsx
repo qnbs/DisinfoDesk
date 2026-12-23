@@ -119,6 +119,7 @@ const actionLabel = (isRunning: boolean, hasResult: boolean): string => {
 const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ analysis: { result, isRunning, missingKey, mode, create, createWithoutAI } }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
+  const isBusy = isRunning || missingKey === undefined;
   if (missingKey && !isRunning) return <NoKeyNotice provider={missingKey} onWithoutAI={createWithoutAI} />;
   return (
     <>
@@ -128,7 +129,7 @@ const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ a
         ollamaEndpoint={settings.ollamaEndpoint}
       />
       {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
-      <Button variant={result ? 'secondary' : 'primary'} onClick={missingKey === undefined ? undefined : create} aria-disabled={isRunning || missingKey === undefined} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
+      <Button variant={result ? 'secondary' : 'primary'} onClick={isBusy ? undefined : create} aria-disabled={isBusy} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
         {t(actionLabel(isRunning, result !== null))}
       </Button>
     </>

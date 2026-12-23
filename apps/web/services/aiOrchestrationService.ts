@@ -177,7 +177,9 @@ async function runAnalysis(theory: Theory, language: Language, config: AIRequest
 /** An analysis by rules must not replace one by a model, which cost time or money and cannot be made again without a key. */
 async function mayStore({ actualEngine }: TheoryEnvelope, theoryId: string): Promise<boolean> {
   if (actualEngine !== 'deterministic-heuristic') return true;
-  const stored = await storedAnalysis(theoryId).catch(() => null);
+  // A record that cannot be read may be such an analysis, so it stays too.
+  const stored = await storedAnalysis(theoryId).catch(() => undefined);
+  if (stored === undefined) return false;
   if (!stored) return true;
   // The oldest records say nothing about their origin. Only rules add a notice to the sources.
   return stored.execution

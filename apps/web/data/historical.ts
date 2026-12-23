@@ -26,7 +26,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't24',
     title: 'Titanic-Versicherungsbetrug',
-    shortDescription: 'Robin Gardiners These (1998): Nicht die Titanic sank, sondern ihr beschädigtes Schwesterschiff Olympic (nach HMS-Hawke-Kollision 1911), heimlich ausgetauscht für einen £10M-Versicherungsbetrug durch J.P. Morgan (der seine Buchung stornierte). Forensik widerlegt: Wrack-Seriennummern = Titanic. Faszination durch plausible Prämisse + reale Morgan-Stornierung + tragische Unterversicherung der Opfer.',
+    shortDescription: 'Behauptung, 1912 sei nicht die Titanic gesunken, sondern ihr beschädigtes Schwesterschiff Olympic, um eine Versicherung zu betrügen. Bekannt machte sie ein Buch von 1996. Wahr ist, dass die Olympic 1911 mit dem Kriegsschiff Hawke zusammenstieß und der Eigner J. P. Morgan seine Reise absagte. Am Wrack ist jedoch die Baunummer 401 der Titanic zu sehen; die Olympic trug die 400 und fuhr noch jahrelang weiter. Die Versicherung deckte nicht einmal den Schaden.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 65,
@@ -37,7 +37,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't26',
     title: 'Erfundene Zeit (Phantomzeit)',
-    shortDescription: 'Heribert Illigs Hypothese (1991): 297 Jahre (614–911 n. Chr.) wurden erfunden — Karl der Große ist fiktiv, eingefügt durch Kalenderfälschung (Gregorianische Reform). Ignoriert: arabische/byzantinische/chinesische Parallelchronologien, Dendrochronologie, Eiskernbohrungen, astronomische Rückrechnungen (Sonnenfinsternisse). Faszinierendes Gedankenexperiment, historisch unhaltbar.',
+    shortDescription: 'These des Deutschen Heribert Illig, 297 Jahre des frühen Mittelalters seien erfunden und Karl der Große habe nie gelebt. Er stützt sich auf zehn Tage, die bei der Kalenderreform von 1582 übersprungen wurden; nach seiner Rechnung hätten es dreizehn sein müssen. Die Reform bezog sich aber auf das Konzil von Nicäa im Jahr 325, und dann stimmen die zehn Tage. Auch Baumringe, überlieferte Sonnenfinsternisse und Aufzeichnungen anderer Kulturen widersprechen der These.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 45,
@@ -81,7 +81,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't49',
     title: 'Tartaria (Mudflood)',
-    shortDescription: 'TikTok/Reddit-Phänomen (2016+): Ein vergessenes, hochentwickeltes Weltreich („Groß-Tartarien“, bis 19. Jh.) beherrschte Eurasien mit freier Energie und ätherischer Architektur. „Mudflood“ begrub dessen Gebäude (erklärt halb-unterirdische Fenster alter Gebäude). Missdeutet: Kartografiegeschichte, Architektur-Stile, natürliche Bodensenkung. Gen-Z-Gateway-Verschwörung mit starker Ästhetik-Komponente.',
+    shortDescription: 'Behauptung, ein hoch entwickeltes Weltreich namens Tartaria sei durch eine Schlammflut untergegangen und aus der Geschichte getilgt worden. Als Belege gelten prächtige alte Gebäude und Fenster im Untergeschoss. Einen Kern gibt es: Als „Tartarei“ bezeichneten Europäer früher große Teile Nord- und Zentralasiens. Ein Weltreich war das nicht. Bauherren und Baugeschichte der genannten Gebäude sind meist gut dokumentiert. Videos dazu verbreiten sich seit 2016.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 60,
@@ -92,7 +92,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't53',
     title: 'Karte des Piri Reis',
-    shortDescription: 'Osmanischer Admiral Piri Reis kompilierte 1513 eine Weltkarte aus älteren Quellen (behauptete: Kolumbus-Karten). Charles Hapgood (1966) interpretierte Südrand als eisfreie Antarktis-Küste — impliziert Kartografie-Wissen einer verlorenen Zivilisation. Tatsächlich: Südamerika-Küste nach Süden gebogen (große Pergamente = verzerrte Projektion). Faszinierendes Artefakt, spekulative Überinterpretation.',
+    shortDescription: 'Echte Weltkarte des osmanischen Seefahrers Piri Reis von 1513, von der ein Teil erhalten ist. Er nutzte ältere Karten, darunter eine von Kolumbus. Charles Hapgood deutete die Küste am unteren Rand als eisfreie Antarktis und schloss auf eine vergessene Hochkultur. Einfachere Erklärungen genügen: Ein Südland zeichneten viele Karten nur aus Vermutung, oder die Küste Südamerikas wurde zur Seite gebogen. Offen bleibt, welche weiteren Vorlagen es gab.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 72,
@@ -114,7 +114,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't60',
     title: 'Shakespeare-Autorschaft',
-    shortDescription: 'Anti-Stratfordianismus (seit 1857, Delia Bacon): Ein Handschuhmachers Sohn aus Stratford konnte unmöglich so gelehrt schreiben. Kandidaten: Francis Bacon (Akrostichon-„Beweise“), Edward de Vere (17. Earl of Oxford, Biografie-Parallelen), Christopher Marlowe (angeblich Fake-Tod). Ignoriert: Elisabethanische Grammar Schools waren exzellent, Ben Jonson bezeugte Shakespeare persönlich. Akademischer Snobismus als Theorie.',
+    shortDescription: 'Vermutung, die Werke William Shakespeares aus Stratford habe jemand anderes geschrieben, etwa Francis Bacon, Edward de Vere oder Christopher Marlowe. Bekannt wurde sie durch Delia Bacon im 19. Jahrhundert. Titelblätter und Nachrufe seiner Zeit nennen ihn als Verfasser; für die Forschung ist die Frage daher geklärt. Wirklich umstritten ist etwas anderes: an welchen Stücken Kollegen mitschrieben. Gemeinsames Schreiben war im Theater damals üblich.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 55,
@@ -125,7 +125,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't67',
     title: 'Lost Cosmonauts',
-    shortDescription: 'Judica-Cordiglia-Brüder (Turin, 1960er): Behaupteten, Funkrufe sterbender sowjetischer Kosmonauten vor Gagarin empfangen zu haben. UdSSR-Geheimhaltung (Nedelin-Katastrophe 1960 tatsächlich vertuscht) machte These plausibel. Keine unabhängige Bestätigung, Audio-Analyse zeigt Inkonsistenzen. Fasziniert durch Kalten-Krieg-Paranoia und reale sowjetische Intransparenz.',
+    shortDescription: 'Behauptung, vor oder nach Juri Gagarin seien Menschen aus der Sowjetunion im All gestorben und verschwiegen worden. Sie stützt sich auf Funkaufnahmen der Brüder Judica-Cordiglia aus Turin. In der bekanntesten, angeblich der Hilferuf einer Frau, kommt laut einer neuen Übersetzung Raumfahrt gar nicht vor. Große Funkstationen im Westen meldeten nichts Vergleichbares. Die Brüder müssen nicht betrogen haben; sie können sich auch geirrt haben.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.LOW,
     popularity: 65,
@@ -136,7 +136,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't71',
     title: 'Pearl Harbor Vorwissen',
-    shortDescription: 'Stinnett-These („Day of Deceit“, 2000): FDR kannte den japanischen Angriff (7.12.1941) durch entschlüsselte „Purple“-Kommunikation und ließ ihn zu, um Isolationismus zu überwinden. McCollum-Memo (1940) als angeblicher 8-Punkte-Provokationsplan. Historiker-Konsens: Nachrichtendienst-Versagen, nicht Verschwörung — MAGIC-Entschlüsselung lieferte taktische, nicht strategische Details. Prototyp der „Let-it-happen“-Theorie.',
+    shortDescription: 'Behauptung, US-Präsident Roosevelt habe vom japanischen Angriff auf Pearl Harbor am 7. Dezember 1941 gewusst und ihn zugelassen, um in den Krieg einzutreten. Robert Stinnett berief sich auf entzifferte Funksprüche und ein Memo von 1940. Den diplomatischen Code Japans lasen die USA tatsächlich, vom Hauptcode der Marine nach Akten der Marine aber nur Bruchstücke. Die Angriffsflotte funkte nach übereinstimmenden Aussagen nicht. Warnzeichen gab es, etwa auf dem Radar; sie wurden falsch gedeutet.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 78,
@@ -172,7 +172,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't24',
     title: 'Titanic Switch',
-    shortDescription: 'Robin Gardiner\'s thesis (1998): Not the Titanic but her damaged sister ship Olympic (after HMS Hawke collision 1911) sank, secretly swapped for a £10M insurance fraud by J.P. Morgan (who cancelled his booking). Forensics refute: wreck serial numbers = Titanic. Fascination through plausible premise + real Morgan cancellation + tragically underinsured victims.',
+    shortDescription: 'Claim that it was not the Titanic that sank in 1912 but its damaged sister ship Olympic, in order to defraud an insurer. A book from 1996 made it known. It is true that the Olympic collided with the warship Hawke in 1911 and that the owner J. P. Morgan canceled his trip. The wreck, however, shows the yard number 401 of the Titanic; the Olympic bore 400 and sailed on for years. The insurance did not even cover the loss.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 65,
@@ -183,7 +183,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't26',
     title: 'Phantom Time Hypothesis',
-    shortDescription: 'Heribert Illig\'s hypothesis (1991): 297 years (614–911 AD) were fabricated — Charlemagne is fictional, inserted through calendar forgery (Gregorian Reform). Ignores: Arabic/Byzantine/Chinese parallel chronologies, dendrochronology, ice core samples, astronomical back-calculations (solar eclipses). Fascinating thought experiment, historically untenable.',
+    shortDescription: 'Thesis by the German author Heribert Illig that 297 years of the early Middle Ages were invented and that Charlemagne never lived. It rests on the ten days skipped in the calendar reform of 1582; by his calculation it should have been thirteen. The reform, however, referred to the Council of Nicaea in 325, and then ten days are correct. Tree rings, recorded solar eclipses, and the records of other cultures also contradict the thesis.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 45,
@@ -227,7 +227,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't49',
     title: 'Tartaria (Mudflood)',
-    shortDescription: 'TikTok/Reddit phenomenon (2016+): A forgotten, technologically advanced empire ("Grand Tartaria," until 19th century) ruled Eurasia with free energy and ethereal architecture. "Mudflood" buried its buildings (explains half-underground windows of old buildings). Misinterprets: cartographic history, architectural styles, natural ground subsidence. Gen-Z gateway conspiracy with strong aesthetics component.',
+    shortDescription: 'Claim that a highly developed world empire called Tartaria perished in a mud flood and was erased from history. Magnificent old buildings and basement windows are cited as evidence. There is a core of truth: Europeans once called large parts of northern and central Asia “Tartary.” It was not a world empire. The builders and history of the buildings in question are usually well documented. Videos about it have spread since 2016.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 60,
@@ -238,7 +238,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't53',
     title: 'Piri Reis Map',
-    shortDescription: 'Ottoman Admiral Piri Reis compiled a 1513 world map from older sources (claimed: Columbus maps). Charles Hapgood (1966) interpreted the southern edge as ice-free Antarctic coastline — implying cartographic knowledge of a lost civilization. Actually: South American coast bent southward (large parchments = distorted projection). Fascinating artifact, speculative overinterpretation.',
+    shortDescription: 'Genuine world map by the Ottoman navigator Piri Reis from 1513, of which a part survives. He used older maps, among them one by Columbus. Charles Hapgood interpreted the coast at the lower edge as an ice-free Antarctica and inferred a forgotten advanced civilization. Simpler explanations suffice: many maps showed a southern land by conjecture alone, or the coast of South America was bent sideways. Which other models he used remains open.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 72,
@@ -260,7 +260,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't60',
     title: 'Shakespeare Authorship',
-    shortDescription: 'Anti-Stratfordianism (since 1857, Delia Bacon): A glovemaker\'s son from Stratford couldn\'t possibly write so learnedly. Candidates: Francis Bacon (acrostic "evidence"), Edward de Vere (17th Earl of Oxford, biography parallels), Christopher Marlowe (alleged faked death). Ignores: Elizabethan grammar schools were excellent, Ben Jonson personally attested Shakespeare. Academic snobbery as theory.',
+    shortDescription: 'Conjecture that someone other than William Shakespeare of Stratford wrote his works, such as Francis Bacon, Edward de Vere, or Christopher Marlowe. Delia Bacon made it known in the 19th century. Title pages and tributes of his time name him as the author, so scholars regard the question as settled. What is genuinely disputed is something else: which plays colleagues contributed to. Writing together was common in the theater of the time.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 55,
@@ -271,7 +271,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't67',
     title: 'Lost Cosmonauts',
-    shortDescription: 'Judica-Cordiglia brothers (Turin, 1960s): Claimed to have received radio calls from dying Soviet cosmonauts before Gagarin. USSR secrecy (Nedelin catastrophe 1960 actually covered up) made thesis plausible. No independent confirmation, audio analysis shows inconsistencies. Fascinating through Cold War paranoia and real Soviet opacity.',
+    shortDescription: 'Claim that people from the Soviet Union died in space before or after Yuri Gagarin and that this was concealed. It rests on radio recordings by the Judica-Cordiglia brothers from Turin. The best known, allegedly a woman’s call for help, does not mention spaceflight at all according to a new translation. Large radio stations in the West reported nothing comparable. The brothers need not have cheated; they may simply have been mistaken.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 65,
@@ -282,7 +282,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't71',
     title: 'Pearl Harbor Advance Knowledge',
-    shortDescription: 'Stinnett thesis ("Day of Deceit," 2000): FDR knew about the Japanese attack (Dec 7, 1941) through decrypted "Purple" communications and allowed it to overcome isolationism. McCollum Memo (1940) as alleged 8-point provocation plan. Historian consensus: intelligence failure, not conspiracy — MAGIC decryption provided tactical, not strategic details. Prototype of the "let-it-happen" theory.',
+    shortDescription: 'Claim that US President Roosevelt knew of the Japanese attack on Pearl Harbor on December 7, 1941, and allowed it in order to enter the war. Robert Stinnett cited deciphered radio messages and a memo from 1940. The United States did read Japan’s diplomatic code, but according to Navy files only fragments of the main naval code. By unanimous accounts, the strike force did not transmit. There were warning signs, for example on radar; they were misinterpreted.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 78,

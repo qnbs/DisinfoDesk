@@ -70,11 +70,11 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't39',
     title: 'Aldebaran & Vril',
-    shortDescription: 'Post-1990er-Erzählung: Thule- und Vril-Gesellschaften hätten Kontakt zu Aldebaran-Außerirdischen aufgenommen, daraus Reichsflugscheiben (Haunebu, Die Glocke) entwickelt und sich nach „Neuschwabenland" zurückgezogen. Primäre NS-Quellen belegen die Vril-Gesellschaft nicht als technische Organisation; popularisiert wurde die Erzählung 1992 durch Jan Udo Holey (vgl. Goodrick-Clarke, „Black Sun", 2002). Korreliert mit Aktivitäten in rechtsesoterischen und „Reichsbürger"-Kreisen (Verfassungsschutz-Berichte mehrerer Bundesländer).',
+    shortDescription: 'Behauptung, eine Vril-Gesellschaft habe im Nationalsozialismus mit Hilfe von Wesen vom Stern Aldebaran Flugscheiben gebaut, und Nationalsozialisten seien auf einen Stützpunkt in Neuschwabenland entkommen. Das Wort Vril stammt aus einem Roman von 1871. Die Gesellschaft erfanden Louis Pauwels und Jacques Bergier 1960 weitgehend frei; die Verbindung mit Aldebaran und Flugscheiben verbreitete ab 1992 die Schrift „Das Vril-Projekt“ aus dem rechtsextremen Untergrund. Einen geheimen Stützpunkt in der Antarktis gab es nicht. Die Erzählung verklärt den Nationalsozialismus und enthält antisemitische Motive.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 64,
-    originYear: '1920er',
+    originYear: '1992 (Vril-Projekt)',
     tags: ['Nazi-Okkultismus', 'UFO', 'Vril', 'Geschichte', 'Thule-Gesellschaft', 'Haunebu', 'Neuschwabenland', 'Die Glocke'],
     relatedIds: ['t10', 't11', 't50', 't38', 't40']
   },
@@ -114,11 +114,11 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't77',
     title: 'Gefängnisplanet (Prison Planet)',
-    shortDescription: 'Gnostisch-inspirierte Dystopie: Erde als Seelen-Batteriefarm für interdimensionale Archonten, Reinkarnation via „Lichttunnel“ = Reset-Mechanismus. Verbindet antike Häresien mit moderner Entfremdung. Wayne Bush, Cameron Day populär. Gefährlich durch Realitätsflucht-Idealisierung (Suizid-Risiko), anti-materialistisch.',
+    shortDescription: 'Vorstellung, die Erde sei ein Gefängnis, in dem nichtmenschliche Wesen, die Archonten, Seelen durch Wiedergeburt festhalten und von ihren Gefühlen („Loosh“) zehren; auch das Jenseits gilt als Täuschung. Archonten und ein niederer Schöpfergott stammen aus gnostischen Texten der Spätantike. Der Gedanke, dass Wesen Gefühlsenergie ernten, geht vor allem auf Bücher von Robert Monroe zurück, etwa von 1985; heute verbreitet er sich in esoterischen Online-Foren. Es handelt sich um Glaubensaussagen, die sich nicht überprüfen lassen.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.HIGH,
     popularity: 71,
-    originYear: 'Gnostizismus',
+    originYear: '1985 (Monroe)',
     tags: ['Gnostik', 'Archonten', 'Reinkarnation', 'Matrix', 'Lichttunnel', 'Demiurg', 'Loosh', 'Robert Monroe'],
     relatedIds: ['t22', 't3', 't57', 't40']
   },
@@ -250,11 +250,11 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't39',
     title: 'Aldebaran & Vril',
-    shortDescription: 'Post-1990s narrative: Thule and Vril societies are said to have made contact with Aldebaran extraterrestrials, developed Reichsflugscheiben (Haunebu, Die Glocke), and withdrawn to "Neuschwabenland". Primary Nazi-era sources do not establish the Vril Society as a technical organisation; the narrative was popularised in 1992 by Jan Udo Holey (Goodrick-Clarke, "Black Sun", 2002). Correlates with activity in right-wing esoteric and "Reichsbürger" milieus (German state intelligence reports).',
+    shortDescription: 'Claim that under National Socialism a Vril Society built flying disks with the help of beings from the star Aldebaran, and that Nazis escaped to a base in Neuschwabenland. The word vril comes from a novel of 1871. Louis Pauwels and Jacques Bergier largely invented the society in 1960; the link with Aldebaran and flying disks was spread from 1992 by the text "Das Vril-Projekt" from the far-right underground. There was no secret base in Antarctica. The narrative glorifies National Socialism and contains antisemitic motifs.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 64,
-    originYear: '1920s',
+    originYear: '1992 (Vril-Projekt)',
     tags: ['Nazi Occultism', 'UFO', 'Vril', 'History', 'Thule Society', 'Haunebu', 'Neuschwabenland', 'Die Glocke'],
     relatedIds: ['t10', 't11', 't50', 't38', 't40']
   },
@@ -294,11 +294,11 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't77',
     title: 'Prison Planet',
-    shortDescription: 'Gnostic-inspired dystopia: Earth as soul battery farm for interdimensional Archons, reincarnation via "light tunnel" = reset mechanism. Connects ancient heresies with modern alienation. Wayne Bush, Cameron Day popularized. Dangerous through reality-escape idealization (suicide risk), anti-materialist.',
+    shortDescription: 'Idea that Earth is a prison in which non-human beings, the archons, hold souls through reincarnation and feed on their emotions ("loosh"); the afterlife, too, is regarded as a deception. Archons and a lesser creator god come from Gnostic texts of late antiquity. The idea of beings harvesting emotional energy goes back mainly to books by Robert Monroe, such as one of 1985; today it spreads in esoteric online communities. These are statements of belief that cannot be tested.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 71,
-    originYear: 'Gnosticism',
+    originYear: '1985 (Monroe)',
     tags: ['Gnostic', 'Archons', 'Reincarnation', 'Matrix', 'Light Tunnel', 'Demiurge', 'Loosh', 'Robert Monroe'],
     relatedIds: ['t22', 't3', 't57', 't40']
   },

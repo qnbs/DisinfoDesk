@@ -14,8 +14,10 @@ packages were checked. Entries describe what a change does for users; purely int
 ### Added
 
 - **Sources for more entries:** flat Earth, 5G, HAARP, Atlantis, fluoride, the "insect agenda," water memory, Majestic
-  12, Roswell, the Greys, the Men in Black, the Philadelphia Experiment, the Bermuda Triangle and ley lines now cite
-  sources that were read. Their descriptions were corrected where no source supports a statement ([#552], [#553]).
+  12, Roswell, the Greys, the Men in Black, the Philadelphia Experiment, the Bermuda Triangle, ley lines, the Titanic
+  switch, phantom time, Tartaria, the Piri Reis map, Shakespeare's authorship, the lost cosmonauts and Pearl Harbor now
+  cite sources that were read. Their descriptions were corrected where no source supports a statement ([#552], [#553],
+  [#554]).
 
 ## [2.2.0] - 2026-12-23
 
@@ -605,3 +607,4 @@ commits is open ([#293]).
 [#551]: https://github.com/qnbs/DisinfoDesk/pull/551
 [#552]: https://github.com/qnbs/DisinfoDesk/pull/552
 [#553]: https://github.com/qnbs/DisinfoDesk/pull/553
+[#554]: https://github.com/qnbs/DisinfoDesk/pull/554

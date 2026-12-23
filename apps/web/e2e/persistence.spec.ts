@@ -30,6 +30,21 @@ const countRecords = (page: Page, database: string, store: string) =>
     [database, store] as const,
   );
 
+/** Uses the button in the open settings page; returns the questions the app asked. */
+async function deleteEverything(page: Page): Promise<string[]> {
+  await page.getByRole('tab', { name: /Privatsphäre|Datenschutz|Privacy/i }).first().click();
+  const questions: string[] = [];
+  page.on('dialog', (dialog) => {
+    questions.push(dialog.message());
+    void dialog.accept();
+  });
+  await page.getByRole('button', { name: /SYSTEM-PURGE|SYSTEM PURGE/ }).focus();
+  await page.keyboard.down('Enter');
+  await expect.poll(() => questions.length, { timeout: 15_000 }).toBe(1);
+  await expect(page.locator('[role="dialog"]').first()).toBeVisible({ timeout: 30_000 });
+  return questions;
+}
+
 /** Returns a change-detection marker (timestamp + payload length) for an app_state record. */
 async function readStoredMarker(page: Page, key: string): Promise<string | null> {
   return page.evaluate(
@@ -174,18 +189,8 @@ test.describe('persistence', () => {
     await page.goto(`${baseURL}#/settings`);
     await page.locator('input[name="appearancePreference"][value="light"]').check();
     await expect.poll(() => page.evaluate(() => localStorage.getItem('disinfodesk:appearance-preference'))).toBe('light');
-    await page.getByRole('tab', { name: /Privatsphäre|Datenschutz|Privacy/i }).first().click();
-    const questions: string[] = [];
-    page.on('dialog', (dialog) => {
-      questions.push(dialog.message());
-      void dialog.accept();
-    });
-    const purge = page.getByRole('button', { name: /SYSTEM-PURGE|SYSTEM PURGE/ });
-    await purge.focus();
-    await page.keyboard.down('Enter');
-    await expect.poll(() => questions.length, { timeout: 15_000 }).toBe(1);
+    const questions = await deleteEverything(page);
     expect(questions[0]).toMatch(/API-Schlüssel|API keys/);
-    await expect(page.locator('[role="dialog"]').first()).toBeVisible({ timeout: 30_000 });
 
     const left = await page.evaluate(async () => ({
       foreignItem: localStorage.getItem('other-project'),
@@ -197,5 +202,36 @@ test.describe('persistence', () => {
     expect(await countRecords(page, 'DisinfoDesk_KeyVault', 'secure_secrets')).toBe(0);
     expect(await countRecords(page, 'DisinfoDesk_Vault', 'analyses')).toBe(0);
     expect(questions).toHaveLength(1);
+  });
+
+  test('deleting everything also removes the texts of the fact check in the open tab', async ({ page, baseURL }) => {
+    test.slow(); // two first starts of the app
+    const search = page.getByLabel(/^(Theorien im Archiv durchsuchen|Search theories in archive)$/);
+    const notes = page.getByLabel(/^(Eigene Recherche-Notizen|Researcher Notes)/);
+    const claim = page.getByRole('textbox', { name: /Was möchtest du prüfen|What do you want to check/ });
+    const ownClaim = page.getByText(/^(Eigene Behauptung|Your own claim)$/);
+    const storedTexts = () => page.evaluate(() => Object.values(sessionStorage).join('|'));
+
+    await page.goto(baseURL!);
+    await dismissOnboarding(page);
+    await page.goto(`${baseURL}#/factcheck`);
+    await search.fill('synthetic search');
+    await notes.fill('synthetic note');
+    await ownClaim.click();
+    await claim.fill('synthetic claim');
+    for (const text of ['synthetic search', 'synthetic note', 'synthetic claim']) await expect.poll(storedTexts).toContain(text);
+
+    await page.goto(`${baseURL}#/settings`);
+    await deleteEverything(page);
+    expect(await storedTexts()).not.toContain('synthetic');
+
+    // The same tab, as the next person at this device finds it.
+    await dismissOnboarding(page);
+    await page.goto(`${baseURL}#/factcheck`);
+    await expect(search).toHaveValue('');
+    await expect(notes).toHaveValue('');
+    await ownClaim.click();
+    await expect(claim).toHaveValue('');
+    expect(await storedTexts()).not.toContain('synthetic');
   });
 });

@@ -30,6 +30,8 @@ jobs:
             sha256: c0514a5be87cd0c598f8a3cad03cecc19e7e3892cee8375bc618d1c0136b4198
           - version: 2.1.0
             sha256: 7db9d7b47152026633839970a51b4c493c0d72da2d70ae872bf3c2e6f8be69fe
+          - version: 2.2.0
+            sha256: 5547e9b2b653f0f86dc2b8a56107deda328fd69bc31a88948bb63a2cc218475d
     steps:
       - name: Checkout candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

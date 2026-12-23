@@ -1,4 +1,4 @@
-import { CLAIM_DRAFT_KEY, FACT_CHECK_DRAFT_KEY } from '../config/storageNames';
+import { CLAIM_DRAFT_KEY, DRAFT_OWNER_KEY, FACT_CHECK_DRAFT_KEY } from '../config/storageNames';
 
 export interface FactCheckDraft {
   theoryId: string | null;
@@ -28,6 +28,29 @@ const readTimestamp = (value: unknown): number =>
 
 const hasDraftContent = (draft: Pick<FactCheckDraft, 'theoryId' | 'searchQuery' | 'notes'>): boolean =>
   draft.theoryId !== null || draft.searchQuery.trim().length > 0 || draft.notes.trim().length > 0;
+
+/** May throw like any access to storage. */
+function storeDraft(name: string, value: string): void {
+  const owner = window.localStorage.getItem(DRAFT_OWNER_KEY) ?? crypto.getRandomValues(new Uint32Array(2)).join('-');
+  window.localStorage.setItem(DRAFT_OWNER_KEY, owner);
+  window.sessionStorage.setItem(DRAFT_OWNER_KEY, owner);
+  window.sessionStorage.setItem(name, value);
+}
+
+/**
+ * Runs once at the start. A tab that the browser had suspended does not hear that another tab deleted
+ * everything, and gets its drafts back when it is opened again. Their owner is gone then, or a new one.
+ * Drafts of earlier versions have no owner and stay.
+ */
+export function dropDraftsOfDeletedData(): void {
+  try {
+    const owner = window.sessionStorage.getItem(DRAFT_OWNER_KEY);
+    if (owner === null || owner === window.localStorage.getItem(DRAFT_OWNER_KEY)) return;
+    for (const name of [FACT_CHECK_DRAFT_KEY, CLAIM_DRAFT_KEY, DRAFT_OWNER_KEY]) window.sessionStorage.removeItem(name);
+  } catch {
+    // Without storage there are no drafts.
+  }
+}
 
 export function loadFactCheckDraft(): FactCheckDraft | null {
   try {
@@ -61,7 +84,7 @@ export function saveFactCheckDraft(draft: Omit<FactCheckDraft, 'savedAt'>): void
       notes: draft.notes.slice(0, MAX_DRAFT_NOTES_LENGTH),
       savedAt: Date.now(),
     };
-    window.sessionStorage.setItem(FACT_CHECK_DRAFT_KEY, JSON.stringify(payload));
+    storeDraft(FACT_CHECK_DRAFT_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or private-mode restrictions.
   }
@@ -86,7 +109,7 @@ export function loadClaimDraft(): string {
 
 export function saveClaimDraft(text: string): void {
   try {
-    if (text.trim()) window.sessionStorage.setItem(CLAIM_DRAFT_KEY, text.slice(0, MAX_CLAIM_LENGTH));
+    if (text.trim()) storeDraft(CLAIM_DRAFT_KEY, text.slice(0, MAX_CLAIM_LENGTH));
     else window.sessionStorage.removeItem(CLAIM_DRAFT_KEY);
   } catch {
     // Storage can be full or blocked; the text on the page stays.

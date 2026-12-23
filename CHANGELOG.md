@@ -11,6 +11,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Fixed
+
+- "Delete all data" now also removes the texts of the fact check in other open tabs of the app, even in tabs that the
+  browser had suspended ([#559]).
+
 ## [2.3.0] - 2026-12-23
 
 Known limits:
@@ -642,3 +647,4 @@ commits is open ([#293]).
 [#555]: https://github.com/qnbs/DisinfoDesk/pull/555
 [#556]: https://github.com/qnbs/DisinfoDesk/pull/556
 [#557]: https://github.com/qnbs/DisinfoDesk/pull/557
+[#559]: https://github.com/qnbs/DisinfoDesk/pull/559

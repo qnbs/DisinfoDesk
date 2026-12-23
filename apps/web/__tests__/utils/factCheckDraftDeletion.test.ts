@@ -1,16 +1,42 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { RENAMED_ITEMS, STORAGE_PREFIX } from '@/config/storageNames';
+import { DRAFT_OWNER_KEY, RENAMED_ITEMS, STORAGE_PREFIX } from '@/config/storageNames';
 import { renameStoredItems } from '@/services/localData';
-import { loadClaimDraft, loadFactCheckDraft, saveClaimDraft, saveFactCheckDraft } from '@/utils/factCheckDraft';
+import { dropDraftsOfDeletedData, loadClaimDraft, loadFactCheckDraft, saveClaimDraft, saveFactCheckDraft } from '@/utils/factCheckDraft';
 
 describe('drafts of the fact check and "delete all data"', () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  const saveBoth = () => {
+    saveFactCheckDraft({ theoryId: 't2', searchQuery: '', notes: 'private note' });
+    saveClaimDraft('private claim');
+  };
+
+  it('keeps the drafts of this tab over a reload', () => {
+    saveBoth();
+    dropDraftsOfDeletedData();
+    expect(loadFactCheckDraft()?.notes).toBe('private note');
+    expect(loadClaimDraft()).toBe('private claim');
+  });
+
+  it.each([['nothing new was written', null], ['new texts were written', 'another-owner']])(
+    'drops the drafts of a suspended tab after another tab deleted everything and %s',
+    (_when, owner) => {
+      saveBoth();
+      localStorage.clear();
+      if (owner) localStorage.setItem(DRAFT_OWNER_KEY, owner);
+      dropDraftsOfDeletedData();
+      expect(Object.keys(sessionStorage)).toEqual([]);
+    },
+  );
 
   it('stores both drafts under names that the deletion covers', () => {
     saveFactCheckDraft({ theoryId: 't2', searchQuery: '', notes: 'private note' });
     saveClaimDraft('private claim');
     const names = Object.keys(sessionStorage);
-    expect(names).toHaveLength(2);
+    expect(names).toHaveLength(3); // with their owner
     expect(names.filter(name => !name.startsWith(STORAGE_PREFIX))).toEqual([]);
   });
 
@@ -19,6 +45,7 @@ describe('drafts of the fact check and "delete all data"', () => {
     expect(RENAMED_ITEMS).toHaveProperty(old);
     sessionStorage.setItem(old, JSON.stringify({ theoryId: 't2', searchQuery: '', notes: 'earlier note', savedAt: 1 }));
     renameStoredItems(() => sessionStorage);
+    dropDraftsOfDeletedData();
     expect(loadFactCheckDraft()?.notes).toBe('earlier note');
     expect(sessionStorage.getItem(old)).toBeNull();
     expect(loadClaimDraft()).toBe('');

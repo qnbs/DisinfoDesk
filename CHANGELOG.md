@@ -16,8 +16,8 @@ Known limits:
 - The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
   new version by hand.
 - The way back to an older version is not tested. Export your data before you upgrade ([#214]).
-- Most entries have no sources yet, among them three of the twelve that are rated as dangerous. The rating has no
-  documented method, and no specialist has reviewed the content ([#368], [#146]).
+- Most entries have no sources yet. The danger rating has no documented method, and no specialist has reviewed the
+  content ([#368], [#146]).
 - Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
 
 ### Added
@@ -39,11 +39,13 @@ Known limits:
 - **Archive:** a rubric of evidence and uncertainty, a list of 33 research portals that is only contacted when you
   follow a link, and read sources for Chemtrails, the Younger Dryas impact and the JFK assassination, including works
   that contradict each other ([#508]).
-- **Sources for nine claims rated as dangerous:** the pandemic as a plan, med beds, adrenochrome, the "Great
-  Replacement," QAnon, the New World Order, the Great Reset, the 2030 Agenda and 15-minute cities now cite studies,
-  official reports and fact checks, each with its limits. Their descriptions were corrected where the sources
+- **Sources for all twelve claims rated as dangerous:** the pandemic as a plan, med beds, adrenochrome, the "Great
+  Replacement," QAnon, the New World Order, the Great Reset, the 2030 Agenda, 15-minute cities, 9/11 as an inside job,
+  the Vril Society and Earth as a prison planet now cite studies, official reports and other references, each with its
+  limits. Their descriptions were corrected where the sources
   contradict them: the patent cited for the pandemic is about a cryptocurrency, not a vaccine. Genuine criticism, for
-  example of the Great Reset, is kept apart from the narrative ([#545], [#546], [#547]).
+  example of the Great Reset, is kept apart from the narrative ([#545], [#546], [#547],
+  [#549]).
 - **Generator:** twelve invented research premises, eight instead of four narrative archetypes, eight ready-made
   examples that work offline, and a shelf to reopen saved pieces. Earlier pieces stay readable ([#484], [#507]).
 
@@ -582,3 +584,4 @@ commits is open ([#293]).
 [#546]: https://github.com/qnbs/DisinfoDesk/pull/546
 [#547]: https://github.com/qnbs/DisinfoDesk/pull/547
 [#548]: https://github.com/qnbs/DisinfoDesk/pull/548
+[#549]: https://github.com/qnbs/DisinfoDesk/pull/549

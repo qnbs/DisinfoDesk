@@ -542,12 +542,15 @@ describe('app-wide execution policy', () => {
     expect(onClose.mock.calls).toEqual(started ? [['PROVIDER_QUOTA']] : []);
   });
 
-  it.each([[429, 'quota'], [403, 'auth']])('answers by rules after status %i in the mode that allows it, even without any text, and records why', async (status, fallbackReason) => {
+  it.each([[429, 'quota', 'PROVIDER_QUOTA'], [403, 'auth', 'PROVIDER_KEY_REJECTED']])('keeps the cause of status %i in the mode that allows rules', async (status, fallbackReason, cause) => {
     const { secureApiKeyService } = await import('@/services/secureApiKeyService');
     vi.spyOn(secureApiKeyService, 'getApiKey').mockResolvedValue('test-key');
     sdk.generate.mockReset().mockRejectedValue(Object.assign(new Error('refused'), { status }));
-    const empty = { ...THEORIES_EN_FULL[0], id: 'user-empty', title: '', shortDescription: '', tags: [], isUserCreated: true };
-    const { execution } = await orchestration.analyzeTheoryRecord(empty, 'en', { provider: 'gemini', hybridExecutionMode: 'opt-in-hybrid' });
+    const config = { provider: 'gemini', hybridExecutionMode: 'opt-in-hybrid' } as const;
+    const { execution } = await orchestration.analyzeTheoryRecord(THEORIES_EN_FULL[0], 'en', config);
     expect(execution).toMatchObject({ actualEngine: 'deterministic-heuristic', fallbackReason });
+    // Without any text and sources, the rules have no result either.
+    const empty = { ...THEORIES_EN_FULL[0], id: 'user-empty', title: '', shortDescription: '', tags: [], isUserCreated: true };
+    await expect(orchestration.analyzeTheoryRecord(empty, 'en', config)).rejects.toThrow(cause);
   });
 });

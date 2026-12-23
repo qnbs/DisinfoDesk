@@ -196,10 +196,19 @@ async function storeAnalysis(record: Parameters<typeof dbService.saveAnalysis>[0
   });
 }
 
+const CAUSE_OF_FALLBACK: Record<string, string> = {
+  'policy-heuristics-only': 'RULES_INSUFFICIENT', auth: 'PROVIDER_KEY_REJECTED', quota: 'PROVIDER_QUOTA',
+};
+
+/** Neither a provider nor the rules had a result. Names the cause if the user can do something about it. */
+function withoutResult({ fallbackReason }: TheoryEnvelope): Error {
+  const cause = CAUSE_OF_FALLBACK[fallbackReason ?? ''];
+  return cause ? new Error(cause) : new ExecutionUnavailableError('analyzeTheory');
+}
+
 async function analysisDetail(envelope: TheoryEnvelope, theory: Theory, language: Language): Promise<TheoryDetail> {
   const { data } = envelope;
-  if (envelope.abstained && envelope.fallbackReason === 'policy-heuristics-only') throw new Error('RULES_INSUFFICIENT');
-  if (!data || envelope.abstained) throw new ExecutionUnavailableError('analyzeTheory');
+  if (!data || envelope.abstained) throw withoutResult(envelope);
   if ('recordId' in data) {
     const { offlineAssessmentToTheoryDetail } = await evidenceRuntime();
     return offlineAssessmentToTheoryDetail({ theory, assessment: data, language });

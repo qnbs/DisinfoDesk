@@ -52,7 +52,7 @@ describe('hybrid localRetrieval DE/EN BM25+ engine (#434)', () => {
 
   it.each<[string, 'de' | 'en', string]>([
     ['Mondlandung Apollo', 'de', 't4'],
-    ['Bielefeld Usenet 1994', 'de', 't8'],
+    ['Roswell 1947 New Mexico', 'de', 't17'],
     ['Area 51 U-2 OXCART CIA', 'en', 't42'],
     ['Tunguska 1908 Nature asteroid', 'en', 't55'],
     ['Matrix Wachowskis Simulation', 'en', 'm1'],

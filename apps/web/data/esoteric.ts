@@ -21,7 +21,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     popularity: 34,
     originYear: '17. Jh',
     tags: ['Pole', 'Expeditionen', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes'],
-    relatedIds: ['t1', 't3', 't11', 't39', 't51', 't56']
+    relatedIds: ['t3', 't11', 't39', 't51', 't56']
   },
   {
     id: 't15',
@@ -54,7 +54,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     popularity: 58,
     originYear: '1995',
     tags: ['Weltraum', 'Weltuntergang', 'NASA', 'Sumerer', 'Zecharia Sitchin', 'Anunnaki', '2012', 'Nancy Lieder'],
-    relatedIds: ['t1', 't12', 't56', 't19', 't51']
+    relatedIds: ['t12', 't56', 't19', 't51']
   },
   {
     id: 't38',
@@ -201,7 +201,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     popularity: 34,
     originYear: '17th C',
     tags: ['Poles', 'Expeditions', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes'],
-    relatedIds: ['t1', 't3', 't11', 't39', 't51', 't56']
+    relatedIds: ['t3', 't11', 't39', 't51', 't56']
   },
   {
     id: 't15',
@@ -234,7 +234,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     popularity: 58,
     originYear: '1995',
     tags: ['Space', 'Doomsday', 'NASA', 'Sumerian', 'Zecharia Sitchin', 'Anunnaki', '2012', 'Nancy Lieder'],
-    relatedIds: ['t1', 't12', 't56', 't19', 't51']
+    relatedIds: ['t12', 't56', 't19', 't51']
   },
   {
     id: 't38',

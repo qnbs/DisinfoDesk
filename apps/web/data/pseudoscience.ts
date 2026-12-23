@@ -3,18 +3,6 @@ import { Theory, Category, CategoryEn, DangerLevel, DangerLevelEn } from '../typ
 
 export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
-    id: 't1',
-    title: 'Die flache Erde',
-    shortDescription: 'Behauptung, die Erde sei eine flache Scheibe, meist mit einer Eiswand am Rand. Schon griechische Gelehrte erkannten die Kugelform, und Eratosthenes berechnete im 3. Jahrhundert v. Chr. den Umfang; Bilder aus dem All bestätigen sie. Im 19. Jahrhundert belebte der Brite Samuel Rowbotham die Idee neu, 1956 entstand eine Gesellschaft dafür. Heute verbreitet sie sich vor allem über YouTube. Anhänger meinen es nach Beobachtung von Forschenden ernst; oft spielen Misstrauen und die Suche nach Sinn eine Rolle.',
-    category: Category.PSEUDOSCIENCE,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 58,
-    originYear: '19. Jh (Wiederaufleben)',
-    tags: ['NASA', 'Eiswand', 'Schwerkraft-Lüge', 'Perspektive', 'Bedford Level', 'Eratosthenes', 'CGI', 'Firmament'],
-    videoUrl: 'https://www.youtube.com/watch?v=VNqNnUJVcVs',
-    relatedIds: ['t4', 't10', 't56', 't21', 't14', 't19']
-  },
-  {
     id: 't2',
     title: 'Chemtrails',
     shortDescription: 'Behauptung, die Streifen hinter Flugzeugen seien versprühte Chemikalien, etwa um das Wetter, die Bevölkerung oder das Denken zu steuern. Kondensstreifen entstehen, wenn Wasserdampf aus den Triebwerken in kalter Luft zu Eis gefriert. In trockener Luft verschwinden sie schnell, in feuchter können sie sich ausbreiten und lange bleiben. In einer Befragung von 77 Fachleuten für Atmosphäre und Geochemie sagten 76, sie hätten keine Belege für ein geheimes Sprühprogramm gefunden. Flugzeuge versprühen durchaus Stoffe, etwa beim Löschen und in der Landwirtschaft, aber offen und aus geringer Höhe.',
@@ -112,7 +100,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     popularity: 63,
     originYear: '1958 (Hapgood)',
     tags: ['Katastrophe', 'Geologie', 'Klima', 'Weltuntergang', 'Charles Hapgood', 'Albert Einstein', 'Plattentektonik', '2012'],
-    relatedIds: ['t1', 't11', 't28', 't51', 't12']
+    relatedIds: ['t11', 't28', 't51', 't12']
   },
   {
     id: 't66',
@@ -150,18 +138,6 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
 ];
 
 export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
-  {
-    id: 't1',
-    title: 'Flat Earth',
-    shortDescription: 'Claim that Earth is a flat disk, usually with an ice wall at its edge. Greek scholars already recognized its spherical shape, and Eratosthenes calculated the circumference in the 3rd century BC; images from space confirm it. In the 19th century, the British writer Samuel Rowbotham revived the idea, and a society for it was founded in 1956. Today it spreads mainly through YouTube. According to researchers, adherents are sincere; distrust and the search for meaning often play a part.',
-    category: CategoryEn.PSEUDOSCIENCE,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 58,
-    originYear: '19th C (Revival)',
-    tags: ['NASA', 'Ice Wall', 'Gravity Lie', 'Perspective', 'Bedford Level', 'Eratosthenes', 'CGI', 'Firmament'],
-    videoUrl: 'https://www.youtube.com/watch?v=VNqNnUJVcVs',
-    relatedIds: ['t4', 't10', 't56', 't21', 't14', 't19']
-  },
   {
     id: 't2',
     title: 'Chemtrails',
@@ -260,7 +236,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     popularity: 63,
     originYear: '1958 (Hapgood)',
     tags: ['Cataclysm', 'Geology', 'Climate', 'Doomsday', 'Charles Hapgood', 'Albert Einstein', 'Plate Tectonics', '2012'],
-    relatedIds: ['t1', 't11', 't28', 't51', 't12']
+    relatedIds: ['t11', 't28', 't51', 't12']
   },
   {
     id: 't66',

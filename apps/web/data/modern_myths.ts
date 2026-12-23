@@ -2,17 +2,6 @@ import { Theory, Category, CategoryEn, DangerLevel, DangerLevelEn } from '../typ
 
 export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
-    id: 't8',
-    title: 'Bielefeld-Verschwörung',
-    shortDescription: 'Achim Helds Usenet-Post (1994): „Bielefeld gibt es nicht“ — Deutschlands erfolgreichstes satirisches Gedankenexperiment. Parodiert Verschwörungslogik durch konsequente Anwendung: Wer Bielefeld kennt, ist eingeweiht; wer es nicht kennt, bestätigt die These. Angela Merkels Augenzwinkern (2012) adelte den Metawitz. Prototyp der Internet-Era-Conspiracy-Satire (Birds Aren\'t Real).',
-    category: Category.MODERN_MYTHS,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 95,
-    originYear: '1994',
-    tags: ['Satire', 'Deutschland', 'Internet', 'Usenet', 'Achim Held', 'Metawitz', 'Parodie', 'Universitätsstadt'],
-    relatedIds: ['t23']
-  },
-  {
     id: 't13',
     title: 'Majestic 12 (MJ-12)',
     shortDescription: 'Angebliches Geheimkomitee unter US-Präsident Truman, das abgestürzte Raumschiffe verheimlicht haben soll. Grundlage sind Papiere, deren Echtheit nicht belegt ist. Das US-Nationalarchiv durchsuchte die Akten von Luftwaffe, Generalstab und Nationalem Sicherheitsrat und fand keinen Hinweis auf eine solche Gruppe. Bei einem Memo vom 14. Juli 1954 fehlen Briefkopf und Wasserzeichen; der angebliche Verfasser Robert Cutler war an diesem Tag auf Auslandsreise.',
@@ -35,17 +24,6 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     relatedIds: ['t13', 't3', 't19', 't37', 't42']
   },
   {
-    id: 't23',
-    title: 'Vögel sind nicht real',
-    shortDescription: 'Peter McIndoes Performance-Art-Bewegung (2017): Alle Vögel wurden 1959–2001 durch CIA-Überwachungsdrohnen ersetzt, die auf Stromleitungen „aufladen“. Geniale Satire, die konspiratives Denken durch Überaffirmation entlarvt. Van-Touren, Merch-Shop, Rallies — ironischer Aktivismus als Gen-Z-Medienkunst. Bewies, dass Verschwörungsästhetik selbst ohne Inhalt Anhänger generiert.',
-    category: Category.MODERN_MYTHS,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 80,
-    originYear: '2017',
-    tags: ['Satire', 'Überwachung', 'Internetkultur', 'Drohnen', 'Peter McIndoe', 'CIA', 'Performance Art', 'Gen Z'],
-    relatedIds: ['t8', 't6']
-  },
-  {
     id: 't25',
     title: 'Denver International Airport',
     shortDescription: 'DIA (1995): Baukosten-Explosion ($2→4,8 Mrd.), freimaurerischer Grundstein, Leo Tangumas apokalyptische Wandgemälde, „Bl ucifer“-Skulptur (deren Schöpfer sie tötete) und unterirdische Tunnelsysteme. Flughafen spielt ironisch mit: Alien-Schilder in Bauabschnitten. Ideale Projektionsfläche — real genug zum Staunen, banal genug zum Debunken.',
@@ -55,17 +33,6 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     originYear: '1994',
     tags: ['Flughafen', 'Freimaurer', 'NWO', 'Bunker', 'Blucifer', 'Leo Tanguma', 'Tunnelsystem', 'Gargoylen'],
     relatedIds: ['t5', 't3', 't34']
-  },
-  {
-    id: 't27',
-    title: 'Paul is Dead',
-    shortDescription: 'Proto-Internet-Verschwörung (1969): „Paul starb beim Autounfall, Faul ersetzte ihn.“ Russ Gibb (WKNR) + Drake-Universität-Studenten analysierten Abbey-Road-Cover (Paul barfuß = Leichnam), „Turn me on, dead man“ (Revolution 9 rückwärts). Erste crowdsourcete Textanalyse-Verschwörung. Unfalsifizierbar — McCartney selbst kann sich nicht „beweisen“. Archetypische Doppelgänger-Paranoia.',
-    category: Category.MODERN_MYTHS,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 85,
-    originYear: '1969',
-    tags: ['Musik', 'Beatles', 'Doppelgänger', 'Popkultur', 'Abbey Road', 'Revolution 9', 'William Campbell', 'Russ Gibb'],
-    relatedIds: ['t4', 't63']
   },
   {
     id: 't31',
@@ -177,53 +144,9 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     tags: ['Internet', 'KI', 'Bots', 'Manipulation', 'Agora Forum', 'SEO', 'ChatGPT', 'Engagement Farming'],
     relatedIds: ['t22', 't6']
   },
-  {
-    id: 't63',
-    title: 'Avril Lavigne Ersetzt',
-    shortDescription: 'Brasilianischer Blogpost (2011, Gabriella): Avril starb 2003 nach Let-Go-Erfolg, ersetzt durch Body-Double Melissa Vandella. „Beweise“: Handschriftänderung, Muttermale, Stilwandel. Twitter-Viral 2017. Kulturell: Paul-is-Dead für Millennials, illustriert parasoziale Beziehungen und Celebrity-Ownership-Gefühl. Avril selbst reagierte amüsiert. Harmlose Popkultur-Archäologie.',
-    category: Category.MODERN_MYTHS,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 78,
-    originYear: '2011',
-    tags: ['Musik', 'Doppelgänger', 'Popkultur', 'Internet', 'Melissa Vandella', 'Brasilien', 'Parasoziale Beziehung', 'Let Go'],
-    relatedIds: ['t27']
-  },
-  {
-    id: 't72',
-    title: 'Walt Disney Kälteschlaf',
-    shortDescription: 'Urbane Legende seit Disneys Tod (15.12.1966): Sein Körper (oder Kopf) liege kryonisch konserviert unter Disneyland, speziell unter „Pirates of the Caribbean“. Tatsächlich: konventionelle Einäscherung, Forest Lawn Memorial. Erste Kryonik-Konservierung (James Bedford) war einen Monat nach Disneys Tod. Persistiert durch Disneys Technologie-Obsession und Unsterblichkeits-Metaphorik.',
-    category: Category.MODERN_MYTHS,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 85,
-    originYear: '1966',
-    tags: ['Disney', 'Kryonik', 'Hollywood', 'Tod', 'Forest Lawn', 'James Bedford', 'Pirates of the Caribbean', 'Einäscherung'],
-    relatedIds: ['t30']
-  },
-  {
-    id: 't73',
-    title: 'Polybius (Arcade)',
-    shortDescription: 'Coinop.org-Eintrag (2000): Angebliches Arcade-Game (Portland, OR, 1981) verursachte Amnesie, Schlaflosigkeit, Suizidgedanken. „Men in Black“ sammelten Spieldaten. Kein physisches Cabinet je gefunden. Wahrscheinlich Fusion realer Portland-Arcade-FBI-Razzia (1981, Glücksspiel) + Tempest-Epilepsie-Vorfälle. Perfekte Creepypasta: gruselig, unüberprüfbar, videospiel-nostalgisch.',
-    category: Category.MODERN_MYTHS,
-    dangerLevel: DangerLevel.LOW,
-    popularity: 65,
-    originYear: '2000',
-    tags: ['Videospiele', 'CIA', 'Mind Control', 'Creepypasta', 'Portland', 'Coinop.org', 'Tempest', 'Arcade'],
-    relatedIds: ['m10', 't15']
-  }
 ];
 
 export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
-  {
-    id: 't8',
-    title: 'Bielefeld Conspiracy',
-    shortDescription: 'Achim Held\'s Usenet post (1994): "Bielefeld does not exist" — Germany\'s most successful satirical thought experiment. Parodies conspiracy logic through consistent application: anyone who knows Bielefeld is in on it; anyone who doesn\'t confirms the thesis. Angela Merkel\'s winking reference (2012) elevated the meta-joke. Prototype of internet-era conspiracy satire (Birds Aren\'t Real).',
-    category: CategoryEn.MODERN_MYTHS,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 95,
-    originYear: '1994',
-    tags: ['Satire', 'Germany', 'Internet', 'Usenet', 'Achim Held', 'Meta-Joke', 'Parody', 'University City'],
-    relatedIds: ['t23']
-  },
   {
     id: 't13',
     title: 'Majestic 12 (MJ-12)',
@@ -247,17 +170,6 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     relatedIds: ['t13', 't3', 't19', 't37', 't42']
   },
   {
-    id: 't23',
-    title: 'Birds Aren\'t Real',
-    shortDescription: 'Peter McIndoe\'s performance art movement (2017): All birds were replaced 1959–2001 by CIA surveillance drones that "recharge" on power lines. Brilliant satire exposing conspiratorial thinking through over-affirmation. Van tours, merch shop, rallies — ironic activism as Gen-Z media art. Proved that conspiracy aesthetics generate followers even without substance.',
-    category: CategoryEn.MODERN_MYTHS,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 80,
-    originYear: '2017',
-    tags: ['Satire', 'Surveillance', 'Internet Culture', 'Drones', 'Peter McIndoe', 'CIA', 'Performance Art', 'Gen Z'],
-    relatedIds: ['t8', 't6']
-  },
-  {
     id: 't25',
     title: 'Denver International Airport',
     shortDescription: 'DIA (1995): Construction cost explosion ($2→4.8B), Masonic capstone, Leo Tanguma\'s apocalyptic murals, "Blucifer" sculpture (which killed its creator), and underground tunnel systems. Airport plays along ironically: alien signs in construction zones. Ideal projection screen — real enough to marvel at, mundane enough to debunk.',
@@ -267,17 +179,6 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     originYear: '1994',
     tags: ['Airport', 'Freemasons', 'NWO', 'Bunkers', 'Blucifer', 'Leo Tanguma', 'Tunnels', 'Gargoyles'],
     relatedIds: ['t5', 't3', 't34']
-  },
-  {
-    id: 't27',
-    title: 'Paul is Dead',
-    shortDescription: 'Proto-internet conspiracy (1969): "Paul died in a car crash, Faul replaced him." Russ Gibb (WKNR) + Drake University students analyzed Abbey Road cover (barefoot Paul = corpse), "Turn me on, dead man" (Revolution 9 backwards). First crowdsourced textual analysis conspiracy. Unfalsifiable — McCartney himself can\'t "prove" his identity. Archetypal doppelgänger paranoia.',
-    category: CategoryEn.MODERN_MYTHS,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 85,
-    originYear: '1969',
-    tags: ['Music', 'Beatles', 'Look-alike', 'Pop Culture', 'Abbey Road', 'Revolution 9', 'William Campbell', 'Russ Gibb'],
-    relatedIds: ['t4', 't63']
   },
   {
     id: 't31',
@@ -389,37 +290,4 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     tags: ['Internet', 'AI', 'Bots', 'Manipulation', 'Agora Forum', 'SEO', 'ChatGPT', 'Engagement Farming'],
     relatedIds: ['t22', 't6']
   },
-  {
-    id: 't63',
-    title: 'Avril Lavigne Replaced',
-    shortDescription: 'Brazilian blog post (2011, Gabriella): Avril died in 2003 after Let Go success, replaced by body double Melissa Vandella. "Evidence": handwriting changes, moles, style shift. Twitter viral 2017. Culturally: Paul is Dead for millennials, illustrates parasocial relationships and celebrity ownership psychology. Avril herself responded with amusement. Harmless pop culture archaeology.',
-    category: CategoryEn.MODERN_MYTHS,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 78,
-    originYear: '2011',
-    tags: ['Music', 'Doppelganger', 'Pop Culture', 'Internet', 'Melissa Vandella', 'Brazil', 'Parasocial Relationship', 'Let Go'],
-    relatedIds: ['t27']
-  },
-  {
-    id: 't72',
-    title: 'Walt Disney Cryogenics',
-    shortDescription: 'Urban legend since Disney\'s death (Dec 15, 1966): His body (or head) lies cryonically preserved beneath Disneyland, specifically under "Pirates of the Caribbean." Actually: conventional cremation, Forest Lawn Memorial. First cryonic preservation (James Bedford) occurred one month after Disney\'s death. Persists through Disney\'s technology obsession and immortality metaphor.',
-    category: CategoryEn.MODERN_MYTHS,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 85,
-    originYear: '1966',
-    tags: ['Disney', 'Cryonics', 'Hollywood', 'Death', 'Forest Lawn', 'James Bedford', 'Pirates of the Caribbean', 'Cremation'],
-    relatedIds: ['t30']
-  },
-  {
-    id: 't73',
-    title: 'Polybius (Arcade Game)',
-    shortDescription: 'Coinop.org entry (2000): Alleged arcade game (Portland, OR, 1981) caused amnesia, insomnia, suicidal thoughts. "Men in Black" collected game data. No physical cabinet ever found. Likely fusion of real Portland arcade FBI raid (1981, gambling) + Tempest epilepsy incidents. Perfect creepypasta: eerie, unverifiable, video game nostalgia. Multiple indie recreations.',
-    category: CategoryEn.MODERN_MYTHS,
-    dangerLevel: DangerLevelEn.LOW,
-    popularity: 65,
-    originYear: '2000',
-    tags: ['Video Games', 'CIA', 'Mind Control', 'Creepypasta', 'Portland', 'Coinop.org', 'Tempest', 'Arcade'],
-    relatedIds: ['m10', 't15']
-  }
 ];

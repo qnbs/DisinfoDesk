@@ -23,7 +23,7 @@ test.describe('shared links', () => {
   });
 
   test('a catalog id shows the bundled entry', async ({ page, baseURL }) => {
-    const entry = PSEUDOSCIENCE_THEORIES_EN.find(({ id }) => id === 't1')!;
+    const entry = PSEUDOSCIENCE_THEORIES_EN.find(({ id }) => id === 't2')!;
     await page.goto(`${baseURL}${link({ ...forged, id: entry.id })}`);
     await expect(page.locator('#main-content h1').first()).toHaveText(entry.title);
     await expect(page.locator('#main-content')).toContainText(entry.shortDescription);
@@ -33,5 +33,12 @@ test.describe('shared links', () => {
   test('a damaged link shows a message and does not crash', async ({ page, baseURL }) => {
     await page.goto(`${baseURL}#/shared?data=AAAA`);
     await expect(page.getByRole('alert')).toContainText(/ungültig|invalid/);
+  });
+
+  test('an entry that was removed says so and links to what is saved about it', async ({ page, baseURL }) => {
+    await page.goto(`${baseURL}${link({ ...forged, id: 't1' })}`);
+    await expect(page.locator('#main-content h1').first()).toHaveText(/^(Die flache Erde|Flat Earth)$/);
+    await expect(page.locator('body')).not.toContainText('FAKE');
+    await expect(page.locator('#main-content a[href="#/archive/t1"]')).toBeVisible();
   });
 });

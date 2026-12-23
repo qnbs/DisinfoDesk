@@ -226,7 +226,7 @@ export const DataSovereignty: React.FC = () => {
             {guideSteps.map((step, i) => (
               <p key={i}>{renderGuideStep(step, guideUrl)}</p>
             ))}
-            <p className="text-yellow-400/70">{renderGuideStep(t(`${guideNs}.free`), PRICING_URLS[provider])}</p>
+            <p className="text-yellow-400">{renderGuideStep(t(`${guideNs}.free`), PRICING_URLS[provider])}</p>
           </div>
         </details>
       </div>
@@ -362,7 +362,7 @@ export const DataSovereignty: React.FC = () => {
               <p>{t('settings.guides.gemini.step2')}</p>
               <p>{t('settings.guides.gemini.step3')}</p>
               <p>{t('settings.guides.gemini.step4')}</p>
-              <p className="text-yellow-400/70">{renderGuideStep(t('settings.guides.gemini.free'), PRICING_URLS.gemini)}</p>
+              <p className="text-yellow-400">{renderGuideStep(t('settings.guides.gemini.free'), PRICING_URLS.gemini)}</p>
             </div>
           </details>
         </div>

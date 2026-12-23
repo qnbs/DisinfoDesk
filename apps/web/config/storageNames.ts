@@ -11,6 +11,7 @@ export const SESSION_COST_KEY = `${STORAGE_PREFIX}cost-session`;
 export const RECENT_COMMANDS_KEY = `${STORAGE_PREFIX}recent-commands`;
 export const FACT_CHECK_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-draft`;
 export const CLAIM_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-claim`;
+export const OPENROUTER_PAUSE_KEY = `${STORAGE_PREFIX}openrouter-pause`;
 
 export const IMAGE_CACHE = 'disinfodesk-images';
 

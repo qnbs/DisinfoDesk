@@ -48,6 +48,15 @@ function clearItems(storage: Storage) {
   for (const name of ours) storage.removeItem(name);
 }
 
+/** Every tab has its own session storage, so each one has to clear it itself. Never fails. */
+export function clearTabItems(): void {
+  try {
+    clearItems(sessionStorage);
+  } catch {
+    // Blocked storage holds nothing.
+  }
+}
+
 async function clearSharedCache(name: string) {
   const cache = await caches.open(name);
   const requests = await cache.keys();

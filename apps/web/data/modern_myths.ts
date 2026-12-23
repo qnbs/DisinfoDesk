@@ -81,12 +81,12 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't32',
     title: 'Monster von Loch Ness',
-    shortDescription: 'Surgeon\'s Photograph (1934; 1994 als Spielzeug-U-Boot mit Plastikkopf bekannt geworden). Sonar-Expeditionen (1987 Operation Deepscan, 2023 Largest Loch Ness Search) und eine eDNA-Analyse 2019 (Universität Otago, Gemmell et al.) ergaben hohe Aal-Konzentrationen, keine Reptilien-DNA. Eine Plesiosaurier-Population wäre in einem 6°C-See thermodynamisch nicht haltbar (Plesiosaurier-Stoffwechsel-Studien, Bernard et al., Science 2010). Schottlands meistbesuchte Sehenswürdigkeit, geschätzte £41 Mio. Jahresumsatz.',
+    shortDescription: 'Erzählung von einem großen unbekannten Tier im schottischen Loch Ness. Das berühmte Foto von 1934 war gestellt: 1994 wurde bekannt, dass es ein Spielzeug-U-Boot mit angesetztem Hals zeigt. Eine Untersuchung von mehr als 200 Wasserproben fand 2019 keine DNA von Reptilien, aber fast überall DNA von Aalen. Ob es große Aale sind oder viele kleine, sagt sie nicht. Dass gar nichts Unbekanntes im See lebt, lässt sich so nicht beweisen, wie die Forschenden selbst betonen. Viele Sichtungen lassen sich damit erklären, dass Menschen sehen, was sie erwarten.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 92,
     originYear: '1933',
-    tags: ['Kryptozoologie', 'Schottland', 'Plesiosaurier', 'Wasser', 'Surgeon Photo', 'eDNA', 'Operation Deepscan', 'Tourismus'],
+    tags: ['Kryptozoologie', 'Schottland', 'Plesiosaurier', 'Wasser', 'Surgeon Photo', 'eDNA', 'Tourismus'],
     relatedIds: ['t31', 't33']
   },
   {
@@ -293,12 +293,12 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't32',
     title: 'Loch Ness Monster',
-    shortDescription: 'Surgeon\'s Photograph (1934; revealed in 1994 as a toy submarine with a plastic head). Sonar expeditions (1987 Operation Deepscan, 2023 Largest Loch Ness Search) and a 2019 eDNA analysis (University of Otago, Gemmell et al.) returned high eel concentrations and no reptilian DNA. A plesiosaur population would not be thermodynamically viable in a 6°C lake (plesiosaur metabolism studies, Bernard et al., Science 2010). Scotland\'s most visited attraction, estimated £41M annual revenue.',
+    shortDescription: 'Story of a large unknown animal in Loch Ness in Scotland. The famous photograph of 1934 was staged: in 1994 it became known that it shows a toy submarine with a neck attached. A survey of more than 200 water samples in 2019 found no reptile DNA, but eel DNA almost everywhere. It does not say whether these are large eels or many small ones. That nothing unknown lives in the lake cannot be proven this way, as the researchers themselves stress. Many sightings can be explained by people seeing what they expect.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 92,
     originYear: '1933',
-    tags: ['Cryptozoology', 'Scotland', 'Plesiosaur', 'Water', 'Surgeon Photo', 'eDNA', 'Operation Deepscan', 'Tourism'],
+    tags: ['Cryptozoology', 'Scotland', 'Plesiosaur', 'Water', 'Surgeon Photo', 'eDNA', 'Tourism'],
     relatedIds: ['t31', 't33']
   },
   {

@@ -124,6 +124,8 @@ describe('CollectionFooter continuous browsing (#472)', () => {
     );
 
     fireEvent.wheel(container, { deltaY: 120 });
+    // A drag whose end the browser never reported.
+    fireEvent.pointerDown(container);
     const button = screen.getByRole('button', { name: 'Load Additional Records' });
     fireEvent.pointerDown(button);
     // The browser reports the scrolling before the press has moved the focus to the button.

@@ -97,6 +97,8 @@ function attachContinuousListeners({
   const onPointerDown = ({ target }: PointerEvent) => {
     // Whoever presses "Load more" asks for one batch. Counted as scrolling, it could load a second one.
     if (target instanceof Node && sentinel.contains(target)) {
+      // A drag whose end was never reported must not count as scrolling either.
+      pointerDraggingRef.current = false;
       onDropIntent();
       return;
     }

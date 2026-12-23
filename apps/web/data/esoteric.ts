@@ -159,7 +159,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't68',
     title: 'Insekten-Agenda („Eat ze Bugs“)',
-    shortDescription: 'Behauptung, eine globale Elite wolle Menschen zwingen, Insekten statt Fleisch zu essen. Der Spruch „I will not eat the bugs“ tauchte 2019 im Forum 4chan auf und verband sich in der Pandemie mit Erzählungen über den „Great Reset“; ab 2023 griffen ihn Politiker in mehreren Ländern auf. Wahr ist: Die EU hat einige Insekten als Lebensmittel zugelassen, und manche Fachleute werben für sie als Eiweißquelle. Eine Pflicht zum Verzehr gibt es nicht, und Lebensmittel mit Insekten müssen gekennzeichnet sein.',
+    shortDescription: 'Behauptung, eine globale Elite wolle Menschen zwingen, Insekten statt Fleisch zu essen. Der Spruch „I will not eat the bugs“ tauchte 2019 im Forum 4chan auf und wurde später Teil von Verschwörungserzählungen der Corona-Zeit über den „Great Reset“; wann genau das begann, ist schwer zu bestimmen. Ab 2023 griffen ihn Politiker in mehreren Ländern auf. Wahr ist: Die EU hat einige Insekten als Lebensmittel zugelassen, und manche Fachleute werben für sie als Eiweißquelle. Eine Pflicht zum Verzehr gibt es nicht, und Lebensmittel mit Insekten müssen gekennzeichnet sein.',
     category: Category.HEALTH,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 85,
@@ -339,7 +339,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't68',
     title: 'Insect Agenda (“Eat ze Bugs”)',
-    shortDescription: 'Claim that a global elite wants to force people to eat insects instead of meat. The phrase "I will not eat the bugs" surfaced on the forum 4chan in 2019 and merged with narratives about the "Great Reset" during the pandemic; from 2023, politicians in several countries took it up. It is true that the EU has approved some insects as food, and that some experts promote them as a source of protein. Nobody is obliged to eat them, and food that contains insects must be labeled.',
+    shortDescription: 'Claim that a global elite wants to force people to eat insects instead of meat. The phrase "I will not eat the bugs" surfaced on the forum 4chan in 2019 and later became part of COVID-era conspiracy theories about the "Great Reset"; exactly when that began is hard to determine. From 2023, politicians in several countries took it up. It is true that the EU has approved some insects as food, and that some experts promote them as a source of protein. Nobody is obliged to eat them, and food that contains insects must be labeled.',
     category: CategoryEn.HEALTH,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 85,

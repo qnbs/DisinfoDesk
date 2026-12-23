@@ -341,6 +341,12 @@ describe.each(['de', 'en'] as const)('an entry that is no longer in the catalog 
     expect(screen.queryByText(texts.retired.saved)).not.toBeInTheDocument();
   });
 
+  it('says so when the storage cannot be read', async () => {
+    vi.mocked(storedAnalysis).mockRejectedValue(new Error('storage'));
+    await open(language, { id: 't1' });
+    expect(await screen.findByRole('alert')).toHaveTextContent(texts.retired.unreadable);
+  });
+
   it('still shows the stored analysis and notes, but offers no new analysis', async () => {
     const other = language === 'de' ? 'en' : 'de';
     vi.mocked(storedAnalysis).mockResolvedValue({ detail: { ...detailOf(language), id: 't1' }, language: other, notes: 'MY NOTES' });

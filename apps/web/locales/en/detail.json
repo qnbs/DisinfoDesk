@@ -3,6 +3,7 @@
   "notFound": "There is no such entry.",
   "retired": {
     "text": "This entry is no longer in the archive. It now only holds narratives that deceive people, can cause harm, or matter to society or history. What you saved about it is kept.",
+    "unreadable": "The storage of this browser could not be read, so it is not known whether there is a saved analysis here. Reload the page.",
     "saved": "Your saved analysis",
     "notes": "Your notes"
   },

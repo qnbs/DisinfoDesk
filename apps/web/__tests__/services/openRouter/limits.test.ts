@@ -59,6 +59,18 @@ describe('limits of OpenRouter', () => {
     expect(pausedUntil()).toBeNull();
   });
 
+  it('pauses in this tab if the pause cannot be stored', async () => {
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    const send = vi.fn().mockImplementation(async () => answer(429));
+    for (let i = 0; i < 3; i += 1) await sendWithinLimits(send, signal());
+    full.mockRestore();
+    expect(pausedUntil()).toBe(NOW + PAUSE_MS);
+    endPause();
+    expect(pausedUntil()).toBeNull();
+  });
+
   it('counts only refusals in a row', async () => {
     for (const status of [429, 429, 200, 429, 429]) await sendWithinLimits(async () => answer(status), signal());
     expect(pausedUntil()).toBeNull();

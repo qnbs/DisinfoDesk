@@ -641,8 +641,8 @@ const CoverArtTerminal: React.FC = () => {
                     </div>
                 )}
 
-                {/* Control Overlay (Hover) */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-4 z-10">
+                {/* Control Overlay (hover, focus, or always without a mouse) */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-all duration-300 flex flex-col justify-end p-4 z-10">
                     <div className="space-y-3">
                         <div>
                             <label className="text-[9px] font-bold text-slate-400 uppercase mb-1 block">Generative Prompt</label>

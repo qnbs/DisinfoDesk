@@ -60,6 +60,11 @@ export const uiSlice = createSlice({
         lastMsg.text = action.payload;
       }
     },
+    /** Known before the first word arrives, so the reply never carries the wrong name. */
+    setReplyOrigin: (state, action: PayloadAction<Message['origin']>) => {
+      const reply = state.chat.messages.at(-1);
+      if (reply?.isStreaming) reply.origin = action.payload;
+    },
     finalizeLastChatMessage: (state, action: PayloadAction<{ text: string, verdict: Message['verdict'], origin?: Message['origin'] }>) => {
        const lastMsg = state.chat.messages[state.chat.messages.length - 1];
        if (lastMsg) {
@@ -144,7 +149,7 @@ export const selectActiveFile = (state: RootState) => state.ui.activeFileId;
 
 export const { 
   setSearchOpen, setActiveFile,
-  setChatMessages, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, cancelStreamingReply,
+  setChatMessages, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply,
   setChatInput, setChatThinking, clearChat, injectChatContext,
   resetTransientState,
   showUpdateModal, hideUpdateModal, dismissUpdateModal

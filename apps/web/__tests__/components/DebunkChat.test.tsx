@@ -316,6 +316,21 @@ describe('DebunkChat (#378)', () => {
     expect(screen.queryByRole('button', { name: 'Continue without AI' })).toBeNull();
   });
 
+  it('names the rules as the author while their answer is still being written', async () => {
+    let finish: () => void = () => undefined;
+    vi.mocked(streamRoutedChat).mockImplementation(async function* (_history, _message, _language, config) {
+      config.onRules?.();
+      yield 'Matched entries';
+      await new Promise<void>((resolve) => { finish = resolve; });
+    });
+    await renderChat('en');
+    ask('Is it true?');
+    await screen.findByText('DR_VERITAS_OFFLINE');
+    expect(screen.queryByText('DR_VERITAS_AI')).toBeNull();
+    await act(async () => finish());
+    expect(screen.getByText('DR_VERITAS_OFFLINE')).toBeInTheDocument();
+  });
+
   it('shows a failure as a message of the app, which is neither saved nor exported nor sent', async () => {
     vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () { yield ''; throw new Error('PROVIDER_REFUSED'); });
     vi.mocked(streamRoutedChat).mockImplementation(async function* () { yield 'An answer.'; });

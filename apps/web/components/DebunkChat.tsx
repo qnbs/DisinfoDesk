@@ -30,7 +30,7 @@ import { NoKeyNotice } from './ui/NoKeyNotice';
 import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
-  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, finalizeLastChatMessage, cancelStreamingReply, clearChat
+  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply, clearChat
 } from '../store/slices/uiSlice';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useToast } from '../contexts/ToastContext';
@@ -349,7 +349,6 @@ const useDebunkChatLogic = () => {
 
     const history = answeredTurns(messages);
     let fullResponse = "";
-    let origin: Message['origin'];
     let answered = false;
     
     try {
@@ -364,7 +363,7 @@ const useDebunkChatLogic = () => {
             thinkingBudget: settings.thinkingBudget,
             ollamaEndpoint: settings.ollamaEndpoint,
             hybridExecutionMode,
-            onRules: () => { origin = 'rules'; },
+            onRules: () => { dispatch(setReplyOrigin('rules')); },
             theories: allTheories,
             offlineContextId: activeContextId,
             recentUserTurns: messages.slice(-8).filter(({ role }) => role === 'user').map(({ text }) => text),
@@ -396,7 +395,7 @@ const useDebunkChatLogic = () => {
         const stoppedText = fullResponse.trim() ? `${fullResponse.trimEnd()}\n\n${stoppedNote}` : stoppedNote;
         const finalSource = controller.signal.aborted ? stoppedText : fullResponse;
         const { text: cleanText, verdict } = buildChatFinalizePayload(finalSource);
-        dispatch(finalizeLastChatMessage({ text: cleanText, verdict, origin: answered ? origin : 'system' }));
+        dispatch(finalizeLastChatMessage({ text: cleanText, verdict, origin: answered ? undefined : 'system' }));
         if (!controller.signal.aborted) playSound('receive', settings.soundEnabled);
         dispatch(setChatThinking(false));
         abortControllerRef.current = null;
@@ -574,7 +573,7 @@ export const DebunkChat: React.FC = () => {
         <PageFrame>
             <ChatHeader status={liveStatus} mode={mode} contextId={activeContextId} />
             
-            <div className="h-[calc(100dvh-350px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-210px)] min-h-[300px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
+            <div className="h-[calc(100dvh_-_350px_-_env(safe-area-inset-bottom))] md:h-[calc(100dvh-210px)] min-h-[300px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
                 {mode === 'LIVE' && (
                     <ChatLiveOverlay
                         liveStatus={liveStatus}

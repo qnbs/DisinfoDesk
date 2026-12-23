@@ -13,6 +13,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Sources for more entries:** flat Earth, 5G, HAARP, Atlantis, fluoride, the "insect agenda," water memory, Majestic
+  12, Roswell, the Greys, the Men in Black, the Philadelphia Experiment, the Bermuda Triangle, ley lines, the Titanic
+  switch, phantom time, Tartaria, the Piri Reis map, Shakespeare's authorship, the lost cosmonauts and Pearl Harbor now
+  cite sources that were read. Their descriptions were corrected where no source supports a statement ([#552], [#553],
+  [#554]).
 - The fact check accepts a claim of your own. The app compares the text with the archive on the device, lists similar entries with the number of sources read, and ends in a worksheet marked "Not checked · no verdict". Nothing is sent. The worksheet can be copied or saved as a file. ([#555](https://github.com/qnbs/DisinfoDesk/pull/555))
 
 ### Fixed
@@ -605,3 +610,6 @@ commits is open ([#293]).
 [#549]: https://github.com/qnbs/DisinfoDesk/pull/549
 [#550]: https://github.com/qnbs/DisinfoDesk/pull/550
 [#551]: https://github.com/qnbs/DisinfoDesk/pull/551
+[#552]: https://github.com/qnbs/DisinfoDesk/pull/552
+[#553]: https://github.com/qnbs/DisinfoDesk/pull/553
+[#554]: https://github.com/qnbs/DisinfoDesk/pull/554

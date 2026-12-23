@@ -5,7 +5,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't1',
     title: 'Die flache Erde',
-    shortDescription: 'Behauptung einer flachen Erdscheibe mit Antarktis-Eiswand als Rand. Steht im Widerspruch zu Satellitendaten, kommerzieller Navigation, GPS-Geometrie und ~2400 Jahren astronomischer Messung (Eratosthenes, ca. 240 v. Chr.). Persistiert seit ~2010 in YouTube-Communities; Argumentationen berufen sich oft auf direkte Sinneserfahrung ohne Berücksichtigung von Krümmungseffekten über Distanz (NOAA Bedford-Level-Re-Test 2015).',
+    shortDescription: 'Behauptung, die Erde sei eine flache Scheibe, meist mit einer Eiswand am Rand. Schon griechische Gelehrte erkannten die Kugelform, und Eratosthenes berechnete im 3. Jahrhundert v. Chr. den Umfang; Bilder aus dem All bestätigen sie. Im 19. Jahrhundert belebte der Brite Samuel Rowbotham die Idee neu, 1956 entstand eine Gesellschaft dafür. Heute verbreitet sie sich vor allem über YouTube. Anhänger meinen es nach Beobachtung von Forschenden ernst; oft spielen Misstrauen und die Suche nach Sinn eine Rolle.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 58,
@@ -28,7 +28,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't6',
     title: '5G Gedankenkontrolle',
-    shortDescription: 'Behauptung, 5G-Mobilfunk wirke als Gedankenkontrolle-Vektor oder Auslöser von COVID-19. Mikrowellen-Frequenzen tragen keine semantischen Signale (IEEE-Standards; WHO-Stellungnahme 2020 zu nicht-ionisierender Strahlung). Kulturell wirksam: über 200 UK-Sendemasten 2020 in Brand gesetzt (Ofcom-Statistik). Höhepunkt 2019-2020, seit 2024 rückläufig. Verbindet Technophobie mit NWO-Narrativen.',
+    shortDescription: 'Behauptung, der Mobilfunkstandard 5G steuere Gedanken, mache krank oder habe COVID-19 ausgelöst. Faktenprüfer fanden keinen Zusammenhang zwischen 5G und dem Coronavirus; Iran etwa hatte einen frühen schweren Ausbruch, aber kein 5G. Unterhalb der geltenden Grenzwerte erwartet das Bundesamt für Strahlenschutz keine gesundheitlichen Wirkungen, sieht für höhere Frequenzen aber noch Forschungsbedarf. 2020 wurden in mehreren Ländern Sendemasten angezündet, im Vereinigten Königreich auch Techniker bedroht.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 52,
@@ -72,12 +72,12 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't21',
     title: 'HAARP',
-    shortDescription: 'Ionosphären-Forschungsanlage in Alaska als Superwaffe umgedeutet: angeblich Wetter-/Erdbebenkontrolle, Gedankenmanipulation. Technisch übertrieben (3,6 MW Leistung ≈ Radiosender), symbolisch mächtig (sichtbare Antennen-Arrays). Prototyp der Geo-Engineering-Angst, Vorbild für 5G/Chemtrails-Narrative.',
+    shortDescription: 'Behauptung, die Forschungsanlage HAARP in Alaska steuere das Wetter, löse Erdbeben aus oder beeinflusse Gedanken. HAARP sendet Kurzwellen in die Ionosphäre, um diese Schicht der oberen Atmosphäre zu erforschen. Die untere Atmosphäre, in der das Wetter entsteht, nimmt diese Wellen nicht auf. Dass Luftwaffe und Marine der USA die Anlage bis 2014 betrieben, nährt den Verdacht; seit 2015 gehört die Ausrüstung der Universität von Alaska in Fairbanks.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 68,
     originYear: '1990er',
-    tags: ['Wetter', 'Militär', 'Erdbeben', 'Frequenz', 'Ionosphäre', 'ELF', 'Tesla', 'Nick Begich', 'Geo-Engineering'],
+    tags: ['Wetter', 'Militär', 'Erdbeben', 'Frequenz', 'Ionosphäre', 'ELF', 'Tesla', 'Geo-Engineering'],
     relatedIds: ['t2', 't6', 't14', 't22', 't47']
   },
   {
@@ -95,12 +95,12 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't51',
     title: 'Atlantis',
-    shortDescription: 'Platons politische Allegorie (Timaios/Kritias, ca. 360 v. Chr.) über Hybris einer Seemacht, häufig als historischer Bericht gelesen. Vorgeschlagene Lokalisierungen (Santorini, Antarktis, Bahamas) stützen sich nicht auf archäologische Funde. Theosophie (Blavatsky, 1888) integrierte Atlantis als „Wurzelrasse" in ein rassentheoretisches Schema — eine Linie, die später von völkischen und esoterischen Strömungen aufgenommen wurde. Eine der populärsten Einstiegs-Theorien.',
+    shortDescription: 'Vorstellung, die Insel Atlantis sei eine wirkliche, untergegangene Hochkultur gewesen. Die einzigen Zeugnisse sind Platons Dialoge Timaios und Kritias, um 360 v. Chr.; viele Fachleute halten die Geschichte für erfunden, um philosophische Gedanken zu veranschaulichen. Gesucht wurde die Insel vom Mittelmeer bis zur Antarktis. Vulkanausbrüche und Fluten der Antike könnten die Erzählung angeregt haben, belegen aber kein Atlantis.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 95,
     originYear: '360 v. Chr.',
-    tags: ['Archäologie', 'Platon', 'Zivilisation', 'Meer', 'Santorini', 'Bimini Road', 'Helena Blavatsky', 'Ignatius Donnelly', 'Edgar Cayce'],
+    tags: ['Archäologie', 'Platon', 'Zivilisation', 'Meer', 'Santorini'],
     relatedIds: ['t11', 't19', 't21', 't10', 't52', 't56', 't39', 't69']
   },
   {
@@ -128,7 +128,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't69',
     title: 'Ley-Linien',
-    shortDescription: 'Alfred Watkins\' Beobachtung (1921) gerader Linien zwischen Menhiren, Kirchen und Hügeln in der englischen Landschaft. Statistisch erklärt durch Punktdichte und Auswahlbias: bei genügend Punkten lassen sich beliebig viele Linien ziehen (Forrest 1976; Williamson/Bellamy 1983). Die New-Age-Bewegung interpretierte die Linien als Erdenergie-Kanäle und verband sie mit „Sacred Geometry".',
+    shortDescription: 'Behauptung, alte Stätten lägen auf geraden Linien, die eine verborgene Ordnung oder Energie anzeigen. Alfred Watkins deutete solche Linien in der englischen Landschaft ab 1921 als vorgeschichtliche Wege. Erst in den 1960er Jahren machte unter anderem John Michell daraus Bahnen unbekannter Energie; gemessen wurde diese nie. Gerade Linien entstehen auch zwischen zufällig verteilten Punkten. Eine statistische Prüfung einer bekannten Linie nahe London fand nichts, was über Zufall hinausgeht.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 55,
@@ -139,12 +139,12 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't76',
     title: 'Wassergedächtnis',
-    shortDescription: 'Jacques Benvenistes Studie (Nature, 1988) postulierte, Wasser speichere Molekülinformationen auch nach Verdünnung unter die Avogadro-Konstante. Eine durch Nature beauftragte Nachprüfung mit James Randi und Walter Stewart fand keine Replikation; Nature stellte die Ergebnisse 1988 öffentlich in Frage. Die Hypothese dient als Bezugspunkt für Homöopathie-Apologetik. Korreliert mit dokumentierten Verzögerungen evidenzbasierter Behandlungen (Cochrane-Übersichtsarbeit 2014).',
+    shortDescription: 'Behauptung, Wasser behalte die Wirkung eines Stoffes, auch wenn es so stark verdünnt wurde, dass kein Molekül davon übrig ist. Eine Arbeitsgruppe um Jacques Benveniste berichtete dies 1988 in Nature. Bei einer Nachprüfung unter der Aufsicht von John Maddox, James Randi und Walter Stewart bestätigte sich das Ergebnis im Blindversuch nicht; auch ein britisches Team fand 1993 keinen solchen Effekt. Die Studie wurde nie zurückgezogen und wird zur Begründung der Homöopathie angeführt.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 69,
     originYear: '1988 (Benveniste)',
-    tags: ['Chemie', 'Gesundheit', 'Homöopathie', 'Wasser', 'Jacques Benveniste', 'Avogadro', 'James Randi', 'Masaru Emoto'],
+    tags: ['Chemie', 'Gesundheit', 'Homöopathie', 'Wasser', 'Jacques Benveniste', 'Avogadro', 'James Randi'],
     relatedIds: ['t29', 't69']
   }
 ];
@@ -153,7 +153,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't1',
     title: 'Flat Earth',
-    shortDescription: 'Claim of a flat Earth disk with an Antarctic ice wall as its edge. Contradicts satellite data, commercial navigation, GPS geometry, and ~2,400 years of astronomical measurement (Eratosthenes, ca. 240 BCE). Persists since ~2010 in YouTube communities; arguments often rely on direct sensory experience without accounting for curvature effects over distance (NOAA Bedford Level re-test 2015).',
+    shortDescription: 'Claim that Earth is a flat disk, usually with an ice wall at its edge. Greek scholars already recognized its spherical shape, and Eratosthenes calculated the circumference in the 3rd century BC; images from space confirm it. In the 19th century, the British writer Samuel Rowbotham revived the idea, and a society for it was founded in 1956. Today it spreads mainly through YouTube. According to researchers, adherents are sincere; distrust and the search for meaning often play a part.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 58,
@@ -176,7 +176,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't6',
     title: '5G Mind Control',
-    shortDescription: 'Claim that 5G mobile networks act as a mind-control vector or trigger COVID-19. Microwave frequencies do not carry semantic signals (IEEE standards; WHO statement 2020 on non-ionizing radiation). Culturally consequential: over 200 UK cell towers were torched in 2020 (Ofcom statistics). Peaked 2019-2020, declining since 2024. Combines technophobia with NWO narratives.',
+    shortDescription: 'Claim that the mobile standard 5G controls thoughts, makes people ill, or triggered COVID-19. Fact checkers found no connection between 5G and the coronavirus; Iran, for example, had an early severe outbreak but no 5G. Below the limits in force, the German radiation protection office expects no effects on health, but still sees a need for research on higher frequencies. In 2020, masts were set on fire in several countries, and engineers were threatened in the United Kingdom.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 52,
@@ -220,12 +220,12 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't21',
     title: 'HAARP',
-    shortDescription: 'Ionosphere research facility in Alaska reinterpreted as superweapon: allegedly weather/earthquake control, mind manipulation. Technically exaggerated (3.6 MW power ≈ radio station), symbolically powerful (visible antenna arrays). Prototype of geoengineering fear, template for 5G/chemtrails narratives.',
+    shortDescription: 'Claim that the research facility HAARP in Alaska controls the weather, triggers earthquakes, or influences thoughts. HAARP transmits shortwave signals into the ionosphere in order to study this layer of the upper atmosphere. The lower atmosphere, where weather forms, does not absorb these waves. That the US Air Force and Navy ran the facility until 2014 feeds the suspicion; since 2015, the equipment has belonged to the University of Alaska Fairbanks.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 68,
     originYear: '1990s',
-    tags: ['Weather', 'Military', 'Earthquake', 'Frequency', 'Ionosphere', 'ELF', 'Tesla', 'Nick Begich', 'Geo-Engineering'],
+    tags: ['Weather', 'Military', 'Earthquake', 'Frequency', 'Ionosphere', 'ELF', 'Tesla', 'Geo-Engineering'],
     relatedIds: ['t2', 't6', 't14', 't22', 't47']
   },
   {
@@ -243,12 +243,12 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't51',
     title: 'Atlantis',
-    shortDescription: 'Plato\'s political allegory (Timaeus/Critias, ca. 360 BCE) about the hubris of a sea power, often read as a historical report. Proposed locations (Santorini, Antarctica, Bahamas) are not supported by archaeological finds. Theosophy (Blavatsky, 1888) integrated Atlantis as a "Root Race" within a racialised schema — a thread later picked up by völkisch and esoteric currents. Among the most popular gateway theories.',
+    shortDescription: 'Idea that the island of Atlantis was a real advanced civilization that sank. The only testimony is Plato’s dialogues Timaeus and Critias, from around 360 BC; many scholars think the story was invented to illustrate philosophical ideas. The island has been sought from the Mediterranean to Antarctica. Volcanic eruptions and floods of antiquity may have inspired the narrative, but they are not evidence of an Atlantis.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 95,
     originYear: '360 BC',
-    tags: ['Archaeology', 'Plato', 'Civilization', 'Ocean', 'Santorini', 'Bimini Road', 'Helena Blavatsky', 'Ignatius Donnelly', 'Edgar Cayce'],
+    tags: ['Archaeology', 'Plato', 'Civilization', 'Ocean', 'Santorini'],
     relatedIds: ['t11', 't19', 't21', 't10', 't52', 't56', 't39', 't69']
   },
   {
@@ -276,7 +276,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't69',
     title: 'Ley Lines',
-    shortDescription: 'Alfred Watkins\' observation (1921) of straight alignments between menhirs, churches, and hills in the English landscape. Statistically explained by point density and selection bias: with enough points, arbitrarily many lines can be drawn (Forrest 1976; Williamson/Bellamy 1983). The New Age movement reinterpreted the lines as earth-energy channels and tied them to "Sacred Geometry".',
+    shortDescription: 'Claim that ancient sites lie on straight lines that indicate a hidden order or energy. From 1921, Alfred Watkins interpreted such lines in the English landscape as prehistoric tracks. Only in the 1960s did John Michell and others turn them into channels of unknown energy, which has never been measured. Straight lines also arise between randomly scattered points. A statistical test of a well-known line near London found nothing beyond chance.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 55,
@@ -287,12 +287,12 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't76',
     title: 'Water Memory',
-    shortDescription: 'Jacques Benveniste\'s Nature study (1988) claimed water stores molecular information even after dilution below the Avogadro constant. A Nature-commissioned re-test with James Randi and Walter Stewart found no replication; Nature publicly questioned the result the same year. The hypothesis is cited in homeopathy apologetics. Correlates with documented delays of evidence-based treatment (Cochrane review 2014).',
+    shortDescription: 'Claim that water keeps the effect of a substance even when it has been diluted so far that no molecule of it is left. A group around Jacques Benveniste reported this in Nature in 1988. In a re-test supervised by John Maddox, James Randi, and Walter Stewart, the result was not confirmed under blind conditions; a British team also found no such effect in 1993. The study was never retracted and is cited to justify homeopathy.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 69,
     originYear: '1988 (Benveniste)',
-    tags: ['Chemistry', 'Health', 'Homeopathy', 'Water', 'Jacques Benveniste', 'Avogadro', 'James Randi', 'Masaru Emoto'],
+    tags: ['Chemistry', 'Health', 'Homeopathy', 'Water', 'Jacques Benveniste', 'Avogadro', 'James Randi'],
     relatedIds: ['t29', 't69']
   }
 ];

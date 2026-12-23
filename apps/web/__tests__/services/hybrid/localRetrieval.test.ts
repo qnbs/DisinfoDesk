@@ -87,8 +87,11 @@ describe('hybrid localRetrieval DE/EN BM25+ engine (#434)', () => {
     const index = getCachedRetrievalIndex(makeSnapshot('en'));
     const natureRef = index.search('Nature', { entityTypes: ['reference'] });
     expect(natureRef.abstained).toBe(false);
-    // The Tunguska study in Nature, and the report of Nature News on the alleged base in Antarctica.
-    expect(natureRef.hits.slice(0, 2).map(({ entityId }) => entityId).sort()).toEqual(['t39', 't55']);
+    // Several sources appeared in Nature. The publisher is part of the subtitle only, so that must be what matched.
+    const inNature = natureRef.hits.filter(({ subtitle }) => /\bNature\b/.test(subtitle));
+    expect(inNature).toEqual(natureRef.hits.slice(0, inNature.length));
+    expect(inNature.length).toBeGreaterThanOrEqual(3);
+    expect(inNature.some(({ title, excerpt }) => !/nature/i.test(title + excerpt))).toBe(true);
 
     // Quoted phrase must match whole word boundaries, not inside "Reconnaissance"
     expect(index.search('"connaiss"', { entityTypes: ['reference'] }).abstained).toBe(true);

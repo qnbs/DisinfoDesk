@@ -139,21 +139,24 @@ jobs:
           sudo apt-get remove -y "$(dpkg-deb -f installers/*.deb Package)"
           ! command -v disinfodesk
 
-      - name: Upgrade rehearsal (Linux, v2.1.0-rc.2 to candidate)
+      - name: Upgrade rehearsal (Linux, v2.1.0-rc.2 and v2.1.0 to candidate)
         if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-        env:
-          RUNNER_TEMP: ${{ runner.temp }}
         run: |
-          previous="$RUNNER_TEMP/DisinfoDesk_2.1.0-rc.2_amd64.deb"
-          curl --fail --location --retry 3 \
-            https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0-rc.2/DisinfoDesk_2.1.0-rc.2_amd64.deb \
-            --output "$previous"
-          printf '%s  %s\n' \
-            068475663d840d68d1cf632d6ddc5ce8ced054a75889ec749e1c9230c93110c8 "$previous" | sha256sum --check
           mapfile -t current_debs < <(compgen -G 'installers/*.deb')
           test "${#current_debs[@]}" -eq 1
-          xvfb-run -a node scripts/smoke/desktop-upgrade.mjs \
-            "${current_debs[0]}" "$previous"
+          while read -r version sha256; do
+            asset="DisinfoDesk_${version}_amd64.deb"
+            curl --fail --location --retry 3 \
+              "https://github.com/qnbs/DisinfoDesk/releases/download/v${version}/${asset}" \
+              --output "$RUNNER_TEMP/$asset"
+            printf '%s  %s\n' "$sha256" "$RUNNER_TEMP/$asset" | sha256sum --check
+            # The rehearsal must not read the rest of this list.
+            xvfb-run -a node scripts/smoke/desktop-upgrade.mjs \
+              "${current_debs[0]}" "$RUNNER_TEMP/$asset" < /dev/null
+          done <<'RELEASES'
+          2.1.0-rc.2 068475663d840d68d1cf632d6ddc5ce8ced054a75889ec749e1c9230c93110c8
+          2.1.0 605e19651f96500460cc48c4ecea1b1c552c1b499e879bfd5fd8b0928d214898
+          RELEASES
 
       - name: Smoke test (Linux, AppImage)
         if: runner.os == 'Linux'

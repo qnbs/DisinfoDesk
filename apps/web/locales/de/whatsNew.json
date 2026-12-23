@@ -12,6 +12,22 @@
   },
   "entries": [
     {
+      "version": "2.2.0",
+      "date": "2026-12-23",
+      "title": "Nutzbar ohne Schlüssel, helles Design, zurück an die alte Stelle",
+      "badge": "new",
+      "items": [
+        "Ohne API-Schlüssel sagt die App das, bevor etwas gesendet wird, und zeigt, was ohne KI geht",
+        "Ergebnisse der festen Regeln und Meldungen der App sehen nicht mehr wie Antworten einer KI aus",
+        "Neue Gemini-Schlüssel, die mit AQ. beginnen, werden angenommen, und die Modelle sind aktuell",
+        "Dunkles und helles Design oder das des Systems in den Einstellungen",
+        "Beim Zurückgehen bleiben Filter, Position und Fokus einer Liste erhalten",
+        "Die Kommandopalette (Strg+K oder Cmd+K) führt zu jeder Seite",
+        "Die App steht jetzt unter der Lizenz Apache-2.0",
+        "Alle als gefährlich eingestuften Einträge nennen jetzt gelesene Quellen; die meisten anderen haben noch keine"
+      ]
+    },
+    {
       "version": "2.1.0",
       "date": "2026-12-04",
       "title": "Stable: lokale Recherche und klar gesteuerte KI-Modi",

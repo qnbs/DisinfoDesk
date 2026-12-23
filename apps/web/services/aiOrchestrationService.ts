@@ -178,8 +178,11 @@ async function runAnalysis(theory: Theory, language: Language, config: AIRequest
 async function mayStore({ actualEngine }: TheoryEnvelope, theoryId: string): Promise<boolean> {
   if (actualEngine !== 'deterministic-heuristic') return true;
   const stored = await storedAnalysis(theoryId).catch(() => null);
-  const byModel = stored?.execution ? stored.execution.actualEngine !== 'deterministic-heuristic' : Boolean(stored?.detail.origin);
-  return !byModel;
+  if (!stored) return true;
+  // The oldest records say nothing about their origin. Only rules add a notice to the sources.
+  return stored.execution
+    ? stored.execution.actualEngine === 'deterministic-heuristic'
+    : stored.detail.sources.some(({ provenance }) => provenance === 'NOTICE');
 }
 
 async function storeAnalysis(record: Parameters<typeof dbService.saveAnalysis>[0], envelope: TheoryEnvelope, signal: AbortSignal): Promise<void> {
@@ -201,6 +204,18 @@ async function analysisDetail(envelope: TheoryEnvelope, theory: Theory, language
   return data;
 }
 
+/** The stored analysis if it answers exactly this request, or null. Never asks a provider. */
+export async function matchingAnalysis(theory: Theory, language: Language, config: AIRequestConfig): Promise<StoredResult | null> {
+  const hybridExecutionMode = executionMode(config.hybridExecutionMode);
+  const plan = planForTask('analyzeTheory', { ...config, hybridExecutionMode }, true);
+  const expectedEngine = plan.primary === 'heuristic' ? 'deterministic-heuristic' : plan.requestedEngine;
+  const stored = await storedAnalysis(theory.id).catch(() => null);
+  if (stored?.detail.id !== theory.id || stored.language !== language || !stored.execution) return null;
+  const { cacheKey, taskId, actualEngine } = stored.execution;
+  const expected = ['analyzeTheory', expectedEngine, analysisRequestKey(theory, language, { ...config, hybridExecutionMode })];
+  return [taskId, actualEngine, cacheKey].every((value, i) => value === expected[i]) ? stored : null;
+}
+
 export async function analyzeTheoryRecord(
   theory: Theory,
   language: Language,
@@ -216,13 +231,9 @@ export async function analyzeTheoryRecord(
   try {
     signal.throwIfAborted();
     if (!config.forceRefresh && plan.primary !== 'abstain') {
-      const stored = await storedAnalysis(theory.id).catch(() => null);
+      const stored = await matchingAnalysis(theory, language, config);
       signal.throwIfAborted();
-      const expectedEngine = plan.primary === 'heuristic' ? 'deterministic-heuristic' : plan.requestedEngine;
-      if (stored?.detail.id === theory.id && stored.language === language && stored.execution?.cacheKey === cacheKey &&
-          stored.execution.taskId === 'analyzeTheory' && stored.execution.actualEngine === expectedEngine) {
-        return stored;
-      }
+      if (stored) return stored;
     }
 
     activeAnalyses.get(theory.id)?.abort();

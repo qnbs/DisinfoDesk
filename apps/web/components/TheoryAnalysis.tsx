@@ -116,7 +116,7 @@ const actionLabel = (isRunning: boolean, hasResult: boolean): string => {
 };
 
 /** The button for a request, or the choice that comes first when a key is missing. */
-const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ analysis: { result, isRunning, missingKey, create, createWithoutAI } }) => {
+const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ analysis: { result, isRunning, missingKey, mode, create, createWithoutAI } }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
   if (missingKey && !isRunning) return <NoKeyNotice provider={missingKey} onWithoutAI={createWithoutAI} />;
@@ -124,11 +124,11 @@ const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ a
     <>
       <Destination
         provider={settings.aiProvider}
-        hybridExecutionMode={settings.hybridExecutionMode}
+        hybridExecutionMode={mode}
         ollamaEndpoint={settings.ollamaEndpoint}
       />
       {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
-      <Button variant={result ? 'secondary' : 'primary'} onClick={create} aria-disabled={isRunning} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
+      <Button variant={result ? 'secondary' : 'primary'} onClick={missingKey === undefined ? undefined : create} aria-disabled={isRunning || missingKey === undefined} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
         {t(actionLabel(isRunning, result !== null))}
       </Button>
     </>
@@ -142,7 +142,7 @@ export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { result, isHistorical, isRunning, error } = analysis;
 
   return (
-    <section aria-labelledby="analysis" className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
+    <section aria-labelledby="analysis" tabIndex={-1} data-focus-home className="outline-none space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
       <h2 id="analysis" className="text-lg font-semibold text-white">{t('detail.analysis.title')}</h2>
       {error && <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">{error}</p>}
       {result && <Result theory={theory} result={result} historical={isHistorical} />}

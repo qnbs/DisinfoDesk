@@ -25,6 +25,12 @@ export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI 
     void navigate('/settings', { state: { keyFor: provider } });
   };
 
+  // The notice goes away with its button, so the focus moves to the part of the page that shows the result.
+  const goOnWithoutAI = (event: React.MouseEvent<HTMLElement>) => {
+    event.currentTarget.closest<HTMLElement>('[data-focus-home]')?.focus({ preventScroll: true });
+    onWithoutAI?.();
+  };
+
   return (
     <div role="status" className="animate-fade-in space-y-4 rounded-xl border border-accent-cyan/30 bg-slate-900/60 p-5 text-left">
       <h3 className="font-semibold text-white">{t('services.noKey.title')}</h3>
@@ -32,7 +38,7 @@ export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI 
       {onWithoutAI && <p className="max-w-prose text-sm text-slate-300">{t('services.noKey.rules')}</p>}
       <div className="flex flex-col gap-3 sm:flex-row">
         {onWithoutAI && (
-          <Button variant="secondary" onClick={onWithoutAI} icon={<BookOpen size={16} aria-hidden="true" />}>{t('services.noKey.withoutAI')}</Button>
+          <Button variant="secondary" onClick={goOnWithoutAI} icon={<BookOpen size={16} aria-hidden="true" />}>{t('services.noKey.withoutAI')}</Button>
         )}
         <Button variant="secondary" onClick={setUpKey} icon={<Key size={16} aria-hidden="true" />}>{t('services.noKey.setUp')}</Button>
       </div>

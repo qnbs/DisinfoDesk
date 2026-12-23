@@ -7,8 +7,9 @@ import { Card, PageHeader, PageFrame } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppSelector } from '../store/hooks';
 import { isByRules, reportNotice } from '../utils/evidenceStrength';
+import { aiConfigFromSettings, matchingAnalysis } from '../services/aiOrchestrationService';
+import type { Language, Theory } from '../types';
 import { useMissingKey } from '../hooks/useMissingKey';
-import type { HybridExecutionMode } from '../services/hybrid/types';
 import { getStaticTheories } from '../utils/theoryCatalog';
 import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
 import { dbService } from '../services/dbService';
@@ -60,9 +61,13 @@ const withNextStep = (prev: WizardState, step: WizardStep, request: Request | nu
   step === 'ANALYSIS' && request ? { ...prev, step, analysisRequest: request } : { ...prev, step };
 
 /** How this one entry is analysed, and which key is missing for it. The setting itself stays as it is. */
-function useRequestMode(withoutAI: boolean, configured: HybridExecutionMode) {
-  const missing = useMissingKey('analyzeTheory');
-  return withoutAI ? { mode: 'heuristics-only' as const, missingKey: null } : { mode: configured, missingKey: missing };
+function useRequestMode(withoutAI: boolean, theory: Theory | null, language: Language) {
+  const settings = useAppSelector(state => state.settings.config);
+  const missing = useMissingKey('analyzeTheory', {
+    id: `${theory?.id ?? ''}_${language}`,
+    exists: async () => theory !== null && await matchingAnalysis(theory, language, aiConfigFromSettings(settings)) !== null,
+  });
+  return withoutAI ? { mode: 'heuristics-only' as const, missingKey: null } : { mode: settings.hybridExecutionMode, missingKey: missing };
 }
 
 function useStepLabels(byRules: boolean): Record<WizardStep, string> {
@@ -132,7 +137,7 @@ const useWizardLogic = (): FactCheckContextValue => {
       .slice(0, 12);
   }, [theories, searchQuery]);
 
-  const { mode, missingKey } = useRequestMode(state.withoutAI, settings.hybridExecutionMode);
+  const { mode, missingKey } = useRequestMode(state.withoutAI, selectedTheory, language);
   const queryArgs = {
     theory: selectedTheory!,
     language,
@@ -181,7 +186,7 @@ const useWizardLogic = (): FactCheckContextValue => {
   const goNext = useCallback(() => {
     if (currentStepIndex >= STEPS.length - 1) return;
     const nextStep = STEPS[currentStepIndex + 1];
-    const request = selectedTheory && !missingKey ? { key: requestKey, signal: executionSignal() } : null;
+    const request = selectedTheory && missingKey === null ? { key: requestKey, signal: executionSignal() } : null;
     setState(prev => withNextStep(prev, nextStep, request));
     playSound('click', settings.soundEnabled);
     haptic('light');
@@ -217,11 +222,11 @@ const useWizardLogic = (): FactCheckContextValue => {
   };
 
   const canGoNext = useMemo(() => {
-    if (state.step === 'INPUT') return Boolean(selectedTheory);
+    if (state.step === 'INPUT') return Boolean(selectedTheory) && missingKey !== undefined;
     if (state.step === 'ANALYSIS') return Boolean(analysis) && !analysisLoading && !analysisError;
     if (state.step === 'VERDICT') return Boolean(analysis) && !analysisLoading;
     return false;
-  }, [state.step, selectedTheory, analysis, analysisLoading, analysisError]);
+  }, [state.step, selectedTheory, missingKey, analysis, analysisLoading, analysisError]);
 
   const buildReport = useCallback((): FactCheckReport | null => {
     if (!analysis || !selectedTheory) return null;
@@ -366,7 +371,7 @@ export const FactCheckWizard: React.FC = () => {
         <ProgressBar wizard={wizard} />
 
         {wizard.step === 'INPUT' && <InputStep wizard={wizard} />}
-        {wizard.step === 'ANALYSIS' && <AnalysisStep wizard={wizard} />}
+        {wizard.step === 'ANALYSIS' && <div tabIndex={-1} data-focus-home className="outline-none"><AnalysisStep wizard={wizard} /></div>}
         {wizard.step === 'VERDICT' && <VerdictStep wizard={wizard} />}
         {wizard.step === 'EXPORT' && <ExportStep wizard={wizard} />}
 

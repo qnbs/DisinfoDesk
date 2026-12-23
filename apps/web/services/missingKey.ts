@@ -16,6 +16,3 @@ export async function missingKey(task: HybridTaskId, target: ExecutionTarget): P
   const stored = await secureApiKeyService.hasProviderKey(target.provider).catch(() => true);
   return stored ? null : target.provider;
 }
-
-/** The same cause, reported by a request. */
-export const isMissingKeyError = (message = ''): boolean => /MISSING_[A-Z]+_API_KEY/.test(message);

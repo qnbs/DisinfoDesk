@@ -28,8 +28,8 @@ export interface FactCheckContextValue {
   analysis: WizardAnalysis | undefined;
   analysisLoading: boolean;
   analysisError: unknown;
-  /** The provider that needs a key before anything can be sent, or null. */
-  missingKey: AIProvider | null;
+  /** The provider that needs a key before anything can be sent, or null. Undefined until that is known. */
+  missingKey: AIProvider | null | undefined;
   continueWithoutAI: () => void;
   steps: WizardStep[];
   currentStepIndex: number;

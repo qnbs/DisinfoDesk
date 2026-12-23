@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isMissingKeyError, missingKey } from '../../services/missingKey';
+import { missingKey } from '../../services/missingKey';
 import { secureApiKeyService } from '../../services/secureApiKeyService';
 
 const stored = (value: boolean) => vi.spyOn(secureApiKeyService, 'hasProviderKey').mockResolvedValue(value);
@@ -29,11 +29,5 @@ describe('missingKey', () => {
   it('leaves the cause to the request if the storage cannot be read', async () => {
     vi.spyOn(secureApiKeyService, 'hasProviderKey').mockRejectedValue(new Error('blocked'));
     expect(await missingKey('analyzeTheory', { provider: 'gemini' })).toBeNull();
-  });
-
-  it('recognises the errors of the services', () => {
-    expect(isMissingKeyError('MISSING_GEMINI_API_KEY: Please add')).toBe(true);
-    expect(isMissingKeyError('MISSING_XAI_API_KEY: Please add')).toBe(true);
-    expect(isMissingKeyError('PROVIDER_REFUSED')).toBe(false);
   });
 });

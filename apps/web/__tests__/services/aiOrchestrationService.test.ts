@@ -139,6 +139,12 @@ describe('aiOrchestrationService', () => {
       expect(execution?.actualEngine).toBe('deterministic-heuristic');
       expect(dbService.saveAnalysis).not.toHaveBeenCalled();
 
+      // Written before results recorded who made them.
+      const oldest = (provenance: string) => ({ id: mockTheory.id, language: 'en', data: { id: mockTheory.id, sources: [{ title: 'S', provenance }] } });
+      vi.mocked(dbService.getAnalysis).mockResolvedValue(oldest('SUGGESTED') as never);
+      await analyzeTheoryRecord(theory, 'en', config);
+      expect(dbService.saveAnalysis).not.toHaveBeenCalled();
+
       vi.mocked(dbService.getAnalysis).mockResolvedValue(storedBy('deterministic-heuristic') as never);
       await analyzeTheoryRecord(theory, 'en', config);
       expect(dbService.saveAnalysis).toHaveBeenCalledOnce();

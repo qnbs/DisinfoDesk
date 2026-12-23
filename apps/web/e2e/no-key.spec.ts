@@ -10,10 +10,11 @@ const TEXTS = {
   'de-DE': { notice: 'Kein KI-Anbieter eingerichtet', rules: 'Ohne KI fortfahren', key: 'Schlüssel einrichten', next: 'Weiter', by: 'Deterministische Katalogbewertung', entry: 'Mond', result: 'ERGEBNIS DER FESTEN REGELN', notJudged: /^Nicht beurteilt\./, model: /KI-ANALYSE|Angabe des Modells/i },
 } as const;
 
-function watchAiRequests(page: Page): string[] {
+/** Records requests of the page and of the service worker, and lets none of them out. */
+async function blockAiRequests(page: Page): Promise<string[]> {
   const sent: string[] = [];
-  // Of the context, so that requests of the service worker count too.
   page.context().on('request', (request) => { if (AI_HOSTS.test(request.url())) sent.push(request.url()); });
+  await page.context().route(AI_HOSTS, (route) => route.abort());
   return sent;
 }
 
@@ -31,7 +32,7 @@ for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 9
 
     test('the fact check goes on with rules, also offline, and keeps the setting', async ({ page, context }) => {
       test.slow();
-      const sent = watchAiRequests(page);
+      const sent = await blockAiRequests(page);
       await page.goto('./#/factcheck');
       await dismissOnboarding(page);
       await page.locator('#main-content input[type="text"]').first().fill(text.entry);
@@ -58,7 +59,7 @@ for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 9
 
     test('the entry analysis offers rules and leads to the key field', async ({ page }) => {
       test.slow();
-      const sent = watchAiRequests(page);
+      const sent = await blockAiRequests(page);
       await page.goto('./#/settings');
       await dismissOnboarding(page);
       await page.locator(`input[name="appearancePreference"][value="${appearance}"]`).check();
@@ -66,6 +67,7 @@ for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 9
       await expect(page.getByRole('heading', { name: text.notice })).toBeVisible();
       await expectAccessible(page, 'section[aria-labelledby="analysis"]');
       await page.getByRole('button', { name: text.rules }).click();
+      await expect(page.locator('section[aria-labelledby="analysis"]')).toBeFocused();
       await expect(page.getByText(text.by).first()).toBeVisible();
       await expectAccessible(page, 'section[aria-labelledby="analysis"]');
       await page.getByRole('button', { name: text.key }).click();

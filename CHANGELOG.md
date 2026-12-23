@@ -16,6 +16,10 @@ packages were checked. Entries describe what a change does for users; purely int
 - **The "reality index" of films, books and games**, its average and its chart. The percentages had no method behind them.
   Files with the old value can still be imported ([#572]).
 
+### Fixed
+
+- **Two German spelling mistakes** in the descriptions of films and games ([#572]).
+
 ## [2.3.1] - 2026-12-23
 
 Known limits:

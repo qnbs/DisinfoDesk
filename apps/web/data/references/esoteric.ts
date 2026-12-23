@@ -5,7 +5,7 @@ export const esotericReferences: CatalogReferences = {
   t3: [
     {
       kind: 'journalism',
-      claimRelation: 'refutes',
+      claimRelation: 'documents_narrative',
       claimScopeEn: 'Addresses the origin of the motifs.',
       claimScopeDe: 'Betrifft die Herkunft der Motive.',
       url: 'https://neerlandistiek.nl/2023/02/het-complot-van-bloeddorstige-reptielen-een-eeuwenoud-antisemitisch-narratief',
@@ -22,12 +22,12 @@ export const esotericReferences: CatalogReferences = {
     },
     {
       kind: 'journalism',
-      claimRelation: 'refutes',
+      claimRelation: 'documents_narrative',
       claimScopeEn: 'Addresses the content, spread, and antisemitic undertone.',
       claimScopeDe: 'Betrifft Inhalt, Verbreitung und judenfeindlichen Unterton.',
       url: 'https://www.nbcnews.com/think/opinion/qanon-s-capitol-rioters-nashville-bomber-s-lizard-people-theory-ncna1253819',
-      titleEn: 'QAnon’s Capitol rioters and Nashville bomber’s lizard people theory',
-      titleDe: 'QAnon’s Capitol rioters and Nashville bomber’s lizard people theory',
+      titleEn: 'Like QAnon’s Capitol rioters, the Nashville bomber’s lizard people theory is deadly serious',
+      titleDe: 'Like QAnon’s Capitol rioters, the Nashville bomber’s lizard people theory is deadly serious',
       publisher: 'NBC News Think',
       publishedYear: 2021,
       authors: 'Lynn Stuart Parramore',
@@ -630,7 +630,7 @@ export const esotericReferences: CatalogReferences = {
   t78: [
     {
       kind: 'journalism',
-      claimRelation: 'refutes',
+      claimRelation: 'contextualizes',
       claimScopeEn: 'Addresses origin and psychological explanations.',
       claimScopeDe: 'Betrifft Herkunft und psychologische Erklärungen.',
       url: 'https://theconversation.com/starseeds-psychologists-on-why-some-people-think-theyre-aliens-living-on-earth-197291',

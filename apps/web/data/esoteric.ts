@@ -125,7 +125,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't78',
     title: 'Starseeds',
-    shortDescription: 'Glaube, manche Menschen seien Seelen von anderen Planeten oder aus anderen Dimensionen und sollten die Erde heilen. Er geht auf den Autor Brad Steiger zurück, der ihn 1976 beschrieb. Als Kennzeichen gelten etwa die Suche nach Sinn und das Gefühl, nicht dazuzugehören. So unbestimmte Beschreibungen passen auf sehr viele Menschen; die Psychologie nennt das Forer-Effekt. Das Gefühl selbst ist echt, belegt aber keine Herkunft aus dem All.',
+    shortDescription: 'Glaube, manche Menschen seien Seelen von anderen Planeten oder aus anderen Dimensionen und sollten die Erde heilen. Er geht auf den Autor Brad Steiger zurück, der ihn 1976 beschrieb. Als Kennzeichen gelten etwa die Suche nach Sinn und das Gefühl, nicht dazuzugehören. So unbestimmte Beschreibungen passen auf sehr viele Menschen. Wer sie trotzdem für besonders treffend auf sich selbst hält, erlebt den Forer-Effekt, wie ihn die Psychologie nennt. Das Gefühl selbst ist echt, belegt aber keine Herkunft aus dem All.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 85,
@@ -305,7 +305,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't78',
     title: 'Starseeds',
-    shortDescription: 'Belief that some people are souls from other planets or dimensions who are meant to heal Earth. It goes back to the author Brad Steiger, who described it in 1976. Signs are said to include a search for meaning and a feeling of not belonging. Such vague descriptions fit a great many people; psychologists call this the Forer effect. The feeling itself is real, but it is not evidence of an origin in space.',
+    shortDescription: 'Belief that some people are souls from other planets or dimensions who are meant to heal Earth. It goes back to the author Brad Steiger, who described it in 1976. Signs are said to include a search for meaning and a feeling of not belonging. Such vague descriptions fit a great many people. Accepting them as especially true of oneself is what psychologists call the Forer effect. The feeling itself is real, but it is not evidence of an origin in space.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 85,

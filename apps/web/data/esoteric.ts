@@ -142,7 +142,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 65,
     originYear: '1950er',
-    tags: ['Wasser', 'Gehirn', 'Spiritualität', 'Gift', 'Zirbeldrüse', 'Drittes Auge', 'John Birch Society', 'Kalzifizierung'],
+    tags: ['Wasser', 'Gehirn', 'Spiritualität', 'Gift', 'Zirbeldrüse', 'Drittes Auge', 'Kalzifizierung'],
     relatedIds: ['t2', 't6']
   },
   {
@@ -322,7 +322,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 65,
     originYear: '1950s',
-    tags: ['Water', 'Brain', 'Spirituality', 'Poison', 'Pineal Gland', 'Third Eye', 'John Birch Society', 'Calcification'],
+    tags: ['Water', 'Brain', 'Spirituality', 'Poison', 'Pineal Gland', 'Third Eye', 'Calcification'],
     relatedIds: ['t2', 't6']
   },
   {

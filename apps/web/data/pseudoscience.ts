@@ -77,7 +77,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 68,
     originYear: '1990er',
-    tags: ['Wetter', 'Militär', 'Erdbeben', 'Frequenz', 'Ionosphäre', 'ELF', 'Tesla', 'Nick Begich', 'Geo-Engineering'],
+    tags: ['Wetter', 'Militär', 'Erdbeben', 'Frequenz', 'Ionosphäre', 'ELF', 'Tesla', 'Geo-Engineering'],
     relatedIds: ['t2', 't6', 't14', 't22', 't47']
   },
   {
@@ -100,7 +100,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.LOW,
     popularity: 95,
     originYear: '360 v. Chr.',
-    tags: ['Archäologie', 'Platon', 'Zivilisation', 'Meer', 'Santorini', 'Bimini Road', 'Helena Blavatsky', 'Ignatius Donnelly', 'Edgar Cayce'],
+    tags: ['Archäologie', 'Platon', 'Zivilisation', 'Meer', 'Santorini'],
     relatedIds: ['t11', 't19', 't21', 't10', 't52', 't56', 't39', 't69']
   },
   {
@@ -144,7 +144,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 69,
     originYear: '1988 (Benveniste)',
-    tags: ['Chemie', 'Gesundheit', 'Homöopathie', 'Wasser', 'Jacques Benveniste', 'Avogadro', 'James Randi', 'Masaru Emoto'],
+    tags: ['Chemie', 'Gesundheit', 'Homöopathie', 'Wasser', 'Jacques Benveniste', 'Avogadro', 'James Randi'],
     relatedIds: ['t29', 't69']
   }
 ];
@@ -225,7 +225,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 68,
     originYear: '1990s',
-    tags: ['Weather', 'Military', 'Earthquake', 'Frequency', 'Ionosphere', 'ELF', 'Tesla', 'Nick Begich', 'Geo-Engineering'],
+    tags: ['Weather', 'Military', 'Earthquake', 'Frequency', 'Ionosphere', 'ELF', 'Tesla', 'Geo-Engineering'],
     relatedIds: ['t2', 't6', 't14', 't22', 't47']
   },
   {
@@ -248,7 +248,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.LOW,
     popularity: 95,
     originYear: '360 BC',
-    tags: ['Archaeology', 'Plato', 'Civilization', 'Ocean', 'Santorini', 'Bimini Road', 'Helena Blavatsky', 'Ignatius Donnelly', 'Edgar Cayce'],
+    tags: ['Archaeology', 'Plato', 'Civilization', 'Ocean', 'Santorini'],
     relatedIds: ['t11', 't19', 't21', 't10', 't52', 't56', 't39', 't69']
   },
   {
@@ -292,7 +292,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 69,
     originYear: '1988 (Benveniste)',
-    tags: ['Chemistry', 'Health', 'Homeopathy', 'Water', 'Jacques Benveniste', 'Avogadro', 'James Randi', 'Masaru Emoto'],
+    tags: ['Chemistry', 'Health', 'Homeopathy', 'Water', 'Jacques Benveniste', 'Avogadro', 'James Randi'],
     relatedIds: ['t29', 't69']
   }
 ];

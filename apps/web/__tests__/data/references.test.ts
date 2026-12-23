@@ -1,6 +1,7 @@
 /** Every source of the catalog was read and says what its note claims, in both languages (#368). */
 import { describe, expect, it } from 'vitest';
-import { CATALOG_REFERENCES } from '@/data/references';
+import { CATALOG_REFERENCES, sourcesOf } from '@/data/references';
+import { SOURCED_ENTRY_IDS } from '@/data/sourcedEntries';
 import { TheorySourceSchema } from '@/services/aiValidationSchemas';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
@@ -12,9 +13,15 @@ describe('catalog references', () => {
     for (const id of Object.keys(CATALOG_REFERENCES)) {
       for (const language of ['de', 'en'] as const) {
         const entry = getStaticTheories(language).find((theory) => theory.id === id);
-        expect(entry?.references, `${id} (${language})`).toEqual(CATALOG_REFERENCES[id]);
+        expect(entry && sourcesOf(entry), `${id} (${language})`).toEqual(CATALOG_REFERENCES[id]);
+        // The texts must not be part of the data that every start loads.
+        expect(entry?.references, `${id} (${language})`).toBeUndefined();
       }
     }
+  });
+
+  it('are counted at the start without loading them', () => {
+    expect([...SOURCED_ENTRY_IDS].sort()).toEqual(Object.keys(CATALOG_REFERENCES).sort());
   });
 
   it.each(entries.map(([id, source]) => [`${id}: ${source.titleEn.slice(0, 40)}`, source] as const))('%s is complete and was read', (_, source) => {

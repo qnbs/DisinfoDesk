@@ -51,6 +51,7 @@ Known limits:
 
 ### Changed
 
+- The app loads less at the start: the texts of the sources load with the page that shows them ([#551]).
 - **License:** DisinfoDesk is now under Apache-2.0. Version 2.1.0 and earlier remain under the MIT license. The
   privacy notice mentions this and asks for your consent again ([#496]).
 - English is the default and fallback language. Your own choice comes first, then the language of the browser or
@@ -585,3 +586,4 @@ commits is open ([#293]).
 [#547]: https://github.com/qnbs/DisinfoDesk/pull/547
 [#548]: https://github.com/qnbs/DisinfoDesk/pull/548
 [#549]: https://github.com/qnbs/DisinfoDesk/pull/549
+[#551]: https://github.com/qnbs/DisinfoDesk/pull/551

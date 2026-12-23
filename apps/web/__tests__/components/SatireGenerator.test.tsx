@@ -94,13 +94,32 @@ describe('Generator', () => {
     expect(screen.getByText(en.ui.providerOrigin)).toBeInTheDocument();
   });
 
+  it.each(['Provider API error 500: internal details', 'PERMISSION_DENIED: internal details', 'PROVIDER_ERROR: internal details'])('does not show what a provider wrote: %s', async (message) => {
+    generate.mockRejectedValueOnce(new Error(message));
+    await show();
+    fireEvent.click(fabricate());
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(en.ui.failed);
+    expect(alert).not.toHaveTextContent('internal details');
+  });
+
+  it('explains a used-up quota in words', async () => {
+    generate.mockRejectedValueOnce(new Error('PROVIDER_QUOTA: 429'));
+    await show();
+    fireEvent.click(fabricate());
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('quota of your API key');
+    expect(alert).not.toHaveTextContent('PROVIDER_QUOTA');
+  });
+
   it('shows a failure with its reason and a way to try again', async () => {
     generate.mockRejectedValueOnce(new Error('MISSING_GEMINI_API_KEY'));
     await show();
     fireEvent.click(fabricate());
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(en.ui.failed);
-    expect(alert).toHaveTextContent('MISSING_GEMINI_API_KEY');
+    expect(alert).toHaveTextContent('No Gemini API key is stored.');
+    expect(alert).not.toHaveTextContent('MISSING_GEMINI_API_KEY');
     generate.mockResolvedValueOnce({ title: 'Second Try', content: 'Body' });
     fireEvent.click(screen.getByRole('button', { name: en.ui.retry }));
     expect(await screen.findByText(en.ui.fabricationComplete)).toBeInTheDocument();

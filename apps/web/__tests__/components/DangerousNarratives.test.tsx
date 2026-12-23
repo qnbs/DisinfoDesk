@@ -10,7 +10,7 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import de from '@/locales/de/dangerPage.json';
 import en from '@/locales/en/dangerPage.json';
 import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
-import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
+import theoriesReducer, { syncStaticData, updateTheory } from '@/store/slices/theoriesSlice';
 import uiReducer from '@/store/slices/uiSlice';
 import { DangerLevel, DangerLevelEn } from '@/types';
 import { countLinkedTheories, getStaticTheories, resolveLinkedTheories } from '@/utils/theoryCatalog';
@@ -138,11 +138,13 @@ describe('language switching on consequential narratives', () => {
 });
 
 describe('linked catalog entries contract', () => {
-  it('excludes self-links like QAnon (t7) and matches resolved navigable entries', async () => {
+  it('excludes self-links and matches resolved navigable entries', async () => {
     await show('en');
-    const catalog = getStaticTheories('en');
-    const qanon = catalog.find(({ id }) => id === 't7')!;
-    expect(qanon.relatedIds).toContain('t7');
+    // The catalog itself has no self-links any more, so an edited entry stands in.
+    const stored = getStaticTheories('en').find(({ id }) => id === 't7')!;
+    const qanon = { ...stored, relatedIds: [...stored.relatedIds!, 't7'] };
+    const catalog = getStaticTheories('en').map((entry) => (entry.id === 't7' ? qanon : entry));
+    act(() => { store.dispatch(updateTheory({ lang: 'en', theory: qanon })); });
 
     const navigable = resolveLinkedTheories(qanon, catalog);
     expect(navigable.some(({ id }) => id === 't7')).toBe(false);
@@ -151,6 +153,10 @@ describe('linked catalog entries contract', () => {
     const card = screen.getByRole('link', { name: qanon.title }).closest('li')!;
     expect(card).toHaveTextContent(en.related_other.replace('{{count}}', String(navigable.length)));
     expect(card).not.toHaveTextContent(en.related_other.replace('{{count}}', String(qanon.relatedIds!.length)));
+  });
+
+  it.each(['de', 'en'] as const)('has no entry in the catalog that links to itself (%s)', (language) => {
+    expect(getStaticTheories(language).filter(({ id, relatedIds }) => relatedIds?.includes(id)).map(({ id }) => id)).toEqual([]);
   });
 
   it('deduplicates repeated IDs and ignores unresolved or non-theory references', () => {

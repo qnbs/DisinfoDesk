@@ -25,6 +25,7 @@ import {
 } from '../store/slices/satireSlice';
 import { dbService } from '../services/dbService';
 import { PROVIDER_NAMES } from '../config/providerNames';
+import { safeErrorText } from '../utils/providerErrors';
 import { useToast } from '../contexts/ToastContext';
 import { ArtifactStage } from './generator/ArtifactStage';
 import { ArtifactDocument } from './generator/ArtifactRenderers';
@@ -494,7 +495,7 @@ const ResultViewer: React.FC = () => {
 };
 
 const FabricationErrorAlert: React.FC = () => {
-  const { error, isFabricating, canGenerate, t, handleGenerate } = useSatire();
+  const { error, isFabricating, canGenerate, t, language, handleGenerate } = useSatire();
   const still = useReducedMotion();
   const alertRef = useRef<HTMLDivElement>(null);
 
@@ -505,12 +506,13 @@ const FabricationErrorAlert: React.FC = () => {
 
   if (!error || isFabricating) return null;
 
+  const reason = safeErrorText(error, language);
   return (
-    <div ref={alertRef} role="alert" className="mb-6 rounded-2xl border border-red-800/60 bg-red-950/40 p-5">
+    <div ref={alertRef} role="alert" className="mb-6 rounded-2xl border border-red-500/50 bg-red-500/10 p-5">
       <p className="flex items-center gap-2 font-display font-bold tracking-wider text-red-300 uppercase">
         <TriangleAlert size={18} aria-hidden="true" /> {t('satire.ui.failed')}
       </p>
-      <p className="mt-2 break-words font-mono text-xs text-slate-300">{error}</p>
+      {reason && <p className="mt-2 break-words font-mono text-xs text-[var(--dd-color-ink)]">{reason}</p>}
       <Button variant="secondary" size="sm" className="mt-4" disabled={!canGenerate} onClick={handleGenerate} icon={<RefreshCw size={14} aria-hidden="true" />}>
         {t('satire.ui.retry')}
       </Button>

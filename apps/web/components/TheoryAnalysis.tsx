@@ -16,6 +16,7 @@ import { useTheoryAnalysis } from './useTheoryAnalysis';
 import { NoKeyNotice } from './ui/NoKeyNotice';
 import { isByRules } from '../utils/evidenceStrength';
 
+import { planForTask } from '../services/hybrid/executionAccess';
 import { resolveExecutionPlan } from '../services/hybrid/executionPlan';
 import type { HybridExecutionMode } from '../services/hybrid/types';
 
@@ -120,6 +121,8 @@ const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ a
   const { t } = useTranslation();
   const { settings } = useSettings();
   const isBusy = isRunning || missingKey === undefined;
+  const searches = settings.aiProvider === 'gemini'
+    && planForTask('analyzeTheory', { provider: 'gemini', hybridExecutionMode: mode }).primary === 'provider';
   if (missingKey && !isRunning) return <NoKeyNotice provider={missingKey} onWithoutAI={createWithoutAI} />;
   return (
     <>
@@ -128,6 +131,7 @@ const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ a
         hybridExecutionMode={mode}
         ollamaEndpoint={settings.ollamaEndpoint}
       />
+      {searches && <p className="text-sm text-slate-400">{t('detail.analysis.searchNote')}</p>}
       {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
       <Button variant={result ? 'secondary' : 'primary'} onClick={isBusy ? undefined : create} aria-disabled={isBusy} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
         {t(actionLabel(isRunning, result !== null))}

@@ -92,7 +92,7 @@ export const PageHeader: React.FC<PageHeaderProps> = React.memo(({ title, subtit
         <div className="flex min-w-0 items-center gap-4">
           <TechIconBox icon={Icon} className="hidden h-12 w-12 sm:flex" />
           <div className="min-w-0">
-            <p aria-hidden="true" className="mb-1 flex items-center gap-1 truncate font-mono text-[10px] tracking-[0.2em] text-accent-cyan/80">
+            <p aria-hidden="true" className="mb-1 flex items-center gap-1 truncate font-mono text-[10px] tracking-[0.2em] text-accent-cyan">
               <ScrambleText text={address} step={2} intervalMs={18} />
               <span className="animate-pulse">▍</span>
             </p>

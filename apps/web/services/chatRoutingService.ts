@@ -227,9 +227,6 @@ export async function* streamRoutedChat(
 
 /** The first match counts; an entry with a provider applies to that provider only. */
 const ROUTING_ERRORS: [RegExp, string, AIProvider?][] = [
-  [/MISSING_GEMINI_API_KEY/, 'services.routing.missingGeminiKey'],
-  [/MISSING_XAI|MISSING_ANTHROPIC/, 'services.routing.missingProviderKey'],
-  [/CHROME_AI_UNSUPPORTED|MODEL_UNAVAILABLE/, 'services.routing.chromeUnavailable'],
   [/fetch|Network/, 'services.routing.ollamaUnreachable', 'ollama'],
 ];
 

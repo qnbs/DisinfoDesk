@@ -15,6 +15,10 @@ vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { ge
 vi.mock('../../services/dbService', () => ({
   dbService: new Proxy({}, { get: (_, name) => (String(name).startsWith('save') ? saved : vi.fn().mockResolvedValue(null)) }),
 }));
+// The hourly limit of the app would end this file early; it has its own tests.
+vi.mock('../../services/aiCostService', async (original) => ({
+  ...(await original<typeof import('../../services/aiCostService')>()), checkRateLimit: vi.fn(),
+}));
 const saved = vi.hoisted(() => vi.fn());
 
 import {
@@ -122,6 +126,12 @@ describe('requests to Gemini', () => {
 
 });
 
+async function refusedChat(error: Error): Promise<void> {
+  resetChatSession();
+  createChat.mockReturnValue({ sendMessageStream: () => Promise.reject(error) });
+  for await (const _ of streamChatWithSkeptic([], 'hello', 'en')) void _;
+}
+
 describe('a model that does not exist', () => {
   const missing = Object.assign(new Error('not found'), { status: 404 });
 
@@ -130,12 +140,42 @@ describe('a model that does not exist', () => {
     await expect(calls[name]()).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
   });
 
-  it('chat names the cause', async () => {
-    resetChatSession();
-    createChat.mockReturnValue({ sendMessageStream: () => Promise.reject(missing) });
-    await expect(async () => {
-      for await (const _ of streamChatWithSkeptic([], 'hello', 'en')) void _;
-    }).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
+  it('chat names the cause', () => expect(refusedChat(missing)).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND'));
+});
+
+describe('a request that the key does not cover', () => {
+  const refused = (status: number, message = 'refused') => Object.assign(new Error(message), { status });
+
+  it.each([
+    [429, 'RESOURCE_EXHAUSTED', 'PROVIDER_QUOTA'],
+    [403, 'PERMISSION_DENIED', 'PROVIDER_KEY_REJECTED'],
+    [400, 'API key not valid. Please pass a valid API key.', 'PROVIDER_KEY_REJECTED'],
+  ])('names the cause of %i %s in every function', async (status, message, cause) => {
+    generateContent.mockRejectedValue(refused(status, message));
+    for (const call of Object.values(calls)) await expect(call()).rejects.toThrow(cause);
+    await expect(refusedChat(refused(status, message))).rejects.toThrow(cause);
+  });
+
+  it.each([[429, 'RESOURCE_EXHAUSTED'], [400, 'Search Grounding is not supported.']])('analyzes without a search after %i %s, and says so', async (status, message) => {
+    generateContent.mockRejectedValueOnce(refused(status, message)).mockResolvedValueOnce(reply({ fullDescription: 'Text' }));
+    await expect(analyzeTheoryWithGemini(theory, 'en')).resolves.toMatchObject({ origin: { retrieved: false }, sources: [] });
+    const [first, second] = generateContent.mock.calls.map(([request]) => request);
+    expect(first.config.tools).toEqual([{ googleSearch: {} }]);
+    expect(second.config).not.toHaveProperty('tools');
+    expect(first.contents).toContain('Use the search');
+    expect(second.contents).toContain('You cannot look anything up');
+  });
+
+  it('does not ask a second time after another error', async () => {
+    generateContent.mockRejectedValue(refused(500));
+    await expect(analyzeTheoryWithGemini(theory, 'en')).rejects.toThrow('refused');
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the whole description of every catalog entry', async () => {
+    const longest = getStaticTheories('de').toSorted((a, b) => b.shortDescription.length - a.shortDescription.length)[0];
+    await analyzeTheoryWithGemini(longest, 'de');
+    expect(generateContent.mock.calls[0][0].contents).toContain(longest.shortDescription.slice(-40));
   });
 });
 

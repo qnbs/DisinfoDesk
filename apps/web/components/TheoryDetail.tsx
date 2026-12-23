@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from 'react';
 import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { sourcesOf } from '../data/references';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
@@ -47,14 +48,15 @@ const BackLink: React.FC<{ onBack: () => void; labelKey: TheoryBackLabelKey }> =
 };
 
 /** What the collection itself says, with what it lacks. Own entries have other authors and other limits. */
-const Summary: React.FC<{ theory: Theory }> = ({ theory: { shortDescription, tags, isUserCreated, references } }) => {
+const Summary: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
+  const { shortDescription, tags, isUserCreated } = theory;
   return (
     <section className="space-y-4">
       <p className="max-w-prose text-lg leading-relaxed text-slate-100">{shortDescription}</p>
       {tags.length > 0 && <p className="text-sm text-slate-400">{tags.join(' · ')}</p>}
       <p role="note" className="max-w-prose border-l-2 border-slate-600 pl-3 text-sm leading-relaxed text-slate-400">
-        {t(isUserCreated ? 'detail.ownEntry' : references?.length ? 'detail.limitsWithSources' : 'detail.limits')}
+        {t(isUserCreated ? 'detail.ownEntry' : sourcesOf(theory).length ? 'detail.limitsWithSources' : 'detail.limits')}
       </p>
     </section>
   );
@@ -106,6 +108,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
     onBack,
   });
 
+  const references = sourcesOf(theory);
   const facts = [theory.category, theory.dangerLevel, theory.originYear && t('detail.since', { year: theory.originYear })];
 
   return (
@@ -125,8 +128,8 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <Summary theory={theory} />
-          <EvidenceRubricPanel references={theory.references} />
-          {theory.references && theory.references.length > 0 && <TheoryReferences references={theory.references} language={language} />}
+          <EvidenceRubricPanel references={references} />
+          {references.length > 0 && <TheoryReferences references={references} language={language} />}
           <TheoryAnalysis theory={theory} />
           <ResearchLandscapePanel language={language} />
         </div>

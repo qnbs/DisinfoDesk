@@ -70,3 +70,11 @@ describe('Theory Lab without a key', () => {
     expect(screen.getByText('Google Gemini')).toBeInTheDocument();
   });
 });
+
+describe('Theory Lab headings', () => {
+  it('has one main heading; the preview title is below it', async () => {
+    await open('gemini', true);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 2, name: 'UNTITLED PROJECT' })).toBeInTheDocument();
+  });
+});

@@ -1,5 +1,5 @@
 import type { Author, Language, MediaItem, Theory } from '../../types';
-import { CATALOG_REFERENCES } from '../../data/references';
+import { sourcesOf } from '../../data/references';
 import { pickLocalized } from '../../utils/localizedContent';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
 
@@ -462,7 +462,7 @@ function theoryToDocuments(params: { theory: Theory; language: Language }): Retr
     },
   ];
 
-  const refs = theory.references ?? CATALOG_REFERENCES[theory.id] ?? [];
+  const refs = sourcesOf(theory);
   refs.forEach((ref, idx) => {
     docs.push({
       id: `ref:${theory.id}:${idx}`,

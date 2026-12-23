@@ -18,8 +18,8 @@ Known limits:
 - The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
   new version by hand.
 - The way back to an older version is not tested. Export your data before you upgrade ([#214]).
-- Most entries have no sources yet, among them nine of the twelve that are rated as dangerous. The rating has no
-  documented method, and no specialist has reviewed the content ([#368], [#146]).
+- Most entries have no sources yet. The danger rating has no documented method, and no specialist has reviewed the
+  content ([#368], [#146]).
 - Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
 
 ### Added
@@ -41,14 +41,19 @@ Known limits:
 - **Archive:** a rubric of evidence and uncertainty, a list of 33 research portals that is only contacted when you
   follow a link, and read sources for Chemtrails, the Younger Dryas impact and the JFK assassination, including works
   that contradict each other ([#508]).
-- **Sources for three health claims:** the pandemic as a plan, med beds and adrenochrome now cite studies, official
-  reports and fact checks, each with its limits. Their descriptions were corrected where the sources contradict them:
-  the patent often cited is about a cryptocurrency, not a vaccine ([#545]).
+- **Sources for all twelve claims rated as dangerous:** the pandemic as a plan, med beds, adrenochrome, the "Great
+  Replacement," QAnon, the New World Order, the Great Reset, the 2030 Agenda, 15-minute cities, 9/11 as an inside job,
+  the Vril Society and Earth as a prison planet now cite studies, official reports and other references, each with its
+  limits. Their descriptions were corrected where the sources
+  contradict them: the patent cited for the pandemic is about a cryptocurrency, not a vaccine. Genuine criticism, for
+  example of the Great Reset, is kept apart from the narrative ([#545], [#546], [#547],
+  [#549]).
 - **Generator:** twelve invented research premises, eight instead of four narrative archetypes, eight ready-made
   examples that work offline, and a shelf to reopen saved pieces. Earlier pieces stay readable ([#484], [#507]).
 
 ### Changed
 
+- The app loads less at the start: the texts of the sources load with the page that shows them ([#551]).
 - **License:** DisinfoDesk is now under Apache-2.0. Version 2.1.0 and earlier remain under the MIT license. The
   privacy notice mentions this and asks for your consent again ([#496]).
 - English is the default and fallback language. Your own choice comes first, then the language of the browser or
@@ -74,12 +79,20 @@ Known limits:
 - Errors and other messages of the app no longer look like AI answers in the chat, and are not saved, exported or sent
   to a provider. Questions show their time, and bold text shows no asterisks ([#541]).
 - On phones, the bottom navigation no longer covers the input of the chat ([#541]).
+- **Gemini with a free key:** Google's price list names no web search and no pictures for the free quota. If Google
+  refuses the search, the analysis is now made without it and says so. A used-up quota, a rejected key and the hourly
+  limit of the app are explained in words in the analysis, the chat, the generator, the pictures and the voice mode
+  ([#550]).
+- A failed analysis of a film, book or game shows a message; before, nothing happened ([#550]).
+- Long messages stay on the screen long enough to read them ([#550]).
 - The guides for API keys no longer promise free quotas that the providers do not confirm ([#537]).
 - A damaged offline copy of the app repairs itself, and a failed start shows a way to reload instead of an empty page.
   Your local data stays untouched ([#517], [#518]).
 - After an upgrade, the release notes wait until you accept the current privacy notice ([#528]).
 - Pages work better with keyboard and screen reader, buttons are large enough for touch, and long German words and
   filter buttons no longer overflow on narrow screens ([#468], [#492], [#493]).
+- Small text in the help, the settings and the page headers is easier to read in the light appearance, and the Theory
+  Lab has one main heading for screen readers ([#548]).
 - The boot console moves the page less while it loads, and pauses if a check fails ([#476]).
 
 ### Security
@@ -577,3 +590,9 @@ commits is open ([#293]).
 [#541]: https://github.com/qnbs/DisinfoDesk/pull/541
 [#542]: https://github.com/qnbs/DisinfoDesk/pull/542
 [#545]: https://github.com/qnbs/DisinfoDesk/pull/545
+[#546]: https://github.com/qnbs/DisinfoDesk/pull/546
+[#547]: https://github.com/qnbs/DisinfoDesk/pull/547
+[#548]: https://github.com/qnbs/DisinfoDesk/pull/548
+[#549]: https://github.com/qnbs/DisinfoDesk/pull/549
+[#550]: https://github.com/qnbs/DisinfoDesk/pull/550
+[#551]: https://github.com/qnbs/DisinfoDesk/pull/551

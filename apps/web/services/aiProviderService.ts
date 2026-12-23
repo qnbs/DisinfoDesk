@@ -10,7 +10,7 @@ import { AIProvider } from '../types';
 import { resolveModel } from '../config/aiModels';
 import {
   anthropicBody, anthropicText, openAIBody, openAIText,
-  type ProviderChatMessage, type ProviderConfig,
+  type ProviderChatMessage, type ProviderConfig, providerCause,
 } from './providerMessages';
 import { availableModels, type AvailableModel } from './modelLists';
 import { secureApiKeyService } from './secureApiKeyService';
@@ -93,6 +93,13 @@ async function targetOf(provider: HttpProvider, { ollamaEndpoint }: CallConfig):
   }
 }
 
+/** Without a key (Ollama), only a missing model is a cause to name; its status 403 is about the address of the app. */
+async function responseError(resp: Response, hasKey: boolean): Promise<Error> {
+  const detail = (await resp.text().catch(() => '')).substring(0, 200);
+  const cause = hasKey || resp.status === 404 ? providerCause(resp.status, detail) : undefined;
+  return new Error([cause, `Provider API error ${resp.status}`, detail].filter(Boolean).join(': '));
+}
+
 async function postJson({ url, headers }: Target, body: unknown, callerSignal?: AbortSignal, localEndpoint = false) {
   callerSignal?.throwIfAborted();
   const { signal, cleanup } = createRequestAbort(TIMEOUT_MS, callerSignal);
@@ -105,8 +112,7 @@ async function postJson({ url, headers }: Target, body: unknown, callerSignal?: 
       signal,
     });
     if (resp.ok) return await resp.json();
-    const detail = (await resp.text().catch(() => '')).substring(0, 200);
-    throw new Error(resp.status === 404 ? `PROVIDER_MODEL_NOT_FOUND: ${detail}` : `Provider API error ${resp.status}: ${detail}`);
+    throw await responseError(resp, Object.keys(headers).length > 0);
   } finally {
     cleanup();
   }

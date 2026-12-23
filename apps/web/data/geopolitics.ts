@@ -5,29 +5,29 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't5',
     title: 'New World Order (NWO)',
-    shortDescription: 'Ur-Narrativ globalistischer Verschwörung: Eine schattenhafte Elite orchestriere supranationale Institutionen (UN, WEF, EU) zur Errichtung einer totalitären Weltregierung. Flexible Großerzählung, die als ideologisches Gerüst für zahlreiche Subtheorien dient.',
+    shortDescription: 'Behauptung, eine geheime Elite steuere Einrichtungen wie die Vereinten Nationen, um eine totalitäre Weltregierung zu errichten. In ihrer heutigen Form entstand sie Mitte des 20. Jahrhunderts in den USA; Vorstellungen von einer Schattenmacht sind älter. George H. W. Bush gebrauchte die Worte 1990 in einer öffentlichen Rede für die Zusammenarbeit von Staaten unter der Herrschaft des Rechts. Viele Fassungen sind antisemitisch und berufen sich auf die „Protokolle der Weisen von Zion“, eine Fälschung.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.HIGH,
     popularity: 87,
-    originYear: '1990er',
+    originYear: '1950er',
     tags: ['Elite', 'Globalisierung', 'Kontrolle', 'Eine-Welt-Regierung', 'George H.W. Bush', 'UN', 'Bilderberg', 'Supranationalismus'],
     relatedIds: ['t7', 't3', 't9', 't14', 't18', 't20', 't25', 't35', 't43', 't64', 't74', 't75']
   },
   {
     id: 't7',
     title: 'QAnon',
-    shortDescription: 'Dezentrale Verschwörungsbewegung um einen mysteriösen "Q"-Informanten, die einen globalen Kampf gegen eine satanistische Elite konstruiert. Kulminierte in realer Gewalt (Capitol Riots 2021) und transnationaler Radikalisierung mit anhaltender Demokratiegefährdung.',
+    shortDescription: 'Bewegung um anonyme, mit „Q“ gezeichnete Beiträge, die ab Oktober 2017 auf 4chan erschienen und einen geheimen Kampf Donald Trumps gegen eine satanistische Elite behaupteten, die Kinder missbrauche. Der erste Beitrag kündigte eine Verhaftung Hillary Clintons an, die ausblieb. Die Erzählung ging aus Pizzagate hervor und greift Motive der Ritualmordlegende auf. Mehrere Straftaten werden Anhängern zugeordnet, und Anhänger beteiligten sich am Sturm auf das US-Kapitol am 6. Januar 2021.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 72,
     originYear: '2017',
     tags: ['Deep State', 'USA', 'Internetkultur', 'Radikalisierung', 'Capitol Riot', 'Chan-Boards', 'Trumpismus', 'Great Awakening'],
-    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't7', 't20', 't75']
+    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't20', 't75']
   },
   {
     id: 't9',
     title: 'Großer Austausch',
-    shortDescription: 'White-Supremacist-Narrativ einer vermeintlich orchestrierten "Bevölkerungsersetzung" durch Migration. Ideologische Grundlage zahlreicher Terroranschläge (Christchurch, El Paso, Halle) und zentrales Element rechtsextremer Mobilisierung weltweit.',
+    shortDescription: 'Behauptung, Regierungen oder verborgene Eliten ersetzten die weiße oder einheimische Bevölkerung Europas und Nordamerikas planmäßig durch Zuwanderung. Sie richtet sich gegen Migranten, Muslime und Juden, die häufig als Lenker dargestellt werden. Den Begriff prägte Renaud Camus 2010, der Gedanke ist mehr als hundert Jahre alt. Die Attentäter von Christchurch und El Paso (2019) und Buffalo (2022) handelten aus dieser oder einer verwandten Vorstellung heraus. Zuwanderung und Bevölkerungswandel sind belegt und politisch umstritten; einen Plan dahinter belegt keine der hier gelesenen Quellen.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 63,
@@ -49,7 +49,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't18',
     title: '9/11 Inside Job',
-    shortDescription: 'Archetyp der False-Flag-Operation: Behauptet kontrollierte Sprengung statt Flugzeugeinschläge, inszeniert für Kriegslegitimation ("Operation Northwoods"). Obwohl durch Physik-Expertisen widerlegt, bleibt es kulturprägender Einstieg in Verschwörungsdenken ("Jet fuel can\'t melt steel beams").',
+    shortDescription: 'Behauptung, die US-Regierung habe die Anschläge vom 11. September 2001 selbst verübt oder das World Trade Center gesprengt. Die Untersuchungskommission kam zu dem Ergebnis, dass 19 Männer im Auftrag von al-Qaida vier Flugzeuge entführten. Nach Untersuchungen der Behörde NIST brachten Einschläge und Brände die Türme zum Einsturz, Brände das Gebäude 7; für eine Sprengung fand sie keine Belege. Schwere Versäumnisse der Behörden sind dokumentiert. „Operation Northwoods“ war ein Vorschlag des Militärs von 1962 gegen Kuba, kein Beleg für 2001.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.HIGH,
     popularity: 81,
@@ -60,7 +60,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't20',
     title: 'The Great Reset',
-    shortDescription: 'Verzerrung einer WEF-Initiative zur nachhaltigen Wirtschaftsreform: wird als dystopischer Plan zur Abschaffung von Privateigentum ("You will own nothing") und totaler Überwachung fehlinterpretiert. Zentraler Bezugspunkt anti-globalistischer Mobilisierung seit COVID-19.',
+    shortDescription: 'Behauptung, das Weltwirtschaftsforum wolle unter dem Namen „Great Reset“ Privateigentum abschaffen und die Bevölkerung überwachen. Die Initiative gibt es: Das Forum stellte sie 2020 vor, mit allgemeinen Vorschlägen für eine gerechtere und nachhaltigere Wirtschaft nach der Pandemie. Fachleute kritisieren sie als vage und wenig schlüssig. Der Satz „You’ll own nothing, and you’ll be happy“ stammt aus einem Werbevideo des Forums zu einem Szenario von 2016, nicht aus diesem Programm. Für einen geheimen Plan nennen die Quellen keinen Beleg.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 93,
@@ -126,7 +126,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't64',
     title: 'Agenda 2030',
-    shortDescription: 'UN-Nachhaltigkeitsziele (SDGs) werden als euphemistischer Blueprint für technokratische Kontrolle und Eigentumsenteignung umgedeutet. Verbindet anti-grüne Ressentiments mit Souveränitätsängsten. Fungiert als globalsüdliche Variante der WEF-Skepsis.',
+    shortDescription: 'Behauptung, die Nachhaltigkeitsziele der Vereinten Nationen seien ein Plan für Enteignung, Zwang und eine Weltregierung. Die Agenda 2030 ist ein öffentlicher Beschluss der Generalversammlung von 2015 mit 17 Zielen. Sie ist rechtlich nicht bindend, überlässt die Umsetzung den Staaten und nennt den Zugang zu Eigentum an Land als Ziel. Folgenlos ist sie deshalb nicht: Auch unverbindliche Beschlüsse können das Handeln von Staaten beeinflussen. Ähnliche Behauptungen gibt es seit der Agenda 21 von 1992.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.HIGH,
     popularity: 85,
@@ -148,7 +148,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't74',
     title: '15-Minuten-Städte',
-    shortDescription: 'Urbanistisches Konzept nachhaltiger Nahversorgung wird als "Open-Air-Gefängnis" umgedeutet. Verbindet Klima-Skepsis, Anti-Lockdown-Ressentiments und NWO-Ängste. Führte 2023-2024 zu Protesten, Vandalismus an Verkehrsinfrastruktur und Bedrohung von Stadtplanern.',
+    shortDescription: 'Behauptung, das Konzept der 15-Minuten-Stadt diene dazu, Menschen in ihren Vierteln einzusperren und ihre Wege zu überwachen. Das Konzept von 2016 beschreibt, dass Alltagsziele zu Fuß oder mit dem Rad in 15 Minuten erreichbar sein sollen; Verbote, das Viertel zu verlassen, enthält es nicht. In Oxford wurde es ab 2022 mit Verkehrsfiltern verwechselt, die Autofahrten auf sechs Straßen zeitweise beschränken; 2023 folgten Proteste. Forschende halten andere Bedenken für prüfenswert, etwa steigende Mieten und Verdrängung.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 91,
@@ -173,29 +173,29 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't5',
     title: 'New World Order (NWO)',
-    shortDescription: 'Ur-narrative of globalist conspiracy: A shadowy elite orchestrates supranational institutions (UN, WEF, EU) to establish a totalitarian world government. Flexible master narrative serving as ideological scaffolding for numerous sub-theories.',
+    shortDescription: 'Claim that a secret elite steers institutions such as the United Nations to establish a totalitarian world government. In its present form it arose in the United States in the mid-20th century; ideas of a shadow power are older. George H. W. Bush used the words in a public speech in 1990 for cooperation among states under the rule of law. Many versions are antisemitic and rely on the "Protocols of the Elders of Zion," a forgery.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 87,
-    originYear: '1990s',
-    tags: ['Elite', 'Globalization', 'Control', 'One World Government', 'George H.W. Bush', 'UN', 'Bilderberg', ' Supranationalism'],
+    originYear: '1950s',
+    tags: ['Elite', 'Globalization', 'Control', 'One World Government', 'George H.W. Bush', 'UN', 'Bilderberg', 'Supranationalism'],
     relatedIds: ['t7', 't3', 't9', 't14', 't18', 't20', 't25', 't35', 't43', 't64', 't74', 't75']
   },
   {
     id: 't7',
     title: 'QAnon',
-    shortDescription: 'Decentralized conspiracy movement around a mysterious "Q" informant, constructing a global battle against a satanic elite. Culminated in real-world violence (Capitol Riots 2021) and transnational radicalization with ongoing threat to democracy.',
+    shortDescription: 'Movement around anonymous posts signed "Q" that appeared on 4chan from October 2017 and claimed that Donald Trump was secretly fighting a satanic elite that abuses children. The first post announced the arrest of Hillary Clinton, which did not happen. The narrative grew out of Pizzagate and takes up motifs of the blood libel. Several crimes have been linked to adherents, and adherents took part in the storming of the US Capitol on January 6, 2021.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 72,
     originYear: '2017',
     tags: ['Deep State', 'USA', 'Internet Culture', 'Radicalization', 'Capitol Riot', 'Chan Boards', 'Trumpism', 'Great Awakening'],
-    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't7', 't20', 't75']
+    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't20', 't75']
   },
   {
     id: 't9',
     title: 'Great Replacement',
-    shortDescription: 'White supremacist narrative of allegedly orchestrated "population replacement" through migration. Ideological foundation of numerous terrorist attacks (Christchurch, El Paso, Halle) and central element of far-right mobilization worldwide.',
+    shortDescription: 'Claim that governments or hidden elites deliberately replace the white or native population of Europe and North America through immigration. It targets migrants, Muslims, and Jews, who are often portrayed as directing it. Renaud Camus coined the term in 2010; the idea is more than a hundred years old. The attackers of Christchurch and El Paso (2019) and Buffalo (2022) acted on this or a related notion. Immigration and population change are documented and politically contested; none of the sources read here shows a plan behind them.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 63,
@@ -217,7 +217,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't18',
     title: '9/11 Inside Job',
-    shortDescription: 'Archetype of false-flag operation: Claims controlled demolition instead of plane impacts, orchestrated for war legitimation ("Operation Northwoods"). Despite refutation by physics experts, remains culturally formative gateway into conspiratorial thinking ("Jet fuel can\'t melt steel beams").',
+    shortDescription: 'Claim that the US government carried out the attacks of September 11, 2001, itself or demolished the World Trade Center with explosives. The commission of inquiry found that 19 men acting for al-Qaeda hijacked four airplanes. According to investigations by the agency NIST, impacts and fires brought down the towers, and fires brought down Building 7; it found no evidence of a demolition. Serious failures of the authorities are documented. "Operation Northwoods" was a military proposal of 1962 against Cuba, not evidence about 2001.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 81,
@@ -228,7 +228,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't20',
     title: 'The Great Reset',
-    shortDescription: 'Distortion of a WEF initiative for sustainable economic reform: misinterpreted as dystopian plan to abolish private property ("You will own nothing") and establish total surveillance. Central reference point of anti-globalist mobilization since COVID-19.',
+    shortDescription: 'Claim that the World Economic Forum intends to abolish private property and monitor the population under the name "Great Reset." The initiative exists: the forum presented it in 2020, with general proposals for a fairer and more sustainable economy after the pandemic. Scholars criticize it as vague and not very coherent. The line "You’ll own nothing, and you’ll be happy" comes from a promotional video of the forum about a scenario from 2016, not from this program. The sources name no evidence of a secret plan.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 93,
@@ -294,7 +294,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't64',
     title: 'Agenda 2030',
-    shortDescription: 'UN Sustainable Development Goals (SDGs) reinterpreted as euphemistic blueprint for technocratic control and property expropriation. Combines anti-green resentments with sovereignty anxieties. Functions as Global South variant of WEF skepticism.',
+    shortDescription: 'Claim that the Sustainable Development Goals of the United Nations are a plan for expropriation, coercion, and a world government. The 2030 Agenda is a public resolution of the General Assembly from 2015 with 17 goals. It is not legally binding, leaves implementation to the states, and names access to ownership of land as a target. That does not make it inconsequential: non-binding resolutions can influence what states do. Similar claims have circulated since Agenda 21 of 1992.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 85,
@@ -316,7 +316,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't74',
     title: '15-Minute Cities',
-    shortDescription: 'Urban planning concept of sustainable local amenities reinterpreted as "open-air prison". Combines climate skepticism, anti-lockdown resentments, and NWO fears. Led to 2023-2024 protests, vandalism of traffic infrastructure, and threats against urban planners.',
+    shortDescription: 'Claim that the concept of the 15-minute city serves to lock people into their neighborhoods and to monitor their movements. The concept from 2016 describes everyday destinations being within 15 minutes on foot or by bicycle; it contains no ban on leaving the neighborhood. In Oxford it was confused from 2022 with traffic filters, which restrict car journeys on six roads at certain hours; protests followed in 2023. Researchers consider other concerns worth examining, such as gentrification and displacement.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 91,

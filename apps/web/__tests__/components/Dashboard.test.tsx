@@ -1,4 +1,5 @@
 /** The start page is the situation report of the console, and says what exists, and nothing else (#302, #305, #306). */
+import { CATALOG_REFERENCES } from '@/data/references';
 import { configureStore } from '@reduxjs/toolkit';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
@@ -104,7 +105,7 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
   it('counts entries and references from the data, and says that nothing is reviewed', async () => {
     await show(language);
     const theories = getStaticTheories(language);
-    const withReferences = theories.filter(({ references }) => references?.length).length;
+    const withReferences = theories.filter(({ id }) => CATALOG_REFERENCES[id]).length;
     const values = section(texts.content.title).getAllByRole('definition').map(({ textContent }) => textContent);
     expect(values).toEqual([String(theories.length), String(withReferences), texts.content.none]);
     expect(withReferences).toBeLessThan(theories.length);

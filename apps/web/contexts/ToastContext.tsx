@@ -4,10 +4,13 @@ import { ToastContainer, ToastMessage, ToastType } from '../components/ui/Toast'
 import { APP_CONFIG } from '../config/system';
 import { ToastContext } from './toastContextTypes';
 
+/** Long enough to read the message: about 15 characters per second, and never less than the usual time. */
+const readingTime = (message: string): number => Math.max(APP_CONFIG.UI.TOAST_DURATION, (message.length / 15) * 1000);
+
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const showToast = useCallback((message: string, type: ToastType = 'info', duration: number = APP_CONFIG.UI.TOAST_DURATION) => {
+  const showToast = useCallback((message: string, type: ToastType = 'info', duration: number = readingTime(message)) => {
     const id = Date.now().toString() + Math.random().toString(36).substring(2, 9);
     setToasts(prev => [...prev, { id, message, type, duration }]);
   }, []);

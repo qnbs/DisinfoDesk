@@ -24,6 +24,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput } from '../utils/aiJsonParsing';
+import { sourcesOf } from '@/data/references';
 import { normalizeSources } from '@/utils/sourceAttribution';
 import { toTheoryDetail } from './analysisResult';
 import { PROMPT_VERSION, enhancePrompt, satirePrompt, theoryPrompt } from './prompts';
@@ -134,9 +135,9 @@ type TheoryEnvelope = HybridResultEnvelope<TheoryDetail | import('./hybrid/evide
 
 export function analysisRequestKey(theory: Theory, language: Language, config: AIRequestConfig): string {
   const { provider, model, temperature, thinkingBudget, ollamaEndpoint, hybridExecutionMode } = config;
-  const { id, title, shortDescription, tags, originYear, lastEdited, references, factCheckNoteDe, factCheckNoteEn, counterArgumentsDe, counterArgumentsEn } = theory;
+  const { id, title, shortDescription, tags, originYear, lastEdited, factCheckNoteDe, factCheckNoteEn, counterArgumentsDe, counterArgumentsEn } = theory;
   const input = language === 'de' ? [factCheckNoteDe, counterArgumentsDe] : [factCheckNoteEn, counterArgumentsEn];
-  return JSON.stringify([HYBRID_SCHEMA_VERSION, PROMPT_VERSION, EVIDENCE_RULE_VERSIONS, id, title, shortDescription, tags, originYear, lastEdited, references, input, language, provider,
+  return JSON.stringify([HYBRID_SCHEMA_VERSION, PROMPT_VERSION, EVIDENCE_RULE_VERSIONS, id, title, shortDescription, tags, originYear, lastEdited, sourcesOf(theory), input, language, provider,
     model, temperature, thinkingBudget, provider === 'ollama' ? ollamaEndpoint : null,
     hybridExecutionMode ?? 'selected-provider']);
 }
@@ -195,10 +196,19 @@ async function storeAnalysis(record: Parameters<typeof dbService.saveAnalysis>[0
   });
 }
 
+const CAUSE_OF_FALLBACK: Record<string, string> = {
+  'policy-heuristics-only': 'RULES_INSUFFICIENT', auth: 'PROVIDER_KEY_REJECTED', quota: 'PROVIDER_QUOTA',
+};
+
+/** Neither a provider nor the rules had a result. Names the cause if the user can do something about it. */
+function withoutResult({ fallbackReason }: TheoryEnvelope): Error {
+  const cause = CAUSE_OF_FALLBACK[fallbackReason ?? ''];
+  return cause ? new Error(cause) : new ExecutionUnavailableError('analyzeTheory');
+}
+
 async function analysisDetail(envelope: TheoryEnvelope, theory: Theory, language: Language): Promise<TheoryDetail> {
   const { data } = envelope;
-  if (envelope.abstained && envelope.fallbackReason === 'policy-heuristics-only') throw new Error('RULES_INSUFFICIENT');
-  if (!data || envelope.abstained) throw new ExecutionUnavailableError('analyzeTheory');
+  if (!data || envelope.abstained) throw withoutResult(envelope);
   if ('recordId' in data) {
     const { offlineAssessmentToTheoryDetail } = await evidenceRuntime();
     return offlineAssessmentToTheoryDetail({ theory, assessment: data, language });

@@ -1,4 +1,4 @@
-import { configurationNetworkAllowed, requireProvider, executionSignal } from './hybrid/executionAccess';
+import { combineSignals, configurationNetworkAllowed, requireProvider, executionSignal } from './hybrid/executionAccess';
 import { parseOllamaEndpoint } from './hybrid/executionPlan';
 import type { HybridTaskId } from './hybrid/types';
 /**
@@ -13,6 +13,7 @@ import {
   type ProviderChatMessage, type ProviderConfig, providerCause,
 } from './providerMessages';
 import { openRouterBody, openRouterError, readAnswer, type OpenRouterPayload } from './openRouter/messages';
+import { loadCatalog, type Catalog } from './openRouter/catalog';
 import { sendWithinLimits } from './openRouter/limits';
 import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
@@ -290,6 +291,17 @@ const storedKey = {
 async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Credentials): Promise<AvailableModel[] | null> {
   const { models = [] } = await testProviderConnection(provider, apiKey, ollamaEndpoint);
   return models.length > 0 ? models : null;
+}
+
+/** The public list of OpenRouter. It needs no key, and none is sent, so that it can be stored. */
+export async function loadOpenRouterCatalog(): Promise<Catalog> {
+  if (!configurationNetworkAllowed('openrouter')) throw new Error('AI_POLICY_UNAVAILABLE');
+  return loadCatalog(async () => {
+    const signal = combineSignals([executionSignal(), AbortSignal.timeout(20_000)]);
+    const response = await fetch(`${OPENROUTER_URL}/models?limit=1000`, { redirect: 'error', credentials: 'omit', signal });
+    if (!response.ok) throw openRouterError(response.status, '');
+    return response.json();
+  });
 }
 
 /** The models available to the user right now, or null if that is not known. */

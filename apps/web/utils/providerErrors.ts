@@ -7,14 +7,18 @@ const NAMED_ERRORS: Record<string, string> = {
   CHROME_AI_UNSUPPORTED: 'services.routing.chromeUnavailable',
   MISSING_ANTHROPIC_API_KEY: 'services.routing.missingProviderKey',
   MISSING_GEMINI_API_KEY: 'services.routing.missingGeminiKey',
+  MISSING_OPENROUTER_API_KEY: 'services.routing.missingProviderKey',
   MISSING_XAI_API_KEY: 'services.routing.missingProviderKey',
   MODEL_UNAVAILABLE: 'services.routing.chromeUnavailable',
   OLLAMA_ENDPOINT_INVALID: 'settings.ollamaLocality.invalid',
   PROVIDER_KEY_REJECTED: 'services.routing.keyRejected',
   PROVIDER_MODEL_NOT_FOUND: 'services.routing.modelNotFound',
+  PROVIDER_NO_HOST: 'services.routing.noHost',
+  PROVIDER_PAUSED: 'services.routing.paused',
   PROVIDER_QUOTA: 'services.routing.quota',
   PROVIDER_REFUSED: 'services.routing.refused',
   PROVIDER_TRUNCATED: 'services.routing.truncated',
+  PROVIDER_UNAVAILABLE: 'services.routing.providerUnavailable',
   RATE_LIMIT_EXCEEDED: 'services.routing.ownLimit',
   RULES_INSUFFICIENT: 'services.noKey.insufficient',
 };
@@ -22,7 +26,7 @@ const NAMED_ERRORS: Record<string, string> = {
 /** Causes that must be reported: a substitute result would hide what the user has to change. */
 export function mustBeReported(error: unknown): boolean {
   const message = error instanceof Error ? error.message : '';
-  return /AI_POLICY_UNAVAILABLE|MISSING_|RATE_LIMIT|CHROME_AI|PROVIDER_(KEY_REJECTED|MODEL_NOT_FOUND|QUOTA|REFUSED|TRUNCATED)/.test(message);
+  return /AI_POLICY_UNAVAILABLE|MISSING_|RATE_LIMIT|CHROME_AI|PROVIDER_(KEY_REJECTED|MODEL_NOT_FOUND|NO_HOST|PAUSED|QUOTA|REFUSED|TRUNCATED|UNAVAILABLE)/.test(message);
 }
 
 /** The text for a cause that the user can act on, or null. */

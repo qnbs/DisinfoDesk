@@ -97,6 +97,13 @@ Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/conf
 ### Path alias
 `@/*` resolves to `apps/web/` (per `apps/web/vite.config.ts` `resolve.alias`). Use it for cross-folder imports.
 
+## Only this repository
+
+- Work only in this repository. Other `qnbs` repositories may be read only, and only when the owner names them as a model.
+- Never change or start anything there: no files, branches, pull requests, issues or workflows.
+- Never touch processes, folders or worktrees of other instances on this computer.
+- If something also concerns another repository, tell the owner in one sentence.
+
 ## Critical guardrails
 
 - **Never** import `@google/genai` outside `services/geminiService.ts`.

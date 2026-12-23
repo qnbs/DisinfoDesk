@@ -10,6 +10,7 @@ export function buildContentSecurityPolicy(
     'wss://generativelanguage.googleapis.com',
     'https://api.x.ai',
     'https://api.anthropic.com',
+    'https://openrouter.ai',
     // Ollama (local LLM) — user-configured endpoint, typically localhost
     'http://127.0.0.1:*',
     'http://localhost:*',

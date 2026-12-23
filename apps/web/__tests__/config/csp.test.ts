@@ -14,7 +14,7 @@ describe('buildContentSecurityPolicy', () => {
     expect(csp).toContain('api.anthropic.com');
     // Every host here is one that a script in the app could send data to.
     expect([...csp.matchAll(/https:\/\/[^\s;]+/g)].map(([host]) => host)).toEqual([
-      'https://generativelanguage.googleapis.com', 'https://api.x.ai', 'https://api.anthropic.com',
+      'https://generativelanguage.googleapis.com', 'https://api.x.ai', 'https://api.anthropic.com', 'https://openrouter.ai',
     ]);
     expect(csp).toContain('upgrade-insecure-requests');
   });

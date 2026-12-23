@@ -73,7 +73,7 @@ For context, the following defenses are already shipped:
 - CSP injected at build time via `vite.config.ts` `cspPlugin`.
 - Container image: response headers including Permissions-Policy (camera, geolocation and payment disabled, microphone limited to voice chat). GitHub Pages cannot send custom headers.
 - DOMPurify-based sanitization in `services/aiGuardService.ts` for all AI-returned HTML.
-- API-key checks before saving: characters, length and provider (xAI=`xai-*`, Anthropic=`sk-ant-*`), then a connection test. Logs and vault exports redact keys.
+- API-key checks before saving: characters, length and provider (xAI=`xai-*`, Anthropic=`sk-ant-*`, OpenRouter=`sk-or-*`), then a connection test. Logs and vault exports redact keys.
 - Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.
 - No third-party trackers, no analytics, no cookies.
 

@@ -14,6 +14,7 @@ const KEY_RECORDS: Record<string, string> = {
   gemini: 'gemini_api_key',
   xai: 'xai_api_key',
   anthropic: 'anthropic_api_key',
+  openrouter: 'openrouter_api_key',
 };
 
 const MAX_ATTEMPTS = 3;
@@ -88,6 +89,12 @@ const GEMINI_KEY_RULES: ReadonlyArray<[RegExp, KeyFormatResult]> = [
   [/^(?!AIza|AQ\.)/, { valid: true, hint: 'UNFAMILIAR_KEY_FORMAT' }],
 ];
 
+const KEY_FORMATS: Readonly<Record<string, RegExp>> = {
+  xai: /^xai-[A-Za-z0-9_-]{20,}$/,
+  anthropic: /^sk-ant-[A-Za-z0-9_-]{20,}$/,
+  openrouter: /^sk-or-[A-Za-z0-9_-]{20,}$/,
+};
+
 export const secureApiKeyService = {
   validateKeyFormat(apiKey: string, provider: string = 'gemini'): KeyFormatResult {
     const trimmed = apiKey.trim();
@@ -96,12 +103,9 @@ export const secureApiKeyService = {
 
     if (provider === 'gemini') {
       return GEMINI_KEY_RULES.find(([pattern]) => pattern.test(trimmed))?.[1] ?? { valid: true };
-    } else if (provider === 'xai') {
-      if (!/^xai-[A-Za-z0-9_-]{20,}$/.test(trimmed)) return { valid: false, error: 'INVALID_KEY_FORMAT' };
-    } else if (provider === 'anthropic') {
-      if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(trimmed)) return { valid: false, error: 'INVALID_KEY_FORMAT' };
     }
-    return { valid: true };
+    const known = KEY_FORMATS[provider]?.test(trimmed) ?? true;
+    return known ? { valid: true } : { valid: false, error: 'INVALID_KEY_FORMAT' };
   },
 
   async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: AvailableModel[] }> {

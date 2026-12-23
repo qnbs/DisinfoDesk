@@ -64,7 +64,7 @@ export const workbox = {
     },
     // Answers of AI providers are never cached.
     {
-      urlPattern: /^https:\/\/(generativelanguage\.googleapis\.com|api\.x\.ai|api\.anthropic\.com)\/.*/i,
+      urlPattern: /^https:\/\/(generativelanguage\.googleapis\.com|api\.x\.ai|api\.anthropic\.com|openrouter\.ai)\/.*/i,
       handler: 'NetworkOnly',
       options: { cacheName: 'ai-api' },
     },

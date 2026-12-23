@@ -11,6 +11,7 @@ export const SESSION_COST_KEY = `${STORAGE_PREFIX}cost-session`;
 export const RECENT_COMMANDS_KEY = `${STORAGE_PREFIX}recent-commands`;
 export const FACT_CHECK_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-draft`;
 export const CLAIM_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-claim`;
+export const OPENROUTER_PAUSE_KEY = `${STORAGE_PREFIX}openrouter-pause`;
 /** In both storages: ties the drafts of a tab to the data that "delete all data" removes. */
 export const DRAFT_OWNER_KEY = `${STORAGE_PREFIX}draft-owner`;
 

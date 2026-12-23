@@ -14,7 +14,8 @@ packages were checked. Entries describe what a change does for users; purely int
 ### Fixed
 
 - "Delete all data" now also removes the texts of the fact check in other open tabs of the app, even in tabs that the
-  browser had suspended ([#559]).
+  browser had suspended. In a suspended tab, a text that you last changed in an earlier version stays until you close
+  the tab ([#559]).
 
 ## [2.3.0] - 2026-12-23
 

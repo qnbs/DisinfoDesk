@@ -26,11 +26,27 @@ describe('drafts of the fact check and "delete all data"', () => {
     (_when, owner) => {
       saveBoth();
       localStorage.clear();
-      if (owner) localStorage.setItem(DRAFT_OWNER_KEY, owner);
+      if (owner) localStorage.setItem(`${DRAFT_OWNER_KEY}:${owner}`, '1');
       dropDraftsOfDeletedData();
       expect(Object.keys(sessionStorage)).toEqual([]);
     },
   );
+
+  it('keeps the drafts of two tabs that save for the first time at the same moment', () => {
+    saveBoth();
+    const first = { ...sessionStorage };
+    sessionStorage.clear();
+    // The second tab does not see yet what the first one wrote.
+    const written = { ...localStorage };
+    localStorage.clear();
+    saveClaimDraft('claim of the second tab');
+    Object.assign(localStorage, written);
+    expect(dropDraftsOfDeletedData()).toBe(false);
+    sessionStorage.clear();
+    Object.assign(sessionStorage, first);
+    expect(dropDraftsOfDeletedData()).toBe(false);
+    expect(loadClaimDraft()).toBe('private claim');
+  });
 
   it('does not store text of a suspended page again after the deletion', () => {
     saveBoth();

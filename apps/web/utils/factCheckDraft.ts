@@ -29,16 +29,21 @@ const readTimestamp = (value: unknown): number =>
 const hasDraftContent = (draft: Pick<FactCheckDraft, 'theoryId' | 'searchQuery' | 'notes'>): boolean =>
   draft.theoryId !== null || draft.searchQuery.trim().length > 0 || draft.notes.trim().length > 0;
 
+/**
+ * Every tab with a draft leaves a mark of its own in the shared storage, which "Delete all data" removes. A mark
+ * that all tabs share would have to be read and then written, and two tabs could do that at the same time.
+ */
+const markOf = (owner: string) => `${DRAFT_OWNER_KEY}:${owner}`;
+
 /** True if this tab has drafts of data that another tab has deleted since. May throw like any access to storage. */
 function draftsAreOrphaned(): boolean {
   const owner = window.sessionStorage.getItem(DRAFT_OWNER_KEY);
-  return owner !== null && owner !== window.localStorage.getItem(DRAFT_OWNER_KEY);
+  return owner !== null && window.localStorage.getItem(markOf(owner)) === null;
 }
 
 /**
  * A tab that the browser had suspended does not hear that another tab deleted everything, and gets its
- * drafts back when it is opened again. Their owner is gone then, or a new one. Returns whether there were
- * such drafts. Drafts of earlier versions have no owner and stay.
+ * drafts back when it is opened again. Their mark is gone then. Returns whether there were such drafts. Drafts of earlier versions have no owner and stay.
  */
 export function dropDraftsOfDeletedData(): boolean {
   try {
@@ -60,10 +65,10 @@ export function watchForDeletedData(reload: () => void = () => window.location.r
 
 /** May throw like any access to storage. */
 function storeDraft(name: string, value: string): void {
-  // Text that is still on the page must not return under a new owner.
+  // Text that is still on the page must not return under a new mark.
   if (draftsAreOrphaned()) return;
-  const owner = window.localStorage.getItem(DRAFT_OWNER_KEY) ?? crypto.getRandomValues(new Uint32Array(2)).join('-');
-  window.localStorage.setItem(DRAFT_OWNER_KEY, owner);
+  const owner = window.sessionStorage.getItem(DRAFT_OWNER_KEY) ?? crypto.getRandomValues(new Uint32Array(2)).join('-');
+  window.localStorage.setItem(markOf(owner), '1');
   window.sessionStorage.setItem(DRAFT_OWNER_KEY, owner);
   window.sessionStorage.setItem(name, value);
 }

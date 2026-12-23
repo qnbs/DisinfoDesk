@@ -6,21 +6,21 @@ const MODEL = 'z-ai/glm-5.3:free';
 
 describe('requests to OpenRouter', () => {
   it('exclude hosts that collect data unless the user allows them', () => {
-    expect(openRouterBody(MESSAGES, {}, MODEL).provider).toEqual({ data_collection: 'deny' });
-    expect(openRouterBody(MESSAGES, { zeroRetention: true }, MODEL).provider).toEqual({ data_collection: 'deny', zdr: true });
-    expect(openRouterBody(MESSAGES, { allowDataCollection: true }, MODEL).provider).toEqual({ data_collection: 'allow' });
+    expect(openRouterBody(MESSAGES, {}, MODEL).provider).toEqual({ allow_fallbacks: false, data_collection: 'deny' });
+    expect(openRouterBody(MESSAGES, { zeroRetention: true }, MODEL).provider).toEqual({ allow_fallbacks: false, data_collection: 'deny', zdr: true });
+    expect(openRouterBody(MESSAGES, { allowDataCollection: true }, MODEL).provider).toEqual({ allow_fallbacks: false, data_collection: 'allow' });
   });
 
-  it('name one model only and send no temperature', () => {
+  it('name one model and one host only and send no temperature', () => {
     const body = openRouterBody(MESSAGES, { temperature: 0.4, maxTokens: 500 }, MODEL);
-    expect(body).toEqual({ model: MODEL, messages: MESSAGES, max_tokens: 16_000, provider: { data_collection: 'deny' } });
+    expect(body).toEqual({ model: MODEL, messages: MESSAGES, max_tokens: 16_000, provider: { allow_fallbacks: false, data_collection: 'deny' } });
   });
 
   it('require a host that follows the schema', () => {
     const schema = { name: 'analysis', schema: { type: 'object' } };
     expect(openRouterBody(MESSAGES, { schema, stream: true }, MODEL)).toMatchObject({
       stream: true,
-      provider: { data_collection: 'deny', require_parameters: true },
+      provider: { allow_fallbacks: false, data_collection: 'deny', require_parameters: true },
       response_format: { type: 'json_schema', json_schema: { name: 'analysis', strict: true, schema: { type: 'object' } } },
     });
   });

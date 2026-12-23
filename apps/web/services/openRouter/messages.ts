@@ -29,6 +29,8 @@ export function openRouterBody(messages: ProviderChatMessage[], request: OpenRou
     messages,
     max_tokens: Math.max(request.maxTokens ?? 0, MIN_OUTPUT_TOKENS),
     provider: {
+      // Another host must not step in unnoticed.
+      allow_fallbacks: false,
       data_collection: request.allowDataCollection ? 'allow' : 'deny',
       ...(request.zeroRetention && { zdr: true }),
       // Otherwise a host may ignore the schema and answer with any text.

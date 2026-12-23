@@ -1,9 +1,14 @@
+import { configureStore } from '@reduxjs/toolkit';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PersistentStorage } from '@/components/settings/PersistentStorage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
 import i18n from '@/i18n/init';
 import en from '@/locales/en/settings.json';
 import { askOnceAfterSaving, storageState } from '@/services/persistentStorage';
+import settingsReducer from '@/store/slices/settingsSlice';
 
 const persist = vi.fn();
 const persisted = vi.fn();
@@ -38,7 +43,12 @@ it('survives a browser that fails or cannot do it', async () => {
 
 it('says that data may be lost, and what the browser answered', async () => {
   persist.mockResolvedValueOnce(false);
-  render(<PersistentStorage />);
+  render(
+    <Provider store={configureStore({ reducer: { settings: settingsReducer } })}>
+      <LanguageProvider><SettingsProvider><PersistentStorage /></SettingsProvider></LanguageProvider>
+    </Provider>,
+  );
+  await i18n.changeLanguage('en');
   expect(await screen.findByText(en.storage.temporary)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: en.storage.ask }));
   expect(await screen.findByText(en.storage.refused)).toBeInTheDocument();

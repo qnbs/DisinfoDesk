@@ -26,9 +26,12 @@ export function namedProviderError(message: string | undefined, language: Langua
   return named ? translate(named[1], {}, language) : null;
 }
 
-/** Like `namedProviderError`, or a code of the app as it is. Text that a provider wrote gives null. */
+/** Messages that the app writes itself. A provider may use codes too, such as PERMISSION_DENIED, so the form says nothing. */
+const OWN_MESSAGE = /^(PROVIDER_[A-Z_]+$|(MISSING_(GEMINI|XAI|ANTHROPIC)_API_KEY|CHROME_AI_UNSUPPORTED|MODEL_UNAVAILABLE|KEY_VAULT_UNAVAILABLE)\b)/;
+
+/** Like `namedProviderError`, or a message of the app as it is. Text that a provider wrote gives null. */
 export function safeErrorText(message: string, language: Language): string | null {
-  return namedProviderError(message, language) ?? (/^[A-Z]+(_[A-Z]+)+\b/.test(message) ? message : null);
+  return namedProviderError(message, language) ?? (OWN_MESSAGE.test(message) ? message : null);
 }
 
 /** Reports a cause that the user can act on, and nothing otherwise. */

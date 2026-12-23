@@ -94,8 +94,8 @@ describe('Generator', () => {
     expect(screen.getByText(en.ui.providerOrigin)).toBeInTheDocument();
   });
 
-  it('does not show what a provider wrote', async () => {
-    generate.mockRejectedValueOnce(new Error('Provider API error 500: <b>internal details</b>'));
+  it.each(['Provider API error 500: internal details', 'PERMISSION_DENIED: internal details'])('does not show what a provider wrote: %s', async (message) => {
+    generate.mockRejectedValueOnce(new Error(message));
     await show();
     fireEvent.click(fabricate());
     const alert = await screen.findByRole('alert');

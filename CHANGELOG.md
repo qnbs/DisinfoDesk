@@ -81,6 +81,7 @@ Known limits:
   limit of the app are explained in words in the analysis, the chat, the generator, the pictures and the voice mode
   ([#550]).
 - A failed analysis of a film, book or game shows a message; before, nothing happened ([#550]).
+- Long messages stay on the screen long enough to read them ([#550]).
 - The guides for API keys no longer promise free quotas that the providers do not confirm ([#537]).
 - A damaged offline copy of the app repairs itself, and a failed start shows a way to reload instead of an empty page.
   Your local data stays untouched ([#517], [#518]).

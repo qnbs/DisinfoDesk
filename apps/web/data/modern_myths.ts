@@ -103,7 +103,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't37',
     title: 'Die Greys (Zeta Reticuli)',
-    shortDescription: 'Vorstellung von kleinen, dünnen Außerirdischen mit großem Kopf und ovalen Augen, die Menschen entführen. Bekannt wurde sie durch Betty und Barney Hill, die 1961 in New Hampshire entführt worden sein wollen; Einzelheiten kamen erst später unter Hypnose hinzu. Forschende der Universität Harvard erklären solche Erinnerungen durch Schlaflähmung mit Halluzinationen, vorhandene Überzeugungen und Hypnose. Die Befragten glaubten aufrichtig daran und zeigten kaum Anzeichen psychischer Krankheit.',
+    shortDescription: 'Vorstellung von kleinen, dünnen Außerirdischen mit großem Kopf und ovalen Augen, die Menschen entführen. Bekannt wurde sie durch Betty und Barney Hill, die 1961 in New Hampshire entführt worden sein wollen; Einzelheiten kamen erst später unter Hypnose hinzu. Nach einer kleinen Studie der Universität Harvard mit zehn Personen können Schlaflähmung mit Halluzinationen, vorhandene Überzeugungen und Hypnose zusammen solche Erinnerungen fördern. Die Befragten glaubten aufrichtig daran und zeigten kaum Anzeichen psychischer Krankheit.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 95,
@@ -114,7 +114,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't41',
     title: 'Men In Black (MIB)',
-    shortDescription: 'Erzählung von Männern in dunklen Anzügen, die Zeugen von UFO-Sichtungen einschüchtern. 1953 behauptete der UFO-Anhänger Albert Bender, drei von ihnen hätten ihm das Veröffentlichen verboten; Belege legte er nicht vor. Der Autor Gray Barker machte daraus 1956 ein Buch. Ein Weggefährte räumte später ein, gemeinsam mit ihm weitere Geschichten erfunden zu haben. Durch Filme wurde die Figur weltbekannt.',
+    shortDescription: 'Erzählung von Männern in dunklen Anzügen, die Zeugen von UFO-Sichtungen einschüchtern. 1953 behauptete der UFO-Anhänger Albert Bender, drei von ihnen hätten ihm das Veröffentlichen verboten; Belege legte er nicht vor. Der Autor Gray Barker machte daraus 1956 ein Buch. Sein Kollege John Sherwood räumte später ein, dass beide in den 1960er Jahren eine erfundene Geschichte über solche Männer als wahr veröffentlicht hatten. Durch Filme wurde die Figur weltbekannt.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 92,
@@ -315,7 +315,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't37',
     title: 'The Greys (Zeta Reticuli)',
-    shortDescription: 'Idea of small, thin aliens with large heads and oval eyes who abduct people. It became known through Betty and Barney Hill, who said they were abducted in New Hampshire in 1961; details were added only later under hypnosis. Researchers at Harvard University explain such memories by sleep paralysis with hallucinations, existing beliefs, and hypnosis. The people they interviewed sincerely believed it and showed little evidence of mental illness.',
+    shortDescription: 'Idea of small, thin aliens with large heads and oval eyes who abduct people. It became known through Betty and Barney Hill, who said they were abducted in New Hampshire in 1961; details were added only later under hypnosis. According to a small Harvard University study of ten people, sleep paralysis with hallucinations, existing beliefs, and hypnosis together can foster such memories. The people they interviewed sincerely believed it and showed little evidence of mental illness.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 95,
@@ -326,7 +326,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't41',
     title: 'Men In Black (MIB)',
-    shortDescription: 'Story of men in dark suits who intimidate witnesses of UFO sightings. In 1953, the UFO enthusiast Albert Bender claimed that three of them had forbidden him to publish; he offered no evidence. The author Gray Barker turned this into a book in 1956. A companion later admitted to having invented further stories with him. Films made the figure known worldwide.',
+    shortDescription: 'Story of men in dark suits who intimidate witnesses of UFO sightings. In 1953, the UFO enthusiast Albert Bender claimed that three of them had forbidden him to publish; he offered no evidence. The author Gray Barker turned this into a book in 1956. His colleague John Sherwood later admitted that in the 1960s the two had published an invented story about such men as true. Films made the figure known worldwide.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 92,

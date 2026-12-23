@@ -210,10 +210,10 @@ export async function matchingAnalysis(theory: Theory, language: Language, confi
   const plan = planForTask('analyzeTheory', { ...config, hybridExecutionMode }, true);
   const expectedEngine = plan.primary === 'heuristic' ? 'deterministic-heuristic' : plan.requestedEngine;
   const stored = await storedAnalysis(theory.id).catch(() => null);
-  if (stored?.detail.id !== theory.id || stored.language !== language || !stored.execution) return null;
-  const { cacheKey, taskId, actualEngine } = stored.execution;
-  const expected = ['analyzeTheory', expectedEngine, analysisRequestKey(theory, language, { ...config, hybridExecutionMode })];
-  return [taskId, actualEngine, cacheKey].every((value, i) => value === expected[i]) ? stored : null;
+  if (!stored?.execution) return null;
+  const { taskId, actualEngine, cacheKey } = stored.execution;
+  const expected = [theory.id, language, 'analyzeTheory', expectedEngine, analysisRequestKey(theory, language, { ...config, hybridExecutionMode })];
+  return [stored.detail.id, stored.language, taskId, actualEngine, cacheKey].every((value, i) => value === expected[i]) ? stored : null;
 }
 
 export async function analyzeTheoryRecord(

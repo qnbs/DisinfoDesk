@@ -24,7 +24,7 @@
         "Going back restores the filters, position and focus of a list",
         "The Command Palette (Ctrl+K or Cmd+K) reaches every page",
         "The app is now under the Apache-2.0 license",
-        "Most entries still have no sources, among them all that are rated as dangerous"
+        "All entries rated as dangerous now cite sources that were read; most other entries have none yet"
       ]
     },
     {

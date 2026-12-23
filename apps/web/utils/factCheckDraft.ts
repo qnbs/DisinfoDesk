@@ -7,6 +7,7 @@ export interface FactCheckDraft {
 
 export const MAX_DRAFT_SEARCH_LENGTH = 200;
 export const MAX_DRAFT_NOTES_LENGTH = 2000;
+export const MAX_CLAIM_LENGTH = 1000;
 
 const DRAFT_STORAGE_KEY = 'disinfodesk_factcheck_draft_v1';
 
@@ -71,5 +72,25 @@ export function clearFactCheckDraft(): void {
     window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
   } catch {
     // Ignore storage restrictions.
+  }
+}
+
+const CLAIM_STORAGE_KEY = 'disinfodesk_factcheck_claim_v1';
+
+/** Only for this tab, so that a reload does not lose the text. */
+export function loadClaimDraft(): string {
+  try {
+    return (window.sessionStorage.getItem(CLAIM_STORAGE_KEY) ?? '').slice(0, MAX_CLAIM_LENGTH);
+  } catch {
+    return '';
+  }
+}
+
+export function saveClaimDraft(text: string): void {
+  try {
+    if (text.trim()) window.sessionStorage.setItem(CLAIM_STORAGE_KEY, text.slice(0, MAX_CLAIM_LENGTH));
+    else window.sessionStorage.removeItem(CLAIM_STORAGE_KEY);
+  } catch {
+    // Storage can be full or blocked; the text on the page stays.
   }
 }

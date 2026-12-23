@@ -23,6 +23,7 @@ import {
 } from '../utils/factCheckReport';
 import {
   clearFactCheckDraft,
+  loadClaimDraft,
   loadFactCheckDraft,
   saveFactCheckDraft,
 } from '../utils/factCheckDraft';
@@ -39,6 +40,7 @@ import {
   WizardNavigation,
   type WizardStep,
 } from './factcheck/FactCheckSteps';
+import { ClaimOrigin, OwnClaim, type Origin } from './factcheck/OwnClaim';
 
 interface WizardState {
   step: WizardStep;
@@ -355,9 +357,26 @@ const useWizardLogic = (): FactCheckContextValue => {
   };
 };
 
-export const FactCheckWizard: React.FC = () => {
+const ArchiveCheck: React.FC<{ origin: React.ReactNode }> = ({ origin }) => {
   const wizard = useWizardLogic();
+  return (
+    <>
+      <ProgressBar wizard={wizard} />
+
+      {wizard.step === 'INPUT' && <>{origin}<InputStep wizard={wizard} /></>}
+      {wizard.step === 'ANALYSIS' && <div tabIndex={-1} data-focus-home className="outline-none"><AnalysisStep wizard={wizard} /></div>}
+      {wizard.step === 'VERDICT' && <VerdictStep wizard={wizard} />}
+      {wizard.step === 'EXPORT' && <ExportStep wizard={wizard} />}
+
+      <WizardNavigation wizard={wizard} />
+    </>
+  );
+};
+
+export const FactCheckWizard: React.FC = () => {
   const { t } = useTranslation();
+  const [origin, setOrigin] = useState<Origin>(() => (loadClaimDraft() ? 'own' : 'archive'));
+  const choice = <ClaimOrigin value={origin} onChange={setOrigin} />;
 
   return (
     <PageFrame>
@@ -368,14 +387,7 @@ export const FactCheckWizard: React.FC = () => {
       />
 
       <Card variant="elevated" className="p-6 md:p-8 max-w-3xl mx-auto">
-        <ProgressBar wizard={wizard} />
-
-        {wizard.step === 'INPUT' && <InputStep wizard={wizard} />}
-        {wizard.step === 'ANALYSIS' && <div tabIndex={-1} data-focus-home className="outline-none"><AnalysisStep wizard={wizard} /></div>}
-        {wizard.step === 'VERDICT' && <VerdictStep wizard={wizard} />}
-        {wizard.step === 'EXPORT' && <ExportStep wizard={wizard} />}
-
-        <WizardNavigation wizard={wizard} />
+        {origin === 'own' ? <OwnClaim origin={choice} /> : <ArchiveCheck origin={choice} />}
       </Card>
     </PageFrame>
   );

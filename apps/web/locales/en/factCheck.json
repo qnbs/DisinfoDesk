@@ -1,6 +1,6 @@
 {
   "headerTitle": "Fact-Check Wizard",
-  "headerSubtitle": "Guided fact-check in 4 steps",
+  "headerSubtitle": "Guided fact-check",
   "reportDisclaimer": "Auto-generated. Not a journalistic source.",
   "steps": {
     "ariaLabel": "Fact-check progress",
@@ -65,5 +65,37 @@
   },
   "nav": {
     "next": "Next"
+  },
+  "own": {
+    "tabsLabel": "Where does the claim come from?",
+    "tabArchive": "From the archive",
+    "tabOwn": "Your own claim",
+    "stepText": "Text",
+    "stepCompare": "Compare",
+    "stepSheet": "Worksheet",
+    "textLabel": "What do you want to check?",
+    "textPlaceholder": "For example, a sentence from a message or a post",
+    "staysHere": "Stays on this device. Nothing is sent.",
+    "compareTitle": "Do we already know this?",
+    "compareHint": "Compared on the device, nothing sent. Similar words do not mean that it is the same claim.",
+    "noneFound": "The archive has nothing similar. That says nothing about whether the claim is true.",
+    "openEntry": "Open entry",
+    "sources": "Sources read: {{count}}",
+    "toSheet": "Continue to the worksheet",
+    "sheetTitle": "Worksheet",
+    "notChecked": "Not checked · no verdict",
+    "notCheckedWhy": "The app split the text and compared it with the archive. It did not check whether it is true.",
+    "statements": "Individual statements",
+    "questions": "What you still need",
+    "similarEntry": "Similar entry: {{title}} (sources read: {{count}})",
+    "sourceMissing": "No similar entry. A source is missing.",
+    "copy": "Copy worksheet",
+    "copied": "Worksheet copied ✓",
+    "copyFailed": "Copying was not possible.",
+    "download": "Save as a file",
+    "restart": "New claim",
+    "back": "Back",
+    "openEntryNamed": "Open entry: {{title}}",
+    "toCompare": "Continue"
   }
 }

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDefaultModel } from '@/config/aiModels';
-import { callProvider, loadOpenRouterCatalog, streamOpenRouter, testProviderConnection } from '@/services/aiProviderService';
+import { callProvider, loadKeyLimits, loadOpenRouterCatalog, streamOpenRouter, testProviderConnection } from '@/services/aiProviderService';
 import { getCostSummary } from '@/services/aiCostService';
+import { readBudget, setLimit } from '@/services/openRouter/budget';
 import { endPause } from '@/services/openRouter/limits';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
 
@@ -20,6 +21,7 @@ const sent = (call = 0) => {
 beforeEach(() => {
   endPause();
   sessionStorage.clear();
+  localStorage.clear();
   vi.stubGlobal('fetch', network);
   vi.spyOn(secureApiKeyService, 'getProviderKey').mockImplementation(async (provider) => (provider === 'openrouter' ? KEY : null));
 });
@@ -85,7 +87,41 @@ describe('OpenRouter as a provider', () => {
     await expect(loadOpenRouterCatalog()).resolves.toMatchObject({ models: [{ id: 'a/b', free: true }] });
     expect(sent().url).toBe('https://openrouter.ai/api/v1/models?limit=1000');
     expect(sent().headers.get('Authorization')).toBeNull();
-    localStorage.clear();
+  });
+
+  const paid = (cost: number, finish = 'stop') =>
+    json({ choices: [{ finish_reason: finish, message: { content: 'Text' } }], usage: { cost, prompt_tokens: 10, completion_tokens: 20 } });
+
+  it('records the cost that OpenRouter reports, also for an answer that failed', async () => {
+    network.mockResolvedValueOnce(paid(0.25)).mockResolvedValueOnce(paid(0.5, 'length'));
+    await callProvider('openrouter', QUESTION);
+    await expect(callProvider('openrouter', QUESTION)).rejects.toThrow('PROVIDER_TRUNCATED');
+    expect(getCostSummary()).toMatchObject({ sessionCostUSD: 0.75, totalCalls: 2 });
+    expect(getCostSummary().recentEntries[0]).toMatchObject({ reported: true, inputTokens: 10, outputTokens: 20 });
+    expect(readBudget().spentUsd).toBe(0.75);
+  });
+
+  it('counts an answer without a known price as unknown, not as free', async () => {
+    network.mockResolvedValue(answer('Text'));
+    await callProvider('openrouter', QUESTION, { model: 'a/unlisted' });
+    expect(readBudget()).toMatchObject({ spentUsd: 0, unknown: 1 });
+  });
+
+  it('sends nothing once the monthly limit is reached, except to free models', async () => {
+    setLimit(0.2);
+    network.mockImplementation(async () => paid(0.25));
+    await callProvider('openrouter', QUESTION, { model: 'a/paid' });
+    await expect(callProvider('openrouter', QUESTION, { model: 'a/paid' })).rejects.toThrow('PROVIDER_BUDGET');
+    expect(network).toHaveBeenCalledOnce();
+    await callProvider('openrouter', QUESTION);
+    expect(network).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads the limits of the key', async () => {
+    network.mockResolvedValue(json({ data: { limit_remaining: 4.5, usage_monthly: 0.5, free_model_daily_requests: { remaining: 48 } } }));
+    await expect(loadKeyLimits()).resolves.toEqual({ remainingUsd: 4.5, usedThisMonthUsd: 0.5, freeRequestsLeft: 48 });
+    network.mockResolvedValue(json({ data: { limit_remaining: null } }));
+    await expect(loadKeyLimits()).resolves.toMatchObject({ remainingUsd: null, usedThisMonthUsd: undefined });
   });
 
   it('does not open a request that was cancelled before', async () => {

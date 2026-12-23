@@ -165,3 +165,15 @@ describe('MediaCulture & MediaDetail collection restoration (#471)', () => {
     expect(screen.getByRole('button', { name: enMedia.filter.movie })).toHaveAttribute('aria-pressed', 'false');
   });
 });
+
+describe('media without a percentage nobody measured (#302)', () => {
+  it('shows none in the catalog, the figures or the detail page', async () => {
+    for (const item of MEDIA_ITEMS) expect(item).not.toHaveProperty('realityScore');
+    await renderMediaFlow('/media');
+    expect(document.body.textContent).not.toMatch(/Reality Index|\d ?%/);
+    cleanup();
+    await renderMediaFlow(`/media/${MEDIA_ITEMS[0].id}`);
+    expect(screen.getByRole('heading', { level: 1, name: MEDIA_ITEMS[0].title })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Reality Index|\d ?%/);
+  });
+});

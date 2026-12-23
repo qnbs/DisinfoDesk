@@ -11,6 +11,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Removed
+
+- **The "reality index" of films, books and games**, its average and its chart. The percentages had no method behind them.
+  Files with the old value can still be imported ([#572]).
+
 ## [2.3.1] - 2026-12-23
 
 Known limits:
@@ -681,3 +686,4 @@ commits is open ([#293]).
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
 [#563]: https://github.com/qnbs/DisinfoDesk/pull/563
+[#572]: https://github.com/qnbs/DisinfoDesk/pull/572

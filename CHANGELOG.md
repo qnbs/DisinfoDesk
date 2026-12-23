@@ -16,7 +16,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - **OpenRouter as a provider.** With your own key you can use models of many companies, including free ones; a free model
   is preset. Your text goes to OpenRouter and to the company that runs the model. The app demands companies that,
   according to OpenRouter, do not collect it for training, and never switches to another model on its own. OpenRouter is
-  off until you choose it, and the privacy notice asks for your consent again ([#566]).
+  off until you choose it, and the privacy notice asks for your consent again ([#567]).
 - **Sources for four more entries:** the Electric Universe, ancient astronauts, the Black Knight satellite and Loch Ness
   now cite sources that were read, and chemtrails have a second one. Their descriptions say only what these sources
   support ([#562]).
@@ -669,4 +669,4 @@ commits is open ([#293]).
 [#559]: https://github.com/qnbs/DisinfoDesk/pull/559
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
-[#566]: https://github.com/qnbs/DisinfoDesk/pull/566
+[#567]: https://github.com/qnbs/DisinfoDesk/pull/567

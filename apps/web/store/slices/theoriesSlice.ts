@@ -1,11 +1,11 @@
 
 import { createSlice, createEntityAdapter, createSelector, PayloadAction } from '@reduxjs/toolkit';
-import { Theory, SortOption } from '../../types';
+import { SORT_OPTIONS, type SortOption, type Theory } from '../../types';
 import { THEORIES_DE_FULL as THEORIES_DE, THEORIES_EN_FULL as THEORIES_EN } from '../../constants';
 
 // 1. Setup Entity Adapter for Normalized State
 export const theoriesAdapter = createEntityAdapter<Theory>({
-  sortComparer: (a, b) => b.popularity - a.popularity,
+  sortComparer: (a, b) => a.title.localeCompare(b.title),
 });
 
 interface TheoriesState {
@@ -27,7 +27,7 @@ const initialState: TheoriesState = {
   filterCategories: [],
   filterDanger: [],
   filterTag: null,
-  sortOption: 'POPULARITY_DESC',
+  sortOption: 'TITLE_ASC',
   favorites: [],
   entitiesDe: theoriesAdapter.setAll(theoriesAdapter.getInitialState(), THEORIES_DE),
   entitiesEn: theoriesAdapter.setAll(theoriesAdapter.getInitialState(), THEORIES_EN),
@@ -62,7 +62,8 @@ export const theoriesSlice = createSlice({
       state.filterCategories = action.payload.filterCategories;
       state.filterDanger = action.payload.filterDanger;
       state.filterTag = action.payload.filterTag;
-      state.sortOption = action.payload.sortOption;
+      // A page from an earlier version can ask for an order that no longer exists.
+      state.sortOption = SORT_OPTIONS.find((option) => option === action.payload.sortOption) ?? 'TITLE_ASC';
     },
     toggleFavorite: (state, action: PayloadAction<string>) => {
       const id = action.payload;
@@ -180,8 +181,6 @@ export const selectFilteredTheories = createSelector(
     // 3. Sorting
     return result.sort((a, b) => {
       switch (sort) {
-        case 'POPULARITY_DESC': return b.popularity - a.popularity;
-        case 'POPULARITY_ASC': return a.popularity - b.popularity;
         case 'TITLE_ASC': return a.title.localeCompare(b.title);
         // Safely parse years with fallback
         case 'YEAR_DESC': return (parseInt(b.originYear?.match(/\d{4}/)?.[0] || '0') - parseInt(a.originYear?.match(/\d{4}/)?.[0] || '0'));

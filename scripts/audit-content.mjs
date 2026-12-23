@@ -76,10 +76,6 @@ function parseEntry(block) {
     const m = block.match(new RegExp(`${key}:\\s*['\"\`]([^'\"\`]*)['\"\`]`));
     return m ? m[1] : null;
   };
-  const grabNum = (key) => {
-    const m = block.match(new RegExp(`${key}:\\s*(\\d+)`));
-    return m ? parseInt(m[1], 10) : null;
-  };
   const grabArrayLen = (key) => {
     const m = block.match(new RegExp(`${key}:\\s*\\[([\\s\\S]*?)\\]`));
     if (!m) return 0;
@@ -102,7 +98,6 @@ function parseEntry(block) {
     title: grab('title'),
     category: grabEnum('category'),
     dangerLevel: grabEnum('dangerLevel'),
-    popularity: grabNum('popularity'),
     originYear: grab('originYear'),
     tagsLen: grabArrayLen('tags'),
     relatedIdsLen: grabArrayLen('relatedIds'),
@@ -124,7 +119,6 @@ function qualityScore(e) {
   if ((e.relatedIdsLen || 0) > 0 || (e.relatedTheoriesLen || 0) > 0) s += 2;
   if ((e.shortDescriptionLen || 0) >= 120) s += 2;
   if (e.originYear) s += 1;
-  if ((e.popularity || 0) > 0) s += 1;
   if (e.schemaVersion >= 2) s += 1;
   return Math.min(s, 10);
 }
@@ -244,7 +238,7 @@ function buildAutoSection({ all, perCat, authorCount, mediaCount }) {
     '',
     '### Quality score heuristic',
     '',
-    'Score 1–10 per theory. Points: tags ≥ 3 (+2), relatedIds/relatedTheories > 0 (+2), shortDescription ≥ 120 characters (+2), originYear set (+1), popularity > 0 (+1), schemaVersion ≥ 2 (+1). Minimum 1.',
+    'Score 1–10 per theory. Points: tags ≥ 3 (+2), relatedIds/relatedTheories > 0 (+2), shortDescription ≥ 120 characters (+2), originYear set (+1), schemaVersion ≥ 2 (+1). Minimum 1.',
     '',
     '### Entries with a quality score below 5 (phase 2 backlog)',
     '',

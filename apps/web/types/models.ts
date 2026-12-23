@@ -35,7 +35,8 @@ export enum CategoryEn {
   ESOTERIC = 'Esoteric & Fringe Knowledge'
 }
 
-export type SortOption = 'POPULARITY_DESC' | 'POPULARITY_ASC' | 'YEAR_DESC' | 'YEAR_ASC' | 'TITLE_ASC';
+export const SORT_OPTIONS = ['TITLE_ASC', 'YEAR_DESC', 'YEAR_ASC'] as const;
+export type SortOption = (typeof SORT_OPTIONS)[number];
 export type Language = 'de' | 'en';
 export type MediaType = 'MOVIE' | 'BOOK' | 'SERIES' | 'GAME' | 'COMIC' | 'IMAGE' | 'VIDEO' | 'ARTICLE';
 export type FactCheckVerdict = 'VERIFIED' | 'MISLEADING' | 'UNVERIFIED' | 'SATIRE' | 'FICTION';
@@ -102,7 +103,8 @@ export interface Theory {
   shortDescription: string;
   category: string;
   dangerLevel: string;
-  popularity: number; // 0-100
+  /** A number without a method that earlier versions showed as "virality". Only stored and imported entries have it; nothing reads it. */
+  popularity?: number;
   originYear?: string;
   tags: string[];
   imageUrl?: string;

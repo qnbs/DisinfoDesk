@@ -58,9 +58,8 @@ describe('Data structures', () => {
       expect(t.shortDescription).toBeTruthy();
       expect(t.category).toBeTruthy();
       expect(t.dangerLevel).toBeTruthy();
-      expect(typeof t.popularity).toBe('number');
-      expect(t.popularity).toBeGreaterThanOrEqual(0);
-      expect(t.popularity).toBeLessThanOrEqual(100);
+      // A percentage without a method (#302); only stored and imported entries may still have it.
+      expect(t).not.toHaveProperty('popularity');
       expect(Array.isArray(t.tags)).toBe(true);
     }
   });

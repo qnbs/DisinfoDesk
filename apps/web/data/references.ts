@@ -664,7 +664,7 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
       checkedOn: '2026-12-23',
     },
     {
-      kind: 'scholarly',
+      kind: 'reference',
       claimRelation: 'contextualizes',
       claimScopeEn: 'Addresses the legal weight of the resolution.',
       claimScopeDe: 'Betrifft das rechtliche Gewicht des Beschlusses.',

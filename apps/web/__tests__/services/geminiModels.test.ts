@@ -172,9 +172,9 @@ describe('a request that the key does not cover', () => {
     expect(generateContent).toHaveBeenCalledTimes(1);
   });
 
-  it('sends the whole description of every catalog entry', async () => {
-    const longest = getStaticTheories('de').toSorted((a, b) => b.shortDescription.length - a.shortDescription.length)[0];
-    await analyzeTheoryWithGemini(longest, 'de');
+  it.each(['de', 'en'] as const)('sends the whole description of the longest catalog entry (%s)', async (language) => {
+    const longest = getStaticTheories(language).toSorted((a, b) => b.shortDescription.length - a.shortDescription.length)[0];
+    await analyzeTheoryWithGemini(longest, language);
     expect(generateContent.mock.calls[0][0].contents).toContain(longest.shortDescription.slice(-40));
   });
 });

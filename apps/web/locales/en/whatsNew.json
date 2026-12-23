@@ -12,6 +12,22 @@
   },
   "entries": [
     {
+      "version": "2.2.0",
+      "date": "2026-12-23",
+      "title": "Works without a key, light appearance, back to where you were",
+      "badge": "new",
+      "items": [
+        "Without an API key, the app says so before anything is sent and shows what works without AI",
+        "Results of the fixed rules and messages of the app no longer look like answers of an AI",
+        "New Gemini keys that start with AQ. are accepted, and the models are up to date",
+        "Dark, Light and System appearance in the settings",
+        "Going back restores the filters, position and focus of a list",
+        "The Command Palette (Ctrl+K or Cmd+K) reaches every page",
+        "The app is now under the Apache-2.0 license",
+        "All entries rated as dangerous now cite sources that were read; most other entries have none yet"
+      ]
+    },
+    {
       "version": "2.1.0",
       "date": "2026-12-04",
       "title": "Stable release: local research and explicit AI modes",

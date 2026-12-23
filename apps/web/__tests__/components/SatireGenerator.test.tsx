@@ -101,6 +101,7 @@ describe('Generator', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(en.ui.failed);
     expect(alert).not.toHaveTextContent('internal details');
+    expect(alert).not.toHaveTextContent(message.split(':')[0]);
   });
 
   it('explains a used-up quota in words', async () => {

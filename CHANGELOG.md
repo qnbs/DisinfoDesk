@@ -18,11 +18,14 @@ packages were checked. Entries describe what a change does for users; purely int
   switch, phantom time, Tartaria, the Piri Reis map, Shakespeare's authorship, the lost cosmonauts and Pearl Harbor now
   cite sources that were read. Their descriptions were corrected where no source supports a statement ([#552], [#553],
   [#554]).
-- The fact check accepts a claim of your own. The app compares the text with the archive on the device, lists similar entries with the number of sources read, and ends in a worksheet marked "Not checked · no verdict". Nothing is sent. The worksheet can be copied or saved as a file. ([#555](https://github.com/qnbs/DisinfoDesk/pull/555))
+- The fact check accepts a claim of your own. The app compares the text with the archive on the device, lists similar
+  entries with the number of sources read, and ends in a worksheet marked "Not checked · no verdict". Nothing is sent.
+  The worksheet can be copied or saved as a file ([#555]).
 
 ### Fixed
 
-- "Delete all data" now also removes the draft and the notes of the fact check. They used to stay in the open tab until it was closed. ([#555](https://github.com/qnbs/DisinfoDesk/pull/555))
+- "Delete all data" now also removes the draft and the notes of the fact check. They used to stay in the open tab
+  until it was closed ([#555]).
 
 ## [2.2.0] - 2026-12-23
 
@@ -613,3 +616,4 @@ commits is open ([#293]).
 [#552]: https://github.com/qnbs/DisinfoDesk/pull/552
 [#553]: https://github.com/qnbs/DisinfoDesk/pull/553
 [#554]: https://github.com/qnbs/DisinfoDesk/pull/554
+[#555]: https://github.com/qnbs/DisinfoDesk/pull/555

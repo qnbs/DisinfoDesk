@@ -11,6 +11,21 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-23
+
+Known limits:
+
+- The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
+  new version by hand.
+- The way back to an older version is not tested. Export your data before you upgrade ([#214]).
+- 28 of the 76 entries have no sources yet. The danger rating has no documented method, and no specialist has reviewed
+  the content ([#368], [#146]).
+- The comparison of a claim of your own finds similar words, not the same meaning, and says nothing about whether the
+  claim is true.
+- "Delete all data" removes the texts of the fact check in the tab in which you use it. Another open tab of the app
+  keeps its own texts until you close it.
+- Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
+
 ### Added
 
 - **Sources for more entries:** flat Earth, 5G, HAARP, Atlantis, fluoride, the "insect agenda," water memory, Majestic
@@ -465,7 +480,8 @@ of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri an
 on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
 commits is open ([#293]).
 
-[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...v2.1.0
 [2.1.0-rc.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...v2.1.0-rc.2

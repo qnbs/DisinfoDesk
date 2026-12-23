@@ -72,6 +72,6 @@ CodeQL runs via GitHub default setup (`Analyze (actions)`, `Analyze (javascript-
 ## Desktop Distribution
 
 - `tauri.yml` builds and smoke-tests Linux x64 `.deb` and `.AppImage`, Windows x64 setup `.exe`, macOS x64 and ARM64 `.dmg`, and a root-path web archive. The current workflow has no OS code-signing credentials configured.
-- `release-upgrade.yml` rehearses the upgrade of browser profiles from v2.1.0-rc.2 and v2.1.0 without publishing. It runs manually on main and on pull requests changing the rehearsal workflow, fixtures, tests or Playwright configuration.
+- `release-upgrade.yml` rehearses the upgrade of browser profiles from v2.1.0-rc.2, v2.1.0 and v2.2.0 without publishing. It runs manually on main and on pull requests changing the rehearsal workflow, fixtures, tests or Playwright configuration.
 - A tag build prepares a draft release with SHA-256 checksums, JavaScript and Rust SPDX SBOMs, and provenance attestations. Manual workflow dispatch publishes nothing.
 - Tauri automatic updates are not configured. Desktop users install the next release manually after checking its package and release notes.

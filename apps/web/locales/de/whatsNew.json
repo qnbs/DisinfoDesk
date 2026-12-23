@@ -12,6 +12,19 @@
   },
   "entries": [
     {
+      "version": "2.3.0",
+      "date": "2026-12-23",
+      "title": "Eigene Behauptungen prüfen, mehr Quellen, vollständiges Löschen",
+      "badge": "new",
+      "items": [
+        "Der Faktencheck nimmt eine eigene Behauptung an: Die App vergleicht sie auf dem Gerät mit dem Archiv und erstellt ein Prüfblatt ohne Urteil. Nichts wird gesendet",
+        "Der Vergleich findet ähnliche Wörter, nicht denselben Sinn, und sagt nicht, ob etwas stimmt",
+        "29 weitere Einträge nennen gelesene Quellen; 28 von 76 haben noch keine",
+        "„Alle Daten löschen“ entfernt jetzt auch Entwurf, Notizen und eigene Behauptung im offenen Tab. In 2.2.0 blieben Entwurf und Notizen dort, bis der Tab geschlossen wurde. Andere offene Tabs der App bitte selbst schließen",
+        "Eine Quelle zum Great Reset und die Aussage, die nur auf ihr beruhte, sind entfernt"
+      ]
+    },
+    {
       "version": "2.2.0",
       "date": "2026-12-23",
       "title": "Nutzbar ohne Schlüssel, helles Design, zurück an die alte Stelle",

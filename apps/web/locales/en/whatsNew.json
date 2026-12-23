@@ -12,6 +12,19 @@
   },
   "entries": [
     {
+      "version": "2.3.0",
+      "date": "2026-12-23",
+      "title": "Examine your own claims, more sources, complete deletion",
+      "badge": "new",
+      "items": [
+        "The fact check accepts a claim of your own: the app compares it with the archive on the device and creates a worksheet without a verdict. Nothing is sent",
+        "The comparison finds similar words, not the same meaning, and does not say whether something is true",
+        "29 more entries cite sources that were read; 28 of 76 still have none",
+        "\"Delete all data\" now also removes the draft, the notes and your own claim in the open tab. In 2.2.0 the draft and the notes stayed there until the tab was closed. Please close other open tabs of the app yourself",
+        "One source on the Great Reset and the statement that rested on it alone are removed"
+      ]
+    },
+    {
       "version": "2.2.0",
       "date": "2026-12-23",
       "title": "Works without a key, light appearance, back to where you were",

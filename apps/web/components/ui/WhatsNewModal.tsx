@@ -3,6 +3,7 @@ import { X, Sparkles, CheckCircle2, AlertCircle, Zap, Terminal } from 'lucide-re
 import { useTranslation } from 'react-i18next';
 import type { Language } from '../../types';
 import { toLocaleTag } from '../../utils/localizedContent';
+import '../../i18n/pages/whatsNew';
 
 type ChangelogBadge = 'new' | 'improved' | 'fixed' | 'security';
 

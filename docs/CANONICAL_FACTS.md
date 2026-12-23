@@ -62,6 +62,7 @@ change.
 - `graphify-graph.yml`
 - `pages-retention.yml`
 - `release-upgrade.yml`
+- `snyk.yml`
 - `tauri-smoke.yml`
 - `tauri.yml`
 - `visual-snapshots.yml`

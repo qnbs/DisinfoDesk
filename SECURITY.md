@@ -61,11 +61,17 @@ For context, the following defenses are already shipped:
 - CSP injected at build time via `vite.config.ts` `cspPlugin`.
 - Container image: response headers including Permissions-Policy (camera, geolocation and payment disabled, microphone limited to voice chat). GitHub Pages cannot send custom headers.
 - DOMPurify-based sanitization in `services/aiGuardService.ts` for all AI-returned HTML.
-- Per-provider API-key format validation (Gemini=`AIza*`, xAI=`xai-*`, Anthropic=`sk-ant-*`).
+- API-key checks before saving: characters, length and provider (xAI=`xai-*`, Anthropic=`sk-ant-*`), then a connection test. Logs and vault exports redact keys.
 - Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.
 - No third-party trackers, no analytics, no cookies.
 
 See `docs/SYSTEM_AUDIT_2026-12-01.md` for the most recent audit.
+
+## Dependency Monitoring
+
+- **Dependabot** watches npm, Cargo (`src-tauri/Cargo.lock`), GitHub Actions and the Docker base image.
+- **Snyk** (`.github/workflows/snyk.yml`) scans the npm packages of `pnpm-lock.yaml`, including development packages, every week. It is a signal, not a merge gate. A run without a token is reported as skipped, and a run that read less than 90 % of the locked packages fails as invalid. **It does not cover Rust.**
+- Exceptions are listed in `.snyk`, for development packages only, with a reason and an expiry date within 90 days.
 
 ## Known and Accepted Limits
 

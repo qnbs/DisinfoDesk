@@ -7,6 +7,7 @@ import { DB_VERSION, QUOTA_WARNING_THRESHOLD } from './constants';
 import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
 import { requestResult } from './records';
+import { redactProviderKeys } from '../../utils/redactSecrets';
 
 const ROOT_SETTINGS_STORAGE_KEY = 'persist:root_settings';
 type JsonRecord = Record<string, unknown>;
@@ -346,7 +347,9 @@ export class DatabaseService extends DatabaseServiceCore {
         schema: 'v4_optimized',
       },
     };
-    return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    // People share exports. Old logs can contain a key, and so can anything that was typed or pasted.
+    const withoutKeys = (_name: string, value: unknown) => typeof value === 'string' ? redactProviderKeys(value) : value;
+    return new Blob([JSON.stringify(data, withoutKeys, 2)], { type: 'application/json' });
   }
 
   // === REDUX PERSIST ADAPTER ===

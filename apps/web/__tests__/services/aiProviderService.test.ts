@@ -124,7 +124,7 @@ describe('aiProviderService', () => {
         { model: 'claude-sonnet-4-20250514', temperature: 0.5 }
       );
       const body = JSON.parse(String(vi.mocked(globalThis.fetch).mock.calls[0][1]?.body));
-      expect(body).toMatchObject({ model: 'claude-sonnet-5-5', system: 'You are helpful' });
+      expect(body).toMatchObject({ model: 'claude-sonnet-5-6', system: 'You are helpful' });
       expect(body).not.toHaveProperty('temperature');
 
       expect(result.provider).toBe('anthropic');

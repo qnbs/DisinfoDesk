@@ -324,8 +324,8 @@ const DangerMatrixView: React.FC = () => {
                     <p className="text-lg text-slate-200 font-medium leading-relaxed">{activeProtocol.desc}</p>
                 </div>
             ) : (
-                <div className="relative z-10 text-slate-400 font-mono text-xs uppercase tracking-widest flex items-center gap-2 animate-pulse motion-reduce:animate-none">
-                  <Activity size={16} aria-hidden="true" /> {t('help.protocol.awaitingInput')}
+                <div className="relative z-10 text-slate-400 font-mono text-xs uppercase tracking-widest flex items-center gap-2">
+                  <Activity size={16} aria-hidden="true" className="animate-pulse motion-reduce:animate-none" /> {t('help.protocol.awaitingInput')}
                 </div>
             )}
         </Card>
@@ -473,7 +473,7 @@ export const Help: React.FC = () => {
         
         <ContentSwitcher />
         
-        <div className="mt-16 text-center border-t border-slate-800 pt-8 opacity-50 hover:opacity-100 transition-opacity">
+        <div className="mt-16 text-center border-t border-slate-800 pt-8">
            <p className="text-[10px] text-slate-400 font-mono uppercase tracking-[0.2em]">
              {t('help.quote')}
            </p>

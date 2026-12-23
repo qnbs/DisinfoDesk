@@ -188,7 +188,7 @@ const LogTerminal: React.FC = () => {
       >
         {logs.map((log) => (
           <div key={log.id} className="flex gap-3 hover:bg-white/5 px-1 rounded">
-            <span className="text-slate-400 opacity-60">[{log.timestamp}]</span>
+            <span className="text-slate-400">[{log.timestamp}]</span>
             <span
               className={
                 log.type === 'error'

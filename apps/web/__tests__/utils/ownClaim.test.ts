@@ -73,6 +73,14 @@ describe('own claims on the device', () => {
     expect(findSimilarEntries(text, de).map(({ id }) => id)).toContain('t2');
   });
 
+  it.each([
+    ['before a very long address', `Chemtrails,${'x'.repeat(600)} ende`],
+    ['after many emojis', `${'😀'.repeat(400)} Chemtrails`],
+    ['across the border of two parts', `${'x'.repeat(505)} Chemtrails ${'y'.repeat(300)}`],
+  ])('skips no part of the text: %s', (_, text) => {
+    expect(findSimilarEntries(text, de).map(({ id }) => id)).toContain('t2');
+  });
+
   it('works on a catalog that one search can return in full', () => {
     expect(Math.max(de.theories.length, en.theories.length)).toBeLessThanOrEqual(MAX_SEARCH_RESULTS);
   });

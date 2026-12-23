@@ -49,8 +49,8 @@ function isSimilar(hit: RetrievalHit, theory: Theory): boolean {
   return hit.matchedTerms.some(term => names.has(term));
 }
 
-/** The search cuts long queries, and takes straight quotation marks as "exactly this wording"; here they are only part of the text. */
-const QUERY_PARTS = new RegExp(`.{1,${MAX_QUERY_CHARS}}(?=\\s|$)`, 'gsu');
+/** The search cuts long queries. The parts overlap, so that a word at the border is complete in one of them. */
+const PART_STEP = MAX_QUERY_CHARS - 100;
 
 function rankEntries(statements: string[], { theories, language }: Archive): SimilarEntry[] {
   const index = getCachedRetrievalIndex({ language, theories, authors: [], media: [] });
@@ -59,7 +59,9 @@ function rankEntries(statements: string[], { theories, language }: Archive): Sim
   const keepBest = (theory: Theory, score: number) => {
     if (score > (best.get(theory.id)?.score ?? 0)) best.set(theory.id, { theory, score });
   };
-  const queries = statements.flatMap(statement => statement.replaceAll('"', ' ').match(QUERY_PARTS) ?? []);
+  // The search takes straight quotation marks as "exactly this wording"; here they are only part of the text.
+  const queries = statements.map(statement => statement.replaceAll('"', ' ')).flatMap(plain =>
+    Array.from({ length: Math.ceil(plain.length / PART_STEP) }, (_, i) => plain.slice(i * PART_STEP, i * PART_STEP + MAX_QUERY_CHARS)));
   for (const query of queries) {
     for (const hit of index.search(query, { entityTypes: ['theory'], includeExcerpts: false, limit: MAX_SEARCH_RESULTS }).hits) {
       const theory = byId.get(hit.entityId);

@@ -137,7 +137,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't29',
     title: 'Fluorid & Zirbeldrüse',
-    shortDescription: 'Kalter-Krieg-Fluoridierungsängste (1950er, John Birch Society) + New-Age-„Drittes Auge"-Mystik: Trinkwasser-Fluorid verkalke die Zirbeldrüse, mache Bevölkerung gefügig/unspirituell. Wissenschaftlich: Fluorid-Kalzifizierung real, aber kein Beleg für kognitive Effekte bei Trinkwasserdosen. Verbindet Anti-Regierungs-Paranoia mit esoterischer Bewusstseinsexpansion. Gefährlich: Kinder-Kariesvermeidung verweigert.',
+    shortDescription: 'Behauptung, Fluorid im Trinkwasser oder in Zahnpasta verkalke die Zirbeldrüse, das „Dritte Auge“, und mache Menschen gefügig. Fluorid lagert sich tatsächlich in der Zirbeldrüse ab; dass dies dem Menschen schadet, ist nicht belegt. Davon zu trennen ist eine echte Debatte: Eine US-Behörde bringt höhere Mengen, über 1,5 Milligramm je Liter, mit niedrigeren IQ-Werten bei Kindern in Verbindung; für die in den USA empfohlenen 0,7 Milligramm reichen die Daten nicht aus. Der Nutzen der Trinkwasserfluoridierung ist heute möglicherweise kleiner als früher.',
     category: Category.HEALTH,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 65,
@@ -159,11 +159,11 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't68',
     title: 'Insekten-Agenda („Eat ze Bugs“)',
-    shortDescription: 'WEF-Empfehlung nachhaltiger Proteinquellen wurde zu dystopischem Fleischverbot umgedeutet: Eliten essen Wagyu, Während Plebs Grillen frisst. Klaus Schwabs Akzent („You will eat ze bugs“) wurde virales Meme. Verbindet Klima-Skepsis, Anti-Veganismus und Klassenressentiment. Reale Basis: EU Novel-Food-Verordnung (2023) für Acheta domesticus. Kulturkampf über Ernährungssouveränität.',
+    shortDescription: 'Behauptung, eine globale Elite wolle Menschen zwingen, Insekten statt Fleisch zu essen. Der Spruch „I will not eat the bugs“ tauchte 2019 im Forum 4chan auf und verband sich in der Pandemie mit Erzählungen über den „Great Reset“; ab 2023 griffen ihn Politiker in mehreren Ländern auf. Wahr ist: Die EU hat einige Insekten als Lebensmittel zugelassen, und manche Fachleute werben für sie als Eiweißquelle. Eine Pflicht zum Verzehr gibt es nicht, und Lebensmittel mit Insekten müssen gekennzeichnet sein.',
     category: Category.HEALTH,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 85,
-    originYear: '2020',
+    originYear: '2019 (4chan)',
     tags: ['Ernährung', 'WEF', 'Kulturkampf', 'Gesundheit', 'Klaus Schwab', 'Novel Food', 'Acheta domesticus', 'Proteinwende'],
     relatedIds: ['t20', 't64']
   },
@@ -317,7 +317,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't29',
     title: 'Fluoride & Pineal Gland',
-    shortDescription: 'Cold War fluoridation anxieties (1950s, John Birch Society) + New Age "Third Eye" mysticism: drinking water fluoride allegedly calcifies the pineal gland, making the population docile/unspiritual. Scientifically: fluoride calcification is real but no evidence for cognitive effects at drinking water doses. Combines anti-government paranoia with esoteric consciousness expansion. Dangerous: children denied dental caries prevention.',
+    shortDescription: 'Claim that fluoride in drinking water or toothpaste calcifies the pineal gland, the "third eye," and makes people docile. Fluoride does accumulate in the pineal gland; that this harms people has not been shown. A genuine debate is separate from this: a US agency associates higher amounts, above 1.5 milligrams per liter, with lower IQ in children; for the 0.7 milligrams recommended in the United States, the data are insufficient. The benefit of water fluoridation today may be smaller than it used to be.',
     category: CategoryEn.HEALTH,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 65,
@@ -339,11 +339,11 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't68',
     title: 'Insect Agenda (“Eat ze Bugs”)',
-    shortDescription: 'WEF recommendation for sustainable protein sources reinterpreted as dystopian meat ban: elites eat Wagyu while plebs eat crickets. Klaus Schwab\'s accent ("You will eat ze bugs") became viral meme. Combines climate skepticism, anti-veganism, and class resentment. Real basis: EU Novel Food Regulation (2023) for Acheta domesticus. Culture war over food sovereignty.',
+    shortDescription: 'Claim that a global elite wants to force people to eat insects instead of meat. The phrase "I will not eat the bugs" surfaced on the forum 4chan in 2019 and merged with narratives about the "Great Reset" during the pandemic; from 2023, politicians in several countries took it up. It is true that the EU has approved some insects as food, and that some experts promote them as a source of protein. Nobody is obliged to eat them, and food that contains insects must be labeled.',
     category: CategoryEn.HEALTH,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 85,
-    originYear: '2020',
+    originYear: '2019 (4chan)',
     tags: ['Diet', 'WEF', 'Culture War', 'Health', 'Klaus Schwab', 'Novel Food', 'Acheta domesticus', 'Protein Transition'],
     relatedIds: ['t20', 't64']
   },

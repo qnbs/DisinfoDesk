@@ -18,8 +18,8 @@ Known limits:
 - The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
   new version by hand.
 - The way back to an older version is not tested. Export your data before you upgrade ([#214]).
-- Most entries have no sources yet, among them all twelve that are rated as dangerous. The rating has no documented
-  method, and no specialist has reviewed the content ([#368], [#146]).
+- Most entries have no sources yet, among them nine of the twelve that are rated as dangerous. The rating has no
+  documented method, and no specialist has reviewed the content ([#368], [#146]).
 - Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
 
 ### Added
@@ -41,6 +41,9 @@ Known limits:
 - **Archive:** a rubric of evidence and uncertainty, a list of 33 research portals that is only contacted when you
   follow a link, and read sources for Chemtrails, the Younger Dryas impact and the JFK assassination, including works
   that contradict each other ([#508]).
+- **Sources for three health claims:** the pandemic as a plan, med beds and adrenochrome now cite studies, official
+  reports and fact checks, each with its limits. Their descriptions were corrected where the sources contradict them:
+  the patent often cited is about a cryptocurrency, not a vaccine ([#545]).
 - **Generator:** twelve invented research premises, eight instead of four narrative archetypes, eight ready-made
   examples that work offline, and a shelf to reopen saved pieces. Earlier pieces stay readable ([#484], [#507]).
 
@@ -426,8 +429,7 @@ of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri an
 on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
 commits is open ([#293]).
 
-[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.2.0...HEAD
-[2.2.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...v2.2.0
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...HEAD
 [2.1.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...v2.1.0
 [2.1.0-rc.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...v2.1.0-rc.2
 [2.0.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.0...v2.0.2
@@ -574,3 +576,4 @@ commits is open ([#293]).
 [#539]: https://github.com/qnbs/DisinfoDesk/pull/539
 [#541]: https://github.com/qnbs/DisinfoDesk/pull/541
 [#542]: https://github.com/qnbs/DisinfoDesk/pull/542
+[#545]: https://github.com/qnbs/DisinfoDesk/pull/545

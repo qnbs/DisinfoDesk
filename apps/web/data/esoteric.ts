@@ -148,7 +148,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't48',
     title: 'Corona-Plandemie („Scamdemic“)',
-    shortDescription: 'Größte Pandemie-Verschwörung der Moderne: COVID-19 als geplantes Instrument für Lockdown-Autoritarismus, mRNA-Zwangsimpfung („Gentherapie“), Great-Reset-Implementierung, 5G-Aktivierung und Depopulation (Bill-Gates-Patent WO2020060606). Event 201 (Johns Hopkins, 10/2019) als angeblicher „Probelauf“. Verschmolz alle bestehenden Verschwörungsstränge in einer Megatheorie. Reale Gesundheitsgefährdung durch Impfverweigerung.',
+    shortDescription: 'Sammelbegriff für die Behauptung, die COVID-19-Pandemie sei geplant oder erfunden worden, um Lockdowns, Impfungen oder einen „Great Reset“ durchzusetzen. Als Belege gelten Anhängern die Übung Event 201 (Oktober 2019) und die Patentanmeldung WO2020060606. Die Übung war ausdrücklich keine Vorhersage; die Anmeldung stammt von Microsoft und beschreibt ein Kryptowährungssystem ohne Bezug zu Impfungen. Das Wort „Plandemic“ war auf Twitter seit Januar 2020 verbreitet, im Mai 2020 folgte ein Film gleichen Namens. Wie das Virus entstand, ist nicht abschließend geklärt; das belegt keinen Plan.',
     category: Category.HEALTH,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 98,
@@ -170,12 +170,12 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't70',
     title: 'MedBeds',
-    shortDescription: 'QAnon/NESARA-Derivat: Geheime Technologie (angeblich von Tesla/außerirdisch) heilt alle Krankheiten, regeneriert Gliedmaßen, verjuengt um 30 Jahre — aber von Pharma-Industrie unterdrückt. Skye Prince („Real Skye“) popularisierte auf Telegram. Finanziell gefährlich: Vulnerable verzichten auf reale Medizin zugunsten versprochener Quanten-Heilung. Keine einzige verifiable Demonstration existiert.',
+    shortDescription: 'Behauptung, es gebe geheime medizinische Betten, die jede Krankheit heilen, Gliedmaßen nachwachsen lassen und Menschen um Jahrzehnte verjüngen, und Militär oder Pharmaindustrie hielten sie zurück. Frühe Fassungen stammen von 2018, seit 2020 ist die Erzählung mit QAnon und NESARA/GESARA verbunden. Öffentlich zugängliche Belege für solche Geräte gibt es nicht. In Facebook-Gruppen werden Registrierungsgebühren für angebliche Termine verlangt; einzelne Firmen verkaufen Produkte unter diesem Namen.',
     category: Category.HEALTH,
     dangerLevel: DangerLevel.HIGH,
     popularity: 75,
     originYear: '2018',
-    tags: ['Technologie', 'Heilung', 'NESARA', 'Betrug', 'Telegram', 'Quantenheilung', 'Pharma-Unterdrückung', 'Skye Prince'],
+    tags: ['Technologie', 'Heilung', 'NESARA', 'Betrug', 'QAnon', 'Quantenheilung', 'Pharma-Unterdrückung'],
     relatedIds: ['t75', 't47']
   }
 ];
@@ -328,7 +328,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't48',
     title: 'Corona Plandemic (“Scamdemic”)',
-    shortDescription: 'Largest pandemic conspiracy of modernity: COVID-19 as planned instrument for lockdown authoritarianism, forced mRNA vaccination ("gene therapy"), Great Reset implementation, 5G activation, and depopulation (Bill Gates patent WO2020060606). Event 201 (Johns Hopkins, 10/2019) as alleged "trial run." Fused all existing conspiracy strands into one mega-theory. Real health danger through vaccine refusal.',
+    shortDescription: 'Umbrella term for the claim that the COVID-19 pandemic was planned or invented to impose lockdowns, vaccination, or a "Great Reset." Proponents cite the exercise Event 201 (October 2019) and the patent application WO2020060606. The exercise was explicitly not a prediction; the application was filed by Microsoft and describes a cryptocurrency system with no reference to vaccines. The word "plandemic" circulated on Twitter from January 2020, and a film of that name followed in May 2020. How the virus originated has not been conclusively settled; that is not evidence of a plan.',
     category: CategoryEn.HEALTH,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 98,
@@ -350,12 +350,12 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't70',
     title: 'MedBeds',
-    shortDescription: 'QAnon/NESARA derivative: Secret technology (allegedly Tesla/extraterrestrial) cures all diseases, regenerates limbs, rejuvenates by 30 years — but suppressed by pharma industry. Skye Prince ("Real Skye") popularized on Telegram. Financially dangerous: vulnerable people forgo real medicine for promised quantum healing. No single verifiable demonstration exists.',
+    shortDescription: 'Claim that secret medical beds can cure any disease, regrow limbs, and make people decades younger, and that the military or the pharmaceutical industry withholds them. Early versions date from 2018; since 2020 the narrative has been tied to QAnon and NESARA/GESARA. There is no publicly available evidence that such devices exist. Facebook groups ask for registration fees for supposed appointments, and some companies sell products under this name.',
     category: CategoryEn.HEALTH,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 75,
     originYear: '2018',
-    tags: ['Technology', 'Healing', 'NESARA', 'Scam', 'Telegram', 'Quantum Healing', 'Pharma Suppression', 'Skye Prince'],
+    tags: ['Technology', 'Healing', 'NESARA', 'Scam', 'QAnon', 'Quantum Healing', 'Pharma Suppression'],
     relatedIds: ['t75', 't47']
   }
 ];

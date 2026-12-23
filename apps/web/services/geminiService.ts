@@ -1,6 +1,6 @@
 
 import {
-  GoogleGenAI, type GenerateContentConfig, type GenerateContentResponse, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, type LiveSendRealtimeInputParameters, Modality
+  GoogleGenAI, type GenerateContentConfig, type GenerateContentParameters, type GenerateContentResponse, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, type LiveSendRealtimeInputParameters, Modality
 } from "@google/genai";
 import {
   Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions
@@ -69,6 +69,15 @@ const getAiClient = async (signal: AbortSignal) => {
   return new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
 };
 
+/**
+ * Google stores the requests of paid projects created since 2026-10-26 unless a request says otherwise, and
+ * the request wins over the setting of the project: https://ai.google.dev/gemini-api/docs/logs-datasets
+ */
+const NOT_STORED = { store: false } as const satisfies GenerateContentConfig;
+
+const generate = (ai: GoogleGenAI, { config, ...request }: GenerateContentParameters) =>
+  ai.models.generateContent({ ...request, config: { ...config, ...NOT_STORED } });
+
 const SAFETY_SETTINGS = [
   { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
   { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
@@ -99,7 +108,7 @@ interface TheoryRequest {
 async function askAboutTheory(ai: GoogleGenAI, { theory, language, model, signal, thinkingBudget }: TheoryRequest) {
   const ask = async (retrieval: 'retrievalOn' | 'retrievalOff', search: Pick<GenerateContentConfig, 'tools'>) => {
     const prompt = theoryPrompt(theory, language, retrieval);
-    const response = await ai.models.generateContent({
+    const response = await generate(ai, {
       model,
       contents: prompt,
       config: { abortSignal: signal, safetySettings: SAFETY_SETTINGS, ...search, ...thinkingFor(model, thinkingBudget) },
@@ -166,7 +175,7 @@ export const enhanceTheoryContent = async (
         ? { type: Type.OBJECT, properties: { tags: { type: Type.ARRAY, items: { type: Type.STRING } } }, required: ["tags"] }
         : undefined;
 
-    const response = await ai.models.generateContent({
+    const response = await generate(ai, {
         model: DEFAULT_MODELS.gemini,
         contents: prompt,
         config: {
@@ -214,7 +223,7 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
 
     const prompt = mediaPrompt(item, language);
 
-    const response = await ai.models.generateContent({
+    const response = await generate(ai, {
       model: model,
       contents: prompt,
       config: { 
@@ -275,7 +284,7 @@ export const generateSatireTheory = async (
     rateLimiter.check();
     const ai = await getAiClient(signal);
     const prompt = satirePrompt(language, options);
-    const response = await ai.models.generateContent({
+    const response = await generate(ai, {
       model: DEFAULT_MODELS.gemini,
       contents: prompt,
       config: {
@@ -302,7 +311,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
     const ai = await getAiClient(signal);
     const prompt = imagePrompt(theory, language, customPrompt);
 
-    const response = await ai.models.generateContent({
+    const response = await generate(ai, {
       model: GEMINI_IMAGE_MODEL,
       contents: prompt,
       config: { safetySettings: SAFETY_SETTINGS, abortSignal: signal }
@@ -458,8 +467,13 @@ const getOrCreateSkepticSession = ({
   thinkingBudget,
   contextBrief,
 }: SkepticSessionInput) => {
-  const thinking = thinkingFor(modelName, thinkingBudget);
-  const sessionKey = JSON.stringify([modelName, language, contextBrief ?? '', thinking]);
+  const config: GenerateContentConfig = {
+    systemInstruction: chatInstruction(language, contextBrief),
+    safetySettings: SAFETY_SETTINGS,
+    ...thinkingFor(modelName, thinkingBudget),
+    ...NOT_STORED,
+  };
+  const sessionKey = JSON.stringify([modelName, language, contextBrief ?? '', config.thinkingConfig]);
   if (chatSession && chatSessionKey !== sessionKey) {
     chatSession = null;
   }
@@ -467,15 +481,11 @@ const getOrCreateSkepticSession = ({
     chatSessionKey = sessionKey;
     chatSession = ai.chats.create({
       model: modelName,
-      config: {
-        systemInstruction: chatInstruction(language, contextBrief),
-        safetySettings: SAFETY_SETTINGS,
-        ...thinking,
-      },
+      config,
       history: chatHistory(history),
     });
   }
-  return chatSession;
+  return { session: chatSession, config };
 };
 
 interface SkepticPromptPayload {
@@ -483,10 +493,11 @@ interface SkepticPromptPayload {
   signal?: AbortSignal;
 }
 
-const buildSkepticStreamParams = ({ message, signal }: SkepticPromptPayload) =>
-  signal
-    ? { message: chatMessage(message), config: { abortSignal: signal } }
-    : { message: chatMessage(message) };
+/** The SDK replaces the settings of the chat with those of a message, so every message needs all of them. */
+const buildSkepticStreamParams = ({ message, signal }: SkepticPromptPayload, config: GenerateContentConfig) => ({
+  message: chatMessage(message),
+  config: { ...config, abortSignal: signal },
+});
 
 const logChatInjectionWarning = ({ message }: SkepticPromptPayload) => {
   const guardedMessage = guardPromptInput(message, 4000);
@@ -538,7 +549,7 @@ export const streamChatWithSkeptic = async function* (
   try {
     const ai = await getAiClient(signal);
     const modelName = resolveModel('gemini', model);
-    const session = getOrCreateSkepticSession({
+    const { session, config } = getOrCreateSkepticSession({
       ai,
       modelName,
       language,
@@ -546,7 +557,7 @@ export const streamChatWithSkeptic = async function* (
       thinkingBudget,
       contextBrief,
     });
-    const result = await session.sendMessageStream(buildSkepticStreamParams(payload));
+    const result = await session.sendMessageStream(buildSkepticStreamParams(payload, config));
     yield* consumeSkepticStream(result, { modelName, message, signal });
   } catch (error) {
     if (isAborted(signal)) return;

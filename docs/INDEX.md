@@ -50,6 +50,8 @@ is in English. The app's English and German copy lives in [the locale resources]
 | [../CLAUDE.md](../CLAUDE.md) | Claude Code: architecture, guardrails, commands |
 | [../instructions.md](../instructions.md) | Delivery priorities (security > correctness > PRD) |
 | [../PRD.md](../PRD.md) | Product requirements and vision |
+| [PRODUCT.md](./PRODUCT.md) | One page: whom the app serves and what it must never do |
+| [DESIGN.md](./DESIGN.md) | One page: the rules for look, language and behaviour |
 | [Cursor rules](../.cursor/rules/) and [manifest](../.cursor/index.mdc) | Scoped rules for security, AI, IndexedDB, UI, testing and Graphify |
 | [Cursor setup](../.cursor/README.md) and [MCP configuration](../.cursor/mcp.json) | IDE tooling and paths |
 

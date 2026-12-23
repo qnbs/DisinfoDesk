@@ -1,7 +1,7 @@
 // Checks canonical repository docs and performance budget files against the live tree.
 // Usage: node scripts/ci/check-docs.mjs
 /* global console */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, readlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import process from 'node:process';
 import { URL, fileURLToPath } from 'node:url';
@@ -284,6 +284,25 @@ function checkLighthouseBudgets(budgetEntries, lhci) {
 }
 
 /**
+ * Skills have one version, in `.agents/skills/`. Claude Code looks for them in `.claude/skills/`, where each is a link.
+ * @param {string} root
+ * @returns {string[]}
+ */
+function checkSkillLinks(root) {
+  /** @param {string} name */
+  const targetOf = (name) => {
+    try {
+      return readlinkSync(join(root, '.claude/skills', name));
+    } catch {
+      return null;
+    }
+  };
+  return readdirSync(join(root, '.agents/skills'))
+    .filter((name) => targetOf(name) !== `../../.agents/skills/${name}`)
+    .map((name) => `.claude/skills/${name} must be a link to ../../.agents/skills/${name}`);
+}
+
+/**
  * @param {string} [root]
  * @returns {string[]} List of drift violations (empty when in sync).
  */
@@ -314,6 +333,7 @@ export function collectDocsDrift(root = ROOT) {
     ...checkToolchainParity(docs.canonical, nodeVersion, pkg),
     ...checkRustToolchainParity(rustToolchain, docs.canonical, rustWorkflows),
     ...checkLighthouseBudgets(budgetEntries, lhci),
+    ...checkSkillLinks(root),
     ...checkPullRequestTemplate(readFrom('.github/PULL_REQUEST_TEMPLATE.md')),
   ];
 }

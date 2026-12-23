@@ -9,7 +9,7 @@ import './i18n/init';
 import { translate } from './i18n/translate';
 import { startServiceWorker } from './services/appUpdate';
 import { renameStoredItems } from './services/localData';
-import { dropDraftsOfDeletedData } from './utils/factCheckDraft';
+import { watchForDeletedData } from './utils/factCheckDraft';
 import { isFramed } from './utils/framing';
 import './styles.css';
 
@@ -19,7 +19,7 @@ const refused = import.meta.env.PROD && isFramed();
 if (!refused) {
   renameStoredItems();
   renameStoredItems(() => sessionStorage);
-  dropDraftsOfDeletedData();
+  watchForDeletedData();
   startServiceWorker();
 }
 

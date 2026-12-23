@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DRAFT_OWNER_KEY, RENAMED_ITEMS, STORAGE_PREFIX } from '@/config/storageNames';
 import { renameStoredItems } from '@/services/localData';
-import { dropDraftsOfDeletedData, loadClaimDraft, loadFactCheckDraft, saveClaimDraft, saveFactCheckDraft } from '@/utils/factCheckDraft';
+import { dropDraftsOfDeletedData, loadClaimDraft, loadFactCheckDraft, saveClaimDraft, saveFactCheckDraft, watchForDeletedData } from '@/utils/factCheckDraft';
 
 describe('drafts of the fact check and "delete all data"', () => {
   beforeEach(() => {
@@ -31,6 +31,30 @@ describe('drafts of the fact check and "delete all data"', () => {
       expect(Object.keys(sessionStorage)).toEqual([]);
     },
   );
+
+  it('does not store text of a suspended page again after the deletion', () => {
+    saveBoth();
+    localStorage.clear();
+    saveClaimDraft('private claim, continued');
+    dropDraftsOfDeletedData();
+    expect(Object.keys(sessionStorage)).toEqual([]);
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it('starts a page from the memory of the browser again only if its data was deleted', () => {
+    const reload = vi.fn();
+    const comeBack = (persisted: boolean) => window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }));
+    watchForDeletedData(reload);
+    saveBoth();
+    comeBack(true);
+    expect(reload).not.toHaveBeenCalled();
+    localStorage.clear();
+    comeBack(false);
+    expect(reload).not.toHaveBeenCalled();
+    comeBack(true);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(Object.keys(sessionStorage)).toEqual([]);
+  });
 
   it('stores both drafts under names that the deletion covers', () => {
     saveFactCheckDraft({ theoryId: 't2', searchQuery: '', notes: 'private note' });

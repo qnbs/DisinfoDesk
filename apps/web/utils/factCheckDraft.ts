@@ -29,27 +29,43 @@ const readTimestamp = (value: unknown): number =>
 const hasDraftContent = (draft: Pick<FactCheckDraft, 'theoryId' | 'searchQuery' | 'notes'>): boolean =>
   draft.theoryId !== null || draft.searchQuery.trim().length > 0 || draft.notes.trim().length > 0;
 
+/** True if this tab has drafts of data that another tab has deleted since. May throw like any access to storage. */
+function draftsAreOrphaned(): boolean {
+  const owner = window.sessionStorage.getItem(DRAFT_OWNER_KEY);
+  return owner !== null && owner !== window.localStorage.getItem(DRAFT_OWNER_KEY);
+}
+
+/**
+ * A tab that the browser had suspended does not hear that another tab deleted everything, and gets its
+ * drafts back when it is opened again. Their owner is gone then, or a new one. Returns whether there were
+ * such drafts. Drafts of earlier versions have no owner and stay.
+ */
+export function dropDraftsOfDeletedData(): boolean {
+  try {
+    if (!draftsAreOrphaned()) return false;
+    for (const name of [FACT_CHECK_DRAFT_KEY, CLAIM_DRAFT_KEY, DRAFT_OWNER_KEY]) window.sessionStorage.removeItem(name);
+    return true;
+  } catch {
+    return false; // Without storage there are no drafts.
+  }
+}
+
+/** Runs once at the start. A page that comes back from the memory of the browser still shows its texts. */
+export function watchForDeletedData(reload: () => void = () => window.location.reload()): void {
+  dropDraftsOfDeletedData();
+  window.addEventListener('pageshow', ({ persisted }) => {
+    if (persisted && dropDraftsOfDeletedData()) reload();
+  });
+}
+
 /** May throw like any access to storage. */
 function storeDraft(name: string, value: string): void {
+  // Text that is still on the page must not return under a new owner.
+  if (draftsAreOrphaned()) return;
   const owner = window.localStorage.getItem(DRAFT_OWNER_KEY) ?? crypto.getRandomValues(new Uint32Array(2)).join('-');
   window.localStorage.setItem(DRAFT_OWNER_KEY, owner);
   window.sessionStorage.setItem(DRAFT_OWNER_KEY, owner);
   window.sessionStorage.setItem(name, value);
-}
-
-/**
- * Runs once at the start. A tab that the browser had suspended does not hear that another tab deleted
- * everything, and gets its drafts back when it is opened again. Their owner is gone then, or a new one.
- * Drafts of earlier versions have no owner and stay.
- */
-export function dropDraftsOfDeletedData(): void {
-  try {
-    const owner = window.sessionStorage.getItem(DRAFT_OWNER_KEY);
-    if (owner === null || owner === window.localStorage.getItem(DRAFT_OWNER_KEY)) return;
-    for (const name of [FACT_CHECK_DRAFT_KEY, CLAIM_DRAFT_KEY, DRAFT_OWNER_KEY]) window.sessionStorage.removeItem(name);
-  } catch {
-    // Without storage there are no drafts.
-  }
 }
 
 export function loadFactCheckDraft(): FactCheckDraft | null {

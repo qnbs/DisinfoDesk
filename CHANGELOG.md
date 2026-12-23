@@ -16,7 +16,7 @@ Known limits:
 - The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
   new version by hand.
 - The way back to an older version is not tested. Export your data before you upgrade ([#214]).
-- Most entries have no sources yet, among them nine of the twelve that are rated as dangerous. The rating has no
+- Most entries have no sources yet, among them six of the twelve that are rated as dangerous. The rating has no
   documented method, and no specialist has reviewed the content ([#368], [#146]).
 - Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
 
@@ -39,9 +39,10 @@ Known limits:
 - **Archive:** a rubric of evidence and uncertainty, a list of 33 research portals that is only contacted when you
   follow a link, and read sources for Chemtrails, the Younger Dryas impact and the JFK assassination, including works
   that contradict each other ([#508]).
-- **Sources for three health claims:** the pandemic as a plan, med beds and adrenochrome now cite studies, official
-  reports and fact checks, each with its limits. Their descriptions were corrected where the sources contradict them:
-  the patent often cited is about a cryptocurrency, not a vaccine ([#545]).
+- **Sources for six claims rated as dangerous:** the pandemic as a plan, med beds, adrenochrome, the "Great
+  Replacement," QAnon and the New World Order now cite studies, official reports and fact checks, each with its
+  limits. Their descriptions were corrected where the sources contradict them: the patent cited for the pandemic is
+  about a cryptocurrency, not a vaccine ([#545], [#546]).
 - **Generator:** twelve invented research premises, eight instead of four narrative archetypes, eight ready-made
   examples that work offline, and a shelf to reopen saved pieces. Earlier pieces stay readable ([#484], [#507]).
 
@@ -575,3 +576,4 @@ commits is open ([#293]).
 [#541]: https://github.com/qnbs/DisinfoDesk/pull/541
 [#542]: https://github.com/qnbs/DisinfoDesk/pull/542
 [#545]: https://github.com/qnbs/DisinfoDesk/pull/545
+[#546]: https://github.com/qnbs/DisinfoDesk/pull/546

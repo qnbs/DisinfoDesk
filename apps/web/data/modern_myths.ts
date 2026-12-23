@@ -20,7 +20,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 60,
     originYear: '1984',
-    tags: ['UFO', 'Regierung', 'Dokumente', 'Vertuschung', 'Truman', 'Stanton Friedman', 'AFOSI', 'Cutler-Twining-Memo'],
+    tags: ['UFO', 'Regierung', 'Dokumente', 'Vertuschung', 'Truman', 'Cutler-Twining-Memo'],
     relatedIds: ['t17', 't3', 't4', 't15', 't19', 't37']
   },
   {
@@ -31,7 +31,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.LOW,
     popularity: 98,
     originYear: '1947',
-    tags: ['UFO', 'Aliens', 'Area 51', 'Militär', 'Jesse Marcel', 'Project Mogul', 'Alien Autopsy', 'David Grusch'],
+    tags: ['UFO', 'Aliens', 'Area 51', 'Militär', 'Jesse Marcel', 'Project Mogul', 'Alien Autopsy'],
     relatedIds: ['t13', 't3', 't19', 't37', 't42']
   },
   {
@@ -108,7 +108,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 95,
     originYear: '1961 (Hill)',
-    tags: ['Aliens', 'Entführung', 'UFO', 'Exobiologie', 'Betty & Barney Hill', 'Budd Hopkins', 'John Mack', 'Schlafparalyse'],
+    tags: ['Aliens', 'Entführung', 'UFO', 'Exobiologie', 'Betty & Barney Hill', 'Schlafparalyse'],
     relatedIds: ['t17', 't13', 't3', 't41', 't40']
   },
   {
@@ -118,7 +118,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 92,
-    originYear: '1953 (Barker)',
+    originYear: '1953 (Bender)',
     tags: ['UFO', 'Regierung', 'Geheimagenten', 'Popkultur', 'Albert Bender', 'Gray Barker', 'John Keel', 'Will Smith'],
     relatedIds: ['t13', 't17', 't37']
   },
@@ -152,7 +152,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.LOW,
     popularity: 95,
     originYear: '1950',
-    tags: ['Ozean', 'Verschwinden', 'Magnetismus', 'Aliens', 'Flight 19', 'Charles Berlitz', 'USS Cyclops', 'Larry Kusche'],
+    tags: ['Ozean', 'Verschwinden', 'Magnetismus', 'Aliens', 'Flight 19', 'USS Cyclops'],
     relatedIds: ['t51', 't44', 't10']
   },
   {
@@ -232,7 +232,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 60,
     originYear: '1984',
-    tags: ['UFO', 'Government', 'Documents', 'Cover-up', 'Truman', 'Stanton Friedman', 'AFOSI', 'Cutler-Twining Memo'],
+    tags: ['UFO', 'Government', 'Documents', 'Cover-up', 'Truman', 'Cutler-Twining Memo'],
     relatedIds: ['t17', 't3', 't4', 't15', 't19', 't37']
   },
   {
@@ -243,7 +243,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.LOW,
     popularity: 98,
     originYear: '1947',
-    tags: ['UFO', 'Aliens', 'Area 51', 'Military', 'Jesse Marcel', 'Project Mogul', 'Alien Autopsy', 'David Grusch'],
+    tags: ['UFO', 'Aliens', 'Area 51', 'Military', 'Jesse Marcel', 'Project Mogul', 'Alien Autopsy'],
     relatedIds: ['t13', 't3', 't19', 't37', 't42']
   },
   {
@@ -320,7 +320,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 95,
     originYear: '1961 (Hill)',
-    tags: ['Aliens', 'Abduction', 'UFO', 'Exobiology', 'Betty & Barney Hill', 'Budd Hopkins', 'John Mack', 'Sleep Paralysis'],
+    tags: ['Aliens', 'Abduction', 'UFO', 'Exobiology', 'Betty & Barney Hill', 'Sleep Paralysis'],
     relatedIds: ['t17', 't13', 't3', 't41', 't40']
   },
   {
@@ -330,7 +330,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 92,
-    originYear: '1953 (Barker)',
+    originYear: '1953 (Bender)',
     tags: ['UFO', 'Government', 'Secret Agents', 'Pop Culture', 'Albert Bender', 'Gray Barker', 'John Keel', 'Will Smith'],
     relatedIds: ['t13', 't17', 't37']
   },
@@ -364,7 +364,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.LOW,
     popularity: 95,
     originYear: '1950',
-    tags: ['Ocean', 'Disappearances', 'Magnetism', 'Aliens', 'Flight 19', 'Charles Berlitz', 'USS Cyclops', 'Larry Kusche'],
+    tags: ['Ocean', 'Disappearances', 'Magnetism', 'Aliens', 'Flight 19', 'USS Cyclops'],
     relatedIds: ['t51', 't44', 't10']
   },
   {

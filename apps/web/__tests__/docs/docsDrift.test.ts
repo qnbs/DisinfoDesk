@@ -73,6 +73,11 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
       cpSync(join(REPO_ROOT, '.github/workflows'), join(scratch, '.github/workflows'), { recursive: true });
       cpSync(join(REPO_ROOT, 'apps/web/locales'), join(scratch, 'apps/web/locales'), { recursive: true });
 
+      // A skill that Claude Code cannot find, because the link is missing.
+      mkdirSync(join(scratch, '.agents/skills/unlinked'), { recursive: true });
+      // A second version that exists only for Claude Code.
+      mkdirSync(join(scratch, '.claude/skills/copy'), { recursive: true });
+
       // Seed budget and instruction drift, including a missing required PR qualification section.
       const mutatedBudget = JSON.parse(readFileSync(join(scratch, 'budget.json'), 'utf8'));
       mutatedBudget[0].resourceSizes[0].budget = 999;
@@ -93,6 +98,8 @@ describe('Canonical docs and Lighthouse budget drift guard (A-04, A-23)', () => 
 
       const commentErrors = collectDocsDrift(scratch);
       expect(commentErrors.some((e: string) => e.includes('packages/ai-core'))).toBe(true);
+      expect(commentErrors).toContain('.claude/skills/unlinked must be a link to ../../.agents/skills/unlinked');
+      expect(commentErrors).toContain('.claude/skills/copy must be a link to ../../.agents/skills/copy');
       expect(commentErrors.some((e: string) => e.includes('Budget drift for resource "script"'))).toBe(true);
       expect(commentErrors.some((e: string) => e.includes('Missing or disabled Lighthouse assertion for timing "first-contentful-paint"'))).toBe(true);
       expect(commentErrors.some((e: string) => e.includes('.github/PULL_REQUEST_TEMPLATE.md missing required section "## Review Disposition"'))).toBe(true);

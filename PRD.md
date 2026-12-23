@@ -65,6 +65,7 @@ futuristic visual identity, engaging interactions and excellent usability (owner
 ### 8.3 Fact-check workflow
 
 - A step-by-step wizard with a structure of evidence.
+- A claim of the user's own is compared with the archive on the device and ends in a worksheet without a verdict.
 - Exportable reports (for example PDF) for communication and archiving.
 
 ### 8.4 Data management

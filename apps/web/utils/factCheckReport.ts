@@ -57,6 +57,10 @@ export const downloadSafeJson = (filenameBase: string, payload: unknown) => {
   triggerDownload(blob, `${safeFilePart(filenameBase)}.json`);
 };
 
+export const downloadMarkdown = ({ markdown, name }: { markdown: string; name: string }) => {
+  triggerDownload(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }), `${safeFilePart(name)}.md`);
+};
+
 export const downloadFactCheckReport = (report: FactCheckReport) => {
   const payload = {
     ...report,
@@ -153,7 +157,5 @@ export const formatFactCheckMarkdown = (report: FactCheckReport): string => {
 };
 
 export const downloadFactCheckMarkdown = (report: FactCheckReport) => {
-  const markdown = formatFactCheckMarkdown(report);
-  const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
-  triggerDownload(blob, `fact-check-report-${safeFilePart(report.reportType)}-${safeFilePart(report.id)}.md`);
+  downloadMarkdown({ markdown: formatFactCheckMarkdown(report), name: `fact-check-report-${report.reportType}-${report.id}` });
 };

@@ -1,6 +1,6 @@
 {
   "headerTitle": "Faktencheck-Assistent",
-  "headerSubtitle": "Geführter Faktencheck in 4 Schritten",
+  "headerSubtitle": "Geführter Faktencheck",
   "reportDisclaimer": "Automatisch generiert. Keine journalistische Quelle.",
   "steps": {
     "ariaLabel": "Fortschritt des Faktenchecks",
@@ -65,5 +65,37 @@
   },
   "nav": {
     "next": "Weiter"
+  },
+  "own": {
+    "tabsLabel": "Woher kommt die Behauptung?",
+    "tabArchive": "Aus dem Archiv",
+    "tabOwn": "Eigene Behauptung",
+    "stepText": "Text",
+    "stepCompare": "Vergleich",
+    "stepSheet": "Prüfblatt",
+    "textLabel": "Was möchtest du prüfen?",
+    "textPlaceholder": "Zum Beispiel ein Satz aus einer Nachricht oder einem Beitrag",
+    "staysHere": "Bleibt auf diesem Gerät. Es wird nichts gesendet.",
+    "compareTitle": "Kennen wir das schon?",
+    "compareHint": "Auf dem Gerät verglichen, nichts gesendet. Ähnliche Wörter heißen nicht, dass es dieselbe Behauptung ist.",
+    "noneFound": "Im Archiv steht nichts Ähnliches. Das sagt nichts darüber, ob die Behauptung stimmt.",
+    "openEntry": "Eintrag öffnen",
+    "sources": "Gelesene Quellen: {{count}}",
+    "toSheet": "Weiter zum Prüfblatt",
+    "sheetTitle": "Prüfblatt",
+    "notChecked": "Nicht geprüft · kein Urteil",
+    "notCheckedWhy": "Die App hat den Text zerlegt und mit dem Archiv verglichen. Ob er stimmt, hat sie nicht geprüft.",
+    "statements": "Einzelne Aussagen",
+    "questions": "Was du noch brauchst",
+    "similarEntry": "Ähnlicher Eintrag: {{title}} (gelesene Quellen: {{count}})",
+    "sourceMissing": "Kein ähnlicher Eintrag. Eine Quelle fehlt.",
+    "copy": "Blatt kopieren",
+    "copied": "Blatt kopiert ✓",
+    "copyFailed": "Kopieren war nicht möglich.",
+    "download": "Als Datei speichern",
+    "restart": "Neue Behauptung",
+    "back": "Zurück",
+    "openEntryNamed": "Eintrag öffnen: {{title}}",
+    "toCompare": "Weiter"
   }
 }

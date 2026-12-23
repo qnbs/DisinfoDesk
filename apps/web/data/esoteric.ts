@@ -26,7 +26,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't15',
     title: 'Remote Viewing',
-    shortDescription: 'Behauptung, Menschen könnten entfernte Orte allein mit dem Geist wahrnehmen. Wahr ist: US-Geheimdienste und das Militär ließen das ab den 1970er Jahren untersuchen, zuletzt unter dem Namen Star Gate. Das Gutachten von 1995 kam zu dem Schluss, dass die Angaben zu vage waren und nie eine brauchbare Grundlage für Einsätze lieferten. Über die Laborversuche stritten die Gutachter: Jessica Utts hielt den Effekt für bewiesen, Ray Hyman nicht.',
+    shortDescription: 'Behauptung, Menschen könnten entfernte Orte allein mit dem Geist wahrnehmen. Wahr ist: US-Geheimdienste und das Militär ließen das ab den 1970er Jahren untersuchen, zuletzt unter dem Namen Star Gate. Das Gutachten von 1995 kam zu dem Schluss, dass die Angaben zu vage waren und in den untersuchten, neueren Einsätzen nie eine brauchbare Grundlage lieferten. Über die Laborversuche stritten die Gutachter: Jessica Utts hielt den Effekt für bewiesen, Ray Hyman nicht.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 60,
@@ -37,7 +37,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't22',
     title: 'Simulations-Theorie',
-    shortDescription: 'Überlegung, unsere Wirklichkeit könnte eine Computersimulation sein. Der Philosoph Nick Bostrom behauptete 2003 nicht, dass es so ist. Er folgerte, dass mindestens eine von drei Aussagen stimmt: Zivilisationen sterben meist vorher aus, sie verzichten auf solche Simulationen, oder wir leben fast sicher in einer. Der Astronom David Kipping kommt auf etwas weniger als 50 Prozent. Beides ist Rechnen mit Annahmen, kein Beleg; ein anerkannter Test fehlt.',
+    shortDescription: 'Überlegung, unsere Wirklichkeit könnte eine Computersimulation sein. Der Philosoph Nick Bostrom behauptete 2003 nicht, dass es so ist. Er folgerte, dass mindestens eine von drei Aussagen stimmt: Die Menschheit stirbt sehr wahrscheinlich aus, bevor sie so etwas könnte; es ist äußerst unwahrscheinlich, dass weit entwickelte Zivilisationen viele solche Simulationen betreiben; oder wir leben fast sicher in einer. Der Astronom David Kipping kommt auf etwas weniger als 50 Prozent. Beides ist Rechnen mit Annahmen, kein Beleg; ein anerkannter Test fehlt.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 83,
@@ -206,7 +206,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't15',
     title: 'Remote Viewing',
-    shortDescription: 'Claim that people can perceive distant places with the mind alone. It is true that US intelligence agencies and the military had this investigated from the 1970s on, most recently under the name Star Gate. The evaluation of 1995 concluded that the information was too vague and never provided an adequate basis for operations. The reviewers disagreed about the laboratory experiments: Jessica Utts considered the effect proven, Ray Hyman did not.',
+    shortDescription: 'Claim that people can perceive distant places with the mind alone. It is true that US intelligence agencies and the military had this investigated from the 1970s on, most recently under the name Star Gate. The evaluation of 1995 concluded that the information was too vague and, in the recent operations it examined, never provided an adequate basis for action. The reviewers disagreed about the laboratory experiments: Jessica Utts considered the effect proven, Ray Hyman did not.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 60,
@@ -217,7 +217,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't22',
     title: 'Simulation Theory',
-    shortDescription: 'Reflection that our reality could be a computer simulation. The philosopher Nick Bostrom did not claim in 2003 that this is so. He concluded that at least one of three statements is true: civilizations usually die out beforehand, they refrain from such simulations, or we almost certainly live in one. The astronomer David Kipping arrives at slightly less than 50 percent. Both are calculations with assumptions, not evidence; there is no accepted test.',
+    shortDescription: 'Reflection that our reality could be a computer simulation. The philosopher Nick Bostrom did not claim in 2003 that this is so. He concluded that at least one of three statements is true: humanity will very likely die out before it is capable of this; highly developed civilizations are extremely unlikely to run many such simulations; or we almost certainly live in one. The astronomer David Kipping arrives at slightly less than 50 percent. Both are calculations with assumptions, not evidence; there is no accepted test.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 83,

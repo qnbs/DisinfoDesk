@@ -11,63 +11,80 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+Known limits:
+
+- The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
+  new version by hand.
+- The way back to an older version is not tested. Export your data before you upgrade ([#214]).
+- Most entries have no sources yet, among them all twelve that are rated as dangerous. The rating has no documented
+  method, and no specialist has reviewed the content ([#368], [#146]).
+- Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
+
 ### Added
-- Added a qualitative **Evidence & Uncertainty Rubric** (`EvidenceRubricPanel` + `evidenceRubric.ts`) and collapsible **Pluralistic Research Landscape** discovery drawer (`ResearchLandscapePanel` + `researchLandscape.ts`, 33 unqualified portals across 6 categories with symmetrical claim-level caution notes and zero automatic requests) to **Archive / Theory Detail** (`/archive/:theoryId`), backed by a live-verified bilingual bibliography batch (`t2` Chemtrails, `t11` Younger Dryas competing scholarship, `t16` JFK competing Warren Commission / HSCA primary reports) with claim-relative roles and explicit source limitations, plus a shared Vault/Globe-informed `SectionPanel` primitive (`#221`) reused across Archive and Generator (#375, #400, #401, #144, #145, #153, #368, #221).
-- Expanded **Generator** (`/satire`) with an 8-specimen bilingual offline **Curated Specimen Gallery** covering all eight narrative archetypes and all four output formats, archetype-aware offline specimen loading, an inline paginated **Saved in Vault** shelf to reopen saved and legacy satire artifacts directly into the studio and rhetorical debrief, 44px domain filter touch targets, and reduced-motion animation guards (#371, #372, #176, #507).
-- Extended continuous collection browsing (#472) to **The Vault** (`/database`): large local IndexedDB banks now render incrementally in batches of 12 via `CollectionFooter` (observing the inner Vault scroll pane at desktop split widths and falling back to the route scroll container on mobile/auto-height layouts, with an accessible Load More fallback, rendered/total index readout, 44px clear-search control, and reduced-motion Back to top) (#506).
-- Extended bounded session state restoration (#471) and continuous collection browsing (#472) to **Saved Analyses** (`/analyses`): opening a saved theory or media analysis now updates the detail Back button and contextual command palette entry to return directly to Saved Analyses while restoring search query, type filter, sort order, loaded range, scroll anchor, and keyboard focus; long lists batch incrementally via `CollectionFooter` with accessible Load More fallback and 44px touch targets (#505).
-- Without an API key, the fact check and the analysis of an entry no longer end in an error. They say so before anything is sent and offer two ways: continue without AI, for this request only, or set up a key, which opens the right field. (#539)
-- The chat, the generator, the Theory Lab and the illustration of an entry also say that a key is missing before anything is sent. The chat can answer one question by fixed rules, the generator loads an example, and the unsent question is kept. (#541)
-- The model settings load the current models of Gemini, xAI and Anthropic from the provider when a key is stored, with their names. The built-in list remains for defaults and prices. (#538)
-- The model list is up to date: Claude Sonnet 5.6 (new default for Anthropic) and Opus 5.6, Gemini Helium, Gemini 4 Neon and Gemini 4 Carbon. A stored choice is kept. Image generation uses Gemini Nano Banana 3 and the voice mode Gemini Live 1. (#537)
-- A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance (#469).
-- Back navigation from Archive, Authors, and Media Culture details restores the originating list context—filters, search, view mode, loaded range, scroll position, and focus—from a bounded in-memory snapshot for the current page session (#483, #487, #471). Snapshots clear on data reset or reload. Restoration aligns to the matching item and relative offset (with saved pixel fallback) and stabilizes the anchor across async post-mount layout reflows for a bounded 1.2s settling window that cancels immediately on the first user scroll or navigation input. Broader browser, tab-switch, and Tauri/PWA restoration remain tracked in #471.
-- Continuous collection browsing in The Archive, Author Library, and Media & Culture now automatically appends the next local catalog batch on user scroll intent (wheel, touch, scrollbar drag, or scroll keys) while keeping an accessible manual Load More fallback, progress counter, calm end-of-catalog status, and reduced-motion-aware Back to top button (#472).
-- Command Palette now surfaces route-scoped contextual actions (`THIS VIEW` / `AKTUELLE ANSICHT`) across The Archive, Theory Detail, Author Library, Media & Culture, Media Detail, Generator (offline specimen & safe output actions, never automatic paid AI calls), The Vault (bank switching and refresh), and Settings (section switching) with automatic unmount cleanup and live execution-time checks, adds bounded 1-edit typo tolerance in local ranking, highlights matched title substrings safely without HTML injection, documents the shortcuts in Help, and focuses the dialog container instead of the text input on open so touch/mobile virtual keyboards do not pop up automatically (#474).
 
-### Security
-- Updated `fflate` to 0.8.4, which the PDF export uses and for which Snyk reports a high-severity issue in 0.8.3. *Internal:* a weekly Snyk scan covers the npm packages. (#535)
-- Vault exports now also redact provider keys that were pasted into chats, analyses or satires. (#535)
-- Hardened deterministic AI prompt-boundary hygiene (`PROMPT_VERSION` bumped to `3`) by wrapping `mediaPrompt` (`title`, `type`) and `satirePrompt` (`archetype`) inputs in `wrapUserContent`, clamping/sanitizing numeric `year` and `paranoiaLevel` prompt parameters, stripping soft-hyphen and Unicode bidirectional override/isolate characters (`\u00AD`, `\u202A`–`\u202E`, `\u2066`–`\u2069`) before marker neutralization, and removing dead untranslated legacy fallback strings from `services.json` (deterministic boundary regression coverage, not a guarantee of model-level semantic instruction isolation; #148, #149, #302).
-
-### Fixed
-- Results of the fixed rules are no longer described as the assessment of an AI model, on screen and in exports. The rules list sources by the classification of the archive, so a source that refutes a claim no longer counts in its favour; without a source the result is "not sufficiently supported". (#539)
-- An analysis by the fixed rules no longer replaces a stored analysis by an AI model. (#539)
-- Answers by the fixed rules and messages of the app no longer look like answers of an AI in the chat. Messages of the app are neither saved nor exported nor sent to a provider. Questions show their time, and bold text no longer shows asterisks. (#541)
-- On phones, the bottom navigation no longer covers the input of the chat. (#541)
-- New Gemini API keys are accepted (#534). Google AI Studio now creates keys that start with `AQ.`, which the app refused to save; the connection test now decides instead of the prefix.
-- A key that could not be tested because Google was unreachable is no longer reported as validated (#534).
-- Logs and vault exports no longer contain provider keys (#534).
-- The API key guides no longer promise fixed free quotas or credits that the providers do not confirm; they link to the current price pages instead. (#537)
-- The chat button for the voice mode says what it does; it was labelled as voice output. *Internal:* a browser test covers the way from a new Gemini key to analysis, chat and voice. (#538)
-- After an upgrade, release notes wait until you accept the current privacy notice (#528).
-- Hardened PWA Service Worker update and persistent-profile recovery (#210, #518): gave unhashed `assets/theme-bootstrap.js` an explicit Workbox MD5 revision (`dontCacheBustURLsMatching`), migrated to a clean DisinfoDesk-scoped precache prefix (`disinfodesk-v2`) with strict HTTP 200 non-empty / non-HTML payload sanity checks during SW installation (not cryptographic SRI), serialized Workbox installation between read-only precache corruption detection and post-install qualification with conditional `skipWaiting` activation exclusively when an existing DisinfoDesk precache is proven corrupted (never deleting caches during `install`, preserving `<UpdateNotice />` user consent on healthy parallel tabs, and letting the next reload/navigation boot cleanly from the repaired precache), wired boot-recovery Reload to arm a single-shot deadline and activate waiting/discovered DisinfoDesk workers, and added bounded 15-minute visibility and `online` update checks.
-- Added a CSP-safe bilingual boot-failure recovery guard in `theme-bootstrap.js` and fail-closed post-deploy live Pages asset integrity verification (`scripts/ci/verify-pages-deploy.mjs`) in `ci-cd.yml` so a 0-byte CDN/Pages startup chunk never leaves users stuck on a silent blank reload screen while preserving all local Vault and IndexedDB data (#516, #517).
+- **Working without an API key.** The fact check, the analysis of an entry, the chat, the generator, the Theory Lab
+  and the illustration of an entry say that a key is missing before anything is sent. Where the app can help without
+  AI, "Continue without AI" does so for this one request; "Set up key" opens the right field. Results of the fixed
+  rules are marked as such on screen, in saved records and in exports ([#539], [#541]).
+- **Dark, Light and System appearance** in the settings. Existing installations stay dark ([#469]).
+- **Current AI models.** With a stored key, the settings load the models of Gemini, xAI and Anthropic from the
+  provider. The built-in list is up to date, with Claude Sonnet 5.6 as the new default for Anthropic; a stored choice
+  is kept ([#537], [#538]).
+- **Command Palette.** `Ctrl+K` / `Cmd+K`, or the button at the top right, reaches every page, offers actions for the
+  page you are on, finds entries despite a typing error and remembers recent commands on this device, but never what
+  you typed ([#486], [#488], [#490], [#519]).
+- **Back where you were.** Going back from an entry restores filters, search, view, position and focus in the
+  Archive, the Author Library, Media & Culture and Saved Analyses. Long lists, also in The Vault, load the next
+  entries as you scroll, with a button as an alternative ([#483], [#487], [#491], [#505], [#506]).
+- **Archive:** a rubric of evidence and uncertainty, a list of 33 research portals that is only contacted when you
+  follow a link, and read sources for Chemtrails, the Younger Dryas impact and the JFK assassination, including works
+  that contradict each other ([#508]).
+- **Generator:** twelve invented research premises, eight instead of four narrative archetypes, eight ready-made
+  examples that work offline, and a shelf to reopen saved pieces. Earlier pieces stay readable ([#484], [#507]).
 
 ### Changed
-- The app starts with about 63 KB less script: the texts of the satire studio, the help and the release notes now load with those pages. (#536)
 
-- Established English (`en`) as the canonical primary, default, and fallback language across all single-language surfaces (`apps/web/index.html`, SEO/Open Graph/Twitter tags, `<noscript>`, PWA manifest/shortcuts in `apps/web/config/pwa.ts` while preserving `id: 'disinfodesk-v3'` and SW scope, `apps/web/metadata.json`, and `src-tauri/tauri.conf.json`) using *DisinfoDesk: The Encyclopedia*, and aligned pre-mount (`theme-bootstrap.js`) and runtime (`i18n/init.ts`, `settingsSlice.ts`, `LanguageContext.tsx`) language resolution to `explicit user preference → supported browser/system locale (de/en) → English fallback` with synchronized `<html lang>` and `<title>` (#225, #220, #202, #524).
-- Consolidated the global Command Palette entry point to a single top-right shell button with the terminal icon (`Open command palette` / `Kommandopalette öffnen`, `>= 44px` hit target, desktop shortcut hint, and `Ctrl+K` / `Cmd+K`), retiring duplicate triggers from page headers, the sidebar, and the mobile navigation sheet, and enforced application-wide intentional text-entry focus by removing unconditional search-input mount auto-focus in the Fact-Check Wizard and avoiding passive coarse-pointer text-input focus restoration on Command Palette dismissal (#474, #224, #222, #519).
-- Refined the flagship **Earth Globe & Situation Report** (`/`) as an evolving visual and interaction reference (#383, #221): clamped globe hover tooltips within the canvas bounds with automatic below-marker flipping for northern-rim points and Light-mode dark-island contrast, expanded touch hit radius to a 44px diameter while keeping mouse precision, added a concentric target reticle synchronized with hover/focus in the accessible 44px place-list disclosure, unified `ConsolePanel` with the shared `#221` luminous top hairline, added `tabular-nums` alignment across telemetry/counts, and ensured reduced-motion guards settle panels, gauges, and category bars cleanly without hidden opacity or transitions.
-- Refined **The Vault** (`/database`) as an evolving design and data-stewardship reference (#381, #221, #208, #509): added an explicit **Cancel edit** control and dirty-state discard confirmation across record switches, tab changes, and inspector closes, surfaced unsaved-edit status in the console header, disabled the non-applicable Visual tab while editing JSON, separated **No matching records** search states (with normalized query handling and a direct Clear search action) from empty banks, added a 44px **Select visible / Deselect visible** bulk toggle preserving off-filter selections alongside 44px card selection targets, lifted artificial inspector title clipping, formatted record byte sizes with tabular numerals, added Globe-inspired hairline top accents and reduced-motion inspector guards, and removed optimistic pre-load encryption defaults.
-- *Internal:* Pinned the Tauri desktop Rust toolchain canonically to `1.100.1` (`profile = "minimal"`) in `rust-toolchain.toml`, aligned `.github/workflows/tauri-smoke.yml` and `.github/workflows/tauri.yml`, and added machine-checked Rust toolchain parity in `scripts/ci/check-docs.mjs` (#233, #187).
-- *Internal:* Upgraded the localization stack as a coordinated peer-compliant pair (`i18next` `26.7.2` → `27.2.11` and `react-i18next` `17.1.13` → `18.0.3`, superseding #502), adopting i18next v27 safe language-code guards and strict interpolation typing alongside React 19 native `useSyncExternalStore` (#234).
-- *Internal:* Aligned `.github/actions/setup-node-pnpm` to the verified `actions/setup-node` `v7.2.0` commit SHA (`8fccf151…`, matching `tauri.yml` and `visual-snapshots.yml`), upgraded the pinned package manager from pnpm `12.26.0` to pnpm `12.29.0` (including the 12.27–12.28 security fixes and package-manager binary integrity hashes), and removed two obsolete workspace overrides (`undici` v7, `serialize-javascript` v6) no longer present in `pnpm-lock.yaml` (#233, #234, #242).
-- *Internal:* Added a lightweight, noninteractive local CodeScene CLI shift-left preflight (`scripts/ci/check-codescene.mjs`, `pnpm run check:codescene`) and refreshed repository agent skills under `.agents/skills/` for local CodeScene qualification, evolving Globe/Vault reference craft, and `#145`/`#400` scientific rubric discipline (#238, #244).
-- Completed Author Library (`/authors`) Slice B under the Feather route identity (#376): upgraded the Network Graph with a deterministic reduced-motion static layout, interactive hover/focus status readouts, and a keyboard- and screen-reader-accessible profile index preserving the non-relationship shared-topic disclaimer; added consistent factual verification badges (`Sources checked` / `Unreviewed profile`) across Grid and List views, disabled 3D card mouse-tilt under Reduced Motion, and expanded view-mode toggles to 44px touch targets.
-- Removed unused runtime dependencies (`react-error-boundary`, `html2canvas`), excluded unused optional `jsPDF` HTML/SVG rasterizers (`html2canvas`, `canvg`, and their transitive dependencies) via an explicit stub, and replaced `redux-undo` with a lightweight first-party typed history reducer (`apps/web/store/undoable.ts`) for the Virality Simulator—cutting bundled third-party JavaScript packages from 55 to 45 and shrinking the lazy PDF chunk and PWA precache without changing user-facing features (#237).
-- Transitioned the DisinfoDesk project license to Apache-2.0 with an explicit root `NOTICE` file (#237): updated repository `LICENSE`, `package.json`, `src-tauri/Cargo.toml`, `README.md`, `Dockerfile`, bilingual privacy copy (`PRIVACY_POLICY_VERSION` bumped to `2026-12-06.1`), and the offline/desktop **Settings → System Diagnostic → Open-source licenses** viewer to expose `LICENSE-APACHE-2.0.txt` and `NOTICE.txt`, while preserving historical MIT grants for tagged release `v2.1.0` (`CITATION.cff`) and earlier and keeping third-party dependencies, SIL OFL 1.1 fonts, public-domain Natural Earth globe data, container base components, and cited sources clearly separated.
-- Remastered Author Detail (`/authors/:authorId`) under the Feather route identity (#376): added an explicit generated-artwork disclosure strip with high-contrast Dark/Light portrait scrims, lightened the editorial qualification banner for Light-mode legibility, fixed the back button label to reference Author Library, surfaced clickable Archive entries mentioning each profile alongside shared-topic co-indexed profiles (with explicit non-relationship framing), and wired "Search Archive for Author" to pre-filter The Archive by the author's name.
-- Generator replaces its legacy everyday-object subjects and offline specimens with twelve curated fictional research premises across six domains, expands the narrative archetypes from four to eight while preserving the existing four, separates parameter framing from rule-based text cues in the Rhetorical Mechanics Breakdown with verified media-literacy references, and preserves read compatibility for previously saved Vault satire records (#484).
-- Command Palette (`Ctrl+K` / `Cmd+K`, sidebar trigger, and mobile search button) now covers all 15 application routes with bilingual DE/EN alias ranking, adds Dark/Light/System appearance and reduced-motion workspace commands, persists bounded local recent command IDs (never query text), enforces WAI-ARIA combobox/listbox semantics with focus restoration and IME/modal guards, removes the legacy hardcoded `v2.7` footer string in favor of the live app version, and eliminates modal background bleed-through across Dark and Light themes (#474).
+- **License:** DisinfoDesk is now under Apache-2.0. Version 2.1.0 and earlier remain under the MIT license. The
+  privacy notice mentions this and asks for your consent again ([#496]).
+- English is the default and fallback language. Your own choice comes first, then the language of the browser or
+  system ([#524]).
+- The Vault asks before unsaved edits are lost, tells an empty search from an empty bank, and selects all visible
+  records at once ([#509]).
+- The globe on the start page is easier to use by touch and keyboard, and its labels stay inside the picture ([#512]).
+- The Author Library shows which profiles have checked sources. Its network graph can be used by keyboard and screen
+  reader and says that a shared topic is no evidence of a relationship. Author pages mark generated portraits and
+  link the entries that mention a person ([#492]).
+- The app loads less script at the start: the texts of the generator, the help and the release notes now load with
+  those pages ([#536]).
+- *Internal:* Node 26, native TypeScript 7, Vite 8.4, i18next 27 and pnpm 12.29; fewer runtime packages, a pinned Rust
+  toolchain, signed container provenance with software bills of materials, a CodeScene check and an upgrade rehearsal
+  from v2.1.0 ([#465], [#478], [#480], [#481], [#511], [#513], [#514], [#515], [#527], [#542]).
 
 ### Fixed
-- Fixed five responsive and German long-word overflow defects at compact desktop (`1024px`) viewports (#189): switched The Vault's inline Deep Inspector breakpoint to `xl` (`1280px`) so the middle record-list panel no longer crushes to ~62px, prevented Virality scenario preset buttons from clipping DE/EN labels, wrapped long German compound names in Generator subject and archetype cards, prevented Settings `ControlToggle` labels from overflowing or breaking mid-word, and wrapped Help's tab bar at `md+` so all five tabs stay visible without horizontal clipping.
-- Fixed crushed, overlapping category filter buttons in Author Library on narrow/mobile viewports (#376), prevented Debunk-Bot quick-prompt chips from shrinking inside their scroll strip, fixed the live Dark-to-Light appearance transition freeze in Chromium that left sidebar links, archive card titles, and mobile header controls stuck in dark-mode colors, replaced the hardcoded dark radial vignette in `Ambience` with the theme canvas token, remapped `200`-shade editorial warnings (`yellow-200`, `amber-200`) for Light-mode readability, and corrected Media Detail's back button label to reference Media & Culture (#189).
 
-- Restored native keyboard and assistive-technology activation for Media Culture and Author Library spotlights and cards, named the Media Culture filters, and associated Theory Lab metadata labels with their controls (#468).
-- The first-run boot console reserves its panel space and reveals status lines more quickly, reducing layout shift while keeping its animated intro; failed environment checks now pause until confirmed so their warnings remain readable (#476).
+- New Gemini API keys that start with `AQ.` are accepted. The connection test decides, and a key that could not be
+  tested is no longer reported as validated ([#534]).
+- Fixed rules no longer pass for an AI model, and no longer count a source that refutes a claim in its favour. Without
+  a source the result is "not sufficiently supported". They never replace a stored analysis by a model ([#539]).
+- Errors and other messages of the app no longer look like AI answers in the chat, and are not saved, exported or sent
+  to a provider. Questions show their time, and bold text shows no asterisks ([#541]).
+- On phones, the bottom navigation no longer covers the input of the chat ([#541]).
+- The guides for API keys no longer promise free quotas that the providers do not confirm ([#537]).
+- A damaged offline copy of the app repairs itself, and a failed start shows a way to reload instead of an empty page.
+  Your local data stays untouched ([#517], [#518]).
+- After an upgrade, the release notes wait until you accept the current privacy notice ([#528]).
+- Pages work better with keyboard and screen reader, buttons are large enough for touch, and long German words and
+  filter buttons no longer overflow on narrow screens ([#468], [#492], [#493]).
+- The boot console moves the page less while it loads, and pauses if a check fails ([#476]).
+
+### Security
+
+- Vault exports and logs no longer contain provider keys, not even keys that were pasted into chats, analyses or
+  satires ([#534], [#535]).
+- Text of entries and media is separated more strictly from the instructions to an AI model. This lowers the risk of
+  injected instructions but cannot rule it out ([#511]).
+- Updated `fflate`, `semver`, `minimatch`, Node and nginx, some of them because of known vulnerabilities.
+  *Internal:* a weekly Snyk scan covers the npm packages ([#477], [#525], [#526], [#532], [#535]).
 
 ## [2.1.0] - 2026-12-04
 
@@ -506,3 +523,51 @@ commits is open ([#293]).
 [#452]: https://github.com/qnbs/DisinfoDesk/pull/452
 
 [#453]: https://github.com/qnbs/DisinfoDesk/pull/453
+[#146]: https://github.com/qnbs/DisinfoDesk/issues/146
+[#214]: https://github.com/qnbs/DisinfoDesk/issues/214
+[#368]: https://github.com/qnbs/DisinfoDesk/issues/368
+[#465]: https://github.com/qnbs/DisinfoDesk/pull/465
+[#468]: https://github.com/qnbs/DisinfoDesk/pull/468
+[#469]: https://github.com/qnbs/DisinfoDesk/pull/469
+[#476]: https://github.com/qnbs/DisinfoDesk/pull/476
+[#477]: https://github.com/qnbs/DisinfoDesk/pull/477
+[#478]: https://github.com/qnbs/DisinfoDesk/pull/478
+[#480]: https://github.com/qnbs/DisinfoDesk/pull/480
+[#481]: https://github.com/qnbs/DisinfoDesk/pull/481
+[#483]: https://github.com/qnbs/DisinfoDesk/pull/483
+[#484]: https://github.com/qnbs/DisinfoDesk/pull/484
+[#486]: https://github.com/qnbs/DisinfoDesk/pull/486
+[#487]: https://github.com/qnbs/DisinfoDesk/pull/487
+[#488]: https://github.com/qnbs/DisinfoDesk/pull/488
+[#490]: https://github.com/qnbs/DisinfoDesk/pull/490
+[#491]: https://github.com/qnbs/DisinfoDesk/pull/491
+[#492]: https://github.com/qnbs/DisinfoDesk/pull/492
+[#493]: https://github.com/qnbs/DisinfoDesk/pull/493
+[#496]: https://github.com/qnbs/DisinfoDesk/pull/496
+[#505]: https://github.com/qnbs/DisinfoDesk/pull/505
+[#506]: https://github.com/qnbs/DisinfoDesk/pull/506
+[#507]: https://github.com/qnbs/DisinfoDesk/pull/507
+[#508]: https://github.com/qnbs/DisinfoDesk/pull/508
+[#509]: https://github.com/qnbs/DisinfoDesk/pull/509
+[#511]: https://github.com/qnbs/DisinfoDesk/pull/511
+[#512]: https://github.com/qnbs/DisinfoDesk/pull/512
+[#513]: https://github.com/qnbs/DisinfoDesk/pull/513
+[#514]: https://github.com/qnbs/DisinfoDesk/pull/514
+[#515]: https://github.com/qnbs/DisinfoDesk/pull/515
+[#517]: https://github.com/qnbs/DisinfoDesk/pull/517
+[#518]: https://github.com/qnbs/DisinfoDesk/pull/518
+[#519]: https://github.com/qnbs/DisinfoDesk/pull/519
+[#524]: https://github.com/qnbs/DisinfoDesk/pull/524
+[#525]: https://github.com/qnbs/DisinfoDesk/pull/525
+[#526]: https://github.com/qnbs/DisinfoDesk/pull/526
+[#527]: https://github.com/qnbs/DisinfoDesk/pull/527
+[#528]: https://github.com/qnbs/DisinfoDesk/pull/528
+[#532]: https://github.com/qnbs/DisinfoDesk/pull/532
+[#534]: https://github.com/qnbs/DisinfoDesk/pull/534
+[#535]: https://github.com/qnbs/DisinfoDesk/pull/535
+[#536]: https://github.com/qnbs/DisinfoDesk/pull/536
+[#537]: https://github.com/qnbs/DisinfoDesk/pull/537
+[#538]: https://github.com/qnbs/DisinfoDesk/pull/538
+[#539]: https://github.com/qnbs/DisinfoDesk/pull/539
+[#541]: https://github.com/qnbs/DisinfoDesk/pull/541
+[#542]: https://github.com/qnbs/DisinfoDesk/pull/542

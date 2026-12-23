@@ -201,16 +201,9 @@ async function stableAppStateMarker(page: Page, key: string, previous: string | 
   return last;
 }
 
-/** Releases before v2.2.0 have an older privacy notice, so the candidate asks again. */
-const HAS_OLDER_PRIVACY_NOTICE = ['2.1.0-rc.2', '2.1.0'].includes(previousVersion);
-
 async function renewPrivacyConsent(page: Page) {
+  // The old releases already have age consent, but their privacy notice predates the current policy.
   const privacy = page.getByRole('dialog', { name: /^(Privacy|Datenschutz)$/ });
-  if (!HAS_OLDER_PRIVACY_NOTICE) {
-    await expect(page.locator('#main-content h1')).toBeVisible();
-    await expect(privacy).toBeHidden();
-    return;
-  }
   await expect(privacy).toBeVisible();
   const initialize = privacy.getByRole('button', { name: /^Initiali[sz]/ });
   await expect(initialize).toBeDisabled();

@@ -17,6 +17,17 @@ packages were checked. Entries describe what a change does for users; purely int
   now cite sources that were read, and chemtrails have a second one. Their descriptions say only what these sources
   support ([#562]).
 
+### Changed
+
+- The app asks Google with every text and image request not to store it in the logs of your project. For paid projects
+  created since 26 October 2026, Google stores requests otherwise. The privacy notice names what Google keeps anyway and
+  asks for your consent again ([#560]).
+
+### Fixed
+
+- The chat with Gemini sends its instructions, the safety settings and the chosen effort with every message. They were
+  missing in all earlier versions, so the model answered without the role and the rules of the app ([#560]).
+
 ## [2.3.0] - 2026-12-23
 
 Known limits:
@@ -648,4 +659,5 @@ commits is open ([#293]).
 [#555]: https://github.com/qnbs/DisinfoDesk/pull/555
 [#556]: https://github.com/qnbs/DisinfoDesk/pull/556
 [#557]: https://github.com/qnbs/DisinfoDesk/pull/557
+[#560]: https://github.com/qnbs/DisinfoDesk/pull/560
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562

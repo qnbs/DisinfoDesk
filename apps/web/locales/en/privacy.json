@@ -31,6 +31,7 @@
         "Direct browser-to-API communication (no proxy, no backend)",
         "Supported providers: Google Gemini, xAI Grok, Anthropic Claude, Ollama (local), Chrome Built-in AI",
         "Requests to an AI provider contain your API key, the text of the theory or media item and your chat messages, in voice chat also your voice. The terms of the provider apply",
+        "Gemini: the app asks Google with every text and image request not to store it in the logs of your project. Google still keeps requests for a limited time to detect abuse. The analysis of an entry uses Google Search where your key allows it; Google stores those requests for 30 days, and this cannot be turned off. Google names no such switch for voice chat. With a key without billing, Google may use your input to improve its products",
         "AI responses are automatically generated and do not constitute factual advice",
         "Every AI response includes a disclaimer"
       ]

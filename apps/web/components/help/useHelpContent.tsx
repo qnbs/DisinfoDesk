@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, Cpu, Brain, Eye, Cpu as CpuIcon, Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
+import '../../i18n/pages/help';
 
 export type HelpTab = 'GUIDE' | 'DANGER_LEVELS' | 'GLOSSARY' | 'FAQ' | 'DOCS';
 

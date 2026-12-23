@@ -12,14 +12,17 @@ locally only the changed flow in two combinations, everything else in GitHub Act
 
 ```bash
 free -m                       # less than about 1 GB available: go to step 2
-pnpm run build && (pnpm run preview > /tmp/preview.log 2>&1 &)     # run nothing else that is heavy
-SNAPSHOT_BASE=http://localhost:4173/DisinfoDesk/ SNAPSHOT_ROUTES=archive,settings SNAPSHOT_FILMS=false \
-  SNAPSHOT_CELLS=dark-de-desktop,light-en-mobile REQUIRE_CLEAN_CONSOLE=true \
+pnpm run build && (pnpm run preview > /tmp/preview.log 2>&1 &)     # build first, about a minute
+until curl -sf http://localhost:4173/DisinfoDesk/ > /dev/null; do sleep 1; done
+SNAPSHOT_BASE=http://localhost:4173/DisinfoDesk/ SNAPSHOT_ROUTES=archive,settings SNAPSHOT_SCREENS=2 SNAPSHOT_FILMS=false \
+  SNAPSHOT_CELLS=dark-de-desktop,light-en-mobile SNAPSHOT_CALM=true REQUIRE_CLEAN_CONSOLE=true \
   node scripts/visual/snapshots.mjs <scratch-dir>
 ```
 
-The two combinations cover both appearances, languages and sizes once. **Open the pictures and look at them:** cut-off or
-overlapping text, weak contrast, the wrong language, empty areas.
+Run nothing else that is heavy at the same time. `SNAPSHOT_CALM` turns motion off, because the computer has no graphics
+card for it; judge motion in step 2. The two combinations cover both appearances, languages and sizes once. **Open the pictures and look at them:** cut-off or
+overlapping text, weak contrast, the wrong language, empty areas. Check that the changed part is in a picture at all;
+`SNAPSHOT_SCREENS` sets how many screens down the page they go.
 
 Pictures show pages, not actions. For the flow itself, write a short Playwright script (or run the matching file in
 `apps/web/e2e/` with `E2E_BASE_URL=http://localhost:4173/DisinfoDesk/`) and do what a user would do: click, type, reload,

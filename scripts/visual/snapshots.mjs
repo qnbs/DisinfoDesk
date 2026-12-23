@@ -5,8 +5,10 @@
 // Usage: SNAPSHOT_BASE=http://localhost:8000/DisinfoDesk/ node scripts/visual/snapshots.mjs <out-dir>
 // To look at a change only (skill `verify`):
 //   SNAPSHOT_ROUTES=archive,settings        pages, `dashboard` for the start page
+//   SNAPSHOT_SCREENS=3                      how far to scroll down on chosen pages (6 unless set)
 //   SNAPSHOT_CELLS=dark-de-desktop,light-en-mobile   combinations of appearance, language and size
 //   SNAPSHOT_FILMS=false                    no films
+//   SNAPSHOT_CALM=true                      reduced motion, for a slow computer
 //   REQUIRE_CLEAN_CONSOLE=true              fail on errors in the console
 /* global console, document, location, localStorage, HTMLInputElement, URL */
 import { mkdirSync, rmSync } from 'node:fs';
@@ -21,7 +23,11 @@ const CHOSEN_ROUTES = listOf(process.env.SNAPSHOT_ROUTES).map((route) => (route 
 const ROUTES = CHOSEN_ROUTES.length > 0
   ? CHOSEN_ROUTES
   : ['', 'archive', 'archive/t11', 'dangerous', 'satire', 'chat', 'database', 'settings', 'help'];
+/** Pages scroll inside the app, so `fullPage` shows only the first screen. Chosen pages are scrolled to the end. */
+const SCREENS = CHOSEN_ROUTES.length > 0 ? Number(process.env.SNAPSHOT_SCREENS ?? 6) : 1;
 const CELLS = listOf(process.env.SNAPSHOT_CELLS);
+/** Without a graphics card, a picture of the moving console can take longer than Playwright waits. */
+const CALM = process.env.SNAPSHOT_CALM === 'true';
 // laptop: the narrowest desktop layout (lg, sidebar shown), where side panels are tightest.
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, laptop: { width: 1024, height: 768 }, mobile: { width: 390, height: 844 } };
 const LANGUAGES = {
@@ -119,8 +125,25 @@ async function captureFirstStart(page, language, appearance, viewport) {
 }
 
 async function shoot(page, name) {
-  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true, animations: 'allow' });
+  await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true, animations: CALM ? 'disabled' : 'allow' });
   console.log(`saved ${name}.png`);
+}
+
+/** Scrolls one screen down, a little less so that no line is lost. Returns false at the end of the page. */
+const scrollOneScreen = () => {
+  const area = document.getElementById('route-scroll-container');
+  if (!area) return false;
+  const before = area.scrollTop;
+  area.scrollTo({ top: before + area.clientHeight * 0.85, behavior: 'instant' });
+  return area.scrollTop > before + 1;
+};
+
+async function shootScreens(page, name) {
+  await shoot(page, name);
+  for (let screen = 2; screen <= SCREENS && await page.evaluate(scrollOneScreen); screen += 1) {
+    await sleep(600);
+    await shoot(page, `${name}-${screen}`);
+  }
 }
 
 /** Use the same hash-route transition for stills and films. */
@@ -149,13 +172,14 @@ function watchConsole(page, cell) {
 
 async function capture(browser, language, viewport, appearance) {
   const { locale, label, interfaceTab } = LANGUAGES[language];
-  const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: appearance });
+  const context = await browser.newContext({ locale, viewport: VIEWPORTS[viewport], colorScheme: appearance, reducedMotion: CALM ? 'reduce' : 'no-preference' });
   try {
     const page = await context.newPage();
     watchConsole(page, `${appearance}-${language}-${viewport}`);
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
     // Every version starts in German until the language is chosen; preserve those frames for the default dark mode.
-    await captureFirstStart(page, language, appearance, viewport);
+    // Whoever chooses pages wants to see only those.
+    if (CHOSEN_ROUTES.length === 0) await captureFirstStart(page, language, appearance, viewport);
     await completeOnboarding(page, label);
     if (!(await selectAppearance(page, appearance, interfaceTab))) {
       console.log(`skipped ${appearance} captures; target predates the appearance control`);
@@ -166,7 +190,7 @@ async function capture(browser, language, viewport, appearance) {
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await sleep(1200);
       await dismissReleaseNotes(page);
-      await shoot(page, `${appearance}-${language}-${viewport}-${(route || 'dashboard').replace(/\//g, '-')}`);
+      await shootScreens(page, `${appearance}-${language}-${viewport}-${(route || 'dashboard').replace(/\//g, '-')}`);
     }
   } finally {
     await context.close();
@@ -234,6 +258,6 @@ try {
   rmSync(`${OUT}/.raw`, { recursive: true, force: true });
 }
 for (const message of consoleErrors) console.error(`console error – ${message}`);
-if (consoleErrors.size === 0) console.log('no errors in the console');
+if (consoleErrors.size === 0 && !failed) console.log('no errors in the console');
 if (process.env.REQUIRE_CLEAN_CONSOLE === 'true' && consoleErrors.size > 0) failed = true;
 process.exitCode = failed ? 1 : 0;

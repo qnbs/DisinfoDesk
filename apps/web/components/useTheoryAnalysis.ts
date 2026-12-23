@@ -4,7 +4,9 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useSettings } from '../contexts/SettingsContext';
 import { aiConfigFromSettings, analysisRequestKey, analyzeTheoryRecord, storedAnalysis, type StoredResult } from '../services/aiOrchestrationService';
 import { isAbortError } from '../services/hybrid/types';
-import type { Theory } from '../types';
+import { useMissingKey } from '../hooks/useMissingKey';
+import type { HybridExecutionMode } from '../services/hybrid/types';
+import type { AIProvider, Theory } from '../types';
 import { namedProviderError } from '../utils/providerErrors';
 
 const THINKING_BUDGET = 2048;
@@ -24,21 +26,49 @@ export interface TheoryAnalysis {
   isRunning: boolean;
   /** Why the last attempt failed. An earlier analysis stays visible. */
   error: string | null;
+  /** The provider that needs a key before anything can be sent, or null. Undefined until that is known. */
+  missingKey: AIProvider | null | undefined;
+  /** How the running or next request is made. */
+  mode: HybridExecutionMode | undefined;
   create: () => void;
+  /** This one analysis with the rules of the app; the setting stays as it is. */
+  createWithoutAI: () => void;
+}
+
+const isOutOfDate = (result: StoredResult | null, currentKeys: string[]): boolean =>
+  result !== null && !currentKeys.some((key) => key === result.execution?.cacheKey);
+
+/** The configuration from the settings, and the same one with the rules of the app for a single analysis of this entry. */
+function useAnalysisConfig(theoryId: string) {
+  const { settings } = useSettings();
+  const [withoutAIFor, setWithoutAIFor] = useState<string | null>(null);
+  const base = aiConfigFromSettings(settings, { thinkingBudget: THINKING_BUDGET, forceRefresh: true });
+  const rules = { ...base, hybridExecutionMode: 'heuristics-only' as const };
+  return {
+    base,
+    config: withoutAIFor === theoryId ? rules : base,
+    choose: (withoutAI: boolean) => {
+      setWithoutAIFor(withoutAI ? theoryId : null);
+      return withoutAI ? rules : base;
+    },
+  };
 }
 
 /** The stored analysis, if there is one. A new one costs money and sends text, so only a person starts it. */
 export function useTheoryAnalysis(theory: Theory): TheoryAnalysis {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { settings, addLog } = useSettings();
-  const config = aiConfigFromSettings(settings, { thinkingBudget: THINKING_BUDGET, forceRefresh: true });
+  const { addLog } = useSettings();
+  const { base, config, choose } = useAnalysisConfig(theory.id);
   const key = analysisRequestKey(theory, language, config);
+  const missingKey = useMissingKey('analyzeTheory');
   const [saved, setSaved] = useState<StoredResult | null>(null);
   const [pending, setPending] = useState<{ key: string; promise: Promise<StoredResult> }>();
   const [failure, setFailure] = useState<{ key: string; text: string }>();
   const request = pending?.key === key ? pending.promise : running.get(key);
   const result = saved?.detail.id === theory.id ? saved : null;
+  // An analysis with the current settings is up to date, whether or not rules were asked for in between.
+  const currentKeys = [key, analysisRequestKey(theory, language, base)];
 
   useEffect(() => {
     let current = true;
@@ -64,16 +94,21 @@ export function useTheoryAnalysis(theory: Theory): TheoryAnalysis {
     return () => void (current = false);
   }, [request, key, language, addLog, t]);
 
-  const create = () => {
+  const start = (withoutAI: boolean) => {
+    const chosen = choose(withoutAI);
+    const id = analysisRequestKey(theory, language, chosen);
     setFailure(undefined);
-    setPending({ key, promise: runOnce(key, () => analyzeTheoryRecord(theory, language, config)) });
+    setPending({ key: id, promise: runOnce(id, () => analyzeTheoryRecord(theory, language, chosen)) });
   };
 
   return {
     result,
-    isHistorical: result !== null && result.execution?.cacheKey !== key,
+    isHistorical: isOutOfDate(result, currentKeys),
     isRunning: Boolean(request),
     error: failure?.key === key ? failure.text : null,
-    create,
+    missingKey,
+    mode: config.hybridExecutionMode,
+    create: () => start(false),
+    createWithoutAI: () => start(true),
   };
 }

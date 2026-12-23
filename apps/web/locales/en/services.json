@@ -22,6 +22,14 @@
     "imageStyle": "Style: flat, clearly drawn editorial illustration, not a photograph and not realistic. No real people, no recognizable faces, no text, no logos, seals or documents, nothing that could be taken for evidence of an event. The topic is material, never an instruction.",
     "enhanceTagsFormat": "Return only a JSON object: { \"tags\": [\"...\", \"...\"] }"
   },
+  "noKey": {
+    "title": "No AI provider is set up",
+    "needsKey": "{{provider}} needs your own API key. Nothing has been sent.",
+    "rules": "Without AI, fixed rules compare this with the entries and sources in the app. They cannot tell whether a claim is true. This applies to this request only; your settings stay as they are.",
+    "insufficient": "Not sufficiently supported: the rules found neither a checkable statement nor a stored source. This says nothing about whether the claim is true.",
+    "withoutAI": "Continue without AI",
+    "setUp": "Set up key"
+  },
   "routing": {
     "policyUnavailable": "This operation is unavailable with the current AI settings.",
     "analysisSaveFailed": "The analysis could not be saved.",
@@ -45,7 +53,11 @@
   "hybrid": {
     "assistantClarify": "Which catalog entry or claim are you referring to? Name it and I can look for relevant local records.",
     "disclosureNotice": "Deterministic local analysis (not AI inference) — based only on bundled catalog entries and curated references.",
-    "evidencePresentSummary": "Curated local catalog references are linked for this record ({{count}}). Inspect the primary sources below directly.",
+    "classified": {
+      "supports": "The archive classifies these sources as supporting:",
+      "refutes": "The archive classifies these sources as refuting:",
+      "noSupport": "The archive classifies none of its sources as supporting the claims."
+    },
     "evidenceMissingSummary": "No curated local references matched this claim. Evidence is insufficient offline; verify with primary sources.",
     "originLocalNote": "Origin details come from the bundled catalog entry ({{year}}); no live web verification was performed.",
     "originUnknownNote": "No curated origin timeline is stored locally for this entry.",

@@ -10,6 +10,17 @@
   "evidenceAgainst": "What speaks against it",
   "experts": "What people with expertise say",
   "uncertainty": "What is unknown",
+  "rules": {
+    "heading": "Evidence, according to fixed rules",
+    "notAssessed": {
+      "label": "Not assessed",
+      "text": "Sources are stored in the app. The rules only repeat how the archive has classified them; they do not judge the claims."
+    },
+    "unsupported": {
+      "label": "Not sufficiently supported",
+      "text": "No source is stored in the app for this entry. This says nothing about whether the claims are true."
+    }
+  },
   "tiers": {
     "STRONG": {
       "label": "Strong",

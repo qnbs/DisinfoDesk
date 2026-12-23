@@ -103,6 +103,12 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
     const detail = offlineAssessmentToTheoryDetail({ theory: t4, assessment, language: 'en' });
     expect(detail.sources.at(-1)?.provenance).toBe('NOTICE');
     expect(detail.evidenceTier).toBe('LIMITED');
+    // The stored source refutes the claim, so it must not appear under what speaks for it.
+    expect(detail.evidenceFor).toBe('The archive classifies none of its sources as supporting the claims.');
+    expect(detail.debunking).toContain('as refuting: New LRO Images Offer Sharper Views');
+    // The same for a record that leaves its sources to the catalog.
+    const bare = offlineAssessmentToTheoryDetail({ theory: { ...t4, references: undefined }, assessment, language: 'en' });
+    expect(bare.debunking).toBe(detail.debunking);
 
     const normalized = normalizeSources(detail.sources);
     expect(normalized[0]).toMatchObject({

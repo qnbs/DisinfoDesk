@@ -127,6 +127,38 @@ describe('aiOrchestrationService', () => {
       expect(callProvider).toHaveBeenCalled();
       expect(result.fullDescription).toBe('XAI analysis');
     });
+
+    it('an analysis by rules does not replace a stored one by a model', async () => {
+      const { dbService } = await import('../../services/dbService');
+      const config = { ...aiConfigFromSettings(baseSettings), hybridExecutionMode: 'heuristics-only' as const };
+      const theory = { ...mockTheory, shortDescription: 'The 1969 moon landing was filmed in a studio by the government.' };
+      const storedBy = (actualEngine: string) => ({ id: mockTheory.id, language: 'en', data: { id: mockTheory.id, sources: [] }, execution: { actualEngine } });
+
+      vi.mocked(dbService.getAnalysis).mockResolvedValue(storedBy('cloud-api') as never);
+      const { execution } = await analyzeTheoryRecord(theory, 'en', config);
+      expect(execution?.actualEngine).toBe('deterministic-heuristic');
+      expect(dbService.saveAnalysis).not.toHaveBeenCalled();
+
+      // Written before results recorded who made them.
+      const oldest = (provenance: string) => ({ id: mockTheory.id, language: 'en', data: { id: mockTheory.id, sources: [{ title: 'S', provenance }] } });
+      vi.mocked(dbService.getAnalysis).mockResolvedValue(oldest('SUGGESTED') as never);
+      await analyzeTheoryRecord(theory, 'en', config);
+      expect(dbService.saveAnalysis).not.toHaveBeenCalled();
+
+      vi.mocked(dbService.getAnalysis).mockRejectedValue(new Error('unreadable'));
+      await analyzeTheoryRecord(theory, 'en', config);
+      expect(dbService.saveAnalysis).not.toHaveBeenCalled();
+
+      vi.mocked(dbService.getAnalysis).mockResolvedValue(storedBy('deterministic-heuristic') as never);
+      await analyzeTheoryRecord(theory, 'en', config);
+      expect(dbService.saveAnalysis).toHaveBeenCalledOnce();
+      expect(analyzeTheoryWithGemini).not.toHaveBeenCalled();
+    });
+
+    it('says that the evidence is not sufficient when the rules find nothing to go by', async () => {
+      const config = { ...aiConfigFromSettings(baseSettings), hybridExecutionMode: 'heuristics-only' as const };
+      await expect(analyzeTheoryRecord(mockTheory, 'en', config)).rejects.toThrow('RULES_INSUFFICIENT');
+    });
   });
 
   describe('generateSatireRouted', () => {

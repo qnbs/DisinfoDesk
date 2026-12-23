@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
@@ -9,10 +9,14 @@ import i18n from '@/i18n/init';
 import { FactCheckWizard } from '@/components/FactCheckWizard';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 import * as reportUtils from '@/utils/factCheckReport';
+import { DEFAULT_SETTINGS } from '@/config/system';
+import { secureApiKeyService } from '@/services/secureApiKeyService';
 import { clearFactCheckDraft, saveFactCheckDraft } from '@/utils/factCheckDraft';
 
 const mockUseAnalyzeTheoryQuery = vi.fn();
 const mockSaveAnalysis = vi.fn();
+const hasKey = vi.fn();
+const mockGetAnalysis = vi.fn();
 
 vi.mock('@/store/api/aiApi', () => ({
   useAnalyzeTheoryQuery: (...args: unknown[]) => mockUseAnalyzeTheoryQuery(...args),
@@ -21,13 +25,14 @@ vi.mock('@/store/api/aiApi', () => ({
 vi.mock('@/services/dbService', () => ({
   dbService: {
     saveAnalysis: (...args: unknown[]) => mockSaveAnalysis(...args),
+    getAnalysis: () => mockGetAnalysis(),
   },
 }));
 
-const renderWizard = () => {
+const renderWizard = async () => {
   const store = configureStore({ reducer: { settings: settingsReducer } });
   store.dispatch(setLanguage('en'));
-  return render(
+  const view = render(
     <Provider store={store}>
       <LanguageProvider>
         <MemoryRouter initialEntries={['/factcheck']}>
@@ -36,11 +41,17 @@ const renderWizard = () => {
       </LanguageProvider>
     </Provider>,
   );
+  // The check for a stored key.
+  await act(async () => {});
+  return view;
 };
 
 describe('FactCheckWizard (#380)', () => {
   beforeEach(async () => {
     clearFactCheckDraft();
+    vi.spyOn(secureApiKeyService, 'hasProviderKey').mockImplementation(hasKey);
+    hasKey.mockReset().mockResolvedValue(true);
+    mockGetAnalysis.mockReset().mockResolvedValue(null);
     mockSaveAnalysis.mockReset().mockResolvedValue(undefined);
     mockUseAnalyzeTheoryQuery.mockReset().mockReturnValue({
       data: undefined,
@@ -59,8 +70,8 @@ describe('FactCheckWizard (#380)', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not auto-focus text-entry controls on mount so mobile virtual keyboards stay closed (#224, #222)', () => {
-    renderWizard();
+  it('does not auto-focus text-entry controls on mount so mobile virtual keyboards stay closed (#224, #222)', async () => {
+    await renderWizard();
 
     const searchInput = screen.getByLabelText(/Search theories/i);
     const notesTextarea = screen.getByLabelText(/Researcher Notes/i);
@@ -76,11 +87,51 @@ describe('FactCheckWizard (#380)', () => {
     expect(searchInput).toHaveValue('Moon');
   });
 
-  it('restores saved draft without automatically triggering an AI query', () => {
+  it('explains the missing key before a request and uses the rules for this entry only', async () => {
+    hasKey.mockResolvedValue(false);
+    const [first, second] = getStaticTheories('en');
+    await renderWizard();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title.slice(0, 12)) }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Next/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(await screen.findByText('No AI provider is set up')).toBeInTheDocument();
+    expect(mockUseAnalyzeTheoryQuery.mock.calls.every(([, { skip }]) => skip)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without AI' }));
+    expect(mockUseAnalyzeTheoryQuery).toHaveBeenLastCalledWith(expect.objectContaining({ hybridExecutionMode: 'heuristics-only' }), { skip: false });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Back/ }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(second.title.slice(0, 12)) }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Next/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(await screen.findByText('No AI provider is set up')).toBeInTheDocument();
+    expect(mockUseAnalyzeTheoryQuery.mock.calls.at(-1)?.[1]).toEqual({ skip: true });
+  });
+
+  it('sends nothing before the check for a key has finished, and needs no key for a stored analysis', async () => {
+    let answer!: (value: boolean) => void;
+    hasKey.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    const [first] = getStaticTheories('en');
+    const { aiConfigFromSettings, analysisRequestKey } = await import('@/services/aiOrchestrationService');
+    const cacheKey = analysisRequestKey(first, 'en', aiConfigFromSettings(DEFAULT_SETTINGS));
+    mockGetAnalysis.mockResolvedValue({ language: 'en', data: { id: first.id, sources: [] }, execution: { taskId: 'analyzeTheory', actualEngine: 'cloud-api', cacheKey } });
+    await renderWizard();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title.slice(0, 12)) }));
+    const next = screen.getByRole('button', { name: /^Next/ });
+    expect(next).toBeDisabled();
+
+    answer(false);
+    await waitFor(() => expect(next).toBeEnabled());
+    fireEvent.click(next);
+    expect(screen.queryByText('No AI provider is set up')).toBeNull();
+    expect(mockUseAnalyzeTheoryQuery.mock.calls.at(-1)?.[1]).toEqual({ skip: false });
+  });
+
+  it('restores saved draft without automatically triggering an AI query', async () => {
     const first = getStaticTheories('en')[0];
     saveFactCheckDraft({ theoryId: first.id, searchQuery: '', notes: 'Verify dates' });
 
-    renderWizard();
+    await renderWizard();
 
     expect(screen.getByRole('status').textContent).toContain('Previous draft restored');
     expect((screen.getByLabelText(/Researcher Notes/i) as HTMLTextAreaElement).value).toBe('Verify dates');
@@ -89,7 +140,7 @@ describe('FactCheckWizard (#380)', () => {
     expect(lastCall?.[1]).toEqual({ skip: true });
   });
 
-  it('resets analysisTriggered when switching theories after navigating back so no automatic AI call fires', () => {
+  it('resets analysisTriggered when switching theories after navigating back so no automatic AI call fires', async () => {
     const theories = getStaticTheories('en');
     const refetch = vi.fn();
     mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => {
@@ -114,7 +165,7 @@ describe('FactCheckWizard (#380)', () => {
       };
     });
 
-    renderWizard();
+    await renderWizard();
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(theories[0].title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
@@ -126,7 +177,7 @@ describe('FactCheckWizard (#380)', () => {
     expect(mockUseAnalyzeTheoryQuery.mock.calls.at(-1)?.[1]).toEqual({ skip: true });
   });
 
-  it('shows recovery actions when AI analysis fails and retries on explicit click', () => {
+  it('shows recovery actions when AI analysis fails and retries on explicit click', async () => {
     const first = getStaticTheories('en')[0];
     const refetch = vi.fn();
     mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
@@ -138,7 +189,7 @@ describe('FactCheckWizard (#380)', () => {
       refetch,
     }));
 
-    renderWizard();
+    await renderWizard();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
 
@@ -181,7 +232,7 @@ describe('FactCheckWizard (#380)', () => {
       };
     });
 
-    renderWizard();
+    await renderWizard();
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
     const notesInput = screen.getByLabelText(/Researcher Notes/i) as HTMLTextAreaElement;
@@ -252,7 +303,7 @@ describe('FactCheckWizard (#380)', () => {
     }));
     const json = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => {});
     const markdown = vi.spyOn(reportUtils, 'downloadFactCheckMarkdown').mockImplementation(() => {});
-    renderWizard();
+    await renderWizard();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
     expect(screen.getByText('Deterministic catalog assessment')).toBeInTheDocument();
@@ -271,7 +322,7 @@ describe('FactCheckWizard (#380)', () => {
     await waitFor(() => expect(mockSaveAnalysis).toHaveBeenCalledWith(expect.objectContaining({ execution })));
   });
 
-  it('trims leading/trailing whitespace in search and blocks Next while refetching stale data', () => {
+  it('trims leading/trailing whitespace in search and blocks Next while refetching stale data', async () => {
     const first = getStaticTheories('en')[0];
     mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
       data: { id: 'stale-other-theory', fullDescription: 'Stale' },
@@ -282,7 +333,7 @@ describe('FactCheckWizard (#380)', () => {
       refetch: vi.fn(),
     }));
 
-    renderWizard();
+    await renderWizard();
     fireEvent.change(screen.getByLabelText(/Search theories/i), { target: { value: `  ${first.title}  ` } });
     fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
@@ -291,7 +342,7 @@ describe('FactCheckWizard (#380)', () => {
     expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('never leaks theory A stale data when switching to theory B and theory B fails (A-02)', () => {
+  it('never leaks theory A stale data when switching to theory B and theory B fails (A-02)', async () => {
     const [theoryA, theoryB] = getStaticTheories('en');
     const analysisA = {
       id: theoryA.id,
@@ -339,7 +390,7 @@ describe('FactCheckWizard (#380)', () => {
       },
     );
 
-    renderWizard();
+    await renderWizard();
 
     // Analyze theory A -> succeeds.
     fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryA.title, 'i') }));
@@ -356,7 +407,7 @@ describe('FactCheckWizard (#380)', () => {
     expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('uses only theory B currentData and matches report subject when theory A is cached (A-02)', () => {
+  it('uses only theory B currentData and matches report subject when theory A is cached (A-02)', async () => {
     const [theoryA, theoryB] = getStaticTheories('en');
     const jsonSpy = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => {});
     const mdSpy = vi.spyOn(reportUtils, 'downloadFactCheckMarkdown').mockImplementation(() => {});
@@ -413,7 +464,7 @@ describe('FactCheckWizard (#380)', () => {
       },
     );
 
-    renderWizard();
+    await renderWizard();
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
@@ -437,7 +488,7 @@ describe('FactCheckWizard (#380)', () => {
     expect(mdSpy).toHaveBeenCalledWith(expectedSubject);
   });
 
-  it('rejects a mismatched currentData payload whose id does not match selectedTheory (A-02)', () => {
+  it('rejects a mismatched currentData payload whose id does not match selectedTheory (A-02)', async () => {
     const [theoryA, theoryB] = getStaticTheories('en');
     mockUseAnalyzeTheoryQuery.mockImplementation((_arg: unknown, opts: { skip: boolean }) => ({
       data: { id: theoryA.id, fullDescription: 'WRONG_THEORY_PAYLOAD', originStory: '', claims: [], debunking: '', scientificConsensus: '', sources: [] },
@@ -450,7 +501,7 @@ describe('FactCheckWizard (#380)', () => {
       refetch: vi.fn(),
     }));
 
-    renderWizard();
+    await renderWizard();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
 
@@ -458,7 +509,7 @@ describe('FactCheckWizard (#380)', () => {
     expect((screen.getByRole('button', { name: /Next/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('ignores stale queryResult.data when currentData is undefined even if error and isFetching are false (A-02)', () => {
+  it('ignores stale queryResult.data when currentData is undefined even if error and isFetching are false (A-02)', async () => {
     const [theoryA, theoryB] = getStaticTheories('en');
     mockUseAnalyzeTheoryQuery.mockImplementation(() => ({
       data: {
@@ -477,7 +528,7 @@ describe('FactCheckWizard (#380)', () => {
       refetch: vi.fn(),
     }));
 
-    renderWizard();
+    await renderWizard();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(theoryB.title, 'i') }));
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
 

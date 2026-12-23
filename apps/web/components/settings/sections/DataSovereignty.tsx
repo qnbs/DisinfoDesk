@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Button, Badge } from '../../ui/Common';
 import { useTranslation } from 'react-i18next';
+import { useKeyFieldFocus } from '../../../hooks/useKeyFieldFocus';
 import { useSettingsPage } from '../useSettingsPage';
 import { ControlToggle, HoldButton } from '../SettingsPrimitives';
 import { secureApiKeyService } from '../../../services/secureApiKeyService';
@@ -34,6 +35,7 @@ export const DataSovereignty: React.FC = () => {
     clearGeminiKey,
   } = useSettingsPage();
   const { t } = useTranslation();
+  useKeyFieldFocus();
 
   const [xaiKeyInput, setXaiKeyInput] = useState('');
   const [xaiKeySaved, setXaiKeySaved] = useState(false);
@@ -154,7 +156,7 @@ export const DataSovereignty: React.FC = () => {
 
     return (
       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
-        <label className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2 block flex items-center gap-2">
+        <label htmlFor={`${provider}-api-key`} className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2 block flex items-center gap-2">
           <Shield
             size={14}
             className={provider === 'xai' ? 'text-orange-400' : 'text-amber-400'}
@@ -162,6 +164,7 @@ export const DataSovereignty: React.FC = () => {
           {label}
         </label>
         <input
+          id={`${provider}-api-key`}
           type="password"
           value={value}
           onChange={(e) => onChange(e.target.value)}

@@ -7,7 +7,7 @@ import type { AIProvider, Language } from '../../types';
  */
 
 export const HYBRID_SCHEMA_VERSION = 1 as const;
-export const EVIDENCE_RULE_VERSIONS = { basic: 'evidence-claim-basic-v1', advanced: 'evidence-claim-adv-v1' } as const;
+export const EVIDENCE_RULE_VERSIONS = { basic: 'evidence-claim-basic-v2', advanced: 'evidence-claim-adv-v2' } as const;
 
 export const HYBRID_TASK_IDS = [
   'analyzeTheory',

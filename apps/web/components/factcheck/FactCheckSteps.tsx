@@ -9,6 +9,8 @@ import type { AnalysisExecution, Language, Theory, TheoryDetail } from '../../ty
 import { Button, Card, Badge, AIDisclaimer } from '../ui/Common';
 import { EvidenceParts } from '../EvidenceParts';
 import { EvidenceSummary } from '../EvidenceSummary';
+import { isByRules } from '../../utils/evidenceStrength';
+import { NoKeyNotice } from '../ui/NoKeyNotice';
 import { namedProviderError } from '@/utils/providerErrors';
 import { isSafeHttpUrl } from '@/utils/factCheckReport';
 import { MAX_DRAFT_NOTES_LENGTH, MAX_DRAFT_SEARCH_LENGTH } from '@/utils/factCheckDraft';
@@ -26,6 +28,9 @@ export interface FactCheckContextValue {
   analysis: WizardAnalysis | undefined;
   analysisLoading: boolean;
   analysisError: unknown;
+  /** The provider that needs a key before anything can be sent, or null. Undefined until that is known. */
+  missingKey: AIProvider | null | undefined;
+  continueWithoutAI: () => void;
   steps: WizardStep[];
   currentStepIndex: number;
   stepLabels: Record<WizardStep, string>;
@@ -348,7 +353,7 @@ const AnalysisErrorState: React.FC<{
   onNavigate: (to: string) => void;
 }> = ({ error, language, theoryId, onRetry, onNavigate }) => {
   const { t } = useTranslation();
-  const detailText = namedProviderError(extractErrorMessage(error), language) ?? t('factCheck.analysis.apiKeyHint');
+  const detailText = namedProviderError(extractErrorMessage(error), language) ?? t('factCheck.analysis.unknownCause');
 
   return (
     <div role="alert" className="animate-fade-in flex flex-col items-center justify-center py-12 gap-4 text-center">
@@ -409,7 +414,7 @@ const AnalysisResultView: React.FC<{ analysis: WizardAnalysis; theory: Theory | 
         </Card>
       )}
 
-      {analysis.execution?.actualEngine === 'deterministic-heuristic'
+      {isByRules(analysis.execution)
         ? <p className="text-xs text-slate-300">{t('detail.analysis.deterministic')}</p>
         : <AIDisclaimer />}
     </div>
@@ -418,9 +423,10 @@ const AnalysisResultView: React.FC<{ analysis: WizardAnalysis; theory: Theory | 
 
 export const AnalysisStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => {
   const { t } = useTranslation();
-  const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate } = wizard;
+  const { analysis, analysisLoading, analysisError, selectedTheory, language, retryAnalysis, navigate, missingKey, continueWithoutAI } = wizard;
 
   if (analysisLoading) return <AnalysisLoadingState />;
+  if (missingKey && !analysis) return <NoKeyNotice provider={missingKey} onWithoutAI={continueWithoutAI} />;
   if (analysisError) {
     return (
       <AnalysisErrorState
@@ -443,7 +449,7 @@ export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
   if (!analysis) return null;
 
   const sources = analysis.sources ?? [];
-  const deterministic = analysis.execution?.actualEngine === 'deterministic-heuristic';
+  const deterministic = isByRules(analysis.execution);
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -452,7 +458,7 @@ export const VerdictStep: React.FC<{ wizard: FactCheckContextValue }> = ({ wizar
           <Award size={28} aria-hidden="true" />
           <div>
             <div className="text-[10px] font-mono uppercase tracking-widest text-slate-300">
-              {t('factCheck.verdict.label')}
+              {t(deterministic ? 'factCheck.verdict.labelByRules' : 'factCheck.verdict.label')}
             </div>
             <div className="text-xl font-black uppercase tracking-wider">
               {t('factCheck.verdict.complete')}

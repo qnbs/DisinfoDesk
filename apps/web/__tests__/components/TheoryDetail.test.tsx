@@ -1,4 +1,5 @@
 /** The bundled text comes first, and nothing is sent to a provider until somebody asks for it (#305, #308). */
+import { secureApiKeyService } from '@/services/secureApiKeyService';
 import { configureStore } from '@reduxjs/toolkit';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
@@ -62,6 +63,7 @@ async function open(language: Language, { id = theoryOf(language).id, provider =
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 beforeEach(() => {
+  vi.spyOn(secureApiKeyService, 'hasProviderKey').mockResolvedValue(true);
   vi.mocked(analyzeTheoryRecord).mockReset();
   vi.mocked(generateTheoryImageRouted).mockReset();
   vi.mocked(storedAnalysis).mockReset().mockResolvedValue(null);

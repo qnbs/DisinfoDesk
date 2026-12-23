@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { isOutdated } from '../services/analysisResult';
 import type { Language, TheoryDetail } from '../types';
+import { evidenceStrength } from '../utils/evidenceStrength';
 import { Card } from './ui/Common';
 
 const Claims: React.FC<{ claims: string[]; language?: Language }> = ({ claims, language }) => {
@@ -39,15 +40,16 @@ const Origin: React.FC<{ detail: TheoryDetail; deterministic?: boolean }> = ({ d
 /** The claims of a narrative, how strong the evidence is said to be, and by whom. */
 export const EvidenceSummary: React.FC<{ detail: TheoryDetail; language?: Language; deterministic?: boolean }> = ({ detail, language, deterministic }) => {
   const { t } = useTranslation();
-  const { claims = [], evidenceTier } = detail;
+  const { claims = [] } = detail;
+  const strength = evidenceStrength(detail, Boolean(deterministic));
   return (
     <Card className="p-5" contentClassName="space-y-4">
       <Claims claims={claims} language={language} />
-      {evidenceTier && (
+      {strength && (
         <dl>
-          <dt className="text-sm font-bold text-white">{t('evidence.tierLabel')}</dt>
+          <dt className="text-sm font-bold text-white">{t(strength.heading)}</dt>
           <dd className="text-sm text-slate-200">
-            {t(`evidence.tiers.${evidenceTier}.label`)}. {t(`evidence.tiers.${evidenceTier}.text`)}
+            {t(strength.label)}. {t(strength.text)}
           </dd>
         </dl>
       )}

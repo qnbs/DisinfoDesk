@@ -174,14 +174,48 @@ async function runAnalysis(theory: Theory, language: Language, config: AIRequest
   });
 }
 
+/** An analysis by rules must not replace one by a model, which cost time or money and cannot be made again without a key. */
+async function mayStore({ actualEngine }: TheoryEnvelope, theoryId: string): Promise<boolean> {
+  if (actualEngine !== 'deterministic-heuristic') return true;
+  // A record that cannot be read may be such an analysis, so it stays too.
+  const stored = await storedAnalysis(theoryId).catch(() => undefined);
+  if (stored === undefined) return false;
+  if (!stored) return true;
+  // The oldest records say nothing about their origin. Only rules add a notice to the sources.
+  return stored.execution
+    ? stored.execution.actualEngine === 'deterministic-heuristic'
+    : stored.detail.sources.some(({ provenance }) => provenance === 'NOTICE');
+}
+
+async function storeAnalysis(record: Parameters<typeof dbService.saveAnalysis>[0], envelope: TheoryEnvelope, signal: AbortSignal): Promise<void> {
+  if (!(await mayStore(envelope, record.id))) return;
+  await dbService.saveAnalysis(record, signal).catch(() => {
+    signal.throwIfAborted();
+    throw new Error('ANALYSIS_SAVE_FAILED');
+  });
+}
+
 async function analysisDetail(envelope: TheoryEnvelope, theory: Theory, language: Language): Promise<TheoryDetail> {
   const { data } = envelope;
+  if (envelope.abstained && envelope.fallbackReason === 'policy-heuristics-only') throw new Error('RULES_INSUFFICIENT');
   if (!data || envelope.abstained) throw new ExecutionUnavailableError('analyzeTheory');
   if ('recordId' in data) {
     const { offlineAssessmentToTheoryDetail } = await evidenceRuntime();
     return offlineAssessmentToTheoryDetail({ theory, assessment: data, language });
   }
   return data;
+}
+
+/** The stored analysis if it answers exactly this request, or null. Never asks a provider. */
+export async function matchingAnalysis(theory: Theory, language: Language, config: AIRequestConfig): Promise<StoredResult | null> {
+  const hybridExecutionMode = executionMode(config.hybridExecutionMode);
+  const plan = planForTask('analyzeTheory', { ...config, hybridExecutionMode }, true);
+  const expectedEngine = plan.primary === 'heuristic' ? 'deterministic-heuristic' : plan.requestedEngine;
+  const stored = await storedAnalysis(theory.id).catch(() => null);
+  if (!stored?.execution) return null;
+  const { taskId, actualEngine, cacheKey } = stored.execution;
+  const expected = [theory.id, language, 'analyzeTheory', expectedEngine, analysisRequestKey(theory, language, { ...config, hybridExecutionMode })];
+  return [stored.detail.id, stored.language, taskId, actualEngine, cacheKey].every((value, i) => value === expected[i]) ? stored : null;
 }
 
 export async function analyzeTheoryRecord(
@@ -199,13 +233,9 @@ export async function analyzeTheoryRecord(
   try {
     signal.throwIfAborted();
     if (!config.forceRefresh && plan.primary !== 'abstain') {
-      const stored = await storedAnalysis(theory.id).catch(() => null);
+      const stored = await matchingAnalysis(theory, language, config);
       signal.throwIfAborted();
-      const expectedEngine = plan.primary === 'heuristic' ? 'deterministic-heuristic' : plan.requestedEngine;
-      if (stored?.detail.id === theory.id && stored.language === language && stored.execution?.cacheKey === cacheKey &&
-          stored.execution.taskId === 'analyzeTheory' && stored.execution.actualEngine === expectedEngine) {
-        return stored;
-      }
+      if (stored) return stored;
     }
 
     activeAnalyses.get(theory.id)?.abort();
@@ -215,13 +245,10 @@ export async function analyzeTheoryRecord(
     signal.throwIfAborted();
     const { data: _data, ...metadata } = envelope;
     const execution = { ...metadata, analysisId: crypto.randomUUID(), cacheKey };
-    await dbService.saveAnalysis({
+    await storeAnalysis({
       id: theory.id, title: theory.title, timestamp: execution.timestamp, data: detail,
       language, execution,
-    }, signal).catch(() => {
-      signal.throwIfAborted();
-      throw new Error('ANALYSIS_SAVE_FAILED');
-    });
+    }, envelope, signal);
     signal.throwIfAborted();
     return { detail, language, execution };
   } finally {

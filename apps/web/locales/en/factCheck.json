@@ -6,6 +6,7 @@
     "ariaLabel": "Fact-check progress",
     "input": "Select Theory",
     "analysis": "AI Analysis",
+    "analysisByRules": "Rule-Based Analysis",
     "verdict": "Verdict",
     "export": "Export"
   },
@@ -28,7 +29,7 @@
     "running": "AI Analysis Running",
     "searchingSources": "Waiting for the answer of the provider …",
     "failed": "Analysis Failed",
-    "apiKeyHint": "Please check your API key in settings.",
+    "unknownCause": "The cause is unknown. Check your connection and try again.",
     "retry": "Retry Analysis",
     "openSettings": "Open AI Settings",
     "openArchive": "Inspect Archive Entry",
@@ -37,6 +38,7 @@
   },
   "verdict": {
     "label": "RESULT OF THE AI ANALYSIS",
+    "labelByRules": "RESULT OF THE FIXED RULES",
     "complete": "NOT VERIFIED",
     "factCheck": "WHAT SPEAKS AGAINST IT",
     "sources": "SOURCES",

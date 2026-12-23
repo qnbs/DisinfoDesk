@@ -13,6 +13,8 @@ import { EvidenceSummary } from './EvidenceSummary';
 import { AIDisclaimer, Button } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { useTheoryAnalysis } from './useTheoryAnalysis';
+import { NoKeyNotice } from './ui/NoKeyNotice';
+import { isByRules } from '../utils/evidenceStrength';
 
 import { resolveExecutionPlan } from '../services/hybrid/executionPlan';
 import type { HybridExecutionMode } from '../services/hybrid/types';
@@ -80,9 +82,9 @@ const report = (theory: Theory, { detail, language, execution }: StoredResult, t
     title: theory.title,
     language,
     summary: detail.fullDescription,
-    findings: analysisFindings(detail, t),
+    findings: analysisFindings(detail, t, isByRules(execution)),
     references: toReportReferences(detail.sources),
-    disclaimer: t(execution?.actualEngine === 'deterministic-heuristic'
+    disclaimer: t(isByRules(execution)
       ? 'detail.deterministicReportDisclaimer' : 'detail.reportDisclaimer'),
     metadata: { category: theory.category, ...buildTheoryReportMetadata(detail.origin, undefined, execution) },
   });
@@ -91,7 +93,7 @@ const Result: React.FC<{ theory: Theory; result: StoredResult; historical: boole
   const { detail, language, execution } = result;
   const { t } = useTranslation();
   const isForeign = useLanguage().language !== language;
-  const isDeterministic = execution?.actualEngine === 'deterministic-heuristic';
+  const isDeterministic = isByRules(execution);
   return (
     <div className="space-y-6">
       {historical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
@@ -113,29 +115,42 @@ const actionLabel = (isRunning: boolean, hasResult: boolean): string => {
   return hasResult ? 'detail.analysis.refresh' : 'detail.analysis.create';
 };
 
+/** The button for a request, or the choice that comes first when a key is missing. */
+const Start: React.FC<{ analysis: ReturnType<typeof useTheoryAnalysis> }> = ({ analysis: { result, isRunning, missingKey, mode, create, createWithoutAI } }) => {
+  const { t } = useTranslation();
+  const { settings } = useSettings();
+  const isBusy = isRunning || missingKey === undefined;
+  if (missingKey && !isRunning) return <NoKeyNotice provider={missingKey} onWithoutAI={createWithoutAI} />;
+  return (
+    <>
+      <Destination
+        provider={settings.aiProvider}
+        hybridExecutionMode={mode}
+        ollamaEndpoint={settings.ollamaEndpoint}
+      />
+      {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
+      <Button variant={result ? 'secondary' : 'primary'} onClick={isBusy ? undefined : create} aria-disabled={isBusy} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
+        {t(actionLabel(isRunning, result !== null))}
+      </Button>
+    </>
+  );
+};
+
 /** The analysis of an AI model: an offer, a running request, a failure or a result. */
 export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
-  const { settings } = useSettings();
-  const { result, isHistorical, isRunning, error, create } = useTheoryAnalysis(theory);
+  const analysis = useTheoryAnalysis(theory);
+  const { result, isHistorical, isRunning, error } = analysis;
 
   return (
-    <section aria-labelledby="analysis" className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
+    <section aria-labelledby="analysis" tabIndex={-1} data-focus-home className="outline-none space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
       <h2 id="analysis" className="text-lg font-semibold text-white">{t('detail.analysis.title')}</h2>
       {error && <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">{error}</p>}
       {result && <Result theory={theory} result={result} historical={isHistorical} />}
       {isRunning && <GenerationHUD mode="ANALYSIS" isVisible className="w-full" />}
       <div className="space-y-3">
         {!result && !isRunning && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}
-        <Destination
-          provider={settings.aiProvider}
-          hybridExecutionMode={settings.hybridExecutionMode}
-          ollamaEndpoint={settings.ollamaEndpoint}
-        />
-        {/* Stays in place and can be focused while it is busy, so that the keyboard does not lose its place. */}
-        <Button variant={result ? 'secondary' : 'primary'} onClick={create} aria-disabled={isRunning} aria-busy={isRunning} icon={result ? <RefreshCw size={16} /> : <Sparkles size={16} />}>
-          {t(actionLabel(isRunning, result !== null))}
-        </Button>
+        <Start analysis={analysis} />
       </div>
     </section>
   );

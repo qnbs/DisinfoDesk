@@ -168,8 +168,7 @@ export function assessTheoryOffline(input: OfflineAssessmentInput): OfflineClaim
     .join('. ');
 
   const signals = extractStructuralSignals({ text: combinedText });
-  const directRefs = theory.references ?? CATALOG_REFERENCES[theory.id] ?? [];
-  const directSources = directRefs.map((ref) => theorySourceToItem({ ref, language }));
+  const directSources = directReferences(theory).map((ref) => theorySourceToItem({ ref, language }));
   const relatedHits = collectRelatedCuratedHits(input);
 
   const hasCuratedEvidence = directSources.length > 0;
@@ -208,11 +207,28 @@ function assertAssessmentMatchesTheory(theory: Theory, assessment: OfflineClaimA
   }
 }
 
+const directReferences = (theory: Theory): readonly TheorySource[] => theory.references ?? CATALOG_REFERENCES[theory.id] ?? [];
+
+/** Names the sources that the archive has classified this way. Rules do not judge themselves whether a source supports a claim. */
+function classifiedSources(theory: Theory, relation: 'supports' | 'refutes', language: Language): string | null {
+  const titles = directReferences(theory)
+    .filter(({ claimRelation }) => claimRelation === relation)
+    .map(({ titleDe, titleEn }) => pickLocalized(language, titleDe, titleEn));
+  return titles.length > 0 ? `${translate(`services.hybrid.classified.${relation}`, {}, language)} ${titles.join('; ')}` : null;
+}
+
+function formatSupportingSummary(theory: Theory, hasSources: boolean, language: Language): string {
+  return classifiedSources(theory, 'supports', language)
+    ?? translate(hasSources ? 'services.hybrid.classified.noSupport' : 'services.hybrid.evidenceMissingSummary', {}, language);
+}
+
 function formatCounterEvidenceSummary(theory: Theory, language: Language): string {
   const counterArgs = language === 'de' ? theory.counterArgumentsDe : theory.counterArgumentsEn;
-  return counterArgs?.length
-    ? `${translate('services.hybrid.counterEvidenceNote', {}, language)} ${counterArgs.join(' ')}`
-    : translate('services.hybrid.noCounterEvidenceNote', {}, language);
+  const parts = [
+    classifiedSources(theory, 'refutes', language),
+    counterArgs?.length ? `${translate('services.hybrid.counterEvidenceNote', {}, language)} ${counterArgs.join(' ')}` : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join('\n\n') : translate('services.hybrid.noCounterEvidenceNote', {}, language);
 }
 
 /** Convert an `OfflineClaimAssessment` into a `TheoryDetail` preserving honest curated/notice provenance. */
@@ -237,9 +253,7 @@ export function offlineAssessmentToTheoryDetail(params: {
     originStory: theory.originYear
       ? translate('services.hybrid.originLocalNote', { year: theory.originYear }, language)
       : translate('services.hybrid.originUnknownNote', {}, language),
-    evidenceFor: assessment.hasCuratedEvidence
-      ? translate('services.hybrid.evidencePresentSummary', { count }, language)
-      : translate('services.hybrid.evidenceMissingSummary', {}, language),
+    evidenceFor: formatSupportingSummary(theory, assessment.hasCuratedEvidence, language),
     debunking: formatCounterEvidenceSummary(theory, language),
     scientificConsensus: translate('services.hybrid.consensusOfflineNote', {}, language),
     uncertainty: assessment.hasCuratedEvidence

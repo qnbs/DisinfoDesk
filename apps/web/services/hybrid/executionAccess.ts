@@ -73,13 +73,15 @@ export function planForTask(task: HybridTaskId, target: ExecutionTarget, hasHeur
 
 const TASKS_WITH_HEURISTICS = new Set<HybridTaskId>(['analyzeTheory', 'debunkChat']);
 
+export const taskHasRules = (task: HybridTaskId): boolean => TASKS_WITH_HEURISTICS.has(task);
+
 /** Check the current policy as well as the request's snapshot before opening a transport. */
 export function requireProvider(task: HybridTaskId, target: ExecutionTarget): AbortSignal {
   const signal = executionSignal(target.signal);
   signal.throwIfAborted();
   if (activeProvider && activeProvider !== target.provider) throw new ExecutionUnavailableError(task);
   const hybridExecutionMode = executionMode(target.hybridExecutionMode);
-  const plan = planForTask(task, { ...target, hybridExecutionMode }, TASKS_WITH_HEURISTICS.has(task));
+  const plan = planForTask(task, { ...target, hybridExecutionMode }, taskHasRules(task));
   if (plan.primary !== 'provider') throw new ExecutionUnavailableError(task);
   return signal;
 }

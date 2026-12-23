@@ -31,6 +31,7 @@
         "Direkte Browser-zu-API-Kommunikation (kein Proxy, kein Backend)",
         "Unterstützte Anbieter: Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokal), Chrome Built-in AI",
         "Anfragen an einen KI-Anbieter enthalten deinen API-Schlüssel, den Text der Theorie oder des Mediums und deine Chat-Nachrichten, im Sprach-Chat auch deine Stimme. Es gelten die Bedingungen des Anbieters",
+        "Gemini: Die App bittet Google bei jeder Text- und Bildanfrage, sie nicht in den Protokollen deines Projekts zu speichern. Google bewahrt Anfragen trotzdem eine begrenzte Zeit auf, um Missbrauch zu erkennen. Die Analyse eines Eintrags nutzt die Google-Suche, wenn dein Schlüssel das erlaubt; diese Anfragen speichert Google 30 Tage, das lässt sich nicht abschalten. Für den Sprachchat nennt Google keinen solchen Schalter. Bei einem Schlüssel ohne Abrechnung darf Google deine Eingaben zur Verbesserung seiner Produkte nutzen",
         "KI-Antworten sind automatisch generiert und keine faktische Beratung",
         "Jede KI-Antwort wird mit einem Haftungsausschluss versehen"
       ]

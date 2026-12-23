@@ -66,6 +66,18 @@ const Filters: React.FC<FiltersProps> = ({ filter, onChange }) => {
   );
 };
 
+/** Says what is happening and how many models are left; read aloud when it changes. */
+const ListStatus: React.FC<{ status: DialogProps['status']; known: boolean; count: number }> = ({ status, known, count }) => {
+  const { t } = useTranslation();
+  const found = count > 0 ? t('settings.openRouter.found', { count }) : t('settings.openRouter.none');
+  return (
+    <p role="status" className="text-xs text-slate-300">
+      {status !== 'idle' && `${t(`settings.openRouter.${status}`)} `}
+      {known && found}
+    </p>
+  );
+};
+
 interface DialogProps {
   catalog: Catalog | null;
   status: 'idle' | 'loading' | 'failed';
@@ -85,26 +97,21 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
   const models = useMemo(() => filterCatalog(catalog?.models ?? [], filter), [catalog, filter]);
 
   useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
+    if (!dialog.current?.open) dialog.current?.showModal();
     // Not the search field: on a phone, the keyboard would cover the list before anybody wants to type.
     closeButton.current?.focus();
-    return () => element?.close();
   }, []);
 
-  const count = models.length > 0 ? t('settings.openRouter.found', { count: models.length }) : t('settings.openRouter.none');
-  const message = { loading: t('settings.openRouter.loading'), failed: t('settings.openRouter.failed'), idle: '' }[status];
+  /** Closed by the browser, the dialog gives the focus back to the button that opened it. */
+  const close = () => dialog.current?.close();
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
+      onClose={onClose}
       // Only a press beside the sheet hits the dialog itself.
-      onClick={({ target }) => target === dialog.current && onClose()}
+      onClick={({ target }) => target === dialog.current && close()}
       className="fixed inset-x-0 top-auto bottom-0 m-0 h-[88dvh] max-h-none w-full max-w-none rounded-t-3xl border border-accent-cyan/30 bg-mystic-dark p-0 text-slate-200 backdrop:bg-slate-950/75 md:inset-0 md:m-auto md:h-[80dvh] md:max-w-2xl md:rounded-2xl"
     >
       <div className="flex h-full flex-col">
@@ -114,7 +121,7 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
             <button
               ref={closeButton}
               type="button"
-              onClick={onClose}
+              onClick={close}
               aria-label={t('common.close')}
               className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-200 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-accent-cyan"
             >
@@ -122,14 +129,11 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
             </button>
           </div>
           <Filters filter={filter} onChange={(change) => setFilter((before) => ({ ...before, ...change }))} />
-          <p role="status" className="text-xs text-slate-300">
-            {message}
-            {catalog && ` ${count}`}
-          </p>
+          <ListStatus status={status} known={catalog !== null} count={models.length} />
         </div>
         <div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {/* A new filter starts at the top again. */}
-          <OpenRouterModelList key={JSON.stringify(filter)} models={models} selected={selected} onSelect={onSelect} />
+          <OpenRouterModelList key={JSON.stringify(filter)} models={models} selected={selected} onSelect={(id) => { onSelect(id); close(); }} />
           <div className="mt-4 space-y-2 text-xs text-slate-400">
             <p>{t('settings.openRouter.note')}</p>
             {catalog && <p>{t('settings.openRouter.asOf', { date: new Date(catalog.loadedAt).toLocaleString(language) })}</p>}

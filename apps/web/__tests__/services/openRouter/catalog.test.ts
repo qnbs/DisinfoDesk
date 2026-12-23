@@ -21,11 +21,11 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the list of OpenRouter models', () => {
   it('reads prices per million tokens and puts free models first', () => {
-    const models = parseCatalog(answer(listed('a/paid'), listed('z/free', FREE)));
-    expect(models.map(({ id }) => id)).toEqual(['z/free', 'a/paid']);
-    expect(models[1]).toMatchObject({ free: false, structured: true, context: 128_000 });
-    expect(models[1].input).toBeCloseTo(1.5);
-    expect(models[1].output).toBeCloseTo(6);
+    const models = parseCatalog(answer(listed('a/paid'), listed('openrouter/free', FREE), listed('z/free', FREE)));
+    expect(models.map(({ id }) => id)).toEqual(['z/free', 'openrouter/free', 'a/paid']);
+    expect(models[2]).toMatchObject({ free: false, structured: true, context: 128_000 });
+    expect(models[2].input).toBeCloseTo(1.5);
+    expect(models[2].output).toBeCloseTo(6);
   });
 
   it.each([

@@ -31,7 +31,10 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
   // jsdom does not implement modal dialogs.
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
-  HTMLDialogElement.prototype.close = function close() { this.open = false; };
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
   localStorage.clear();
   load.mockReset().mockResolvedValue(catalog());
 });
@@ -60,7 +63,7 @@ describe('choosing a model of OpenRouter', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 
-  it('filters, names what is missing, and gives the focus back after the choice', async () => {
+  it('filters, names what is missing, and closes after the choice', async () => {
     const onSelect = open();
     await screen.findByText('3 models');
     expect(listed()[2]).toContain('no fixed format');
@@ -72,7 +75,6 @@ describe('choosing a model of OpenRouter', () => {
     fireEvent.click(screen.getByRole('button', { name: /z-ai/ }));
     expect(onSelect).toHaveBeenCalledWith('z-ai/glm-5.3:free');
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Choose a model' })).toHaveFocus();
   });
 
   it('says when the list cannot be loaded and keeps an old one', async () => {

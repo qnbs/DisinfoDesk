@@ -251,6 +251,7 @@
     "asOf": "As of {{date}}",
     "reload": "Reload the list",
     "unlisted": "This model is not in the current list. It is not replaced automatically; please choose another one.",
-    "note": "The list comes from OpenRouter and is loaded without your key. Whether a host meets your privacy requirements only shows with the request; if none does, it is declined."
+    "note": "The list comes from OpenRouter and is loaded without your key. Whether a host meets your privacy requirements only shows with the request; if none does, it is declined.",
+    "router": "chooses a model itself with every request; results vary"
   }
 }

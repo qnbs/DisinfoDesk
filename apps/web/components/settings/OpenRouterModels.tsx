@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveModel } from '../../config/aiModels';
 import type { Catalog, CatalogModel } from '../../services/openRouter/catalog';
@@ -25,19 +25,12 @@ export const OpenRouterModels: React.FC<{ selected: string; onSelect: (id: strin
   const { t } = useTranslation();
   const { catalog, status, reload, need } = useOpenRouterCatalog();
   const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLButtonElement>(null);
   const current = resolveModel('openrouter', selected);
-
-  const close = () => {
-    setOpen(false);
-    opener.current?.focus();
-  };
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-violet-400/40 bg-slate-950/50 p-5 sm:flex-row sm:items-center sm:justify-between">
       <Current id={current} catalog={catalog} />
       <Button
-        ref={opener}
         variant="secondary"
         aria-haspopup="dialog"
         onClick={() => {
@@ -53,11 +46,8 @@ export const OpenRouterModels: React.FC<{ selected: string; onSelect: (id: strin
           status={status}
           selected={current}
           onReload={() => void reload()}
-          onClose={close}
-          onSelect={(id) => {
-            onSelect(id);
-            close();
-          }}
+          onClose={() => setOpen(false)}
+          onSelect={onSelect}
         />
       )}
     </div>

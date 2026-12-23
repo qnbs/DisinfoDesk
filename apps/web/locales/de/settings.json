@@ -251,6 +251,7 @@
     "asOf": "Stand: {{date}}",
     "reload": "Liste neu laden",
     "unlisted": "Dieses Modell steht nicht in der aktuellen Liste. Es wird nicht von selbst ersetzt; wähle bitte ein anderes.",
-    "note": "Die Liste kommt von OpenRouter und wird ohne deinen Schlüssel geladen. Ob ein Betreiber deine Vorgaben zum Datenschutz erfüllt, zeigt sich erst bei der Anfrage; wenn nicht, wird sie abgelehnt."
+    "note": "Die Liste kommt von OpenRouter und wird ohne deinen Schlüssel geladen. Ob ein Betreiber deine Vorgaben zum Datenschutz erfüllt, zeigt sich erst bei der Anfrage; wenn nicht, wird sie abgelehnt.",
+    "router": "wählt bei jeder Anfrage selbst ein Modell; die Ergebnisse schwanken"
   }
 }

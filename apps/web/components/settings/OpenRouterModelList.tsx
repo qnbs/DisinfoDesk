@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CatalogModel } from '../../services/openRouter/catalog';
+import { choosesModel, type CatalogModel } from '../../services/openRouter/catalog';
 import { Button, cn } from '../ui/Common';
 
 /** As many as fit on a few screens; hundreds at once would make a phone slow. */
@@ -10,7 +10,8 @@ const dollars = (language: string, amount: number) =>
   new Intl.NumberFormat(language, { style: 'currency', currency: 'USD', maximumFractionDigits: 3 }).format(amount);
 
 /** Price, length and what to know before choosing. */
-export const ModelFacts: React.FC<{ model: CatalogModel }> = ({ model: { free, input, output, context, structured, endsOn } }) => {
+export const ModelFacts: React.FC<{ model: CatalogModel }> = ({ model }) => {
+  const { free, input, output, context, structured, endsOn } = model;
   const { t, i18n: { language } } = useTranslation();
   const price = free
     ? t('settings.openRouter.free')
@@ -19,6 +20,7 @@ export const ModelFacts: React.FC<{ model: CatalogModel }> = ({ model: { free, i
     <span className="mt-1 block text-xs leading-relaxed text-slate-300">
       <span className={free ? 'font-bold text-green-300' : undefined}>{price}</span>
       {` · ${t('settings.openRouter.tokens', { tokens: context.toLocaleString(language) })}`}
+      {choosesModel(model) && <span className="block text-yellow-200">{t('settings.openRouter.router')}</span>}
       {!structured && <span className="block text-yellow-200">{t('settings.openRouter.noFormat')}</span>}
       {endsOn && (
         <span className="block text-yellow-200">

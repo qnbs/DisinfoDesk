@@ -78,11 +78,14 @@ function toModel(entry: unknown): CatalogModel | null {
   };
 }
 
-/** Free models first, then by name. */
+/** OpenRouter's own entries stand for a choice among models of others, for example "openrouter/free". */
+export const choosesModel = ({ id }: Pick<CatalogModel, 'id'>): boolean => id.startsWith('openrouter/');
+
+/** Free models first, then by name; what chooses among models comes last in its group. */
 export function parseCatalog(answer: unknown): CatalogModel[] {
   const entries = list((answer as { data?: unknown } | null)?.data).slice(0, MAX_MODELS);
   const models = new Map(entries.map(toModel).filter((model) => model !== null).map((model) => [model.id, model]));
-  return [...models.values()].sort((a, b) => Number(b.free) - Number(a.free) || a.name.localeCompare(b.name, 'en'));
+  return [...models.values()].sort((a, b) => Number(b.free) - Number(a.free) || Number(choosesModel(a)) - Number(choosesModel(b)) || a.name.localeCompare(b.name, 'en'));
 }
 
 export interface CatalogFilter {

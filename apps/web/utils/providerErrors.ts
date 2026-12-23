@@ -4,6 +4,11 @@ import type { Language } from '../types';
 const NAMED_ERRORS: Record<string, string> = {
   AI_POLICY_UNAVAILABLE: 'services.routing.policyUnavailable',
   ANALYSIS_SAVE_FAILED: 'services.routing.analysisSaveFailed',
+  CHROME_AI_UNSUPPORTED: 'services.routing.chromeUnavailable',
+  MISSING_ANTHROPIC_API_KEY: 'services.routing.missingProviderKey',
+  MISSING_GEMINI_API_KEY: 'services.routing.missingGeminiKey',
+  MISSING_XAI_API_KEY: 'services.routing.missingProviderKey',
+  MODEL_UNAVAILABLE: 'services.routing.chromeUnavailable',
   OLLAMA_ENDPOINT_INVALID: 'settings.ollamaLocality.invalid',
   PROVIDER_KEY_REJECTED: 'services.routing.keyRejected',
   PROVIDER_MODEL_NOT_FOUND: 'services.routing.modelNotFound',
@@ -26,16 +31,10 @@ export function namedProviderError(message: string | undefined, language: Langua
   return named ? translate(named[1], {}, language) : null;
 }
 
-/** Messages that the app writes itself. A provider may use codes too, such as PERMISSION_DENIED, so the form says nothing. */
-const OWN_MESSAGE = /^(PROVIDER_[A-Z_]+$|(MISSING_(GEMINI|XAI|ANTHROPIC)_API_KEY|CHROME_AI_UNSUPPORTED|MODEL_UNAVAILABLE|KEY_VAULT_UNAVAILABLE)\b)/;
+/** Codes of the app without a text of their own. A provider may use codes too, such as PERMISSION_DENIED. */
+const OWN_CODE = /^(PROVIDER_[A-Z_]+|KEY_VAULT_UNAVAILABLE)$/;
 
-/** Like `namedProviderError`, or a message of the app as it is. Text that a provider wrote gives null. */
+/** Like `namedProviderError`, or a code of the app as it is. Text that a provider wrote gives null. */
 export function safeErrorText(message: string, language: Language): string | null {
-  return namedProviderError(message, language) ?? (OWN_MESSAGE.test(message) ? message : null);
-}
-
-/** Reports a cause that the user can act on, and nothing otherwise. */
-export function reportCause(message: string | undefined, language: Language, report: (text: string) => void): void {
-  const text = namedProviderError(message, language);
-  if (text) report(text);
+  return namedProviderError(message, language) ?? (OWN_CODE.test(message) ? message : null);
 }

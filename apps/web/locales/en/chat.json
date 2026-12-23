@@ -2,6 +2,7 @@
   "voiceUnavailable": "Voice requires Google Gemini and a mode that allows cloud AI.",
   "voiceDestination": "Starting voice sends microphone audio to Google Gemini.",
   "liveFailed": "The Gemini voice session could not be started.",
+  "liveEnded": "The voice session has ended. You can start it again.",
   "botName": "Dr. Veritas",
   "botStatus": "Skeptical AI • Online",
   "welcome": "Hello. I am Dr. Veritas.",

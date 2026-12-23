@@ -126,6 +126,12 @@ describe('requests to Gemini', () => {
 
 });
 
+async function refusedChat(error: Error): Promise<void> {
+  resetChatSession();
+  createChat.mockReturnValue({ sendMessageStream: () => Promise.reject(error) });
+  for await (const _ of streamChatWithSkeptic([], 'hello', 'en')) void _;
+}
+
 describe('a model that does not exist', () => {
   const missing = Object.assign(new Error('not found'), { status: 404 });
 
@@ -134,13 +140,7 @@ describe('a model that does not exist', () => {
     await expect(calls[name]()).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
   });
 
-  it('chat names the cause', async () => {
-    resetChatSession();
-    createChat.mockReturnValue({ sendMessageStream: () => Promise.reject(missing) });
-    await expect(async () => {
-      for await (const _ of streamChatWithSkeptic([], 'hello', 'en')) void _;
-    }).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND');
-  });
+  it('chat names the cause', () => expect(refusedChat(missing)).rejects.toThrow('PROVIDER_MODEL_NOT_FOUND'));
 });
 
 describe('a request that the key does not cover', () => {
@@ -153,6 +153,7 @@ describe('a request that the key does not cover', () => {
   ])('names the cause of %i %s in every function', async (status, message, cause) => {
     generateContent.mockRejectedValue(refused(status, message));
     for (const call of Object.values(calls)) await expect(call()).rejects.toThrow(cause);
+    await expect(refusedChat(refused(status, message))).rejects.toThrow(cause);
   });
 
   it.each([[429, 'RESOURCE_EXHAUSTED'], [400, 'Search Grounding is not supported.']])('analyzes without a search after %i %s, and says so', async (status, message) => {

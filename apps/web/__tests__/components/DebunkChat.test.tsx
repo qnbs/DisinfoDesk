@@ -129,6 +129,21 @@ describe('DebunkChat (#378)', () => {
     expect(screen.queryByText(chat.loopbackProvider)).not.toBeInTheDocument();
   });
 
+  it.each([[undefined, enChat.liveEnded], ['PROVIDER_QUOTA', /^The quota of your API key/]])('says that the voice session has ended (cause: %s)', async (cause, text) => {
+    const node = { connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null };
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', vi.fn(function () {
+      return { state: 'running', close: vi.fn().mockResolvedValue(undefined), createMediaStreamSource: () => node, createScriptProcessor: () => node };
+    }));
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [] }) } });
+    vi.mocked(connectLiveSession).mockResolvedValueOnce({ sendRealtimeInput: vi.fn(), close: vi.fn() });
+    await renderChat('en');
+    fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
+    await waitFor(() => expect(node.connect).toHaveBeenCalled());
+    act(() => vi.mocked(connectLiveSession).mock.lastCall![1](cause));
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
   it('uses the WebKit AudioContext fallback for playback and microphone capture', async () => {
     const stop = vi.fn();
     const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [{ stop }] });

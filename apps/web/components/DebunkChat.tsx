@@ -5,7 +5,7 @@ import React, {
 import { executionSignal, planForTask, requireProvider } from '../services/hybrid/executionAccess';
 import { aiConfigFromSettings } from '../services/aiOrchestrationService';
 import { connectLiveSession, base64ToUint8Array, blobToB64 } from '../services/geminiService';
-import { namedProviderError, reportCause } from '../utils/providerErrors';
+import { namedProviderError } from '../utils/providerErrors';
 import {
   streamRoutedChat,
   resetChatSessionsForProvider,
@@ -272,7 +272,7 @@ const useDebunkChatLogic = () => {
               (cause) => {
                   if (signal.aborted) return;
                   stopLiveSession();
-                  reportCause(cause, language, (reason) => showToast(reason, 'error'));
+                  showToast(namedProviderError(cause, language) ?? t('chat.liveEnded'), 'error');
               },
               language,
               buildContextBrief(activeContextId, language),

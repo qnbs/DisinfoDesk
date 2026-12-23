@@ -10,12 +10,12 @@ const MAX_WAIT_MS = 15_000;
 const REPEATABLE: ReadonlySet<number> = new Set([429, 502, 503]);
 
 let refusals = 0;
-/** Counts for this tab if storage is unavailable. */
+/** Only set if the pause could not be stored; it then counts for this tab. */
 let pauseEnd = 0;
 
 function storedEnd(): number {
   try {
-    return Number(localStorage.getItem(OPENROUTER_PAUSE_KEY)) || 0;
+    return Number(localStorage.getItem(OPENROUTER_PAUSE_KEY)) || pauseEnd;
   } catch {
     return pauseEnd;
   }
@@ -41,11 +41,12 @@ function countRefusal(): void {
   refusals += 1;
   if (refusals < REFUSALS_BEFORE_PAUSE) return;
   refusals = 0;
-  pauseEnd = Date.now() + PAUSE_MS;
+  const end = Date.now() + PAUSE_MS;
   try {
-    localStorage.setItem(OPENROUTER_PAUSE_KEY, String(pauseEnd));
+    localStorage.setItem(OPENROUTER_PAUSE_KEY, String(end));
   } catch {
-    // The pause then ends with this tab.
+    // Storage can be full, though reading still works.
+    pauseEnd = end;
   }
 }
 

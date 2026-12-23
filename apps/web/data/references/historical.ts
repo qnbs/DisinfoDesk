@@ -115,8 +115,8 @@ export const historicalReferences: CatalogReferences = {
       titleDe: 'What Is the Truth Behind the Controversial Phantom Time Hypothesis?',
       publisher: 'Discover Magazine',
       publishedYear: 2023,
-      noteEn: 'Points out that records from other cultures fit the usual chronology, and so does a solar eclipse that the Romans recorded in AD 59.',
-      noteDe: 'Weist darauf hin, dass Aufzeichnungen anderer Kulturen zur üblichen Zeitrechnung passen, ebenso eine Sonnenfinsternis, die die Römer im Jahr 59 festhielten.',
+      noteEn: 'Points out that records from other cultures fit the usual chronology. Astronomers have also confirmed the date of a solar eclipse that the Romans recorded in AD 59; if centuries had been inserted later, the calculation would not match.',
+      noteDe: 'Weist darauf hin, dass Aufzeichnungen anderer Kulturen zur üblichen Zeitrechnung passen. Außerdem haben Astronomen das Datum einer Sonnenfinsternis bestätigt, die die Römer im Jahr 59 festhielten; wären später Jahrhunderte eingefügt worden, ginge die Rechnung nicht auf.',
       limitationsEn: 'Popular article without references to studies.',
       limitationsDe: 'Populärer Artikel ohne Verweise auf Studien.',
       verificationStatus: 'VERIFIED',
@@ -232,7 +232,7 @@ export const historicalReferences: CatalogReferences = {
   ],
   t67: [
     {
-      kind: 'scholarly',
+      kind: 'reference',
       claimRelation: 'refutes',
       claimScopeEn: 'Addresses the recording of May 1961.',
       claimScopeDe: 'Betrifft die Aufnahme vom Mai 1961.',

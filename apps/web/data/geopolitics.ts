@@ -49,7 +49,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't18',
     title: '9/11 Inside Job',
-    shortDescription: 'Archetyp der False-Flag-Operation: Behauptet kontrollierte Sprengung statt Flugzeugeinschläge, inszeniert für Kriegslegitimation ("Operation Northwoods"). Obwohl durch Physik-Expertisen widerlegt, bleibt es kulturprägender Einstieg in Verschwörungsdenken ("Jet fuel can\'t melt steel beams").',
+    shortDescription: 'Behauptung, die US-Regierung habe die Anschläge vom 11. September 2001 selbst verübt oder das World Trade Center gesprengt. Die Untersuchungskommission kam zu dem Ergebnis, dass 19 Männer im Auftrag von al-Qaida vier Flugzeuge entführten. Nach Untersuchungen der Behörde NIST brachten Einschläge und Brände die Türme zum Einsturz, Brände das Gebäude 7; für eine Sprengung fand sie keine Belege. Schwere Versäumnisse der Behörden sind dokumentiert. „Operation Northwoods“ war ein Vorschlag des Militärs von 1962 gegen Kuba, kein Beleg für 2001.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.HIGH,
     popularity: 81,
@@ -217,7 +217,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't18',
     title: '9/11 Inside Job',
-    shortDescription: 'Archetype of false-flag operation: Claims controlled demolition instead of plane impacts, orchestrated for war legitimation ("Operation Northwoods"). Despite refutation by physics experts, remains culturally formative gateway into conspiratorial thinking ("Jet fuel can\'t melt steel beams").',
+    shortDescription: 'Claim that the US government carried out the attacks of September 11, 2001, itself or demolished the World Trade Center with explosives. The commission of inquiry found that 19 men acting for al-Qaeda hijacked four airplanes. According to investigations by the agency NIST, impacts and fires brought down the towers, and fires brought down Building 7; it found no evidence of a demolition. Serious failures of the authorities are documented. "Operation Northwoods" was a military proposal of 1962 against Cuba, not evidence about 2001.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 81,

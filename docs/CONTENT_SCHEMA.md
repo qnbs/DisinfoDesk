@@ -3,6 +3,19 @@
 Canonical source: `apps/web/types/models.ts`. This document summarizes the fields and describes the validation rules for
 the editor and for AI enrichment.
 
+## What belongs in the catalog
+
+An entry is added only if it deceives people, can cause harm, or matters to society or history. Internet jokes and
+celebrity legends are not added.
+
+- **The owner alone decides about removals, on the owner's own initiative.** The 69 entries that remain after the
+  removal of 23 December 2026 are the core of the catalog. Nobody else removes one or proposes its removal, also not
+  because of missing sources, a low danger level or overlap with another entry.
+- If an entry has no sources, look for them. If none can be found, the entry stays and says so. Single statements
+  without support may be corrected.
+- The ID of a removed entry is never used again. It is kept with its title in `apps/web/data/retiredEntries.ts`, so that
+  old links explain what happened and stored analyses, notes and favorites stay.
+
 ## Theory (schema v2)
 
 From phase 1 on, the `Theory` interface is extended additively. **All new fields are optional**; existing entries stay

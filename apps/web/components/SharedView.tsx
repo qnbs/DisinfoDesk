@@ -76,6 +76,17 @@ const CatalogEntry: React.FC<{ content: Extract<SharedContent, { kind: 'catalog'
   );
 };
 
+/** The title is ours, not the one in the link. */
+const RetiredEntry: React.FC<{ title: string }> = ({ title }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Heading title={title} subtitle={t('shared.catalogSubtitle')} />
+      <p className="max-w-prose leading-relaxed text-slate-300">{t('detail.retired.text')}</p>
+    </>
+  );
+};
+
 /**
  * Text that somebody put into a link. The notice comes first, cannot be dismissed, and the
  * heading of the page is ours. No badges, verdicts or exports that could look like approval.
@@ -100,6 +111,14 @@ const ForeignText: React.FC<{ content: Extract<SharedContent, { kind: 'user' }> 
   );
 };
 
+const Content: React.FC<{ content: SharedContent }> = ({ content }) => {
+  switch (content.kind) {
+    case 'catalog': return <CatalogEntry content={content} />;
+    case 'retired': return <RetiredEntry title={content.title} />;
+    case 'user': return <ForeignText content={content} />;
+  }
+};
+
 export const SharedView: React.FC = () => {
   const { search } = useLocation();
   const content = useMemo(() => {
@@ -110,14 +129,14 @@ export const SharedView: React.FC = () => {
   return (
     <PageFrame>
       <div className="max-w-3xl mx-auto space-y-4">
-        {content === null && <InvalidLink />}
-        {content?.kind === 'catalog' && <CatalogEntry content={content} />}
-        {content?.kind === 'user' && <ForeignText content={content} />}
-        {content && (
-          <div className="pt-4">
-            <HomeLink />
-          </div>
-        )}
+        {content ? (
+          <>
+            <Content content={content} />
+            <div className="pt-4">
+              <HomeLink />
+            </div>
+          </>
+        ) : <InvalidLink />}
       </div>
     </PageFrame>
   );

@@ -1,6 +1,11 @@
 {
   "back": "Back to the archive",
   "notFound": "There is no such entry.",
+  "retired": {
+    "text": "This entry is no longer in the archive. It now only holds narratives that deceive people, can cause harm, or matter to society or history. What you saved about it is kept.",
+    "saved": "Your saved analysis",
+    "notes": "Your notes"
+  },
   "edit": "Edit",
   "since": "since {{year}}",
   "related": "Related entries",

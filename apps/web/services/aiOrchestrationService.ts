@@ -107,13 +107,20 @@ export interface StoredResult {
   /** Can differ from the language of the app; only one analysis of an entry is stored. */
   language: Language;
   execution?: AnalysisExecution;
+  /** What the user wrote about it in the fact check. */
+  notes?: string;
 }
 
 /** The stored analysis of an entry, or null. Never asks a provider. */
 export async function storedAnalysis(theoryId: string): Promise<StoredResult | null> {
   const stored = await dbService.getAnalysis(theoryId);
   if (!stored) return null;
-  return { detail: { ...stored.data, sources: normalizeSources(stored.data.sources) }, language: stored.language, execution: stored.execution };
+  return {
+    detail: { ...stored.data, sources: normalizeSources(stored.data.sources) },
+    language: stored.language,
+    execution: stored.execution,
+    ...(stored.notes && { notes: stored.notes }),
+  };
 }
 
 async function runConfiguredProviderForTheory(

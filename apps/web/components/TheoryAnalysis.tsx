@@ -75,7 +75,10 @@ const Sources: React.FC<{ detail: TheoryDetail }> = ({ detail: { sources } }) =>
   );
 };
 
-const report = (theory: Theory, { detail, language, execution }: StoredResult, t: (key: string) => string) =>
+/** An entry that is no longer in the catalog has no category. */
+type ReportedEntry = Pick<Theory, 'id' | 'title'> & Partial<Pick<Theory, 'category'>>;
+
+const report = (theory: ReportedEntry, { detail, language, execution, notes }: StoredResult, t: (key: string) => string) =>
   downloadFactCheckReport({
     generatedAt: new Date().toISOString(),
     reportType: 'THEORY',
@@ -87,19 +90,37 @@ const report = (theory: Theory, { detail, language, execution }: StoredResult, t
     references: toReportReferences(detail.sources),
     disclaimer: t(isByRules(execution)
       ? 'detail.deterministicReportDisclaimer' : 'detail.reportDisclaimer'),
-    metadata: { category: theory.category, ...buildTheoryReportMetadata(detail.origin, undefined, execution) },
+    metadata: { ...(theory.category && { category: theory.category }), ...buildTheoryReportMetadata(detail.origin, notes, execution) },
   });
 
-const Result: React.FC<{ theory: Theory; result: StoredResult; historical: boolean }> = ({ theory, result, historical }) => {
-  const { detail, language, execution } = result;
+interface ResultProps {
+  theory: ReportedEntry;
+  result: StoredResult;
+  historical: boolean;
+  /** No new one can replace it. */
+  isFinal?: boolean;
+}
+
+/** What limits a stored analysis: its age, its unknown origin or its language. */
+const Limits: React.FC<Omit<ResultProps, 'theory'>> = ({ result: { detail, language, execution }, historical, isFinal }) => {
   const { t } = useTranslation();
   const isForeign = useLanguage().language !== language;
+  return (
+    <>
+      {historical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
+      {!execution && !detail.origin && <p className="text-sm text-slate-400">{t('detail.analysis.legacy')}</p>}
+      {isForeign && !isFinal && <p className="text-sm text-amber-200">{t('detail.analysis.otherLanguage')}</p>}
+    </>
+  );
+};
+
+export const AnalysisResult: React.FC<ResultProps> = ({ theory, result, historical, isFinal }) => {
+  const { detail, language, execution } = result;
+  const { t } = useTranslation();
   const isDeterministic = isByRules(execution);
   return (
     <div className="space-y-6">
-      {historical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
-      {!execution && !detail.origin && <p className="text-sm text-slate-400">{t('detail.analysis.legacy')}</p>}
-      {isForeign && <p className="text-sm text-amber-200">{t('detail.analysis.otherLanguage')}</p>}
+      <Limits result={result} historical={historical} isFinal={isFinal} />
       <EvidenceSummary detail={detail} language={language} deterministic={isDeterministic} />
       <Text title={t('detail.description')} text={detail.fullDescription} language={language} />
       <Text title={t('detail.origin')} text={detail.originStory} language={language} />
@@ -150,7 +171,7 @@ export const TheoryAnalysis: React.FC<{ theory: Theory }> = ({ theory }) => {
     <section aria-labelledby="analysis" tabIndex={-1} data-focus-home className="outline-none space-y-5 rounded-xl border border-slate-800 bg-slate-900/40 p-5 md:p-6">
       <h2 id="analysis" className="text-lg font-semibold text-white">{t('detail.analysis.title')}</h2>
       {error && <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">{error}</p>}
-      {result && <Result theory={theory} result={result} historical={isHistorical} />}
+      {result && <AnalysisResult theory={theory} result={result} historical={isHistorical} />}
       {isRunning && <GenerationHUD mode="ANALYSIS" isVisible className="w-full" />}
       <div className="space-y-3">
         {!result && !isRunning && <p className="max-w-prose text-slate-300">{t('detail.analysis.offer')}</p>}

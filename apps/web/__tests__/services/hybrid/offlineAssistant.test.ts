@@ -136,7 +136,7 @@ describe('hybrid offlineAssistant (#436)', () => {
     registerOfflineAssistantTasks(registry);
 
     const input: OfflineAssistantInput = {
-      message: 'Bielefeld 1994 Usenet',
+      message: 'Roswell 1947 New Mexico',
       language: 'en',
       snapshot: makeSnapshot('en'),
     };
@@ -150,7 +150,7 @@ describe('hybrid offlineAssistant (#436)', () => {
     expect(adv.abstained).toBe(false);
     expect(adv.tier).toBe('advanced');
     expect(adv.retrievalMode).toBe('local-lexical');
-    expect(adv.sourceIds).toContain('t8');
+    expect(adv.sourceIds).toContain('t17');
     expect(validateHybridEnvelope(adv)).toEqual([]);
 
     const basic = registry.run<OfflineAssistantInput, OfflineAssistantBrief>(

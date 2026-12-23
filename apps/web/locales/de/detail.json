@@ -1,6 +1,11 @@
 {
   "back": "Zurück zum Archiv",
   "notFound": "Diesen Eintrag gibt es nicht.",
+  "retired": {
+    "text": "Dieser Eintrag ist nicht mehr im Archiv. Es enthält nur noch Erzählungen, die Menschen täuschen, Schaden anrichten können oder gesellschaftlich oder historisch bedeutsam sind. Was du dazu gespeichert hast, bleibt erhalten.",
+    "saved": "Deine gespeicherte Analyse",
+    "notes": "Deine Notizen"
+  },
   "edit": "Bearbeiten",
   "since": "seit {{year}}",
   "related": "Verwandte Einträge",

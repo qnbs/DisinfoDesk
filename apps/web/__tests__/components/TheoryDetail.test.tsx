@@ -329,3 +329,29 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     expect(plainRubric.getByText(texts.rubric.absenceRule)).toBeInTheDocument();
   });
 });
+
+describe.each(['de', 'en'] as const)('an entry that is no longer in the catalog (%s)', (language) => {
+  const texts = TEXTS[language];
+
+  it('is explained instead of reported as missing', async () => {
+    await open(language, { id: 't1' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(language === 'de' ? 'Die flache Erde' : 'Flat Earth');
+    expect(screen.getByText(texts.retired.text)).toBeInTheDocument();
+    expect(screen.queryByText(texts.notFound)).not.toBeInTheDocument();
+    expect(screen.queryByText(texts.retired.saved)).not.toBeInTheDocument();
+  });
+
+  it('still shows the stored analysis and notes, but offers no new analysis', async () => {
+    const other = language === 'de' ? 'en' : 'de';
+    vi.mocked(storedAnalysis).mockResolvedValue({ detail: { ...detailOf(language), id: 't1' }, language: other, notes: 'MY NOTES' });
+    await open(language, { id: 't1' });
+    expect(await screen.findByText('FULL TEXT')).toBeInTheDocument();
+    expect(screen.getByText('MY NOTES')).toBeInTheDocument();
+    expect(screen.queryByText(texts.analysis.otherLanguage)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: texts.analysis.refresh })).not.toBeInTheDocument();
+    const download = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => undefined);
+    fireEvent.click(button(texts.report));
+    expect(download.mock.calls[0][0]).toMatchObject({ id: 't1', metadata: expect.objectContaining({ notes: 'MY NOTES' }) });
+    download.mockRestore();
+  });
+});

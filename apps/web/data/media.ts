@@ -131,7 +131,7 @@ const RAW_MEDIA_ITEMS: MediaItem[] = [
     tags: ['Simulation', 'Media', 'Surveillance', 'Control', 'Jim Carrey', 'Reality TV', 'Truman Syndrome', 'Dome'],
     realityScore: 45,
     complexity: 'MEDIUM',
-    relatedTheoryTags: ['Simulation Theory', 'Flat Earth', 'Surveillance', 'Dead Internet']
+    relatedTheoryTags: ['Simulation Theory', 'Surveillance', 'Dead Internet']
   },
   {
     id: 'm10',

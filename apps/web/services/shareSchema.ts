@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Language, Theory } from '../types';
+import { retiredTitle } from '@/data/retiredEntries';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 /**
@@ -38,7 +39,7 @@ const Version1 = z
     version: z.literal(1), type: z.literal('theory'), sharedAt: z.iso.datetime(), ...content, ...text, id: z.string().min(1).max(200),
   })
   .transform(({ id, lang, title, summary }) => ({
-    version: 2 as const, id: findInCatalog(id, lang) ? id : SHARED_USER_THEORY_ID, lang, title, summary,
+    version: 2 as const, id: findInCatalog(id, lang) || retiredTitle(id, lang) ? id : SHARED_USER_THEORY_ID, lang, title, summary,
   }));
 
 const Payload = z
@@ -65,12 +66,15 @@ export function validateSharePayload(data: unknown): SharePayload | null {
 
 export type SharedContent =
   | { kind: 'catalog'; theory: Theory }
+  | { kind: 'retired'; title: string }
   | { kind: 'user'; title: string; summary: string };
 
 /** What may be shown for a valid link; null if it refers to nothing. */
 export function resolveShared({ id, lang, title, summary }: SharePayload): SharedContent | null {
   const theory = findInCatalog(id, lang);
   if (theory) return { kind: 'catalog', theory };
+  const retired = retiredTitle(id, lang);
+  if (retired) return { kind: 'retired', title: retired };
   if (!USER_THEORY_ID.test(id) || !title) return null;
   return { kind: 'user', title, summary: summary ?? '' };
 }

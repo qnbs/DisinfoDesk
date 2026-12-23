@@ -17,18 +17,18 @@
 ## Generated inventory tables
 
 <!-- AUTO-GENERATED:START -->
-_Generated: 2026-12-02T02:12:21.153Z by `node scripts/audit-content.mjs`. The script overwrites this section; do not edit it by hand._
+_Generated: 2026-12-23T22:05:16.451Z by `node scripts/audit-content.mjs`. The script overwrites this section; do not edit it by hand._
 
 ### Inventory
 
 | Entity | Count |
 | --- | --- |
-| Theories (total) | 76 |
+| Theories (total) | 69 |
 | Theories on schemaVersion ≥ 2 | 0 (0%) |
 | Theories with `references` | 0 |
 | Theories with `factCheckNoteDe/En` | 0 |
 | Theories with `counterArgumentsDe/En` | 0 |
-| Authors | 28 |
+| Authors | 29 |
 | Media-Items | 21 |
 
 ### Coverage per category
@@ -36,8 +36,8 @@ _Generated: 2026-12-02T02:12:21.153Z by `node scripts/audit-content.mjs`. The sc
 | Category | File | Count | Mean quality score |
 | --- | --- | --- | --- |
 | Historical conspiracies | `historical.ts` | 13 | 9 |
-| Modern myths and urban legends | `modern_myths.ts` | 19 | 9 |
-| Scientific pseudotheories | `pseudoscience.ts` | 13 | 9 |
+| Modern myths and urban legends | `modern_myths.ts` | 13 | 9 |
+| Scientific pseudotheories | `pseudoscience.ts` | 12 | 9 |
 | Geopolitical conspiracies | `geopolitics.ts` | 15 | 8.9 |
 | Health and medicine | `health.ts` | _missing file_ | — |
 | Esotericism and fringe knowledge | `esoteric.ts` | 16 | 9 |

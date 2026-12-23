@@ -25,6 +25,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- "Load more" adds one batch of entries. Pressed right after scrolling, it could add two ([#563]).
 - The chat with Gemini sends its instructions, the safety settings and the chosen effort with every message. They were
   missing in all earlier versions, so the model answered without the role and the rules of the app ([#560]).
 - "Delete all data" now also removes the texts of the fact check in other open tabs of the app, even in tabs that the
@@ -665,3 +666,4 @@ commits is open ([#293]).
 [#559]: https://github.com/qnbs/DisinfoDesk/pull/559
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
+[#563]: https://github.com/qnbs/DisinfoDesk/pull/563

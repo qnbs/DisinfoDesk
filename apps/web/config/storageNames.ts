@@ -9,6 +9,8 @@ export const LANGUAGE_PREFERENCE_KEY = `${STORAGE_PREFIX}language-preference`;
 export const LIFETIME_COST_KEY = `${STORAGE_PREFIX}cost-lifetime`;
 export const SESSION_COST_KEY = `${STORAGE_PREFIX}cost-session`;
 export const RECENT_COMMANDS_KEY = `${STORAGE_PREFIX}recent-commands`;
+export const FACT_CHECK_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-draft`;
+export const CLAIM_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-claim`;
 
 export const IMAGE_CACHE = 'disinfodesk-images';
 
@@ -16,6 +18,7 @@ export const IMAGE_CACHE = 'disinfodesk-images';
 export const RENAMED_ITEMS: Readonly<Record<string, string>> = {
   disinfodesk_last_seen_version: LAST_SEEN_VERSION_KEY,
   dd_cost_lifetime: LIFETIME_COST_KEY,
+  disinfodesk_factcheck_draft_v1: FACT_CHECK_DRAFT_KEY,
 };
 
 /** Names of earlier versions that other projects may use as well. */

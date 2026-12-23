@@ -23,6 +23,7 @@ import {
 } from '../utils/factCheckReport';
 import {
   clearFactCheckDraft,
+  loadClaimDraft,
   loadFactCheckDraft,
   saveFactCheckDraft,
 } from '../utils/factCheckDraft';
@@ -39,6 +40,7 @@ import {
   WizardNavigation,
   type WizardStep,
 } from './factcheck/FactCheckSteps';
+import { ClaimOrigin, OwnClaim, OwnProgress, type Origin, type Step as OwnStep } from './factcheck/OwnClaim';
 
 interface WizardState {
   step: WizardStep;
@@ -355,9 +357,23 @@ const useWizardLogic = (): FactCheckContextValue => {
   };
 };
 
+const ArchiveSteps: React.FC<{ wizard: FactCheckContextValue }> = ({ wizard }) => (
+  <>
+    {wizard.step === 'INPUT' && <InputStep wizard={wizard} />}
+    {wizard.step === 'ANALYSIS' && <div tabIndex={-1} data-focus-home className="outline-none"><AnalysisStep wizard={wizard} /></div>}
+    {wizard.step === 'VERDICT' && <VerdictStep wizard={wizard} />}
+    {wizard.step === 'EXPORT' && <ExportStep wizard={wizard} />}
+    <WizardNavigation wizard={wizard} />
+  </>
+);
+
 export const FactCheckWizard: React.FC = () => {
   const wizard = useWizardLogic();
   const { t } = useTranslation();
+  const [origin, setOrigin] = useState<Origin>(() => (loadClaimDraft() ? 'own' : 'archive'));
+  const [ownStep, setOwnStep] = useState<OwnStep>('text');
+  const own = origin === 'own';
+  const atStart = own ? ownStep === 'text' : wizard.step === 'INPUT';
 
   return (
     <PageFrame>
@@ -368,14 +384,10 @@ export const FactCheckWizard: React.FC = () => {
       />
 
       <Card variant="elevated" className="p-6 md:p-8 max-w-3xl mx-auto">
-        <ProgressBar wizard={wizard} />
-
-        {wizard.step === 'INPUT' && <InputStep wizard={wizard} />}
-        {wizard.step === 'ANALYSIS' && <div tabIndex={-1} data-focus-home className="outline-none"><AnalysisStep wizard={wizard} /></div>}
-        {wizard.step === 'VERDICT' && <VerdictStep wizard={wizard} />}
-        {wizard.step === 'EXPORT' && <ExportStep wizard={wizard} />}
-
-        <WizardNavigation wizard={wizard} />
+        {own ? <OwnProgress step={ownStep} /> : <ProgressBar wizard={wizard} />}
+        {/* Stays mounted while switching, so that the keyboard focus stays on the choice. */}
+        {atStart && <ClaimOrigin value={origin} onChange={setOrigin} />}
+        {own ? <OwnClaim step={ownStep} onStep={setOwnStep} /> : <ArchiveSteps wizard={wizard} />}
       </Card>
     </PageFrame>
   );

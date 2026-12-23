@@ -118,6 +118,7 @@
     "title": "Analysis",
     "offer": "An assessment lists the claims of this narrative and what speaks for and against them. The result can be wrong and has no independent verification.",
     "sends": "The text of this entry goes to {{provider}}. Depending on your contract, this costs you money.",
+    "searchNote": "The analysis uses Google Search. A free key usually has no access to it; then the model answers without looking anything up, and the result says so.",
     "ollama": "The text of this entry goes to your Ollama server. The daemon can forward inference elsewhere.",
     "onDevice": "The analysis is made in this browser; the text does not leave the device.",
     "create": "Create analysis",
@@ -129,6 +130,7 @@
   "image": {
     "title": "Illustration",
     "create": "Create a picture with AI",
+    "quotaNote": "Google's free quota does not include pictures. You need a key with billing.",
     "alt": "AI illustration of: {{title}}",
     "mark": "AI-generated illustration. It shows nothing that has happened.",
     "failed": "The picture could not be created."

@@ -77,6 +77,12 @@ Known limits:
 - Errors and other messages of the app no longer look like AI answers in the chat, and are not saved, exported or sent
   to a provider. Questions show their time, and bold text shows no asterisks ([#541]).
 - On phones, the bottom navigation no longer covers the input of the chat ([#541]).
+- **Gemini with a free key:** Google's price list names no web search and no pictures for the free quota. If Google
+  refuses the search, the analysis is now made without it and says so. A used-up quota, a rejected key and the hourly
+  limit of the app are explained in words in the analysis, the chat, the generator, the pictures and the voice mode
+  ([#550]).
+- A failed analysis of a film, book or game shows a message; before, nothing happened ([#550]).
+- Long messages stay on the screen long enough to read them ([#550]).
 - The guides for API keys no longer promise free quotas that the providers do not confirm ([#537]).
 - A damaged offline copy of the app repairs itself, and a failed start shows a way to reload instead of an empty page.
   Your local data stays untouched ([#517], [#518]).
@@ -586,4 +592,5 @@ commits is open ([#293]).
 [#547]: https://github.com/qnbs/DisinfoDesk/pull/547
 [#548]: https://github.com/qnbs/DisinfoDesk/pull/548
 [#549]: https://github.com/qnbs/DisinfoDesk/pull/549
+[#550]: https://github.com/qnbs/DisinfoDesk/pull/550
 [#551]: https://github.com/qnbs/DisinfoDesk/pull/551

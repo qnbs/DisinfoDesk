@@ -9,6 +9,8 @@ type Settings = Pick<AppSettings, 'aiProvider' | 'aiModelVersion' | 'thinkingBud
 interface Result {
   request: string;
   analysis: MediaAnalysisResponse | null;
+  /** Why there is no analysis; the message of the error. */
+  error?: string;
 }
 
 function useSavedMediaAnalysis(itemId: string | undefined, language: Language, created: MediaAnalysisResponse | null) {
@@ -29,6 +31,9 @@ function useSavedMediaAnalysis(itemId: string | undefined, language: Language, c
   return saved?.request === request ? saved.analysis : null;
 }
 
+const NO_OUTCOME: Omit<Result, 'request'> = { analysis: null };
+const outcomeOf = (result: Result | null, request: string) => (result?.request === request ? result : NO_OUTCOME);
+
 /** Media inference starts from the explicit action and belongs to that entry and configuration. */
 export function useMediaAnalysis(item: MediaItem | null, language: Language, settings: Settings) {
   const { aiProvider: provider, aiModelVersion: model, thinkingBudget, hybridExecutionMode } = settings;
@@ -37,7 +42,7 @@ export function useMediaAnalysis(item: MediaItem | null, language: Language, set
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState<{ request: string; signal: AbortSignal }>();
   const controllerRef = useRef<AbortController | null>(null);
-  const created = result?.request === request ? result.analysis : null;
+  const { analysis: created, error } = outcomeOf(result, request);
   const historical = useSavedMediaAnalysis(item?.id, language, created);
 
   useEffect(() => {
@@ -53,10 +58,10 @@ export function useMediaAnalysis(item: MediaItem | null, language: Language, set
     setResult(null);
     setPending({ request, signal });
     void analyzeMediaRouted(item, language, { provider, model, thinkingBudget, hybridExecutionMode, signal })
-      .catch(() => null)
-      .then((analysis) => {
+      .then((analysis): Omit<Result, 'request'> => ({ analysis }), (error: Error) => ({ analysis: null, error: error.message }))
+      .then((outcome) => {
         if (signal.aborted) return;
-        setResult({ request, analysis });
+        setResult({ request, ...outcome });
         setPending(undefined);
         controllerRef.current = null;
       });
@@ -65,6 +70,7 @@ export function useMediaAnalysis(item: MediaItem | null, language: Language, set
   return {
     analysis: created ?? historical,
     isHistorical: created === null && historical !== null,
+    error,
     loading: pending?.request === request && !pending.signal.aborted,
     available,
     create,

@@ -65,6 +65,15 @@ describe('useMediaAnalysis', () => {
     expect(result.current).toMatchObject({ analysis: answer('New result'), isHistorical: false });
   });
 
+  it('keeps the cause of a failure until the next attempt', async () => {
+    const { result } = start();
+    act(() => result.current.create());
+    await act(async () => pending[0].reject(new Error('PROVIDER_QUOTA: 429')));
+    expect(result.current).toMatchObject({ analysis: null, loading: false, error: 'PROVIDER_QUOTA: 429' });
+    act(() => result.current.create());
+    expect(result.current.error).toBeUndefined();
+  });
+
   it('shows the result', async () => {
     const { result } = start();
     expect(analyze).not.toHaveBeenCalled();

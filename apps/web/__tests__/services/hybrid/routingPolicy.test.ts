@@ -87,6 +87,8 @@ describe('hybrid routingPolicy (#432, #433)', () => {
     [createAbortError(), true, 'user-abort'],
     [new Error('Failed to fetch'), false, 'offline'],
     [new Error('HTTP 401 unauthorized api key'), true, 'auth'],
+    [new Error('PROVIDER_KEY_REJECTED: 400'), true, 'auth'],
+    [new Error('PROVIDER_QUOTA: no status'), true, 'quota'],
     [new Error('HTTP 429 quota exceeded'), true, 'quota'],
     [new Error('RATE_LIMIT_EXCEEDED: hourly limit'), true, 'quota'],
     ['rate_limit_exceeded: hourly limit', true, 'quota'],

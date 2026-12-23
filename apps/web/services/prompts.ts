@@ -8,7 +8,7 @@ import { promptLangLabel, translate } from '../i18n/translate';
 import type { Language, MediaItem, SatireOptions, Theory } from '../types';
 import { wrapUserContent } from './aiGuardService';
 
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 
 const part = (key: string, language: Language, values: Record<string, string> = {}) =>
   translate(`services.prompts.${key}`, values, language);
@@ -21,7 +21,7 @@ const method = (language: Language, retrieval: Retrieval) => ({ rules: part('rul
 export const theoryPrompt = (theory: Theory, language: Language, retrieval: Retrieval): string =>
   part('analyzeTheory', language, {
     title: wrapUserContent('TITLE', theory.title, 200),
-    desc: wrapUserContent('DESC', theory.shortDescription, 500),
+    desc: wrapUserContent('DESC', theory.shortDescription, 1000),
     langLabel: promptLangLabel(language),
     ...method(language, retrieval),
     tiers: part('tiers', language),

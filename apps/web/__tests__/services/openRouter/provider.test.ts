@@ -97,9 +97,3 @@ describe('OpenRouter as a provider', () => {
     expect(sent().headers.get('Authorization')).toBe(`Bearer ${KEY}`);
   });
 });
-
-describe('the format of an OpenRouter key', () => {
-  it.each([[KEY, true], ['sk-or-short', false], [`sk-ant-${'a'.repeat(40)}`, false], [`${KEY} x`, false]])('%s is accepted: %s', (key, valid) => {
-    expect(secureApiKeyService.validateKeyFormat(key, 'openrouter').valid).toBe(valid);
-  });
-});

@@ -11,6 +11,15 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+Known limits:
+
+- The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
+  new version by hand.
+- The way back to an older version is not tested. Export your data before you upgrade ([#214]).
+- Most entries have no sources yet, among them all twelve that are rated as dangerous. The rating has no documented
+  method, and no specialist has reviewed the content ([#368], [#146]).
+- Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
+
 ### Added
 
 - **Working without an API key.** The fact check, the analysis of an entry, the chat, the generator, the Theory Lab
@@ -76,15 +85,6 @@ packages were checked. Entries describe what a change does for users; purely int
   injected instructions but cannot rule it out ([#511]).
 - Updated `fflate`, `semver`, `minimatch`, Node and nginx, some of them because of known vulnerabilities.
   *Internal:* a weekly Snyk scan covers the npm packages ([#477], [#525], [#526], [#532], [#535]).
-
-### Known limits
-
-- The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
-  new version by hand.
-- The way back to an older version is not tested. Export your data before you upgrade ([#214]).
-- Most entries have no sources yet, among them all twelve that are rated as dangerous. The rating has no documented
-  method, and no specialist has reviewed the content ([#368], [#146]).
-- Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
 
 ## [2.1.0] - 2026-12-04
 

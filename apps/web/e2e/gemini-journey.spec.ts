@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DEFAULT_MODELS, GEMINI_LIVE_MODEL } from '../config/aiModels';
+import { DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL } from '../config/aiModels';
 import { dismissOnboarding } from './onboarding';
 
 /**
@@ -112,5 +112,35 @@ test.describe('Gemini with a stored key', () => {
     const count = sent.length;
     await page.waitForTimeout(700);
     expect(sent.length).toBe(count);
+  });
+
+  // Google's price list names no search and no pictures for the free quota; the exact refusal is an assumption.
+  test('a free key gets an analysis without a search, and the reason for everything else', async ({ page }) => {
+    test.slow();
+    await answerAsGoogle(page);
+    const refusal = { status: 429, json: { error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'You exceeded your current quota' } } };
+    await page.route('**/generativelanguage.googleapis.com/**:generateContent*', (route) => {
+      const { tools, contents } = route.request().postDataJSON() ?? {};
+      return tools || !contents || route.request().url().includes(GEMINI_IMAGE_MODEL)
+        ? route.fulfill(refusal) : route.fallback();
+    });
+    await page.routeWebSocket(/^wss:\/\/generativelanguage\.googleapis\.com\//, (socket) => {
+      socket.onMessage(() => void socket.close({ code: 1011, reason: 'You exceeded your current quota' }));
+    });
+    await saveKey(page);
+    const reason = page.getByText('The quota of your API key is used up', { exact: false }).first();
+
+    await page.goto('./#/archive/t4');
+    await page.getByRole('button', { name: 'Create analysis' }).click();
+    await expect(page.getByText('Description from the test.')).toBeVisible();
+    await expect(page.getByText('The model has not looked anything up.', { exact: false })).toBeVisible();
+    await page.getByRole('button', { name: 'Create a picture with AI' }).click();
+    await expect(reason).toBeVisible();
+
+    await page.goto('./#/chat');
+    await page.reload();
+    await page.getByRole('button', { name: 'Start voice mode' }).click();
+    await expect(reason).toBeVisible();
+    await expect(page.locator('#chat-input-field')).toBeVisible();
   });
 });

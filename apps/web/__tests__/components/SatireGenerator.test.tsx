@@ -94,6 +94,15 @@ describe('Generator', () => {
     expect(screen.getByText(en.ui.providerOrigin)).toBeInTheDocument();
   });
 
+  it('explains a used-up quota in words', async () => {
+    generate.mockRejectedValueOnce(new Error('PROVIDER_QUOTA: 429'));
+    await show();
+    fireEvent.click(fabricate());
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('quota of your API key');
+    expect(alert).not.toHaveTextContent('PROVIDER_QUOTA');
+  });
+
   it('shows a failure with its reason and a way to try again', async () => {
     generate.mockRejectedValueOnce(new Error('MISSING_GEMINI_API_KEY'));
     await show();

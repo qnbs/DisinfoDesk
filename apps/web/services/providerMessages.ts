@@ -95,3 +95,17 @@ export function finalImage(parts: GeminiPart[] = []): string | null {
   const image = parts.find(({ inlineData, thought }) => inlineData?.data && !thought)?.inlineData;
   return image ? `data:${image.mimeType ?? 'image/png'};base64,${image.data}` : null;
 }
+
+const STATUS_CAUSES: Record<number, string> = {
+  401: 'PROVIDER_KEY_REJECTED', 402: 'PROVIDER_QUOTA', 403: 'PROVIDER_KEY_REJECTED', 404: 'PROVIDER_MODEL_NOT_FOUND', 429: 'PROVIDER_QUOTA',
+};
+/** Some causes arrive as a general error, or without a status when a socket closes; only the text names them. */
+const TEXT_CAUSES: [RegExp, string][] = [
+  [/API_KEY_INVALID|API key (not valid|expired)/i, 'PROVIDER_KEY_REJECTED'],
+  [/RESOURCE_EXHAUSTED|exceeded your current quota|credit balance/i, 'PROVIDER_QUOTA'],
+];
+
+/** The code of a cause that the user can act on, or undefined. The answer of the provider itself is never shown. */
+export function providerCause(status: number | undefined, text = ''): string | undefined {
+  return TEXT_CAUSES.find(([pattern]) => pattern.test(text))?.[1] ?? STATUS_CAUSES[status ?? 0];
+}

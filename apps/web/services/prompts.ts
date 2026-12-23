@@ -21,7 +21,7 @@ const method = (language: Language, retrieval: Retrieval) => ({ rules: part('rul
 export const theoryPrompt = (theory: Theory, language: Language, retrieval: Retrieval): string =>
   part('analyzeTheory', language, {
     title: wrapUserContent('TITLE', theory.title, 200),
-    desc: wrapUserContent('DESC', theory.shortDescription, 500),
+    desc: wrapUserContent('DESC', theory.shortDescription, 1000),
     langLabel: promptLangLabel(language),
     ...method(language, retrieval),
     tiers: part('tiers', language),

@@ -24,6 +24,7 @@ const ImageRequest: React.FC<{ isRunning: boolean; onCreate: () => void }> = ({ 
   return (
     <>
       {available ? <Destination provider={settings.aiProvider} /> : <p>{t('services.routing.policyUnavailable')}</p>}
+      {available && <p className="text-sm text-slate-400">{t('detail.image.quotaNote')}</p>}
       <Button variant="secondary" size="sm" onClick={onCreate} disabled={isRunning || !available || missingKey === undefined} isLoading={isRunning} icon={<ImageIcon size={16} />}>
         {t('detail.image.create')}
       </Button>

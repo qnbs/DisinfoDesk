@@ -146,6 +146,17 @@ describe('aiProviderService', () => {
       ).rejects.toThrow(/Provider API error 429/);
     });
 
+    it.each([
+      ['xai', 429, '', 'PROVIDER_QUOTA'],
+      ['anthropic', 400, 'Your credit balance is too low', 'PROVIDER_QUOTA'],
+      ['anthropic', 401, '', 'PROVIDER_KEY_REJECTED'],
+      ['ollama', 403, '', /^Provider API error 403/],
+    ] as const)('%s: status %i %s has a named cause', async (provider, status, text, cause) => {
+      vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(text, { status }));
+      await expect(callProvider(provider, [{ role: 'user', content: 'hello' }])).rejects.toThrow(cause);
+    });
+
     it.each(['xai', 'anthropic', 'ollama'] as const)('%s: names a model that does not exist as the cause', async (provider) => {
       vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');
       vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('no such model', { status: 404 }));

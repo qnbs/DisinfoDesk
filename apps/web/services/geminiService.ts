@@ -1,6 +1,6 @@
 
 import {
-  GoogleGenAI, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, type LiveSendRealtimeInputParameters, Modality
+  GoogleGenAI, type GenerateContentConfig, type GenerateContentResponse, HarmCategory, HarmBlockThreshold, Schema, ThinkingLevel, Type, Chat, type LiveServerMessage, type LiveSendRealtimeInputParameters, Modality
 } from "@google/genai";
 import {
   Theory, TheoryDetail, Language, SatireResponse, GroundingChunk, MediaItem, MediaAnalysisResponse, SatireOptions
@@ -8,7 +8,7 @@ import {
 import {
   DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, acceptsEffort, effortFor, resolveModel,
 } from '../config/aiModels';
-import { assertComplete, finalImage, type GeminiEnd } from './providerMessages';
+import { assertComplete, finalImage, providerCause, type GeminiEnd } from './providerMessages';
 import { dbService } from './dbService';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput } from './aiGuardService';
@@ -37,8 +37,17 @@ const THINKING_LEVELS = { low: ThinkingLevel.LOW, medium: ThinkingLevel.MEDIUM, 
 const thinkingFor = (model: string, budget?: number) =>
   acceptsEffort(model) ? { thinkingConfig: { thinkingLevel: THINKING_LEVELS[effortFor(budget)] } } : {};
 
-const withModelCause = (error: unknown) =>
-  (error as { status?: number }).status === 404 ? new Error('PROVIDER_MODEL_NOT_FOUND') : (error as Error);
+const withCause = (error: unknown): Error => {
+  const { status, message } = error as Error & { status?: number };
+  const cause = providerCause(status, message);
+  return cause ? new Error(`${cause}: ${status ?? 'no status'}`) : (error as Error);
+};
+
+/** Google's free quota has no web search, and some models do not support it. */
+const lacksSearch = (error: unknown): boolean => {
+  const { status, message } = error as Error & { status?: number };
+  return status === 429 || (status === 400 && /search|grounding/i.test(message));
+};
 
 /** The API version that the models of `config/aiModels.ts` and the Live API need. */
 export const GEMINI_API_VERSION = 'v1beta';
@@ -78,6 +87,41 @@ const rateLimiter = {
   }
 };
 
+interface TheoryRequest {
+  theory: Theory;
+  language: Language;
+  model: string;
+  signal: AbortSignal;
+  thinkingBudget?: number;
+}
+
+/** Asks with a search, or without one if the key does not cover it. The result says which of them it was. */
+async function askAboutTheory(ai: GoogleGenAI, { theory, language, model, signal, thinkingBudget }: TheoryRequest) {
+  const ask = async (retrieval: 'retrievalOn' | 'retrievalOff', search: Pick<GenerateContentConfig, 'tools'>) => {
+    const prompt = theoryPrompt(theory, language, retrieval);
+    const response = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: { abortSignal: signal, safetySettings: SAFETY_SETTINGS, ...search, ...thinkingFor(model, thinkingBudget) },
+    });
+    return { prompt, response };
+  };
+
+  try {
+    return await ask('retrievalOn', { tools: [{ googleSearch: {} }] });
+  } catch (error) {
+    signal.throwIfAborted();
+    if (!lacksSearch(error)) throw error;
+    // The first request was refused, so nothing is made twice.
+    return ask('retrievalOff', {});
+  }
+}
+
+const searchResults = ({ candidates }: GenerateContentResponse) => {
+  const chunks = (candidates?.[0]?.groundingMetadata?.groundingChunks as unknown as GroundingChunk[]) || [];
+  return retrievedSources(chunks.map(chunk => chunk.web ?? {}));
+};
+
 /**
  * Analyzes a theory using Google Search Grounding & Thinking Models.
  */
@@ -88,18 +132,7 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     const ai = await getAiClient(signal);
     const model = resolveModel('gemini', configOverride?.model);
 
-    const prompt = theoryPrompt(theory, language, 'retrievalOn');
-
-    const response = await ai.models.generateContent({
-      model: model,
-      contents: prompt,
-      config: {
-        abortSignal: signal,
-        tools: [{ googleSearch: {} }],
-        safetySettings: SAFETY_SETTINGS,
-        ...thinkingFor(model, configOverride?.thinkingBudget)
-      }
-    });
+    const { prompt, response } = await askAboutTheory(ai, { theory, language, model, signal, thinkingBudget: configOverride?.thinkingBudget });
 
     signal.throwIfAborted();
     assertComplete(response);
@@ -108,15 +141,13 @@ export const analyzeTheoryWithGemini = async (theory: Theory, language: Language
     // Track cost
     trackCost({ provider: 'gemini', model, input: prompt, output: responseText, endpoint: 'analyzeTheory' });
 
-    const groundingChunks = (response.candidates?.[0]?.groundingMetadata?.groundingChunks as unknown as GroundingChunk[]) || [];
-    const sources = retrievedSources(groundingChunks.map(chunk => chunk.web ?? {}));
-    const result = toTheoryDetail(theory, { text: responseText, provider: 'gemini', model, sources });
+    const result = toTheoryDetail(theory, { text: responseText, provider: 'gemini', model, sources: searchResults(response) });
 
     return result;
 
   } catch (error) {
     if (import.meta.env.DEV) console.error("Gemini Analysis Error:", error);
-    throw withModelCause(error);
+    throw withCause(error);
   }
 };
 
@@ -144,7 +175,7 @@ export const enhanceTheoryContent = async (
             abortSignal: signal
         }
     }).catch((error: unknown) => {
-        throw withModelCause(error);
+        throw withCause(error);
     });
 
     signal.throwIfAborted();
@@ -221,7 +252,7 @@ export const analyzeMediaWithGemini = async (item: MediaItem, language: Language
     if (import.meta.env.DEV) {
         console.error("Media Analysis Error", error);
     }
-    throw withModelCause(error);
+    throw withCause(error);
   }
 };
 
@@ -260,7 +291,7 @@ export const generateSatireTheory = async (
     trackCost({ provider: 'gemini', model: DEFAULT_MODELS.gemini, input: prompt, output: responseText, endpoint: 'generateSatire' });
     return validateSatireResponse(JSON.parse(responseText));
   } catch (error) {
-    throw withModelCause(error);
+    throw withCause(error);
   }
 };
 
@@ -286,7 +317,7 @@ export const generateTheoryImage = async (theory: Theory, language: Language, cu
     if (import.meta.env.DEV) {
         console.error("Image Gen Error:", error);
     }
-    throw withModelCause(error);
+    throw withCause(error);
   }
 };
 
@@ -323,11 +354,11 @@ export const connectLiveSession = async (
       signal.removeEventListener('abort', abort);
       if (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN) socket.close();
     };
-    const fail = () => {
+    const fail = (reason = '') => {
       if (closed) return;
       close();
       if (connected) onClose();
-      else reject(new Error('LIVE_CONNECTION_FAILED'));
+      else reject(new Error(providerCause(undefined, reason) ?? 'LIVE_CONNECTION_FAILED'));
     };
     const abort = () => {
       close();
@@ -337,7 +368,7 @@ export const connectLiveSession = async (
       if (closed || socket.readyState !== WebSocket.OPEN) return;
       socket.send(JSON.stringify(payload));
     };
-    const timeout = setTimeout(fail, 15000);
+    const timeout = setTimeout(() => fail(), 15000);
     signal.addEventListener('abort', abort, { once: true });
     socket.onopen = () => send({
       setup: {
@@ -367,8 +398,8 @@ export const connectLiveSession = async (
         fail();
       }
     };
-    socket.onerror = fail;
-    socket.onclose = fail;
+    socket.onerror = () => fail();
+    socket.onclose = ({ reason }) => fail(reason);
   });
 };
 
@@ -518,7 +549,7 @@ export const streamChatWithSkeptic = async function* (
   } catch (error) {
     if (isAborted(signal)) return;
     if (import.meta.env.DEV) console.error("Stream Error:", error);
-    throw withModelCause(error);
+    throw withCause(error);
   } finally {
     signal.removeEventListener('abort', resetChatSession);
   }

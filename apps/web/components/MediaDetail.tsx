@@ -1,6 +1,7 @@
 
 import React, { useCallback, useState, createContext, useContext, useMemo } from 'react';
 import { MediaItem, MediaType } from '../types';
+import { namedProviderError } from '../utils/providerErrors';
 import { useMediaAnalysis } from './useMediaAnalysis';
 import { MEDIA_ITEMS } from '../constants';
 import { LinkedAuthors } from './LinkedAuthors';
@@ -36,7 +37,7 @@ const useMediaDetailLogic = () => {
     const item = useMemo(() => MEDIA_ITEMS.find(i => i.id === mediaId) || null, [mediaId]);
     const [isReferencesOpen, setIsReferencesOpen] = useState(false);
 
-    const { analysis, loading, available, create, isHistorical } = useMediaAnalysis(item, language, settings);
+    const { analysis, loading, available, create, isHistorical, error } = useMediaAnalysis(item, language, settings);
 
     const onBack = useCallback(() => {
         const { target, preserveState } = resolveCollectionReturn(location.state, 'media');
@@ -64,6 +65,7 @@ const useMediaDetailLogic = () => {
         analysisAvailable: available,
         createAnalysis: create,
         isHistorical,
+        analysisError: error,
         language,
         t,
         isReferencesOpen,
@@ -231,6 +233,16 @@ const MediaDetailHero: React.FC = () => {
     );
 };
 
+const MediaAnalysisFailure: React.FC = () => {
+    const { analysisError, language, t } = useMediaDetail();
+    if (analysisError === undefined) return null;
+    return (
+        <p role="alert" className="rounded-lg border border-amber-700 p-3 text-sm text-amber-200">
+            {namedProviderError(analysisError, language) ?? t('detail.analysis.failed')}
+        </p>
+    );
+};
+
 const MediaDetailAnalysis: React.FC = () => {
     const { item, analysis, loading, analysisAvailable, createAnalysis, isHistorical, t } = useMediaDetail();
     if (!item) return null;
@@ -251,6 +263,7 @@ const MediaDetailAnalysis: React.FC = () => {
                     <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis')}</Button>
                 </div>
             ) : <p className="text-sm text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+            <MediaAnalysisFailure />
             {isHistorical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
             {/* Plot / Narrative */}
             <Card className="p-6 relative overflow-hidden group">

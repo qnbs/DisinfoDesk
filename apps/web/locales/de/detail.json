@@ -118,6 +118,7 @@
     "title": "Analyse",
     "offer": "Eine Analyse erfasst die Behauptungen dieser Erzählung und was dafür und dagegen spricht. Das Ergebnis kann falsch sein und wurde nicht unabhängig geprüft.",
     "sends": "Dabei geht der Text dieses Eintrags an {{provider}}. Je nach Vertrag entstehen dir Kosten.",
+    "searchNote": "Die Analyse benutzt die Google-Suche. Ein Gratis-Schlüssel hat darauf in der Regel keinen Zugriff; dann antwortet das Modell, ohne etwas nachzuschlagen, und das Ergebnis sagt das.",
     "ollama": "Der Text dieses Eintrags wird an deinen Ollama-Server gesendet. Der Dienst kann Inferenz weiterleiten.",
     "onDevice": "Die Analyse entsteht in diesem Browser; der Text verlässt das Gerät nicht.",
     "create": "Analyse erstellen",
@@ -129,6 +130,7 @@
   "image": {
     "title": "Illustration",
     "create": "Bild mit KI erzeugen",
+    "quotaNote": "Googles Gratis-Kontingent enthält keine Bilder. Du brauchst einen Schlüssel mit Abrechnung.",
     "alt": "KI-Illustration zu: {{title}}",
     "mark": "KI-generierte Illustration. Sie zeigt nichts, was sich ereignet hat.",
     "failed": "Das Bild konnte nicht erzeugt werden."

@@ -15,6 +15,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - **The "reality index" of films, books and games**, its average and its chart. The percentages had no method behind them.
   Files with the old value can still be imported ([#572]).
+- **Seven entries that are jokes or celebrity legends:** flat Earth, the Bielefeld conspiracy, Birds Aren't Real, Paul is
+  dead, Avril Lavigne, Walt Disney and Polybius. The archive now holds 69 entries, 50 of them with sources. Stored
+  analyses, notes and favorites are kept. Old links explain that the entry is gone and show your stored analysis. The
+  check of your own claim has no entry for a flat Earth any more ([#567]).
 
 ### Fixed
 
@@ -690,4 +694,5 @@ commits is open ([#293]).
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
 [#563]: https://github.com/qnbs/DisinfoDesk/pull/563
+[#567]: https://github.com/qnbs/DisinfoDesk/pull/567
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572

@@ -42,6 +42,19 @@ const Heading: React.FC<{ title: string; subtitle: string }> = ({ title, subtitl
   </header>
 );
 
+const ArchiveLink: React.FC<{ id: string }> = ({ id }) => {
+  const { t } = useTranslation();
+  return (
+    <a
+      href={`#/archive/${id}`}
+      className="inline-flex items-center gap-1.5 text-sm text-accent-cyan underline hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded"
+    >
+      <span>{t('shared.openInArchive')}</span>
+      <ExternalLink size={13} aria-hidden="true" />
+    </a>
+  );
+};
+
 /** Text of the bundled archive. Nothing here comes from the link. */
 const CatalogEntry: React.FC<{ content: Extract<SharedContent, { kind: 'catalog' }> }> = ({ content: { theory } }) => {
   const { t } = useTranslation();
@@ -63,15 +76,21 @@ const CatalogEntry: React.FC<{ content: Extract<SharedContent, { kind: 'catalog'
           {t('shared.unreviewed')}
         </p>
         <div className="pt-1">
-          <a
-            href={`#/archive/${theory.id}`}
-            className="inline-flex items-center gap-1.5 text-sm text-accent-cyan underline hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan rounded"
-          >
-            <span>{t('shared.openInArchive')}</span>
-            <ExternalLink size={13} aria-hidden="true" />
-          </a>
+          <ArchiveLink id={theory.id} />
         </div>
       </Card>
+    </>
+  );
+};
+
+/** The title is ours, not the one in the link. */
+const RetiredEntry: React.FC<{ id: string; title: string }> = ({ id, title }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Heading title={title} subtitle={t('shared.catalogSubtitle')} />
+      <p className="max-w-prose leading-relaxed text-slate-300">{t('detail.retired.text')}</p>
+      <ArchiveLink id={id} />
     </>
   );
 };
@@ -100,6 +119,14 @@ const ForeignText: React.FC<{ content: Extract<SharedContent, { kind: 'user' }> 
   );
 };
 
+const Content: React.FC<{ content: SharedContent }> = ({ content }) => {
+  switch (content.kind) {
+    case 'catalog': return <CatalogEntry content={content} />;
+    case 'retired': return <RetiredEntry id={content.id} title={content.title} />;
+    case 'user': return <ForeignText content={content} />;
+  }
+};
+
 export const SharedView: React.FC = () => {
   const { search } = useLocation();
   const content = useMemo(() => {
@@ -110,14 +137,14 @@ export const SharedView: React.FC = () => {
   return (
     <PageFrame>
       <div className="max-w-3xl mx-auto space-y-4">
-        {content === null && <InvalidLink />}
-        {content?.kind === 'catalog' && <CatalogEntry content={content} />}
-        {content?.kind === 'user' && <ForeignText content={content} />}
-        {content && (
-          <div className="pt-4">
-            <HomeLink />
-          </div>
-        )}
+        {content ? (
+          <>
+            <Content content={content} />
+            <div className="pt-4">
+              <HomeLink />
+            </div>
+          </>
+        ) : <InvalidLink />}
       </div>
     </PageFrame>
   );

@@ -63,10 +63,10 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
 
   it('blocks LAN/remote Ollama endpoints in local-only mode without transmitting off-device', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected transport'));
-    const t8 = THEORIES_EN_FULL.find((t) => t.id === 't8');
-    if (!t8) throw new Error('Missing t8');
+    const t42 = THEORIES_EN_FULL.find((t) => t.id === 't42');
+    if (!t42) throw new Error('Missing t42');
 
-    const detail = await analyzeTheoryRouted(t8, 'en', {
+    const detail = await analyzeTheoryRouted(t42, 'en', {
       provider: 'ollama',
       ollamaEndpoint: 'http://192.168.1.50:11434',
       hybridExecutionMode: 'local-only',
@@ -74,7 +74,7 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
     });
 
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(detail.id).toBe('t8');
+    expect(detail.id).toBe('t42');
     expect(detail.sources.some((s) => s.provenance === 'CURATED')).toBe(true);
     fetchSpy.mockRestore();
   });

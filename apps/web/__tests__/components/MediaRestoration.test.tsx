@@ -170,7 +170,11 @@ describe('media without a percentage nobody measured (#302)', () => {
   it('shows none in the catalog, the figures or the detail page', async () => {
     for (const item of MEDIA_ITEMS) expect(item).not.toHaveProperty('realityScore');
     await renderMediaFlow('/media');
-    expect(document.body.textContent).not.toMatch(/Reality Index|\d ?%/);
+    // The bar below the list shows how much of it is loaded; that percentage is real.
+    const cards = screen.getAllByRole('article');
+    expect(cards.length).toBeGreaterThan(5);
+    for (const card of cards) expect(card.textContent).not.toMatch(/\d ?%/);
+    expect(document.body.textContent).not.toContain('Reality Index');
     cleanup();
     await renderMediaFlow(`/media/${MEDIA_ITEMS[0].id}`);
     expect(screen.getByRole('heading', { level: 1, name: MEDIA_ITEMS[0].title })).toBeInTheDocument();

@@ -121,10 +121,10 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
 
   it('binds strictly to recordId and revision and rejects stale cross-record conversion (#380)', () => {
     const t4 = getCatalogTheory('t4');
-    const t8 = getCatalogTheory('t8');
+    const t42 = getCatalogTheory('t42');
 
     const first = assessTheoryOffline({ theory: { ...t4, lastEdited: 101 }, language: 'en' });
-    const second = assessTheoryOffline({ theory: { ...t8, lastEdited: 202 }, language: 'en' });
+    const second = assessTheoryOffline({ theory: { ...t42, lastEdited: 202 }, language: 'en' });
 
     const hostnames = second.matchedSources
       .map((s) => (s.url ? new URL(s.url).hostname : null))
@@ -132,13 +132,13 @@ describe('hybrid evidenceHeuristics (#435, #152, #444)', () => {
 
     expect(first.recordId).toBe('t4');
     expect(first.recordRevision).toBe(101);
-    expect(second.recordId).toBe('t8');
+    expect(second.recordId).toBe('t42');
     expect(second.recordRevision).toBe(202);
     expect(hostnames).not.toContain('svs.gsfc.nasa.gov');
-    expect(hostnames).toContain('www.nationalgeographic.com');
+    expect(hostnames).toContain('nsarchive2.gwu.edu');
 
     expect(() =>
-      offlineAssessmentToTheoryDetail({ theory: { ...t8, lastEdited: 202 }, assessment: first, language: 'en' }),
+      offlineAssessmentToTheoryDetail({ theory: { ...t42, lastEdited: 202 }, assessment: first, language: 'en' }),
     ).toThrow(/STALE_ASSESSMENT_MISMATCH/);
     expect(() =>
       offlineAssessmentToTheoryDetail({ theory: { ...t4, lastEdited: 999 }, assessment: first, language: 'en' }),

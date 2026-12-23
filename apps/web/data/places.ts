@@ -1,7 +1,7 @@
 /**
  * Where entries of the catalog took their origin, as far as their own text names the place (#302). Only places that
  * the title or the short description names in both languages are here (`places.test.ts` checks it); entries without
- * one place, such as Flat Earth or QAnon, have none. Positions are rounded to a tenth of a degree: they mark the named
+ * one place, such as Reptilians or QAnon, have none. Positions are rounded to a tenth of a degree: they mark the named
  * place, not the exact spot of an event.
  */
 export interface CatalogPlace {
@@ -27,11 +27,9 @@ const place = ([lat, lon]: readonly [number, number], en: string, { de = en, nam
 });
 
 export const CATALOG_PLACES: Readonly<Record<string, CatalogPlace>> = {
-  t8: place([52.0, 8.5], 'Bielefeld'),
   t17: place([33.4, -104.5], 'Roswell, New Mexico', { named: 'Roswell' }),
   t21: place([62.4, -145.2], 'Alaska'),
   t25: place([39.9, -104.7], 'Denver'),
-  t27: place([41.6, -93.6], 'Drake University', { de: 'Drake-Universität', named: { en: 'Drake University', de: 'Drake-Universität' } }),
   t32: place([57.3, -4.5], 'Loch Ness'),
   t33: place([28.0, 86.9], 'Himalaya'),
   t34: place([51.5, -0.1], 'England (Grand Lodge, London)', { de: 'England (Großloge, London)', named: 'England' }),
@@ -44,11 +42,8 @@ export const CATALOG_PLACES: Readonly<Record<string, CatalogPlace>> = {
   t55: place([60.9, 101.9], 'Tunguska'),
   t60: place([52.2, -1.7], 'Stratford-upon-Avon', { named: 'Stratford' }),
   t62: place([46.2, 6.1], 'CERN, Geneva', { de: 'CERN, Genf', named: 'CERN' }),
-  t63: place([-15.8, -47.9], 'Brazil', { de: 'Brasilien', named: { en: 'Brazil', de: 'brasilian' } }),
   t65: place([30.4, -84.3], 'Florida'),
   t67: place([45.1, 7.7], 'Turin'),
   t69: place([52.4, -2.7], 'English landscape', { de: 'Englische Landschaft', named: { en: 'English', de: 'englisch' } }),
   t71: place([21.4, -157.9], 'Pearl Harbor'),
-  t72: place([33.8, -117.9], 'Disneyland, Anaheim', { named: 'Disneyland' }),
-  t73: place([45.5, -122.7], 'Portland, Oregon', { named: 'Portland' }),
 };

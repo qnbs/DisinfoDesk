@@ -12,6 +12,7 @@ import type {
   TheoryDetail,
   SatireOptions,
   SatireResponse,
+  StoredAnalysis,
 } from '../types';
 import { dbService } from './dbService';
 import { sanitizeAIOutput } from './aiGuardService';
@@ -107,13 +108,27 @@ export interface StoredResult {
   /** Can differ from the language of the app; only one analysis of an entry is stored. */
   language: Language;
   execution?: AnalysisExecution;
+  /** What the user wrote about it in the fact check. */
+  notes?: string;
 }
+
+const toResult = ({ data, language, execution, notes }: StoredAnalysis): StoredResult => ({
+  detail: { ...data, sources: normalizeSources(data.sources) }, language, execution, ...(notes && { notes }),
+});
 
 /** The stored analysis of an entry, or null. Never asks a provider. */
 export async function storedAnalysis(theoryId: string): Promise<StoredResult | null> {
   const stored = await dbService.getAnalysis(theoryId);
-  if (!stored) return null;
-  return { detail: { ...stored.data, sources: normalizeSources(stored.data.sources) }, language: stored.language, execution: stored.execution };
+  return stored ? toResult(stored) : null;
+}
+
+/** Everything saved about an entry, the newest first: its analysis and the fact checks, which have notes. */
+export async function savedAnalysesOf(theoryId: string): Promise<StoredResult[]> {
+  const records = await dbService.getAll<StoredAnalysis>('analyses');
+  return records
+    .filter(({ id }) => id === theoryId || id.startsWith(`fc_${theoryId}_`))
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .map(toResult);
 }
 
 async function runConfiguredProviderForTheory(

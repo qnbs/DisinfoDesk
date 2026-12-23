@@ -10,7 +10,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
     popularity: 70,
     originYear: '1974',
     tags: ['NASA', 'Kalter Krieg', 'Filmstudio', 'Stanley Kubrick', 'Bill Kaysing', 'Apollo 11', 'Mondgestein', 'Van-Allen-Gürtel'],
-    relatedIds: ['t1', 't16', 'm7']
+    relatedIds: ['t16', 'm7']
   },
   {
     id: 't16',
@@ -156,7 +156,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
     popularity: 70,
     originYear: '1974',
     tags: ['NASA', 'Cold War', 'Studio', 'Stanley Kubrick', 'Bill Kaysing', 'Apollo 11', 'Moon Rocks', 'Van Allen Belt'],
-    relatedIds: ['t1', 't16', 'm7']
+    relatedIds: ['t16', 'm7']
   },
   {
     id: 't16',

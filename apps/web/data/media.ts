@@ -121,7 +121,7 @@ const RAW_MEDIA_ITEMS: MediaItem[] = [
     descriptionEn: 'Truman Burbank (Jim Carrey) lives his entire life in a giant studio dome, watched by billions — without knowing. Peter Weir\'s prophetic film prefigured reality TV, surveillance capitalism, and the "Truman Syndrome" (clinically documented delusion). Flat Earth movement adopted the dome aesthetic.',
     tags: ['Simulation', 'Media', 'Surveillance', 'Control', 'Jim Carrey', 'Reality TV', 'Truman Syndrome', 'Dome'],
     complexity: 'MEDIUM',
-    relatedTheoryTags: ['Simulation Theory', 'Flat Earth', 'Surveillance', 'Dead Internet']
+    relatedTheoryTags: ['Simulation Theory', 'Surveillance', 'Dead Internet']
   },
   {
     id: 'm10',

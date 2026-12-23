@@ -49,7 +49,7 @@ jobs:
         uses: ./.github/actions/setup-node-pnpm
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install chromium --with-deps
+        run: scripts/ci/install-playwright.sh chromium
 
       - name: Build candidate
         run: pnpm run build

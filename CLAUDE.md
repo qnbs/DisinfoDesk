@@ -64,7 +64,7 @@ The `theoriesSlice` uses `createEntityAdapter` with **dual-language stores** (`e
 
 ### AI provider abstraction (non-negotiable)
 
-`AIProvider` type: `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome'` (`apps/web/types/state.ts`). Selection lives in `settings.aiProvider`.
+`AIProvider` type: `'gemini' | 'xai' | 'anthropic' | 'openrouter' | 'ollama' | 'chrome'` (`apps/web/types/state.ts`). Selection lives in `settings.aiProvider`.
 
 - **Gemini** → `services/geminiService.ts` (uses `@google/genai` SDK). Components and slices must NEVER import `@google/genai` directly.
 - **xAI / Anthropic / Ollama** → `services/aiProviderService.ts` (OpenAI-compatible for xAI/Ollama; native Messages API for Anthropic).

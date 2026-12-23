@@ -1,3 +1,5 @@
+import { CLAIM_DRAFT_KEY, FACT_CHECK_DRAFT_KEY } from '../config/storageNames';
+
 export interface FactCheckDraft {
   theoryId: string | null;
   searchQuery: string;
@@ -8,8 +10,6 @@ export interface FactCheckDraft {
 export const MAX_DRAFT_SEARCH_LENGTH = 200;
 export const MAX_DRAFT_NOTES_LENGTH = 2000;
 export const MAX_CLAIM_LENGTH = 1000;
-
-const DRAFT_STORAGE_KEY = 'disinfodesk_factcheck_draft_v1';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -31,7 +31,7 @@ const hasDraftContent = (draft: Pick<FactCheckDraft, 'theoryId' | 'searchQuery' 
 
 export function loadFactCheckDraft(): FactCheckDraft | null {
   try {
-    const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(FACT_CHECK_DRAFT_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed)) return null;
@@ -52,7 +52,7 @@ export function loadFactCheckDraft(): FactCheckDraft | null {
 export function saveFactCheckDraft(draft: Omit<FactCheckDraft, 'savedAt'>): void {
   try {
     if (!hasDraftContent(draft)) {
-      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      window.sessionStorage.removeItem(FACT_CHECK_DRAFT_KEY);
       return;
     }
     const payload: FactCheckDraft = {
@@ -61,7 +61,7 @@ export function saveFactCheckDraft(draft: Omit<FactCheckDraft, 'savedAt'>): void
       notes: draft.notes.slice(0, MAX_DRAFT_NOTES_LENGTH),
       savedAt: Date.now(),
     };
-    window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    window.sessionStorage.setItem(FACT_CHECK_DRAFT_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or private-mode restrictions.
   }
@@ -69,18 +69,16 @@ export function saveFactCheckDraft(draft: Omit<FactCheckDraft, 'savedAt'>): void
 
 export function clearFactCheckDraft(): void {
   try {
-    window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    window.sessionStorage.removeItem(FACT_CHECK_DRAFT_KEY);
   } catch {
     // Ignore storage restrictions.
   }
 }
 
-const CLAIM_STORAGE_KEY = 'disinfodesk_factcheck_claim_v1';
-
 /** Only for this tab, so that a reload does not lose the text. */
 export function loadClaimDraft(): string {
   try {
-    return (window.sessionStorage.getItem(CLAIM_STORAGE_KEY) ?? '').slice(0, MAX_CLAIM_LENGTH);
+    return (window.sessionStorage.getItem(CLAIM_DRAFT_KEY) ?? '').slice(0, MAX_CLAIM_LENGTH);
   } catch {
     return '';
   }
@@ -88,8 +86,8 @@ export function loadClaimDraft(): string {
 
 export function saveClaimDraft(text: string): void {
   try {
-    if (text.trim()) window.sessionStorage.setItem(CLAIM_STORAGE_KEY, text.slice(0, MAX_CLAIM_LENGTH));
-    else window.sessionStorage.removeItem(CLAIM_STORAGE_KEY);
+    if (text.trim()) window.sessionStorage.setItem(CLAIM_DRAFT_KEY, text.slice(0, MAX_CLAIM_LENGTH));
+    else window.sessionStorage.removeItem(CLAIM_DRAFT_KEY);
   } catch {
     // Storage can be full or blocked; the text on the page stays.
   }

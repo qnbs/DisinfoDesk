@@ -15,6 +15,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - The fact check accepts a claim of your own. The app compares the text with the archive on the device, lists similar entries with the number of sources read, and ends in a worksheet marked "Not checked · no verdict". Nothing is sent. The worksheet can be copied or saved as a file. ([#555](https://github.com/qnbs/DisinfoDesk/pull/555))
 
+### Fixed
+
+- "Delete all data" now also removes the draft and the notes of the fact check. They used to stay in the open tab until it was closed. ([#555](https://github.com/qnbs/DisinfoDesk/pull/555))
+
 ## [2.2.0] - 2026-12-23
 
 Known limits:

@@ -59,6 +59,25 @@ describe('own claims on the device', () => {
     expect(buildClaimSheet(text, de).statements.map(({ text: t }) => t)).toEqual([text]);
   });
 
+  it('finds the entry although the wording is in quotation marks', () => {
+    for (const text of ['Er sagte "Chemtrails machen hier alle krank" zu mir.', 'Er sagte „Chemtrails machen hier alle krank“ zu mir.']) {
+      expect(findSimilarEntries(text, de).map(({ id }) => id)).toContain('t2');
+    }
+  });
+
+  it('checks every match, not only the first twenty', () => {
+    const others = Array.from({ length: 30 }, (_, i) => ({
+      ...de.theories[0], id: `x${i}`, title: `Eintrag ${i}`, tags: [], shortDescription: 'nachbar stadt',
+    }));
+    const named = { ...de.theories[0], id: 'named', title: `Stadt ${'langes wort '.repeat(40)}`, tags: [], shortDescription: 'ohne bezug '.repeat(200) };
+    expect(findSimilarEntries('Nachbar Stadt', { language: 'de', theories: [...others, named] }).map(({ id }) => id)).toEqual(['named']);
+  });
+
+  it('splits after dots of omission and after a closing quotation mark', () => {
+    const parts = ['Das macht krank...', 'Er sagte: "Das ist gefährlich."', 'Sie sagte: „Stimmt nicht!“', 'Mehr weiß ich nicht.'];
+    expect(buildClaimSheet(parts.join(' '), de).statements.map(({ text }) => text)).toEqual(parts);
+  });
+
   it('cuts the text at the limit', () => {
     const sheet = buildClaimSheet('a'.repeat(MAX_CLAIM_LENGTH + 50), de);
     expect(sheet.statements.map(({ text }) => text).join('').length).toBeLessThanOrEqual(MAX_CLAIM_LENGTH);

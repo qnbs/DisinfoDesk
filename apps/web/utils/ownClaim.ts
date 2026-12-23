@@ -28,7 +28,10 @@ export interface ClaimSheet {
 }
 
 /** After the end of a sentence, but not after "z. B." or a common abbreviation. */
-const SENTENCE_END = /(?<=[^\s.]{2}[.!?…])(?<!\b(?:Dr|Prof|Nr|St|Mr|Mrs|ca|bzw|usw|vs)\.)\s+|\n+/u;
+const AFTER_SENTENCE = /(?<=[^\s.]{2}[.!?…]+)(?<!\b(?:Dr|Prof|Nr|St|Mr|Mrs|ca|bzw|usw|vs)\.)\s+/u;
+/** After a quoted sentence, unless the sentence around it goes on. */
+const AFTER_QUOTE = /(?<=[.!?…]["”“»«’')\]]+)\s+(?!\p{Ll})/u;
+const SENTENCE_END = new RegExp(`${AFTER_SENTENCE.source}|${AFTER_QUOTE.source}|\\n+`, 'u');
 
 const splitStatements = (text: string): string[] =>
   text.slice(0, MAX_CLAIM_LENGTH).split(SENTENCE_END).map(part => part.trim()).filter(Boolean);
@@ -47,8 +50,9 @@ function rankEntries(statements: string[], { theories, language }: Archive): Sim
   const keepBest = (theory: Theory, score: number) => {
     if (score > (best.get(theory.id)?.score ?? 0)) best.set(theory.id, { theory, score });
   };
-  for (const statement of statements) {
-    for (const hit of index.search(statement, { entityTypes: ['theory'], includeExcerpts: false }).hits) {
+  // The search takes straight quotation marks as "exactly this wording"; here they are only part of the text.
+  for (const query of statements.map(statement => statement.replaceAll('"', ' '))) {
+    for (const hit of index.search(query, { entityTypes: ['theory'], includeExcerpts: false, limit: theories.length }).hits) {
       const theory = byId.get(hit.entityId);
       if (theory && isSimilar(hit, theory)) keepBest(theory, hit.score);
     }

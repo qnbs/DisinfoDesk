@@ -45,14 +45,14 @@ export const ClaimOrigin: React.FC<{ value: Origin; onChange: (origin: Origin) =
   );
 };
 
-type Step = 'text' | 'compare' | 'sheet';
+export type Step = 'text' | 'compare' | 'sheet';
 const STEPS: { id: Step; label: string }[] = [
   { id: 'text', label: 'factCheck.own.stepText' },
   { id: 'compare', label: 'factCheck.own.stepCompare' },
   { id: 'sheet', label: 'factCheck.own.stepSheet' },
 ];
 
-const Progress: React.FC<{ step: Step }> = ({ step }) => {
+export const OwnProgress: React.FC<{ step: Step }> = ({ step }) => {
   const { t } = useTranslation();
   const current = STEPS.findIndex(({ id }) => id === step);
   return (
@@ -71,23 +71,23 @@ const Progress: React.FC<{ step: Step }> = ({ step }) => {
 };
 
 /** Takes the focus when a step opens, so that screen readers and the keyboard continue there. */
-const StepTitle: React.FC<{ children: string }> = ({ children }) => {
+const StepTitle: React.FC<{ children: string; id?: string; takeFocus?: boolean }> = ({ children, id, takeFocus = true }) => {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-  }, []);
-  return <h2 ref={ref} tabIndex={-1} className="text-xl font-black text-white outline-none">{children}</h2>;
+    if (takeFocus) ref.current?.focus({ preventScroll: true });
+  }, [takeFocus]);
+  return <h2 ref={ref} id={id} tabIndex={-1} className="text-xl font-black text-white outline-none">{children}</h2>;
 };
 
 const Quote: React.FC<{ text: string }> = ({ text }) => (
   <blockquote className="wrap-anywhere rounded-xl border border-slate-700 bg-slate-900/70 p-4 text-sm whitespace-pre-line text-slate-200">{text}</blockquote>
 );
 
-const TextStep: React.FC<{ text: string; onChange: (text: string) => void; onNext: () => void }> = ({ text, onChange, onNext }) => {
+const TextStep: React.FC<{ text: string; returned: boolean; onChange: (text: string) => void; onNext: () => void }> = ({ text, returned, onChange, onNext }) => {
   const { t } = useTranslation();
   return (
     <div className="space-y-3">
-      <label htmlFor="own-claim" className="block text-lg font-bold text-white">{t('factCheck.own.textLabel')}</label>
+      <StepTitle id="own-claim-title" takeFocus={returned}>{t('factCheck.own.textLabel')}</StepTitle>
       <textarea
         id="own-claim"
         rows={5}
@@ -95,6 +95,7 @@ const TextStep: React.FC<{ text: string; onChange: (text: string) => void; onNex
         value={text}
         onChange={event => onChange(event.target.value)}
         placeholder={t('factCheck.own.textPlaceholder')}
+        aria-labelledby="own-claim-title"
         aria-describedby="own-claim-hint"
         className="w-full rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-base text-white placeholder-slate-400 outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan/30"
       />
@@ -197,11 +198,12 @@ const SheetStep: React.FC<{ sheet: ClaimSheet; onBack: () => void; onRestart: ()
 };
 
 /** A claim of one's own: compared on the device, ending in a worksheet and never in a verdict. */
-export const OwnClaim: React.FC<{ origin: React.ReactNode }> = ({ origin }) => {
+export const OwnClaim: React.FC<{ step: Step; onStep: (step: Step) => void }> = ({ step, onStep }) => {
   const { language } = useLanguage();
   const archive = useMemo(() => ({ theories: getStaticTheories(language), language }), [language]);
-  const [step, setStep] = useState<Step>('text');
   const [text, setText] = useState(loadClaimDraft);
+  // The first step takes the focus only when coming back, not when the page opens.
+  const [returned, setReturned] = useState(false);
   const entries = useMemo(() => (step === 'compare' ? findSimilarEntries(text, archive) : []), [step, text, archive]);
   const sheet = useMemo(() => (step === 'sheet' ? buildClaimSheet(text, archive) : null), [step, text, archive]);
 
@@ -209,17 +211,16 @@ export const OwnClaim: React.FC<{ origin: React.ReactNode }> = ({ origin }) => {
     setText(value);
     saveClaimDraft(value);
   };
+  const backToText = () => {
+    setReturned(true);
+    onStep('text');
+  };
   const restart = () => {
     change('');
-    setStep('text');
+    backToText();
   };
 
-  return (
-    <>
-      <Progress step={step} />
-      {step === 'text' && <>{origin}<TextStep text={text} onChange={change} onNext={() => setStep('compare')} /></>}
-      {step === 'compare' && <CompareStep text={text} entries={entries} onBack={() => setStep('text')} onNext={() => setStep('sheet')} />}
-      {sheet && <SheetStep sheet={sheet} onBack={() => setStep('compare')} onRestart={restart} />}
-    </>
-  );
+  if (sheet) return <SheetStep sheet={sheet} onBack={() => onStep('compare')} onRestart={restart} />;
+  if (step === 'compare') return <CompareStep text={text} entries={entries} onBack={backToText} onNext={() => onStep('sheet')} />;
+  return <TextStep text={text} returned={returned} onChange={change} onNext={() => onStep('compare')} />;
 };

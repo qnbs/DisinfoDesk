@@ -76,6 +76,29 @@ describe('own claim in the fact check (#199)', () => {
     expect(analyze.mock.calls.every(([, options]) => options.skip)).toBe(true);
   });
 
+  it('keeps the focus on the chosen option when switching', async () => {
+    await renderPage();
+    const own = screen.getByRole('radio', { name: 'Your own claim' });
+    own.focus();
+    fireEvent.click(own);
+    expect(screen.getByRole('radio', { name: 'Your own claim' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('radio', { name: 'From the archive' }));
+    expect(own).toBeInTheDocument();
+  });
+
+  it('moves the focus to the heading of the first step after going back and after a new claim, not into the text field', async () => {
+    await renderPage();
+    openOwn();
+    write(CLAIM);
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { name: 'What do you want to check?' })).toHaveFocus();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to the worksheet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New claim' }));
+    expect(screen.getByRole('heading', { name: 'What do you want to check?' })).toHaveFocus();
+  });
+
   it('says that a missing match is no verdict', async () => {
     await renderPage();
     openOwn();

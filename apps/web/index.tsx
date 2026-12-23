@@ -17,6 +17,7 @@ const refused = import.meta.env.PROD && isFramed();
 
 if (!refused) {
   renameStoredItems();
+  renameStoredItems(() => sessionStorage);
   startServiceWorker();
 }
 

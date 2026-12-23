@@ -1,4 +1,4 @@
-import type { TheorySource } from '../types';
+import type { Theory, TheorySource } from '../types';
 
 /**
  * Sources for entries of the catalog (#368, #400). Every source was opened and read on the day in `checkedOn`,
@@ -1006,3 +1006,6 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
     },
   ],
 };
+
+/** The sources of an entry: its own, or those of the catalog. */
+export const sourcesOf = ({ id, references }: Theory): readonly TheorySource[] => references ?? CATALOG_REFERENCES[id] ?? [];

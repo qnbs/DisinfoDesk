@@ -1,4 +1,5 @@
 /** The bundled text comes first, and nothing is sent to a provider until somebody asks for it (#305, #308). */
+import { sourcesOf } from '@/data/references';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
 import { configureStore } from '@reduxjs/toolkit';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -75,7 +76,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
   const theory = theoryOf(language);
 
   it('shows the bundled text with its limits', async () => {
-    const plain = getStaticTheories(language).find(({ references }) => !references?.length)!;
+    const plain = getStaticTheories(language).find((entry) => !sourcesOf(entry).length)!;
     await open(language, { id: plain.id });
     expect(screen.getByRole('heading', { level: 1, name: plain.title })).toBeInTheDocument();
     expect(screen.getByText(plain.shortDescription)).toBeInTheDocument();
@@ -85,12 +86,12 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
 
   // #368: an entry with read sources lists them and no longer claims to have none.
   it('lists the sources of an entry that has them', async () => {
-    const sourced = getStaticTheories(language).find(({ references }) => references?.length)!;
+    const sourced = getStaticTheories(language).find((entry) => sourcesOf(entry).length)!;
     await open(language, { id: sourced.id });
     expect(screen.getByText(texts.limitsWithSources)).toBeInTheDocument();
     expect(screen.queryByText(texts.limits)).toBeNull();
     const region = within(screen.getByRole('region', { name: texts.furtherReading }));
-    expect(region.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(sourced.references?.map(({ url }) => url));
+    expect(region.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(sourcesOf(sourced).map(({ url }) => url));
   });
 
   it('asks no provider when it is opened', async () => {
@@ -321,7 +322,7 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
 
     // 3. Uncurated entry renders honest NO_CURATED_SOURCES posture without claiming falsity
     cleanup();
-    const plain = getStaticTheories(language).find(({ references }) => !references?.length)!;
+    const plain = getStaticTheories(language).find((entry) => !sourcesOf(entry).length)!;
     await open(language, { id: plain.id });
     const plainRubric = within(screen.getByRole('region', { name: texts.rubric.title }));
     expect(plainRubric.getByText(texts.rubric.posture.NO_CURATED_SOURCES.label)).toBeInTheDocument();

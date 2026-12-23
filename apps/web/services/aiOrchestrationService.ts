@@ -24,6 +24,7 @@ import {
 } from './aiValidationSchemas';
 import type { AppSettings } from '../types';
 import { cleanJsonOutput } from '../utils/aiJsonParsing';
+import { sourcesOf } from '@/data/references';
 import { normalizeSources } from '@/utils/sourceAttribution';
 import { toTheoryDetail } from './analysisResult';
 import { PROMPT_VERSION, enhancePrompt, satirePrompt, theoryPrompt } from './prompts';
@@ -134,9 +135,9 @@ type TheoryEnvelope = HybridResultEnvelope<TheoryDetail | import('./hybrid/evide
 
 export function analysisRequestKey(theory: Theory, language: Language, config: AIRequestConfig): string {
   const { provider, model, temperature, thinkingBudget, ollamaEndpoint, hybridExecutionMode } = config;
-  const { id, title, shortDescription, tags, originYear, lastEdited, references, factCheckNoteDe, factCheckNoteEn, counterArgumentsDe, counterArgumentsEn } = theory;
+  const { id, title, shortDescription, tags, originYear, lastEdited, factCheckNoteDe, factCheckNoteEn, counterArgumentsDe, counterArgumentsEn } = theory;
   const input = language === 'de' ? [factCheckNoteDe, counterArgumentsDe] : [factCheckNoteEn, counterArgumentsEn];
-  return JSON.stringify([HYBRID_SCHEMA_VERSION, PROMPT_VERSION, EVIDENCE_RULE_VERSIONS, id, title, shortDescription, tags, originYear, lastEdited, references, input, language, provider,
+  return JSON.stringify([HYBRID_SCHEMA_VERSION, PROMPT_VERSION, EVIDENCE_RULE_VERSIONS, id, title, shortDescription, tags, originYear, lastEdited, sourcesOf(theory), input, language, provider,
     model, temperature, thinkingBudget, provider === 'ollama' ? ollamaEndpoint : null,
     hybridExecutionMode ?? 'selected-provider']);
 }

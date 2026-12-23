@@ -12,6 +12,19 @@
   },
   "entries": [
     {
+      "version": "2.3.1",
+      "date": "2026-12-23",
+      "title": "The chat with Gemini follows the rules of the app",
+      "badge": "fixed",
+      "items": [
+        "The chat with Gemini now sends the instructions of the app, the safety settings and the chosen effort. They were missing in 2.1.0, 2.2.0 and 2.3.0; read answers from these versions with that in mind",
+        "The app asks Google not to store your requests in the logs of your project. The privacy notice names what Google keeps anyway and asks for your consent again",
+        "\"Delete all data\" now also removes the texts of the fact check in other open tabs",
+        "Four more entries cite sources that were read; 24 of 76 still have none",
+        "\"Load Additional Records\" in the archive no longer adds two batches at once"
+      ]
+    },
+    {
       "version": "2.3.0",
       "date": "2026-12-23",
       "title": "Examine your own claims, more sources, complete deletion",

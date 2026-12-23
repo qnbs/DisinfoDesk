@@ -142,7 +142,7 @@ to `relatedTheories`.
 
 ### Rules for sources (#368)
 
-Catalog sources live in `apps/web/data/references.ts` and are merged into both languages by `data/enriched.ts`.
+Catalog sources live in `apps/web/data/references/`, one file per category, joined by `data/references.ts`, and are merged into both languages by `data/enriched.ts`.
 
 - A source is listed only after its page was opened and read; the note states only what the page itself says. A search
   result or a summary is not a reading. Pages that cannot be read (paywall, 403, timeout) are not cited.

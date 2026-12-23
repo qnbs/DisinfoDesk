@@ -128,7 +128,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't69',
     title: 'Ley-Linien',
-    shortDescription: 'Alfred Watkins\' Beobachtung (1921) gerader Linien zwischen Menhiren, Kirchen und Hügeln in der englischen Landschaft. Statistisch erklärt durch Punktdichte und Auswahlbias: bei genügend Punkten lassen sich beliebig viele Linien ziehen (Forrest 1976; Williamson/Bellamy 1983). Die New-Age-Bewegung interpretierte die Linien als Erdenergie-Kanäle und verband sie mit „Sacred Geometry".',
+    shortDescription: 'Behauptung, alte Stätten lägen auf geraden Linien, die eine verborgene Ordnung oder Energie anzeigen. Alfred Watkins deutete solche Linien in der englischen Landschaft ab 1921 als vorgeschichtliche Wege. Erst in den 1960er Jahren machte unter anderem John Michell daraus Bahnen unbekannter Energie; gemessen wurde diese nie. Gerade Linien entstehen auch zwischen zufällig verteilten Punkten. Eine statistische Prüfung einer bekannten Linie nahe London fand nichts, was über Zufall hinausgeht.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 55,
@@ -276,7 +276,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't69',
     title: 'Ley Lines',
-    shortDescription: 'Alfred Watkins\' observation (1921) of straight alignments between menhirs, churches, and hills in the English landscape. Statistically explained by point density and selection bias: with enough points, arbitrarily many lines can be drawn (Forrest 1976; Williamson/Bellamy 1983). The New Age movement reinterpreted the lines as earth-energy channels and tied them to "Sacred Geometry".',
+    shortDescription: 'Claim that ancient sites lie on straight lines that indicate a hidden order or energy. From 1921, Alfred Watkins interpreted such lines in the English landscape as prehistoric tracks. Only in the 1960s did John Michell and others turn them into channels of unknown energy, which has never been measured. Straight lines also arise between randomly scattered points. A statistical test of a well-known line near London found nothing beyond chance.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 55,

@@ -93,21 +93,35 @@ const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
 // --- 2. LOGIC HOOK ---
 
 type Target = Parameters<typeof missingKey>[1];
+type ChatTask = 'debunkChat' | 'liveAudioSession';
 
 /** Asks for a key before a request that would fail, instead of answering with an error. */
 function useKeyCheck() {
-  const [provider, setProvider] = useState<AIProvider | null>(null);
-  const checking = useRef(false);
+  const [notice, setNotice] = useState<{ provider: AIProvider; task: ChatTask } | null>(null);
+  const current = useRef<symbol | null>(null);
+  useEffect(() => {
+    return () => { current.current = null; };
+  }, []);
 
-  const isKeyMissing = async (task: 'debunkChat' | 'liveAudioSession', target: Target): Promise<boolean> => {
-    if (checking.current) return true;
-    checking.current = true;
-    const missing = await missingKey(task, target).finally(() => { checking.current = false; });
-    setProvider(missing);
-    return missing !== null;
+  /** 'superseded' if the check was cancelled, or another one is still running. Nothing may be sent then. */
+  const checkKey = async (task: ChatTask, target: Target): Promise<'present' | 'missing' | 'superseded'> => {
+    if (current.current) return 'superseded';
+    const check = Symbol(task);
+    current.current = check;
+    // If it cannot be known, the request itself says what is wrong.
+    const provider = await missingKey(task, target).catch(() => null);
+    if (current.current !== check) return 'superseded';
+    current.current = null;
+    setNotice(provider && { provider, task });
+    return provider ? 'missing' : 'present';
   };
 
-  return { missingProvider: provider, isKeyMissing, clearKeyNotice: () => setProvider(null) };
+  const clearKeyNotice = () => {
+    current.current = null;
+    setNotice(null);
+  };
+
+  return { keyNotice: notice, checkKey, clearKeyNotice };
 }
 
 const useDebunkChatLogic = () => {
@@ -123,7 +137,7 @@ const useDebunkChatLogic = () => {
   const activeContextId = useAppSelector(state => state.ui.chat.activeContextId);
   const allTheories = useAppSelector(state => (state.theories ? selectAllTheories(state) : undefined));
   
-  const { missingProvider, isKeyMissing, clearKeyNotice } = useKeyCheck();
+  const { keyNotice, checkKey, clearKeyNotice } = useKeyCheck();
 
   // LIVE MODE STATE
   const [mode, setMode] = useState<'TEXT' | 'LIVE'>('TEXT');
@@ -162,7 +176,7 @@ const useDebunkChatLogic = () => {
               behavior: 'smooth'
           });
       }
-  }, [messages, loading, missingProvider]);
+  }, [messages, loading, keyNotice]);
 
   // --- LIVE MODE HANDLERS ---
 
@@ -234,7 +248,7 @@ const useDebunkChatLogic = () => {
   };
 
   const startLiveSession = async () => {
-      if (await isKeyMissing('liveAudioSession', aiConfigFromSettings(settings))) return;
+      if (await checkKey('liveAudioSession', aiConfigFromSettings(settings)) !== 'present') return;
       if (liveRequestRef.current) return;
       const request = new AbortController();
       const target = aiConfigFromSettings(settings, { signal: request.signal });
@@ -299,11 +313,10 @@ const useDebunkChatLogic = () => {
   const sendMessage = async (manualMsg?: string) => {
     const text = manualMsg || input;
     if (!text.trim() || loading) return;
-    if (await isKeyMissing('debunkChat', aiConfigFromSettings(settings))) {
-      // Kept as a draft, so that nothing is lost on the way to the settings.
-      dispatch(setChatInput(text));
-      return;
-    }
+    const key = await checkKey('debunkChat', aiConfigFromSettings(settings));
+    // A ready-made question becomes the draft, so that it is not lost on the way to the settings.
+    if (key === 'missing' && manualMsg) dispatch(setChatInput(manualMsg));
+    if (key !== 'present') return;
     await handleSend(text, settings.hybridExecutionMode);
   };
 
@@ -337,6 +350,7 @@ const useDebunkChatLogic = () => {
     const history = answeredTurns(messages);
     let fullResponse = "";
     let origin: Message['origin'];
+    let answered = false;
     
     try {
         const stream = streamRoutedChat(
@@ -362,11 +376,11 @@ const useDebunkChatLogic = () => {
         for await (const chunk of stream) {
             if (controller.signal.aborted) break;
             fullResponse += chunk;
+            answered ||= Boolean(chunk.trim());
             dispatch(updateLastChatMessage(fullResponse));
         }
     } catch (err) { 
         if (!controller.signal.aborted) {
-            if (!fullResponse.trim()) origin = 'system';
             fullResponse = resolveStreamResponseOnError(
               fullResponse,
               err,
@@ -380,10 +394,9 @@ const useDebunkChatLogic = () => {
         if (abortControllerRef.current === controller) {
         const stoppedNote = t('chat.stoppedNote');
         const stoppedText = fullResponse.trim() ? `${fullResponse.trimEnd()}\n\n${stoppedNote}` : stoppedNote;
-        if (controller.signal.aborted && !fullResponse.trim()) origin = 'system';
         const finalSource = controller.signal.aborted ? stoppedText : fullResponse;
         const { text: cleanText, verdict } = buildChatFinalizePayload(finalSource);
-        dispatch(finalizeLastChatMessage({ text: cleanText, verdict, origin }));
+        dispatch(finalizeLastChatMessage({ text: cleanText, verdict, origin: answered ? origin : 'system' }));
         if (!controller.signal.aborted) playSound('receive', settings.soundEnabled);
         dispatch(setChatThinking(false));
         abortControllerRef.current = null;
@@ -399,13 +412,14 @@ const useDebunkChatLogic = () => {
 
   const handleKeyDown = (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(); } };
   
-  const handleReset = useCallback(() => { 
+  const handleReset = () => {
       abortControllerRef.current?.abort();
       abortControllerRef.current = null;
       stopLiveSession();
+      clearKeyNotice();
       dispatch(clearChat()); 
       resetChatSessionsForProvider(settings.aiProvider || 'gemini');
-  }, [dispatch, settings.aiProvider]);
+  };
 
   const handleSaveSession = async () => {
     const saved = conversation(messages);
@@ -436,7 +450,7 @@ const useDebunkChatLogic = () => {
       handleInputChange: (val: string) => dispatch(setChatInput(val)), 
       loading, activeProvider, ollamaEndpoint: settings.ollamaEndpoint,
       hybridExecutionMode: settings.hybridExecutionMode,
-      sendMessage, sendWithoutAI, missingProvider, handleStop, handleKeyDown, handleReset, handleSaveSession, 
+      sendMessage, sendWithoutAI, keyNotice, handleStop, handleKeyDown, handleReset, handleSaveSession, 
       chatContainerRef, t, 
       activeContextId,
       mode, liveStatus, liveState, voiceAvailable, startLiveSession, stopLiveSession,
@@ -511,10 +525,18 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
 
 const ChatContext = createContext<ReturnType<typeof useDebunkChatLogic> | undefined>(undefined);
 
+/** The rules can answer a written question, but there is no voice mode without AI. */
+const ChatKeyNotice: React.FC = () => {
+    const { input, keyNotice, sendWithoutAI } = useContext(ChatContext)!;
+    if (!keyNotice) return null;
+    const canAnswerByRules = keyNotice.task === 'debunkChat' && Boolean(input.trim());
+    return <NoKeyNotice provider={keyNotice.provider} onWithoutAI={canAnswerByRules ? sendWithoutAI : undefined} />;
+};
+
 const ChatLog: React.FC = () => {
-    const { messages, input, loading, missingProvider, sendWithoutAI, triggerQuickAction, chatContainerRef, t } = useContext(ChatContext)!;
+    const { messages, loading, keyNotice, triggerQuickAction, chatContainerRef, t } = useContext(ChatContext)!;
     const isEmpty = messages.length === 0;
-    const isIdle = !loading && !missingProvider;
+    const isIdle = !loading && !keyNotice;
 
     return (
         <div
@@ -531,7 +553,7 @@ const ChatLog: React.FC = () => {
                 <TextMessageBubble key={index} msg={msg} />
             ))}
             {loading && messages.at(-1)?.role === 'user' && <ChatSkeleton />}
-            {missingProvider && <NoKeyNotice provider={missingProvider} onWithoutAI={input.trim() ? sendWithoutAI : undefined} />}
+            <ChatKeyNotice />
         </div>
     );
 };
@@ -552,7 +574,7 @@ export const DebunkChat: React.FC = () => {
         <PageFrame>
             <ChatHeader status={liveStatus} mode={mode} contextId={activeContextId} />
             
-            <div className="h-[calc(100dvh-350px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-210px)] min-h-[360px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
+            <div className="h-[calc(100dvh-350px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-210px)] min-h-[300px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
                 {mode === 'LIVE' && (
                     <ChatLiveOverlay
                         liveStatus={liveStatus}

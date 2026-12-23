@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Check, Copy, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BOLD_MARKUP } from '../../utils/chatConversation';
 import type { Message } from '../../types';
 import { useAppSelector } from '../../store/hooks';
 import { AIDisclaimer, Badge } from '../ui/Common';
@@ -30,7 +31,7 @@ export const ChatSkeleton: React.FC = () => {
 
 /** Models and rules mark headings with `**`; shown as bold type instead of as asterisks. */
 const withBold = (text: string): React.ReactNode[] =>
-  text.split(/\*\*([^*\n]+)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+  text.split(BOLD_MARKUP).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
 const TypewriterText: React.FC<{ text: string; isStreaming: boolean }> = React.memo(({ text, isStreaming }) => {
   const reducedMotion = useAppSelector((s) => s.settings.config.reducedMotion);

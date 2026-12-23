@@ -5,6 +5,7 @@
  * jsPDF is loaded when the first report is created.
  */
 
+import { withoutBoldMarkup } from '../utils/chatConversation';
 import type jsPDF from 'jspdf';
 import { FactCheckReport } from '../utils/factCheckReport';
 import { isCheckableReference } from '@/utils/sourceAttribution';
@@ -247,7 +248,7 @@ export async function exportChatPDF(
     const label = speaker(msg);
 
     doc.setFillColor(bgColor);
-    const textLines = wrapText(doc, msg.text.replace(/\*\*/g, ''), CONTENT_WIDTH - 10);
+    const textLines = wrapText(doc, withoutBoldMarkup(msg), CONTENT_WIDTH - 10);
     const blockH = Math.max(textLines.length * 4 + 10, 14);
 
     y = ensureSpace(doc, y, blockH + 4, pageNum);

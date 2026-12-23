@@ -29,5 +29,6 @@
     "openAuthor": "Open author",
     "openMedia": "Open media"
   },
-  "validationRequired": "Title and description required."
+  "validationRequired": "Title and description required.",
+  "discard": "Discard unsaved changes?"
 }

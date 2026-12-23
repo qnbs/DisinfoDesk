@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../../types';
 import { migrateUiToV4 } from '../../store/migrations/uiV4';
-import { answeredTurns, conversation } from '../../utils/chatConversation';
+import { answeredTurns, conversation, withoutBoldMarkup } from '../../utils/chatConversation';
 
 const messages: Message[] = [
   { role: 'user', text: 'Q1' }, { role: 'model', text: 'The connection was interrupted.', origin: 'system' },
@@ -21,6 +21,11 @@ describe('chat conversation', () => {
   });
 });
 
+it('takes bold markup out of answers, but leaves other asterisks and questions as they are', () => {
+  expect(withoutBoldMarkup({ role: 'model', text: '**One** and **two**, 2 ** 3' })).toBe('One and two, 2 ** 3');
+  expect(withoutBoldMarkup({ role: 'user', text: 'Explain **this** and 2 ** 3' })).toBe('Explain **this** and 2 ** 3');
+});
+
 describe('ui_state v4', () => {
   it('marks stored messages of the app and keeps everything else', () => {
     const state = {
@@ -30,10 +35,13 @@ describe('ui_state v4', () => {
         { role: 'model', text: '⚠️ **No Gemini API key.** Settings → Privacy → BYOK.' },
         { role: 'model', text: '[SYSTEM ERROR: Uplink interrupted]' },
         { role: 'model', text: 'An answer.', verdict: 'FALSE' },
+        { role: 'model', text: '[Generation stopped]' },
+        { role: 'model', text: '⚠️ This claim is not supported by the evidence.' },
+        { role: 'model', text: 'Half an answer\n\n[Generation stopped]' },
       ] },
     };
     const migrated = migrateUiToV4(state) as unknown as typeof state;
-    expect(migrated.chat.messages.map((message) => (message as Message).origin)).toEqual([undefined, 'system', 'system', undefined]);
+    expect(migrated.chat.messages.map((message) => (message as Message).origin)).toEqual([undefined, 'system', 'system', undefined, 'system', undefined, undefined]);
     expect(migrated.chat.messages.map(({ text }) => text)).toEqual(state.chat.messages.map(({ text }) => text));
     expect(migrated).toMatchObject({ activeFileId: 't4', chat: { input: 'draft' } });
   });

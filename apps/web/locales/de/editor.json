@@ -29,5 +29,6 @@
     "openAuthor": "Autor öffnen",
     "openMedia": "Medium öffnen"
   },
-  "validationRequired": "Titel und Beschreibung fehlen."
+  "validationRequired": "Titel und Beschreibung fehlen.",
+  "discard": "Nicht gespeicherte Änderungen verwerfen?"
 }

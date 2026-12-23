@@ -283,6 +283,39 @@ describe('DebunkChat (#378)', () => {
     expect(streamRoutedChat).toHaveBeenCalledOnce();
   });
 
+  it('sends nothing when the chat is cleared or left during the check for a key', async () => {
+    const settle: ((hasKey: boolean) => void)[] = [];
+    vi.mocked(secureApiKeyService.hasProviderKey).mockImplementation(() => new Promise((resolve) => { settle.push(resolve); }));
+    await renderChat('en');
+    ask('Is it true?');
+    await waitFor(() => expect(settle).toHaveLength(1));
+    fireEvent.click(screen.getByRole('button', { name: enChat.reset }));
+    await act(async () => settle[0](true));
+    expect(streamRoutedChat).not.toHaveBeenCalled();
+
+    ask('And now?');
+    await waitFor(() => expect(settle).toHaveLength(2));
+    cleanup();
+    await act(async () => settle[1](true));
+    expect(streamRoutedChat).not.toHaveBeenCalled();
+  });
+
+  it('keeps what was typed during the check, and offers rules for a question but not for the voice mode', async () => {
+    let settle: (hasKey: boolean) => void = () => undefined;
+    vi.mocked(secureApiKeyService.hasProviderKey).mockImplementation(() => new Promise((resolve) => { settle = resolve; }));
+    const { store } = await renderChat('en');
+    ask('Is it');
+    fireEvent.change(screen.getByPlaceholderText(enChat.placeholder), { target: { value: 'Is it true?' } });
+    await act(async () => settle(false));
+    expect(store.getState().ui.chat.input).toBe('Is it true?');
+    expect(screen.getByRole('button', { name: 'Continue without AI' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
+    await act(async () => settle(false));
+    expect(screen.getByText('No AI provider is set up')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continue without AI' })).toBeNull();
+  });
+
   it('shows a failure as a message of the app, which is neither saved nor exported nor sent', async () => {
     vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () { yield ''; throw new Error('PROVIDER_REFUSED'); });
     vi.mocked(streamRoutedChat).mockImplementation(async function* () { yield 'An answer.'; });

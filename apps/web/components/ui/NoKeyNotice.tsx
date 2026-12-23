@@ -16,16 +16,19 @@ interface NoKeyNoticeProps {
   withoutAIText?: string;
   /** For a second notice on the same page. */
   compact?: boolean;
+  /** Asked before the way to the settings; false stays on the page. */
+  mayLeave?: () => boolean;
 }
 
 /** Said before a request that would fail. The settings stay as they are, whatever the user chooses. */
-export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI, withoutAIText, compact }) => {
+export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI, withoutAIText, compact, mayLeave }) => {
   const { t } = useTranslation();
   const alternative = withoutAIText ?? (onWithoutAI && t('services.noKey.rules'));
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const setUpKey = () => {
+    if (mayLeave && !mayLeave()) return;
     dispatch(setActiveTab('PRIVACY'));
     void navigate('/settings', { state: { keyFor: provider } });
   };

@@ -24,7 +24,7 @@ async function expectAccessible(page: Page, selector: string) {
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([]);
 }
 
-for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 900 }, 'dark'], ['de-DE', { width: 390, height: 844 }, 'light']] as const) {
+for (const [locale, viewport, appearance] of [['en-US', { width: 1440, height: 900 }, 'dark'], ['de-DE', { width: 390, height: 667 }, 'light']] as const) {
   const text = TEXTS[locale];
 
   test.describe(`without a key, ${locale}, ${viewport.width} px`, () => {

@@ -11,6 +11,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- **Sources for four more entries:** the Electric Universe, ancient astronauts, the Black Knight satellite and Loch Ness
+  now cite sources that were read, and chemtrails have a second one. Their descriptions say only what these sources
+  support ([#562]).
+
 ## [2.3.0] - 2026-12-23
 
 Known limits:
@@ -642,3 +648,4 @@ commits is open ([#293]).
 [#555]: https://github.com/qnbs/DisinfoDesk/pull/555
 [#556]: https://github.com/qnbs/DisinfoDesk/pull/556
 [#557]: https://github.com/qnbs/DisinfoDesk/pull/557
+[#562]: https://github.com/qnbs/DisinfoDesk/pull/562

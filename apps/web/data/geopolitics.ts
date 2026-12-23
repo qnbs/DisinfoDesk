@@ -5,29 +5,29 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't5',
     title: 'New World Order (NWO)',
-    shortDescription: 'Ur-Narrativ globalistischer Verschwörung: Eine schattenhafte Elite orchestriere supranationale Institutionen (UN, WEF, EU) zur Errichtung einer totalitären Weltregierung. Flexible Großerzählung, die als ideologisches Gerüst für zahlreiche Subtheorien dient.',
+    shortDescription: 'Behauptung, eine geheime Elite steuere Einrichtungen wie die Vereinten Nationen, um eine totalitäre Weltregierung zu errichten. In ihrer heutigen Form entstand sie Mitte des 20. Jahrhunderts in den USA; Vorstellungen von einer Schattenmacht sind älter. George H. W. Bush gebrauchte die Worte 1990 in einer öffentlichen Rede für die Zusammenarbeit von Staaten unter der Herrschaft des Rechts. Viele Fassungen sind antisemitisch und berufen sich auf die „Protokolle der Weisen von Zion“, eine Fälschung.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.HIGH,
     popularity: 87,
-    originYear: '1990er',
+    originYear: '1950er',
     tags: ['Elite', 'Globalisierung', 'Kontrolle', 'Eine-Welt-Regierung', 'George H.W. Bush', 'UN', 'Bilderberg', 'Supranationalismus'],
     relatedIds: ['t7', 't3', 't9', 't14', 't18', 't20', 't25', 't35', 't43', 't64', 't74', 't75']
   },
   {
     id: 't7',
     title: 'QAnon',
-    shortDescription: 'Dezentrale Verschwörungsbewegung um einen mysteriösen "Q"-Informanten, die einen globalen Kampf gegen eine satanistische Elite konstruiert. Kulminierte in realer Gewalt (Capitol Riots 2021) und transnationaler Radikalisierung mit anhaltender Demokratiegefährdung.',
+    shortDescription: 'Bewegung um anonyme, mit „Q“ gezeichnete Beiträge, die ab Oktober 2017 auf 4chan erschienen und einen geheimen Kampf Donald Trumps gegen eine satanistische Elite behaupteten, die Kinder missbrauche. Der erste Beitrag kündigte eine Verhaftung Hillary Clintons an, die ausblieb. Die Erzählung ging aus Pizzagate hervor und greift Motive der Ritualmordlegende auf. Mehrere Straftaten werden Anhängern zugeordnet, und Anhänger beteiligten sich am Sturm auf das US-Kapitol am 6. Januar 2021.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 72,
     originYear: '2017',
     tags: ['Deep State', 'USA', 'Internetkultur', 'Radikalisierung', 'Capitol Riot', 'Chan-Boards', 'Trumpismus', 'Great Awakening'],
-    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't7', 't20', 't75']
+    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't20', 't75']
   },
   {
     id: 't9',
     title: 'Großer Austausch',
-    shortDescription: 'White-Supremacist-Narrativ einer vermeintlich orchestrierten "Bevölkerungsersetzung" durch Migration. Ideologische Grundlage zahlreicher Terroranschläge (Christchurch, El Paso, Halle) und zentrales Element rechtsextremer Mobilisierung weltweit.',
+    shortDescription: 'Behauptung, Regierungen oder verborgene Eliten ersetzten die weiße oder einheimische Bevölkerung Europas und Nordamerikas planmäßig durch Zuwanderung. Sie richtet sich gegen Migranten, Muslime und Juden, die häufig als Lenker dargestellt werden. Den Begriff prägte Renaud Camus 2010, der Gedanke ist mehr als hundert Jahre alt. Die Attentäter von Christchurch und El Paso (2019) und Buffalo (2022) handelten aus dieser oder einer verwandten Vorstellung heraus. Zuwanderung und Bevölkerungswandel sind belegt und politisch umstritten; einen Plan dahinter belegt keine der hier gelesenen Quellen.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 63,
@@ -173,29 +173,29 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't5',
     title: 'New World Order (NWO)',
-    shortDescription: 'Ur-narrative of globalist conspiracy: A shadowy elite orchestrates supranational institutions (UN, WEF, EU) to establish a totalitarian world government. Flexible master narrative serving as ideological scaffolding for numerous sub-theories.',
+    shortDescription: 'Claim that a secret elite steers institutions such as the United Nations to establish a totalitarian world government. In its present form it arose in the United States in the mid-20th century; ideas of a shadow power are older. George H. W. Bush used the words in a public speech in 1990 for cooperation among states under the rule of law. Many versions are antisemitic and rely on the "Protocols of the Elders of Zion," a forgery.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 87,
-    originYear: '1990s',
-    tags: ['Elite', 'Globalization', 'Control', 'One World Government', 'George H.W. Bush', 'UN', 'Bilderberg', ' Supranationalism'],
+    originYear: '1950s',
+    tags: ['Elite', 'Globalization', 'Control', 'One World Government', 'George H.W. Bush', 'UN', 'Bilderberg', 'Supranationalism'],
     relatedIds: ['t7', 't3', 't9', 't14', 't18', 't20', 't25', 't35', 't43', 't64', 't74', 't75']
   },
   {
     id: 't7',
     title: 'QAnon',
-    shortDescription: 'Decentralized conspiracy movement around a mysterious "Q" informant, constructing a global battle against a satanic elite. Culminated in real-world violence (Capitol Riots 2021) and transnational radicalization with ongoing threat to democracy.',
+    shortDescription: 'Movement around anonymous posts signed "Q" that appeared on 4chan from October 2017 and claimed that Donald Trump was secretly fighting a satanic elite that abuses children. The first post announced the arrest of Hillary Clinton, which did not happen. The narrative grew out of Pizzagate and takes up motifs of the blood libel. Several crimes have been linked to adherents, and adherents took part in the storming of the US Capitol on January 6, 2021.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 72,
     originYear: '2017',
     tags: ['Deep State', 'USA', 'Internet Culture', 'Radicalization', 'Capitol Riot', 'Chan Boards', 'Trumpism', 'Great Awakening'],
-    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't7', 't20', 't75']
+    relatedIds: ['t5', 't9', 't16', 't30', 't48', 't65', 't20', 't75']
   },
   {
     id: 't9',
     title: 'Great Replacement',
-    shortDescription: 'White supremacist narrative of allegedly orchestrated "population replacement" through migration. Ideological foundation of numerous terrorist attacks (Christchurch, El Paso, Halle) and central element of far-right mobilization worldwide.',
+    shortDescription: 'Claim that governments or hidden elites deliberately replace the white or native population of Europe and North America through immigration. It targets migrants, Muslims, and Jews, who are often portrayed as directing it. Renaud Camus coined the term in 2010; the idea is more than a hundred years old. The attackers of Christchurch and El Paso (2019) and Buffalo (2022) acted on this or a related notion. Immigration and population change are documented and politically contested; none of the sources read here shows a plan behind them.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 63,

@@ -99,7 +99,7 @@ interface ModelPickerProps {
 
 export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, look, ollamaEndpoint, hybridExecutionMode, onSelect }) => {
   const { t } = useTranslation();
-  const { canDiscover, pending, available, unavailable, discover } = useModelDiscovery(provider, ollamaEndpoint, hybridExecutionMode);
+  const { canDiscover, status, available, discover } = useModelDiscovery(provider, ollamaEndpoint, hybridExecutionMode);
   const replaced = useAppSelector(({ settings }) => (settings.logs as SystemLog[]).find(({ id }) => id === MODEL_REPLACED_LOG_ID));
   const models = PROVIDER_MODEL_OPTIONS[provider];
   const known = models.map(({ id }) => id);
@@ -121,11 +121,11 @@ export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, lo
         ))}
       </div>
       {canDiscover && (
-        <Button size="sm" variant="secondary" disabled={pending} onClick={() => void discover()}>
+        <Button size="sm" variant="secondary" disabled={status === 'pending'} onClick={() => void discover()}>
           {t('settings.neural.discoverModels')}
         </Button>
       )}
-      {unavailable && (
+      {status === 'failed' && (
         <p role="status" className="text-xs text-slate-400">{t('settings.neural.discoveryUnavailable')}</p>
       )}
       <OtherModels models={(available ?? []).filter(({ id }) => !known.includes(id))} selected={current} onSelect={onSelect} />

@@ -10,7 +10,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: process.env.CI ? [['github'], ['list']] : [['list']],
-  timeout: 60_000,
+  timeout: 120_000,
+  // A page that is still loading must not look like lost data.
+  expect: { timeout: 20_000 },
   use: {
     ...devices['Desktop Chrome'],
     baseURL: externalBaseURL ?? 'http://localhost:4173/DisinfoDesk/',

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { anthropicBody, anthropicText, modelIds, openAIBody, openAIText } from '../../services/providerMessages';
+import { DEFAULT_MODELS, GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, PROVIDER_MODEL_OPTIONS } from '../../config/aiModels';
+import { anthropicBody, anthropicText, openAIBody, openAIText } from '../../services/providerMessages';
+import { availableModels } from '../../services/modelLists';
 
 const messages = [{ role: 'system' as const, content: 'S' }, { role: 'user' as const, content: 'U' }];
 
 describe('Anthropic', () => {
   // Current models answer 400 to sampling parameters, and reasoning counts towards max_tokens.
-  it.each(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'])('sends %s only parameters that it accepts', (model) => {
+  it.each(['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'])('sends %s only parameters that it accepts', (model) => {
     expect(anthropicBody(messages, { temperature: 0.4, maxTokens: 2048, thinkingBudget: 2048 }, model)).toEqual({
       model, max_tokens: 16000, system: 'S', messages: [{ role: 'user', content: 'U' }], output_config: { effort: 'medium' },
     });
@@ -47,17 +49,30 @@ describe('OpenAI-compatible providers', () => {
   });
 });
 
-describe('modelIds', () => {
-  it('reads the list of each provider', () => {
+describe('availableModels', () => {
+  it('reads the list of each provider, with its names', () => {
     const gemini = [
-      { name: 'models/a', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/a', displayName: 'Model A', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/embed', supportedGenerationMethods: ['embedContent'] },
       { name: 'models/b' },
     ];
-    expect(modelIds('gemini', { models: gemini })).toEqual(['a', 'b']);
-    expect(modelIds('anthropic', { data: [{ id: 'c' }] })).toEqual(['c']);
-    expect(modelIds('xai', { data: [{ id: 'd' }] })).toEqual(['d']);
-    expect(modelIds('ollama', { models: [{ name: 'llama3.2:latest' }, { name: 'qwen3:8b' }] })).toEqual(['llama3.2', 'qwen3:8b']);
-    expect(modelIds('anthropic', {})).toEqual([]);
+    expect(availableModels('gemini', { models: gemini })).toEqual([{ id: 'a', label: 'Model A' }, { id: 'b' }]);
+    expect(availableModels('anthropic', { data: [{ id: 'c', display_name: 'Model C' }] })).toEqual([{ id: 'c', label: 'Model C' }]);
+    expect(availableModels('xai', { data: [{ id: 'd' }] })).toEqual([{ id: 'd' }]);
+    expect(availableModels('ollama', { models: [{ name: 'llama3.2:latest' }, { name: 'my-voice:8b' }] })).toEqual([{ id: 'llama3.2' }, { id: 'my-voice:8b' }]);
+    expect(availableModels('anthropic', {})).toEqual([]);
+  });
+
+  it('leaves out cloud models that cannot write an answer', () => {
+    const data = ['grok-imagine-image-2.0', 'grok-voice-3.0', 'grok-4.7'].map((id) => ({ id }));
+    expect(availableModels('xai', { data })).toEqual([{ id: 'grok-4.7' }]);
+    const models = [GEMINI_IMAGE_MODEL, GEMINI_LIVE_MODEL, 'gemini-embedding-2', DEFAULT_MODELS.gemini].map((name) => ({ name }));
+    expect(availableModels('gemini', { models })).toEqual([{ id: DEFAULT_MODELS.gemini }]);
+  });
+
+  it.each(['gemini', 'xai', 'anthropic'] as const)('keeps every catalog model of %s', (provider) => {
+    const ids = PROVIDER_MODEL_OPTIONS[provider].map(({ id }) => id);
+    const list = { data: ids.map((id) => ({ id })), models: ids.map((name) => ({ name })) };
+    expect(availableModels(provider, list).map(({ id }) => id)).toEqual(ids);
   });
 });

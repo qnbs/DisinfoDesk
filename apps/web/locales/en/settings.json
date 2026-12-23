@@ -87,23 +87,15 @@
     "appearanceSyncFailed": "The selected appearance could not be shared with other open tabs.",
     "nativeAppearanceSyncFailed": "The app appearance is active, but the desktop window theme could not be synchronized."
   },
-  "models": {
-    "flash": {
-      "title": "Gemini 3.1 Flash",
-      "desc": "Balanced."
-    },
-    "pro": {
-      "title": "Gemini 3.1 Pro",
-      "desc": "Enhanced."
-    }
-  },
   "privacyNote": "Local-First Architecture.",
   "apiKeys": {
     "keyTooShort": "Key too short (min. 30 characters)",
-    "invalidFormat": "Invalid format – expected: AIza...",
+    "invalidFormat": "Invalid characters – a key contains only letters, digits, dots, hyphens and underscores.",
+    "otherProviderKey": "This looks like a key of another provider. Gemini keys start with AQ. or AIza.",
+    "unfamiliarFormat": "Unusual format – Gemini keys usually start with AQ. or AIza. The connection test decides.",
     "invalidKeyFormat": "Invalid key format. Please check.",
-    "keyInvalidAccessDenied": "API key invalid – access denied.",
-    "connectionTestFailed": "Connection test failed. Key saved anyway.",
+    "keyInvalidAccessDenied": "Google rejected this API key; it was not saved. A newly created key can take about a minute to become active – then try again.",
+    "connectionTestFailed": "Connection test failed – the key was saved encrypted but is not verified.",
     "savedEncrypted": "✓ API key validated & stored encrypted (AES-256-GCM).",
     "saveFailed": "Save failed. Please verify API key.",
     "keyRemoved": "API key removed from KeyVault.",
@@ -119,7 +111,7 @@
     "encryptedInKeyVault": "🔐 Encrypted in KeyVault",
     "keyVaultBadge": "🔐 KeyVault",
     "securityNotice": "🔒 Security notice: The API key is stored exclusively in a dedicated IndexedDB KeyVault, encrypted with AES-256-GCM. Never in source code, .env, or localStorage.",
-    "geminiRecommendation": "💡 Recommendation: Create a dedicated API key in Google AI Studio, restrict it to your domain (*.github.io) and enable rate limits.",
+    "geminiRecommendation": "💡 Recommendation: Create a separate API key for this app in Google AI Studio. You can then revoke it without affecting your other projects.",
     "showApiKey": "Show API key",
     "hideApiKey": "Hide API key"
   },
@@ -130,8 +122,8 @@
       "step1Link": "Google AI Studio",
       "step2": "2. Sign in with your Google account",
       "step3": "3. Click \"Create API Key\" and select a project",
-      "step4": "4. Copy the key (starts with AIza...) and paste it above",
-      "free": "⚡ Free: 15 requests/min, 1,500/day on free tier"
+      "step4": "4. Copy the key (starts with AQ. or, for older keys, AIza) and paste it above",
+      "free": "⚡ Some models have a free tier; its limits depend on your account. <a>Current prices and limits</a>"
     },
     "xai": {
       "title": "Guide: Create xAI Grok API Key",
@@ -139,7 +131,7 @@
       "step2": "2. Navigate to \"API Keys\" in dashboard",
       "step3": "3. Click \"Create API Key\"",
       "step4": "4. Copy the key (starts with xai-...) and paste above",
-      "free": "⚡ $25 Free Credits for new accounts"
+      "free": "Usage is billed by xAI. <a>Current prices</a>"
     },
     "anthropic": {
       "title": "Guide: Create Anthropic Claude API Key",
@@ -147,12 +139,12 @@
       "step2": "2. Create an account or sign in",
       "step3": "3. Go to \"API Keys\" → \"Create Key\"",
       "step4": "4. Copy the key (starts with sk-ant-...) and paste above",
-      "free": "⚡ $5 Free Credits for new accounts"
+      "free": "Usage is billed by Anthropic. <a>Current prices</a>"
     }
   },
   "neural": {
-    "discoverModels": "Request available models from provider",
-    "discoveryUnavailable": "The provider did not return a model list.",
+    "discoverModels": "Reload models from the provider",
+    "discoveryUnavailable": "The model list could not be loaded. A stored key and a connection are required.",
     "noApiKey": "No API Key",
     "modelReplaced": "The model {{from}} is no longer offered by its provider and was replaced by {{to}}.",
     "price": "${{input}} input, ${{output}} output per million tokens (as of {{date}})",

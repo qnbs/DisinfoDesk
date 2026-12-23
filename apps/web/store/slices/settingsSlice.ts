@@ -3,6 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AppSettings, SystemLog, Language } from '../../types';
 import { DEFAULT_SETTINGS, PRIVACY_POLICY_VERSION } from '../../constants';
 import { resolveInitialLanguage } from '../../utils/languageResolution';
+import { redactSecrets } from '../../utils/redactSecrets';
 
 interface SettingsState {
   config: AppSettings;
@@ -32,7 +33,7 @@ export const settingsSlice = createSlice({
       const newLog: SystemLog = {
         id: Date.now().toString() + Math.random(),
         timestamp: new Date().toLocaleTimeString(),
-        message: action.payload.message,
+        message: redactSecrets(action.payload.message),
         type: action.payload.type
       };
       state.logs.push(newLog);

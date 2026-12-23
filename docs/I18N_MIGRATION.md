@@ -9,7 +9,7 @@
 | `apps/web/locales/resources.ts` | `import.meta.glob` loader → `translations` object |
 | `apps/web/utils/translations.ts` | Re-export barrel (existing imports keep working) |
 
-Namespaces are loaded automatically from JSON filenames (**24 domains**).
+Namespaces are loaded automatically from JSON filenames, except the texts of lazily loaded pages (`help`, `satire`, `whatsNew`): `apps/web/i18n/pages/<namespace>.ts` registers them with the module that uses them, so that they are not part of the first download.
 
 ## Runtime
 
@@ -60,7 +60,7 @@ Only use when migrating bulk edits from an old monolithic file; normal workflow 
 1. Add key to **both** `locales/de/<namespace>.json` and `locales/en/<namespace>.json`
 2. Run `pnpm run test:ci` — `translationParity.test.ts` fails on missing keys
 
-No manual import in `resources.ts` — new JSON files are picked up via glob.
+No manual import in `resources.ts` — new JSON files are picked up via glob. Put a large namespace that only one lazy page uses under `i18n/pages/` instead, and exclude it in `resources.ts`.
 
 ## Using i18next in components
 

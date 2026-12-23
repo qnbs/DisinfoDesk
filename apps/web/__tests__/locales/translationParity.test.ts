@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { translations, translationNamespaces } from '../../locales/resources';
+import { translations as startTexts, translationNamespaces } from '../../locales/resources';
+
+// Every file, also those that come with a lazily loaded page.
+const files = import.meta.glob<Record<string, unknown>>('../../locales/{de,en}/*.json', { eager: true, import: 'default' });
+const textsOf = (language: string) => Object.fromEntries(Object.entries(files)
+  .filter(([path]) => path.includes(`/${language}/`))
+  .map(([path, texts]) => [path.split('/').pop()!.replace('.json', ''), texts]));
+const translations = { de: textsOf('de'), en: textsOf('en') };
+const PAGE_NAMESPACES = ['help', 'satire', 'whatsNew'];
 
 function collectKeys(obj: unknown, prefix = ''): string[] {
   if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
@@ -24,8 +32,9 @@ describe('locale JSON parity', () => {
     expect(deKeys).toEqual(enKeys);
   });
 
-  it('loads expected namespaces from JSON', () => {
-    expect(Object.keys(translations.de).sort()).toEqual([...translationNamespaces].sort());
-    expect(Object.keys(translations.en).sort()).toEqual([...translationNamespaces].sort());
+  it('leaves only the texts of lazy pages out of the start', () => {
+    const start = [...translationNamespaces] as string[];
+    expect([...start, ...PAGE_NAMESPACES].sort()).toEqual(Object.keys(translations.de).sort());
+    expect(Object.keys(startTexts.en).sort()).toEqual([...start].sort());
   });
 });

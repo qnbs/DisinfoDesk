@@ -1,7 +1,6 @@
 /**
  * Request bodies and responses of the HTTP providers. No network here: see aiProviderService.ts.
  */
-import type { AIProvider } from '../types';
 import { acceptsEffort, effortFor } from '../config/aiModels';
 
 export interface ProviderChatMessage {
@@ -86,17 +85,13 @@ export function assertComplete({ candidates = [], promptFeedback }: GeminiEnd): 
   if (promptFeedback?.blockReason || !COMPLETE.includes(reason)) throw new Error('PROVIDER_REFUSED');
 }
 
-interface ModelList {
-  data?: { id: string }[];
-  models?: { name: string; supportedGenerationMethods?: string[] }[];
+interface GeminiPart {
+  thought?: boolean;
+  inlineData?: { data?: string; mimeType?: string };
 }
 
-/** The ids in the answer of a list-models endpoint. */
-export function modelIds(provider: AIProvider, { data = [], models = [] }: ModelList): string[] {
-  if (provider === 'gemini') {
-    return models
-      .filter(({ supportedGenerationMethods: methods }) => !methods || methods.includes('generateContent'))
-      .map(({ name }) => name.replace(/^models\//, ''));
-  }
-  return provider === 'ollama' ? models.map(({ name }) => name.replace(/:latest$/, '')) : data.map(({ id }) => id);
+/** The image as a data URL. Interim images are marked as thoughts and are not the result. */
+export function finalImage(parts: GeminiPart[] = []): string | null {
+  const image = parts.find(({ inlineData, thought }) => inlineData?.data && !thought)?.inlineData;
+  return image ? `data:${image.mimeType ?? 'image/png'};base64,${image.data}` : null;
 }

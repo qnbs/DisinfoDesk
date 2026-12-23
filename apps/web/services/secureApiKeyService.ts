@@ -1,7 +1,8 @@
 import { configurationNetworkAllowed, executionSignal } from './hybrid/executionAccess';
 import { KeyDatabase } from './keyVault/keyDatabase';
 import { ProtectedKey, type KeySlot } from './keyVault/protectedKey';
-import { modelIds } from './providerMessages';
+import { availableModels, type AvailableModel } from './modelLists';
+import { NOT_IN_KEYS } from '../utils/redactSecrets';
 
 /*
  * API keys, encrypted with a key that scripts cannot export. This protects against reading the
@@ -73,15 +74,28 @@ async function readSecret(payload: string): Promise<string> {
 
 const recordOf = (provider: string): string | undefined => (Object.hasOwn(KEY_RECORDS, provider) ? KEY_RECORDS[provider] : undefined);
 
+export interface KeyFormatResult {
+  valid: boolean;
+  error?: string;
+  hint?: 'UNFAMILIAR_KEY_FORMAT';
+}
+
+/** Google does not document its key formats and has changed them, so an unknown one is only a hint: the connection test decides. */
+const GEMINI_KEY_RULES: ReadonlyArray<[RegExp, KeyFormatResult]> = [
+  [/^.{0,29}$/, { valid: false, error: 'KEY_TOO_SHORT' }],
+  [NOT_IN_KEYS, { valid: false, error: 'INVALID_KEY_FORMAT' }],
+  [/^(sk|xai)-/, { valid: false, error: 'OTHER_PROVIDER_KEY' }],
+  [/^(?!AIza|AQ\.)/, { valid: true, hint: 'UNFAMILIAR_KEY_FORMAT' }],
+];
+
 export const secureApiKeyService = {
-  validateKeyFormat(apiKey: string, provider: string = 'gemini'): { valid: boolean; error?: string } {
+  validateKeyFormat(apiKey: string, provider: string = 'gemini'): KeyFormatResult {
     const trimmed = apiKey.trim();
     if (!trimmed) return { valid: false, error: 'EMPTY_API_KEY' };
     if (trimmed.length < 10) return { valid: false, error: 'KEY_TOO_SHORT' };
 
     if (provider === 'gemini') {
-      if (trimmed.length < 30) return { valid: false, error: 'KEY_TOO_SHORT' };
-      if (!/^AIza[A-Za-z0-9_-]{30,}$/.test(trimmed)) return { valid: false, error: 'INVALID_KEY_FORMAT' };
+      return GEMINI_KEY_RULES.find(([pattern]) => pattern.test(trimmed))?.[1] ?? { valid: true };
     } else if (provider === 'xai') {
       if (!/^xai-[A-Za-z0-9_-]{20,}$/.test(trimmed)) return { valid: false, error: 'INVALID_KEY_FORMAT' };
     } else if (provider === 'anthropic') {
@@ -90,7 +104,7 @@ export const secureApiKeyService = {
     return { valid: true };
   },
 
-  async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: string[] }> {
+  async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: AvailableModel[] }> {
     if (!configurationNetworkAllowed('gemini')) return { ok: false, error: 'AI_POLICY_UNAVAILABLE' };
     const signal = executionSignal(AbortSignal.timeout(10000));
     try {
@@ -100,7 +114,7 @@ export const secureApiKeyService = {
         { method: 'GET', headers: { 'x-goog-api-key': apiKey.trim() }, signal, redirect: 'error' }
       );
       if (resp.ok) {
-        const models = modelIds('gemini', await resp.json());
+        const models = availableModels('gemini', await resp.json());
         signal.throwIfAborted();
         return { ok: true, models };
       }

@@ -442,7 +442,8 @@ of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri an
 on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
 commits is open ([#293]).
 
-[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...v2.1.0
 [2.1.0-rc.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.2...v2.1.0-rc.2
 [2.0.2]: https://github.com/qnbs/DisinfoDesk/compare/v2.0.0...v2.0.2

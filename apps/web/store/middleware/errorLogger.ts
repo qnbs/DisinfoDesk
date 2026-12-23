@@ -1,5 +1,6 @@
 import { isRejectedWithValue, Middleware, MiddlewareAPI, UnknownAction } from '@reduxjs/toolkit';
 import { addLog } from '../slices/settingsSlice';
+import { redactSecrets } from '../../utils/redactSecrets';
 
 /**
  * Interface definition for a rejected action structure
@@ -27,9 +28,7 @@ export const rtkQueryErrorLogger: Middleware = (api: MiddlewareAPI) => (next) =>
     const endpointName = rejectedAction.meta?.arg?.endpointName ? `[API: ${rejectedAction.meta.arg.endpointName}]` : '[Redux]';
 
     // Sanitize error messages to prevent leaking sensitive data (API keys, tokens)
-    const errorMessage = String(rawMessage)
-      .replace(/([A-Za-z0-9_-]{39,})/g, '[REDACTED]')
-      .substring(0, 500);
+    const errorMessage = redactSecrets(String(rawMessage)).substring(0, 500);
 
     // Dispatch to System Terminal (Settings Slice)
     api.dispatch(addLog({
@@ -38,7 +37,8 @@ export const rtkQueryErrorLogger: Middleware = (api: MiddlewareAPI) => (next) =>
     }));
 
     console.groupCollapsed(`%c 🚨 Redux Error: ${errorCode}`, 'color: #ef4444; font-weight: bold;');
-    console.log('Action:', action);
+    // The type only: the payload can contain a key.
+    console.log('Action:', rejectedAction.type);
     console.log('Message:', errorMessage);
     console.groupEnd();
   }

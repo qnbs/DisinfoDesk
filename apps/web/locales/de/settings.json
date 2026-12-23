@@ -87,23 +87,15 @@
     "appearanceSyncFailed": "Das ausgewählte Erscheinungsbild konnte nicht mit anderen geöffneten Tabs geteilt werden.",
     "nativeAppearanceSyncFailed": "Das Erscheinungsbild der App ist aktiv, aber das Desktop-Fenster konnte nicht angeglichen werden."
   },
-  "models": {
-    "flash": {
-      "title": "Gemini 3.1 Flash",
-      "desc": "Ausgewogen."
-    },
-    "pro": {
-      "title": "Gemini 3.1 Pro",
-      "desc": "Erweitert."
-    }
-  },
   "privacyNote": "Local-First Architektur.",
   "apiKeys": {
     "keyTooShort": "Key zu kurz (min. 30 Zeichen)",
-    "invalidFormat": "Ungültiges Format – erwartet: AIza...",
+    "invalidFormat": "Ungültige Zeichen – ein Key enthält nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.",
+    "otherProviderKey": "Das sieht nach dem Key eines anderen Anbieters aus. Gemini-Keys beginnen mit AQ. oder AIza.",
+    "unfamiliarFormat": "Ungewöhnliches Format – Gemini-Keys beginnen meist mit AQ. oder AIza. Der Verbindungstest entscheidet.",
     "invalidKeyFormat": "Ungültiges Key-Format. Bitte prüfen.",
-    "keyInvalidAccessDenied": "API-Key ungültig – Zugriff verweigert.",
-    "connectionTestFailed": "Verbindungstest fehlgeschlagen. Key wird trotzdem gespeichert.",
+    "keyInvalidAccessDenied": "Google hat diesen API-Key abgelehnt; er wurde nicht gespeichert. Ein neu erstellter Key braucht manchmal etwa eine Minute, bis er aktiv ist – versuche es dann erneut.",
+    "connectionTestFailed": "Verbindungstest fehlgeschlagen – der Key wurde verschlüsselt gespeichert, ist aber nicht geprüft.",
     "savedEncrypted": "✓ API-Key validiert & verschlüsselt gespeichert (AES-256-GCM).",
     "saveFailed": "Speichern fehlgeschlagen. Bitte API-Key prüfen.",
     "keyRemoved": "API-Key aus KeyVault entfernt.",
@@ -119,7 +111,7 @@
     "encryptedInKeyVault": "🔐 Verschlüsselt im KeyVault",
     "keyVaultBadge": "🔐 KeyVault",
     "securityNotice": "🔒 Sicherheitshinweis: Der API-Key wird ausschließlich lokal in einem dedizierten IndexedDB-KeyVault gespeichert und mit AES-256-GCM verschlüsselt. Niemals im Quellcode, in .env oder in localStorage.",
-    "geminiRecommendation": "💡 Empfehlung: Erstelle einen dedizierten API-Key in Google AI Studio, beschränke ihn auf deine Domain (*.github.io) und aktiviere Rate-Limits.",
+    "geminiRecommendation": "💡 Empfehlung: Erstelle in Google AI Studio einen eigenen API-Key für diese App. So kannst du ihn widerrufen, ohne andere Projekte zu beeinträchtigen.",
     "showApiKey": "API-Key anzeigen",
     "hideApiKey": "API-Key verbergen"
   },
@@ -130,8 +122,8 @@
       "step1Link": "Google AI Studio",
       "step2": "2. Melde dich mit deinem Google-Konto an",
       "step3": "3. Klicke \"Create API Key\" und wähle ein Projekt",
-      "step4": "4. Kopiere den Key (beginnt mit AIza...) und füge ihn oben ein",
-      "free": "⚡ Kostenlos: 15 Anfragen/Minute, 1.500/Tag im Free-Tier"
+      "step4": "4. Kopiere den Key (beginnt mit AQ. oder bei älteren Keys mit AIza) und füge ihn oben ein",
+      "free": "⚡ Einige Modelle haben ein kostenloses Kontingent; die Grenzen hängen von deinem Konto ab. <a>Aktuelle Preise und Grenzen</a>"
     },
     "xai": {
       "title": "Anleitung: xAI Grok API-Key erstellen",
@@ -139,7 +131,7 @@
       "step2": "2. Navigiere zu \"API Keys\" im Dashboard",
       "step3": "3. Klicke \"Create API Key\"",
       "step4": "4. Kopiere den Key (beginnt mit xai-...) und füge ihn oben ein",
-      "free": "⚡ $25 Free Credits für neue Accounts"
+      "free": "Die Nutzung wird von xAI abgerechnet. <a>Aktuelle Preise</a>"
     },
     "anthropic": {
       "title": "Anleitung: Anthropic Claude API-Key erstellen",
@@ -147,7 +139,7 @@
       "step2": "2. Erstelle ein Konto oder melde dich an",
       "step3": "3. Gehe zu \"API Keys\" → \"Create Key\"",
       "step4": "4. Kopiere den Key (beginnt mit sk-ant-...) und füge ihn oben ein",
-      "free": "⚡ $5 Free Credits für neue Accounts"
+      "free": "Die Nutzung wird von Anthropic abgerechnet. <a>Aktuelle Preise</a>"
     }
   },
   "neural": {

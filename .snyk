@@ -1,0 +1,4 @@
+# Snyk policy. Development packages only; every entry needs a reason and an expiry date within 90 days.
+version: v1.25.0
+ignore: {}
+patch: {}

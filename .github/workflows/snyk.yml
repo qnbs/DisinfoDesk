@@ -1,0 +1,106 @@
+# Snyk: weekly advisory signal for the npm packages, not a merge gate. A finding at high or above turns this run red.
+# A missing SNYK_TOKEN is reported as skipped, never as clean. Exceptions: .snyk. Rust is not covered (SECURITY.md).
+name: Snyk
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  snyk:
+    name: Snyk dependency scan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Detect SNYK_TOKEN
+        id: token
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -n "$SNYK_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Snyk skipped::SNYK_TOKEN is not set. Nothing was scanned; this is not a clean result."
+          fi
+
+      - name: Checkout repository
+        if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Snyk CLI
+        id: setup
+        if: steps.token.outputs.present == 'true'
+        uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+        with:
+          snyk-version: v1.1310.0
+
+      # Snyk reads pnpm-lock.yaml, so nothing is installed. Without --dev it covers
+      # only the runtime packages.
+      - name: Scan
+        id: scan
+        if: steps.token.outputs.present == 'true'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          code=0
+          snyk test --all-projects --dev --severity-threshold=high --json-file-output="$RUNNER_TEMP/snyk.json" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      # Exit codes of the CLI: 0 no finding, 1 findings, anything else is an error such as a failed login.
+      # An unread or partly read lockfile also yields few or no findings.
+      - name: Check that the scan is valid
+        id: check
+        if: always() && steps.setup.outcome == 'success'
+        env:
+          CODE: ${{ steps.scan.outputs.code }}
+        run: |
+          packages=$(jq '[if type == "array" then .[] else . end | .dependencyCount // 0] | add // 0' "$RUNNER_TEMP/snyk.json" 2>/dev/null || true)
+          # Package entries in the last YAML document of the lockfile; the first one is pnpm's own.
+          locked=$(awk '/^---/{n=0} /^packages:/{p=1;next} /^[a-z]/{p=0} p&&/^  [^ ].*:$/{n++} END{print n+0}' pnpm-lock.yaml)
+          echo "read=${packages:-0} of $locked packages in pnpm-lock.yaml" >> "$GITHUB_OUTPUT"
+          case "$CODE" in 0|1) ;; *) echo "::error title=Snyk::The CLI failed with exit code ${CODE:-unknown}."; exit 1 ;; esac
+          if [ "$locked" -eq 0 ] || [ "$(( ${packages:-0} * 10 ))" -lt "$(( locked * 9 ))" ]; then
+            echo "::error title=Snyk::Only ${packages:-0} of $locked packages were read."
+            exit 1
+          fi
+
+      # Runs after findings too; otherwise the Snyk account would keep an old state. An invalid scan must not replace it.
+      - name: Update the Snyk project
+        id: monitor
+        if: always() && steps.check.outcome == 'success'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk monitor --all-projects --dev
+
+      - name: Report the result
+        if: always()
+        env:
+          TOKEN_PRESENT: ${{ steps.token.outputs.present }}
+          CODE: ${{ steps.scan.outputs.code }}
+          READ: ${{ steps.check.outputs.read }}
+          CHECK: ${{ steps.check.outcome }}
+          MONITOR: ${{ steps.monitor.outcome }}
+        run: |
+          if [ "$TOKEN_PRESENT" != "true" ]; then
+            result="**Skipped:** SNYK_TOKEN is not set. This is not a clean result."
+          elif [ "$CHECK" != "success" ]; then
+            result="**No valid scan:** ${READ:-nothing} read, exit code ${CODE:-unknown}. This is not a clean result."
+          elif [ "$CODE" = "0" ]; then
+            result="**No open finding** at high or above, $READ read. Exceptions are listed in .snyk."
+          else
+            result="**Findings** at high or above, $READ read; see the scan step."
+          fi
+          printf '### Snyk\n\n%s\n\nSnyk project update: %s\n' "$result" "${MONITOR:-skipped}" >> "$GITHUB_STEP_SUMMARY"

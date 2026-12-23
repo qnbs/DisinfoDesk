@@ -58,6 +58,18 @@ describe('requests to Gemini', () => {
     expect(config.thinkingConfig ?? {}).not.toHaveProperty('thinkingBudget');
   });
 
+  it('returns the final image with its own type, not an interim one', async () => {
+    const parts = [
+      { thought: true, inlineData: { mimeType: 'image/png', data: 'ZHJhZnQ=' } },
+      { text: 'Done' },
+      { inlineData: { mimeType: 'image/jpeg', data: 'ZmluYWw=' } },
+    ];
+    generateContent.mockResolvedValue({ candidates: [{ content: { parts } }] });
+    await expect(generateTheoryImage(theory, 'en')).resolves.toBe('data:image/jpeg;base64,ZmluYWw=');
+    generateContent.mockResolvedValue({ candidates: [{ content: { parts: parts.slice(0, 2) } }] });
+    await expect(generateTheoryImage(theory, 'en')).resolves.toBeNull();
+  });
+
   it('turns the stored budget into a documented level', async () => {
     await analyzeTheoryWithGemini(theory, 'en', { thinkingBudget: 8192 });
     expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({ thinkingLevel: 'HIGH' });

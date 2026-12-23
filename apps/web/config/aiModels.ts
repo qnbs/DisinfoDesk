@@ -1,7 +1,7 @@
 import type { AIProvider } from '../types';
 
 /**
- * The only place that names AI models. Cloud models verified on 2026-12-01 against
+ * The only place that names AI models. Cloud models verified on 2026-12-22 against
  *   https://aistudio.google.com/docs/models, /docs/pricing, /docs/deprecations, /docs/thinking
  *   https://platform.claude.com/docs/en/about-claude/models/overview, .../model-deprecations
  *   https://docs.grok.com/docs/models
@@ -25,7 +25,7 @@ export interface ModelOption {
   effort?: true;
 }
 
-export const PRICES_CHECKED_ON = '2026-12-01';
+export const PRICES_CHECKED_ON = '2026-12-22';
 
 /** The first model of a provider is its default. */
 export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOption[]]> = {
@@ -35,6 +35,9 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
       prices: [{ input: 0.75, output: 3.75, until: '2026-12-31' }, { input: 1.5, output: 7.5 }],
     },
     { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', effort: true, prices: [{ input: 1.5, output: 7.5 }] },
+    { id: 'gemini-helium', label: 'Gemini Helium', effort: true, prices: [{ input: 1.5, output: 7.5 }] },
+    { id: 'gemini-4-neon', label: 'Gemini 4 Neon', effort: true, prices: [{ input: 3, output: 15 }] },
+    { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', effort: true, prices: [{ input: 4, output: 20 }] },
     { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', effort: true, prices: [{ input: 0.3, output: 2.5 }] },
   ],
   xai: [
@@ -42,9 +45,12 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
     { id: 'grok-4.7', label: 'Grok 4.7', prices: [{ input: 2, output: 6 }] },
   ],
   anthropic: [
+    { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6', effort: true, prices: [{ input: 2, output: 10 }] },
+    { id: 'claude-opus-5-6', label: 'Claude Opus 5.6', effort: true, prices: [{ input: 4, output: 20 }] },
+    { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', effort: true, prices: [{ input: 0.1, output: 0.5 }] },
+    // Still active: whoever chose one of them keeps it, with price and effort.
     { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', effort: true, prices: [{ input: 2, output: 10 }] },
     { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', effort: true, prices: [{ input: 4, output: 20 }] },
-    { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', effort: true, prices: [{ input: 0.1, output: 0.5 }] },
   ],
   ollama: [
     { id: 'llama3.2', label: 'LLaMA 3.2', desc: 'Meta' },
@@ -62,8 +68,8 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
 };
 
 /** Models for single purposes; their prices are not per token and not tracked. */
-export const GEMINI_IMAGE_MODEL = 'gemini-3.1-flash-image';
-export const GEMINI_LIVE_MODEL = 'gemini-3.8-live';
+export const GEMINI_IMAGE_MODEL = 'gemini-nano-banana-3';
+export const GEMINI_LIVE_MODEL = 'gemini-live-1';
 
 /** Ids that earlier versions offered or used and that the providers no longer list. */
 export const RETIRED_MODEL_IDS: Readonly<Record<string, string>> = {
@@ -78,8 +84,8 @@ export const RETIRED_MODEL_IDS: Readonly<Record<string, string>> = {
   'grok-2': 'grok-4.3',
   'grok-3': 'grok-4.7',
   'grok-3-mini': 'grok-4.3',
-  'claude-sonnet-4-20250514': 'claude-sonnet-5-5',
-  'claude-opus-4-20250514': 'claude-opus-5-5',
+  'claude-sonnet-4-20250514': 'claude-sonnet-5-6',
+  'claude-opus-4-20250514': 'claude-opus-5-6',
 };
 
 export const getDefaultModel = (provider: AIProvider): string => PROVIDER_MODEL_OPTIONS[provider][0].id;

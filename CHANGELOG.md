@@ -45,7 +45,7 @@ Known limits:
   limits. Their descriptions were corrected where the sources
   contradict them: the patent cited for the pandemic is about a cryptocurrency, not a vaccine. Genuine criticism, for
   example of the Great Reset, is kept apart from the narrative ([#545], [#546], [#547],
-  [#548]).
+  [#549]).
 - **Generator:** twelve invented research premises, eight instead of four narrative archetypes, eight ready-made
   examples that work offline, and a shelf to reopen saved pieces. Earlier pieces stay readable ([#484], [#507]).
 
@@ -581,4 +581,4 @@ commits is open ([#293]).
 [#545]: https://github.com/qnbs/DisinfoDesk/pull/545
 [#546]: https://github.com/qnbs/DisinfoDesk/pull/546
 [#547]: https://github.com/qnbs/DisinfoDesk/pull/547
-[#548]: https://github.com/qnbs/DisinfoDesk/pull/548
+[#549]: https://github.com/qnbs/DisinfoDesk/pull/549

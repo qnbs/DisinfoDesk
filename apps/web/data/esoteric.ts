@@ -92,7 +92,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't57',
     title: 'Akasha Chronik',
-    shortDescription: 'Vorstellung eines unsichtbaren Gedächtnisses der Welt, in dem jedes Ereignis und jeder Gedanke gespeichert ist und das Hellsichtige lesen können. Das Wort Akasha stammt aus Indien und bezeichnete dort je nach Schule Verschiedenes, etwa Raum oder Äther. Die heutige Bedeutung entstand erst im Umfeld der Theosophischen Gesellschaft nach 1875. Bekannt machte sie später auch Edgar Cayce. Als Glaube lässt sich das nicht widerlegen; prüfbare Belege gibt es nicht.',
+    shortDescription: 'Vorstellung eines unsichtbaren Gedächtnisses der Welt, in dem jedes Ereignis und jeder Gedanke gespeichert ist und das Hellsichtige lesen können. Das Wort Akasha stammt aus Indien und bezeichnete dort je nach Schule Verschiedenes, etwa Raum oder Äther. Die heutige Bedeutung entstand erst im Umfeld der Theosophischen Gesellschaft nach 1875. Bekannt machte sie später auch Edgar Cayce. Die Quellen hier beschreiben Herkunft und Inhalt dieses Glaubens. Ob es solche Aufzeichnungen gibt, untersuchen sie nicht, und prüfbare Belege nennen sie nicht.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 66,
@@ -272,7 +272,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't57',
     title: 'Akashic Records',
-    shortDescription: 'Idea of an invisible memory of the world in which every event and every thought is stored and which clairvoyants can read. The word akasha comes from India, where it meant different things depending on the school, such as space or ether. Today’s meaning arose only around the Theosophical Society after 1875. Edgar Cayce later helped make it known. As a belief, it cannot be refuted; there is no verifiable evidence.',
+    shortDescription: 'Idea of an invisible memory of the world in which every event and every thought is stored and which clairvoyants can read. The word akasha comes from India, where it meant different things depending on the school, such as space or ether. Today’s meaning arose only around the Theosophical Society after 1875. Edgar Cayce later helped make it known. The sources here describe the origin and content of this belief. They do not examine whether such records exist, and they name no verifiable evidence.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 66,

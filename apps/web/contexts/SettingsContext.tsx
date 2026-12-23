@@ -11,6 +11,7 @@ import { useOptionalToast } from '@/contexts/useOptionalToast';
 import { useAppearanceSynchronization } from '@/contexts/useAppearanceSynchronization';
 import { useClearData } from '@/contexts/useClearData';
 import { clearCollectionSnapshots } from '@/hooks/useCollectionRestoration';
+import { clearTabItems } from '@/services/localData';
 
 interface SettingsContextType {
   settings: AppSettings;
@@ -53,6 +54,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     dbService.onClearedElsewhere(() => {
       persistor.pause();
       clearCollectionSnapshots();
+      clearTabItems();
       window.location.reload();
     });
   }, []);

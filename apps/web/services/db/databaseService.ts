@@ -339,10 +339,7 @@ export class DatabaseService extends DatabaseServiceCore {
       media_analyses: await this.getAll('media_analyses'),
       chats: await this.getAll('chats'),
       satires: await this.getAll('satires'),
-      // Logs written before keys were redacted everywhere can still contain one.
-      settings: (await this.getAll<{ key: string; value: unknown }>('app_state')).map((record) => (
-        typeof record.value === 'string' ? { ...record, value: redactProviderKeys(record.value) } : record
-      )),
+      settings: await this.getAll('app_state'),
       meta: {
         timestamp: Date.now(),
         version: DB_VERSION,
@@ -350,7 +347,9 @@ export class DatabaseService extends DatabaseServiceCore {
         schema: 'v4_optimized',
       },
     };
-    return new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    // People share exports. Old logs can contain a key, and so can anything that was typed or pasted.
+    const withoutKeys = (_name: string, value: unknown) => typeof value === 'string' ? redactProviderKeys(value) : value;
+    return new Blob([JSON.stringify(data, withoutKeys, 2)], { type: 'application/json' });
   }
 
   // === REDUX PERSIST ADAPTER ===

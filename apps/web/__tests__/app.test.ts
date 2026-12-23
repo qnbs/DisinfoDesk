@@ -46,6 +46,8 @@ describe('Data structures', () => {
     const { MEDIA_ITEMS } = await import('../constants');
     expect(Array.isArray(MEDIA_ITEMS)).toBe(true);
     expect(MEDIA_ITEMS.length).toBeGreaterThan(0);
+    // German words written without their umlauts: "Legendaer", "militaerisch".
+    for (const { descriptionDe } of MEDIA_ITEMS) expect(descriptionDe).not.toMatch(/\b\w*[a-z]aer(isch\w*)?\b/);
   });
 
   it('theories have required fields', async () => {

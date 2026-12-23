@@ -171,7 +171,8 @@ export interface MediaItem {
   descriptionDe: string;
   descriptionEn: string;
   tags: string[];
-  realityScore: number;
+  /** A percentage without a method that earlier versions showed. Only imported items have it; nothing reads it. */
+  realityScore?: number;
   complexity: 'LOW' | 'MEDIUM' | 'HIGH' | 'MINDBENDING';
   relatedTheoryTags: string[];
   sourceUrl?: string;

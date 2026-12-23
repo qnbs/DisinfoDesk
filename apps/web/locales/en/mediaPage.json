@@ -42,7 +42,6 @@
     "image": "Images"
   },
   "labels": {
-    "realityScore": "Reality Index",
     "complexity": "Complexity",
     "creator": "Creator",
     "year": "Year",
@@ -60,15 +59,10 @@
   },
   "stats": {
     "itemsIndexed": "Items Indexed",
-    "avgReality": "Avg Reality",
     "topComplexity": "Top Complexity",
     "avgYear": "Avg Year"
   },
   "charts": {
-    "fictionReality": "Fiction vs. Reality Index",
-    "distribution": "Media Distribution",
-    "axisYear": "Year",
-    "axisRealityScore": "Reality Index",
-    "seriesMedia": "Media"
+    "distribution": "Media Distribution"
   }
 }

@@ -21,6 +21,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - The chat with Gemini sends its instructions, the safety settings and the chosen effort with every message. They were
   missing in all earlier versions, so the model answered without the role and the rules of the app ([#560]).
+- "Delete all data" now also removes the texts of the fact check in other open tabs of the app, even in tabs that the
+  browser had suspended. In a suspended tab, a text that you last changed in an earlier version stays until you close
+  the tab ([#559]).
 
 ## [2.3.0] - 2026-12-23
 
@@ -653,4 +656,5 @@ commits is open ([#293]).
 [#555]: https://github.com/qnbs/DisinfoDesk/pull/555
 [#556]: https://github.com/qnbs/DisinfoDesk/pull/556
 [#557]: https://github.com/qnbs/DisinfoDesk/pull/557
+[#559]: https://github.com/qnbs/DisinfoDesk/pull/559
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560

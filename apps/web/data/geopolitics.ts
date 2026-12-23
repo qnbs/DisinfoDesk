@@ -60,7 +60,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't20',
     title: 'The Great Reset',
-    shortDescription: 'Verzerrung einer WEF-Initiative zur nachhaltigen Wirtschaftsreform: wird als dystopischer Plan zur Abschaffung von Privateigentum ("You will own nothing") und totaler Überwachung fehlinterpretiert. Zentraler Bezugspunkt anti-globalistischer Mobilisierung seit COVID-19.',
+    shortDescription: 'Behauptung, das Weltwirtschaftsforum wolle unter dem Namen „Great Reset“ Privateigentum abschaffen und die Bevölkerung überwachen. Die Initiative gibt es: Das Forum stellte sie 2020 vor, mit allgemeinen Vorschlägen für eine gerechtere und nachhaltigere Wirtschaft nach der Pandemie. Fachleute kritisieren sie als vage und wenig schlüssig. Der Satz „You’ll own nothing, and you’ll be happy“ stammt aus einem Werbevideo des Forums zu einem Szenario von 2016, nicht aus diesem Programm. Für einen geheimen Plan nennen die Quellen keinen Beleg.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 93,
@@ -126,7 +126,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't64',
     title: 'Agenda 2030',
-    shortDescription: 'UN-Nachhaltigkeitsziele (SDGs) werden als euphemistischer Blueprint für technokratische Kontrolle und Eigentumsenteignung umgedeutet. Verbindet anti-grüne Ressentiments mit Souveränitätsängsten. Fungiert als globalsüdliche Variante der WEF-Skepsis.',
+    shortDescription: 'Behauptung, die Nachhaltigkeitsziele der Vereinten Nationen seien ein Plan für Enteignung, Zwang und eine Weltregierung. Die Agenda 2030 ist ein öffentlicher Beschluss der Generalversammlung von 2015 mit 17 Zielen. Sie ist rechtlich nicht bindend, überlässt die Umsetzung den Staaten und nennt den Zugang zu Eigentum an Land als Ziel. Folgenlos ist sie deshalb nicht: Auch unverbindliche Beschlüsse können das Handeln von Staaten beeinflussen. Ähnliche Behauptungen gibt es seit der Agenda 21 von 1992.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.HIGH,
     popularity: 85,
@@ -148,7 +148,7 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't74',
     title: '15-Minuten-Städte',
-    shortDescription: 'Urbanistisches Konzept nachhaltiger Nahversorgung wird als "Open-Air-Gefängnis" umgedeutet. Verbindet Klima-Skepsis, Anti-Lockdown-Ressentiments und NWO-Ängste. Führte 2023-2024 zu Protesten, Vandalismus an Verkehrsinfrastruktur und Bedrohung von Stadtplanern.',
+    shortDescription: 'Behauptung, das Konzept der 15-Minuten-Stadt diene dazu, Menschen in ihren Vierteln einzusperren und ihre Wege zu überwachen. Das Konzept von 2016 beschreibt, dass Alltagsziele zu Fuß oder mit dem Rad in 15 Minuten erreichbar sein sollen; Verbote, das Viertel zu verlassen, enthält es nicht. In Oxford wurde es ab 2022 mit Verkehrsfiltern verwechselt, die Autofahrten auf sechs Straßen zeitweise beschränken; 2023 folgten Proteste. Forschende halten andere Bedenken für prüfenswert, etwa steigende Mieten und Verdrängung.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 91,
@@ -228,7 +228,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't20',
     title: 'The Great Reset',
-    shortDescription: 'Distortion of a WEF initiative for sustainable economic reform: misinterpreted as dystopian plan to abolish private property ("You will own nothing") and establish total surveillance. Central reference point of anti-globalist mobilization since COVID-19.',
+    shortDescription: 'Claim that the World Economic Forum intends to abolish private property and monitor the population under the name "Great Reset." The initiative exists: the forum presented it in 2020, with general proposals for a fairer and more sustainable economy after the pandemic. Scholars criticize it as vague and not very coherent. The line "You’ll own nothing, and you’ll be happy" comes from a promotional video of the forum about a scenario from 2016, not from this program. The sources name no evidence of a secret plan.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 93,
@@ -294,7 +294,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't64',
     title: 'Agenda 2030',
-    shortDescription: 'UN Sustainable Development Goals (SDGs) reinterpreted as euphemistic blueprint for technocratic control and property expropriation. Combines anti-green resentments with sovereignty anxieties. Functions as Global South variant of WEF skepticism.',
+    shortDescription: 'Claim that the Sustainable Development Goals of the United Nations are a plan for expropriation, coercion, and a world government. The 2030 Agenda is a public resolution of the General Assembly from 2015 with 17 goals. It is not legally binding, leaves implementation to the states, and names access to ownership of land as a target. That does not make it inconsequential: non-binding resolutions can influence what states do. Similar claims have circulated since Agenda 21 of 1992.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.HIGH,
     popularity: 85,
@@ -316,7 +316,7 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't74',
     title: '15-Minute Cities',
-    shortDescription: 'Urban planning concept of sustainable local amenities reinterpreted as "open-air prison". Combines climate skepticism, anti-lockdown resentments, and NWO fears. Led to 2023-2024 protests, vandalism of traffic infrastructure, and threats against urban planners.',
+    shortDescription: 'Claim that the concept of the 15-minute city serves to lock people into their neighborhoods and to monitor their movements. The concept from 2016 describes everyday destinations being within 15 minutes on foot or by bicycle; it contains no ban on leaving the neighborhood. In Oxford it was confused from 2022 with traffic filters, which restrict car journeys on six roads at certain hours; protests followed in 2023. Researchers consider other concerns worth examining, such as gentrification and displacement.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 91,

@@ -153,7 +153,7 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
   ],
   t30: [
     {
-      kind: 'scholarly',
+      kind: 'reference',
       claimRelation: 'documents_narrative',
       url: 'https://artsanddivinityfacultyjournal.wp.st-andrews.ac.uk/files/2023/02/21stCenturyBloodLibel_Rosie-Simon.pdf',
       titleEn: 'Blood Libel in the 21st Century: Tracing the Development of the Antisemitic Ritual Murder Accusation Through Visual Culture',
@@ -163,8 +163,8 @@ export const CATALOG_REFERENCES: Readonly<Record<string, readonly TheorySource[]
       authors: 'Rosie Simon',
       noteEn: 'Compares medieval images of alleged ritual murder with a present-day adrenochrome meme and describes both as one continuous narrative. Traces the adrenochrome motif from Pizzagate, which arose before the 2016 election, to QAnon and its return during the pandemic.',
       noteDe: 'Vergleicht mittelalterliche Bilder angeblicher Ritualmorde mit einem heutigen Adrenochrom-Meme und beschreibt beides als eine fortlaufende Erzählung. Zeichnet das Motiv von Pizzagate, das vor der Wahl 2016 entstand, über QAnon bis zur Wiederkehr in der Pandemie nach.',
-      limitationsEn: 'Essay in a university faculty journal; its account of QAnon and Pizzagate relies on press reports.',
-      limitationsDe: 'Aufsatz in einer Fakultätszeitschrift; die Angaben zu QAnon und Pizzagate stützen sich auf Presseberichte.',
+      limitationsEn: 'Essay in a university faculty journal; whether it was peer-reviewed is not stated. Its account of QAnon and Pizzagate relies on press reports.',
+      limitationsDe: 'Aufsatz in einer Fakultätszeitschrift; ob er begutachtet wurde, ist nicht angegeben. Die Angaben zu QAnon und Pizzagate stützen sich auf Presseberichte.',
       verificationStatus: 'VERIFIED',
       checkedOn: '2026-12-23',
     },

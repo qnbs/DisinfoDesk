@@ -297,8 +297,11 @@ function checkSkillLinks(root) {
       return null;
     }
   };
-  return readdirSync(join(root, '.agents/skills'))
-    .filter((name) => targetOf(name) !== `../../.agents/skills/${name}`)
+  /** @param {string} dir */
+  const namesIn = (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : []);
+  const skills = namesIn('.agents/skills');
+  const strays = namesIn('.claude/skills').filter((name) => !skills.includes(name));
+  return [...skills.filter((name) => targetOf(name) !== `../../.agents/skills/${name}`), ...strays]
     .map((name) => `.claude/skills/${name} must be a link to ../../.agents/skills/${name}`);
 }
 

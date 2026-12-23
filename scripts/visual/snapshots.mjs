@@ -210,6 +210,7 @@ async function film(browser, { name, language, viewport, appearance = 'dark', re
   const size = VIEWPORTS[viewport];
   const context = await browser.newContext({ locale, viewport: size, colorScheme: appearance, reducedMotion, recordVideo: { dir: `${OUT}/.raw`, size } });
   const page = await context.newPage();
+  watchConsole(page, name);
   try {
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
     await sleep(BOOT_MS);

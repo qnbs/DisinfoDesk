@@ -8,8 +8,13 @@
       "Bash(git push * -f*)",
       "Bash(git push * +*)",
       "Bash(git * push *--force*)",
+      "Bash(git * push -f*)",
+      "Bash(git * push * -f*)",
+      "Bash(git * push * +*)",
       "Bash(git * --no-verify*)",
-      "Bash(git commit -n*)"
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n)",
+      "Bash(git * commit -n*)"
     ],
     "ask": [
       "Bash(gh release create*)",

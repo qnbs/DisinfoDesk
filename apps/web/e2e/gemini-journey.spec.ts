@@ -85,7 +85,7 @@ test.describe('Gemini with a stored key', () => {
     test.slow();
     await answerAsGoogle(page);
     const sent: { setup?: { model: string }; realtimeInput?: { audio?: { mimeType: string; data: string } } }[] = [];
-    await page.routeWebSocket(/generativelanguage\.googleapis\.com/, (socket) => {
+    await page.routeWebSocket(/^wss:\/\/generativelanguage\.googleapis\.com\//, (socket) => {
       // Google sends JSON in binary frames.
       const send = (message: unknown) => socket.send(Buffer.from(JSON.stringify(message)));
       socket.onMessage((data) => {

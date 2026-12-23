@@ -136,7 +136,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't71',
     title: 'Pearl Harbor Vorwissen',
-    shortDescription: 'Behauptung, US-Präsident Roosevelt habe vom japanischen Angriff auf Pearl Harbor am 7. Dezember 1941 gewusst und ihn zugelassen, um in den Krieg einzutreten. Robert Stinnett berief sich auf entzifferte Funksprüche und ein Memo von 1940. Den diplomatischen Code Japans lasen die USA tatsächlich, vom Hauptcode der Marine nach Akten der Marine aber nur Bruchstücke. Die Angriffsflotte funkte nach übereinstimmenden Aussagen nicht. Warnzeichen gab es, etwa auf dem Radar; sie wurden falsch gedeutet.',
+    shortDescription: 'Behauptung, US-Präsident Roosevelt habe vom japanischen Angriff auf Pearl Harbor am 7. Dezember 1941 gewusst und ihn zugelassen, um in den Krieg einzutreten. Robert Stinnett berief sich auf entzifferte Funksprüche und ein Memo von 1940. Den diplomatischen Code Japans lasen die USA tatsächlich, vom Hauptcode der Marine nach Akten der Marine aber nur Bruchstücke. Die japanischen Kommandeure und Funker sagten einhellig aus, dass die Angriffsflotte nicht funkte; ein amerikanischer Funker widersprach später. Warnzeichen gab es, etwa auf dem Radar; sie wurden falsch gedeutet.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 78,
@@ -282,7 +282,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't71',
     title: 'Pearl Harbor Advance Knowledge',
-    shortDescription: 'Claim that US President Roosevelt knew of the Japanese attack on Pearl Harbor on December 7, 1941, and allowed it in order to enter the war. Robert Stinnett cited deciphered radio messages and a memo from 1940. The United States did read Japan’s diplomatic code, but according to Navy files only fragments of the main naval code. By unanimous accounts, the strike force did not transmit. There were warning signs, for example on radar; they were misinterpreted.',
+    shortDescription: 'Claim that US President Roosevelt knew of the Japanese attack on Pearl Harbor on December 7, 1941, and allowed it in order to enter the war. Robert Stinnett cited deciphered radio messages and a memo from 1940. The United States did read Japan’s diplomatic code, but according to Navy files only fragments of the main naval code. The Japanese commanders and radio operators said unanimously that the strike force did not transmit; one American radio operator later disagreed. There were warning signs, for example on radar; they were misinterpreted.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 78,

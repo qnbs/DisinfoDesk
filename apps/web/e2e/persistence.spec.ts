@@ -45,6 +45,37 @@ async function deleteEverything(page: Page): Promise<string[]> {
   return questions;
 }
 
+const factCheckFields = (page: Page) => ({
+  search: page.getByLabel(/^(Theorien im Archiv durchsuchen|Search theories in archive)$/),
+  notes: page.getByLabel(/^(Eigene Recherche-Notizen|Researcher Notes)/),
+  ownClaim: page.getByText(/^(Eigene Behauptung|Your own claim)$/),
+  claim: page.getByRole('textbox', { name: /Was möchtest du prüfen|What do you want to check/ }),
+});
+
+const storedTexts = (page: Page) => page.evaluate(() => Object.values(sessionStorage).join('|'));
+
+async function writeFactCheckTexts(page: Page, baseURL: string) {
+  const { search, notes, ownClaim, claim } = factCheckFields(page);
+  await page.goto(`${baseURL}#/factcheck`);
+  await search.fill('synthetic search');
+  await notes.fill('synthetic note');
+  await ownClaim.click();
+  await claim.fill('synthetic claim');
+  for (const text of ['synthetic search', 'synthetic note', 'synthetic claim']) {
+    await expect.poll(() => storedTexts(page)).toContain(text);
+  }
+}
+
+async function expectEmptyFactCheck(page: Page, baseURL: string) {
+  const { search, notes, ownClaim, claim } = factCheckFields(page);
+  await page.goto(`${baseURL}#/factcheck`);
+  await expect(search).toHaveValue('');
+  await expect(notes).toHaveValue('');
+  await ownClaim.click();
+  await expect(claim).toHaveValue('');
+  expect(await storedTexts(page)).not.toContain('synthetic');
+}
+
 /** Returns a change-detection marker (timestamp + payload length) for an app_state record. */
 async function readStoredMarker(page: Page, key: string): Promise<string | null> {
   return page.evaluate(
@@ -204,34 +235,24 @@ test.describe('persistence', () => {
     expect(questions).toHaveLength(1);
   });
 
-  test('deleting everything also removes the texts of the fact check in the open tab', async ({ page, baseURL }) => {
-    test.slow(); // two first starts of the app
-    const search = page.getByLabel(/^(Theorien im Archiv durchsuchen|Search theories in archive)$/);
-    const notes = page.getByLabel(/^(Eigene Recherche-Notizen|Researcher Notes)/);
-    const claim = page.getByRole('textbox', { name: /Was möchtest du prüfen|What do you want to check/ });
-    const ownClaim = page.getByText(/^(Eigene Behauptung|Your own claim)$/);
-    const storedTexts = () => page.evaluate(() => Object.values(sessionStorage).join('|'));
-
+  test('deleting everything also removes the texts of the fact check in every open tab', async ({ page, context, baseURL }) => {
+    test.slow(); // several starts of the app
     await page.goto(baseURL!);
     await dismissOnboarding(page);
-    await page.goto(`${baseURL}#/factcheck`);
-    await search.fill('synthetic search');
-    await notes.fill('synthetic note');
-    await ownClaim.click();
-    await claim.fill('synthetic claim');
-    for (const text of ['synthetic search', 'synthetic note', 'synthetic claim']) await expect.poll(storedTexts).toContain(text);
+    const other = await context.newPage();
+    for (const tab of [page, other]) await writeFactCheckTexts(tab, baseURL!);
 
     await page.goto(`${baseURL}#/settings`);
     await deleteEverything(page);
-    expect(await storedTexts()).not.toContain('synthetic');
+    // The other tab starts again by itself.
+    await expect(other.locator('[role="dialog"]').first()).toBeVisible({ timeout: 30_000 });
+    for (const tab of [page, other]) expect(await storedTexts(tab)).not.toContain('synthetic');
 
-    // The same tab, as the next person at this device finds it.
+    // The same tabs, as the next person at this device finds them.
+    const restarted = Date.now();
     await dismissOnboarding(page);
-    await page.goto(`${baseURL}#/factcheck`);
-    await expect(search).toHaveValue('');
-    await expect(notes).toHaveValue('');
-    await ownClaim.click();
-    await expect(claim).toHaveValue('');
-    expect(await storedTexts()).not.toContain('synthetic');
+    await waitForStored(page, 'persist:root_settings', restarted);
+    await other.reload();
+    for (const tab of [page, other]) await expectEmptyFactCheck(tab, baseURL!);
   });
 });

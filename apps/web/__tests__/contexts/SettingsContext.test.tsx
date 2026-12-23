@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsProvider, useSettings } from '@/contexts/SettingsContext';
-import { deleteAllData } from '@/services/localData';
+import { clearTabItems, deleteAllData } from '@/services/localData';
 import settingsReducer, { updateSetting } from '@/store/slices/settingsSlice';
 import { APPEARANCE_PREFERENCE_KEY } from '@/utils/appearance';
 
@@ -13,7 +13,7 @@ const persistor = vi.hoisted(() => ({ pause: vi.fn(), persist: vi.fn(), flush: v
 const safeStorage = vi.hoisted(() => ({ writeItem: vi.fn(), removeItem: vi.fn() }));
 const collectionSnapshots = vi.hoisted(() => ({ clear: vi.fn() }));
 vi.mock('@/store/store', () => ({ persistor }));
-vi.mock('@/services/localData', () => ({ deleteAllData: vi.fn() }));
+vi.mock('@/services/localData', () => ({ deleteAllData: vi.fn(), clearTabItems: vi.fn() }));
 vi.mock('@/hooks/useCollectionRestoration', () => ({ clearCollectionSnapshots: collectionSnapshots.clear }));
 const db = vi.hoisted(() => ({ onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn(), waitForRootSettingsWrite: vi.fn() }));
 vi.mock('@/services/dbService', () => ({ dbService: db }));
@@ -72,6 +72,7 @@ it('reloads without writing anything back when another tab has deleted everythin
   clearedElsewhere();
   expect(persistor.pause).toHaveBeenCalledOnce();
   expect(collectionSnapshots.clear).toHaveBeenCalledOnce();
+  expect(clearTabItems).toHaveBeenCalledOnce();
   expect(reload).toHaveBeenCalledOnce();
 });
 

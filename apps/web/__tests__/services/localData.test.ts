@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { clearAll, destroyKey, destroyKeys } = vi.hoisted(() => ({ clearAll: vi.fn(), destroyKey: vi.fn(), destroyKeys: vi.fn() }));
 vi.mock('../../services/dbService', () => ({ dbService: { clearAll, destroyKey } }));
 vi.mock('../../services/secureApiKeyService', () => ({ secureApiKeyService: { destroy: destroyKeys } }));
-import { deleteAllData, renameStoredItems } from '../../services/localData';
+import { clearTabItems, deleteAllData, renameStoredItems } from '../../services/localData';
 
 const own = new URL(import.meta.env.BASE_URL, window.location.href).href;
 const ownError = { message: 'x', url: `${own}?x=1#/archive` };
@@ -73,6 +73,15 @@ describe('renaming after an update', () => {
 });
 
 describe('deleting everything', () => {
+  it('clears only our items of this tab when another tab deleted everything', () => {
+    sessionStorage.setItem('disinfodesk:x', '1');
+    sessionStorage.setItem('other-project', 'keep');
+    localStorage.setItem('disinfodesk:x', '1');
+    clearTabItems();
+    expect(stored(sessionStorage)).toEqual({ 'other-project': 'keep' });
+    expect(stored(localStorage)).toEqual({ 'disinfodesk:x': '1' });
+  });
+
   it('deletes vault, keys, settings, costs and caches, and nothing of other projects', async () => {
     for (const storage of [localStorage, sessionStorage]) {
       storage.setItem('disinfodesk:x', '1');

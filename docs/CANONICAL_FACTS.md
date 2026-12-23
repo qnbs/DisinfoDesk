@@ -18,7 +18,7 @@ Single machine-checked reference for runtime architecture, toolchain, workflows,
 
 ## AI Providers
 
-- `AIProvider` union (`apps/web/types/state.ts`): `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome'` (5 providers).
+- `AIProvider` union (`apps/web/types/state.ts`): `'gemini' | 'xai' | 'anthropic' | 'openrouter' | 'ollama' | 'chrome'` (6 providers).
 - On-device Transformers.js / `local` provider was removed (owner decision D-2).
 
 ## AI Execution Policy

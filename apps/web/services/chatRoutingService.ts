@@ -5,7 +5,7 @@ import type { AIProvider, Language, Theory } from '../types';
 import { ExecutionUnavailableError, executionMode, executionSignal, planForTask } from './hybrid/executionAccess';
 import type { HybridExecutionMode } from './hybrid/types';
 import { streamChatWithSkeptic, resetChatSession } from './geminiService';
-import { callProvider, type ProviderChatMessage } from './aiProviderService';
+import { callProvider, streamOpenRouter, type ProviderChatMessage } from './aiProviderService';
 import { streamChromeBuiltInChat, resetChromeSession, type ChromeModelId } from './chromeBuiltInService';
 import { guardPromptInput } from './aiGuardService';
 import { validateChatResponse } from './aiValidationSchemas';
@@ -121,6 +121,12 @@ async function* streamSelectedProviderChat(params: {
     case 'chrome': {
       const chromeModel = isChromeModelId(config.model) ? config.model : 'chrome-gemini-nano';
       yield* streamChromeBuiltInChat(history, message, language, chromeModel, contextBrief, signal);
+      return;
+    }
+    case 'openrouter': {
+      const messages = historyToMessages(history, sanitized, language, contextBrief);
+      const stream = streamOpenRouter(messages, { model: config.model, maxTokens: 2048, task: 'debunkChat', signal });
+      for await (const text of stream) yield validateChatResponse(text);
       return;
     }
     case 'xai':

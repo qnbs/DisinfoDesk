@@ -142,6 +142,7 @@ Settings at runtime. Use the provider's own console to create a key.
 | Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Cloud text and chat, media analysis, image generation and live voice. Model capabilities vary. |
 | xAI Grok | [xAI Console](https://console.x.ai/) | Cloud text, chat, theory enhancement and satire generation. |
 | Anthropic Claude | [Anthropic Console](https://console.anthropic.com/) | Cloud text, chat, theory enhancement and satire generation. |
+| OpenRouter | [OpenRouter Keys](https://openrouter.ai/settings/keys) | Cloud text, chat, theory enhancement and satire generation. OpenRouter passes the input on to the host of the model. |
 | Ollama | Run [Ollama](https://ollama.com/) and configure its endpoint and a pulled model. | Text, chat, theory enhancement and satire generation through the configured endpoint. |
 | Chrome Built-in | Use a browser with the Chrome Prompt API and check model availability in Settings. | Browser-native text tasks when a compatible model is installed. A download starts only from the explicit Settings action. |
 
@@ -319,7 +320,7 @@ docs/               audits, release notes, guides; start at docs/INDEX.md
 
 Some decisions that shape the code:
 
-- **Providers behind one seam.** Gemini lives in `services/geminiService.ts`; xAI, Anthropic and Ollama in
+- **Providers behind one seam.** Gemini lives in `services/geminiService.ts`; xAI, Anthropic, OpenRouter and Ollama in
   `services/aiProviderService.ts`; orchestration in `services/aiOrchestrationService.ts`. Components never call a
   provider directly, and answers are parsed defensively and validated with Zod.
 - **Keys only through `services/secureApiKeyService.ts`.** No keys at build time, in `.env`, in source or in `localStorage`.

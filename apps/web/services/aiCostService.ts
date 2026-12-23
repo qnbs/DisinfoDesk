@@ -23,6 +23,7 @@ const RATE_LIMITS: Record<AIProvider, { maxCalls: number; windowMs: number }> = 
   gemini: { maxCalls: 60, windowMs: 3600000 },    // 60/hour
   xai: { maxCalls: 40, windowMs: 3600000 },        // 40/hour
   anthropic: { maxCalls: 40, windowMs: 3600000 },  // 40/hour
+  openrouter: { maxCalls: 60, windowMs: 3600000 }, // 60/hour
   ollama: { maxCalls: 200, windowMs: 3600000 },    // 200/hour (local, generous)
   chrome: { maxCalls: 120, windowMs: 3600000 },   // 120/hour (on-device, generous)
 };

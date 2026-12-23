@@ -48,7 +48,7 @@ DisinfoDesk is a **client-only PWA** (no backend, no server). The threat model c
 
 - **Network-level attacks** against the user's own ISP, browser, or operating system — those are not in our control.
 - **Self-exploits** — actions a user takes against their own browser DevTools (Redux DevTools dispatching, IndexedDB editing) are not vulnerabilities.
-- **API-provider issues** — bugs in Google Gemini, xAI Grok, Anthropic Claude, or Ollama. Report those upstream.
+- **API-provider issues** — bugs in Google Gemini, xAI Grok, Anthropic Claude, OpenRouter, or Ollama. Report those upstream.
 - **Theoretical attacks without a concrete reproduction** — please demonstrate impact.
 - **Vulnerabilities in unsupported versions** (1.x).
 - **Denial of service via large user input** — the app is single-user and client-only; the user can refresh.
@@ -61,7 +61,7 @@ For context, the following defenses are already shipped:
 - CSP injected at build time via `vite.config.ts` `cspPlugin`.
 - Container image: response headers including Permissions-Policy (camera, geolocation and payment disabled, microphone limited to voice chat). GitHub Pages cannot send custom headers.
 - DOMPurify-based sanitization in `services/aiGuardService.ts` for all AI-returned HTML.
-- API-key checks before saving: characters, length and provider (xAI=`xai-*`, Anthropic=`sk-ant-*`), then a connection test. Logs and vault exports redact keys.
+- API-key checks before saving: characters, length and provider (xAI=`xai-*`, Anthropic=`sk-ant-*`, OpenRouter=`sk-or-*`), then a connection test. Logs and vault exports redact keys.
 - Router-level Consent Guard enforcing age-gate and privacy-policy acceptance.
 - No third-party trackers, no analytics, no cookies.
 

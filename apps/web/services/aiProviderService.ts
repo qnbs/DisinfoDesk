@@ -3,7 +3,7 @@ import { parseOllamaEndpoint } from './hybrid/executionPlan';
 import type { HybridTaskId } from './hybrid/types';
 /**
  * AI Provider Abstraction Layer
- * Routes AI calls to the correct backend: Gemini SDK, xAI, Anthropic Claude, or local Ollama.
+ * Routes AI calls to the correct backend: Gemini SDK, xAI, Anthropic Claude, OpenRouter, or local Ollama.
  * Hardened with prompt injection guard, rate limiting, cost tracking, Zod validation, and DOMPurify.
  */
 import { AIProvider } from '../types';
@@ -12,6 +12,9 @@ import {
   anthropicBody, anthropicText, openAIBody, openAIText,
   type ProviderChatMessage, type ProviderConfig, providerCause,
 } from './providerMessages';
+import { openRouterBody, openRouterError, readAnswer, type OpenRouterPayload } from './openRouter/messages';
+import { sendWithinLimits } from './openRouter/limits';
+import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
@@ -39,7 +42,9 @@ function ollamaUrl(endpoint: string | undefined, path: string): string {
   return url.href;
 }
 const TIMEOUT_MS = 120_000;
-const KEY_OWNER = { xai: 'xAI', anthropic: 'Anthropic' } as const;
+const STREAM_TIMEOUT_MS = 300_000;
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1';
+const KEY_OWNER = { xai: 'xAI', anthropic: 'Anthropic', openrouter: 'OpenRouter' } as const;
 
 const anthropicHeaders = (apiKey: string) => ({
   'x-api-key': apiKey,
@@ -134,6 +139,58 @@ async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[],
   return validateProviderResponse(response) || response;
 }
 
+// --- OpenRouter ---
+
+/** The signal must stay in force until the answer has been read, so the caller ends it. */
+async function openRouterResponse(messages: ProviderChatMessage[], config: CallConfig, stream: boolean, signal: AbortSignal) {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${await requireKey('openrouter')}` };
+  const body = JSON.stringify(openRouterBody(messages, { ...config, stream }, resolveModel('openrouter', config.model)));
+  const response = await sendWithinLimits(
+    () => fetch(`${OPENROUTER_URL}/chat/completions`, { method: 'POST', redirect: 'error', headers, body, signal }),
+    signal,
+  );
+  if (response.ok) return response;
+  throw openRouterError(response.status, await response.text().catch(() => ''));
+}
+
+const inputOf = (messages: ProviderChatMessage[]) => messages.map(({ content }) => content).join('\n');
+
+async function callOpenRouter(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
+  const requested = resolveModel('openrouter', config.model);
+  const { signal, cleanup } = createRequestAbort(TIMEOUT_MS, config.signal);
+  try {
+    const response = await openRouterResponse(messages, config, false, signal);
+    const { text, model = requested } = readAnswer((await response.json()) as OpenRouterPayload);
+    signal.throwIfAborted();
+    trackCost({ provider: 'openrouter', model: requested, input: inputOf(messages), output: text, endpoint: 'callProvider' });
+    return { text: sanitizeAIOutput(text), provider: 'openrouter', model };
+  } finally {
+    cleanup();
+  }
+}
+
+/** The answer of OpenRouter as it arrives. Fails if it ends early; what has been shown until then is not complete. */
+export async function* streamOpenRouter(messages: ProviderChatMessage[], config: CallConfig = {}): AsyncGenerator<string> {
+  const permitted = requireProvider(config.task ?? 'debunkChat', { ...config, provider: 'openrouter' });
+  checkRateLimit('openrouter');
+  const guarded = messages.map(guardMessage);
+  const { signal, cleanup } = createRequestAbort(STREAM_TIMEOUT_MS, permitted);
+  let output = '';
+  try {
+    const { body } = await openRouterResponse(guarded, config, true, signal);
+    if (!body) throw new Error('PROVIDER_TRUNCATED');
+    for await (const text of readStream(body)) {
+      signal.throwIfAborted();
+      output += text;
+      yield text;
+    }
+  } finally {
+    cleanup();
+    // A cancelled answer can be billed as well.
+    if (output) trackCost({ provider: 'openrouter', model: resolveModel('openrouter', config.model), input: inputOf(guarded), output, endpoint: 'chat' });
+  }
+}
+
 // --- On-device providers ---
 
 const asPrompt = (messages: ProviderChatMessage[]) => messages.map(({ role, content }) => `${role}: ${content}`).join('\n');
@@ -162,6 +219,7 @@ export async function callProvider(
   const guarded = messages.map(guardMessage);
   switch (provider) {
     case 'chrome': return callChrome(guarded, config);
+    case 'openrouter': return callOpenRouter(guarded, config);
     default: return callHttp(provider, guarded, config);
   }
 }
@@ -180,23 +238,26 @@ interface Credentials {
   ollamaEndpoint?: string;
 }
 
-function modelListOf(provider: HttpProvider, { apiKey = '', ollamaEndpoint }: Credentials): Target {
+function testTargetOf(provider: HttpProvider | 'openrouter', { apiKey = '', ollamaEndpoint }: Credentials): Target {
   switch (provider) {
     case 'ollama': return { url: ollamaUrl(ollamaEndpoint, '/api/tags'), headers: {} };
     case 'xai': return { url: 'https://api.x.ai/v1/models', headers: { Authorization: `Bearer ${apiKey}` } };
     case 'anthropic': return { url: 'https://api.anthropic.com/v1/models?limit=1000', headers: anthropicHeaders(apiKey) };
+    // The list of models is public and says nothing about a key.
+    case 'openrouter': return { url: `${OPENROUTER_URL}/key`, headers: { Authorization: `Bearer ${apiKey}` } };
   }
 }
 
-/** Listing the models proves that a key works, without naming a model and without costs. */
-async function testHttpProvider(provider: HttpProvider, credentials: Credentials): Promise<ConnectionResult> {
+/** A request that proves that a key works, without naming a model and without costs. */
+async function testHttpProvider(provider: HttpProvider | 'openrouter', credentials: Credentials): Promise<ConnectionResult> {
   if (!configurationNetworkAllowed(provider, credentials.ollamaEndpoint)) return { ok: false, error: 'AI_POLICY_UNAVAILABLE' };
   if (provider !== 'ollama' && !credentials.apiKey) return { ok: false, error: 'NO_KEY' };
-  const { url, headers } = modelListOf(provider, credentials);
+  const { url, headers } = testTargetOf(provider, credentials);
   const signal = executionSignal(AbortSignal.timeout(10000));
   const resp = await fetch(url, { method: 'GET', headers, redirect: 'error', signal });
   if (resp.ok) {
-    const models = availableModels(provider, await resp.json());
+    const answer = await resp.json();
+    const models = provider === 'openrouter' ? undefined : availableModels(provider, answer);
     signal.throwIfAborted();
     return { ok: true, models };
   }
@@ -223,6 +284,7 @@ const storedKey = {
   gemini: () => secureApiKeyService.getApiKey(),
   xai: () => secureApiKeyService.getProviderKey('xai'),
   anthropic: () => secureApiKeyService.getProviderKey('anthropic'),
+  openrouter: () => secureApiKeyService.getProviderKey('openrouter'),
 };
 
 async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Credentials): Promise<AvailableModel[] | null> {

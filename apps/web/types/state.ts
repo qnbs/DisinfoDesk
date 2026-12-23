@@ -10,7 +10,7 @@ import type { HybridExecutionMode } from '../services/hybrid/types';
 export const FONT_SIZES = ['small', 'medium', 'large'] as const;
 export type FontSize = (typeof FONT_SIZES)[number];
 export type AppearancePreference = 'dark' | 'light' | 'system';
-export type AIProvider = 'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome';
+export type AIProvider = 'gemini' | 'xai' | 'anthropic' | 'openrouter' | 'ollama' | 'chrome';
 
 /** Every setting must have an effect (`__tests__/config/settingsContract.test.ts`). */
 export interface AppSettings {

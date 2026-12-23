@@ -13,9 +13,9 @@
 ## Critical Boundaries (Non-Negotiable)
 
 - **No `@google/genai` outside** `apps/web/services/geminiService.ts`
-- **Multi-provider AI:** `AIProvider` = `'gemini' | 'xai' | 'anthropic' | 'ollama' | 'chrome'` (`apps/web/types/state.ts`)
+- **Multi-provider AI:** `AIProvider` = `'gemini' | 'xai' | 'anthropic' | 'openrouter' | 'ollama' | 'chrome'` (`apps/web/types/state.ts`)
   - Gemini → `geminiService.ts`
-  - xAI / Anthropic / Ollama → `aiProviderService.ts`
+  - xAI / Anthropic / OpenRouter / Ollama → `aiProviderService.ts`
   - Chrome Built-in AI → `chromeBuiltInService.ts`
   - Orchestration (analyze/satire/enhance routing) → `aiOrchestrationService.ts`
   - Chat streaming → `chatRoutingService.ts`
@@ -73,7 +73,7 @@ For PR qualification, follow [`CONTRIBUTING.md` §11](../CONTRIBUTING.md#11-pull
 | Path | Role |
 | --- | --- |
 | `services/geminiService.ts` | Gemini SDK only |
-| `services/aiProviderService.ts` | xAI / Anthropic / Ollama |
+| `services/aiProviderService.ts` | xAI / Anthropic / OpenRouter / Ollama |
 | `services/aiOrchestrationService.ts` | Provider-routed theory/satire/enhance |
 | `services/chatRoutingService.ts` | Dr. Veritas streaming |
 | `services/db/` | IndexedDB, compression, encryption |

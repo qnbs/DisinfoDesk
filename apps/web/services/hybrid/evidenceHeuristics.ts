@@ -1,5 +1,5 @@
 import type { EvidenceTier, Language, SourceItem, Theory, TheoryDetail, TheorySource } from '../../types';
-import { CATALOG_REFERENCES } from '../../data/references';
+import { sourcesOf } from '../../data/references';
 import { translate } from '../../i18n/translate';
 import { pickLocalized } from '../../utils/localizedContent';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
@@ -168,7 +168,7 @@ export function assessTheoryOffline(input: OfflineAssessmentInput): OfflineClaim
     .join('. ');
 
   const signals = extractStructuralSignals({ text: combinedText });
-  const directSources = directReferences(theory).map((ref) => theorySourceToItem({ ref, language }));
+  const directSources = sourcesOf(theory).map((ref) => theorySourceToItem({ ref, language }));
   const relatedHits = collectRelatedCuratedHits(input);
 
   const hasCuratedEvidence = directSources.length > 0;
@@ -207,11 +207,9 @@ function assertAssessmentMatchesTheory(theory: Theory, assessment: OfflineClaimA
   }
 }
 
-const directReferences = (theory: Theory): readonly TheorySource[] => theory.references ?? CATALOG_REFERENCES[theory.id] ?? [];
-
 /** Names the sources that the archive has classified this way. Rules do not judge themselves whether a source supports a claim. */
 function classifiedSources(theory: Theory, relation: 'supports' | 'refutes', language: Language): string | null {
-  const titles = directReferences(theory)
+  const titles = sourcesOf(theory)
     .filter(({ claimRelation }) => claimRelation === relation)
     .map(({ titleDe, titleEn }) => pickLocalized(language, titleDe, titleEn));
   return titles.length > 0 ? `${translate(`services.hybrid.classified.${relation}`, {}, language)} ${titles.join('; ')}` : null;

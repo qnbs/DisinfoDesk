@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, History, Radar, Terminal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { SOURCED_ENTRY_IDS } from '@/data/sourcedEntries';
 import { dbService } from '@/services/dbService';
 import { useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
@@ -68,7 +69,7 @@ const Content: React.FC<{ theories: readonly Theory[] }> = ({ theories }) => {
   const { t } = useTranslation();
   const facts = [
     ['entries', theories.length],
-    ['references', theories.filter(({ references }) => references && references.length > 0).length],
+    ['references', theories.filter(({ id, references }) => references ? references.length > 0 : SOURCED_ENTRY_IDS.has(id)).length],
     ['reviewed', t('dashboard.content.none')],
   ] as const;
 

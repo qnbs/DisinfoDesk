@@ -11,6 +11,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- **Sources for four more entries:** the Electric Universe, ancient astronauts, the Black Knight satellite and Loch Ness
+  now cite sources that were read, and chemtrails have a second one. Their descriptions say only what these sources
+  support ([#562]).
+
 ### Changed
 
 - The app asks Google with every text and image request not to store it in the logs of your project. For paid projects
@@ -658,3 +664,4 @@ commits is open ([#293]).
 [#557]: https://github.com/qnbs/DisinfoDesk/pull/557
 [#559]: https://github.com/qnbs/DisinfoDesk/pull/559
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560
+[#562]: https://github.com/qnbs/DisinfoDesk/pull/562

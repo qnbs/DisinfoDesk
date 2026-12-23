@@ -27,7 +27,7 @@ describe('evaluateTheoryEvidence (#144, #145, #153)', () => {
   });
 
   it('flags single-source limitations even when the source is primary or scholarly', () => {
-    const profile = evaluateTheoryEvidence(CATALOG_REFERENCES.t2);
+    const profile = evaluateTheoryEvidence(CATALOG_REFERENCES.t2.slice(0, 1));
     expect(profile.posture).toBe('SINGLE_SOURCE');
     expect(profile.directness).toBe('PEER_REVIEWED');
     expect(profile.independence).toBe('SINGLE_ORIGIN_LIMIT');

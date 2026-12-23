@@ -17,12 +17,12 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't2',
     title: 'Chemtrails',
-    shortDescription: 'Behauptung, Kondensstreifen seien ein Geo-Engineering-Programm zur Bevölkerungsreduktion oder Gedankenkontrolle. Atmosphärenphysik: Kondensstreifen sind Wasserdampf-Kondensation aus Triebwerksabgasen bei niedrigem Druck und Temperatur (NASA Earth Observatory; AMS-Stellungnahme 2018). Hält sich seit 1996 in Online-Communities, gestützt auf wechselnde Trail-Persistenz bei unterschiedlichen Luftfeuchten. Assoziiert mit Anti-Flugzeug-Aktivismus.',
+    shortDescription: 'Behauptung, die Streifen hinter Flugzeugen seien versprühte Chemikalien, etwa um das Wetter, die Bevölkerung oder das Denken zu steuern. Kondensstreifen entstehen, wenn Wasserdampf aus den Triebwerken in kalter Luft zu Eis gefriert. In trockener Luft verschwinden sie schnell, in feuchter können sie sich ausbreiten und lange bleiben. In einer Befragung von 77 Fachleuten für Atmosphäre und Geochemie sagten 76, sie hätten keine Belege für ein geheimes Sprühprogramm gefunden. Flugzeuge versprühen durchaus Stoffe, etwa beim Löschen und in der Landwirtschaft, aber offen und aus geringer Höhe.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 77,
     originYear: '1996',
-    tags: ['Geo-Engineering', 'Regierung', 'Gift', 'Aluminium', 'Barium', 'Contrails', 'Wetterkontrolle', 'Operation Cloverleaf'],
+    tags: ['Geo-Engineering', 'Regierung', 'Gift', 'Aluminium', 'Barium', 'Contrails', 'Wetterkontrolle'],
     relatedIds: ['t5', 't6', 't14', 't21', 't29', 't64']
   },
   {
@@ -50,23 +50,23 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't12',
     title: 'Elektrisches Universum',
-    shortDescription: 'Velikovsky-inspirierte Kosmologie: Elektromagnetismus statt Gravitation als dominierende kosmische Kraft, erklärt Mythen als Plasma-Ereignisse. Widerspricht fundamentaler Physik (keine Peer-Review-Akzeptanz seit den 1970er-Jahren). Faszination durch alternative Erklärungen für Sonnenprozesse. Nischenpublikum, wissenschaftlich irrelevant.',
+    shortDescription: 'Behauptung, Elektrizität präge das Weltall und die Schwerkraft spiele kaum eine Rolle: Sterne seien elektrische Entladungen, und Zeichen in alter Kunst zeigten solche Vorgänge am Himmel. Vertreten wird sie von einer losen Gemeinschaft um das Thunderbolts Project. 2015 fragte der Autor Michael Shermer auf ihrer Tagung, ob sich damit Flugbahnen von Raumsonden genauer berechnen lassen als mit der Gravitationstheorie. Die Antwort war Nein. Der Physiker und Nobelpreisträger Hannes Alfvén, auf den sich Anhänger berufen, hat die zentralen Ideen nie vertreten.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 38,
     originYear: '1970er',
-    tags: ['Physik', 'Velikovsky', 'Plasma', 'Kosmologie', 'Immanuel Velikovsky', 'Thunderbolts Project', 'Z-Pinch'],
+    tags: ['Physik', 'Plasma', 'Kosmologie', 'Thunderbolts Project'],
     relatedIds: ['t11', 't50', 't56']
   },
   {
     id: 't19',
     title: 'Prä-Astronautik (Ancient Aliens)',
-    shortDescription: 'Erich von Dänikens These (1968): Nicht-europäische Megalithen (Pyramiden, Nazca, Moai) seien von außerirdischen Besuchern errichtet worden, weil indigene Bevölkerungen sie nicht hätten bauen können. Steht im Widerspruch zu archäologischen Arbeitsbefunden — Werkzeugmarken, Steinbruch-Logistik, Bauphasen-Datierung (Lehner 1997 zur Cheops-Pyramide; Aveni zur Nazca-Geoglyphen-Forschung). Netflix-Serie etablierte das Aliens-Guy-Meme als Pop-Kultur-Ikon.',
+    shortDescription: 'Behauptung, Außerirdische hätten beim Bau alter Monumente wie der Pyramiden geholfen. Bekannt machte sie Erich von Däniken 1968 mit einem Bestseller; später griff sie die Fernsehserie „Ancient Aliens“ auf. In Gizeh sind Steinbrüche, Bäckereien, Unterkünfte und Inschriften von Arbeitstrupps gefunden worden. Sie zeigen, wie Menschen die Pyramiden bauten. Kritisiert wird auch die Haltung dahinter: Sie traut außereuropäischen Gesellschaften ihre eigenen Leistungen nicht zu.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 88,
     originYear: '1968 (Däniken)',
-    tags: ['Aliens', 'Pyramiden', 'Erich von Däniken', 'Geschichte', 'Nazca', 'Moai', 'Baalbek', 'Göbekli Tepe', 'Giorgio Tsoukalos'],
+    tags: ['Aliens', 'Pyramiden', 'Erich von Däniken', 'Geschichte', 'Nazca', 'Moai', 'Göbekli Tepe'],
     relatedIds: ['t3', 't11', 't17', 't51', 't39', 't50', 't66']
   },
   {
@@ -117,12 +117,12 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
   {
     id: 't66',
     title: 'Black Knight Satellit',
-    shortDescription: 'NASA-Foto einer im Orbit verlorenen Hitzeschild-Decke (STS-88-Mission, 1998), umgedeutet als außerirdischer Überwachungssatellit mit Alter von 13.000 Jahren. Verbindet Tesla-Radiowellen-Beobachtungen (1899) und unidentifizierte Orbit-Objekte aus den 1950er Jahren. NASA dokumentierte das Objekt als verlorene Wärmedämmung (Mission-Debrief STS-88). Verlauf: visuelle Fehldeutung mit mythologischer Rückprojektion.',
+    shortDescription: 'Behauptung, ein außerirdischer Satellit umkreise seit rund 13.000 Jahren die Erde. Das bekannteste Bild stammt von der Shuttle-Mission STS-88 im Jahr 1998 und zeigt eine Wärmeschutzdecke, die sich bei einem Außeneinsatz löste und davontrieb. Die Astronauten sprachen im Funk darüber. Die Legende verbindet das Bild nachträglich mit anderen Ereignissen: mit Signalen, die Nikola Tesla empfing, mit Meldungen über unbekannte Objekte in den 1950er Jahren und mit einer Idee von Duncan Lunan aus dem Jahr 1973. Er zog sie nach wenigen Jahren zurück.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.LOW,
     popularity: 59,
     originYear: '1950er',
-    tags: ['Aliens', 'Weltraum', 'Tesla', 'NASA', 'STS-88', 'Polar Orbit', 'Thermal Blanket', 'Nikola Tesla'],
+    tags: ['Aliens', 'Weltraum', 'Tesla', 'NASA', 'STS-88', 'Thermal Blanket', 'Nikola Tesla'],
     relatedIds: ['t17', 't19', 't13', 't51']
   },
   {
@@ -165,12 +165,12 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't2',
     title: 'Chemtrails',
-    shortDescription: 'Claim that contrails are a geoengineering program for population reduction or mind control. Atmospheric physics: contrails are water-vapour condensation from engine exhaust at low pressure and temperature (NASA Earth Observatory; AMS statement 2018). Held since 1996 in online communities, sustained by varying trail persistence at different humidities. Associated with anti-aircraft activism.',
+    shortDescription: 'Claim that the trails behind aircraft are sprayed chemicals, for example to control the weather, the population or thought. Contrails form when water vapor from the engines freezes to ice in cold air. In dry air they vanish quickly; in humid air they can spread and last for a long time. In a survey of 77 experts on the atmosphere and geochemistry, 76 said they had found no evidence of a secret spraying program. Aircraft do spray substances, for example in firefighting and farming, but openly and from low altitude.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 77,
     originYear: '1996',
-    tags: ['Geo-Engineering', 'Government', 'Poison', 'Aluminum', 'Barium', 'Contrails', 'Weather Control', 'Operation Cloverleaf'],
+    tags: ['Geo-Engineering', 'Government', 'Poison', 'Aluminum', 'Barium', 'Contrails', 'Weather Control'],
     relatedIds: ['t5', 't6', 't14', 't21', 't29', 't64']
   },
   {
@@ -198,23 +198,23 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't12',
     title: 'Electric Universe',
-    shortDescription: 'Velikovsky-inspired cosmology: electromagnetism instead of gravity as dominant cosmic force, explains myths as plasma events. Contradicts fundamental physics (no peer-review acceptance since the 1970s). Fascination through alternative solar process explanations. Niche audience, scientifically irrelevant.',
+    shortDescription: 'Claim that electricity shapes the universe and gravity hardly matters: stars are said to be electrical discharges, and symbols in ancient art to show such events in the sky. It is held by a loose community around the Thunderbolts Project. In 2015, the author Michael Shermer asked at their conference whether it allows spacecraft flight paths to be calculated more accurately than with gravitational theory. The answer was no. The physicist and Nobel laureate Hannes Alfvén, whom proponents cite, never proposed the central ideas.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 38,
     originYear: '1970s',
-    tags: ['Physics', 'Velikovsky', 'Plasma', 'Cosmology', 'Immanuel Velikovsky', 'Thunderbolts Project', 'Z-Pinch'],
+    tags: ['Physics', 'Plasma', 'Cosmology', 'Thunderbolts Project'],
     relatedIds: ['t11', 't50', 't56']
   },
   {
     id: 't19',
     title: 'Ancient Astronauts',
-    shortDescription: 'Erich von Däniken\'s thesis (1968): non-European megaliths (pyramids, Nazca, Moai) were built by extraterrestrial visitors because indigenous populations could not have built them. Contradicts archaeological labour evidence — tool marks, quarry logistics, multi-phase construction dating (Lehner 1997 on the Great Pyramid; Aveni on Nazca geoglyph research). Netflix series cemented the Aliens-Guy meme as pop-culture iconography.',
+    shortDescription: 'Claim that extraterrestrials helped to build ancient monuments such as the pyramids. Erich von Däniken made it known in 1968 with a bestseller; later the television series “Ancient Aliens” took it up. At Giza, quarries, bakeries, barracks and graffiti of work crews have been found. They show how people built the pyramids. The attitude behind the claim is criticized as well: it does not credit non-European societies with their own achievements.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 88,
     originYear: '1968 (Däniken)',
-    tags: ['Aliens', 'Pyramids', 'Erich von Däniken', ' History', 'Nazca', 'Moai', 'Baalbek', 'Göbekli Tepe', 'Giorgio Tsoukalos'],
+    tags: ['Aliens', 'Pyramids', 'Erich von Däniken', ' History', 'Nazca', 'Moai', 'Göbekli Tepe'],
     relatedIds: ['t3', 't11', 't17', 't51', 't39', 't50', 't66']
   },
   {
@@ -265,12 +265,12 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
   {
     id: 't66',
     title: 'Black Knight Satellite',
-    shortDescription: 'NASA photo of a thermal blanket lost in orbit during STS-88 (1998), reinterpreted as an alien surveillance satellite said to be 13,000 years old. Combines Tesla radio-wave observations (1899) and unidentified orbital objects from the 1950s. NASA documented the object as lost thermal insulation (STS-88 mission debrief). Pattern: visual misidentification with mythological back-projection.',
+    shortDescription: 'Claim that an alien satellite has been orbiting Earth for about 13,000 years. The best-known picture comes from shuttle mission STS-88 in 1998 and shows a thermal cover that came loose during a spacewalk and drifted away. The astronauts talked about it over the radio. The legend connects the picture in hindsight with other events: signals that Nikola Tesla received, reports of unknown objects in the 1950s, and an idea by Duncan Lunan from 1973. He withdrew it within a few years.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 59,
     originYear: '1950s',
-    tags: ['Aliens', 'Space', 'Tesla', 'NASA', 'STS-88', 'Polar Orbit', 'Thermal Blanket', 'Nikola Tesla'],
+    tags: ['Aliens', 'Space', 'Tesla', 'NASA', 'STS-88', 'Thermal Blanket', 'Nikola Tesla'],
     relatedIds: ['t17', 't19', 't13', 't51']
   },
   {

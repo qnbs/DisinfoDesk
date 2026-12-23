@@ -1,5 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { dismissOnboarding } from './onboarding';
+
+/** Stops the clock of the page. Its own time counts: it runs ahead of the test after `runFor`. */
+async function pauseClock(page: Page) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 10_000);
+}
 
 test('Archive restores its loaded records and scroll anchor after returning from a detail', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -53,7 +58,7 @@ test('Archive restores a pending search and loaded range after a detail return',
   await page.goto('/#/archive');
   await dismissOnboarding(page);
   await page.clock.runFor(301);
-  await page.clock.pauseAt(Date.now() + 1_000);
+  await pauseClock(page);
 
   const search = page.locator('#theory-search-input');
   const records = page.locator('#main-content a[href*="/archive/"]');
@@ -104,10 +109,13 @@ test('Archive list rows support keyboard navigation and related-detail return', 
   const relatedLink = page.locator('#main-content section[aria-labelledby="related"] a').first();
   await expect(relatedLink).toBeVisible();
   const previousDetail = new URL(page.url()).hash;
-  await relatedLink.click({ force: true, timeout: 5000 });
+  const relatedTitle = (await relatedLink.innerText()).trim();
+  await relatedLink.click();
   await expect(page).toHaveURL(/#\/archive\/[^/?]+$/);
   expect(new URL(page.url()).hash).not.toBe(previousDetail);
-  await page.getByRole('button', { name: /back|zurück/i }).click({ force: true, timeout: 5000 });
+  // The URL changes before the related detail replaces the first one, and both have a Back button.
+  await expect(page.locator('#main-content').getByRole('heading', { level: 1, name: relatedTitle })).toBeVisible();
+  await page.getByRole('button', { name: /back|zurück/i }).click();
   await expect(page).toHaveURL(/#\/archive$/);
   await expect(keyboardRow).toBeFocused();
 });
@@ -148,7 +156,7 @@ test('Authors resets the loaded range when a dossier opens during search debounc
   await page.goto('/#/authors');
   await dismissOnboarding(page);
   await page.clock.runFor(301);
-  await page.clock.pauseAt(Date.now() + 1_000);
+  await pauseClock(page);
   await page.getByRole('button', { name: /list view|ansichtsmodus: liste|listenansicht/i }).click();
 
   const search = page.locator('#main-content input[type="text"]').first();

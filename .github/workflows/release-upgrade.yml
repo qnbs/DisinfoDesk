@@ -18,10 +18,18 @@ concurrency:
 
 jobs:
   browser-upgrade:
-    name: Browser profile (v2.1.0-rc.2 to candidate)
+    name: Browser profile (v${{ matrix.version }} to candidate)
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: 2.1.0-rc.2
+            sha256: c0514a5be87cd0c598f8a3cad03cecc19e7e3892cee8375bc618d1c0136b4198
+          - version: 2.1.0
+            sha256: 7db9d7b47152026633839970a51b4c493c0d72da2d70ae872bf3c2e6f8be69fe
     steps:
       - name: Checkout candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,21 +50,25 @@ jobs:
       - name: Build candidate
         run: pnpm run build
 
-      - name: Download and verify the RC2 web-root release
+      - name: Download and verify the released web root
         env:
-          RUNNER_TEMP: ${{ runner.temp }}
+          VERSION: ${{ matrix.version }}
+          SHA256: ${{ matrix.sha256 }}
         run: |
-          archive="$RUNNER_TEMP/DisinfoDesk_2.1.0-rc.2_web-root.tar.gz"
-          root="$RUNNER_TEMP/disinfodesk-rc2-web"
+          asset="DisinfoDesk_${VERSION}_web-root.tar.gz"
+          archive="$RUNNER_TEMP/$asset"
+          root="$RUNNER_TEMP/disinfodesk-released-web"
           curl --fail --location --retry 3 \
-            https://github.com/qnbs/DisinfoDesk/releases/download/v2.1.0-rc.2/DisinfoDesk_2.1.0-rc.2_web-root.tar.gz \
+            "https://github.com/qnbs/DisinfoDesk/releases/download/v${VERSION}/${asset}" \
             --output "$archive"
-          printf '%s  %s\n' \
-            c0514a5be87cd0c598f8a3cad03cecc19e7e3892cee8375bc618d1c0136b4198 "$archive" | sha256sum --check
+          printf '%s  %s\n' "$SHA256" "$archive" | sha256sum --check
           mkdir -p "$root"
           tar -xzf "$archive" -C "$root"
           test -s "$root/index.html"
-          echo "UPGRADE_FROM_WEB_ROOT=$root" >> "$GITHUB_ENV"
+          {
+            echo "UPGRADE_FROM_WEB_ROOT=$root"
+            echo "UPGRADE_FROM_VERSION=$VERSION"
+          } >> "$GITHUB_ENV"
 
-      - name: Upgrade the RC2 browser profile in place
+      - name: Upgrade the released browser profile in place
         run: pnpm exec playwright test --config apps/web/playwright-release-upgrade.config.ts

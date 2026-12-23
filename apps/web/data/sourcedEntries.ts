@@ -3,8 +3,9 @@
  * analysis that shows them, so that new sources do not slow down the start. A test keeps both files in step.
  */
 export const SOURCED_ENTRY_IDS: ReadonlySet<string> = new Set([
-  't1', 't2', 't4', 't5', 't6', 't7', 't8', 't9', 't11', 't13',
-  't16', 't17', 't18', 't20', 't21', 't24', 't26', 't29', 't30', 't37',
-  't39', 't41', 't42', 't44', 't48', 't49', 't51', 't52', 't53', 't55',
-  't60', 't64', 't67', 't68', 't69', 't70', 't71', 't74', 't76', 't77',
+  't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10',
+  't11', 't13', 't15', 't16', 't17', 't18', 't20', 't21', 't22', 't24',
+  't26', 't28', 't29', 't30', 't37', 't39', 't41', 't42', 't44', 't48',
+  't49', 't51', 't52', 't53', 't55', 't57', 't60', 't62', 't64', 't67',
+  't68', 't69', 't70', 't71', 't74', 't76', 't77', 't78',
 ]);

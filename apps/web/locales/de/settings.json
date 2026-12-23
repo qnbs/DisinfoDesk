@@ -215,5 +215,13 @@
     "loopback": "Loopback-Adresse. Der Dienst kann Inferenz trotzdem weiterleiten.",
     "lan-or-remote": "LAN / Entfernter Host (nicht lokal — im Modus „Nur Lokal“ blockiert)",
     "invalid": "Ungültige Endpunkt-URL — bitte eine http://- oder https://-Adresse eingeben"
+  },
+  "storage": {
+    "title": "Gespeicherte Daten behalten",
+    "persistent": "Der Browser behält deine Daten, bis du sie löschst.",
+    "temporary": "Wenn der Speicher des Geräts knapp wird, darf der Browser deine Analysen, Notizen und Einstellungen ohne Rückfrage löschen.",
+    "refused": "Der Browser hat nicht zugestimmt. Manche Browser tun das erst, wenn du eine Seite oft nutzt oder als App hinzufügst. Ein Export bewahrt eine Kopie.",
+    "unsupported": "Dieser Browser kann nicht zusichern, deine Daten zu behalten. Ein Export bewahrt eine Kopie.",
+    "ask": "Daten dauerhaft behalten"
   }
 }

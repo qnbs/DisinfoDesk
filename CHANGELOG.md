@@ -11,6 +11,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
+  data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
+
 ### Removed
 
 - **Seven entries that are jokes or celebrity legends:** flat Earth, the Bielefeld conspiracy, Birds Aren't Real, Paul is
@@ -689,3 +694,4 @@ commits is open ([#293]).
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
 [#563]: https://github.com/qnbs/DisinfoDesk/pull/563
 [#567]: https://github.com/qnbs/DisinfoDesk/pull/567
+[#575]: https://github.com/qnbs/DisinfoDesk/pull/575

@@ -78,7 +78,6 @@ const useTheoryEditorLogic = () => {
         shortDescription: '',
         category: getDefaultCategory(language),
         dangerLevel: getDefaultDangerLevel(language),
-        popularity: 50,
         originYear: new Date().getFullYear().toString(),
         tags: [],
         imageUrl: '',
@@ -563,28 +562,6 @@ const MetadataPanel: React.FC = () => {
                     >
                         {dangerLevels.map(l => <option key={l} value={l}>{l}</option>)}
                     </select>
-                </div>
-            </div>
-
-            {/* Virality Slider */}
-            <div className="space-y-2 pt-2 border-t border-slate-800">
-                <div className="flex justify-between items-end">
-                    <label htmlFor="theory-editor-virality" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.virality')}</label>
-                    <span className="text-xs font-mono text-accent-cyan font-bold bg-accent-cyan/10 px-2 py-0.5 rounded">{formState.popularity}%</span>
-                </div>
-                <div className="relative h-2 w-full bg-slate-900 rounded-full border border-slate-700">
-                    <div 
-                        className="absolute top-0 left-0 h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"
-                        style={{ width: `${formState.popularity}%` }}
-                    ></div>
-                    <input 
-                        id="theory-editor-virality"
-                        type="range" 
-                        min="0" max="100" 
-                        value={formState.popularity}
-                        onChange={(e) => handleChange('popularity', parseInt(e.target.value))}
-                        className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer"
-                    />
                 </div>
             </div>
 

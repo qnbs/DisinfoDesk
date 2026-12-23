@@ -10,8 +10,7 @@
     "threat": "Threat Level",
     "origin": "Year of Origin",
     "tags": "Meta Tags",
-    "cover": "Cover Visualization",
-    "virality": "Virality Index"
+    "cover": "Cover Visualization"
   },
   "placeholders": {
     "title": "e.g. The Moon is made of cheese",

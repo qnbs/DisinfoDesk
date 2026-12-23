@@ -13,6 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Removed
 
+- **The "virality" percentage of the archive**, its average and its sort order. Nobody had measured it. The archive now says
+  whether an entry has sources that were read, counts these entries and sorts by title. Entries of your own keep the
+  stored number, but the editor no longer asks for it ([#574]).
 - **Seven entries that are jokes or celebrity legends:** flat Earth, the Bielefeld conspiracy, Birds Aren't Real, Paul is
   dead, Avril Lavigne, Walt Disney and Polybius. The archive now holds 69 entries, 50 of them with sources. Stored
   analyses, notes and favorites are kept. Old links explain that the entry is gone and show your stored analysis. The
@@ -689,3 +692,4 @@ commits is open ([#293]).
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
 [#563]: https://github.com/qnbs/DisinfoDesk/pull/563
 [#567]: https://github.com/qnbs/DisinfoDesk/pull/567
+[#574]: https://github.com/qnbs/DisinfoDesk/pull/574

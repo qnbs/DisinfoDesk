@@ -287,7 +287,8 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     await open(language);
     const meaningfulContent = document.body.cloneNode(true) as HTMLElement;
     meaningfulContent.querySelectorAll('[aria-hidden="true"]').forEach((element) => element.remove());
-    expect(meaningfulContent.textContent).not.toMatch(new RegExp(`\\b${theory.popularity} ?(/ ?100|%)`));
+    // The description may quote a number with a source, such as the share of people who believe a claim.
+    expect(meaningfulContent.textContent?.replaceAll(theoryOf(language).shortDescription, '')).not.toMatch(/\b\d+ ?(\/ ?100|%)/);
     expect(JSON.stringify(texts)).not.toMatch(/Suchanfragen|search queries|trends|Gemini 2\.5|matrix|Akte|case ?file|geheim/i);
     expect(document.querySelector('canvas')).toBeNull();
   });

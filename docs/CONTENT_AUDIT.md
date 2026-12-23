@@ -17,7 +17,7 @@
 ## Generated inventory tables
 
 <!-- AUTO-GENERATED:START -->
-_Generated: 2026-12-23T22:05:16.451Z by `node scripts/audit-content.mjs`. The script overwrites this section; do not edit it by hand._
+_Generated: 2026-12-23T23:25:42.699Z by `node scripts/audit-content.mjs`. The script overwrites this section; do not edit it by hand._
 
 ### Inventory
 
@@ -35,16 +35,16 @@ _Generated: 2026-12-23T22:05:16.451Z by `node scripts/audit-content.mjs`. The sc
 
 | Category | File | Count | Mean quality score |
 | --- | --- | --- | --- |
-| Historical conspiracies | `historical.ts` | 13 | 9 |
-| Modern myths and urban legends | `modern_myths.ts` | 13 | 9 |
-| Scientific pseudotheories | `pseudoscience.ts` | 12 | 9 |
-| Geopolitical conspiracies | `geopolitics.ts` | 15 | 8.9 |
+| Historical conspiracies | `historical.ts` | 13 | 8 |
+| Modern myths and urban legends | `modern_myths.ts` | 13 | 8 |
+| Scientific pseudotheories | `pseudoscience.ts` | 12 | 8 |
+| Geopolitical conspiracies | `geopolitics.ts` | 15 | 7.9 |
 | Health and medicine | `health.ts` | _missing file_ | — |
-| Esotericism and fringe knowledge | `esoteric.ts` | 16 | 9 |
+| Esotericism and fringe knowledge | `esoteric.ts` | 16 | 8 |
 
 ### Quality score heuristic
 
-Score 1–10 per theory. Points: tags ≥ 3 (+2), relatedIds/relatedTheories > 0 (+2), shortDescription ≥ 120 characters (+2), originYear set (+1), popularity > 0 (+1), schemaVersion ≥ 2 (+1). Minimum 1.
+Score 1–10 per theory. Points: tags ≥ 3 (+2), relatedIds/relatedTheories > 0 (+2), shortDescription ≥ 120 characters (+2), originYear set (+1), schemaVersion ≥ 2 (+1). Minimum 1.
 
 ### Entries with a quality score below 5 (phase 2 backlog)
 

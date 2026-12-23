@@ -210,7 +210,13 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp?: number;
+  origin?: 'rules' | 'system';
 }
+
+const speaker = ({ role, origin }: ChatMessage): string => {
+  if (role === 'user') return 'USER';
+  return origin === 'rules' ? 'DR. VERITAS · FIXED RULES, NO AI' : 'DR. VERITAS';
+};
 
 export async function exportChatPDF(
   messages: ChatMessage[],
@@ -238,10 +244,10 @@ export async function exportChatPDF(
     const isUser = msg.role === 'user';
     const bgColor = isUser ? '#1e3a5f' : '#1a1a2e';
     const labelColor = isUser ? '#38bdf8' : COLORS.accent;
-    const label = isUser ? 'USER' : 'DR. VERITAS';
+    const label = speaker(msg);
 
     doc.setFillColor(bgColor);
-    const textLines = wrapText(doc, msg.text, CONTENT_WIDTH - 10);
+    const textLines = wrapText(doc, msg.text.replace(/\*\*/g, ''), CONTENT_WIDTH - 10);
     const blockH = Math.max(textLines.length * 4 + 10, 14);
 
     y = ensureSpace(doc, y, blockH + 4, pageNum);

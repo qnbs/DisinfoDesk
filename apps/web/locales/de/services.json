@@ -26,6 +26,8 @@
     "title": "Kein KI-Anbieter eingerichtet",
     "needsKey": "{{provider}} braucht deinen eigenen API-Key. Es wurde nichts gesendet.",
     "rules": "Ohne KI vergleichen feste Regeln die Anfrage mit den Einträgen und Quellen der App. Ob eine Behauptung stimmt, können sie nicht beurteilen. Das gilt nur für diese Anfrage; deine Einstellungen bleiben, wie sie sind.",
+    "examples": "Die fertigen Beispiele funktionieren ohne KI. Deine Einstellungen bleiben, wie sie sind.",
+    "editor": "Schreiben, verschlagworten und speichern kannst du deinen Eintrag auch ohne KI.",
     "insufficient": "Nicht ausreichend belegt: Die Regeln haben weder eine prüfbare Aussage noch eine hinterlegte Quelle gefunden. Das sagt nichts darüber aus, ob die Behauptung stimmt.",
     "withoutAI": "Ohne KI fortfahren",
     "setUp": "Schlüssel einrichten"
@@ -33,15 +35,15 @@
   "routing": {
     "policyUnavailable": "Dieser Vorgang ist mit den aktuellen KI-Einstellungen nicht verfügbar.",
     "analysisSaveFailed": "Die Analyse konnte nicht gespeichert werden.",
-    "missingGeminiKey": "⚠️ **Kein Gemini API-Key.** Einstellungen → Datenschutz → BYOK.",
-    "missingProviderKey": "⚠️ **API-Key fehlt** für den gewählten Provider in den Einstellungen.",
-    "chromeUnavailable": "⚠️ **Chrome Built-in AI** ist in diesem Browser nicht verfügbar. Chrome 138+ Desktop und `chrome://flags/#prompt-api-for-gemini-nano` erforderlich.",
-    "ollamaUnreachable": "⚠️ **Ollama nicht erreichbar.** Läuft der Server auf dem konfigurierten Endpoint?",
-    "connectionInterrupted": "[SYSTEM ERROR: Verbindung unterbrochen]",
-    "modelNotFound": "⚠️ Das gewählte Modell ist nicht verfügbar. Wähle in den Einstellungen unter KI ein anderes.",
-    "refused": "⚠️ Der Anbieter hat diese Anfrage abgelehnt. Das sagt nichts darüber aus, ob eine Behauptung stimmt.",
-    "incomplete": "⚠️ Die Antwort ist unvollständig: Die Verbindung oder der Anbieter hat sie vorzeitig beendet.",
-    "truncated": "⚠️ Die Antwort wurde abgeschnitten und wird nicht angezeigt. Versuche einen niedrigeren Denkaufwand oder eine kürzere Frage."
+    "missingGeminiKey": "Es ist kein Gemini-API-Key gespeichert. Du kannst ihn in den Einstellungen unter Datenschutz eintragen.",
+    "missingProviderKey": "Für den gewählten Anbieter ist kein API-Key gespeichert. Du kannst ihn in den Einstellungen unter Datenschutz eintragen.",
+    "chromeUnavailable": "Chrome Built-in AI ist nicht verfügbar. Nötig ist Chrome ab Version 138 auf einem Desktop-Rechner mit chrome://flags/#prompt-api-for-gemini-nano.",
+    "ollamaUnreachable": "Ollama ist nicht erreichbar. Läuft der Server unter der eingetragenen Adresse?",
+    "connectionInterrupted": "Die Verbindung wurde unterbrochen. Versuche es erneut.",
+    "modelNotFound": "Das gewählte Modell ist nicht verfügbar. Wähle in den Einstellungen unter KI ein anderes.",
+    "refused": "Der Anbieter hat diese Anfrage abgelehnt. Das sagt nichts darüber aus, ob eine Behauptung stimmt.",
+    "incomplete": "Die Antwort ist unvollständig: Die Verbindung oder der Anbieter hat sie vorzeitig beendet.",
+    "truncated": "Die Antwort wurde abgeschnitten und wird nicht angezeigt. Versuche einen niedrigeren Denkaufwand oder eine kürzere Frage."
   },
   "chrome": {
     "noApi": "LanguageModel API nicht gefunden. Chrome 138+ Desktop mit aktivierter Prompt API erforderlich (chrome://flags/#prompt-api-for-gemini-nano).",

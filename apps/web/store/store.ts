@@ -18,6 +18,7 @@ import { migrateSettingsV5ToV6 } from './migrations/settingsV6';
 import { migrateSettingsV6ToV7 } from './migrations/settingsV7';
 import { migrateSettingsV7ToV8 } from '@/store/migrations/settingsV8';
 import { migrateV4ToV5 } from './migrations/v5';
+import { migrateUiToV4 } from './migrations/uiV4';
 
 // Slices
 import settingsReducer from './slices/settingsSlice';
@@ -70,6 +71,7 @@ const uiMigrations: MigrationManifest = {
   1: (state: PersistedState) => state,
   2: (state: PersistedState) => state,
   3: withoutTheoryTabs,
+  4: migrateUiToV4,
 };
 
 const isSatireFormat = (value: unknown): boolean =>
@@ -124,7 +126,7 @@ const theoriesPersistConfig = {
 
 const uiPersistConfig = {
   key: 'ui_state',
-  version: 3,
+  version: 4,
   storage: dbService.reduxStorage,
   whitelist: ['chat', 'activeFileId'],
   migrate: createMigrate(uiMigrations, migrateOpts),

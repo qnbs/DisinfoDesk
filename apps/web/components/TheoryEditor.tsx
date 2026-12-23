@@ -31,6 +31,8 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
 import { executionSignal, planForTask } from '../services/hybrid/executionAccess';
+import { useMissingKey } from '../hooks/useMissingKey';
+import { NoKeyNotice } from './ui/NoKeyNotice';
 import { namedProviderError } from '../utils/providerErrors';
 
 // --- 1. Logic Hook ---
@@ -45,8 +47,9 @@ const useTheoryEditorLogic = () => {
     const allTheories = useAppSelector(selectAllTheories);
     const settings = useAppSelector((state) => state.settings.config);
     const config = aiConfigFromSettings(settings);
-    const canEnhance = planForTask('enhanceTheory', config).primary === 'provider';
-    const canGenerateImage = planForTask('generateImage', config).primary === 'provider';
+    const missingKey = useMissingKey('enhanceTheory');
+    const canEnhance = missingKey === null && planForTask('enhanceTheory', config).primary === 'provider';
+    const canGenerateImage = missingKey === null && planForTask('generateImage', config).primary === 'provider';
     const requestRef = useRef<AbortController | null>(null);
     useEffect(() => {
         return () => { requestRef.current?.abort(); };
@@ -318,6 +321,7 @@ const useTheoryEditorLogic = () => {
         aiMode,
         aiAction,
         canEnhance,
+        missingKey,
         canGenerateImage,
         redTeamAnalysis,
         imagePrompt, setImagePrompt,
@@ -378,7 +382,7 @@ const EditorHeader: React.FC = () => {
 };
 
 const MainInfoForm: React.FC = () => {
-    const { formState, handleChange, handleAiEnhance, canEnhance, aiMode, aiAction, t } = useTheoryEditor();
+    const { formState, handleChange, handleAiEnhance, canEnhance, missingKey, aiMode, aiAction, t } = useTheoryEditor();
     
     return (
         <Card className="p-6 bg-slate-900/50 border-slate-800 relative flex flex-col h-full" contentClassName="flex flex-1 flex-col space-y-6">
@@ -428,7 +432,8 @@ const MainInfoForm: React.FC = () => {
                         </button>
                     </div>
                 </div>
-                {!canEnhance && <p className="mb-2 text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+                {missingKey && <div className="mb-3"><NoKeyNotice provider={missingKey} withoutAIText={t('services.noKey.editor')} /></div>}
+                {!canEnhance && missingKey === null && <p className="mb-2 text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
                 <div className="relative flex-1">
                     <textarea 
                         value={formState.shortDescription}
@@ -601,7 +606,7 @@ const MetadataPanel: React.FC = () => {
 };
 
 const CoverArtTerminal: React.FC = () => {
-    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, t } = useTheoryEditor();
+    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, missingKey, t } = useTheoryEditor();
 
     return (
         <Card className="appearance-dark-island p-0 overflow-hidden border-slate-800 bg-black relative group">
@@ -647,7 +652,7 @@ const CoverArtTerminal: React.FC = () => {
                             </div>
                         </div>
                         <div className="flex justify-between items-center border-t border-white/10 pt-2">
-                            <span className="text-[9px] text-slate-400">{canGenerateImage ? 'Google Gemini' : t('services.routing.policyUnavailable')}</span>
+                            <span className="text-[9px] text-slate-400">{canGenerateImage ? 'Google Gemini' : t(missingKey ? 'services.noKey.title' : 'services.routing.policyUnavailable')}</span>
                             <button onClick={handleProceduralArt} className="text-[9px] text-accent-cyan hover:underline flex items-center gap-1">
                                 <RefreshCw size={10} /> Reset to Procedural
                             </button>

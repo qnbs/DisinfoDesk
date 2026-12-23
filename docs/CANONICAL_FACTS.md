@@ -48,7 +48,7 @@ change.
 | --- | --- | --- |
 | `root_settings` | `8` | `config`, `language`, `logs`, `activeTab` |
 | `theory_data` | `5` | `favorites`, `entitiesDe`, `entitiesEn` |
-| `ui_state` | `3` | `chat`, `activeFileId` |
+| `ui_state` | `4` | `chat`, `activeFileId` |
 | `satire_data` | `2` | `data`, `format`, `params` |
 
 ## Vendor Chunks (`apps/web/config/vendorChunks.ts`)

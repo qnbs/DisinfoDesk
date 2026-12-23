@@ -18,12 +18,15 @@ import { streamRoutedChat } from '@/services/chatRoutingService';
 import { connectLiveSession } from '@/services/geminiService';
 import { DEFAULT_SETTINGS } from '@/constants';
 import { updateExecutionSettings } from '@/services/hybrid/executionAccess';
+import { dbService } from '@/services/dbService';
+import { secureApiKeyService } from '@/services/secureApiKeyService';
 
 vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn(), flush: vi.fn().mockResolvedValue(undefined) } }));
 
 vi.mock('@/services/chatRoutingService', () => ({
   streamRoutedChat: vi.fn(),
   resetChatSessionsForProvider: vi.fn(),
+  getChatErrorMessage: () => 'The provider declined.',
 }));
 
 vi.mock('@/services/geminiService', () => ({
@@ -74,6 +77,7 @@ const renderChat = async (
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(secureApiKeyService, 'hasProviderKey').mockResolvedValue(true);
   Element.prototype.scrollTo = vi.fn();
 });
 
@@ -176,7 +180,7 @@ describe('DebunkChat (#378)', () => {
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
     await renderChat('en');
     fireEvent.click(screen.getByRole('button', { name: enChat.voice }));
-    expect(getUserMedia).toHaveBeenCalledOnce();
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledOnce());
     const stop = vi.fn();
     await act(async () => {
       updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'local-only' });
@@ -211,7 +215,7 @@ describe('DebunkChat (#378)', () => {
     ]);
     send('Second question');
     await screen.findByText('New response');
-    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[0]).toEqual(['First question', enChat.stoppedNote]);
+    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[0]).toEqual([]);
   });
 
   it('aborts an in-flight stream via the Stop button, appends the stopped note to partial output, and cleanly exits loading state', async () => {
@@ -248,6 +252,55 @@ describe('DebunkChat (#378)', () => {
     expect(screen.getByText(/Partial forensic note/)).toHaveTextContent(enChat.stoppedNote);
     expect(screen.getByRole('button', { name: enChat.copyAnswer })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: enChat.save })).toBeEnabled();
+  });
+
+  const ask = (text: string) => {
+    fireEvent.change(screen.getByPlaceholderText(enChat.placeholder), { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: enChat.send }));
+  };
+
+  it('explains the missing key before a request, keeps the question and answers once by rules', async () => {
+    vi.mocked(secureApiKeyService.hasProviderKey).mockResolvedValue(false);
+    vi.mocked(streamRoutedChat).mockImplementation(async function* (_history, _message, _language, config) {
+      config.onRules?.();
+      yield '**Matched entries**';
+    });
+    const { store } = await renderChat('en');
+    ask('Is it true?');
+    expect(await screen.findByText('No AI provider is set up')).toBeInTheDocument();
+    expect(streamRoutedChat).not.toHaveBeenCalled();
+    expect(store.getState().ui.chat).toMatchObject({ messages: [], input: 'Is it true?' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without AI' }));
+    expect((await screen.findByText('Matched entries')).tagName).toBe('STRONG');
+    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[3]).toMatchObject({ hybridExecutionMode: 'heuristics-only' });
+    expect(store.getState().settings.config.hybridExecutionMode).toBe('selected-provider');
+    expect(store.getState().ui.chat.messages).toMatchObject([{ role: 'user', timestamp: expect.any(Number) }, { role: 'model', origin: 'rules' }]);
+    expect(screen.queryByText('DR_VERITAS_AI')).toBeNull();
+
+    ask('And this?');
+    expect(await screen.findByText('No AI provider is set up')).toBeInTheDocument();
+    expect(streamRoutedChat).toHaveBeenCalledOnce();
+  });
+
+  it('shows a failure as a message of the app, which is neither saved nor exported nor sent', async () => {
+    vi.mocked(streamRoutedChat).mockImplementationOnce(async function* () { yield ''; throw new Error('PROVIDER_REFUSED'); });
+    vi.mocked(streamRoutedChat).mockImplementation(async function* () { yield 'An answer.'; });
+    const { store } = await renderChat('en');
+    ask('First');
+    await waitFor(() => expect(store.getState().ui.chat.messages[1]).toMatchObject({ origin: 'system', isStreaming: false }));
+    expect(screen.getByText('SYSTEM')).toBeInTheDocument();
+    expect(screen.getByText('The provider declined.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: enChat.copyAnswer })).toBeNull();
+    expect(screen.getByRole('button', { name: enChat.save })).toBeDisabled();
+
+    ask('Second');
+    await screen.findByText('An answer.');
+    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[0]).toEqual([]);
+    await waitFor(() => expect(screen.getByRole('button', { name: enChat.save })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: enChat.save }));
+    await waitFor(() => expect(dbService.saveChat).toHaveBeenCalled());
+    expect(vi.mocked(dbService.saveChat).mock.lastCall?.[0].messages.map(({ text }) => text)).toEqual(['First', 'Second', 'An answer.']);
   });
 
   it('sends localized German quick-action prompts after a completed reply and copies answers', async () => {

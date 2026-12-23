@@ -23,6 +23,8 @@ export interface ChatRouteConfig {
   theories?: readonly Theory[];
   offlineContextId?: string | null;
   recentUserTurns?: readonly string[];
+  /** Called when the rules of the app answer, not the provider. */
+  onRules?: () => void;
 }
 
 function isChromeModelId(model?: string): model is ChromeModelId {
@@ -65,7 +67,9 @@ async function* streamOfflineCatalogAssistant(params: {
   contextId?: string | null;
   recentUserTurns?: readonly string[];
   theories?: readonly Theory[];
+  onRules?: () => void;
 }): AsyncGenerator<string> {
+  params.onRules?.();
   resetChatSession();
   const [{ streamOfflineAssistantResponse }, { AUTHORS_FULL }, { MEDIA_ITEMS }, { getStaticTheories }] =
     await Promise.all([
@@ -152,8 +156,7 @@ async function canFallbackAfterProviderFailure(params: {
 }): Promise<boolean> {
   if (params.signal?.aborted || params.yieldedAny || !params.allowHeuristicFallback) return false;
   const { classifyProviderFailure, shouldFallbackToHeuristic } = await import('./hybrid/routingPolicy');
-  const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
-  const failure = classifyProviderFailure(params.error, isOnline);
+  const failure = classifyProviderFailure(params.error, navigator.onLine);
   return shouldFallbackToHeuristic(params.mode, failure);
 }
 
@@ -193,6 +196,7 @@ export async function* streamRoutedChat(
     signal,
     maxHits: plan.preferredTier === 'basic' ? 2 : 5,
     theories: config.theories,
+    onRules: config.onRules,
   };
 
   if (plan.primary !== 'provider') {

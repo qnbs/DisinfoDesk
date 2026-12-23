@@ -60,11 +60,12 @@ export const uiSlice = createSlice({
         lastMsg.text = action.payload;
       }
     },
-    finalizeLastChatMessage: (state, action: PayloadAction<{ text: string, verdict: Message['verdict'] }>) => {
+    finalizeLastChatMessage: (state, action: PayloadAction<{ text: string, verdict: Message['verdict'], origin?: Message['origin'] }>) => {
        const lastMsg = state.chat.messages[state.chat.messages.length - 1];
        if (lastMsg) {
          lastMsg.text = action.payload.text;
          lastMsg.verdict = action.payload.verdict;
+         if (action.payload.origin) lastMsg.origin = action.payload.origin;
          lastMsg.isStreaming = false;
          if (!lastMsg.timestamp) lastMsg.timestamp = Date.now();
        }
@@ -73,6 +74,7 @@ export const uiSlice = createSlice({
       const reply = state.chat.messages.at(-1);
       if (reply?.isStreaming) {
         reply.text = action.payload;
+        reply.origin = 'system';
         reply.isStreaming = false;
         reply.timestamp ??= Date.now();
       }

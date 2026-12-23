@@ -22,7 +22,11 @@ import { exportChatPDF } from '../services/pdfExportService';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
-import { Message } from '../types';
+import type { AIProvider, Message } from '../types';
+import { missingKey } from '../services/missingKey';
+import type { HybridExecutionMode } from '../services/hybrid/types';
+import { answeredTurns, conversation } from '../utils/chatConversation';
+import { NoKeyNotice } from './ui/NoKeyNotice';
 import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
@@ -88,6 +92,24 @@ const buildContextBrief = (contextId: string | null, language: 'de' | 'en') => {
 
 // --- 2. LOGIC HOOK ---
 
+type Target = Parameters<typeof missingKey>[1];
+
+/** Asks for a key before a request that would fail, instead of answering with an error. */
+function useKeyCheck() {
+  const [provider, setProvider] = useState<AIProvider | null>(null);
+  const checking = useRef(false);
+
+  const isKeyMissing = async (task: 'debunkChat' | 'liveAudioSession', target: Target): Promise<boolean> => {
+    if (checking.current) return true;
+    checking.current = true;
+    const missing = await missingKey(task, target).finally(() => { checking.current = false; });
+    setProvider(missing);
+    return missing !== null;
+  };
+
+  return { missingProvider: provider, isKeyMissing, clearKeyNotice: () => setProvider(null) };
+}
+
 const useDebunkChatLogic = () => {
   const { language } = useLanguage();
   const { t } = useTranslation();
@@ -101,6 +123,8 @@ const useDebunkChatLogic = () => {
   const activeContextId = useAppSelector(state => state.ui.chat.activeContextId);
   const allTheories = useAppSelector(state => (state.theories ? selectAllTheories(state) : undefined));
   
+  const { missingProvider, isKeyMissing, clearKeyNotice } = useKeyCheck();
+
   // LIVE MODE STATE
   const [mode, setMode] = useState<'TEXT' | 'LIVE'>('TEXT');
   const [liveStatus, setLiveStatus] = useState<'IDLE' | 'CONNECTING' | 'CONNECTED'>('IDLE');
@@ -138,7 +162,7 @@ const useDebunkChatLogic = () => {
               behavior: 'smooth'
           });
       }
-  }, [messages, loading]);
+  }, [messages, loading, missingProvider]);
 
   // --- LIVE MODE HANDLERS ---
 
@@ -210,6 +234,7 @@ const useDebunkChatLogic = () => {
   };
 
   const startLiveSession = async () => {
+      if (await isKeyMissing('liveAudioSession', aiConfigFromSettings(settings))) return;
       if (liveRequestRef.current) return;
       const request = new AbortController();
       const target = aiConfigFromSettings(settings, { signal: request.signal });
@@ -271,8 +296,23 @@ const useDebunkChatLogic = () => {
 
   // --- TEXT MODE LOGIC ---
 
-  const handleSend = useCallback(async (manualMsg?: string) => {
-    const textToSend = manualMsg || input;
+  const sendMessage = async (manualMsg?: string) => {
+    const text = manualMsg || input;
+    if (!text.trim() || loading) return;
+    if (await isKeyMissing('debunkChat', aiConfigFromSettings(settings))) {
+      // Kept as a draft, so that nothing is lost on the way to the settings.
+      dispatch(setChatInput(text));
+      return;
+    }
+    await handleSend(text, settings.hybridExecutionMode);
+  };
+
+  const sendWithoutAI = () => {
+    clearKeyNotice();
+    void handleSend(input, 'heuristics-only');
+  };
+
+  const handleSend = useCallback(async (textToSend: string, hybridExecutionMode: HybridExecutionMode) => {
     if (!textToSend.trim() || loading) return;
 
     playSound('send', settings.soundEnabled);
@@ -290,12 +330,13 @@ const useDebunkChatLogic = () => {
     policySignal.addEventListener('abort', cancelForPolicy, { once: true });
 
     dispatch(setChatInput(''));
-    dispatch(addChatMessage({ role: 'user', text: textToSend }));
+    dispatch(addChatMessage({ role: 'user', text: textToSend, timestamp: Date.now() }));
     dispatch(setChatThinking(true));
     dispatch(addChatMessage({ role: 'model', text: '', isStreaming: true }));
 
-    const history = messages.map((m: Message) => m.text);
+    const history = answeredTurns(messages);
     let fullResponse = "";
+    let origin: Message['origin'];
     
     try {
         const stream = streamRoutedChat(
@@ -308,7 +349,8 @@ const useDebunkChatLogic = () => {
             temperature: settings.aiTemperature,
             thinkingBudget: settings.thinkingBudget,
             ollamaEndpoint: settings.ollamaEndpoint,
-            hybridExecutionMode: settings.hybridExecutionMode,
+            hybridExecutionMode,
+            onRules: () => { origin = 'rules'; },
             theories: allTheories,
             offlineContextId: activeContextId,
             recentUserTurns: messages.slice(-8).filter(({ role }) => role === 'user').map(({ text }) => text),
@@ -324,6 +366,7 @@ const useDebunkChatLogic = () => {
         }
     } catch (err) { 
         if (!controller.signal.aborted) {
+            if (!fullResponse.trim()) origin = 'system';
             fullResponse = resolveStreamResponseOnError(
               fullResponse,
               err,
@@ -337,15 +380,16 @@ const useDebunkChatLogic = () => {
         if (abortControllerRef.current === controller) {
         const stoppedNote = t('chat.stoppedNote');
         const stoppedText = fullResponse.trim() ? `${fullResponse.trimEnd()}\n\n${stoppedNote}` : stoppedNote;
+        if (controller.signal.aborted && !fullResponse.trim()) origin = 'system';
         const finalSource = controller.signal.aborted ? stoppedText : fullResponse;
         const { text: cleanText, verdict } = buildChatFinalizePayload(finalSource);
-        dispatch(finalizeLastChatMessage({ text: cleanText, verdict }));
+        dispatch(finalizeLastChatMessage({ text: cleanText, verdict, origin }));
         if (!controller.signal.aborted) playSound('receive', settings.soundEnabled);
         dispatch(setChatThinking(false));
         abortControllerRef.current = null;
         }
     }
-    }, [input, loading, messages, language, settings.aiProvider, settings.aiModelVersion, settings.aiTemperature, settings.thinkingBudget, settings.ollamaEndpoint, settings.hybridExecutionMode, settings.soundEnabled, allTheories, dispatch, activeContextId, t]);
+    }, [loading, messages, language, settings.aiProvider, settings.aiModelVersion, settings.aiTemperature, settings.thinkingBudget, settings.ollamaEndpoint, settings.soundEnabled, allTheories, dispatch, activeContextId, t]);
 
   const handleStop = useCallback(() => {
     if (abortControllerRef.current) {
@@ -353,7 +397,7 @@ const useDebunkChatLogic = () => {
     }
   }, []);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSend(); } };
+  const handleKeyDown = (e: React.KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage(); } };
   
   const handleReset = useCallback(() => { 
       abortControllerRef.current?.abort();
@@ -364,13 +408,14 @@ const useDebunkChatLogic = () => {
   }, [dispatch, settings.aiProvider]);
 
   const handleSaveSession = async () => {
-    if (messages.length <= 1) return;
+    const saved = conversation(messages);
+    if (saved.length <= 1) return;
     try { 
         await dbService.saveChat({ 
             id: 'chat_' + Date.now(), 
-            title: messages.find((m: Message) => m.role === 'user')?.text.substring(0, 30) + '...' || 'Session', 
+            title: saved.find((m: Message) => m.role === 'user')?.text.substring(0, 30) + '...' || 'Session', 
             timestamp: Date.now(), 
-            messages 
+            messages: saved 
         }); 
         showToast(t('chat.sessionSaved', { defaultValue: 'Session archived.' }), 'success'); 
     } catch (e) { console.error(e); showToast(t('chat.sessionSaveFailed', { defaultValue: 'Save failed.' }), 'error'); }
@@ -383,7 +428,7 @@ const useDebunkChatLogic = () => {
       { label: t('chat.quickActions.sources'), prompt: t('chat.quickActions.sourcesPrompt') }
   ];
 
-  const triggerQuickAction = (prompt: string) => { void handleSend(prompt); };
+  const triggerQuickAction = (prompt: string) => { void sendMessage(prompt); };
   const activeProvider = settings.aiProvider || 'gemini';
 
   return { 
@@ -391,7 +436,7 @@ const useDebunkChatLogic = () => {
       handleInputChange: (val: string) => dispatch(setChatInput(val)), 
       loading, activeProvider, ollamaEndpoint: settings.ollamaEndpoint,
       hybridExecutionMode: settings.hybridExecutionMode,
-      handleSend, handleStop, handleKeyDown, handleReset, handleSaveSession, 
+      sendMessage, sendWithoutAI, missingProvider, handleStop, handleKeyDown, handleReset, handleSaveSession, 
       chatContainerRef, t, 
       activeContextId,
       mode, liveStatus, liveState, voiceAvailable, startLiveSession, stopLiveSession,
@@ -403,7 +448,8 @@ const useDebunkChatLogic = () => {
 
 const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | null }> = ({ status, mode, contextId }) => {
     const { handleSaveSession, handleReset, messages, input, loading, t } = useContext(ChatContext)!;
-    const canExport = messages.length > 1 && !loading;
+    const exported = conversation(messages);
+    const canExport = exported.length > 1 && !loading;
     const hasDraftOrMessages = messages.length > 0 || input.trim().length > 0;
     const hasResettableState = hasDraftOrMessages || Boolean(contextId);
     const canReset = !loading && hasResettableState;
@@ -412,7 +458,7 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
         if (!canExport) return;
         try {
             await exportChatPDF(
-                messages.map((m: Message) => ({ role: m.role, text: m.text, timestamp: m.timestamp })),
+                exported.map(({ role, text, timestamp, origin }) => ({ role, text, timestamp, origin })),
                 contextId ? `Debunk Session · ${contextId}` : 'Debunk Chat Session'
             );
         } catch (e) { console.error('PDF export failed:', e); }
@@ -465,18 +511,40 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
 
 const ChatContext = createContext<ReturnType<typeof useDebunkChatLogic> | undefined>(undefined);
 
+const ChatLog: React.FC = () => {
+    const { messages, input, loading, missingProvider, sendWithoutAI, triggerQuickAction, chatContainerRef, t } = useContext(ChatContext)!;
+    const isEmpty = messages.length === 0;
+    const isIdle = !loading && !missingProvider;
+
+    return (
+        <div
+            ref={chatContainerRef}
+            className="flex-1 overflow-y-auto outline-none p-4 md:p-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-800"
+            role="log"
+            tabIndex={-1}
+            data-focus-home
+            aria-live="polite"
+            aria-label={t('chat.messageLog')}
+        >
+            {isEmpty && isIdle && <ChatEmptyState onSelectStarter={triggerQuickAction} />}
+            {messages.map((msg: Message, index: number) => (
+                <TextMessageBubble key={index} msg={msg} />
+            ))}
+            {loading && messages.at(-1)?.role === 'user' && <ChatSkeleton />}
+            {missingProvider && <NoKeyNotice provider={missingProvider} onWithoutAI={input.trim() ? sendWithoutAI : undefined} />}
+        </div>
+    );
+};
+
 export const DebunkChat: React.FC = () => {
     const logic = useDebunkChatLogic();
     const {
-      messages, input, handleInputChange, handleKeyDown, handleSend, handleStop,
+      messages, input, handleInputChange, handleKeyDown, sendMessage, handleStop,
       loading, activeProvider, ollamaEndpoint, hybridExecutionMode, mode, liveStatus, liveState,
-      voiceAvailable, startLiveSession, stopLiveSession, t, chatContainerRef, activeContextId,
+      voiceAvailable, startLiveSession, stopLiveSession, activeContextId,
       quickActions, triggerQuickAction
     } = logic;
 
-    const showEmptyState = messages.length === 0 && !loading;
-    const lastIsUser = messages.length > 0 && messages[messages.length - 1]?.role === 'user';
-    const showSkeleton = loading && lastIsUser;
     const showQuickActions = messages.length > 0 && !loading;
 
     return (
@@ -484,7 +552,7 @@ export const DebunkChat: React.FC = () => {
         <PageFrame>
             <ChatHeader status={liveStatus} mode={mode} contextId={activeContextId} />
             
-            <div className="h-[calc(100dvh-260px)] md:h-[calc(100dvh-210px)] min-h-[360px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
+            <div className="h-[calc(100dvh-350px-env(safe-area-inset-bottom))] md:h-[calc(100dvh-210px)] min-h-[360px] md:min-h-[540px] flex flex-col bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-2xl relative">
                 {mode === 'LIVE' && (
                     <ChatLiveOverlay
                         liveStatus={liveStatus}
@@ -501,19 +569,7 @@ export const DebunkChat: React.FC = () => {
                       hybridExecutionMode={hybridExecutionMode}
                     />
 
-                    <div 
-                        ref={chatContainerRef}
-                        className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-800"
-                        role="log"
-                        aria-live="polite"
-                        aria-label={t('chat.messageLog')}
-                    >
-                        {showEmptyState && <ChatEmptyState onSelectStarter={triggerQuickAction} />}
-                        {messages.map((msg: Message, index: number) => (
-                            <TextMessageBubble key={index} msg={msg} />
-                        ))}
-                        {showSkeleton && <ChatSkeleton />}
-                    </div>
+                    <ChatLog />
 
                     {showQuickActions && (
                         <ChatQuickActions actions={quickActions} onTrigger={triggerQuickAction} />
@@ -526,7 +582,7 @@ export const DebunkChat: React.FC = () => {
                         voiceAvailable={voiceAvailable}
                         onInputChange={handleInputChange}
                         onKeyDown={handleKeyDown}
-                        onSend={() => { void handleSend(); }}
+                        onSend={() => { void sendMessage(); }}
                         onStop={handleStop}
                         onStartLive={startLiveSession}
                     />

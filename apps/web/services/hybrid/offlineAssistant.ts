@@ -45,7 +45,7 @@ function formatHitBullet(hit: RetrievalHit): string {
   const provenance = hit.verificationStatus ? ` [${hit.verificationStatus}]` : '';
   const excerpt = hit.excerpt ? ` — ${hit.excerpt}` : '';
   const urlSuffix = hit.sourceUrl ? ` (${hit.sourceUrl})` : '';
-  return `- **${hit.title}**${provenance} (\`${hit.link}\`)${excerpt}${urlSuffix}`;
+  return `- **${hit.title}**${provenance} (${hit.link})${excerpt}${urlSuffix}`;
 }
 
 function appendWithinBudget(parts: string[], candidate: string, maxChars: number): boolean {

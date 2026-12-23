@@ -1,4 +1,6 @@
 import { planForTask } from '../services/hybrid/executionAccess';
+import { useMissingKey } from '../hooks/useMissingKey';
+import { NoKeyNotice } from './ui/NoKeyNotice';
 import React, {
   useState, useCallback, createContext, useContext, useEffect, useMemo, useRef,
 } from 'react';
@@ -115,7 +117,8 @@ const useSatireLogic = () => {
   );
   const settings = useAppSelector((state) => state.settings.config);
   const provider = settings.aiProvider;
-  const canGenerate = planForTask('generateSatire', {
+  const missingKey = useMissingKey('generateSatire');
+  const canGenerate = missingKey === null && planForTask('generateSatire', {
     provider, model: settings.aiModelVersion, ollamaEndpoint: settings.ollamaEndpoint,
     hybridExecutionMode: settings.hybridExecutionMode,
   }).primary === 'provider';
@@ -261,7 +264,7 @@ const useSatireLogic = () => {
     copied, isFabricating, isRetainedAfterError, generation,
     providerName: PROVIDER_NAMES[provider as keyof typeof PROVIDER_NAMES] ?? String(provider),
     result, resultFormat: activeFormat, resultParams, error, savedRecords,
-    canGenerate, handleGenerate, handleLoadSpecimen, handleSelectSpecimen, handleReopenSaved,
+    canGenerate, missingKey, handleGenerate, handleLoadSpecimen, handleSelectSpecimen, handleReopenSaved,
     handleCancel, handleCopy, handleExportTxt, handleSave, handleReset,
   };
 };
@@ -331,7 +334,7 @@ const ConfigDeck: React.FC = () => {
     paranoia, setParanoia,
     format, setFormat,
     isFabricating,
-    canGenerate, handleGenerate, handleLoadSpecimen, t,
+    canGenerate, missingKey, handleGenerate, handleLoadSpecimen, t,
   } = useSatire();
 
   return (
@@ -369,7 +372,8 @@ const ConfigDeck: React.FC = () => {
         >
           {t('satire.ui.initiateFabrication')}
         </Button>
-        {!canGenerate && <p className="text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+        {missingKey && <NoKeyNotice provider={missingKey} onWithoutAI={handleLoadSpecimen} withoutAIText={t('services.noKey.examples')} />}
+        {!canGenerate && missingKey === null && <p className="text-xs text-slate-400">{t('services.routing.policyUnavailable')}</p>}
 
         <Button
           onClick={handleLoadSpecimen}

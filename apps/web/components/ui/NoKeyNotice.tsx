@@ -12,11 +12,16 @@ interface NoKeyNoticeProps {
   provider: AIProvider;
   /** Runs this one request with the rules of the app. Left out where there are none. */
   onWithoutAI?: () => void;
+  /** What is possible without AI at this place, if it is not the comparison by rules. */
+  withoutAIText?: string;
+  /** For a second notice on the same page. */
+  compact?: boolean;
 }
 
 /** Said before a request that would fail. The settings stay as they are, whatever the user chooses. */
-export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI }) => {
+export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI, withoutAIText, compact }) => {
   const { t } = useTranslation();
+  const alternative = withoutAIText ?? (onWithoutAI && t('services.noKey.rules'));
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -33,10 +38,10 @@ export const NoKeyNotice: React.FC<NoKeyNoticeProps> = ({ provider, onWithoutAI 
 
   return (
     <div role="status" className="animate-fade-in space-y-4 rounded-xl border border-accent-cyan/30 bg-slate-900/60 p-5 text-left">
-      <h3 className="font-semibold text-white">{t('services.noKey.title')}</h3>
+      {!compact && <h3 className="font-semibold text-white">{t('services.noKey.title')}</h3>}
       <p className="max-w-prose text-sm text-slate-300">{t('services.noKey.needsKey', { provider: PROVIDER_NAMES[provider] })}</p>
-      {onWithoutAI && <p className="max-w-prose text-sm text-slate-300">{t('services.noKey.rules')}</p>}
-      <div className="flex flex-col gap-3 sm:flex-row">
+      {alternative && <p className="max-w-prose text-sm text-slate-300">{alternative}</p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {onWithoutAI && (
           <Button variant="secondary" onClick={goOnWithoutAI} icon={<BookOpen size={16} aria-hidden="true" />}>{t('services.noKey.withoutAI')}</Button>
         )}

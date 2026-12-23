@@ -17,6 +17,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - Extended continuous collection browsing (#472) to **The Vault** (`/database`): large local IndexedDB banks now render incrementally in batches of 12 via `CollectionFooter` (observing the inner Vault scroll pane at desktop split widths and falling back to the route scroll container on mobile/auto-height layouts, with an accessible Load More fallback, rendered/total index readout, 44px clear-search control, and reduced-motion Back to top) (#506).
 - Extended bounded session state restoration (#471) and continuous collection browsing (#472) to **Saved Analyses** (`/analyses`): opening a saved theory or media analysis now updates the detail Back button and contextual command palette entry to return directly to Saved Analyses while restoring search query, type filter, sort order, loaded range, scroll anchor, and keyboard focus; long lists batch incrementally via `CollectionFooter` with accessible Load More fallback and 44px touch targets (#505).
 - Without an API key, the fact check and the analysis of an entry no longer end in an error. They say so before anything is sent and offer two ways: continue without AI, for this request only, or set up a key, which opens the right field. (#539)
+- The chat, the generator, the Theory Lab and the illustration of an entry also say that a key is missing before anything is sent. The chat can answer one question by fixed rules, the generator loads an example, and the unsent question is kept. (#541)
 - The model settings load the current models of Gemini, xAI and Anthropic from the provider when a key is stored, with their names. The built-in list remains for defaults and prices. (#538)
 - The model list is up to date: Claude Sonnet 5.6 (new default for Anthropic) and Opus 5.6, Gemini Helium, Gemini 4 Neon and Gemini 4 Carbon. A stored choice is kept. Image generation uses Gemini Nano Banana 3 and the voice mode Gemini Live 1. (#537)
 - A persistent Dark, Light, and System appearance preference in Settings, with legacy installs retaining the established dark appearance (#469).
@@ -32,6 +33,8 @@ packages were checked. Entries describe what a change does for users; purely int
 ### Fixed
 - Results of the fixed rules are no longer described as the assessment of an AI model, on screen and in exports. The rules list sources by the classification of the archive, so a source that refutes a claim no longer counts in its favour; without a source the result is "not sufficiently supported". (#539)
 - An analysis by the fixed rules no longer replaces a stored analysis by an AI model. (#539)
+- Answers by the fixed rules and messages of the app no longer look like answers of an AI in the chat. Messages of the app are neither saved nor exported nor sent to a provider. Questions show their time, and bold text no longer shows asterisks. (#541)
+- On phones, the bottom navigation no longer covers the input of the chat. (#541)
 - New Gemini API keys are accepted (#534). Google AI Studio now creates keys that start with `AQ.`, which the app refused to save; the connection test now decides instead of the prefix.
 - A key that could not be tested because Google was unreachable is no longer reported as validated (#534).
 - Logs and vault exports no longer contain provider keys (#534).

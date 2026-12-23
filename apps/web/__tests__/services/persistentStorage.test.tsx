@@ -53,6 +53,6 @@ it('says that data may be lost, and what the browser answered', async () => {
   fireEvent.click(screen.getByRole('button', { name: en.storage.ask }));
   expect(await screen.findByText(en.storage.refused)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: en.storage.ask }));
-  expect(await screen.findByText(en.storage.persistent)).toBeInTheDocument();
+  expect(await screen.findByText(en.storage.persistent)).toHaveFocus();
   expect(screen.queryByRole('button')).toBeNull();
 });

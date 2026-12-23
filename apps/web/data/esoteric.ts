@@ -4,40 +4,40 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't3',
     title: 'Reptiloide',
-    shortDescription: 'David Ickes Signaturtheorie (ab 1998): Shapeshifting-Reptilien einer „Draco-Rasse" hätten Elite-Positionen infiltriert. Strukturell baut die Erzählung antisemitische Tropes (verborgene Blutlinien, weltweite Kontrolle) in Science-Fiction-Bildsprache ein; das Vorläufer-Schema der „Protokolle der Weisen von Zion" (1903) ist in der Forschung dokumentiert (Cohn 1967; Barkun, „A Culture of Conspiracy", 2003).',
+    shortDescription: 'Behauptung, als Menschen getarnte Reptilienwesen beherrschten über Blutlinien die Welt. Verbreitet hat sie vor allem der Brite David Icke. Kritikerinnen und Kritiker weisen darauf hin, dass die Erzählung alte judenfeindliche Muster fortführt: die Lüge vom Ritualmord und die gefälschten „Protokolle der Weisen von Zion“ von 1903. Sie trifft Jüdinnen und Juden, auch wo sie nicht genannt werden. Icke selbst bestreitet, judenfeindlich zu sein. Belege für solche Wesen gibt es nicht.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 48,
     originYear: '1998',
-    tags: ['Aliens', 'Elite', 'David Icke', 'Shapeshifter', 'Draco', 'Blutlinien', 'Windsor', 'Royals'],
+    tags: ['Aliens', 'Elite', 'David Icke', 'Shapeshifter', 'Blutlinien', 'Windsor', 'Royals'],
     relatedIds: ['t5', 't10', 't13', 't17', 't19', 't40', 't77']
   },
   {
     id: 't10',
     title: 'Hohle Erde',
-    shortDescription: 'Hypothese eines hohlen Erdinneren mit Agartha-Zivilisation, innerer Sonne und polaren Eintrittsöffnungen. Wurzeln im 17. Jh. (Edmond Halley, 1692), popularisiert durch John Cleves Symmes (1818) und Nachkriegs-Erzählungen um Admiral Byrd. Seismische Daten zeigen einen festen Eisen-Nickel-Kern (PREM-Erdmodell, Dziewonski/Anderson 1981). Kulturell anhaltend in Verne-Tradition; einzelne Stränge zirkulieren in rechtsesoterischen Strömungen (vgl. Goodrick-Clarke 2002).',
+    shortDescription: 'Vorstellung, die Erde sei innen hohl, bewohnt und über Öffnungen an den Polen erreichbar. Der Astronom Edmond Halley hielt innere Schalen im 17. Jahrhundert für möglich, um Schwankungen des Magnetfelds zu erklären; das war damals eine ernsthafte Vermutung. John Cleves Symmes warb ab 1818 für Löcher an den Polen. Heute zeigen Erdbebenwellen den Aufbau: eine Kruste, ein Mantel und ein Kern aus Metall, der außen flüssig und innen fest ist.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 34,
     originYear: '17. Jh',
-    tags: ['Agartha', 'Pole', 'Expeditionen', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes', 'Shambhala'],
+    tags: ['Pole', 'Expeditionen', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes'],
     relatedIds: ['t1', 't3', 't11', 't39', 't51', 't56']
   },
   {
     id: 't15',
     title: 'Remote Viewing',
-    shortDescription: 'CIA/DIA Project Stargate (1975-1995): Psi-Spionage-Programm mit Ingo Swann, Russell Targ. AIR-Review (1995) fand null operativen Nutzen. Legitime Parapsychologie-Forschung, aber kein Nachweis überlichtschneller Information. Kulturell: Netflix-Dokumentationen, RV-Kurse. Harmlose Pseudoskill-Industrie.',
+    shortDescription: 'Behauptung, Menschen könnten entfernte Orte allein mit dem Geist wahrnehmen. Wahr ist: US-Geheimdienste und das Militär ließen das ab den 1970er Jahren untersuchen, zuletzt unter dem Namen Star Gate. Das Gutachten von 1995 kam zu dem Schluss, dass die Angaben zu vage waren und in den untersuchten, neueren Einsätzen nie eine brauchbare Grundlage lieferten. Über die Laborversuche stritten die Gutachter: Jessica Utts hielt den Effekt für bewiesen, Ray Hyman nicht.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 60,
     originYear: '1970er',
-    tags: ['CIA', 'Psi-Kräfte', 'Spionage', 'Ingo Swann', 'Russell Targ', 'Stargate Project', 'Parapsychologie', 'SRI'],
+    tags: ['CIA', 'Psi-Kräfte', 'Spionage', 'Russell Targ', 'Stargate Project', 'Parapsychologie', 'SRI'],
     relatedIds: ['t13', 't57', 't78', 't22']
   },
   {
     id: 't22',
     title: 'Simulations-Theorie',
-    shortDescription: 'Nick Bostroms Trilemma (Philosophical Quarterly, 2003): eine fortgeschrittene Zivilisation würde mit hoher Wahrscheinlichkeit Ahnen-Simulationen ausführen — daher sei eine der drei Annahmen falsch. Populärwissenschaftlich von Elon Musk und im Matrix-Filmkanon übernommen. Bostrom selbst weist auf die epistemische Nichtfalsifizierbarkeit hin. In esoterischer Rezeption häufig mit gnostischen Erlösungsmotiven verbunden.',
+    shortDescription: 'Überlegung, unsere Wirklichkeit könnte eine Computersimulation sein. Der Philosoph Nick Bostrom behauptete 2003 nicht, dass es so ist. Er folgerte, dass mindestens eine von drei Aussagen stimmt: Die Menschheit stirbt sehr wahrscheinlich aus, bevor sie so etwas könnte; es ist äußerst unwahrscheinlich, dass weit entwickelte Zivilisationen viele solche Simulationen betreiben; oder wir leben fast sicher in einer. Der Astronom David Kipping kommt auf etwas weniger als 50 Prozent. Beides ist Rechnen mit Annahmen, kein Beleg; ein anerkannter Test fehlt.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 83,
@@ -48,7 +48,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't28',
     title: 'Planet Nibiru (Planet X)',
-    shortDescription: 'Zecharia Sitchins Sumerologie-Auslegung (ab 1976): ein zwölfter Planet („Nibiru") mit 3.600-Jahre-Orbit als Heimat der Anunnaki. Nancy Lieder (ZetaTalk) sagte für 2003 eine Kollision voraus und verschob diese später auf 2012. Ein zusätzlicher massereicher Körper im inneren Sonnensystem wäre durch Bahnstörungen anderer Planeten messbar (vgl. Brown/Batygin 2016 zur Suche nach Planet Nine). Apokalyptisches Datum wird periodisch neu gesetzt.',
+    shortDescription: 'Behauptung, ein unbekannter Planet werde mit der Erde zusammenstoßen oder nahe an ihr vorbeiziehen. Zecharia Sitchin leitete Nibiru 1976 aus seiner eigenen Übersetzung sumerischer Texte ab. Nancy Lieder sagte den Zusammenstoß für 2003 voraus, später wurde daraus 2012. Beides trat nicht ein. Ein so großer Körper wäre längst mit bloßem Auge zu sehen und hätte die Bahnen der anderen Planeten gestört.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 58,
@@ -92,7 +92,7 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't57',
     title: 'Akasha Chronik',
-    shortDescription: 'Theosophisches Konzept (Helena Blavatsky, Rudolf Steiner): Äther-„Bibliothek“ aller Ereignisse, zugänglich durch Hellsehen. Verbindet indische Akasha-Philosophie mit viktorianischem Spiritismus. Edgar Cayce popularisierte „Readings“. Epistemisch nicht prüfbar, spirituell funktional (Sinnstiftung). Harmlose Esoterik.',
+    shortDescription: 'Vorstellung eines unsichtbaren Gedächtnisses der Welt, in dem jedes Ereignis und jeder Gedanke gespeichert ist und das Hellsichtige lesen können. Das Wort Akasha stammt aus Indien und bezeichnete dort je nach Schule Verschiedenes, etwa Raum oder Äther. Die heutige Bedeutung entstand erst im Umfeld der Theosophischen Gesellschaft nach 1875. Bekannt machte sie später auch Edgar Cayce. Die Quellen hier beschreiben Herkunft und Inhalt dieses Glaubens. Ob es solche Aufzeichnungen gibt, untersuchen sie nicht, und prüfbare Belege nennen sie nicht.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 66,
@@ -103,12 +103,12 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't62',
     title: 'CERN Portale',
-    shortDescription: 'LHC als interdimensionales Tor-Experiment: Gotthard-Tunnel-Zeremonie (2016) + Shiva-Statue = „Dämon-Beschwörung“. Technisch: Higgs-Boson-Entdeckung, kein Portal-Mechanismus. Verbindet Physik-Analphabetismus mit christlichem Apokalyptismus. Harmlose Anti-Wissenschaft-Paranoia.',
+    shortDescription: 'Behauptung, das Forschungszentrum CERN bei Genf öffne mit seinem Teilchenbeschleuniger Tore zu anderen Welten oder zur Hölle. Als Beleg dienen eine Shiva-Statue, das Logo und ein Video von einem Menschenopfer. Die Statue ist ein Geschenk Indiens, das Logo stellt Beschleuniger dar. Das Video von 2016 war ein Scherz auf dem Gelände, den CERN nicht erlaubt hatte und intern untersuchte.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 67,
     originYear: '2008',
-    tags: ['Physik', 'Dimensionen', 'Dämonen', 'Schweiz', 'Higgs-Boson', 'Strangelets', 'Schwarze Löcher', 'Gotthard-Tunnel'],
+    tags: ['Physik', 'Dimensionen', 'Dämonen', 'Schweiz', 'Higgs-Boson'],
     relatedIds: ['t22', 't12', 't77']
   },
   {
@@ -125,12 +125,12 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
   {
     id: 't78',
     title: 'Starseeds',
-    shortDescription: 'New-Age-Identitätskonstrukt: Inkarnierte außerirdische Seelen (Plejaden, Sirius, Arcturus) mit Mission, Erd-Schwingung anzuheben. Bietet Sinnstiftung für Entfremdung („Ich gehöre nicht hierher“). Kommerzialisiert durch Coaching/Channeling-Industrie. Harmlose Selbstmystifizierung, finanziell ausbeutbar.',
+    shortDescription: 'Glaube, manche Menschen seien Seelen von anderen Planeten oder aus anderen Dimensionen und sollten die Erde heilen. Er geht auf den Autor Brad Steiger zurück, der ihn 1976 beschrieb. Als Kennzeichen gelten etwa die Suche nach Sinn und das Gefühl, nicht dazuzugehören. So unbestimmte Beschreibungen passen auf sehr viele Menschen. Wer sie trotzdem für besonders treffend auf sich selbst hält, erlebt den Forer-Effekt, wie ihn die Psychologie nennt. Das Gefühl selbst ist echt, belegt aber keine Herkunft aus dem All.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
     popularity: 85,
     originYear: '1970er',
-    tags: ['New Age', 'Aliens', 'Aufstieg', 'Spiritualität', 'Channeling', 'Lichtarbeiter', 'Indigo-Kinder', 'Schwingung'],
+    tags: ['New Age', 'Aliens', 'Aufstieg', 'Spiritualität', 'Schwingung'],
     relatedIds: ['t38', 't57', 't77', 't15']
   },
   // HEALTH
@@ -184,40 +184,40 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't3',
     title: 'Reptilians',
-    shortDescription: 'David Icke\'s signature theory (since 1998): shape-shifting reptilians of a "Draco race" are said to have infiltrated elite positions. Structurally, the narrative ports antisemitic tropes (hidden bloodlines, worldwide control) into science-fiction imagery; the precursor schema of "The Protocols of the Elders of Zion" (1903) is documented in the literature (Cohn 1967; Barkun, "A Culture of Conspiracy", 2003).',
+    shortDescription: 'Claim that reptilian beings disguised as humans rule the world through bloodlines. It was spread mainly by the British author David Icke. Critics point out that the narrative continues old antisemitic patterns: the blood libel and the forged “Protocols of the Elders of Zion” from 1903. It harms Jewish people even where they are not named. Icke himself denies being antisemitic. There is no evidence of such beings.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 48,
     originYear: '1998',
-    tags: ['Aliens', 'Elite', 'David Icke', 'Shapeshifter', 'Draco', 'Bloodlines', 'Windsor', 'Royals'],
+    tags: ['Aliens', 'Elite', 'David Icke', 'Shapeshifter', 'Bloodlines', 'Windsor', 'Royals'],
     relatedIds: ['t5', 't10', 't13', 't17', 't19', 't40', 't77']
   },
   {
     id: 't10',
     title: 'Hollow Earth',
-    shortDescription: 'Hypothesis of a hollow Earth with an Agartha civilization, inner sun, and polar openings. Roots in the 17th century (Edmond Halley, 1692), popularized by John Cleves Symmes (1818) and post-war Admiral Byrd narratives. Seismic data show a solid iron–nickel core (PREM Earth model, Dziewonski/Anderson 1981). Culturally durable in the Verne tradition; some strands circulate in right-wing esoteric milieus (Goodrick-Clarke 2002).',
+    shortDescription: 'Idea that Earth is hollow inside, inhabited, and accessible through openings at the poles. In the 17th century, the astronomer Edmond Halley considered inner shells possible in order to explain variations in the magnetic field; at the time, that was a serious conjecture. From 1818, John Cleves Symmes promoted holes at the poles. Today, earthquake waves reveal the structure: a crust, a mantle, and a metallic core that is liquid outside and solid inside.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 34,
     originYear: '17th C',
-    tags: ['Agartha', 'Poles', 'Expeditions', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes', 'Shambhala'],
+    tags: ['Poles', 'Expeditions', 'Edmond Halley', 'Admiral Byrd', 'Symmes Holes'],
     relatedIds: ['t1', 't3', 't11', 't39', 't51', 't56']
   },
   {
     id: 't15',
     title: 'Remote Viewing',
-    shortDescription: 'CIA/DIA Project Stargate (1975–1995): Psi espionage program with Ingo Swann, Russell Targ. AIR review (1995) found zero operational value. Legitimate parapsychology research but no evidence of superluminal information. Culturally: Netflix documentaries, RV courses. Harmless pseudo-skill industry.',
+    shortDescription: 'Claim that people can perceive distant places with the mind alone. It is true that US intelligence agencies and the military had this investigated from the 1970s on, most recently under the name Star Gate. The evaluation of 1995 concluded that the information was too vague and, in the recent operations it examined, never provided an adequate basis for action. The reviewers disagreed about the laboratory experiments: Jessica Utts considered the effect proven, Ray Hyman did not.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 60,
     originYear: '1970s',
-    tags: ['CIA', 'Psi Powers', 'Espionage', 'Ingo Swann', 'Russell Targ', 'Stargate Project', 'Parapsychology', 'SRI'],
+    tags: ['CIA', 'Psi Powers', 'Espionage', 'Russell Targ', 'Stargate Project', 'Parapsychology', 'SRI'],
     relatedIds: ['t13', 't57', 't78', 't22']
   },
   {
     id: 't22',
     title: 'Simulation Theory',
-    shortDescription: 'Nick Bostrom\'s trilemma (Philosophical Quarterly, 2003): a sufficiently advanced civilization would likely run ancestor simulations — so one of three assumptions must be false. Popularised by Elon Musk and the Matrix film canon. Bostrom himself notes the epistemic unfalsifiability. In esoteric reception, frequently combined with gnostic salvation motifs.',
+    shortDescription: 'Reflection that our reality could be a computer simulation. The philosopher Nick Bostrom did not claim in 2003 that this is so. He concluded that at least one of three statements is true: humanity will very likely die out before it is capable of this; highly developed civilizations are extremely unlikely to run many such simulations; or we almost certainly live in one. The astronomer David Kipping arrives at slightly less than 50 percent. Both are calculations with assumptions, not evidence; there is no accepted test.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 83,
@@ -228,7 +228,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't28',
     title: 'Planet Nibiru (Planet X)',
-    shortDescription: 'Zecharia Sitchin\'s Sumerian reading (since 1976): a twelfth planet ("Nibiru") with a 3,600-year orbit as home of the Anunnaki. Nancy Lieder (ZetaTalk) predicted a 2003 collision, later rescheduled to 2012. An additional massive body in the inner solar system would be detectable via orbital perturbations of other planets (cf. Brown/Batygin 2016 on the search for Planet Nine). The apocalyptic date is periodically reset.',
+    shortDescription: 'Claim that an unknown planet will collide with Earth or pass close to it. In 1976, Zecharia Sitchin derived Nibiru from his own translation of Sumerian texts. Nancy Lieder predicted the collision for 2003, which later became 2012. Neither happened. A body of that size would long have been visible to the naked eye and would have disturbed the orbits of the other planets.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 58,
@@ -272,7 +272,7 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't57',
     title: 'Akashic Records',
-    shortDescription: 'Theosophical concept (Helena Blavatsky, Rudolf Steiner): etheric "library" of all events, accessible through clairvoyance. Connects Indian Akasha philosophy with Victorian spiritualism. Edgar Cayce popularized "readings." Epistemically untestable, spiritually functional (meaning-making). Harmless esotericism.',
+    shortDescription: 'Idea of an invisible memory of the world in which every event and every thought is stored and which clairvoyants can read. The word akasha comes from India, where it meant different things depending on the school, such as space or ether. Today’s meaning arose only around the Theosophical Society after 1875. Edgar Cayce later helped make it known. The sources here describe the origin and content of this belief. They do not examine whether such records exist, and they name no verifiable evidence.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 66,
@@ -283,12 +283,12 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't62',
     title: 'CERN Portals',
-    shortDescription: 'LHC as interdimensional gate experiment: Gotthard Tunnel ceremony (2016) + Shiva statue = "demon summoning." Technically: Higgs boson discovery, no portal mechanism. Combines physics illiteracy with Christian apocalypticism. Harmless anti-science paranoia.',
+    shortDescription: 'Claim that the research center CERN near Geneva uses its particle accelerator to open gates to other worlds or to hell. A statue of Shiva, the logo, and a video of a human sacrifice are cited as evidence. The statue is a gift from India, and the logo depicts accelerators. The video from 2016 was a prank on the premises that CERN had not permitted and investigated internally.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 67,
     originYear: '2008',
-    tags: ['Physics', 'Dimensions', 'Demons', 'Switzerland', 'Higgs Boson', 'Strangelets', 'Black Holes', 'Gotthard Tunnel'],
+    tags: ['Physics', 'Dimensions', 'Demons', 'Switzerland', 'Higgs Boson'],
     relatedIds: ['t22', 't12', 't77']
   },
   {
@@ -305,12 +305,12 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
   {
     id: 't78',
     title: 'Starseeds',
-    shortDescription: 'New Age identity construct: incarnated extraterrestrial souls (Pleiades, Sirius, Arcturus) with mission to raise Earth\'s vibration. Provides meaning for alienation ("I don\'t belong here"). Commercialized through coaching/channeling industry. Harmless self-mystification, financially exploitable.',
+    shortDescription: 'Belief that some people are souls from other planets or dimensions who are meant to heal Earth. It goes back to the author Brad Steiger, who described it in 1976. Signs are said to include a search for meaning and a feeling of not belonging. Such vague descriptions fit a great many people. Accepting them as especially true of oneself is what psychologists call the Forer effect. The feeling itself is real, but it is not evidence of an origin in space.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 85,
     originYear: '1970s',
-    tags: ['New Age', 'Aliens', 'Ascension', 'Spirituality', 'Channeling', 'Lightworkers', 'Indigo Children', 'Vibration'],
+    tags: ['New Age', 'Aliens', 'Ascension', 'Spirituality', 'Vibration'],
     relatedIds: ['t38', 't57', 't77', 't15']
   },
   // HEALTH

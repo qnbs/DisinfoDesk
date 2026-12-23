@@ -15,7 +15,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't13',
     title: 'Majestic 12 (MJ-12)',
-    shortDescription: 'Angebliches Geheimkomitee (1947) unter Truman zur UFO-Vertuschung. 1984 von William Moore/Jaime Shandera als „Cutler-Twining-Memo“ publiziert — von FBI/AFOSI als Fälschung identifiziert (Schrifttypen-Analyse). Richard Doty (AFOSI) gestand Desinformation. Trotzdem Stanton Friedmans Lebenswerk. Prototyp des „Geheimkomitee“-Narrativs in der Ufologie.',
+    shortDescription: 'Angebliches Geheimkomitee unter US-Präsident Truman, das abgestürzte Raumschiffe verheimlicht haben soll. Grundlage sind Papiere, deren Echtheit nicht belegt ist. Das US-Nationalarchiv durchsuchte die Akten von Luftwaffe, Generalstab und Nationalem Sicherheitsrat und fand keinen Hinweis auf eine solche Gruppe. Bei einem Memo vom 14. Juli 1954 fehlen Briefkopf und Wasserzeichen; der angebliche Verfasser Robert Cutler war an diesem Tag auf Auslandsreise.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 60,
@@ -26,7 +26,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't17',
     title: 'Roswell-Zwischenfall',
-    shortDescription: 'Ikonischster UFO-Fall: 1947 Project-Mogul-Ballon (nuklearer Abhörsensor) stürzt auf Mack Brazels Ranch. Major Jesse Marcel präsentiert Trümmer, USAF dementiert. 30 Jahre Stille, dann 1978er-Revival durch Stanton Friedman. Ray Santillis „Alien Autopsy“ (1995, gestanden 2006) und 2023er Congressional Hearings hielten Mythos lebendig. Gateway-Theorie zur UFO-Welt.',
+    shortDescription: 'Behauptung, 1947 sei bei Roswell in New Mexico ein außerirdisches Raumschiff abgestürzt und die Regierung habe Wrack und Insassen versteckt. Tatsächlich barg das Militär dort Trümmer. Die US-Luftwaffe ordnete sie 1994 einem Ballonversuch namens Mogul zu, der damals geheim war. Hinweise auf außerirdisches Material oder Leichen fand sie in den Akten nicht. Die anfängliche Geheimhaltung ist also echt, belegt aber keinen Besuch aus dem All.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 98,
@@ -103,7 +103,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't37',
     title: 'Die Greys (Zeta Reticuli)',
-    shortDescription: 'Archetypische Alien-Morphologie: Betty & Barney Hills Hypnose-Regression (1961) etablierte Ikonografie (klein, grau, große Augen). Budd Hopkins („Missing Time“, 1981) und John Macks Harvard-Studien industrialisierten Entführungsforschung. Skeptiker-Erklärung: Schlafparalyse + kulturelle Kontamination. Dominante Alien-Darstellung in Film/TV/Emoji. Psychologisch: Kontrollverlust-Angst als kosmisches Trauma.',
+    shortDescription: 'Vorstellung von kleinen, dünnen Außerirdischen mit großem Kopf und ovalen Augen, die Menschen entführen. Bekannt wurde sie durch Betty und Barney Hill, die 1961 in New Hampshire entführt worden sein wollen; Einzelheiten kamen erst später unter Hypnose hinzu. Forschende der Universität Harvard erklären solche Erinnerungen durch Schlaflähmung mit Halluzinationen, vorhandene Überzeugungen und Hypnose. Die Befragten glaubten aufrichtig daran und zeigten kaum Anzeichen psychischer Krankheit.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 95,
@@ -114,7 +114,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't41',
     title: 'Men In Black (MIB)',
-    shortDescription: 'Albert Benders „Space Review“ (1953): Drei Männer in Schwarz bedrohten ihn nach UFO-Recherchen. Gray Barkers „They Knew Too Much About Flying Saucers“ (1956) kodifizierte den Mythos. John Keels „Mothman Prophecies“ erweiterte MIB zu paranormalen Entitäten. Will-Smith-Franchise (1997) entschärfte Horror zu Komödie. Archetypisch: Staatliche Repression als übernatürliche Erfahrung.',
+    shortDescription: 'Erzählung von Männern in dunklen Anzügen, die Zeugen von UFO-Sichtungen einschüchtern. 1953 behauptete der UFO-Anhänger Albert Bender, drei von ihnen hätten ihm das Veröffentlichen verboten; Belege legte er nicht vor. Der Autor Gray Barker machte daraus 1956 ein Buch. Ein Weggefährte räumte später ein, gemeinsam mit ihm weitere Geschichten erfunden zu haben. Durch Filme wurde die Figur weltbekannt.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 92,
@@ -136,7 +136,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't44',
     title: 'Philadelphia Experiment',
-    shortDescription: 'Carl Allens paranoide Randnotizen in Morris Jessups „Case for the UFO“ (1955) begründeten den Mythos: USS Eldridge (DE-173) angeblich durch Einheitsfeldtheorie unsichtbar + teleportiert (Philadelphia→Norfolk). Matrosen in Schiffswand verschmolzen. Bordlogbücher widerlegen (Eldridge war in New York). Charles Berlitz-Buch (1979) popularisierte. Prototyp für „Geheime Militär-Physik“-Genre.',
+    shortDescription: 'Behauptung, die US-Marine habe 1943 das Kriegsschiff USS Eldridge in Philadelphia unsichtbar gemacht und nach Norfolk versetzt. Die Geschichte geht auf Briefe zurück, die Carl Allen in den 1950er Jahren an den UFO-Autor Morris Jessup schrieb. Nach Angaben der Marine war das Schiff von der Indienststellung im August 1943 bis Jahresende nie in Philadelphia. Mögliches Vorbild: Versuche, Schiffe für Magnetminen „unsichtbar“ zu machen.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 80,
@@ -147,7 +147,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't52',
     title: 'Das Bermuda-Dreieck',
-    shortDescription: 'Vincent Gaddis (Argosy Magazine, 1964) taufte das Gebiet Miami–Bermuda–Puerto Rico. Charles Berlitz (1974) machte es zum Bestseller: Flight 19 (1945), USS Cyclops (1918), Star Tiger (1948). Larry Kusche (1975) widerlegte: Verschwundensrate = Normalwert für verkehrsreiches Seegebiet. Lloyd\'s of London bestätigte: keine erhöhten Versicherungsprämien. Trotzdem kulturell unsterblich.',
+    shortDescription: 'Behauptung, zwischen Miami, Bermuda und Puerto Rico verschwänden Schiffe und Flugzeuge auf unerklärliche Weise. Den Namen prägte Vincent Gaddis 1964 in einer Zeitschrift, Anlass war der Verlust des Marineflugs 19 im Jahr 1945. Laut der US-Behörde NOAA gibt es keinen Beleg, dass dort mehr verschwindet als in anderen großen, viel befahrenen Seegebieten. Stürme, der Golfstrom und flache Gewässer erklären viele Unglücke; einzelne Fälle bleiben ungeklärt.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 95,
@@ -227,7 +227,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't13',
     title: 'Majestic 12 (MJ-12)',
-    shortDescription: 'Alleged secret committee (1947) under Truman for UFO cover-ups. Published 1984 by William Moore/Jaime Shandera as "Cutler-Twining Memo" — identified as forgery by FBI/AFOSI (typeface analysis). Richard Doty (AFOSI) confessed to disinformation. Still Stanton Friedman\'s life\'s work thesis. Prototype of the "secret committee" narrative in ufology.',
+    shortDescription: 'Alleged secret committee under US President Truman that is said to have concealed crashed spacecraft. It rests on papers whose authenticity is not established. The US National Archives searched the records of the Air Force, the Joint Chiefs of Staff, and the National Security Council and found no trace of such a group. A memo dated July 14, 1954, lacks a letterhead and watermark; its supposed author, Robert Cutler, was traveling abroad that day.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 60,
@@ -238,7 +238,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't17',
     title: 'Roswell Incident',
-    shortDescription: 'Most iconic UFO case: 1947 Project Mogul balloon (nuclear listening sensor) crashed on Mack Brazel\'s ranch. Major Jesse Marcel presented debris, USAF denied. 30 years of silence, then 1978 revival by Stanton Friedman. Ray Santilli\'s "Alien Autopsy" (1995, confessed 2006) and 2023 Congressional Hearings kept the myth alive. Gateway theory to UFO world.',
+    shortDescription: 'Claim that an alien spacecraft crashed near Roswell, New Mexico, in 1947 and that the government hid the wreck and its occupants. The military did recover debris there. In 1994, the US Air Force attributed it to a balloon project named Mogul, which was secret at the time. It found no indication of extraterrestrial material or bodies in the records. The initial secrecy is therefore real, but it is not evidence of a visit from space.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 98,
@@ -315,7 +315,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't37',
     title: 'The Greys (Zeta Reticuli)',
-    shortDescription: 'Archetypal alien morphology: Betty & Barney Hill\'s hypnotic regression (1961) established iconography (small, gray, large eyes). Budd Hopkins ("Missing Time", 1981) and John Mack\'s Harvard studies industrialized abduction research. Skeptic explanation: sleep paralysis + cultural contamination. Dominant alien depiction in film/TV/emoji. Psychologically: loss-of-control anxiety as cosmic trauma.',
+    shortDescription: 'Idea of small, thin aliens with large heads and oval eyes who abduct people. It became known through Betty and Barney Hill, who said they were abducted in New Hampshire in 1961; details were added only later under hypnosis. Researchers at Harvard University explain such memories by sleep paralysis with hallucinations, existing beliefs, and hypnosis. The people they interviewed sincerely believed it and showed little evidence of mental illness.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 95,
@@ -326,7 +326,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't41',
     title: 'Men In Black (MIB)',
-    shortDescription: 'Albert Bender\'s "Space Review" (1953): Three men in black threatened him after UFO research. Gray Barker\'s "They Knew Too Much About Flying Saucers" (1956) codified the myth. John Keel\'s "Mothman Prophecies" expanded MIB to paranormal entities. Will Smith franchise (1997) defused horror into comedy. Archetypally: state repression as supernatural experience.',
+    shortDescription: 'Story of men in dark suits who intimidate witnesses of UFO sightings. In 1953, the UFO enthusiast Albert Bender claimed that three of them had forbidden him to publish; he offered no evidence. The author Gray Barker turned this into a book in 1956. A companion later admitted to having invented further stories with him. Films made the figure known worldwide.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 92,
@@ -348,7 +348,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't44',
     title: 'Philadelphia Experiment',
-    shortDescription: 'Carl Allen\'s paranoid marginal notes in Morris Jessup\'s "Case for the UFO" (1955) founded the myth: USS Eldridge (DE-173) allegedly rendered invisible + teleported (Philadelphia→Norfolk) via unified field theory. Sailors fused into ship hull. Ship logs refute (Eldridge was in New York). Charles Berlitz book (1979) popularized it. Prototype for the "secret military physics" genre.',
+    shortDescription: 'Claim that the US Navy made the warship USS Eldridge invisible in Philadelphia in 1943 and moved it to Norfolk. The story goes back to letters that Carl Allen wrote to the UFO author Morris Jessup in the 1950s. According to the Navy, the ship was never in Philadelphia between its commissioning in August 1943 and the end of that year. A possible model: experiments to make ships “invisible” to magnetic mines.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 80,
@@ -359,7 +359,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't52',
     title: 'Bermuda Triangle',
-    shortDescription: 'Vincent Gaddis (Argosy Magazine, 1964) named the Miami–Bermuda–Puerto Rico area. Charles Berlitz (1974) made it a bestseller: Flight 19 (1945), USS Cyclops (1918), Star Tiger (1948). Larry Kusche (1975) debunked: disappearance rate = normal for heavily trafficked sea area. Lloyd\'s of London confirmed: no elevated insurance premiums. Culturally immortal despite complete debunking.',
+    shortDescription: 'Claim that ships and planes vanish inexplicably between Miami, Bermuda, and Puerto Rico. Vincent Gaddis coined the name in a magazine in 1964, prompted by the loss of Navy Flight 19 in 1945. According to the US agency NOAA, there is no evidence that more disappears there than in other large, well-traveled areas of the ocean. Storms, the Gulf Stream, and shallow waters explain many accidents; individual cases remain unexplained.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 95,

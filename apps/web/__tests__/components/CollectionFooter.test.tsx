@@ -111,6 +111,30 @@ describe('CollectionFooter continuous browsing (#472)', () => {
     expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
 
+  it('loads one batch only when Load More is pressed right after scrolling', async () => {
+    await i18n.changeLanguage('en');
+    vi.spyOn(performance, 'now').mockReturnValue(2000);
+    const { container, setScrollTop } = setupScrollShell();
+    const onLoadMore = vi.fn();
+    render(
+      <Provider store={makeStore()}>
+        <CollectionFooter loadedCount={12} totalCount={36} hasMore loadMoreLabel="Load Additional Records" onLoadMore={onLoadMore} />
+      </Provider>,
+      { container },
+    );
+
+    fireEvent.wheel(container, { deltaY: 120 });
+    const button = screen.getByRole('button', { name: 'Load Additional Records' });
+    fireEvent.pointerDown(button);
+    // The browser reports the scrolling before the press has moved the focus to the button.
+    setScrollTop(1150);
+    fireEvent.scroll(container);
+    expect(onLoadMore).not.toHaveBeenCalled();
+    fireEvent.pointerUp(button);
+    fireEvent.click(button);
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
   it('invalidates auto-load intent before Back to top scrolls so smooth scrolling cannot append another batch', async () => {
     await i18n.changeLanguage('en');
     let now = 3000;

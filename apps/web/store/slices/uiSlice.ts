@@ -88,6 +88,10 @@ export const uiSlice = createSlice({
     setChatInput: (state, action: PayloadAction<string>) => {
       state.chat.input = action.payload;
     },
+    /** Leaves a draft alone that was changed after it was sent. */
+    clearSentDraft: (state, action: PayloadAction<string>) => {
+      if (state.chat.input === action.payload) state.chat.input = '';
+    },
     setChatThinking: (state, action: PayloadAction<boolean>) => {
       state.chat.isThinking = action.payload;
     },
@@ -150,7 +154,7 @@ export const selectActiveFile = (state: RootState) => state.ui.activeFileId;
 export const { 
   setSearchOpen, setActiveFile,
   setChatMessages, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply,
-  setChatInput, setChatThinking, clearChat, injectChatContext,
+  setChatInput, clearSentDraft, setChatThinking, clearChat, injectChatContext,
   resetTransientState,
   showUpdateModal, hideUpdateModal, dismissUpdateModal
 } = uiSlice.actions;

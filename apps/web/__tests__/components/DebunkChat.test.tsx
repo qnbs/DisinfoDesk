@@ -316,6 +316,23 @@ describe('DebunkChat (#378)', () => {
     expect(screen.queryByRole('button', { name: 'Continue without AI' })).toBeNull();
   });
 
+  it('keeps a draft that was changed while a successful check was running', async () => {
+    let settle: (hasKey: boolean) => void = () => undefined;
+    vi.mocked(secureApiKeyService.hasProviderKey).mockImplementation(() => new Promise((resolve) => { settle = resolve; }));
+    vi.mocked(streamRoutedChat).mockImplementation(async function* () { yield 'An answer.'; });
+    const { store } = await renderChat('en');
+    ask('First');
+    fireEvent.change(screen.getByPlaceholderText(enChat.placeholder), { target: { value: 'Second' } });
+    await act(async () => settle(true));
+    await screen.findByText('An answer.');
+    expect(vi.mocked(streamRoutedChat).mock.lastCall?.[1]).toBe('First');
+    expect(store.getState().ui.chat.input).toBe('Second');
+
+    ask('Third');
+    await act(async () => settle(true));
+    await waitFor(() => expect(store.getState().ui.chat.input).toBe(''));
+  });
+
   it('names the rules as the author while their answer is still being written', async () => {
     let finish: () => void = () => undefined;
     vi.mocked(streamRoutedChat).mockImplementation(async function* (_history, _message, _language, config) {

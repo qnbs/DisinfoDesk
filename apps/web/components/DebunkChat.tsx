@@ -30,7 +30,7 @@ import { NoKeyNotice } from './ui/NoKeyNotice';
 import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
-  setChatInput, setChatThinking, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply, clearChat
+  setChatInput, clearSentDraft, setChatThinking, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply, clearChat
 } from '../store/slices/uiSlice';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useToast } from '../contexts/ToastContext';
@@ -342,7 +342,7 @@ const useDebunkChatLogic = () => {
     };
     policySignal.addEventListener('abort', cancelForPolicy, { once: true });
 
-    dispatch(setChatInput(''));
+    dispatch(clearSentDraft(textToSend));
     dispatch(addChatMessage({ role: 'user', text: textToSend, timestamp: Date.now() }));
     dispatch(setChatThinking(true));
     dispatch(addChatMessage({ role: 'model', text: '', isStreaming: true }));

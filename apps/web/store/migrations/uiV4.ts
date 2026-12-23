@@ -14,13 +14,23 @@ const SYSTEM_MESSAGES = [
 ];
 const STOPPED = ['[Generierung abgebrochen]', '[Generation stopped]'];
 
-const isFromApp = (text = ''): boolean =>
-  STOPPED.includes(text.trim()) || SYSTEM_MESSAGES.some((beginning) => text.startsWith(beginning));
+/** Every answer by the rules begins with this line. */
+const RULES = ['[Offline-Recherche-Assistent ·', '[Offline Research Assistant ·'];
 
-const withOrigin = (message: Message): Message =>
-  message?.role === 'model' && !message.origin && isFromApp(message.text) ? { ...message, origin: 'system' } : message;
+const beginsWith = (text: string, beginnings: string[]): boolean => beginnings.some((beginning) => text.startsWith(beginning));
 
-/** v4 marks stored messages of the app, which were kept as if an AI model had written them. */
+function originOf(text = ''): Message['origin'] {
+  if (beginsWith(text, RULES)) return 'rules';
+  return STOPPED.includes(text.trim()) || beginsWith(text, SYSTEM_MESSAGES) ? 'system' : undefined;
+}
+
+function withOrigin(message: Message): Message {
+  if (message?.role !== 'model' || message.origin) return message;
+  const origin = originOf(message.text);
+  return origin ? { ...message, origin } : message;
+}
+
+/** v4 marks stored messages of the app and answers by its rules, which were kept as if an AI model had written them. */
 export function migrateUiToV4(state: PersistedState): PersistedState {
   const chat = (state as { chat?: { messages?: unknown } } | undefined)?.chat;
   if (!state || !Array.isArray(chat?.messages)) return state;

@@ -36,12 +36,13 @@ describe('ui_state v4', () => {
         { role: 'model', text: '[SYSTEM ERROR: Uplink interrupted]' },
         { role: 'model', text: 'An answer.', verdict: 'FALSE' },
         { role: 'model', text: '[Generation stopped]' },
+        { role: 'model', text: '[Offline-Recherche-Assistent · Deterministische lokale Suche, keine KI-Inferenz]\n\nTreffer' },
         { role: 'model', text: '⚠️ This claim is not supported by the evidence.' },
         { role: 'model', text: 'Half an answer\n\n[Generation stopped]' },
       ] },
     };
     const migrated = migrateUiToV4(state) as unknown as typeof state;
-    expect(migrated.chat.messages.map((message) => (message as Message).origin)).toEqual([undefined, 'system', 'system', undefined, 'system', undefined, undefined]);
+    expect(migrated.chat.messages.map((message) => (message as Message).origin)).toEqual([undefined, 'system', 'system', undefined, 'system', 'rules', undefined, undefined]);
     expect(migrated.chat.messages.map(({ text }) => text)).toEqual(state.chat.messages.map(({ text }) => text));
     expect(migrated).toMatchObject({ activeFileId: 't4', chat: { input: 'draft' } });
   });

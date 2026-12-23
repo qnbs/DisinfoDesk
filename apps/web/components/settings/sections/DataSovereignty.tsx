@@ -10,6 +10,12 @@ import { ControlToggle, HoldButton } from '../SettingsPrimitives';
 import { secureApiKeyService } from '../../../services/secureApiKeyService';
 import { testProviderConnection } from '../../../services/aiProviderService';
 
+const PRICING_URLS = {
+  gemini: 'https://ai.google.dev/gemini-api/docs/pricing',
+  xai: 'https://docs.x.ai/docs/models',
+  anthropic: 'https://platform.claude.com/docs/en/about-claude/pricing',
+} as const;
+
 export const DataSovereignty: React.FC = () => {
   const {
     settings,
@@ -220,7 +226,7 @@ export const DataSovereignty: React.FC = () => {
             {guideSteps.map((step, i) => (
               <p key={i}>{renderGuideStep(step, guideUrl)}</p>
             ))}
-            <p className="text-yellow-400/70">{t(`${guideNs}.free`)}</p>
+            <p className="text-yellow-400">{renderGuideStep(t(`${guideNs}.free`), PRICING_URLS[provider])}</p>
           </div>
         </details>
       </div>
@@ -356,7 +362,7 @@ export const DataSovereignty: React.FC = () => {
               <p>{t('settings.guides.gemini.step2')}</p>
               <p>{t('settings.guides.gemini.step3')}</p>
               <p>{t('settings.guides.gemini.step4')}</p>
-              <p className="text-yellow-400/70">{t('settings.guides.gemini.free')}</p>
+              <p className="text-yellow-400">{renderGuideStep(t('settings.guides.gemini.free'), PRICING_URLS.gemini)}</p>
             </div>
           </details>
         </div>

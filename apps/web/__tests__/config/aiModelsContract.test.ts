@@ -67,8 +67,10 @@ describe('resolveModel', () => {
     ['gemini', '', 'gemini-3.8-flash'],
     ['gemini', 'gemini-3.1-flash', 'gemini-3.8-flash'],
     ['xai', 'grok-3-mini', 'grok-4.3'],
-    ['anthropic', 'claude-sonnet-4-20250514', 'claude-sonnet-5-5'],
-    ['anthropic', 'claude-opus-4-20250514', 'claude-opus-5-5'],
+    ['anthropic', 'claude-sonnet-4-20250514', 'claude-sonnet-5-6'],
+    ['anthropic', 'claude-opus-4-20250514', 'claude-opus-5-6'],
+    // Still listed by the provider: a stored choice is not replaced.
+    ['anthropic', 'claude-sonnet-5-5', 'claude-sonnet-5-5'],
     // A model of another provider would be refused.
     ['gemini', 'claude-opus-5-5', 'gemini-3.8-flash'],
     ['xai', 'gemini-3.1-pro', 'grok-4.3'],
@@ -97,7 +99,7 @@ describe('reasoning effort', () => {
   });
 
   it('is sent only to models that document it', () => {
-    expect(acceptsEffort('claude-sonnet-5-5')).toBe(true);
+    expect(acceptsEffort('claude-sonnet-5-6')).toBe(true);
     expect(acceptsEffort('grok-4.3')).toBe(false);
     expect(acceptsEffort('claude-future-9')).toBe(false);
   });

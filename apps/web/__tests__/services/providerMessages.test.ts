@@ -5,7 +5,7 @@ const messages = [{ role: 'system' as const, content: 'S' }, { role: 'user' as c
 
 describe('Anthropic', () => {
   // Current models answer 400 to sampling parameters, and reasoning counts towards max_tokens.
-  it.each(['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'])('sends %s only parameters that it accepts', (model) => {
+  it.each(['claude-sonnet-5-6', 'claude-opus-5-6', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'])('sends %s only parameters that it accepts', (model) => {
     expect(anthropicBody(messages, { temperature: 0.4, maxTokens: 2048, thinkingBudget: 2048 }, model)).toEqual({
       model, max_tokens: 16000, system: 'S', messages: [{ role: 'user', content: 'U' }], output_config: { effort: 'medium' },
     });

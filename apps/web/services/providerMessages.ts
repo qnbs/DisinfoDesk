@@ -86,6 +86,17 @@ export function assertComplete({ candidates = [], promptFeedback }: GeminiEnd): 
   if (promptFeedback?.blockReason || !COMPLETE.includes(reason)) throw new Error('PROVIDER_REFUSED');
 }
 
+interface GeminiPart {
+  thought?: boolean;
+  inlineData?: { data?: string; mimeType?: string };
+}
+
+/** The image as a data URL. Interim images are marked as thoughts and are not the result. */
+export function finalImage(parts: GeminiPart[] = []): string | null {
+  const image = parts.find(({ inlineData, thought }) => inlineData?.data && !thought)?.inlineData;
+  return image ? `data:${image.mimeType ?? 'image/png'};base64,${image.data}` : null;
+}
+
 interface ModelList {
   data?: { id: string }[];
   models?: { name: string; supportedGenerationMethods?: string[] }[];

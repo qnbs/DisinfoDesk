@@ -114,7 +114,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't41',
     title: 'Men In Black (MIB)',
-    shortDescription: 'Erzählung von Männern in dunklen Anzügen, die Zeugen von UFO-Sichtungen einschüchtern. 1953 behauptete der UFO-Anhänger Albert Bender, drei von ihnen hätten ihm das Veröffentlichen verboten; Belege legte er nicht vor. Der Autor Gray Barker machte daraus 1956 ein Buch. Ein Weggefährte räumte später ein, gemeinsam mit ihm weitere Geschichten erfunden zu haben. Durch Filme wurde die Figur weltbekannt.',
+    shortDescription: 'Erzählung von Männern in dunklen Anzügen, die Zeugen von UFO-Sichtungen einschüchtern. 1953 behauptete der UFO-Anhänger Albert Bender, drei von ihnen hätten ihm das Veröffentlichen verboten; Belege legte er nicht vor. Der Autor Gray Barker machte daraus 1956 ein Buch. Sein Kollege John Sherwood räumte später ein, dass beide in den 1960er Jahren eine erfundene Geschichte über solche Männer als wahr veröffentlicht hatten. Durch Filme wurde die Figur weltbekannt.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.LOW,
     popularity: 92,
@@ -326,7 +326,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't41',
     title: 'Men In Black (MIB)',
-    shortDescription: 'Story of men in dark suits who intimidate witnesses of UFO sightings. In 1953, the UFO enthusiast Albert Bender claimed that three of them had forbidden him to publish; he offered no evidence. The author Gray Barker turned this into a book in 1956. A companion later admitted to having invented further stories with him. Films made the figure known worldwide.',
+    shortDescription: 'Story of men in dark suits who intimidate witnesses of UFO sightings. In 1953, the UFO enthusiast Albert Bender claimed that three of them had forbidden him to publish; he offered no evidence. The author Gray Barker turned this into a book in 1956. His colleague John Sherwood later admitted that in the 1960s the two had published an invented story about such men as true. Films made the figure known worldwide.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.LOW,
     popularity: 92,

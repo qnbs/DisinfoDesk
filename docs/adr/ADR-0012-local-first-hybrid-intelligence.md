@@ -97,7 +97,9 @@ and offers others. It never picks one itself.
 1. **No SDK and no second router.** `aiProviderService.ts` stays the only place that calls HTTP providers. Building
    requests and reading streams are separate modules without network access, like `providerMessages.ts`.
 2. **Nothing is replaced silently.** The app never sends `models` and never changes to another model, to a paid one or
-   to another provider. `openrouter/free` picks a model at random and is available only as an explicit choice.
+   to another provider. It also sends `allow_fallbacks: false`, so that another host does not step in unnoticed; if the
+   host fails, the app says so and offers to try again. `openrouter/free` picks a model at random and is available only
+   as an explicit choice.
 3. **Strict by default.** Every request sends `data_collection: "deny"`; a switch adds `zdr`. Only the user can loosen
    this. If no host is left, the app names the setting as the cause.
 4. **Limits.** `Retry-After` is respected. A request is repeated only if no output has arrived. After repeated 429

@@ -520,4 +520,34 @@ describe('app-wide execution policy', () => {
     expect(socket.send).toHaveBeenCalledTimes(confirmed ? 2 : 0);
     expect(onAudio).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])('names the cause when Google closes the voice session (after the start: %s)', async (started) => {
+    const { secureApiKeyService } = await import('@/services/secureApiKeyService');
+    vi.spyOn(secureApiKeyService, 'getApiKey').mockResolvedValue('test-key');
+    updateExecutionSettings(DEFAULT_SETTINGS);
+    const { connectLiveSession } = await import('@/services/geminiService');
+    const socket = { readyState: 1, send: vi.fn(), close: vi.fn() } as unknown as WebSocket;
+    vi.stubGlobal('WebSocket', Object.assign(vi.fn(function () { return socket; }), { CONNECTING: 0, OPEN: 1 }));
+    const onClose = vi.fn();
+    const session = connectLiveSession(vi.fn(), onClose, 'en');
+    const refused = started ? undefined : expect(session).rejects.toThrow('PROVIDER_QUOTA');
+    await vi.waitFor(() => expect(WebSocket).toHaveBeenCalledOnce());
+    if (started) {
+      socket.onmessage!({ data: '{"setupComplete":{}}' } as MessageEvent);
+      await session;
+    }
+    socket.onerror?.(new Event('error'));
+    socket.onclose!({ code: 1011, reason: 'You exceeded your current quota' } as CloseEvent);
+    await refused;
+    expect(onClose.mock.calls).toEqual(started ? [['PROVIDER_QUOTA']] : []);
+  });
+
+  it.each([[429, 'quota'], [403, 'auth']])('answers by rules after status %i in the mode that allows it, even without any text, and records why', async (status, fallbackReason) => {
+    const { secureApiKeyService } = await import('@/services/secureApiKeyService');
+    vi.spyOn(secureApiKeyService, 'getApiKey').mockResolvedValue('test-key');
+    sdk.generate.mockReset().mockRejectedValue(Object.assign(new Error('refused'), { status }));
+    const empty = { ...THEORIES_EN_FULL[0], id: 'user-empty', title: '', shortDescription: '', tags: [], isUserCreated: true };
+    const { execution } = await orchestration.analyzeTheoryRecord(empty, 'en', { provider: 'gemini', hybridExecutionMode: 'opt-in-hybrid' });
+    expect(execution).toMatchObject({ actualEngine: 'deterministic-heuristic', fallbackReason });
+  });
 });

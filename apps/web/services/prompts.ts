@@ -8,7 +8,7 @@ import { promptLangLabel, translate } from '../i18n/translate';
 import type { Language, MediaItem, SatireOptions, Theory } from '../types';
 import { wrapUserContent } from './aiGuardService';
 
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 
 const part = (key: string, language: Language, values: Record<string, string> = {}) =>
   translate(`services.prompts.${key}`, values, language);

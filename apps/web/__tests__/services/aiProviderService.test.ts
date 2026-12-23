@@ -150,6 +150,8 @@ describe('aiProviderService', () => {
       ['xai', 429, '', 'PROVIDER_QUOTA'],
       ['anthropic', 400, 'Your credit balance is too low', 'PROVIDER_QUOTA'],
       ['anthropic', 401, '', 'PROVIDER_KEY_REJECTED'],
+      ['xai', 400, 'Incorrect API key provided: xa***12', 'PROVIDER_KEY_REJECTED'],
+      ['xai', 400, 'Bad request', /^Provider API error 400/],
       ['ollama', 403, '', /^Provider API error 403/],
     ] as const)('%s: status %i %s has a named cause', async (provider, status, text, cause) => {
       vi.mocked(secureApiKeyService.getProviderKey).mockResolvedValue('test-key');

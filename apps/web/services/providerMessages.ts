@@ -101,7 +101,7 @@ const STATUS_CAUSES: Record<number, string> = {
 };
 /** Some causes arrive as a general error, or without a status when a socket closes; only the text names them. */
 const TEXT_CAUSES: [RegExp, string][] = [
-  [/API_KEY_INVALID|API key (not valid|expired)/i, 'PROVIDER_KEY_REJECTED'],
+  [/API_KEY_INVALID|API key (not valid|expired)|incorrect API key/i, 'PROVIDER_KEY_REJECTED'],
   [/RESOURCE_EXHAUSTED|exceeded your current quota|credit balance/i, 'PROVIDER_QUOTA'],
 ];
 

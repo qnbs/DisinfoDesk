@@ -331,7 +331,8 @@ interface GeminiLiveSession {
 /** Own the browser socket so a policy change can close it even before Gemini acknowledges setup. */
 export const connectLiveSession = async (
   onAudioData: (base64: string) => void,
-  onClose: () => void,
+  /** With the code of a cause that the user can act on, if Google named one. */
+  onClose: (cause?: string) => void,
   language: Language,
   contextBrief?: string,
   target: ExecutionTarget = { provider: 'gemini' },
@@ -357,8 +358,9 @@ export const connectLiveSession = async (
     const fail = (reason = '') => {
       if (closed) return;
       close();
-      if (connected) onClose();
-      else reject(new Error(providerCause(undefined, reason) ?? 'LIVE_CONNECTION_FAILED'));
+      const cause = providerCause(undefined, reason);
+      if (connected) onClose(cause);
+      else reject(new Error(cause ?? 'LIVE_CONNECTION_FAILED'));
     };
     const abort = () => {
       close();
@@ -398,7 +400,7 @@ export const connectLiveSession = async (
         fail();
       }
     };
-    socket.onerror = () => fail();
+    // An error event names no cause, and a close event always follows it.
     socket.onclose = ({ reason }) => fail(reason);
   });
 };

@@ -5,7 +5,7 @@ import React, {
 import { executionSignal, planForTask, requireProvider } from '../services/hybrid/executionAccess';
 import { aiConfigFromSettings } from '../services/aiOrchestrationService';
 import { connectLiveSession, base64ToUint8Array, blobToB64 } from '../services/geminiService';
-import { namedProviderError } from '../utils/providerErrors';
+import { namedProviderError, reportCause } from '../utils/providerErrors';
 import {
   streamRoutedChat,
   resetChatSessionsForProvider,
@@ -269,7 +269,11 @@ const useDebunkChatLogic = () => {
           const stream = await openMicrophone(signal);
           const session = await connectLiveSession(
               (audio) => { void playAudioChunk(audio, signal); },
-              () => { if (!signal.aborted) stopLiveSession(); },
+              (cause) => {
+                  if (signal.aborted) return;
+                  stopLiveSession();
+                  reportCause(cause, language, (reason) => showToast(reason, 'error'));
+              },
               language,
               buildContextBrief(activeContextId, language),
               { ...target, signal },

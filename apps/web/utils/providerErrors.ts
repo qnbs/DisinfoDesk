@@ -25,3 +25,14 @@ export function namedProviderError(message: string | undefined, language: Langua
   const named = Object.entries(NAMED_ERRORS).find(([code]) => message?.includes(code));
   return named ? translate(named[1], {}, language) : null;
 }
+
+/** Like `namedProviderError`, or a code of the app as it is. Text that a provider wrote gives null. */
+export function safeErrorText(message: string, language: Language): string | null {
+  return namedProviderError(message, language) ?? (/^[A-Z]+(_[A-Z]+)+\b/.test(message) ? message : null);
+}
+
+/** Reports a cause that the user can act on, and nothing otherwise. */
+export function reportCause(message: string | undefined, language: Language, report: (text: string) => void): void {
+  const text = namedProviderError(message, language);
+  if (text) report(text);
+}

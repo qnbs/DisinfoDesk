@@ -94,6 +94,15 @@ describe('Generator', () => {
     expect(screen.getByText(en.ui.providerOrigin)).toBeInTheDocument();
   });
 
+  it('does not show what a provider wrote', async () => {
+    generate.mockRejectedValueOnce(new Error('Provider API error 500: <b>internal details</b>'));
+    await show();
+    fireEvent.click(fabricate());
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(en.ui.failed);
+    expect(alert).not.toHaveTextContent('internal details');
+  });
+
   it('explains a used-up quota in words', async () => {
     generate.mockRejectedValueOnce(new Error('PROVIDER_QUOTA: 429'));
     await show();

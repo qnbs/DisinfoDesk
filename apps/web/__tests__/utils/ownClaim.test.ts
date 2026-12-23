@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildClaimSheet, findSimilarEntries, formatClaimSheet } from '@/utils/ownClaim';
 import { MAX_CLAIM_LENGTH } from '@/utils/factCheckDraft';
-import { MAX_SEARCH_RESULTS } from '@/services/hybrid/localRetrieval';
 import { sourcesOf } from '@/data/references';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
@@ -81,21 +80,25 @@ describe('own claims on the device', () => {
     expect(findSimilarEntries(text, de).map(({ id }) => id)).toContain('t2');
   });
 
-  it('works on a catalog that one search can return in full', () => {
-    expect(Math.max(de.theories.length, en.theories.length)).toBeLessThanOrEqual(MAX_SEARCH_RESULTS);
+  it('checks every entry, also the last one of a large catalog', () => {
+    const others = Array.from({ length: 200 }, (_, i) => ({ ...de.theories[0], id: `x${i}`, title: `Eintrag ${i}`, tags: ['Nachbar'] }));
+    const named = { ...de.theories[0], id: 'named', title: 'Sonderfall', tags: [] };
+    expect(findSimilarEntries('Mein Nachbar kennt den Sonderfall', { language: 'de', theories: [...others, named] }).map(({ id }) => id)).toEqual(['named']);
   });
 
-  it('checks every match, not only the first twenty', () => {
-    const others = Array.from({ length: 30 }, (_, i) => ({
-      ...de.theories[0], id: `x${i}`, title: `Eintrag ${i}`, tags: [], shortDescription: 'nachbar stadt',
-    }));
-    const named = { ...de.theories[0], id: 'named', title: `Stadt ${'langes wort '.repeat(40)}`, tags: [], shortDescription: 'ohne bezug '.repeat(200) };
-    expect(findSimilarEntries('Nachbar Stadt', { language: 'de', theories: [...others, named] }).map(({ id }) => id)).toEqual(['named']);
+  it('finds nothing for a flat Earth, which is no longer in the catalog on purpose', () => {
+    expect(findSimilarEntries('Die Erde ist eine Scheibe.', de)).toEqual([]);
+    expect(findSimilarEntries('The Earth is flat.', en)).toEqual([]);
   });
 
   it('splits after dots of omission and after a closing quotation mark', () => {
     const parts = ['Das macht krank...', 'Er sagte: "Das ist gefährlich."', 'Sie sagte: „Stimmt nicht!“', 'Mehr weiß ich nicht.'];
     expect(buildClaimSheet(parts.join(' '), de).statements.map(({ text }) => text)).toEqual(parts);
+  });
+
+  it('does not split a date', () => {
+    const text = 'Am 11. September 2001 war ich in New York.';
+    expect(buildClaimSheet(text, de).statements.map((statement) => statement.text)).toEqual([text]);
   });
 
   it('cuts the text at the limit', () => {

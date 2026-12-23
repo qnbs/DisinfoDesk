@@ -11,6 +11,14 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Fixed
+
+- **The check of your own claim recognizes other words.** It now finds the entry for "The population is to be replaced by
+  immigrants" or "Planes are spraying chemicals on us", and no longer offers entries for everyday sentences because of
+  one shared word, such as "water" or "history". It works with fixed rules on your device and still says nothing about
+  whether a claim is true. It will miss some ways to put a claim ([#571]).
+- A date such as "11. September" no longer splits a German sentence in two ([#571]).
+
 ### Removed
 
 - **Seven entries that are jokes or celebrity legends:** flat Earth, the Bielefeld conspiracy, Birds Aren't Real, Paul is
@@ -689,3 +697,4 @@ commits is open ([#293]).
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
 [#563]: https://github.com/qnbs/DisinfoDesk/pull/563
 [#567]: https://github.com/qnbs/DisinfoDesk/pull/567
+[#571]: https://github.com/qnbs/DisinfoDesk/pull/571

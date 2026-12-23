@@ -85,6 +85,23 @@ export function parseCatalog(answer: unknown): CatalogModel[] {
   return [...models.values()].sort((a, b) => Number(b.free) - Number(a.free) || a.name.localeCompare(b.name, 'en'));
 }
 
+export interface CatalogFilter {
+  search: string;
+  /** The highest price for a million tokens of the answer; 0 shows only what is free. */
+  maxPrice: number | null;
+  minContext: number;
+  structured: boolean;
+}
+
+/** Every word must occur in the name or the id. */
+export function filterCatalog(models: CatalogModel[], { search, maxPrice, minContext, structured }: CatalogFilter): CatalogModel[] {
+  const words = search.toLowerCase().split(/\s+/);
+  const affordable = ({ free, output }: CatalogModel) => maxPrice === null || (maxPrice === 0 ? free : output <= maxPrice);
+  const named = ({ id, name }: CatalogModel) => words.every((word) => `${name} ${id}`.toLowerCase().includes(word));
+  return models.filter((model) =>
+    affordable(model) && model.context >= minContext && (model.structured || !structured) && named(model));
+}
+
 /** The stored list, however old, or null. */
 export function storedCatalog(): Catalog | null {
   try {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OPENROUTER_CATALOG_KEY } from '@/config/storageNames';
-import { CATALOG_MAX_AGE_MS, isFresh, loadCatalog, parseCatalog, storedCatalog } from '@/services/openRouter/catalog';
+import { CATALOG_MAX_AGE_MS, filterCatalog, isFresh, loadCatalog, parseCatalog, storedCatalog } from '@/services/openRouter/catalog';
 
 const listed = (id: string, changes: object = {}) => ({
   id,
@@ -49,6 +49,23 @@ describe('the list of OpenRouter models', () => {
   it('survives damaged entries, duplicates and answers of another form', () => {
     expect(parseCatalog(answer(null, 7, {}, listed('~a/latest'), listed('a/b'), listed('a/b')))).toHaveLength(1);
     for (const other of [null, 'text', {}, { data: 'x' }]) expect(parseCatalog(other)).toEqual([]);
+  });
+
+  it.each([
+    ['everything', {}, ['z/free', 'a/paid', 'b/plain']],
+    ['words in any order', { search: 'PAID name' }, ['a/paid']],
+    ['free models', { maxPrice: 0 }, ['z/free']],
+    ['a highest price', { maxPrice: 6.5 }, ['z/free', 'a/paid']],
+    ['a length', { minContext: 200_000 }, ['b/plain']],
+    ['a fixed format', { structured: true }, ['z/free', 'a/paid']],
+  ])('is filtered by %s', (_, filter, ids) => {
+    const models = parseCatalog(answer(
+      listed('a/paid'),
+      listed('b/plain', { context_length: 200_000, supported_parameters: [], pricing: { prompt: '0.00001', completion: '0.00003' } }),
+      listed('z/free', FREE),
+    ));
+    const all = { search: '', maxPrice: null, minContext: 0, structured: false };
+    expect(filterCatalog(models, { ...all, ...filter }).map(({ id }) => id)).toEqual(ids);
   });
 
   it('is loaded once for several callers and stored', async () => {

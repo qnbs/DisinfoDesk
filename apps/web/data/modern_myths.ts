@@ -103,7 +103,7 @@ export const MODERN_MYTHS_THEORIES_DE: Theory[] = [
   {
     id: 't37',
     title: 'Die Greys (Zeta Reticuli)',
-    shortDescription: 'Vorstellung von kleinen, dünnen Außerirdischen mit großem Kopf und ovalen Augen, die Menschen entführen. Bekannt wurde sie durch Betty und Barney Hill, die 1961 in New Hampshire entführt worden sein wollen; Einzelheiten kamen erst später unter Hypnose hinzu. Forschende der Universität Harvard erklären solche Erinnerungen durch Schlaflähmung mit Halluzinationen, vorhandene Überzeugungen und Hypnose. Die Befragten glaubten aufrichtig daran und zeigten kaum Anzeichen psychischer Krankheit.',
+    shortDescription: 'Vorstellung von kleinen, dünnen Außerirdischen mit großem Kopf und ovalen Augen, die Menschen entführen. Bekannt wurde sie durch Betty und Barney Hill, die 1961 in New Hampshire entführt worden sein wollen; Einzelheiten kamen erst später unter Hypnose hinzu. Nach einer kleinen Studie der Universität Harvard mit zehn Personen können Schlaflähmung mit Halluzinationen, vorhandene Überzeugungen und Hypnose zusammen solche Erinnerungen fördern. Die Befragten glaubten aufrichtig daran und zeigten kaum Anzeichen psychischer Krankheit.',
     category: Category.MODERN_MYTHS,
     dangerLevel: DangerLevel.MEDIUM,
     popularity: 95,
@@ -315,7 +315,7 @@ export const MODERN_MYTHS_THEORIES_EN: Theory[] = [
   {
     id: 't37',
     title: 'The Greys (Zeta Reticuli)',
-    shortDescription: 'Idea of small, thin aliens with large heads and oval eyes who abduct people. It became known through Betty and Barney Hill, who said they were abducted in New Hampshire in 1961; details were added only later under hypnosis. Researchers at Harvard University explain such memories by sleep paralysis with hallucinations, existing beliefs, and hypnosis. The people they interviewed sincerely believed it and showed little evidence of mental illness.',
+    shortDescription: 'Idea of small, thin aliens with large heads and oval eyes who abduct people. It became known through Betty and Barney Hill, who said they were abducted in New Hampshire in 1961; details were added only later under hypnosis. According to a small Harvard University study of ten people, sleep paralysis with hallucinations, existing beliefs, and hypnosis together can foster such memories. The people they interviewed sincerely believed it and showed little evidence of mental illness.',
     category: CategoryEn.MODERN_MYTHS,
     dangerLevel: DangerLevelEn.MEDIUM,
     popularity: 95,

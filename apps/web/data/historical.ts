@@ -130,7 +130,7 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
     dangerLevel: DangerLevel.LOW,
     popularity: 65,
     originYear: '1960er',
-    tags: ['Raumfahrt', 'Sowjetunion', 'Kalter Krieg', 'Funk', 'Judica-Cordiglia', 'Gagarin', 'Nedelin-Katastrophe', 'Turin'],
+    tags: ['Raumfahrt', 'Sowjetunion', 'Kalter Krieg', 'Funk', 'Judica-Cordiglia', 'Gagarin', 'Turin'],
     relatedIds: ['t4', 't13']
   },
   {
@@ -276,7 +276,7 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
     dangerLevel: DangerLevelEn.LOW,
     popularity: 65,
     originYear: '1960s',
-    tags: ['Space', 'USSR', 'Cold War', 'Radio', 'Judica-Cordiglia', 'Gagarin', 'Nedelin Catastrophe', 'Turin'],
+    tags: ['Space', 'USSR', 'Cold War', 'Radio', 'Judica-Cordiglia', 'Gagarin', 'Turin'],
     relatedIds: ['t4', 't13']
   },
   {

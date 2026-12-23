@@ -87,16 +87,6 @@
     "appearanceSyncFailed": "Das ausgewählte Erscheinungsbild konnte nicht mit anderen geöffneten Tabs geteilt werden.",
     "nativeAppearanceSyncFailed": "Das Erscheinungsbild der App ist aktiv, aber das Desktop-Fenster konnte nicht angeglichen werden."
   },
-  "models": {
-    "flash": {
-      "title": "Gemini 3.1 Flash",
-      "desc": "Ausgewogen."
-    },
-    "pro": {
-      "title": "Gemini 3.1 Pro",
-      "desc": "Erweitert."
-    }
-  },
   "privacyNote": "Local-First Architektur.",
   "apiKeys": {
     "keyTooShort": "Key zu kurz (min. 30 Zeichen)",

@@ -87,16 +87,6 @@
     "appearanceSyncFailed": "The selected appearance could not be shared with other open tabs.",
     "nativeAppearanceSyncFailed": "The app appearance is active, but the desktop window theme could not be synchronized."
   },
-  "models": {
-    "flash": {
-      "title": "Gemini 3.1 Flash",
-      "desc": "Balanced."
-    },
-    "pro": {
-      "title": "Gemini 3.1 Pro",
-      "desc": "Enhanced."
-    }
-  },
   "privacyNote": "Local-First Architecture.",
   "apiKeys": {
     "keyTooShort": "Key too short (min. 30 characters)",

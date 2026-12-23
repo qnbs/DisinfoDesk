@@ -4,7 +4,7 @@ import type { CatalogReferences } from './types';
 export const esotericReferences: CatalogReferences = {
   t3: [
     {
-      kind: 'scholarly',
+      kind: 'journalism',
       claimRelation: 'refutes',
       claimScopeEn: 'Addresses the origin of the motifs.',
       claimScopeDe: 'Betrifft die Herkunft der Motive.',

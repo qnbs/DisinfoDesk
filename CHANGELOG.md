@@ -18,6 +18,8 @@ packages were checked. Entries describe what a change does for users; purely int
   switch, phantom time, Tartaria, the Piri Reis map, Shakespeare's authorship, the lost cosmonauts and Pearl Harbor now
   cite sources that were read. Their descriptions were corrected where no source supports a statement ([#552], [#553],
   [#554]).
+- **Sources for eight esoteric entries:** reptilians, hollow Earth, remote viewing, the simulation hypothesis, Nibiru, the
+  Akashic records, CERN and starseeds now cite sources that were read ([#556]).
 
 ## [2.2.0] - 2026-12-23
 
@@ -608,3 +610,4 @@ commits is open ([#293]).
 [#552]: https://github.com/qnbs/DisinfoDesk/pull/552
 [#553]: https://github.com/qnbs/DisinfoDesk/pull/553
 [#554]: https://github.com/qnbs/DisinfoDesk/pull/554
+[#556]: https://github.com/qnbs/DisinfoDesk/pull/556

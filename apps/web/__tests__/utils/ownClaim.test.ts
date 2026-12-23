@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildClaimSheet, findSimilarEntries, formatClaimSheet } from '@/utils/ownClaim';
 import { MAX_CLAIM_LENGTH } from '@/utils/factCheckDraft';
+import { MAX_SEARCH_RESULTS } from '@/services/hybrid/localRetrieval';
 import { sourcesOf } from '@/data/references';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
@@ -63,6 +64,17 @@ describe('own claims on the device', () => {
     for (const text of ['Er sagte "Chemtrails machen hier alle krank" zu mir.', 'Er sagte „Chemtrails machen hier alle krank“ zu mir.']) {
       expect(findSimilarEntries(text, de).map(({ id }) => id)).toContain('t2');
     }
+  });
+
+  it('finds an entry that one very long sentence names only at its end', () => {
+    const text = `Ich habe gehört, ${'dass jemand etwas ganz anderes erzählt und '.repeat(14)}dass es um Chemtrails geht.`;
+    expect(text.length).toBeGreaterThan(600);
+    expect(buildClaimSheet(text, de).statements).toHaveLength(1);
+    expect(findSimilarEntries(text, de).map(({ id }) => id)).toContain('t2');
+  });
+
+  it('works on a catalog that one search can return in full', () => {
+    expect(Math.max(de.theories.length, en.theories.length)).toBeLessThanOrEqual(MAX_SEARCH_RESULTS);
   });
 
   it('checks every match, not only the first twenty', () => {

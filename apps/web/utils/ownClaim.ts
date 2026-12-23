@@ -3,7 +3,13 @@ import { sourcesOf } from '../data/references';
 import { translate } from '../i18n/translate';
 import { MAX_CLAIM_LENGTH } from './factCheckDraft';
 import { buildEvidenceChecklist, extractStructuralSignals } from '../services/hybrid/evidenceHeuristics';
-import { getCachedRetrievalIndex, tokenizeForIndex, type RetrievalHit } from '../services/hybrid/localRetrieval';
+import {
+  getCachedRetrievalIndex,
+  MAX_QUERY_CHARS,
+  MAX_SEARCH_RESULTS,
+  tokenizeForIndex,
+  type RetrievalHit,
+} from '../services/hybrid/localRetrieval';
 
 /** Works on the device only: compares a text with the archive and lists what would have to be checked. It never judges. */
 
@@ -43,6 +49,9 @@ function isSimilar(hit: RetrievalHit, theory: Theory): boolean {
   return hit.matchedTerms.some(term => names.has(term));
 }
 
+/** The search cuts long queries, and takes straight quotation marks as "exactly this wording"; here they are only part of the text. */
+const QUERY_PARTS = new RegExp(`.{1,${MAX_QUERY_CHARS}}(?=\\s|$)`, 'gsu');
+
 function rankEntries(statements: string[], { theories, language }: Archive): SimilarEntry[] {
   const index = getCachedRetrievalIndex({ language, theories, authors: [], media: [] });
   const byId = new Map(theories.map(theory => [theory.id, theory]));
@@ -50,9 +59,9 @@ function rankEntries(statements: string[], { theories, language }: Archive): Sim
   const keepBest = (theory: Theory, score: number) => {
     if (score > (best.get(theory.id)?.score ?? 0)) best.set(theory.id, { theory, score });
   };
-  // The search takes straight quotation marks as "exactly this wording"; here they are only part of the text.
-  for (const query of statements.map(statement => statement.replaceAll('"', ' '))) {
-    for (const hit of index.search(query, { entityTypes: ['theory'], includeExcerpts: false, limit: theories.length }).hits) {
+  const queries = statements.flatMap(statement => statement.replaceAll('"', ' ').match(QUERY_PARTS) ?? []);
+  for (const query of queries) {
+    for (const hit of index.search(query, { entityTypes: ['theory'], includeExcerpts: false, limit: MAX_SEARCH_RESULTS }).hits) {
       const theory = byId.get(hit.entityId);
       if (theory && isSimilar(hit, theory)) keepBest(theory, hit.score);
     }

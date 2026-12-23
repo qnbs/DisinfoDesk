@@ -15,6 +15,7 @@ import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
  */
 
 export const MAX_QUERY_CHARS = 512;
+export const MAX_SEARCH_RESULTS = 100;
 
 export type RetrievalEntityType = 'theory' | 'author' | 'media' | 'reference';
 
@@ -416,7 +417,7 @@ export class LocalRetrievalIndex {
       return buildEmptySearchResult({ query: parsed.rawTrimmed, corpusEmpty: this.entries.length === 0 });
     }
 
-    const limit = Math.max(1, Math.min(options.limit ?? 20, 100));
+    const limit = Math.max(1, Math.min(options.limit ?? 20, MAX_SEARCH_RESULTS));
     const hits = this.collectHits(parsed, options);
     const bounded = hits.slice(0, limit);
     const noMatchNote = 'No local catalog or curated reference entries matched this query.';

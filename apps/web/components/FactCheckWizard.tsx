@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Card, PageHeader, PageFrame } from './ui/Common';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppSelector } from '../store/hooks';
+import { isByRules, reportNotice } from '../utils/evidenceStrength';
+import { useMissingKey } from '../hooks/useMissingKey';
+import type { HybridExecutionMode } from '../services/hybrid/types';
 import { getStaticTheories } from '../utils/theoryCatalog';
 import { useAnalyzeTheoryQuery } from '../store/api/aiApi';
 import { dbService } from '../services/dbService';
@@ -40,9 +43,40 @@ interface WizardState {
   step: WizardStep;
   theoryId: string | null;
   analysisRequest: { key: string; signal: AbortSignal } | null;
+  /** Chosen for this entry only; the setting stays as it is. */
+  withoutAI: boolean;
 }
 
 const STEPS: WizardStep[] = ['INPUT', 'ANALYSIS', 'VERDICT', 'EXPORT'];
+
+type Request = NonNullable<WizardState['analysisRequest']>;
+
+/** Another entry starts over: no automatic billable request, and the choice to go on without AI was for the previous one. */
+const withTheory = (prev: WizardState, theoryId: string): WizardState =>
+  prev.theoryId === theoryId ? prev : { ...prev, theoryId, analysisRequest: null, withoutAI: false };
+
+/** Without a key the analysis step explains the choice first and sends nothing. */
+const withNextStep = (prev: WizardState, step: WizardStep, request: Request | null): WizardState =>
+  step === 'ANALYSIS' && request ? { ...prev, step, analysisRequest: request } : { ...prev, step };
+
+/** How this one entry is analysed, and which key is missing for it. The setting itself stays as it is. */
+function useRequestMode(withoutAI: boolean, configured: HybridExecutionMode) {
+  const missing = useMissingKey('analyzeTheory');
+  return withoutAI ? { mode: 'heuristics-only' as const, missingKey: null } : { mode: configured, missingKey: missing };
+}
+
+function useStepLabels(byRules: boolean): Record<WizardStep, string> {
+  const { t } = useTranslation();
+  return useMemo(
+    () => ({
+      INPUT: t('factCheck.steps.input'),
+      ANALYSIS: t(byRules ? 'factCheck.steps.analysisByRules' : 'factCheck.steps.analysis'),
+      VERDICT: t('factCheck.steps.verdict'),
+      EXPORT: t('factCheck.steps.export'),
+    }),
+    [t, byRules],
+  );
+}
 
 const useWizardLogic = (): FactCheckContextValue => {
   const { language } = useLanguage();
@@ -57,6 +91,7 @@ const useWizardLogic = (): FactCheckContextValue => {
     step: 'INPUT',
     theoryId: initialDraft?.theoryId ?? null,
     analysisRequest: null,
+    withoutAI: false,
   }));
   const [searchQuery, setSearchQuery] = useState(() => initialDraft?.searchQuery ?? '');
   const [notes, setNotes] = useState(() => initialDraft?.notes ?? '');
@@ -97,6 +132,7 @@ const useWizardLogic = (): FactCheckContextValue => {
       .slice(0, 12);
   }, [theories, searchQuery]);
 
+  const { mode, missingKey } = useRequestMode(state.withoutAI, settings.hybridExecutionMode);
   const queryArgs = {
     theory: selectedTheory!,
     language,
@@ -105,7 +141,7 @@ const useWizardLogic = (): FactCheckContextValue => {
     temp: settings.aiTemperature,
     budget: settings.thinkingBudget,
     ollamaEndpoint: settings.ollamaEndpoint,
-    hybridExecutionMode: settings.hybridExecutionMode,
+    hybridExecutionMode: mode,
   };
   const requestKey = JSON.stringify(queryArgs);
   const analysisTriggered = state.analysisRequest?.key === requestKey && !state.analysisRequest.signal.aborted;
@@ -129,15 +165,7 @@ const useWizardLogic = (): FactCheckContextValue => {
   }, []);
 
   const currentStepIndex = STEPS.indexOf(state.step);
-  const stepLabels = useMemo<Record<WizardStep, string>>(
-    () => ({
-      INPUT: t('factCheck.steps.input'),
-      ANALYSIS: t('factCheck.steps.analysis'),
-      VERDICT: t('factCheck.steps.verdict'),
-      EXPORT: t('factCheck.steps.export'),
-    }),
-    [t],
-  );
+  const stepLabels = useStepLabels(mode === 'heuristics-only' || isByRules(analysis?.execution));
 
   const goToStep = useCallback(
     (target: WizardStep) => {
@@ -153,15 +181,11 @@ const useWizardLogic = (): FactCheckContextValue => {
   const goNext = useCallback(() => {
     if (currentStepIndex >= STEPS.length - 1) return;
     const nextStep = STEPS[currentStepIndex + 1];
-    const request = { key: requestKey, signal: executionSignal() };
-    setState(prev => ({
-      ...prev,
-      step: nextStep,
-      analysisRequest: nextStep === 'ANALYSIS' && selectedTheory ? request : prev.analysisRequest,
-    }));
+    const request = selectedTheory && !missingKey ? { key: requestKey, signal: executionSignal() } : null;
+    setState(prev => withNextStep(prev, nextStep, request));
     playSound('click', settings.soundEnabled);
     haptic('light');
-  }, [currentStepIndex, selectedTheory, requestKey, settings.soundEnabled]);
+  }, [currentStepIndex, selectedTheory, missingKey, requestKey, settings.soundEnabled]);
 
   const goBack = useCallback(() => {
     if (currentStepIndex <= 0) return;
@@ -171,12 +195,7 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const selectTheory = useCallback(
     (id: string) => {
-      setState(prev => ({
-        ...prev,
-        theoryId: id,
-        // Never fire an automatic billable AI request when switching theories in Step 1.
-        analysisRequest: prev.theoryId === id ? prev.analysisRequest : null,
-      }));
+      setState(prev => withTheory(prev, id));
       setSavedId(null);
       setSaveError(false);
       playSound('click', settings.soundEnabled);
@@ -192,6 +211,11 @@ const useWizardLogic = (): FactCheckContextValue => {
     if (analysisTriggered) void refetch();
   }, [analysisTriggered, refetch, requestKey, selectedTheory]);
 
+  const continueWithoutAI = () => {
+    const key = JSON.stringify({ ...queryArgs, hybridExecutionMode: 'heuristics-only' });
+    setState(prev => ({ ...prev, withoutAI: true, analysisRequest: { key, signal: executionSignal() } }));
+  };
+
   const canGoNext = useMemo(() => {
     if (state.step === 'INPUT') return Boolean(selectedTheory);
     if (state.step === 'ANALYSIS') return Boolean(analysis) && !analysisLoading && !analysisError;
@@ -202,7 +226,7 @@ const useWizardLogic = (): FactCheckContextValue => {
   const buildReport = useCallback((): FactCheckReport | null => {
     if (!analysis || !selectedTheory) return null;
     const metadata = buildTheoryReportMetadata(analysis.origin, notes, analysis.execution);
-    const deterministic = analysis.execution?.actualEngine === 'deterministic-heuristic';
+    const byRules = isByRules(analysis.execution);
     return {
       generatedAt: new Date().toISOString(),
       reportType: 'THEORY',
@@ -210,9 +234,9 @@ const useWizardLogic = (): FactCheckContextValue => {
       title: selectedTheory.title,
       language,
       summary: analysis.fullDescription,
-      findings: analysisFindings(analysis, t),
+      findings: analysisFindings(analysis, t, byRules),
       references: toReportReferences(analysis.sources),
-      disclaimer: t(deterministic ? 'services.hybrid.disclosureNotice' : 'factCheck.reportDisclaimer'),
+      disclaimer: t(reportNotice(byRules)),
       ...(metadata ? { metadata } : {}),
     };
   }, [analysis, selectedTheory, notes, language, t]);
@@ -275,7 +299,7 @@ const useWizardLogic = (): FactCheckContextValue => {
 
   const handleReset = useCallback(() => {
     clearFactCheckDraft();
-    setState({ step: 'INPUT', theoryId: null, analysisRequest: null });
+    setState({ step: 'INPUT', theoryId: null, analysisRequest: null, withoutAI: false });
     setSavedId(null);
     setSaveError(false);
     setCopiedSummary(false);
@@ -294,6 +318,8 @@ const useWizardLogic = (): FactCheckContextValue => {
     analysis,
     analysisLoading,
     analysisError,
+    missingKey,
+    continueWithoutAI,
     steps: STEPS,
     currentStepIndex,
     stepLabels,

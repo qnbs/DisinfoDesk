@@ -56,7 +56,7 @@ describe('hybrid orchestration & chat routing integration (#435, #436, #437)', (
     expect(stored?.detail).toEqual(detail);
     expect(stored?.execution).toMatchObject({
       actualEngine: 'deterministic-heuristic', requestedMode: 'heuristics-only',
-      modelOrRuleVersion: 'evidence-claim-adv-v1',
+      modelOrRuleVersion: 'evidence-claim-adv-v2',
     });
     fetchSpy.mockRestore();
   });

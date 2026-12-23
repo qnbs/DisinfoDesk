@@ -10,6 +10,17 @@
   "evidenceAgainst": "Was dagegen spricht",
   "experts": "Was Fachleute sagen",
   "uncertainty": "Was unbekannt ist",
+  "rules": {
+    "heading": "Beleglage nach festen Regeln",
+    "notAssessed": {
+      "label": "Nicht beurteilt",
+      "text": "In der App sind Quellen hinterlegt. Die Regeln geben nur wieder, wie das Archiv sie eingeordnet hat; sie beurteilen die Behauptungen nicht."
+    },
+    "unsupported": {
+      "label": "Nicht ausreichend belegt",
+      "text": "Zu diesem Eintrag ist in der App keine Quelle hinterlegt. Das sagt nichts darüber aus, ob die Behauptungen stimmen."
+    }
+  },
   "tiers": {
     "STRONG": {
       "label": "Stark",

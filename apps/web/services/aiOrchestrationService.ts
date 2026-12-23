@@ -174,8 +174,25 @@ async function runAnalysis(theory: Theory, language: Language, config: AIRequest
   });
 }
 
+/** An analysis by rules must not replace one by a model, which cost time or money and cannot be made again without a key. */
+async function mayStore({ actualEngine }: TheoryEnvelope, theoryId: string): Promise<boolean> {
+  if (actualEngine !== 'deterministic-heuristic') return true;
+  const stored = await storedAnalysis(theoryId).catch(() => null);
+  const byModel = stored?.execution ? stored.execution.actualEngine !== 'deterministic-heuristic' : Boolean(stored?.detail.origin);
+  return !byModel;
+}
+
+async function storeAnalysis(record: Parameters<typeof dbService.saveAnalysis>[0], envelope: TheoryEnvelope, signal: AbortSignal): Promise<void> {
+  if (!(await mayStore(envelope, record.id))) return;
+  await dbService.saveAnalysis(record, signal).catch(() => {
+    signal.throwIfAborted();
+    throw new Error('ANALYSIS_SAVE_FAILED');
+  });
+}
+
 async function analysisDetail(envelope: TheoryEnvelope, theory: Theory, language: Language): Promise<TheoryDetail> {
   const { data } = envelope;
+  if (envelope.abstained && envelope.fallbackReason === 'policy-heuristics-only') throw new Error('RULES_INSUFFICIENT');
   if (!data || envelope.abstained) throw new ExecutionUnavailableError('analyzeTheory');
   if ('recordId' in data) {
     const { offlineAssessmentToTheoryDetail } = await evidenceRuntime();
@@ -215,13 +232,10 @@ export async function analyzeTheoryRecord(
     signal.throwIfAborted();
     const { data: _data, ...metadata } = envelope;
     const execution = { ...metadata, analysisId: crypto.randomUUID(), cacheKey };
-    await dbService.saveAnalysis({
+    await storeAnalysis({
       id: theory.id, title: theory.title, timestamp: execution.timestamp, data: detail,
       language, execution,
-    }, signal).catch(() => {
-      signal.throwIfAborted();
-      throw new Error('ANALYSIS_SAVE_FAILED');
-    });
+    }, envelope, signal);
     signal.throwIfAborted();
     return { detail, language, execution };
   } finally {

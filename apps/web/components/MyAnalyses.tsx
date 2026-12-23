@@ -24,6 +24,7 @@ import {
 } from '../utils/factCheckReport';
 import { mediaPath, theoryPath } from '../utils/analysisLinks';
 import { analysisFindings } from '@/utils/analysisFindings';
+import { isByRules, reportNotice } from '@/utils/evidenceStrength';
 import { toReportReferences } from '@/utils/sourceAttribution';
 import { useAnalysesCollectionViewState } from '@/hooks/useAnalysesCollectionViewState';
 import type {
@@ -44,6 +45,7 @@ interface AnalysisItem {
 function buildTheoryReport(item: AnalysisItem): FactCheckReport {
   const stored = item.raw as StoredAnalysis;
   const t = i18n.getFixedT(item.language);
+  const byRules = isByRules(stored.execution);
   const metadata = buildTheoryReportMetadata(stored.data?.origin, stored.notes, stored.execution);
   return {
     generatedAt: new Date(item.timestamp).toISOString(),
@@ -52,9 +54,9 @@ function buildTheoryReport(item: AnalysisItem): FactCheckReport {
     title: item.title,
     language: item.language,
     summary: stored.data?.fullDescription,
-    findings: analysisFindings(stored.data ?? {}, t),
+    findings: analysisFindings(stored.data ?? {}, t, byRules),
     references: toReportReferences(stored.data?.sources),
-    disclaimer: t('factCheck.reportDisclaimer'),
+    disclaimer: t(reportNotice(byRules)),
     ...(metadata ? { metadata } : {}),
   };
 }

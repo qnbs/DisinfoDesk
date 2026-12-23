@@ -8,6 +8,7 @@ const NAMED_ERRORS: Record<string, string> = {
   PROVIDER_MODEL_NOT_FOUND: 'services.routing.modelNotFound',
   PROVIDER_REFUSED: 'services.routing.refused',
   PROVIDER_TRUNCATED: 'services.routing.truncated',
+  RULES_INSUFFICIENT: 'services.noKey.insufficient',
 };
 
 /** Causes that must be reported: a substitute result would hide what the user has to change. */

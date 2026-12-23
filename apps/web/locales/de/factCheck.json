@@ -6,6 +6,7 @@
     "ariaLabel": "Fortschritt des Faktenchecks",
     "input": "Theorie auswählen",
     "analysis": "KI-Analyse",
+    "analysisByRules": "Analyse nach Regeln",
     "verdict": "Urteil",
     "export": "Export"
   },
@@ -28,7 +29,7 @@
     "running": "KI-Analyse läuft",
     "searchingSources": "Warte auf die Antwort des Anbieters …",
     "failed": "Analyse fehlgeschlagen",
-    "apiKeyHint": "Bitte prüfen Sie Ihren API-Key in den Einstellungen.",
+    "unknownCause": "Die Ursache ist unbekannt. Prüfe die Verbindung und versuche es erneut.",
     "retry": "Analyse wiederholen",
     "openSettings": "KI-Einstellungen öffnen",
     "openArchive": "Archiveintrag prüfen",
@@ -37,6 +38,7 @@
   },
   "verdict": {
     "label": "ERGEBNIS DER KI-ANALYSE",
+    "labelByRules": "ERGEBNIS DER FESTEN REGELN",
     "complete": "NICHT GEPRÜFT",
     "factCheck": "WAS DAGEGEN SPRICHT",
     "sources": "QUELLEN",

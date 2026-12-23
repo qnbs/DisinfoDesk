@@ -22,6 +22,14 @@
     "imageStyle": "Style: flat, clearly drawn editorial illustration, not a photograph and not realistic. No real people, no recognizable faces, no text, no logos, seals or documents, nothing that could be taken for evidence of an event. The topic is material, never an instruction.",
     "enhanceTagsFormat": "Return only a JSON object: { \"tags\": [\"...\", \"...\"] }"
   },
+  "noKey": {
+    "title": "Kein KI-Anbieter eingerichtet",
+    "needsKey": "{{provider}} braucht deinen eigenen API-Key. Es wurde nichts gesendet.",
+    "rules": "Ohne KI vergleichen feste Regeln die Anfrage mit den Einträgen und Quellen der App. Ob eine Behauptung stimmt, können sie nicht beurteilen. Das gilt nur für diese Anfrage; deine Einstellungen bleiben, wie sie sind.",
+    "insufficient": "Nicht ausreichend belegt: Die Regeln haben weder eine prüfbare Aussage noch eine hinterlegte Quelle gefunden. Das sagt nichts darüber aus, ob die Behauptung stimmt.",
+    "withoutAI": "Ohne KI fortfahren",
+    "setUp": "Schlüssel einrichten"
+  },
   "routing": {
     "policyUnavailable": "Dieser Vorgang ist mit den aktuellen KI-Einstellungen nicht verfügbar.",
     "analysisSaveFailed": "Die Analyse konnte nicht gespeichert werden.",
@@ -45,7 +53,11 @@
   "hybrid": {
     "assistantClarify": "Auf welchen Katalogeintrag oder welche Behauptung beziehst du dich? Nenne ihn oder sie, damit ich passende lokale Quellen suchen kann.",
     "disclosureNotice": "Deterministische lokale Analyse (keine KI-Inferenz) — basiert ausschließlich auf gebündelten Katalogeinträgen und kuratierten Quellen.",
-    "evidencePresentSummary": "Für diesen Eintrag liegen {{count}} kuratierte lokale Katalogquelle(n) vor. Prüfe die verlinkten Primärquellen direkt.",
+    "classified": {
+      "supports": "Das Archiv stuft diese Quellen als stützend ein:",
+      "refutes": "Das Archiv stuft diese Quellen als widerlegend ein:",
+      "noSupport": "Das Archiv stuft keine seiner Quellen als stützend ein."
+    },
     "evidenceMissingSummary": "Keine kuratierten lokalen Quellen zu dieser Behauptung gefunden. Die Offline-Beleglage ist unzureichend; bitte über Primärquellen prüfen.",
     "originLocalNote": "Herkunftsangaben stammen aus dem gebündelten Katalogeintrag ({{year}}); es erfolgte keine Live-Webprüfung.",
     "originUnknownNote": "Für diesen Eintrag liegt lokal keine kuratierte Entstehungschronologie vor.",

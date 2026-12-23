@@ -13,6 +13,10 @@ describe('analysisFindings', () => {
     expect(analysisFindings({ claims: ['A', 'B'], uncertainty: 'U', evidenceTier: 'LIMITED' }, t)).toEqual(['claims: (1) A (2) B', 'uncertainty: U', 'tierLabel: tiers']);
   });
 
+  it.each([['LIMITED', 'notAssessed'], ['INSUFFICIENT', 'unsupported']] as const)('does not pass off %s by rules as the judgement of a model', (evidenceTier, value) => {
+    expect(analysisFindings({ evidenceTier }, (key) => key, true)).toEqual([`evidence.rules.heading: evidence.rules.${value}.label`]);
+  });
+
   it('leaves out what is missing', () => {
     expect(analysisFindings({ debunking: '-', scientificConsensus: '', uncertainty: 'U' }, t)).toEqual(['uncertainty: U']);
     expect(analysisFindings({}, t)).toEqual([]);

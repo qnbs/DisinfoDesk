@@ -9,10 +9,12 @@ import i18n from '@/i18n/init';
 import { FactCheckWizard } from '@/components/FactCheckWizard';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 import * as reportUtils from '@/utils/factCheckReport';
+import { secureApiKeyService } from '@/services/secureApiKeyService';
 import { clearFactCheckDraft, saveFactCheckDraft } from '@/utils/factCheckDraft';
 
 const mockUseAnalyzeTheoryQuery = vi.fn();
 const mockSaveAnalysis = vi.fn();
+const hasKey = vi.fn();
 
 vi.mock('@/store/api/aiApi', () => ({
   useAnalyzeTheoryQuery: (...args: unknown[]) => mockUseAnalyzeTheoryQuery(...args),
@@ -41,6 +43,8 @@ const renderWizard = () => {
 describe('FactCheckWizard (#380)', () => {
   beforeEach(async () => {
     clearFactCheckDraft();
+    vi.spyOn(secureApiKeyService, 'hasProviderKey').mockImplementation(hasKey);
+    hasKey.mockReset().mockResolvedValue(true);
     mockSaveAnalysis.mockReset().mockResolvedValue(undefined);
     mockUseAnalyzeTheoryQuery.mockReset().mockReturnValue({
       data: undefined,
@@ -74,6 +78,26 @@ describe('FactCheckWizard (#380)', () => {
     fireEvent.change(searchInput, { target: { value: 'Moon' } });
     expect(searchInput).toHaveFocus();
     expect(searchInput).toHaveValue('Moon');
+  });
+
+  it('explains the missing key before a request and uses the rules for this entry only', async () => {
+    hasKey.mockResolvedValue(false);
+    const [first, second] = getStaticTheories('en');
+    renderWizard();
+    await waitFor(() => expect(hasKey).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(first.title.slice(0, 12)) }));
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(await screen.findByText('No AI provider is set up')).toBeInTheDocument();
+    expect(mockUseAnalyzeTheoryQuery.mock.calls.every(([, { skip }]) => skip)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without AI' }));
+    expect(mockUseAnalyzeTheoryQuery).toHaveBeenLastCalledWith(expect.objectContaining({ hybridExecutionMode: 'heuristics-only' }), { skip: false });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Back/ }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(second.title.slice(0, 12)) }));
+    fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
+    expect(await screen.findByText('No AI provider is set up')).toBeInTheDocument();
+    expect(mockUseAnalyzeTheoryQuery.mock.calls.at(-1)?.[1]).toEqual({ skip: true });
   });
 
   it('restores saved draft without automatically triggering an AI query', () => {

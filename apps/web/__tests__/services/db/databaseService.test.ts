@@ -89,6 +89,22 @@ describe('DatabaseService', () => {
     expect(JSON.parse(JSON.parse(settings[0].value).logs)).toEqual([{ message: 'bad key [REDACTED]' }]);
   });
 
+  it('exports pasted keys nowhere, also after a line break in stored state, and keeps the rest', async () => {
+    const key = 'AIza' + 'Zz9_-'.repeat(7);
+    const image = `data:image/png;base64,iVBOR/${key}`;
+    const messages = [{ role: 'user', text: `My key:\n${key}\nWhy does it fail?` }];
+    vi.spyOn(service, 'getAll').mockImplementation(async (name) => ({
+      chats: [{ id: 'c1', messages }],
+      satires: [{ id: 's1', content: key, image }],
+      app_state: [{ key: 'persist:ui_state', value: JSON.stringify({ chat: JSON.stringify({ messages }) }) }],
+    })[name as string] ?? [] as never);
+    const { chats, satires, settings } = JSON.parse(await (await service.exportFullDatabase()).text());
+    const redacted = [{ role: 'user', text: 'My key:\n[REDACTED]\nWhy does it fail?' }];
+    expect(chats).toEqual([{ id: 'c1', messages: redacted }]);
+    expect(satires).toEqual([{ id: 's1', content: '[REDACTED]', image }]);
+    expect(JSON.parse(JSON.parse(settings[0].value).chat).messages).toEqual(redacted);
+  });
+
   it('subscribe notifies and allows unsubscribe', () => {
     const callback = vi.fn();
     const unsubscribe = service.subscribe(callback);

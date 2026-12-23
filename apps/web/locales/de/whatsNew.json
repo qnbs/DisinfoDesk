@@ -12,6 +12,19 @@
   },
   "entries": [
     {
+      "version": "2.3.1",
+      "date": "2026-12-23",
+      "title": "Der Chat mit Gemini hält sich an die Regeln der App",
+      "badge": "fixed",
+      "items": [
+        "Der Chat mit Gemini schickt jetzt die Anweisungen der App, die Sicherheitseinstellungen und den gewählten Denkaufwand mit. Sie fehlten in 2.1.0, 2.2.0 und 2.3.0; lies Antworten aus diesen Versionen mit diesem Vorbehalt",
+        "Die App bittet Google, deine Anfragen nicht in den Protokollen deines Projekts zu speichern. Der Datenschutzhinweis nennt, was Google trotzdem aufbewahrt, und fragt erneut nach deiner Zustimmung",
+        "„Alle Daten löschen“ entfernt jetzt auch die Texte der Prüfung in anderen offenen Tabs",
+        "Vier weitere Einträge nennen gelesene Quellen; 24 von 76 haben noch keine",
+        "„Weitere Datensätze laden“ im Archiv fügt nicht mehr zwei Portionen auf einmal hinzu"
+      ]
+    },
+    {
       "version": "2.3.0",
       "date": "2026-12-23",
       "title": "Eigene Behauptungen prüfen, mehr Quellen, vollständiges Löschen",

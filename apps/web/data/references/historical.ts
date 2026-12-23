@@ -62,7 +62,7 @@ export const historicalReferences: CatalogReferences = {
       titleDe: 'The ship resting at the bottom of the Atlantic is the Titanic, not the Olympic',
       publisher: 'PolitiFact',
       publishedYear: 2024,
-      noteEn: 'The maritime historian J. Kent Layton explains the yard numbers 401 and 400 and that the insurance would have covered neither ship.',
+      noteEn: 'The maritime historian J. Kent Layton explains the yard numbers 401 and 400 and that the insurance was too low to cover the cost of either ship.',
       noteDe: 'Der Schifffahrtshistoriker J. Kent Layton erklärt die Baunummern 401 und 400 und dass die Versicherung für keines der Schiffe gereicht hätte.',
       limitationsEn: 'Examines a post on social media and relies mainly on one expert.',
       limitationsDe: 'Untersucht einen Beitrag in sozialen Medien und stützt sich vor allem auf einen Fachmann.',

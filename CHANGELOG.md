@@ -29,6 +29,11 @@ packages were checked. Entries describe what a change does for users; purely int
 - "Delete all data" now also removes the draft and the notes of the fact check. They used to stay in the open tab
   until it was closed ([#555]).
 
+### Removed
+
+- **Correctiv** is no longer a source: the entry on the Great Reset loses that reference together with the statement
+  that rested on it alone, and the list of research portals now has 32 entries ([#557]).
+
 ## [2.2.0] - 2026-12-23
 
 Known limits:
@@ -620,3 +625,4 @@ commits is open ([#293]).
 [#554]: https://github.com/qnbs/DisinfoDesk/pull/554
 [#555]: https://github.com/qnbs/DisinfoDesk/pull/555
 [#556]: https://github.com/qnbs/DisinfoDesk/pull/556
+[#557]: https://github.com/qnbs/DisinfoDesk/pull/557

@@ -28,7 +28,7 @@ export interface ResearchPortal {
 
 /**
  * Pluralistic Research Candidate Registry (#400).
- * All 33 named discovery portals across institutional, investigative, scholarly, transparency,
+ * All 32 named discovery portals across institutional, investigative, scholarly, transparency,
  * alternative, and historical-cultural landscapes. Listing is neither endorsement nor trust rank;
  * identical claim-level evidentiary standards apply to every work discovered through any portal.
  */
@@ -155,18 +155,6 @@ export const RESEARCH_LANDSCAPE_PORTALS: readonly ResearchPortal[] = [
     scopeEn: 'Independent investigative outlet covering national security, surveillance, foreign policy, and leaked records.',
     cautionDe: 'Ausgeprägte redaktionelle Linie und anonyme Quellen; Primärdokumente und Korrekturen gesondert prüfen.',
     cautionEn: 'Distinct editorial voice and anonymous sourcing; corroborate claims against primary records and corrections.',
-  },
-  {
-    id: 'correctiv',
-    name: 'Correctiv',
-    url: 'https://correctiv.org/',
-    category: 'investigative_journalism',
-    access: 'open',
-    isDiscoveryOnly: true,
-    scopeDe: 'Gemeinnütziges deutsches Recherchezentrum für Investigativjournalismus und Faktenchecks.',
-    scopeEn: 'Nonprofit German investigative newsroom and fact-checking organization.',
-    cautionDe: 'Redaktionelle Faktenchecks sind Sekundärbewertungen; verlinkte Primärdaten und Gerichtsbeschlüsse prüfen.',
-    cautionEn: 'Fact-check articles are secondary assessments; inspect linked primary data and legal filings directly.',
   },
   {
     id: 'declassified-uk',

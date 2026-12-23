@@ -6,10 +6,10 @@ import {
 } from '@/data/researchLandscape';
 
 describe('Pluralistic Research Candidate Registry (#400)', () => {
-  it('registers all 33 named discovery portals with unique IDs, safe HTTPS URLs, and discovery-only flags', () => {
-    expect(RESEARCH_LANDSCAPE_PORTALS).toHaveLength(33);
-    expect(new Set(RESEARCH_LANDSCAPE_PORTALS.map((p) => p.id)).size).toBe(33);
-    expect(new Set(RESEARCH_LANDSCAPE_PORTALS.map((p) => p.url)).size).toBe(33);
+  it('registers all 32 named discovery portals with unique IDs, safe HTTPS URLs, and discovery-only flags', () => {
+    expect(RESEARCH_LANDSCAPE_PORTALS).toHaveLength(32);
+    expect(new Set(RESEARCH_LANDSCAPE_PORTALS.map((p) => p.id)).size).toBe(32);
+    expect(new Set(RESEARCH_LANDSCAPE_PORTALS.map((p) => p.url)).size).toBe(32);
 
     for (const portal of RESEARCH_LANDSCAPE_PORTALS) {
       expect(new URL(portal.url).protocol).toBe('https:');

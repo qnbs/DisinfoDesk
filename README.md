@@ -149,8 +149,9 @@ An Ollama loopback address such as `localhost` describes the first connection ho
 inference elsewhere. LAN and remote endpoints send requests off the device. Browser CORS and deployment policy
 also affect whether an endpoint can be reached.
 
-The model picker uses the [checked-in model catalog](apps/web/config/aiModels.ts) and available discovery
-results. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
+With a stored key, the model picker loads the current model list from the cloud provider when you open it; Ollama
+is asked when you request it. The [checked-in model catalog](apps/web/config/aiModels.ts) supplies the defaults and
+prices and is used while no list is available. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
 provider may incur charges on your account. Media analysis, image generation and live voice use Gemini-specific
 paths. Unsupported operation and mode combinations report that they are unavailable.
 First-party OpenAI and OpenRouter providers are not included in this release; their roadmap issues remain open.
@@ -185,8 +186,8 @@ The app stores records locally and has no DisinfoDesk account backend or analyti
 connection data when you load Pages. The selected execution mode and operation determine whether a request uses a
 provider, an installed browser model, a deterministic catalog method, or an unavailable result. Provider requests
 send the relevant content to the configured endpoint; an Ollama daemon may forward it beyond that endpoint. Gemini
-live voice sends microphone audio after browser permission. Settings discovery and key validation are explicit
-configuration actions. Follow provider terms and review what you submit.
+live voice sends microphone audio after browser permission. Opening the model settings and
+saving a key contact the provider's model list, without inference. Follow provider terms and review what you submit.
 
 | What | Where and how |
 | --- | --- |

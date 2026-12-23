@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PRICES_CHECKED_ON, PROVIDER_MODEL_OPTIONS, priceOf, resolveModel, type ModelOption } from '../../config/aiModels';
-import { configurationNetworkAllowed, executionSignal } from '../../services/hybrid/executionAccess';
 import type { HybridExecutionMode } from '../../services/hybrid/types';
 import { Button } from '../ui/Common';
-import { listAvailableModels } from '../../services/aiProviderService';
+import type { AvailableModel } from '../../services/modelLists';
 import { useAppSelector } from '../../store/hooks';
 import { MODEL_REPLACED_LOG_ID } from '../../store/migrations/settingsV4';
 import type { AIProvider, SystemLog } from '../../types';
+import { useModelDiscovery } from './useModelDiscovery';
 
 interface ProviderLook {
   icon: React.ReactNode;
@@ -64,25 +64,25 @@ const ModelCard: React.FC<ModelCardProps> = ({ model, look, active, missing, onS
 };
 
 interface OtherModelsProps {
-  ids: string[];
+  models: AvailableModel[];
   selected: string;
   onSelect: (id: string) => void;
 }
 
 /** Models that the provider offers and the catalog does not know yet. */
-const OtherModels: React.FC<OtherModelsProps> = ({ ids, selected, onSelect }) => {
+const OtherModels: React.FC<OtherModelsProps> = ({ models, selected, onSelect }) => {
   const { t } = useTranslation();
-  if (ids.length === 0) return null;
+  if (models.length === 0) return null;
   return (
     <label className="block text-xs text-slate-300">
       {t('settings.neural.otherModels')}
       <select
-        value={ids.includes(selected) ? selected : ''}
+        value={models.some(({ id }) => id === selected) ? selected : ''}
         onChange={(event) => onSelect(event.target.value)}
         className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white"
       >
         <option value="" disabled>{t('settings.neural.otherModelsNone')}</option>
-        {ids.map((id) => <option key={id} value={id}>{id}</option>)}
+        {models.map(({ id, label }) => <option key={id} value={id}>{label ? `${label} (${id})` : id}</option>)}
       </select>
     </label>
   );
@@ -99,18 +99,7 @@ interface ModelPickerProps {
 
 export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, look, ollamaEndpoint, hybridExecutionMode, onSelect }) => {
   const { t } = useTranslation();
-  const [discovery, setDiscovery] = useState<{ key: string; models: string[] | null; pending: boolean }>();
-  const key = JSON.stringify([provider, ollamaEndpoint, hybridExecutionMode]);
-  const currentDiscovery = discovery?.key === key ? discovery : undefined;
-  const available = currentDiscovery?.models ?? null;
-  const canDiscover = configurationNetworkAllowed(provider, ollamaEndpoint, hybridExecutionMode);
-  const discover = async () => {
-    const signal = executionSignal();
-    const request = { key, pending: true, models: null };
-    setDiscovery(request);
-    const models = await listAvailableModels(provider, ollamaEndpoint).catch(() => null);
-    setDiscovery((current) => current === request ? { key, pending: false, models: signal.aborted ? null : models } : current);
-  };
+  const { canDiscover, status, available, discover } = useModelDiscovery(provider, ollamaEndpoint, hybridExecutionMode);
   const replaced = useAppSelector(({ settings }) => (settings.logs as SystemLog[]).find(({ id }) => id === MODEL_REPLACED_LOG_ID));
   const models = PROVIDER_MODEL_OPTIONS[provider];
   const known = models.map(({ id }) => id);
@@ -126,20 +115,20 @@ export const ModelPicker: React.FC<ModelPickerProps> = ({ provider, selected, lo
             model={model}
             look={look}
             active={current === model.id}
-            missing={available !== null && !available.includes(model.id)}
+            missing={available !== null && !available.some(({ id }) => id === model.id)}
             onSelect={onSelect}
           />
         ))}
       </div>
       {canDiscover && (
-        <Button size="sm" variant="secondary" disabled={currentDiscovery?.pending} onClick={() => void discover()}>
+        <Button size="sm" variant="secondary" disabled={status === 'pending'} onClick={() => void discover()}>
           {t('settings.neural.discoverModels')}
         </Button>
       )}
-      {currentDiscovery && !currentDiscovery.pending && !available && (
+      {status === 'failed' && (
         <p role="status" className="text-xs text-slate-400">{t('settings.neural.discoveryUnavailable')}</p>
       )}
-      <OtherModels ids={(available ?? []).filter((id) => !known.includes(id))} selected={current} onSelect={onSelect} />
+      <OtherModels models={(available ?? []).filter(({ id }) => !known.includes(id))} selected={current} onSelect={onSelect} />
     </div>
   );
 };

@@ -12,7 +12,7 @@
   "placeholder": "Ask something...",
   "reset": "Reset Uplink",
   "save": "Archive Session",
-  "voice": "Voice Output",
+  "voice": "Start voice mode",
   "send": "Send message",
   "stop": "Stop generating",
   "stoppedNote": "[Generation stopped]",

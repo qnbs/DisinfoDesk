@@ -1,7 +1,7 @@
 import { configurationNetworkAllowed, executionSignal } from './hybrid/executionAccess';
 import { KeyDatabase } from './keyVault/keyDatabase';
 import { ProtectedKey, type KeySlot } from './keyVault/protectedKey';
-import { modelIds } from './providerMessages';
+import { availableModels, type AvailableModel } from './modelLists';
 import { NOT_IN_KEYS } from '../utils/redactSecrets';
 
 /*
@@ -104,7 +104,7 @@ export const secureApiKeyService = {
     return { valid: true };
   },
 
-  async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: string[] }> {
+  async testApiKey(apiKey: string): Promise<{ ok: boolean; error?: string; models?: AvailableModel[] }> {
     if (!configurationNetworkAllowed('gemini')) return { ok: false, error: 'AI_POLICY_UNAVAILABLE' };
     const signal = executionSignal(AbortSignal.timeout(10000));
     try {
@@ -114,7 +114,7 @@ export const secureApiKeyService = {
         { method: 'GET', headers: { 'x-goog-api-key': apiKey.trim() }, signal, redirect: 'error' }
       );
       if (resp.ok) {
-        const models = modelIds('gemini', await resp.json());
+        const models = availableModels('gemini', await resp.json());
         signal.throwIfAborted();
         return { ok: true, models };
       }

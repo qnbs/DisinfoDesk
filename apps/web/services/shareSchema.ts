@@ -66,7 +66,7 @@ export function validateSharePayload(data: unknown): SharePayload | null {
 
 export type SharedContent =
   | { kind: 'catalog'; theory: Theory }
-  | { kind: 'retired'; title: string }
+  | { kind: 'retired'; id: string; title: string }
   | { kind: 'user'; title: string; summary: string };
 
 /** What may be shown for a valid link; null if it refers to nothing. */
@@ -74,7 +74,7 @@ export function resolveShared({ id, lang, title, summary }: SharePayload): Share
   const theory = findInCatalog(id, lang);
   if (theory) return { kind: 'catalog', theory };
   const retired = retiredTitle(id, lang);
-  if (retired) return { kind: 'retired', title: retired };
+  if (retired) return { kind: 'retired', id, title: retired };
   if (!USER_THEORY_ID.test(id) || !title) return null;
   return { kind: 'user', title, summary: summary ?? '' };
 }

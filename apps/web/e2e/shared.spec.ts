@@ -34,4 +34,11 @@ test.describe('shared links', () => {
     await page.goto(`${baseURL}#/shared?data=AAAA`);
     await expect(page.getByRole('alert')).toContainText(/ungültig|invalid/);
   });
+
+  test('an entry that was removed says so and links to what is saved about it', async ({ page, baseURL }) => {
+    await page.goto(`${baseURL}${link({ ...forged, id: 't1' })}`);
+    await expect(page.locator('#main-content h1').first()).toHaveText(/^(Die flache Erde|Flat Earth)$/);
+    await expect(page.locator('body')).not.toContainText('FAKE');
+    await expect(page.locator('#main-content a[href="#/archive/t1"]')).toBeVisible();
+  });
 });

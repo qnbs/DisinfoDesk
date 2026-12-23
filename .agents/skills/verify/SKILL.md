@@ -13,7 +13,7 @@ locally only the changed flow in two combinations, everything else in GitHub Act
 ```bash
 free -m                       # less than about 1 GB available: go to step 2
 pnpm run build && (pnpm run preview > /tmp/preview.log 2>&1 &)     # build first, about a minute
-until curl -sf http://localhost:4173/DisinfoDesk/ > /dev/null; do sleep 1; done
+timeout 30 sh -c 'until curl -sf http://localhost:4173/DisinfoDesk/ > /dev/null; do sleep 1; done' || { cat /tmp/preview.log; false; }
 SNAPSHOT_BASE=http://localhost:4173/DisinfoDesk/ SNAPSHOT_ROUTES=archive,settings SNAPSHOT_SCREENS=2 SNAPSHOT_FILMS=false \
   SNAPSHOT_CELLS=dark-de-desktop,light-en-mobile SNAPSHOT_CALM=true REQUIRE_CLEAN_CONSOLE=true \
   node scripts/visual/snapshots.mjs <scratch-dir>
@@ -22,7 +22,7 @@ SNAPSHOT_BASE=http://localhost:4173/DisinfoDesk/ SNAPSHOT_ROUTES=archive,setting
 Run nothing else that is heavy at the same time. `SNAPSHOT_CALM` turns motion off, because the computer has no graphics
 card for it; judge motion in step 2. The two combinations cover both appearances, languages and sizes once. **Open the pictures and look at them:** cut-off or
 overlapping text, weak contrast, the wrong language, empty areas. Check that the changed part is in a picture at all;
-`SNAPSHOT_SCREENS` sets how many screens down the page they go.
+`SNAPSHOT_SCREENS` limits how many screens down the page they go. If the preview does not start, stop and read its log.
 
 Pictures show pages, not actions. For the flow itself, write a short Playwright script (or run the matching file in
 `apps/web/e2e/` with `E2E_BASE_URL=http://localhost:4173/DisinfoDesk/`) and do what a user would do: click, type, reload,
@@ -36,7 +36,8 @@ gh workflow run visual-snapshots.yml --ref <branch> -f target=<full-sha> -f rout
 gh run download <run-id> -D <scratch-dir>
 ```
 
-Twelve combinations of appearance, language and size. The run fails on a console error. Look at the pictures of the
+If something moves differently after the change, use `-f films=true` and watch the films, also the one with reduced
+motion. Twelve combinations of appearance, language and size. The run fails on a console error. Look at the pictures of the
 changed pages. The end-to-end tests run on every pull request anyway.
 
 ## 3. Report

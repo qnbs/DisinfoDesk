@@ -39,7 +39,7 @@ We follow **coordinated disclosure**: we will work with you on a fix, agree on a
 | **Whom we expect** | Authors of hostile text that a user pastes or an AI returns; a compromised package or build; other pages on the same origin; people with access to the device |
 | **Where trust ends** | Text of users, shared links and AI answers are untrusted until they are validated and sanitized. AI providers read what is sent to them. The desktop shell gives the page no more rights than a browser does |
 | **What we rely on** | The browser and its Web Crypto, the operating system, GitHub for source, builds and hosting |
-| **What we do not defend against** | A compromised browser, extension or device, and a provider that breaks its own terms |
+| **What we do not defend against** | A compromised browser, extension or device, and a provider that breaks its own terms. Pinned packages, reviews and attestations make a compromised build less likely and easier to detect. Once such a build runs, it can use the stored keys and data as the app does |
 
 How each threat is met is described in [Hardening](#hardening-already-in-place); what remains open is in [Known and Accepted Limits](#known-and-accepted-limits).
 

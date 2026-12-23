@@ -5,7 +5,7 @@
 // Usage: SNAPSHOT_BASE=http://localhost:8000/DisinfoDesk/ node scripts/visual/snapshots.mjs <out-dir>
 // To look at a change only (skill `verify`):
 //   SNAPSHOT_ROUTES=archive,settings        pages, `dashboard` for the start page
-//   SNAPSHOT_SCREENS=3                      how far to scroll down on chosen pages (6 unless set)
+//   SNAPSHOT_SCREENS=3                      how far to scroll down on chosen pages (to the end unless set)
 //   SNAPSHOT_CELLS=dark-de-desktop,light-en-mobile   combinations of appearance, language and size
 //   SNAPSHOT_FILMS=false                    no films
 //   SNAPSHOT_CALM=true                      reduced motion, for a slow computer
@@ -24,7 +24,7 @@ const ROUTES = CHOSEN_ROUTES.length > 0
   ? CHOSEN_ROUTES
   : ['', 'archive', 'archive/t11', 'dangerous', 'satire', 'chat', 'database', 'settings', 'help'];
 /** Pages scroll inside the app, so `fullPage` shows only the first screen. Chosen pages are scrolled to the end. */
-const SCREENS = CHOSEN_ROUTES.length > 0 ? Number(process.env.SNAPSHOT_SCREENS ?? 6) : 1;
+const SCREENS = CHOSEN_ROUTES.length > 0 ? Number(process.env.SNAPSHOT_SCREENS ?? Infinity) : 1;
 const CELLS = listOf(process.env.SNAPSHOT_CELLS);
 /** Without a graphics card, a picture of the moving console can take longer than Playwright waits. */
 const CALM = process.env.SNAPSHOT_CALM === 'true';
@@ -146,6 +146,12 @@ async function shootScreens(page, name) {
   }
 }
 
+/** The app leads from an unknown address to the start page, whose picture would then carry the wrong name. */
+async function requireRoute(page, route) {
+  const hash = await page.evaluate(() => location.hash);
+  if (CHOSEN_ROUTES.length > 0 && hash.replace(/^#\/?/, '') !== route) throw new Error(`"${route}" is not a page; the app went to ${hash}`);
+}
+
 /** Use the same hash-route transition for stills and films. */
 async function navigateToRoute(page, route) {
   await page.evaluate((target) => { location.hash = `#/${target}`; }, route);
@@ -190,6 +196,7 @@ async function capture(browser, language, viewport, appearance) {
       await page.waitForLoadState('networkidle').catch(() => undefined);
       await sleep(1200);
       await dismissReleaseNotes(page);
+      await requireRoute(page, route);
       await shootScreens(page, `${appearance}-${language}-${viewport}-${(route || 'dashboard').replace(/\//g, '-')}`);
     }
   } finally {

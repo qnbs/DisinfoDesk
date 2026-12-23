@@ -179,6 +179,6 @@ describe('copyShareLink', () => {
 it('explains links to entries that are no longer in the catalog, from any version', () => {
   const old = { version: 1, type: 'theory', sharedAt: '2026-01-01T00:00:00.000Z', id: 't1', lang: 'en', title: 'FAKE', summary: 'x' };
   for (const payload of [old, { version: 2, id: 't1', lang: 'en' }]) {
-    expect(resolveShared(parse(payload)!)).toEqual({ kind: 'retired', title: 'Flat Earth' });
+    expect(resolveShared(parse(payload)!)).toEqual({ kind: 'retired', id: 't1', title: 'Flat Earth' });
   }
 });

@@ -15,7 +15,7 @@ import deCommon from '@/locales/de/common.json';
 import de from '@/locales/de/detail.json';
 import enCommon from '@/locales/en/common.json';
 import en from '@/locales/en/detail.json';
-import { analyzeTheoryRecord, generateTheoryImageRouted, storedAnalysis, type StoredResult } from '@/services/aiOrchestrationService';
+import { analyzeTheoryRecord, generateTheoryImageRouted, savedAnalysesOf, storedAnalysis, type StoredResult } from '@/services/aiOrchestrationService';
 import settingsReducer, { setLanguage, updateSetting } from '@/store/slices/settingsSlice';
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
 import uiReducer, { addChatMessage } from '@/store/slices/uiSlice';
@@ -27,7 +27,7 @@ vi.mock('@/store/store', () => ({ persistor: { pause: vi.fn(), persist: vi.fn(),
 vi.mock('@/services/dbService', () => ({ dbService: { onClearedElsewhere: vi.fn(), setAutoCleanup: vi.fn() } }));
 vi.mock('@/services/aiOrchestrationService', async (original) => ({
   ...(await original<typeof import('@/services/aiOrchestrationService')>()),
-  analyzeTheoryRecord: vi.fn(), generateTheoryImageRouted: vi.fn(), storedAnalysis: vi.fn(),
+  analyzeTheoryRecord: vi.fn(), generateTheoryImageRouted: vi.fn(), storedAnalysis: vi.fn(), savedAnalysesOf: vi.fn(),
 }));
 
 const TEXTS = { de, en };
@@ -68,6 +68,7 @@ beforeEach(() => {
   vi.mocked(analyzeTheoryRecord).mockReset();
   vi.mocked(generateTheoryImageRouted).mockReset();
   vi.mocked(storedAnalysis).mockReset().mockResolvedValue(null);
+  vi.mocked(savedAnalysesOf).mockReset().mockResolvedValue([]);
 });
 afterEach(cleanup);
 
@@ -342,21 +343,26 @@ describe.each(['de', 'en'] as const)('an entry that is no longer in the catalog 
   });
 
   it('says so when the storage cannot be read', async () => {
-    vi.mocked(storedAnalysis).mockRejectedValue(new Error('storage'));
+    vi.mocked(savedAnalysesOf).mockRejectedValue(new Error('storage'));
     await open(language, { id: 't1' });
     expect(await screen.findByRole('alert')).toHaveTextContent(texts.retired.unreadable);
   });
 
   it('still shows the stored analysis and notes, but offers no new analysis', async () => {
     const other = language === 'de' ? 'en' : 'de';
-    vi.mocked(storedAnalysis).mockResolvedValue({ detail: { ...detailOf(language), id: 't1' }, language: other, notes: 'MY NOTES' });
+    const detail = { ...detailOf(language), id: 't1' };
+    vi.mocked(savedAnalysesOf).mockResolvedValue([
+      { detail, language: other, notes: 'MY NOTES' },
+      { detail: { ...detail, fullDescription: 'OLDER TEXT' }, language },
+    ]);
     await open(language, { id: 't1' });
     expect(await screen.findByText('FULL TEXT')).toBeInTheDocument();
+    expect(screen.getByText('OLDER TEXT')).toBeInTheDocument();
     expect(screen.getByText('MY NOTES')).toBeInTheDocument();
     expect(screen.queryByText(texts.analysis.otherLanguage)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: texts.analysis.refresh })).not.toBeInTheDocument();
     const download = vi.spyOn(reportUtils, 'downloadFactCheckReport').mockImplementation(() => undefined);
-    fireEvent.click(button(texts.report));
+    fireEvent.click(screen.getAllByRole('button', { name: texts.report })[0]);
     expect(download.mock.calls[0][0]).toMatchObject({ id: 't1', metadata: expect.objectContaining({ notes: 'MY NOTES' }) });
     download.mockRestore();
   });

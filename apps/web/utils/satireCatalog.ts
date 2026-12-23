@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import '../i18n/pages/satire';
 
 /**
  * Curated thematic domains for mature fictional Generator targets (#372, #371).

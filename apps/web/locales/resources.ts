@@ -11,8 +11,10 @@ function loadLocale(modules: Record<string, JsonModule>): Record<string, Record<
   return locale;
 }
 
-const deModules = import.meta.glob<JsonModule>('./de/*.json', { eager: true });
-const enModules = import.meta.glob<JsonModule>('./en/*.json', { eager: true });
+// Texts that only a lazily loaded page needs come with that page: see i18n/pages/. Everything here is part of
+// the first download, in both languages.
+const deModules = import.meta.glob<JsonModule>(['./de/*.json', '!./de/{help,satire,whatsNew}.json'], { eager: true });
+const enModules = import.meta.glob<JsonModule>(['./en/*.json', '!./en/{help,satire,whatsNew}.json'], { eager: true });
 
 export const translations = {
   de: loadLocale(deModules),

@@ -71,13 +71,13 @@ export const GEOPOLITICS_THEORIES_DE: Theory[] = [
   {
     id: 't30',
     title: 'Adrenochrome',
-    shortDescription: 'Extreme Blutlibel-Variante: Eliten würden Kinder foltern, um oxidiertes Adrenalin (Adrenochrom) zu extrahieren. Wurzeln in mittelalterlichem Antisemitismus, modern popularisiert durch "Fear and Loathing", von QAnon militarisiert. Führte zu Pizzagate-Schießerei und anhaltender Gefährdung realer Personen.',
+    shortDescription: 'Behauptung, Eliten würden Kinder foltern, um aus ihrem Blut Adrenochrom zu gewinnen, das verjünge oder berausche. Adrenochrom ist ein Oxidationsprodukt von Adrenalin, lässt sich im Labor herstellen und wirkt nicht verjüngend. Die Erzählung folgt dem Muster der Ritualmordlegende, mit der Juden seit dem Mittelalter verfolgt wurden. Verbreitet wurde sie über Pizzagate und QAnon; das Motiv der Droge geht vermutlich auf „Fear and Loathing in Las Vegas“ (1971) zurück. Ein Anhänger von Pizzagate drang im Dezember 2016 bewaffnet in eine Pizzeria in Washington ein und schoss; verletzt wurde niemand.',
     category: Category.GEOPOLITICS,
     dangerLevel: DangerLevel.EXTREME,
     popularity: 68,
     originYear: '2016',
     tags: ['QAnon', 'Hollywood', 'Satanism', 'Blut', 'Pizzagate', 'Wayfair', 'Blutlibel', 'Ritualmord', 'Hunter S. Thompson'],
-    relatedIds: ['t7', 't5', 't3', 't46', 't65', 't16', 't30']
+    relatedIds: ['t7', 't5', 't3', 't46', 't65', 't16']
   },
   {
     id: 't35',
@@ -239,13 +239,13 @@ export const GEOPOLITICS_THEORIES_EN: Theory[] = [
   {
     id: 't30',
     title: 'Adrenochrome',
-    shortDescription: 'Extreme blood libel variant: Elites torture children to extract oxidized adrenaline (adrenochrome). Roots in medieval antisemitism, modernly popularized by "Fear and Loathing", weaponized by QAnon. Led to Pizzagate shooting and ongoing endangerment of real persons.',
+    shortDescription: 'Claim that elites torture children to obtain adrenochrome from their blood as a rejuvenating or psychedelic drug. Adrenochrome is an oxidation product of adrenaline, can be made in a laboratory, and has no rejuvenating effect. The narrative follows the pattern of the blood libel, which has been used to persecute Jews since the Middle Ages. It spread through Pizzagate and QAnon; the drug motif probably goes back to "Fear and Loathing in Las Vegas" (1971). In December 2016 a believer in Pizzagate entered a pizzeria in Washington armed and fired a rifle; nobody was injured.',
     category: CategoryEn.GEOPOLITICS,
     dangerLevel: DangerLevelEn.EXTREME,
     popularity: 68,
     originYear: '2016',
     tags: ['QAnon', 'Hollywood', 'Satanism', 'Blood', 'Pizzagate', 'Wayfair', 'Blood Libel', 'Ritual Murder', 'Hunter S. Thompson'],
-    relatedIds: ['t7', 't5', 't3', 't46', 't65', 't16', 't30']
+    relatedIds: ['t7', 't5', 't3', 't46', 't65', 't16']
   },
   {
     id: 't35',

@@ -1,0 +1,21 @@
+{
+  "source": "0a054f51a2aafdb6f73ec8bd410807ffbced0dd9129abfab05cfa98680d3420d",
+  "files": {
+    "apps/web/public/icons/icon.svg": "9cb20785b681dfc1dba2644ef3ea1cc48230e53314ecf2afe2a709717322b51b",
+    "apps/web/public/icons/favicon.svg": "6deb56f76e8b82a2e8e73f8ac0a890414cb8d246396fd6a4bd6a34c74c880014",
+    "apps/web/public/icons/icon-maskable.svg": "b756fe1d2a24bb6e05d4f03a7fb1eb11f0a70ecbca454c233d34cfb2b0ce99c7",
+    "apps/web/public/icons/mask-icon.svg": "fc1f4ae0f77fc52237f20b444b4d1b098592f7551eb5311fd43084f0db674547",
+    "apps/web/public/icons/favicon-32.png": "fcd42f0cd445a756e1b2c6c395deb9f70c982fffd2fdacd6d780adfe4c1e0784",
+    "apps/web/public/icons/icon-192.png": "e59870e86990a449a9a243a9199c19d16256178152189fd29880c13b30cf7291",
+    "apps/web/public/icons/icon-512.png": "b4192928af8531e4f8f8ccaa839b7523051900c94470366d373b1a03ad21fccd",
+    "apps/web/public/icons/apple-touch-icon.png": "5466960c48fc1e195022fcc199d03729b3b697da48c683c5962cf6c3ef99490c",
+    "apps/web/public/icons/icon-maskable-512.png": "e68d3295e65f9e416a6514d6f1aa0ac6dd8745e7bb1652cead9ce6a3f90eae5c",
+    "src-tauri/icons/32x32.png": "fcd42f0cd445a756e1b2c6c395deb9f70c982fffd2fdacd6d780adfe4c1e0784",
+    "src-tauri/icons/128x128.png": "a7ac8ccaadcad17c12b97dd5c9932d1e592b73f5676956f3e94fd2871dd8037f",
+    "src-tauri/icons/128x128@2x.png": "ea89956b4ab8bcb600a41de666ec1d9b917c8bd7e8d34744923e1f4c0c194751",
+    "src-tauri/icons/icon.png": "e3b9e10b56c2f18eb382ce045627a332fe6960724395a4bd80a34851053b442d",
+    "src-tauri/icons/icon.ico": "e3ee495a53532ee9759e3fa9e5ec7c303b827d5d3c8d017a363ae8b239382efa",
+    "src-tauri/icons/icon.icns": "2bfc9f6f9d5b940dda5f7da28b40c662ea683cd9f1951a6f2afae48a936c9569",
+    "apps/web/public/icons/preview-1200x630.png": "248ab47fe561042f44c0dfd442b4257ff3152d7ad7b766aaf5f0c0b005c8aa47"
+  }
+}

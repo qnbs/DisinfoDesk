@@ -2,6 +2,7 @@
 <!-- MD033/MD041: the banner and the badge rows are HTML, before the first heading. -->
 
 <div align="center">
+<img src="apps/web/public/icons/icon-192.png" width="96" height="96" alt="Logo of DisinfoDesk: an eye in an open triangle, its pupil is a magnifying glass">
 <pre>
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ░ ╔══════════════════════════════════════════════════════════════════════════════╗ ░

@@ -23,13 +23,13 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   t2: {
     de: [
       'kondensstreifen|chemtrail|*streifen$|linien_am|striche_am|weissen_linien|weisse_linien|weissen_striche|was_flugzeuge|hinter_den_flugzeugen|hinter_flugzeugen|flugzeugabgase + gift|giftcocktail|chemikalie|chemie|spruh|aluminium|barium|@intent|@control|krank|@hide|@depopulate',
-      'flugzeug|flieger$|jets$|piloten|airline|fluggesellschaft|himmel|luft$ + verspruh|spruhen|spruht|bespruh|abspruh|spruhflug|ausbring + !feld$|felder|acker|insekten|parfum',
+      'flugzeug|flieger$|jets$|piloten|airline|fluggesellschaft|himmel|luft$ + verspruh|spruhen|spruht|bespruh|abspruh|spruhflug|ausbring + !feld$|felder|acker|insekten|parfum|waldbrand|brande$|feuer$|losch',
       'flugzeug|flieger$|jets$|himmel + gift|chemikalie|chemisch|barium|schwermetall|nanopartikel + uns$|wir$|streifen|menschen|bevolkerung|krank|@intent|@hide|verteil|ablassen|bringen$|himmel|luft$',
       'himmel|sonne$ + geoengineering|verdunkel|abgedunkelt + @intent|@agency|@elite|flugzeug|gates',
     ],
     en: [
       'contrail|contrails|chemtrail|trails$|white_trails|behind_jets|behind_planes|behind_the_planes|lines_in_the_sky|lines_behind|stripes_in_the_sky|clouds_from_planes|vapor_trail|vapour_trail|white_lines|streaks + chemical|poison|toxic|toxin|toxins|spray|aluminum|aluminium|barium|@intent|@control|sick|@hide|@depopulate',
-      'plane|planes|airplane|aircraft|jets$|airliner|airline|pilots|sky$|skies$|air$ + spray|sprayed|spraying + !crop|field|perfume|paint|mosquito',
+      'plane|planes|airplane|aircraft|jets$|airliner|airline|pilots|sky$|skies$|air$ + spray|sprayed|spraying + !crop|field|perfume|paint|mosquito|firefight|fire$|fires$|wildfire',
       'plane|planes|airplane|aircraft|jets$|sky$|skies$ + chemical|poison|toxic|toxin|toxins|barium|heavy_metal|nanoparticle + us$|our$|trail|people|population|@intent|@hide|drop|dump|release',
       'sky$|sun$ + geoengineer|dimming|blocking|block_out + @intent|@agency|@elite|gates|planes',
     ],
@@ -61,14 +61,14 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   t5: {
     de: [
       'weltregierung|weltherrschaft|eine-welt-regierung|einheitsregierung|neue_weltordnung|neuen_weltordnung|weltdiktatur|weltstaat',
-      '@elite + @world + @ruling|@intent',
+      '@elite + @world + @ruling|@intent + !kleine_firma|kleinen_firma|kleines_unternehmen|familienbetrieb',
       'eine$|einzige|einzigen|gemeinsame + regierung$|staat$ + fur_alle|ganze_welt|ganzen_welt|alle_lander|gesamte_welt|gesamten_planeten|alle_menschen + eine_regierung|einzige|einzigen|ein_staat|einem_staat|errichten',
       'regierungen|politiker|staatschefs|parteien|kanzler|prasident + marionette|puppen$|ferngesteuert|handlanger|befehle_von|ausfuhrende',
       'nationalstaat|nationalstaaten|nationen$|lander$|grenzen$ + abschaff|aufgelost|auflosen|zerstor + @elite|@intent|weltweit',
     ],
     en: [
       'world_government|world_domination|global_government|one-world|new_world_order|world_dictatorship|single_government|one_world',
-      '@elite + @world + @ruling|@intent',
+      '@elite + @world + @ruling|@intent + !small_company|small_business|family_business',
       'one_government|a_single_government|same_government + everyone|everybody|whole_world|entire_world|all_countries|the_world|the_planet|all_of_us',
       'governments|politician|world_leaders|presidents|president|parties + puppet|puppets|marionette|taking_orders|take_orders|strings$|answer_to',
       'nations$|countries$|borders$|sovereignty + abolish|dissolve|destroy|erase + @elite|@intent|global$',
@@ -164,13 +164,13 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   },
   t20: {
     de: [
-      'schwab$|weltwirtschaftsforum|wef|davos + eigentum|enteign|abschaff|abgeschafft|versklav|neustart|umbau|@control|@intent|nichts_besitzen|weltherrschaft|@depopulate',
+      'schwab$|weltwirtschaftsforum|wef|davos + eigentum|enteign|abschaff|abgeschafft|versklav|neustart|umbau|@control|@intent|nichts_besitzen|weltherrschaft|@depopulate + !sprach_uber|sprachen_uber|diskutiert|debattiert',
       'nichts$ + besitz|besitzen$|gehoren$|gehort$|eigentum + glucklich|2030|bald$|@elite|@intent',
       'grosse_umbruch|grosser_umbruch|grossen_umbruch|grosse_neustart|grossen_neustart|grosser_neustart|great_reset',
       'privateigentum|privatbesitz|eigentum$|bargeld + abschaff|abgeschafft|wegnehmen|weggenommen|enteign + @elite|@intent|uns$|wollen$|sollen$|soll$',
     ],
     en: [
-      'schwab|world_economic_forum|wef|davos + property|own_nothing|expropriat|abolish|seize|@control|reset|@intent|take_away|@depopulate|world_domination',
+      'schwab|world_economic_forum|wef|davos + property|own_nothing|expropriat|abolish|seize|@control|reset|@intent|take_away|@depopulate|world_domination + !spoke_about|talked_about|discussed|debated',
       'own_nothing|owning_nothing|not_own_anything|won\'t_own', 'great_reset',
       'private_property|private_ownership|ownership|our_property|our_homes|our_savings + abolish|abolished|take_away|taken_away|seize|confiscat|end$ + @elite|@intent|they$|us$',
     ],
@@ -178,7 +178,7 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   t21: {
     de: [
       '@weather + antenne|antennen|radiowelle|radiowellen|frequenz|frequenzen|funkwelle|funkwellen|alaska + ausgelost|auslos|erzeug|verursach|macht$|machen$|gemacht$|kunstlich|@control|waffe|schickt',
-      '@weather + militar|militars|usa$|us-militar|amerikaner$|regierung|regierungen|geheimdienst|@elite + *waffe|kunstlich|@control|erzeugt|erzeugen|absicht|ausgelost|auslosen|gezielt|heimlich + !hilfe|hilft|helfer',
+      '@weather + militar|militars|usa$|us-militar|amerikaner$|regierung|regierungen|geheimdienst|@elite + *waffe|kunstlich|@control|erzeugt|erzeugen|absicht|ausgelost|auslosen|gezielt|heimlich + !hilfe|hilft|half$|helfen$|geholfen|helfer',
       'haarp + @weather|sturm|gedanken|@control|waffe|@intent|@hide',
       '*wetterwaffe|wetterwaffen|wettermanipulation|erdbebenwaffe|erdbebenmaschine|erdbeben-waffe|wetterkontrolle',
       '@weather + kunstlich|absichtlich|mit_absicht|gezielt|gewollt|inszen + ausgelost|erzeugt|erzeugen|auslosen|gemacht|gesteuert|verursacht|herbeigefuhrt|geschickt|war$|waren$|sind$',

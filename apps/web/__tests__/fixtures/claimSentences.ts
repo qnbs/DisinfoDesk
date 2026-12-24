@@ -174,6 +174,9 @@ export const HELD_OUT: Record<'de' | 'en', readonly ClaimSentence[]> = {
  */
 export const COLLOQUIAL: Record<'de' | 'en', readonly ClaimSentence[]> = {
   de: [
+    ['Viele Flugzeuge versprühen Wasser, um Waldbrände zu löschen', null],
+    ['Das Militär half nach der Flut und kontrollierte die Deiche', null],
+    ['Das Forum in Davos sprach über die Kontrolle von Banken', null],
     ['Muslime und andere Einwanderer stellen in Deutschland eine Minderheit der Bevölkerung', null],
     ['Der Klimawandel führt zu mehr Unwettern, und das ist menschengemacht', null],
     ['Die USA schicken nach dem Erdbeben Hilfe und machen Geld locker', null],
@@ -348,6 +351,8 @@ export const COLLOQUIAL: Record<'de' | 'en', readonly ClaimSentence[]> = {
     ['Das Internet wird von Maschinen und Menschen genutzt', null],
   ],
   en: [
+    ['Firefighting planes spray water on the forest', null],
+    ['She runs a small company with a handful of people around the world', null],
     ['I love video games and live alone', null],
     ['They want one government for everyone', 't5'],
     ['It came from another planet', null],

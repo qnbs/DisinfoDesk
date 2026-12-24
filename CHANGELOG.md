@@ -37,7 +37,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
   app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#PRNO6]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
-  encrypted like any other. The desktop app still takes a key by hand ([#PRNO5]).
+  encrypted like any other. The desktop app still takes a key by hand ([#585]).
 
 ### Fixed
 
@@ -747,3 +747,4 @@ commits is open ([#293]).
 [#582]: https://github.com/qnbs/DisinfoDesk/pull/582
 [#583]: https://github.com/qnbs/DisinfoDesk/pull/583
 [#584]: https://github.com/qnbs/DisinfoDesk/pull/584
+[#585]: https://github.com/qnbs/DisinfoDesk/pull/585

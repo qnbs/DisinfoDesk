@@ -27,7 +27,7 @@ for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { co
     await page.goto('./#/settings');
     await dismissOnboarding(page);
     await chooseAppearance(page, colorScheme);
-    await page.locator('#settings-tab-neural').click();
+    await page.locator('#settings-tab-intelligence').click();
     await page.getByRole('button', { name: /OpenRouter/ }).first().click();
     const choose = page.getByRole('button', { name: /^(Modell wählen|Choose a model)$/ });
     await expect(choose).toBeVisible();
@@ -52,7 +52,7 @@ for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { co
     await testInfo.attach('chosen', { body: await page.screenshot(), contentType: 'image/png' });
 
     await page.reload();
-    await page.locator('#settings-tab-neural').click();
+    await page.locator('#settings-tab-intelligence').click();
     await expect(page.getByText('Free example without a format')).toBeVisible();
   });
 }

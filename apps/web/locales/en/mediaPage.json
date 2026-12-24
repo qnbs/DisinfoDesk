@@ -87,6 +87,7 @@
       "de": "German",
       "en": "English"
     },
+    "guestClaimsNote": "\"Guest supports the claim\" means: no guest with an opposing view is announced for the episode.",
     "since": "since {{year}}",
     "minutes": "{{minutes}} minutes",
     "guests": "Guests",

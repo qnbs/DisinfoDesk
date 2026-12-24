@@ -87,6 +87,7 @@
       "de": "Deutsch",
       "en": "Englisch"
     },
+    "guestClaimsNote": "„Gast vertritt die Behauptung“ heißt: Ein Gast mit Gegenposition ist für die Folge nicht angekündigt.",
     "since": "seit {{year}}",
     "minutes": "{{minutes}} Minuten",
     "guests": "Zu Gast",

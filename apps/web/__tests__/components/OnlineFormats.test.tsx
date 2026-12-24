@@ -64,6 +64,12 @@ describe('data of the channels, podcasts and shows', () => {
     }
   });
 
+  it('explains the label of a guest once above the list, not with every episode', () => {
+    expect(JSON.stringify(EPISODES)).not.toMatch(/Gegenposition|opposing view/);
+    show(<WatchAndListen episodes={episodesOfTheory('t44')} theoryId="t44" />);
+    expect(screen.queryByText(en.formats.guestClaimsNote)).toBeNull();
+  });
+
   it('has no percentages and no rating', () => {
     expect(JSON.stringify(ONLINE_FORMATS)).not.toMatch(/\d ?%|percent|Prozent|score|rating/i);
   });
@@ -85,6 +91,7 @@ describe.each([['de', de.formats], ['en', en.formats]] as const)('channels, podc
     expect(within(box).getByText(texts.noEvidence)).toBeInTheDocument();
     expect(within(box).getAllByRole('listitem')).toHaveLength(2);
     expect(within(box).getAllByText(texts.sourcesHere)).toHaveLength(2);
+    expect(within(box).getAllByText(texts.guestClaimsNote)).toHaveLength(1);
     expect(within(box).getAllByRole('link', { name: 'Bob Lazar' })[0]).toHaveAttribute('href', '/authors/a28');
     const episode = within(box).getByRole('link', { name: /#1315/ });
     expect(episode).toHaveAttribute('rel', 'noopener noreferrer');

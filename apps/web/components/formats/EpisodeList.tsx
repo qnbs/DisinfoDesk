@@ -84,8 +84,15 @@ interface EpisodeListProps {
   readonly showFormat?: boolean;
 }
 
-export const EpisodeList: React.FC<EpisodeListProps> = ({ episodes, theoryId, showFormat = true }) => (
-  <ul className="space-y-3">
-    {episodes.map((item) => <Episode key={item.episode.id} {...item} theoryId={theoryId} showFormat={showFormat} />)}
-  </ul>
-);
+export const EpisodeList: React.FC<EpisodeListProps> = ({ episodes, theoryId, showFormat = true }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-3">
+      {/* Said once for the label, not again with every episode. */}
+      {episodes.some(({ episode }) => episode.role === 'GUEST_CLAIMS') && <p className="text-xs text-slate-300">{t('mediaPage.formats.guestClaimsNote')}</p>}
+      <ul className="space-y-3">
+        {episodes.map((item) => <Episode key={item.episode.id} {...item} theoryId={theoryId} showFormat={showFormat} />)}
+      </ul>
+    </div>
+  );
+};

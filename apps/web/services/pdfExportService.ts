@@ -221,7 +221,7 @@ const speaker = ({ role, origin, madeBy }: ChatMessage): string => {
   if (role === 'user') return 'USER';
   if (origin === 'rules') return 'DR. VERITAS · FIXED RULES, NO AI';
   // A message of the app itself was not written by a model.
-  const parts = madeBy && !origin ? madeByParts(madeBy, 'en') : [];
+  const parts = origin ? [] : madeByParts(madeBy, 'en');
   return ['DR. VERITAS', ...parts].join(' · ');
 };
 

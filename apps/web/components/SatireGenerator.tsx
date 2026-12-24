@@ -216,7 +216,7 @@ const useSatireLogic = () => {
     result
       ? formatSafeExportText(result, {
           banner: t('satire.export.banner'),
-          footer: [t('satire.export.footer'), ...(result.madeBy ? madeByParts(result.madeBy, language) : [])].join('\n'),
+          footer: [t('satire.export.footer'), ...madeByParts(result.madeBy, language)].join('\n'),
           formatLabel: t(`satire.formats.${activeFormat.toLowerCase()}`),
         })
       : ''

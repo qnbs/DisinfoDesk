@@ -30,6 +30,8 @@ export interface ChatRouteConfig {
   onMadeBy?: (madeBy: MadeBy) => void;
 }
 
+const tellMadeBy = ({ onMadeBy }: ChatRouteConfig, answer: MadeBy): void => onMadeBy?.(madeByOf(answer));
+
 function isChromeModelId(model?: string): model is ChromeModelId {
   return model === 'chrome-gemini-nano' || model === 'chrome-gemini-nano-multilingual';
 }
@@ -125,7 +127,7 @@ async function* streamHttpChat(
   const { temperature, thinkingBudget, ollamaEndpoint } = config;
   const result = await callProvider(provider, messages, { ...request, temperature, thinkingBudget, ollamaEndpoint });
   if (signal?.aborted) return;
-  config.onMadeBy?.(madeByOf(result));
+  tellMadeBy(config, result);
   yield* yieldChunked(validateChatResponse(result.text), 24, signal);
 }
 

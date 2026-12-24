@@ -7,6 +7,7 @@ import { Button, Badge } from '../../ui/Common';
 import { useTranslation } from 'react-i18next';
 import { useKeyFieldFocus } from '../../../hooks/useKeyFieldFocus';
 import { useSettingsPage } from '../useSettingsPage';
+import { PersistentStorage } from '../PersistentStorage';
 import { ControlToggle, HoldButton } from '../SettingsPrimitives';
 import { secureApiKeyService } from '../../../services/secureApiKeyService';
 import { testProviderConnection } from '../../../services/aiProviderService';
@@ -387,6 +388,8 @@ export const DataSovereignty: React.FC = () => {
           onChange: setAnthropicKeyInput,
           saved: anthropicKeySaved,
         })}
+
+        <PersistentStorage />
 
         <Button
           onClick={handleExportData}

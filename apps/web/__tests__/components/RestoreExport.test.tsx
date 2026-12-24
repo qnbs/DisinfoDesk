@@ -17,7 +17,7 @@ const texts = en.restore;
 const own = { id: 'custom_1', title: 'Mine', shortDescription: 'From the file', category: 'C', dangerLevel: 'D', tags: [], isUserCreated: true };
 const chat = (id: string) => ({ id, title: 'C', timestamp: 5, messages: [] });
 const exported = {
-  meta: { app: 'DisinfoDesk_Vault', version: 4, timestamp: Date.UTC(2026, 11, 1, 12) },
+  meta: { app: 'DisinfoDesk_Vault', version: 4, timestamp: Date.UTC(2025, 11, 1, 12) },
   chats: [chat('c1'), chat('c2')],
   settings: [{ key: 'persist:theory_data', value: JSON.stringify({ favorites: '["t4","t5"]', entitiesEn: JSON.stringify({ entities: { custom_1: own } }) }) }],
 };
@@ -45,7 +45,7 @@ it('shows first what is new, and changes nothing before the confirmation', async
   expect(await screen.findByText('Chats: 1 new, 1 already here')).toBeInTheDocument();
   expect(screen.getByText('Own entries: 1 new, 0 already here')).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveFocus();
-  expect(screen.getByText(/December 1, 2026/)).toBeInTheDocument();
+  expect(screen.getByText(/December 1, 2025/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: texts.cancel }));
   expect(db.addMissing).not.toHaveBeenCalled();
   expect(store.getState().theories.favorites).toEqual([]);

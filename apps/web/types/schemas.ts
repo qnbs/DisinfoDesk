@@ -16,7 +16,6 @@ export const TheorySchema = z.object({
   originYear: z.string().optional(),
   tags: z.array(z.string()),
   imageUrl: z.string().optional(),
-  videoUrl: z.string().optional(),
   relatedIds: z.array(z.string()).optional(),
   isUserCreated: z.boolean().optional(),
   lastEdited: z.number().optional(),

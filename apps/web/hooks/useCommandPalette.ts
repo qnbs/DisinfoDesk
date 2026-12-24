@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MEDIA_ITEMS } from '../constants';
+import { ONLINE_FORMATS } from '../data/onlineFormats';
 import { RECENT_COMMANDS_KEY } from '../config/storageNames';
 import { AUTHORS_FULL } from '../data/enriched';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -344,7 +345,7 @@ function usePaletteResults({ query, pathname, recentIds }: PaletteResultsInput) 
   const retrievalItems = useMemo<PaletteDisplayItem[]>(() => {
     const trimmed = query.trim();
     if (!trimmed || isCommandModeQuery(query)) return [];
-    const retrievalIndex = getCachedRetrievalIndex({ language, theories, authors: AUTHORS_FULL, media: MEDIA_ITEMS });
+    const retrievalIndex = getCachedRetrievalIndex({ language, theories, authors: AUTHORS_FULL, media: MEDIA_ITEMS, formats: ONLINE_FORMATS });
     return retrievalIndex.search(trimmed, { limit: 16, includeExcerpts: false }).hits.map(retrievalHitToDisplayItem);
   }, [query, language, theories]);
 

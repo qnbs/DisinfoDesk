@@ -1,4 +1,5 @@
 import type { Author, Language, MediaItem, Theory } from '../../types';
+import type { OnlineFormat } from '../../types/formats';
 import { sourcesOf } from '../../data/references';
 import { pickLocalized } from '../../utils/localizedContent';
 import { heuristicRegistry, type HeuristicRegistry } from './heuristicRegistry';
@@ -89,6 +90,8 @@ export interface CorpusSnapshot {
   theories: readonly Theory[];
   authors: readonly Author[];
   media: readonly MediaItem[];
+  /** Channels, podcasts and shows. Only the search passes them; the assistant must not cite them. */
+  formats?: readonly OnlineFormat[];
 }
 
 export interface SearchCatalogTaskInput {
@@ -519,6 +522,22 @@ function mediaToDocument(params: { item: MediaItem; language: Language }): Retri
   };
 }
 
+function formatToDocument(params: { format: OnlineFormat; language: Language }): RetrievalDocument {
+  const { format, language } = params;
+  const guests = format.episodes.flatMap((episode) => episode.guests.map(({ name }) => name));
+  return {
+    id: format.id,
+    entityId: format.id,
+    entityType: 'media',
+    title: format.name,
+    subtitle: `${format.makers} (${format.since})`,
+    body: [pickLocalized(language, format.aboutDe, format.aboutEn), ...format.episodes.map(({ title }) => title)].join(' '),
+    tags: ['Podcast', 'YouTube', ...new Set(guests)],
+    aliases: [format.id],
+    link: `/media/formats/${format.id}`,
+  };
+}
+
 export function buildCorpusDocuments(snapshot: CorpusSnapshot): RetrievalDocument[] {
   const docs: RetrievalDocument[] = [];
   for (const theory of snapshot.theories) {
@@ -529,6 +548,9 @@ export function buildCorpusDocuments(snapshot: CorpusSnapshot): RetrievalDocumen
   }
   for (const item of snapshot.media) {
     docs.push(mediaToDocument({ item, language: snapshot.language }));
+  }
+  for (const format of snapshot.formats ?? []) {
+    docs.push(formatToDocument({ format, language: snapshot.language }));
   }
   return docs;
 }

@@ -37,6 +37,9 @@ packages were checked. Entries describe what a change does for users; purely int
   training (the default), or all hosts ([#583]).
 - **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
   in the exported report ([#584]).
+- **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
+  Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
+  from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
 
 ### Fixed
 
@@ -746,3 +749,4 @@ commits is open ([#293]).
 [#582]: https://github.com/qnbs/DisinfoDesk/pull/582
 [#583]: https://github.com/qnbs/DisinfoDesk/pull/583
 [#584]: https://github.com/qnbs/DisinfoDesk/pull/584
+[#576]: https://github.com/qnbs/DisinfoDesk/pull/576

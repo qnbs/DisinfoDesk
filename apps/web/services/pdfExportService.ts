@@ -217,6 +217,9 @@ export interface ChatMessage {
   madeBy?: MadeBy;
 }
 
+/** Height of a line of the label above a message, in mm. */
+const LABEL_LINE = 2.5;
+
 const speaker = ({ role, origin, madeBy }: ChatMessage): string => {
   if (role === 'user') return 'USER';
   if (origin === 'rules') return 'DR. VERITAS · FIXED RULES, NO AI';
@@ -254,8 +257,15 @@ export async function exportChatPDF(
     const label = speaker(msg);
 
     doc.setFillColor(bgColor);
+    doc.setFont(FONT.normal, 'normal');
+    doc.setFontSize(7.5);
     const textLines = wrapText(doc, withoutBoldMarkup(msg), CONTENT_WIDTH - 10);
-    const blockH = Math.max(textLines.length * 4 + 10, 14);
+    // Measured in the font it is printed in; the time stands to the right of the first line.
+    doc.setFont(FONT.bold, 'bold');
+    doc.setFontSize(6);
+    const labelLines = wrapText(doc, label, CONTENT_WIDTH - 34);
+    const labelH = (labelLines.length - 1) * LABEL_LINE;
+    const blockH = Math.max(textLines.length * 4 + 10, 14) + labelH;
 
     y = ensureSpace(doc, y, blockH + 4, pageNum);
     doc.roundedRect(PAGE.margin, y - 2, CONTENT_WIDTH, blockH, 2, 2, 'F');
@@ -263,7 +273,7 @@ export async function exportChatPDF(
     doc.setFont(FONT.bold, 'bold');
     doc.setFontSize(6);
     doc.setTextColor(labelColor);
-    doc.text(label, PAGE.margin + 4, y + 3);
+    doc.text(labelLines, PAGE.margin + 4, y + 3);
 
     if (msg.timestamp) {
       doc.setTextColor(COLORS.muted);
@@ -273,7 +283,7 @@ export async function exportChatPDF(
     doc.setFont(FONT.normal, 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(COLORS.text);
-    doc.text(textLines, PAGE.margin + 4, y + 8);
+    doc.text(textLines, PAGE.margin + 4, y + 8 + labelH);
 
     y += blockH + 4;
   }

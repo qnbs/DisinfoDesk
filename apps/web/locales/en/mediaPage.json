@@ -71,14 +71,21 @@
     "watch": "Watch and listen",
     "kind": {
       "STORY": "Storytelling",
-      "TALK": "Conversation"
+      "TALK": "Conversation",
+      "SCENE": "Scene"
     },
     "kindNote": {
       "STORY": "Tells a legend and then puts it into context.",
-      "TALK": "Guests state their own views. Not everything is checked."
+      "TALK": "Guests state their own views. Not everything is checked.",
+      "SCENE": "The format itself stands for the narratives."
+    },
+    "trait": {
+      "JOURNALISTIC": "Made like journalism",
+      "PARTLY_PAID": "Partly paid"
     },
     "role": {
       "LEGEND": "Tells the legend",
+      "FORMAT_CLAIMS": "Format supports the claim",
       "GUEST_CLAIMS": "Guest supports the claim",
       "GUEST_DISPUTES": "Guest disputes the claim",
       "BOTH_SIDES": "Opposing positions"
@@ -88,6 +95,7 @@
       "en": "English"
     },
     "guestClaimsNote": "\"Guest supports the claim\" means: no guest with an opposing view is announced for the episode.",
+    "sceneNote": "\"Scene\" means: the format itself stands for the narratives.",
     "since": "since {{year}}",
     "minutes": "{{minutes}} minutes",
     "guests": "Guests",
@@ -95,6 +103,7 @@
     "sourcesIn": "What is documented, see the archive",
     "alsoIn": "Also fits",
     "opensYouTube": "(opens YouTube)",
+    "opensWebsite": "(opens another website)",
     "about": "What it is about",
     "strengths": "Strengths",
     "limits": "Limits",

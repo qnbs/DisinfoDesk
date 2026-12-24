@@ -21,6 +21,7 @@ import { callProvider } from './aiProviderService';
 import { checkRateLimit } from './aiCostService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
+  hasSatireContent,
   validateSatireResponse,
   validateEnhanceTags,
 } from './aiValidationSchemas';
@@ -321,7 +322,8 @@ export async function generateSatireRouted(
       signal: config.signal,
     }
   );
-  return { ...validateSatireResponse(JSON.parse(cleanJsonOutput(result.text))), madeBy: madeByOf(result) };
+  const answer: unknown = JSON.parse(cleanJsonOutput(result.text));
+  return { ...validateSatireResponse(answer), ...(hasSatireContent(answer) && { madeBy: madeByOf(result) }) };
 }
 
 export async function enhanceTheoryContentRouted(

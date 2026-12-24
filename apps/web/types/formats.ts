@@ -1,8 +1,14 @@
-/** STORY: a legend is told and then put into context. TALK: guests state their own views, not everything is checked. */
-export type FormatKind = 'STORY' | 'TALK';
+/**
+ * STORY: a legend is told and then put into context. TALK: guests state their own views, not everything is checked.
+ * SCENE: the format itself stands for the narratives.
+ */
+export type FormatKind = 'STORY' | 'TALK' | 'SCENE';
+
+/** JOURNALISTIC: made with the means of journalism. PARTLY_PAID: not every programme is free. */
+export type FormatTrait = 'JOURNALISTIC' | 'PARTLY_PAID';
 
 /** What an episode does with the claim, as far as the official title and description show it. */
-export type EpisodeRole = 'LEGEND' | 'GUEST_CLAIMS' | 'GUEST_DISPUTES' | 'BOTH_SIDES';
+export type EpisodeRole = 'LEGEND' | 'FORMAT_CLAIMS' | 'GUEST_CLAIMS' | 'GUEST_DISPUTES' | 'BOTH_SIDES';
 
 export interface EpisodeGuest {
   readonly name: string;
@@ -35,6 +41,8 @@ export interface OnlineFormat {
   readonly id: string;
   readonly name: string;
   readonly kind: FormatKind;
+  /** Shown next to the kind, each with its own text. */
+  readonly traits?: readonly FormatTrait[];
   readonly makers: string;
   readonly since: number;
   readonly language: 'de' | 'en';

@@ -7,6 +7,7 @@ import { Button, Badge } from '../../ui/Common';
 import { useTranslation } from 'react-i18next';
 import { useKeyFieldFocus } from '../../../hooks/useKeyFieldFocus';
 import { useSettingsPage } from '../useSettingsPage';
+import { OpenRouterSignIn } from '../OpenRouterSignIn';
 import { PersistentStorage } from '../PersistentStorage';
 import { RestoreExport } from '../RestoreExport';
 import { ControlToggle, HoldButton } from '../SettingsPrimitives';
@@ -101,6 +102,8 @@ export const DataSovereignty: React.FC = () => {
     [t],
   );
 
+  const markSignedIn = useCallback(() => setKeysSaved((prev) => ({ ...prev, openrouter: true })), []);
+
   const clearProviderKey = useCallback(
     async (provider: FormProvider) => {
       await secureApiKeyService.clearProviderKey(provider);
@@ -145,6 +148,7 @@ export const DataSovereignty: React.FC = () => {
 
     return (
       <div key={provider} className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+        {provider === 'openrouter' && <OpenRouterSignIn onSignedIn={markSignedIn} />}
         <label htmlFor={`${provider}-api-key`} className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2 block flex items-center gap-2">
           <Shield
             size={14}

@@ -61,6 +61,8 @@ describe('Theory Lab without a key', () => {
   it('does not blame a missing key for an image that this provider cannot make', async () => {
     await open('anthropic', false);
     expect(screen.getAllByText('No AI provider is set up')).toHaveLength(1);
+    expect(screen.getByText('This does not work with Anthropic Claude, so far only with Google Gemini.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create a picture with AI' })).toBeDisabled();
     cleanup();
     await open('gemini', false);
     expect(screen.getAllByText('No AI provider is set up')).toHaveLength(2);

@@ -45,7 +45,7 @@ import {
   generateTheoryImage,
 } from '../../services/geminiService';
 import { callProvider } from '../../services/aiProviderService';
-import { trackCost } from '../../services/aiCostService';
+import { checkRateLimit, trackCost } from '../../services/aiCostService';
 import { dbService } from '../../services/dbService';
 
 const baseSettings: AppSettings = {
@@ -162,6 +162,14 @@ describe('aiOrchestrationService', () => {
   });
 
   describe('generateSatireRouted', () => {
+    it('leaves counting to the service that sends the request', async () => {
+      vi.mocked(checkRateLimit).mockClear();
+      vi.mocked(callProvider).mockResolvedValue({ text: '{"title":"T","content":"Text"}', model: 'grok', provider: 'xai' });
+      await generateSatireRouted('en', { topic: 'Coffee' }, { provider: 'xai' });
+      expect(callProvider).toHaveBeenCalled();
+      expect(checkRateLimit).not.toHaveBeenCalled();
+    });
+
     it('delegates to gemini for gemini provider', async () => {
       vi.mocked(generateSatireTheory).mockResolvedValue({
         title: 'Satire',

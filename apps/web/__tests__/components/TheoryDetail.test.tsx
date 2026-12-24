@@ -284,9 +284,15 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     expect(section.getByText(common[language].aiDisclaimerText)).toBeInTheDocument();
   });
 
-  it('offers pictures only with the provider that can make them', async () => {
-    await open(language, { provider: 'ollama' });
-    expect(screen.queryByRole('button', { name: texts.image.create })).toBeNull();
+  it('locks pictures with a provider that cannot make them, says why, and leads to the settings', async () => {
+    await open(language, { provider: 'openrouter' });
+    expect(button(texts.image.create)).toBeDisabled();
+    const section = within(screen.getByRole('region', { name: texts.image.title }));
+    expect(section.getByText(/OpenRouter.*Google Gemini/)).toBeInTheDocument();
+    fireEvent.click(section.getByRole('link'));
+    expect(store.getState().settings.activeTab).toBe('INTELLIGENCE');
+    expect(store.getState().settings.config.aiProvider).toBe('openrouter');
+    expect(screen.getByText('elsewhere')).toBeInTheDocument();
   });
 
   it('shows no value without a method', async () => {

@@ -92,6 +92,19 @@ function mergePersistedRootSettings(baselineRaw: string, candidateRaw: string, l
   return JSON.stringify(merged);
 }
 
+/** Adds what a store does not have yet, `records[i]` to `stores[i]`, and returns how many that were. */
+async function addRecords(stores: readonly IDBObjectStore[], records: readonly Record<string, unknown>[][]): Promise<number> {
+  let count = 0;
+  for (const [index, store] of stores.entries()) {
+    for (const record of records[index]) {
+      if (await requestResult(store.getKey(record.id as string)) !== undefined) continue;
+      await requestResult(store.add(record));
+      count += 1;
+    }
+  }
+  return count;
+}
+
 export class DatabaseService extends DatabaseServiceCore {
   private rootSettingsBaseline: string | null = null;
   private rootSettingsWriteQueue: Promise<void> = Promise.resolve();
@@ -357,6 +370,35 @@ export class DatabaseService extends DatabaseServiceCore {
     // People share exports. Old logs can contain a key, and so can anything that was typed or pasted.
     const withoutKeys = (_name: string, value: unknown) => typeof value === 'string' ? redactProviderKeys(value) : value;
     return new Blob([JSON.stringify(data, withoutKeys, 2)], { type: 'application/json' });
+  }
+
+  /** The IDs of all records of a store, read without decrypting them. */
+  async idsOf(storeName: StoreName): Promise<Set<string>> {
+    const keys = await this.executeTransaction([storeName], 'readonly', ([store]) => requestResult(store.getAllKeys()));
+    return new Set(keys.map(String));
+  }
+
+  /**
+   * Adds the records that are missing and leaves existing ones as they are, in one transaction: everything or nothing.
+   * Returns how many were added.
+   */
+  async addMissing(records: Partial<Record<StoreName, readonly unknown[]>>): Promise<number> {
+    const storeNames = (Object.keys(records) as StoreName[]).filter((name) => records[name]?.length);
+    if (storeNames.length === 0) return 0;
+    // Encrypted first, because a transaction ends while anything else is awaited.
+    const sealed: Record<string, unknown>[][] = [];
+    for (const name of storeNames) sealed.push(await Promise.all((records[name] ?? []).map((record) => this.seal(name, record))));
+
+    const added = await this.executeTransaction(storeNames, 'readwrite', (stores) => addRecords(stores, sealed).catch((error: unknown) => {
+      // An exception alone does not undo what was already added.
+      try { stores[0].transaction.abort(); } catch { /* A failed request has already ended it. */ }
+      throw error;
+    }));
+    for (const storeName of storeNames) {
+      this.invalidateCache(storeName);
+      this.broadcastChannel.postMessage({ storeName, op: 'put' });
+    }
+    return added;
   }
 
   // === REDUX PERSIST ADAPTER ===

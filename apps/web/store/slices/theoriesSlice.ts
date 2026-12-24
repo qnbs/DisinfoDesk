@@ -93,6 +93,13 @@ export const theoriesSlice = createSlice({
         else theoriesAdapter.removeOne(state.entitiesEn, id);
     },
     // Sync Static Data Logic: Merges new static content without overwriting user data
+    /** Adds own entries and favorites from an export. Existing ones stay as they are. */
+    restoreOwn: (state, action: PayloadAction<{ de: Theory[]; en: Theory[]; favorites: string[] }>) => {
+        const { de, en, favorites } = action.payload;
+        theoriesAdapter.addMany(state.entitiesDe, de);
+        theoriesAdapter.addMany(state.entitiesEn, en);
+        state.favorites = [...new Set([...state.favorites, ...favorites])];
+    },
     syncStaticData: (state) => {
         const currentDe = theoriesAdapter.getSelectors().selectAll(state.entitiesDe);
         const currentEn = theoriesAdapter.getSelectors().selectAll(state.entitiesEn);
@@ -110,7 +117,7 @@ export const theoriesSlice = createSlice({
 
 export const { 
     setSearch, toggleCategory, toggleDanger, setTag, setSort, restoreFilterState, toggleFavorite, resetFilters,
-    addTheory, updateTheory, deleteTheory, syncStaticData 
+    addTheory, updateTheory, deleteTheory, restoreOwn, syncStaticData
 } = theoriesSlice.actions;
 
 // --- MEMOIZED SELECTORS (Reselect) ---

@@ -193,7 +193,7 @@ saving a key contact the provider's model list, without inference. Follow provid
 | --- | --- |
 | Analyses, chats, custom records and settings | IndexedDB in the active browser profile or desktop WebView. Vault records use compression and AES-GCM. |
 | API keys | A separate encrypted IndexedDB KeyVault. It uses a non-extractable wrapping key where the browser supports storing one. |
-| Settings export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. This database dump is not a restorable backup: Settings has no import or restore flow, and the dump cannot restore API keys or image blobs. |
+| Settings export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. The same page reads the file back in: it shows what would be new, then adds only missing analyses, chats, satire, own entries and favorites. Existing records, settings, API keys and image blobs are never changed or restored. |
 | Archive user-theory export | The Archive separately imports and exports user-created theories as validated JSON. This does not restore the rest of the profile, saved analyses, API keys or image blobs. |
 | Deletion | **Delete everything** clears app data, settings, keys and caches. Review the shared-cache limits before using it. |
 

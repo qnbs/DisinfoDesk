@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { chooseAppearance } from './chooseAppearance';
 import { dismissOnboarding } from './onboarding';
 
 /** The browser decides whether it keeps the data, so its answer is replaced here: at first no, then yes. */
@@ -7,16 +8,16 @@ for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { co
   test(`asks the browser to keep the data and shows its answer (${colorScheme}, ${width} px)`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await page.addInitScript((appearance) => {
+    await page.addInitScript(() => {
       const answers = [false, true];
-      localStorage.setItem('disinfodesk:appearance-preference', appearance);
       Object.defineProperties(navigator.storage, {
         persisted: { value: async () => false },
         persist: { value: async () => answers.shift() ?? true },
       });
-    }, colorScheme);
+    });
     await page.goto('./#/settings');
     await dismissOnboarding(page);
+    await chooseAppearance(page, colorScheme);
     await page.locator('#settings-tab-privacy').click();
 
     const setting = page.getByRole('region', { name: /Gespeicherte Daten behalten|Keep stored data/ });

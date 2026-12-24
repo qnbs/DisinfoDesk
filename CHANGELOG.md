@@ -15,7 +15,7 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - **New logo: an eye in an open triangle, its pupil is a magnifying glass.** One drawing is the source for the app, the start
   screen, the browser tab, phones and the desktop app; the old icons had cut-off letters. Shared links have a preview picture
-  of their own ([#PRLOGO]).
+  of their own ([#586]).
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
 - **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
@@ -750,3 +750,4 @@ commits is open ([#293]).
 [#583]: https://github.com/qnbs/DisinfoDesk/pull/583
 [#584]: https://github.com/qnbs/DisinfoDesk/pull/584
 [#576]: https://github.com/qnbs/DisinfoDesk/pull/576
+[#586]: https://github.com/qnbs/DisinfoDesk/pull/586

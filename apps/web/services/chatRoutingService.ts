@@ -127,7 +127,8 @@ async function* streamHttpChat(
   const { temperature, thinkingBudget, ollamaEndpoint } = config;
   const result = await callProvider(provider, messages, { ...request, temperature, thinkingBudget, ollamaEndpoint });
   if (signal?.aborted) return;
-  tellMadeBy(config, result);
+  // Without a text, the chat shows a sentence of the app, which no model wrote.
+  if (result.text.trim()) tellMadeBy(config, result);
   yield* yieldChunked(validateChatResponse(result.text), 24, signal);
 }
 

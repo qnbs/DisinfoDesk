@@ -7,7 +7,9 @@
 
 import { withoutBoldMarkup } from '../utils/chatConversation';
 import type jsPDF from 'jspdf';
+import type { MadeBy } from '../types';
 import { FactCheckReport } from '../utils/factCheckReport';
+import { madeByParts } from '../utils/madeBy';
 import { isCheckableReference } from '@/utils/sourceAttribution';
 import { translate } from '@/i18n/translate';
 
@@ -212,11 +214,15 @@ export interface ChatMessage {
   text: string;
   timestamp?: number;
   origin?: 'rules' | 'system';
+  madeBy?: MadeBy;
 }
 
-const speaker = ({ role, origin }: ChatMessage): string => {
+const speaker = ({ role, origin, madeBy }: ChatMessage): string => {
   if (role === 'user') return 'USER';
-  return origin === 'rules' ? 'DR. VERITAS · FIXED RULES, NO AI' : 'DR. VERITAS';
+  if (origin === 'rules') return 'DR. VERITAS · FIXED RULES, NO AI';
+  // A message of the app itself was not written by a model.
+  const parts = madeBy && !origin ? madeByParts(madeBy, 'en') : [];
+  return ['DR. VERITAS', ...parts].join(' · ');
 };
 
 export async function exportChatPDF(

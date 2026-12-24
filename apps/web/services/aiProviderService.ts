@@ -6,7 +6,7 @@ import type { HybridTaskId } from './hybrid/types';
  * Routes AI calls to the correct backend: Gemini SDK, xAI, Anthropic Claude, OpenRouter, or local Ollama.
  * Hardened with prompt injection guard, rate limiting, cost tracking, Zod validation, and DOMPurify.
  */
-import { AIProvider } from '../types';
+import type { AIProvider, MadeBy } from '../types';
 import { priceOf, resolveModel, type ModelPrice } from '../config/aiModels';
 import {
   anthropicBody, anthropicText, openAIBody, openAIText,
@@ -21,6 +21,7 @@ import { requestedPrivacy } from './openRouter/privacy';
 import { keyOf, prepareSignIn, type SignInAnswer } from './openRouter/signIn';
 import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
+import { madeByOf } from '../utils/madeBy';
 import { secureApiKeyService } from './secureApiKeyService';
 import { guardPromptInput, sanitizeAIOutput } from './aiGuardService';
 import { checkRateLimit, trackCost } from './aiCostService';
@@ -29,13 +30,8 @@ import { generateChromeBuiltInText, testChromeBuiltInConnection, type ChromeMode
 
 export type { ProviderChatMessage, ProviderConfig };
 
-export interface ProviderResponse {
+export interface ProviderResponse extends MadeBy {
   text: string;
-  provider: AIProvider;
-  model: string;
-  /** As the provider reported them; missing if it did not. */
-  host?: string;
-  costUsd?: number;
 }
 
 // --- HTTP providers ---
@@ -189,15 +185,17 @@ async function callOpenRouter(messages: ProviderChatMessage[], config: CallConfi
     recordOpenRouter({ model: requested, input: inputOf(messages), output: textOf(payload), endpoint: 'callProvider', actual });
     const { text, model = requested } = readAnswer(payload);
     signal.throwIfAborted();
-    const { host, costUsd } = actual;
-    return { text: sanitizeAIOutput(text), provider: 'openrouter', model, ...(host && { host }), ...(costUsd !== undefined && { costUsd }) };
+    return { text: sanitizeAIOutput(text), ...madeByOf({ ...actual, provider: 'openrouter', model }) };
   } finally {
     cleanup();
   }
 }
 
 /** The answer of OpenRouter as it arrives. Fails if it ends early; what has been shown until then is not complete. */
-export async function* streamOpenRouter(messages: ProviderChatMessage[], config: CallConfig = {}): AsyncGenerator<string> {
+export async function* streamOpenRouter(
+  messages: ProviderChatMessage[],
+  config: CallConfig & { onMadeBy?: (madeBy: MadeBy) => void } = {},
+): AsyncGenerator<string> {
   const permitted = requireProvider(config.task ?? 'debunkChat', { ...config, provider: 'openrouter' });
   checkRateLimit('openrouter');
   const guarded = messages.map(guardMessage);
@@ -214,6 +212,8 @@ export async function* streamOpenRouter(messages: ProviderChatMessage[], config:
     }
   } finally {
     cleanup();
+    // Also for an answer that ended early: what is shown of it was written by this model.
+    if (output) config.onMadeBy?.(madeByOf({ model: resolveModel('openrouter', config.model), ...actual, provider: 'openrouter' }));
     recordOpenRouter({ model: resolveModel('openrouter', config.model), input: inputOf(guarded), output, endpoint: 'chat', actual });
   }
 }

@@ -1,3 +1,4 @@
+import type { MadeBy } from './models';
 
 // --- API Interactions ---
 
@@ -33,6 +34,7 @@ export interface MediaAnalysisResponse {
 export interface SatireResponse {
   title: string;
   content: string;
+  madeBy?: MadeBy;
 }
 
 export interface SatireOptions {

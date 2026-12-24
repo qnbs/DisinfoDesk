@@ -202,6 +202,12 @@ describe('satireSlice', () => {
       expect(store.getState().satire.error).toBe('Satire failed');
     });
 
+    it('keeps the model that wrote the satire', async () => {
+      const madeBy = { provider: 'openrouter', model: 'a/m', host: 'Example Host', costUsd: 0 } as const;
+      await mockStore().dispatch(saveSatireToVault({ satire: { title: 'T', content: 'C', madeBy } }));
+      expect(dbService.saveSatire).toHaveBeenCalledWith(expect.objectContaining({ madeBy }));
+    });
+
     it('saveSatireToVault produces unique IDs for rapid same-millisecond saves so records never overwrite', async () => {
       vi.spyOn(Date, 'now').mockReturnValue(1700000000000);
       const savedRecords = new Map<string, unknown>();

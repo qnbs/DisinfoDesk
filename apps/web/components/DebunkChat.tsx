@@ -31,7 +31,7 @@ import { NoKeyNotice } from './ui/NoKeyNotice';
 import { PageHeader, PageFrame, Button } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
-  setChatInput, clearSentDraft, setChatThinking, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply, clearChat
+  setChatInput, clearSentDraft, setChatThinking, addChatMessage, updateLastChatMessage, setReplyOrigin, setReplyMadeBy, finalizeLastChatMessage, cancelStreamingReply, clearChat
 } from '../store/slices/uiSlice';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
 import { useToast } from '../contexts/ToastContext';
@@ -369,6 +369,7 @@ const useDebunkChatLogic = () => {
             ollamaEndpoint: settings.ollamaEndpoint,
             hybridExecutionMode,
             onRules: () => { dispatch(setReplyOrigin('rules')); },
+            onMadeBy: (madeBy) => { dispatch(setReplyMadeBy(madeBy)); },
             theories: allTheories,
             offlineContextId: activeContextId,
             recentUserTurns: messages.slice(-8).filter(({ role }) => role === 'user').map(({ text }) => text),
@@ -476,7 +477,7 @@ const ChatHeader: React.FC<{ status: string, mode: string, contextId: string | n
         if (!canExport) return;
         try {
             await exportChatPDF(
-                exported.map(({ role, text, timestamp, origin }) => ({ role, text, timestamp, origin })),
+                exported.map(({ role, text, timestamp, origin, madeBy }) => ({ role, text, timestamp, origin, madeBy })),
                 contextId ? `Debunk Session · ${contextId}` : 'Debunk Chat Session'
             );
         } catch (e) { console.error('PDF export failed:', e); }

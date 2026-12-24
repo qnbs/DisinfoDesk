@@ -1,15 +1,11 @@
-import type { AIProvider, SourceItem, Theory, TheoryDetail } from '../types';
+import type { MadeBy, SourceItem, Theory, TheoryDetail } from '../types';
 import { cleanJsonOutput } from '../utils/aiJsonParsing';
 import { sanitizeAIOutput } from './aiGuardService';
 import { validateTheoryAnalysis, type TheoryAnalysis } from './aiValidationSchemas';
 import { PROMPT_VERSION } from './prompts';
 
-interface Answer {
+interface Answer extends MadeBy {
   text: string;
-  provider: AIProvider;
-  model: string;
-  host?: string;
-  costUsd?: number;
   /** Pages that a search returned; empty for providers without search. */
   sources?: SourceItem[];
 }

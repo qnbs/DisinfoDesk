@@ -87,4 +87,12 @@ describe('pdfExportService', () => {
     expect(save).toHaveBeenCalledWith(expect.stringMatching(/^DisinfoDesk_Chat_\d+\.pdf$/));
     expect(mockDoc.roundedRect).toHaveBeenCalled();
   });
+
+  it('names the model of a reply, but not for a message of the app', async () => {
+    const madeBy = { provider: 'openrouter', model: 'a/m', host: 'Example Host', costUsd: 0.002 } as const;
+    await exportChatPDF([{ role: 'model', text: 'Answer.', madeBy }, { role: 'model', text: 'Stopped.', origin: 'system', madeBy }]);
+    const printed = mockDoc.text.mock.calls.map(([text]) => text);
+    expect(printed).toContain('DR. VERITAS · Model: a/m (OpenRouter) · Host: Example Host · Reported cost: $0.002');
+    expect(printed).toContain('DR. VERITAS');
+  });
 });

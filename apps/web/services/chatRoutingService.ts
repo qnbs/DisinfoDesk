@@ -1,10 +1,11 @@
 /**
  * Routes debunk chat (and similar streaming UIs) to the configured AI provider.
  */
-import type { AIProvider, Language, Theory } from '../types';
+import type { AIProvider, Language, MadeBy, Theory } from '../types';
 import { ExecutionUnavailableError, executionMode, executionSignal, planForTask } from './hybrid/executionAccess';
 import type { HybridExecutionMode } from './hybrid/types';
 import { streamChatWithSkeptic, resetChatSession } from './geminiService';
+import { madeByOf } from '../utils/madeBy';
 import { callProvider, streamOpenRouter, type ProviderChatMessage } from './aiProviderService';
 import { streamChromeBuiltInChat, resetChromeSession, type ChromeModelId } from './chromeBuiltInService';
 import { guardPromptInput } from './aiGuardService';
@@ -25,6 +26,8 @@ export interface ChatRouteConfig {
   recentUserTurns?: readonly string[];
   /** Called when the rules of the app answer, not the provider. */
   onRules?: () => void;
+  /** Called after an answer of a provider that says which model wrote it. */
+  onMadeBy?: (madeBy: MadeBy) => void;
 }
 
 function isChromeModelId(model?: string): model is ChromeModelId {
@@ -116,12 +119,13 @@ async function* streamHttpChat(
   const request = { model: config.model, maxTokens: 2048, task: 'debunkChat', signal } as const;
   if (provider === 'openrouter') {
     // Unchanged, as with Gemini: a part can be only a line break, and the chat shows text, never markup.
-    yield* streamOpenRouter(messages, request);
+    yield* streamOpenRouter(messages, { ...request, onMadeBy: config.onMadeBy });
     return;
   }
   const { temperature, thinkingBudget, ollamaEndpoint } = config;
   const result = await callProvider(provider, messages, { ...request, temperature, thinkingBudget, ollamaEndpoint });
   if (signal?.aborted) return;
+  config.onMadeBy?.(madeByOf(result));
   yield* yieldChunked(validateChatResponse(result.text), 24, signal);
 }
 

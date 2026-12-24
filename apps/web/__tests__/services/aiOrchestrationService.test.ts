@@ -193,6 +193,7 @@ describe('aiOrchestrationService', () => {
 
       expect(callProvider).toHaveBeenCalled();
       expect(result.title).toBe('Ollama Satire');
+      expect(result.madeBy).toEqual({ provider: 'ollama', model: 'llama3' });
     });
   });
 

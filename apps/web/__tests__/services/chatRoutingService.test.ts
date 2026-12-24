@@ -21,7 +21,7 @@ vi.mock('../../services/chromeBuiltInService', () => ({
 
 
 vi.mock('../../services/aiProviderService', () => ({
-  callProvider: vi.fn().mockResolvedValue({ text: 'provider answer' }),
+  callProvider: vi.fn().mockResolvedValue({ text: 'provider answer', provider: 'xai', model: 'grok-real' }),
   streamOpenRouter: vi.fn(async function* () {
     yield* ['One.', '\n\n', 'a < b'];
   }),
@@ -107,11 +107,13 @@ describe('chatRoutingService', () => {
       expect(callProvider).not.toHaveBeenCalled();
     });
 
-    it('routes xai through callProvider with chunked output and forwards AbortSignal', async () => {
+    it('routes xai through callProvider with chunked output, names the model and forwards AbortSignal', async () => {
+      const onMadeBy = vi.fn();
       const controller = new AbortController();
       const result = await collect(
-        streamRoutedChat([], 'question', 'de', { provider: 'xai', model: 'grok' }, undefined, controller.signal)
+        streamRoutedChat([], 'question', 'de', { provider: 'xai', model: 'grok', onMadeBy }, undefined, controller.signal)
       );
+      expect(onMadeBy).toHaveBeenCalledExactlyOnceWith({ provider: 'xai', model: 'grok-real' });
       expect(callProvider).toHaveBeenCalledWith(
         'xai',
         expect.any(Array),

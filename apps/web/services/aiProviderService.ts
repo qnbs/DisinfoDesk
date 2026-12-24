@@ -17,6 +17,7 @@ import { addCost, requireBudget } from './openRouter/budget';
 import { listedModel, loadCatalog, type Catalog } from './openRouter/catalog';
 import { keyLimitsOf, type KeyLimits } from './openRouter/keyLimits';
 import { sendWithinLimits } from './openRouter/limits';
+import { requestedPrivacy } from './openRouter/privacy';
 import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
 import { secureApiKeyService } from './secureApiKeyService';
@@ -148,7 +149,7 @@ async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[],
 async function openRouterResponse(messages: ProviderChatMessage[], config: CallConfig, stream: boolean, signal: AbortSignal) {
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${await requireKey('openrouter')}` };
   requireBudget(isFree(resolveModel('openrouter', config.model)));
-  const body = JSON.stringify(openRouterBody(messages, { ...config, stream }, resolveModel('openrouter', config.model)));
+  const body = JSON.stringify(openRouterBody(messages, { ...config, ...requestedPrivacy(), stream }, resolveModel('openrouter', config.model)));
   const response = await sendWithinLimits(
     () => fetch(`${OPENROUTER_URL}/chat/completions`, { method: 'POST', redirect: 'error', headers, body, signal }),
     signal,

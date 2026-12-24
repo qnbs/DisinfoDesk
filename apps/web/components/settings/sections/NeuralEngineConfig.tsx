@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
 import { OpenRouterCosts } from '../OpenRouterCosts';
+import { OpenRouterPrivacy } from '../OpenRouterPrivacy';
 import { OpenRouterModels } from '../OpenRouterModels';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
@@ -141,6 +142,7 @@ const ModelChoice: React.FC<{ look: React.ComponentProps<typeof ModelPicker>['lo
     return (
       <>
         <OpenRouterModels selected={aiModelVersion} onSelect={onSelect} />
+        <OpenRouterPrivacy />
         <OpenRouterCosts selected={aiModelVersion} />
       </>
     );

@@ -279,6 +279,23 @@
       "paused": "OpenRouter declined several requests in a row. The app therefore waits until {{time}}.",
       "endPause": "End the pause",
       "pauseEnded": "The pause has ended."
+    },
+    "privacy": {
+      "title": "Who may receive your inputs",
+      "intro": "The models run at different companies. OpenRouter only selects those that, according to its information, meet your requirement. If there is none for a model, the request is declined.",
+      "nothingStored": {
+        "label": "Only hosts that store nothing",
+        "text": "The strictest requirement. Many models, above all free ones, cannot be used with it."
+      },
+      "noCollection": {
+        "label": "No hosts that collect inputs for training",
+        "text": "The default. Some hosts still keep inputs for some time, for example against abuse."
+      },
+      "any": {
+        "label": "All hosts",
+        "text": "More models can be used."
+      },
+      "warning": "Hosts may now collect your inputs and use them, for example, for training. Do not write anything confidential."
     }
   },
   "storage": {

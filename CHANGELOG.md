@@ -30,6 +30,8 @@ packages were checked. Entries describe what a change does for users; purely int
 - **Costs of OpenRouter with a monthly limit.** Settings show what OpenRouter reported as cost in this browser this month and
   an estimate for the chosen model, and can ask for the limits of your key. If you set a monthly limit, the app stops
   requests that cost money once it is reached; free models still work ([#PRNO2]).
+- **You decide who receives your inputs with OpenRouter:** only hosts that store nothing, no hosts that collect inputs for
+  training (the default), or all hosts ([#PRNO3]).
 
 ### Fixed
 

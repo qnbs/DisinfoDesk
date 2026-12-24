@@ -71,14 +71,21 @@
     "watch": "Zum Ansehen und Anhören",
     "kind": {
       "STORY": "Erzählformat",
-      "TALK": "Gespräch"
+      "TALK": "Gespräch",
+      "SCENE": "Szene"
     },
     "kindNote": {
       "STORY": "Erzählt eine Legende und ordnet sie danach ein.",
-      "TALK": "Gäste vertreten eigene Ansichten. Nicht alles wird geprüft."
+      "TALK": "Gäste vertreten eigene Ansichten. Nicht alles wird geprüft.",
+      "SCENE": "Das Format vertritt die Erzählungen selbst."
+    },
+    "trait": {
+      "JOURNALISTIC": "Journalistisch gemacht",
+      "PARTLY_PAID": "Teilweise kostenpflichtig"
     },
     "role": {
       "LEGEND": "Erzählt die Legende",
+      "FORMAT_CLAIMS": "Format vertritt die Behauptung",
       "GUEST_CLAIMS": "Gast vertritt die Behauptung",
       "GUEST_DISPUTES": "Gast widerspricht der Behauptung",
       "BOTH_SIDES": "Gegensätzliche Positionen"
@@ -88,6 +95,7 @@
       "en": "Englisch"
     },
     "guestClaimsNote": "„Gast vertritt die Behauptung“ heißt: Ein Gast mit Gegenposition ist für die Folge nicht angekündigt.",
+    "sceneNote": "„Szene“ heißt: Das Format vertritt die Erzählungen selbst.",
     "since": "seit {{year}}",
     "minutes": "{{minutes}} Minuten",
     "guests": "Zu Gast",
@@ -95,6 +103,7 @@
     "sourcesIn": "Was belegt ist, steht im Archiv",
     "alsoIn": "Passt auch zu",
     "opensYouTube": "(öffnet YouTube)",
+    "opensWebsite": "(öffnet eine andere Website)",
     "about": "Worum es geht",
     "strengths": "Stärken",
     "limits": "Grenzen",
@@ -103,6 +112,7 @@
     "sources": "Quellen zum Format",
     "checked": "Geprüft am {{date}}",
     "ownStatement": "eigene Angabe",
-    "notFound": "Dieses Format gibt es hier nicht."
+    "notFound": "Dieses Format gibt es hier nicht.",
+    "warning": "Warnung"
   }
 }

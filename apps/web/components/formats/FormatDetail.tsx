@@ -8,6 +8,8 @@ import type { OnlineFormat } from '../../types/formats';
 import { pickLocalized, toLocaleTag } from '../../utils/localizedContent';
 import { PageFrame, PageHeader, SectionPanel } from '../ui/Common';
 import { EpisodeList } from './EpisodeList';
+import { FormatBadges } from './FormatBadges';
+import { FormatWarning } from './FormatWarning';
 
 const BackLink: React.FC = () => {
   const { t } = useTranslation();
@@ -41,6 +43,7 @@ const About: React.FC<{ format: OnlineFormat }> = ({ format }) => {
   ] as const;
   return (
     <SectionPanel headingId="format-about" title={t(`mediaPage.formats.kind.${format.kind}`)} subtitle={t(`mediaPage.formats.kindNote.${format.kind}`)} accent="purple">
+      <div className="mb-4"><FormatBadges format={format} /></div>
       <dl className="space-y-4">
         {parts.map(([key, text]) => (
           <div key={key}>
@@ -64,15 +67,20 @@ const FormatPage: React.FC<{ format: OnlineFormat }> = ({ format }) => {
       <PageHeader title={format.name} subtitle={facts.join(' · ')} icon={Radio} actions={<BackLink />} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          <FormatWarning format={format} />
           <About format={format} />
-          <SectionPanel headingId="format-episodes" title={t('mediaPage.formats.episodes')} subtitle={t('mediaPage.formats.noEvidence')} accent="purple">
-            <EpisodeList episodes={format.episodes.map((episode) => ({ format, episode }))} showFormat={false} />
-          </SectionPanel>
+          {format.episodes.length > 0 && (
+            <SectionPanel headingId="format-episodes" title={t('mediaPage.formats.episodes')} subtitle={t('mediaPage.formats.noEvidence')} accent="purple">
+              <EpisodeList episodes={format.episodes.map((episode) => ({ format, episode }))} showFormat={false} />
+            </SectionPanel>
+          )}
         </div>
         <div className="space-y-6">
-          <SectionPanel headingId="format-platforms" title={t('mediaPage.formats.platforms')} accent="neutral">
-            <ExternalLinks links={format.platforms.map(({ name, url }) => ({ label: name, url }))} />
-          </SectionPanel>
+          {format.platforms.length > 0 && (
+            <SectionPanel headingId="format-platforms" title={t('mediaPage.formats.platforms')} accent="neutral">
+              <ExternalLinks links={format.platforms.map(({ name, url }) => ({ label: name, url }))} />
+            </SectionPanel>
+          )}
           <SectionPanel headingId="format-sources" title={t('mediaPage.formats.sources')} subtitle={t('mediaPage.formats.checked', { date: checked })} accent="neutral">
             <ExternalLinks links={sources} />
           </SectionPanel>

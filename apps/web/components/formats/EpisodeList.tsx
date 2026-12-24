@@ -13,7 +13,9 @@ import { Badge } from '../ui/Common';
 const LINK = 'text-slate-200 underline underline-offset-2 hover:text-accent-cyan';
 
 /** The claim stands unchallenged there, so the way to the sources belongs next to it. */
-const needsSources = (role: EpisodeRole): boolean => role === 'GUEST_CLAIMS' || role === 'LEGEND';
+const needsSources = (role: EpisodeRole): boolean => role === 'GUEST_CLAIMS' || role === 'FORMAT_CLAIMS' || role === 'LEGEND';
+
+const isOnYouTube = (url: string): boolean => new URL(url).hostname === 'www.youtube.com';
 
 const Guests: React.FC<{ guests: readonly EpisodeGuest[] }> = ({ guests }) => {
   const { t } = useTranslation();
@@ -62,12 +64,13 @@ const Episode: React.FC<EpisodeWithFormat & { readonly theoryId?: string; readon
     <li className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/50 p-4">
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
         <Badge label={t(`mediaPage.formats.role.${episode.role}`)} className="border-slate-700 bg-slate-800 text-slate-200" />
+        {format.kind === 'SCENE' && <Badge label={t('mediaPage.formats.kind.SCENE')} className="border-amber-700 bg-slate-800 text-amber-300" />}
         {showFormat && <Link to={`/media/formats/${format.id}`} className={LINK}>{format.name}</Link>}
       </div>
       <a href={episode.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-1.5 break-words font-medium text-slate-100 underline-offset-2 hover:text-accent-cyan hover:underline">
         <span lang={format.language}>{episode.title}</span>
         <ExternalLink size={12} aria-hidden="true" className="shrink-0 text-slate-400" />
-        <span className="sr-only">{t('mediaPage.formats.opensYouTube')}</span>
+        <span className="sr-only">{t(isOnYouTube(episode.url) ? 'mediaPage.formats.opensYouTube' : 'mediaPage.formats.opensWebsite')}</span>
       </a>
       <p className="text-xs text-slate-400">{facts.join(' · ')}</p>
       <p className="text-sm leading-relaxed text-slate-200">{pickLocalized(language, episode.noteDe, episode.noteEn)}</p>
@@ -90,6 +93,7 @@ export const EpisodeList: React.FC<EpisodeListProps> = ({ episodes, theoryId, sh
     <div className="space-y-3">
       {/* Said once for the label, not again with every episode. */}
       {episodes.some(({ episode }) => episode.role === 'GUEST_CLAIMS') && <p className="text-xs text-slate-300">{t('mediaPage.formats.guestClaimsNote')}</p>}
+      {episodes.some(({ format }) => format.kind === 'SCENE') && <p className="text-xs text-slate-300">{t('mediaPage.formats.sceneNote')}</p>}
       <ul className="space-y-3">
         {episodes.map((item) => <Episode key={item.episode.id} {...item} theoryId={theoryId} showFormat={showFormat} />)}
       </ul>

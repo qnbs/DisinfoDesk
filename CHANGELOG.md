@@ -13,6 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Six more channels, podcasts and shows:** ExoMagazin, Dark Journalist, Reality Check, Coast to Coast AM, Ancient Aliens and
+  Project Camelot, with nine episodes. Formats that stand for the narratives themselves are marked "Scene". Project Camelot has
+  a warning about the bleach "MMS" and no links ([#PRFORM]).
 - **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
   Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
   from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).

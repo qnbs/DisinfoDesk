@@ -5,6 +5,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './store/store';
 import App from './App';
 import { FramedNotice } from './components/FramedNotice';
+import { Logo } from './components/ui/Logo';
 import './i18n/init';
 import { translate } from './i18n/translate';
 import { startServiceWorker } from './services/appUpdate';
@@ -65,7 +66,8 @@ if (!rootElement) {
 }
 
 const startupNotice = (
-  <div role="status" className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
+  <div role="status" className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-950 text-slate-300">
+    <Logo size={72} />
     {translate('common.loading')}
   </div>
 );

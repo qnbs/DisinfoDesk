@@ -16,10 +16,12 @@ import type {
 } from '../types';
 import { dbService } from './dbService';
 import { sanitizeAIOutput } from './aiGuardService';
+import { madeByOf } from '../utils/madeBy';
 import { callProvider } from './aiProviderService';
 import { checkRateLimit } from './aiCostService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
+  hasSatireContent,
   validateSatireResponse,
   validateEnhanceTags,
 } from './aiValidationSchemas';
@@ -319,7 +321,8 @@ export async function generateSatireRouted(
       signal: config.signal,
     }
   );
-  return validateSatireResponse(JSON.parse(cleanJsonOutput(result.text)));
+  const answer: unknown = JSON.parse(cleanJsonOutput(result.text));
+  return { ...validateSatireResponse(answer), ...(hasSatireContent(answer) && { madeBy: madeByOf(result) }) };
 }
 
 export async function enhanceTheoryContentRouted(

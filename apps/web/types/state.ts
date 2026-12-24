@@ -1,6 +1,6 @@
 import type { HybridResultEnvelope } from '../services/hybrid/types';
 
-import { MediaType, TheoryDetail } from './models';
+import { MediaType, TheoryDetail, type MadeBy } from './models';
 import { MediaAnalysisResponse } from './api';
 import { Message } from './ui';
 import type { HybridExecutionMode } from '../services/hybrid/types';
@@ -95,6 +95,7 @@ export interface StoredSatire {
   content: string;
   /** Parameter snapshot captured when generated/loaded; omitted for paramless legacy records (#371, #372). */
   params?: SatireParams;
+  madeBy?: MadeBy;
   /** Persistent marker so saved Generator outputs stay labeled as fictional satire in Vault and exports (#372). */
   fictional?: true;
 }

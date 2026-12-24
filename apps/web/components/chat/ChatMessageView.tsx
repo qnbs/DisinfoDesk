@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BOLD_MARKUP } from '../../utils/chatConversation';
 import type { Message } from '../../types';
 import { useAppSelector } from '../../store/hooks';
+import { MadeByNote } from '../ui/MadeByNote';
 import { AIDisclaimer, Badge } from '../ui/Common';
 
 export const ChatSkeleton: React.FC = () => {
@@ -189,6 +190,7 @@ export const TextMessageBubble: React.FC<{ msg: Message }> = ({ msg }) => {
           <TypewriterText text={msg.text} isStreaming={!!msg.isStreaming} />
         )}
         {msg.verdict && <MessageVerdictStamp verdict={msg.verdict} />}
+        {author === 'model' && <MadeByNote madeBy={msg.madeBy} className="mt-3 text-slate-400" />}
         <AuthorNote author={author} />
       </div>
     </div>

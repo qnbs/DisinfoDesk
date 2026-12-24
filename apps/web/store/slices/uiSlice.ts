@@ -1,6 +1,6 @@
 
 import { createSlice, PayloadAction, createSelector } from '@reduxjs/toolkit';
-import { Message } from '../../types';
+import { Message, type MadeBy } from '../../types';
 import type { RootState } from '../store';
 
 interface UIState {
@@ -64,6 +64,10 @@ export const uiSlice = createSlice({
     setReplyOrigin: (state, action: PayloadAction<Message['origin']>) => {
       const reply = state.chat.messages.at(-1);
       if (reply?.isStreaming) reply.origin = action.payload;
+    },
+    setReplyMadeBy: (state, action: PayloadAction<MadeBy>) => {
+      const reply = state.chat.messages.at(-1);
+      if (reply?.isStreaming) reply.madeBy = action.payload;
     },
     finalizeLastChatMessage: (state, action: PayloadAction<{ text: string, verdict: Message['verdict'], origin?: Message['origin'] }>) => {
        const lastMsg = state.chat.messages[state.chat.messages.length - 1];
@@ -153,7 +157,7 @@ export const selectActiveFile = (state: RootState) => state.ui.activeFileId;
 
 export const { 
   setSearchOpen, setActiveFile,
-  setChatMessages, addChatMessage, updateLastChatMessage, setReplyOrigin, finalizeLastChatMessage, cancelStreamingReply,
+  setChatMessages, addChatMessage, updateLastChatMessage, setReplyOrigin, setReplyMadeBy, finalizeLastChatMessage, cancelStreamingReply,
   setChatInput, clearSentDraft, setChatThinking, clearChat, injectChatContext,
   resetTransientState,
   showUpdateModal, hideUpdateModal, dismissUpdateModal

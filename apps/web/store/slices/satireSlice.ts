@@ -91,6 +91,7 @@ export const saveSatireToVault = createAsyncThunk(
         content: satire.content,
         timestamp: Date.now(),
         ...(params ? { params: { ...params } } : {}),
+        ...(satire.madeBy && { madeBy: satire.madeBy }),
         fictional: true,
       };
       await dbService.saveSatire(entry);

@@ -79,3 +79,9 @@ export function takeSignInReturn(): SignInReturn | null {
   pending = null;
   return answer;
 }
+
+/** The key in the answer to the exchange, or an empty text. */
+export function keyOf(answer: unknown): string {
+  const { key } = (answer ?? {}) as { key?: unknown };
+  return typeof key === 'string' ? key : '';
+}

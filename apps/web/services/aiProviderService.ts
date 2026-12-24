@@ -18,7 +18,7 @@ import { listedModel, loadCatalog, type Catalog } from './openRouter/catalog';
 import { keyLimitsOf, type KeyLimits } from './openRouter/keyLimits';
 import { sendWithinLimits } from './openRouter/limits';
 import { requestedPrivacy } from './openRouter/privacy';
-import { prepareSignIn, type SignInAnswer } from './openRouter/signIn';
+import { keyOf, prepareSignIn, type SignInAnswer } from './openRouter/signIn';
 import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
 import { secureApiKeyService } from './secureApiKeyService';
@@ -346,8 +346,8 @@ export async function finishOpenRouterSignIn({ code, verifier }: SignInAnswer): 
     signal: combineSignals([executionSignal(), AbortSignal.timeout(20_000)]),
   });
   if (!response.ok) throw openRouterError(response.status, await response.text().catch(() => ''));
-  const { key } = (await response.json()) as { key?: unknown };
-  if (typeof key !== 'string' || !secureApiKeyService.validateKeyFormat(key, 'openrouter').valid) throw new Error('PROVIDER_KEY_REJECTED');
+  const key = keyOf(await response.json());
+  if (!secureApiKeyService.validateKeyFormat(key, 'openrouter').valid) throw new Error('PROVIDER_KEY_REJECTED');
   await secureApiKeyService.setProviderKey('openrouter', key);
 }
 

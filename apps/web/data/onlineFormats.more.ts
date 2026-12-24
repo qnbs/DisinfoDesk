@@ -159,6 +159,13 @@ export const MORE_FORMATS: readonly OnlineFormat[] = [
         noteDe: 'Der frühere Major Ed Dames spricht über seine Zeit beim Remote Viewing der US-Armee und sagt Konflikte mit Russland und China voraus.',
         noteEn: "The former major Ed Dames talks about his time in the US Army's remote viewing and predicts conflicts with Russia and China.",
       },
+      {
+        id: 'c2c-marrs', title: 'Who Controls the Controllers? The Hidden Network Above Governments | Jim Marrs',
+        date: '2026-08-26', seconds: 3196, url: youTube('SXziRdR-JpQ'), theoryIds: ['t35'], role: 'GUEST_CLAIMS',
+        guests: [{ name: 'Jim Marrs', authorId: 'a6' }],
+        noteDe: 'Älteres Gespräch mit dem 2017 verstorbenen Autor, 2026 neu veröffentlicht. Marrs zieht Linien von Bilderbergern und Freimaurern bis zu den Anunnaki.',
+        noteEn: 'Older conversation with the author, who died in 2017, published again in 2026. Marrs draws lines from the Bilderbergers and the Freemasons to the Anunnaki.',
+      },
     ],
   },
   {

@@ -152,6 +152,7 @@ it('puts formats in the language of the reader first', () => {
 });
 
 it('links guests with a profile in both directions', () => {
+  expect(episodesOfAuthor('a6').map(({ episode }) => episode.id)).toEqual(['c2c-marrs']);
   expect(episodesOfAuthor('a15').map(({ episode }) => episode.id)).toEqual(['exo-vallee']);
   expect(episodesOfAuthor('a28').map(({ episode }) => episode.id)).toEqual(['jre-1315', 'jre-2479']);
   expect(episodesOfAuthor('a19').map(({ episode }) => episode.id)).toEqual(['jre-2136']);

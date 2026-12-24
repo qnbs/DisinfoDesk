@@ -267,6 +267,7 @@
       "saveLimit": "Save limit",
       "limitSaved": "Saved. From {{limit}} on, the app sends no more requests that cost money.",
       "limitRemoved": "Saved. There is no monthly limit in the app.",
+      "limitInvalid": "Please enter an amount of 0 or more. Nothing was changed.",
       "limitNote": "The app checks the limit before each request, so the last answer can go beyond it. It only applies in this browser. Only a limit that you set for the key at OpenRouter is certain to work.",
       "checkKey": "Ask for the limits of the key",
       "checking": "Asking …",

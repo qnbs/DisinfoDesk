@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n/init';
@@ -76,12 +76,43 @@ describe('the costs of OpenRouter', () => {
     expect(await screen.findByText(/did not accept your API key/)).toBeInTheDocument();
   });
 
-  it('shows a pause and can end it', async () => {
-    localStorage.setItem(OPENROUTER_PAUSE_KEY, String(Date.now() + 60_000));
+  it('refuses a limit that is no amount and says that nothing was changed', async () => {
     await show();
-    expect(screen.getByText(/The app therefore waits until/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: texts.endPause }));
-    expect(screen.getByText(texts.pauseEnded)).toBeInTheDocument();
-    expect(localStorage.getItem(OPENROUTER_PAUSE_KEY)).toBeNull();
+    setLimitTo('-5');
+    fireEvent.submit(screen.getByLabelText(texts.limit).closest('form')!);
+    expect(screen.getByText(texts.limitInvalid)).toBeInTheDocument();
+    expect(readBudget().limitUsd).toBeNull();
+  });
+
+  describe('while the card stays open', () => {
+    const NOW = Date.parse('2026-12-31T23:59:30Z');
+    const later = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    beforeEach(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setInterval', 'clearInterval'] }); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('shows a pause, which can be ended', async () => {
+      localStorage.setItem(OPENROUTER_PAUSE_KEY, String(NOW + 60_000));
+      await show();
+      expect(screen.getByText(/The app therefore waits until/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: texts.endPause }));
+      expect(screen.getByText(texts.pauseEnded)).toBeInTheDocument();
+      expect(screen.queryByText(/The app therefore waits until/)).toBeNull();
+      expect(localStorage.getItem(OPENROUTER_PAUSE_KEY)).toBeNull();
+    });
+
+    it('follows the end of a pause, new costs, a loaded price and a new month', async () => {
+      localStorage.setItem(OPENROUTER_PAUSE_KEY, String(NOW + 10_000));
+      price.mockReturnValue(null);
+      await show();
+      addCost(1.5);
+      price.mockReturnValue({ input: 0, output: 0 });
+      later(2000);
+      expect(screen.getByText('This month in this browser: $1.50')).toBeInTheDocument();
+      expect(screen.getByText(texts.free)).toBeInTheDocument();
+      later(10_000);
+      expect(screen.queryByRole('button', { name: texts.endPause })).toBeNull();
+      later(30_000);
+      expect(screen.getByText('This month in this browser: $0.00')).toBeInTheDocument();
+    });
   });
 });

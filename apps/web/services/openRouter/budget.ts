@@ -46,7 +46,13 @@ function write(change: Partial<Budget>): void {
   }
 }
 
-export const setLimit = (limitUsd: number | null): void => write({ limitUsd });
+/** Null means no limit. Anything else that is not an amount would silently remove the limit or block every request. */
+export const isLimit = (value: number | null): boolean => value === null || (Number.isFinite(value) && value >= 0);
+
+export function setLimit(limitUsd: number | null): void {
+  if (!isLimit(limitUsd)) throw new RangeError('INVALID_LIMIT');
+  write({ limitUsd });
+}
 
 /** Null: the cost of an answer is not known. */
 export function addCost(usd: number | null): void {

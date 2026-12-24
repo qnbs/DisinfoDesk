@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { chooseAppearance } from './chooseAppearance';
 import { dismissOnboarding } from './onboarding';
 
 const TITLE = 'Restored from a file';
@@ -15,9 +16,9 @@ for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { co
   test(`reads an export back in and keeps it after a reload (${colorScheme}, ${width} px)`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await page.addInitScript((appearance) => localStorage.setItem('disinfodesk:appearance-preference', appearance), colorScheme);
     await page.goto('./#/settings');
     await dismissOnboarding(page);
+    await chooseAppearance(page, colorScheme);
     await page.locator('#settings-tab-privacy').click();
 
     const section = page.getByRole('region', { name: /Export wieder einlesen|Read an export back in/ });
@@ -36,6 +37,7 @@ for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { co
     await page.reload();
     await page.goto('./#/analyses');
     await expect(page.getByText(TITLE).first()).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-appearance', colorScheme);
 
     // The same file has nothing new any more.
     await page.goto('./#/settings');

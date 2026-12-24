@@ -280,6 +280,23 @@
       "paused": "OpenRouter hat mehrere Anfragen nacheinander abgelehnt. Die App wartet deshalb bis {{time}}.",
       "endPause": "Pause beenden",
       "pauseEnded": "Die Pause ist beendet."
+    },
+    "privacy": {
+      "title": "Wer deine Eingaben erhalten darf",
+      "intro": "Die Modelle laufen bei verschiedenen Firmen. OpenRouter wählt nur solche aus, die nach seinen Angaben deine Vorgabe erfüllen. Gibt es für ein Modell keine, wird die Anfrage abgelehnt.",
+      "nothingStored": {
+        "label": "Nur Betreiber, die nichts speichern",
+        "text": "Die strengste Vorgabe. Viele Modelle, vor allem kostenlose, sind damit nicht nutzbar."
+      },
+      "noCollection": {
+        "label": "Keine Betreiber, die Eingaben für das Training sammeln",
+        "text": "Voreinstellung. Manche Betreiber bewahren Eingaben trotzdem eine Zeit lang auf, zum Beispiel gegen Missbrauch."
+      },
+      "any": {
+        "label": "Alle Betreiber",
+        "text": "Mehr Modelle sind nutzbar."
+      },
+      "warning": "Betreiber dürfen deine Eingaben jetzt sammeln und zum Beispiel für das Training verwenden. Schreibe nichts Vertrauliches."
     }
   },
   "storage": {

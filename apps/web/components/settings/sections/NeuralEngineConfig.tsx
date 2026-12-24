@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
 import { OpenRouterCosts } from '../OpenRouterCosts';
+import { OpenRouterPrivacy } from '../OpenRouterPrivacy';
 import { OpenRouterModels } from '../OpenRouterModels';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
@@ -58,10 +59,10 @@ const HybridModeSelector: React.FC<{
   return (
     <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-3">
       <div className="space-y-1">
-        <h4 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
+        <h2 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
           <Layers size={14} className="text-accent-cyan" aria-hidden="true" />
           {t('settings.hybridMode.title')}
-        </h4>
+        </h2>
         <p className="text-xs text-slate-400 leading-relaxed">{t('settings.hybridMode.subtitle')}</p>
         <p className="text-xs text-slate-400 leading-relaxed">{t('settings.hybridMode.configuration')}</p>
       </div>
@@ -106,10 +107,10 @@ const GenerationParameters: React.FC<{ provider: AIProvider }> = ({ provider }) 
         <Cpu size={120} />
       </div>
 
-      <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
+      <h2 className="text-xs font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
         <Activity size={14} className="text-accent-cyan" />{' '}
         {t('settings.labels.synapticConfiguration')}
-      </h4>
+      </h2>
 
       <div className="space-y-6 relative z-10">
         {takesTemperature && (
@@ -141,6 +142,7 @@ const ModelChoice: React.FC<{ look: React.ComponentProps<typeof ModelPicker>['lo
     return (
       <>
         <OpenRouterModels selected={aiModelVersion} onSelect={onSelect} />
+        <OpenRouterPrivacy />
         <OpenRouterCosts selected={aiModelVersion} />
       </>
     );

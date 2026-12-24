@@ -30,9 +30,15 @@ packages were checked. Entries describe what a change does for users; purely int
 - **Costs of OpenRouter with a monthly limit.** Settings show what OpenRouter reported as cost in this browser this month and
   an estimate for the chosen model, and can ask for the limits of your key. If you set a monthly limit, the app stops
   requests that cost money once it is reached; free models still work ([#582]).
+- **You decide who receives your inputs with OpenRouter:** only hosts that store nothing, no hosts that collect inputs for
+  training (the default), or all hosts ([#583]).
 
 ### Fixed
 
+- **Before an analysis with OpenRouter, the entry says where its text goes:** to OpenRouter and to the host of the model.
+  Until now, it wrongly said that the text does not leave the device ([#583]).
+- **Settings with a screen reader or a keyboard:** headings follow each other without gaps, and the system output can be
+  scrolled with the keyboard ([#583]).
 - **The check of your own claim recognizes other words.** It now finds the entry for "The population is to be replaced by
   immigrants" or "Planes are spraying chemicals on us", and no longer offers entries for everyday sentences because of
   one shared word, such as "water" or "history". A plain fact about a subject, such as the Agenda 2030, is no claim
@@ -733,3 +739,4 @@ commits is open ([#293]).
 [#579]: https://github.com/qnbs/DisinfoDesk/pull/579
 [#580]: https://github.com/qnbs/DisinfoDesk/pull/580
 [#582]: https://github.com/qnbs/DisinfoDesk/pull/582
+[#583]: https://github.com/qnbs/DisinfoDesk/pull/583

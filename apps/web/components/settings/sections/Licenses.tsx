@@ -31,7 +31,7 @@ export const Licenses: React.FC = () => {
 
   return (
     <section className="mt-6 space-y-3" aria-labelledby="licenses-heading">
-      <h4 id="licenses-heading" className="text-xs font-bold text-slate-300">{t('settings.licenses.title')}</h4>
+      <h2 id="licenses-heading" className="text-xs font-bold text-slate-300">{t('settings.licenses.title')}</h2>
       <p className="text-xs text-slate-400">{t('settings.licenses.intro')}</p>
       <div className="flex flex-wrap gap-2">
         {FILES.map((file) => (

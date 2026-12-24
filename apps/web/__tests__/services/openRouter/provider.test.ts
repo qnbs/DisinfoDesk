@@ -3,6 +3,8 @@ import { getDefaultModel } from '@/config/aiModels';
 import { callProvider, loadKeyLimits, loadOpenRouterCatalog, streamOpenRouter, testProviderConnection } from '@/services/aiProviderService';
 import { getCostSummary } from '@/services/aiCostService';
 import { readBudget, setLimit } from '@/services/openRouter/budget';
+import { OPENROUTER_PRIVACY_KEY } from '@/config/storageNames';
+import { setPrivacyLevel } from '@/services/openRouter/privacy';
 import { endPause } from '@/services/openRouter/limits';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
 
@@ -48,6 +50,24 @@ describe('OpenRouter as a provider', () => {
       response_format: { type: 'json_object' },
     });
     expect(body).not.toHaveProperty('models');
+  });
+
+  it.each([
+    ['nothingStored', { allow_fallbacks: false, data_collection: 'deny', zdr: true }],
+    ['noCollection', { allow_fallbacks: false, data_collection: 'deny' }],
+    ['any', { allow_fallbacks: false, data_collection: 'allow' }],
+  ] as const)('demands what the user chose: %s', async (level, expected) => {
+    setPrivacyLevel(level);
+    network.mockResolvedValue(answer('No.'));
+    await callProvider('openrouter', QUESTION);
+    expect(sent().body.provider).toEqual(expected);
+  });
+
+  it('falls back to the default, never to less, if the stored choice is damaged', async () => {
+    localStorage.setItem(OPENROUTER_PRIVACY_KEY, 'ANY');
+    network.mockResolvedValue(answer('No.'));
+    await callProvider('openrouter', QUESTION);
+    expect(sent().body.provider).toEqual({ allow_fallbacks: false, data_collection: 'deny' });
   });
 
   it('passes the prompt guard like every other provider', async () => {

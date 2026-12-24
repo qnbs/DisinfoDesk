@@ -1,5 +1,6 @@
 import { MediaItem } from '../types';
 import { generateArt } from '../utils/artEngine';
+import { DOCUMENTARY_MEDIA } from './media.documentaries';
 import { HOAX_MEDIA } from './media.hoaxes';
 
 const RAW_MEDIA_ITEMS: MediaItem[] = [
@@ -263,7 +264,7 @@ const RAW_MEDIA_ITEMS: MediaItem[] = [
 ];
 
 // Enrich with generated art
-export const MEDIA_ITEMS: MediaItem[] = [...RAW_MEDIA_ITEMS, ...HOAX_MEDIA].map(item => ({
+export const MEDIA_ITEMS: MediaItem[] = [...RAW_MEDIA_ITEMS, ...HOAX_MEDIA, ...DOCUMENTARY_MEDIA].map(item => ({
     ...item,
     imageUrl: generateArt(item.id, item.type, item.title)
 }));

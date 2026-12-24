@@ -1,7 +1,5 @@
-import type { MediaItem, MediaSource } from '../types';
-
-const wiki = (language: 'de' | 'en', title: string, page: string): MediaSource =>
-  ({ title: `Wikipedia (${language}): ${title}`, url: `https://${language}.wikipedia.org/wiki/${page}` });
+import type { MediaItem } from '../types';
+import { wiki } from './mediaSource';
 
 /**
  * Radio, documentaries and hoaxes. Title, year and creator were checked against the sources of each item.
@@ -85,6 +83,7 @@ export const HOAX_MEDIA: MediaItem[] = [
     factCheckNoteEn: 'It is a satire against war. Lewin said in the New York Times Book Review in 1972 that he had written it. Even so, a far-right publisher later sold the book as a real government document, and it circulated among militia groups.',
     tags: ['Satire', 'War', 'Government', 'Forgery'],
     relatedTheoryTags: [],
+    theoryIds: ['t5'],
     sources: [wiki('en', 'The Report from Iron Mountain', 'The_Report_from_Iron_Mountain')],
   },
   {

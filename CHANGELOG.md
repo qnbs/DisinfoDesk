@@ -13,6 +13,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Eleven more documentaries in the media section**, among them "Zeitgeist", "Wormwood" and "Q: Into the Storm". Five of them
+  spread unsupported claims and carry the notice ([#PRNO10]).
 - **Radio plays, documentaries and famous hoaxes in the media section.** The first ten works, among them "The War of the
   Worlds" of 1938, the Great Moon Hoax and "Plandemic", each with sources and a note on what is true. New buttons filter by
   radio, documentaries, hoaxes and comics. Films that spread false claims carry a notice, and the app does not link to places
@@ -770,3 +772,4 @@ commits is open ([#293]).
 [#587]: https://github.com/qnbs/DisinfoDesk/pull/587
 [#588]: https://github.com/qnbs/DisinfoDesk/pull/588
 [#589]: https://github.com/qnbs/DisinfoDesk/pull/589
+[#PRNO10]: https://github.com/qnbs/DisinfoDesk/pull/PRNO10

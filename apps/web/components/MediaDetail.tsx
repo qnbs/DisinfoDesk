@@ -5,7 +5,7 @@ import { namedProviderError } from '../utils/providerErrors';
 import { useMediaAnalysis } from './useMediaAnalysis';
 import { MEDIA_ITEMS } from '../constants';
 import { LinkedAuthors } from './LinkedAuthors';
-import { ContextNotice, MediaEntries, MediaSources } from './media/MediaContext';
+import { ContextNotice, MediaEntries, MediaSources, WhatIsTrue } from './media/MediaContext';
 import { ArchiveTags, ComplexityOfMedia, TitleOfMedia, TypeBadges } from './media/MediaFacts';
 import { MediaTypeIcon } from './media/MediaTypeIcon';
 import { mediaReferences } from '../utils/mediaItems';
@@ -134,7 +134,6 @@ const FactCheckNotes: React.FC<{ item: MediaItem }> = ({ item }) => {
     const { language } = useMediaDetail();
     return (
         <>
-            <p className="text-xs text-slate-300 mt-3">{pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn)}</p>
             <p className="text-xs text-slate-400 mt-2">{pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn)}</p>
             <p className="text-xs text-accent-cyan mt-2">{pickLocalized(language, item.learningPromptDe, item.learningPromptEn)}</p>
             <p className="text-[11px] text-yellow-300/90 mt-3">{pickLocalized(language, item.disclaimerDe, item.disclaimerEn)}</p>
@@ -187,6 +186,7 @@ const MediaDetailHero: React.FC = () => {
                     {pickLocalized(language, item.descriptionDe, item.descriptionEn)}
                 </p>
 
+                <WhatIsTrue item={item} />
                 <SatiricalCounterpart item={item} />
 
                 <ComplexityOfMedia complexity={item.complexity} />

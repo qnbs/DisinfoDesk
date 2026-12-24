@@ -85,6 +85,7 @@ export const HOAX_MEDIA: MediaItem[] = [
     factCheckNoteEn: 'It is a satire against war. Lewin said in the New York Times Book Review in 1972 that he had written it. Even so, a far-right publisher later sold the book as a real government document, and it circulated among militia groups.',
     tags: ['Satire', 'War', 'Government', 'Forgery'],
     relatedTheoryTags: [],
+    theoryIds: ['t5'],
     sources: [wiki('en', 'The Report from Iron Mountain', 'The_Report_from_Iron_Mountain')],
   },
   {

@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import '@/i18n/init';
-import { ContextNotice, MediaEntries, MediaSources, RelatedMedia } from '@/components/media/MediaContext';
+import { ContextNotice, MediaEntries, MediaSources, RelatedMedia, WhatIsTrue } from '@/components/media/MediaContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { MEDIA_ITEMS } from '@/data/media';
 import { HOAX_MEDIA } from '@/data/media.hoaxes';
@@ -85,6 +85,14 @@ describe('works that are shown only with context', () => {
     cleanup();
     expect(show(<ContextNotice item={item('m26')} />).container).toBeEmptyDOMElement();
   });
+});
+
+it('says what is true, in the language of the reader, and nothing for works without a note', () => {
+  show(<WhatIsTrue item={item('m35')} />, 'en');
+  expect(screen.getByRole('heading', { name: en.context.whatIsTrue })).toBeInTheDocument();
+  expect(screen.getByText(item('m35').factCheckNoteEn!)).toBeInTheDocument();
+  cleanup();
+  expect(show(<WhatIsTrue item={item('m1')} />).container).toBeEmptyDOMElement();
 });
 
 describe('links between works, entries and profiles', () => {

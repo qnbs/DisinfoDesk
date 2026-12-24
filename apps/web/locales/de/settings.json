@@ -267,6 +267,7 @@
       "saveLimit": "Limit speichern",
       "limitSaved": "Gespeichert. Ab {{limit}} sendet die App keine kostenpflichtigen Anfragen mehr.",
       "limitRemoved": "Gespeichert. Es gibt kein Monatslimit in der App.",
+      "limitInvalid": "Bitte gib einen Betrag ab 0 ein. Es wurde nichts geändert.",
       "limitNote": "Die App prüft das Limit vor jeder Anfrage, die letzte Antwort kann es also überschreiten. Es gilt nur in diesem Browser. Sicher wirkt nur ein Limit, das du bei OpenRouter für den Schlüssel festlegst.",
       "checkKey": "Grenzen des Schlüssels abfragen",
       "checking": "Wird abgefragt …",

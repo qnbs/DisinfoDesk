@@ -9,6 +9,12 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('the monthly limit for OpenRouter', () => {
+  it.each([-5, Infinity, NaN])('refuses %d as a limit and keeps the old one', (value) => {
+    setLimit(3);
+    expect(() => setLimit(value)).toThrow('INVALID_LIMIT');
+    expect(readBudget().limitUsd).toBe(3);
+  });
+
   it('starts again in a new month and keeps the limit', () => {
     setLimit(1);
     addCost(1);

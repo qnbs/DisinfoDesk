@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { sourcesOf } from '../data/references';
+import { retiredTitle } from '../data/retiredEntries';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllTheories } from '../store/slices/theoriesSlice';
@@ -13,6 +14,7 @@ import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
 import { EvidenceRubricPanel } from './theory/EvidenceRubricPanel';
+import { RetiredEntry } from './theory/RetiredEntry';
 import { ResearchLandscapePanel } from './theory/ResearchLandscapePanel';
 import { TheoryReferences } from './theory/TheoryReferences';
 import { Button, PageFrame, PageHeader, SectionPanel } from './ui/Common';
@@ -143,10 +145,11 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   );
 };
 
-const TheoryNotFound: React.FC<{ onBack: () => void; backLabelKey: TheoryBackLabelKey; isAnalysesReturn: boolean }> = ({
-  onBack, backLabelKey, isAnalysesReturn,
+const TheoryNotFound: React.FC<{ id?: string; onBack: () => void; backLabelKey: TheoryBackLabelKey; isAnalysesReturn: boolean }> = ({
+  id = '', onBack, backLabelKey, isAnalysesReturn,
 }) => {
   const { t } = useTranslation();
+  const retired = retiredTitle(id, useLanguage().language);
   useTheoryDetailRouteCommands({
     t,
     theoryTitle: null,
@@ -156,7 +159,8 @@ const TheoryNotFound: React.FC<{ onBack: () => void; backLabelKey: TheoryBackLab
   });
   return (
     <PageFrame>
-      <h1 className="mb-4 text-2xl font-semibold text-white">{t('detail.notFound')}</h1>
+      <h1 className="mb-4 text-2xl font-semibold text-white">{retired ?? t('detail.notFound')}</h1>
+      {retired && <RetiredEntry key={id} id={id} title={retired} />}
       <BackLink onBack={onBack} labelKey={backLabelKey} />
     </PageFrame>
   );
@@ -169,7 +173,7 @@ export const TheoryDetail: React.FC = () => {
   const theory = useAppSelector(selectAllTheories).find(({ id }) => id === theoryId);
   // A new entry or language starts anew, so that a late answer cannot appear under another heading.
   if (theory) return <TheoryPage key={`${theory.id}/${language}`} theory={theory} />;
-  return <TheoryNotFound onBack={onBack} backLabelKey={backLabelKey} isAnalysesReturn={isAnalysesReturn} />;
+  return <TheoryNotFound id={theoryId} onBack={onBack} backLabelKey={backLabelKey} isAnalysesReturn={isAnalysesReturn} />;
 };
 
 export default TheoryDetail;

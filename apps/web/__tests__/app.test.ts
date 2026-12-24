@@ -46,6 +46,8 @@ describe('Data structures', () => {
     const { MEDIA_ITEMS } = await import('../constants');
     expect(Array.isArray(MEDIA_ITEMS)).toBe(true);
     expect(MEDIA_ITEMS.length).toBeGreaterThan(0);
+    // German words written without their umlauts: "Legendaer", "militaerisch".
+    for (const { descriptionDe } of MEDIA_ITEMS) expect(descriptionDe).not.toMatch(/\b\w*[a-z]aer(isch\w*)?\b/);
   });
 
   it('theories have required fields', async () => {
@@ -56,9 +58,8 @@ describe('Data structures', () => {
       expect(t.shortDescription).toBeTruthy();
       expect(t.category).toBeTruthy();
       expect(t.dangerLevel).toBeTruthy();
-      expect(typeof t.popularity).toBe('number');
-      expect(t.popularity).toBeGreaterThanOrEqual(0);
-      expect(t.popularity).toBeLessThanOrEqual(100);
+      // A percentage without a method (#302); only stored and imported entries may still have it.
+      expect(t).not.toHaveProperty('popularity');
       expect(Array.isArray(t.tags)).toBe(true);
     }
   });

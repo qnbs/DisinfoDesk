@@ -45,7 +45,7 @@ describe('theoriesSlice', () => {
 
     it('has default sort option', () => {
       const state = getInitialState();
-      expect(state.sortOption).toBe('POPULARITY_DESC');
+      expect(state.sortOption).toBe('TITLE_ASC');
     });
 
     it('has empty favorites', () => {
@@ -284,6 +284,16 @@ describe('theoriesSlice', () => {
       };
       const titles = selectFilteredTheories(titleAsc).map((t) => t.title);
       expect(titles.indexOf('Alpha')).toBeLessThan(titles.indexOf('Zulu'));
+    });
+
+    it('replaces an order that no longer exists, and keeps the number of an own entry', () => {
+      const own = makeTheory({ id: 'own', popularity: 85, isUserCreated: true });
+      let state = theoriesReducer(getInitialState(), addTheory({ lang: 'de', theory: own }));
+      state = theoriesReducer(state, restoreFilterState({
+        filterSearch: '', filterCategories: [], filterDanger: [], filterTag: null, sortOption: 'POPULARITY_DESC' as never,
+      }));
+      expect(state.sortOption).toBe('TITLE_ASC');
+      expect(theoriesReducer(state, syncStaticData()).entitiesDe.entities.own).toEqual(own);
     });
 
     it('selectTagStats aggregates tag counts', () => {

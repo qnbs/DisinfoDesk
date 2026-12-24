@@ -14,6 +14,20 @@ on:
         required: false
         type: boolean
         default: false
+      routes:
+        description: Pages to capture, separated by commas (empty = all; "dashboard" = start page)
+        required: false
+        default: ''
+      films:
+        description: Record the films as well
+        required: false
+        type: boolean
+        default: true
+      require_clean_console:
+        description: Fail if the app reports an error in the console
+        required: false
+        type: boolean
+        default: false
   # A change to the snapshots themselves captures the pull request, so the job is proven before it is used.
   pull_request:
     paths:
@@ -93,12 +107,15 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          pnpm exec playwright install chromium ffmpeg --with-deps
+          scripts/ci/install-playwright.sh chromium ffmpeg
 
       - name: Serve the target, take the screenshots and record the films
         env:
           SNAPSHOT_BASE: http://localhost:8000/DisinfoDesk/
           REQUIRE_APPEARANCE: ${{ github.event_name == 'pull_request' || inputs.require_appearance }}
+          REQUIRE_CLEAN_CONSOLE: ${{ github.event_name == 'pull_request' || inputs.require_clean_console }}
+          SNAPSHOT_ROUTES: ${{ inputs.routes }}
+          SNAPSHOT_FILMS: ${{ github.event_name == 'pull_request' || inputs.films }}
         run: |
           mkdir -p site
           cp -r target/apps/web/dist site/DisinfoDesk

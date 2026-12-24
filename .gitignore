@@ -62,7 +62,9 @@ graphify-out/manifest.json
 .turbo/
 .notes/
 
-# Claude Code local state (per-developer permission allowlists, scheduled tasks)
-.claude/
+# Claude Code: rules and skills are shared, everything else is local to one developer
+.claude/*
+!.claude/settings.json
+!.claude/skills/
 desktop-smoke/
 apps/web/.lighthouse/

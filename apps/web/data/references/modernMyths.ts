@@ -2,24 +2,6 @@ import type { CatalogReferences } from './types';
 
 /** Sources for the entries in `../modern_myths.ts`. The rules are in `../references.ts`. */
 export const modernMythsReferences: CatalogReferences = {
-  t8: [
-    {
-      kind: 'journalism',
-      claimRelation: 'documents_narrative',
-      url: 'https://www.nationalgeographic.com/travel/article/does-bielefeld-germany-exist-conspiracy',
-      titleEn: "This German city doesn't exist, according to a decades-long conspiracy theory",
-      titleDe: "This German city doesn't exist, according to a decades-long conspiracy theory",
-      publisher: 'National Geographic Traveller',
-      publishedYear: 2024,
-      authors: 'Andrew Lloyd',
-      noteEn: 'Achim Held posted the claim on Usenet in May 1994 and calls it a joke that grew out of control. In 2019 the city offered one million euros for proof that it does not exist and, after more than 2,000 submissions, declared itself real.',
-      noteDe: 'Achim Held stellte die Behauptung im Mai 1994 ins Usenet und nennt sie einen Witz, der außer Kontrolle geriet. 2019 bot die Stadt eine Million Euro für den Beweis, dass es sie nicht gibt, und erklärte sich nach mehr als 2.000 Einsendungen für real.',
-      limitationsEn: 'Secondary journalistic profile summarizing the satire origin and 2019 municipal campaign rather than a direct archive of the 1994 Usenet thread.',
-      limitationsDe: 'Sekundärer journalistischer Bericht über Ursprung und Kampagne von 2019, kein Direktarchiv des ursprünglichen Usenet-Beitrags von 1994.',
-      verificationStatus: 'VERIFIED',
-      checkedOn: '2026-12-02',
-    },
-  ],
   t13: [
     {
       kind: 'official',

@@ -44,7 +44,7 @@ const candidateVersion = packageField(candidateDeb, 'Version');
 const previousVersion = packageField(previousDeb, 'Version');
 const expectedVersion = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 if (!packageName || packageName !== previousPackageName) throw new Error('The previous and candidate package names do not match.');
-if (!['2.1.0-rc.2', '2.1.0', '2.2.0'].includes(previousVersion)) throw new Error(`Unexpected previous package version: ${previousVersion}`);
+if (!['2.1.0-rc.2', '2.1.0', '2.2.0', '2.3.0'].includes(previousVersion)) throw new Error(`Unexpected previous package version: ${previousVersion}`);
 if (candidateVersion !== expectedVersion) throw new Error(`Candidate package version ${candidateVersion} does not match ${expectedVersion}.`);
 const installedPackage = spawnSync('dpkg-query', ['-W', '-f=${Version}', packageName], { encoding: 'utf8' });
 if (installedPackage.status === 0) {

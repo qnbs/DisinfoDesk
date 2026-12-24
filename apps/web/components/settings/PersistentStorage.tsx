@@ -26,7 +26,7 @@ export const PersistentStorage: React.FC = () => {
   if (!state) return null;
   return (
     <section aria-labelledby="persistent-storage" className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/50 p-4">
-      <h3 id="persistent-storage" className="text-sm font-semibold text-white">{t('settings.storage.title')}</h3>
+      <h2 id="persistent-storage" className="text-sm font-semibold text-white">{t('settings.storage.title')}</h2>
       <p ref={answerRef} tabIndex={-1} role="status" className="outline-none text-sm leading-relaxed text-slate-300">{t(`settings.storage.${isRefused ? 'refused' : state}`)}</p>
       {state === 'temporary' && <Button onClick={ask} variant="secondary">{t('settings.storage.ask')}</Button>}
     </section>

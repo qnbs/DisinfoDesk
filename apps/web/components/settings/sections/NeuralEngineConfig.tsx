@@ -3,6 +3,7 @@ import {
   Zap, Brain, Shield, Server, Waypoints, Globe, Cpu, Activity, Layers,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
+import { OpenRouterModels } from '../OpenRouterModels';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { RangeSlider } from '../SettingsPrimitives';
@@ -130,6 +131,24 @@ const GenerationParameters: React.FC<{ provider: AIProvider }> = ({ provider }) 
   );
 };
 
+/** OpenRouter offers hundreds of models and needs a search; the others fit on cards. */
+const ModelChoice: React.FC<{ look: React.ComponentProps<typeof ModelPicker>['look'] }> = ({ look }) => {
+  const { settings, handleUpdate } = useSettingsPage();
+  const { aiProvider: provider = 'gemini', aiModelVersion, ollamaEndpoint, hybridExecutionMode } = settings;
+  const onSelect = (id: string) => handleUpdate('aiModelVersion', id);
+  if (provider === 'openrouter') return <OpenRouterModels selected={aiModelVersion} onSelect={onSelect} />;
+  return (
+    <ModelPicker
+      provider={provider}
+      selected={aiModelVersion}
+      look={look}
+      ollamaEndpoint={ollamaEndpoint}
+      hybridExecutionMode={hybridExecutionMode}
+      onSelect={onSelect}
+    />
+  );
+};
+
 export const NeuralEngineConfig: React.FC = () => {
   const { settings, handleUpdate } = useSettingsPage();
   const { t } = useTranslation();
@@ -223,15 +242,7 @@ export const NeuralEngineConfig: React.FC = () => {
         })}
       </div>
 
-      <ModelPicker
-        key={currentProvider}
-        provider={currentProvider}
-        selected={settings.aiModelVersion}
-        look={meta}
-        ollamaEndpoint={settings.ollamaEndpoint}
-        hybridExecutionMode={settings.hybridExecutionMode}
-        onSelect={(id) => handleUpdate('aiModelVersion', id)}
-      />
+      <ModelChoice key={currentProvider} look={meta} />
 
       {currentProvider === 'ollama' && (
         <OllamaEndpointPanel

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDefaultModel } from '@/config/aiModels';
-import { callProvider, streamOpenRouter, testProviderConnection } from '@/services/aiProviderService';
+import { callProvider, loadOpenRouterCatalog, streamOpenRouter, testProviderConnection } from '@/services/aiProviderService';
 import { getCostSummary } from '@/services/aiCostService';
 import { endPause } from '@/services/openRouter/limits';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
@@ -77,6 +77,15 @@ describe('OpenRouter as a provider', () => {
     expect(received).toEqual(['One ']);
     expect(sent().body).toMatchObject({ stream: true, provider: { data_collection: 'deny' } });
     expect(getCostSummary().byProvider.openrouter?.calls).toBe(1);
+  });
+
+  it('asks for the list of models without the key', async () => {
+    const model = { id: 'a/b', name: 'B', context_length: 1000, architecture: { output_modalities: ['text'] }, pricing: { prompt: '0', completion: '0' } };
+    network.mockResolvedValue(json({ data: [model] }));
+    await expect(loadOpenRouterCatalog()).resolves.toMatchObject({ models: [{ id: 'a/b', free: true }] });
+    expect(sent().url).toBe('https://openrouter.ai/api/v1/models?limit=1000');
+    expect(sent().headers.get('Authorization')).toBeNull();
+    localStorage.clear();
   });
 
   it('does not open a request that was cancelled before', async () => {

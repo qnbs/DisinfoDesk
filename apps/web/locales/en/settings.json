@@ -223,5 +223,33 @@
     "refused": "The browser did not agree. Some browsers only do so when you use a page often or add it as an app. An export keeps a copy.",
     "unsupported": "This browser cannot promise to keep your data. An export keeps a copy.",
     "ask": "Keep data permanently"
+  },
+  "restore": {
+    "title": "Read an export back in",
+    "intro": "Adds from an export file what is missing here. Nothing is overwritten or deleted. Settings, keys and pictures are not taken over.",
+    "choose": "Choose export file",
+    "reading": "Reading the file …",
+    "savedAt": "Export of {{date}}",
+    "row": "{{label}}: {{added}} new, {{existing}} already here",
+    "kind": {
+      "analyses": "Analyses and notes",
+      "media_analyses": "Media analyses",
+      "chats": "Chats",
+      "satires": "Satire",
+      "own": "Own entries",
+      "favorites": "Favorites"
+    },
+    "unreadable": "Entries that cannot be read and are left out: {{count}}.",
+    "nothing": "Nothing is missing here. Everything in this file is already present.",
+    "confirm": "Add what is missing",
+    "cancel": "Cancel",
+    "done": "Done. Entries added: {{count}}.",
+    "error": {
+      "TOO_LARGE": "The file is too large.",
+      "NOT_JSON": "The file is damaged or no export. Nothing was changed.",
+      "NOT_AN_EXPORT": "This is not a full export of DisinfoDesk. Nothing was changed.",
+      "NEWER_VERSION": "The export comes from a newer version. Please update the app first.",
+      "FAILED": "That did not work. Nothing was added. Please try again."
+    }
   }
 }

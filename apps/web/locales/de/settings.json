@@ -223,5 +223,33 @@
     "refused": "Der Browser hat nicht zugestimmt. Manche Browser tun das erst, wenn du eine Seite oft nutzt oder als App hinzufügst. Ein Export bewahrt eine Kopie.",
     "unsupported": "Dieser Browser kann nicht zusichern, deine Daten zu behalten. Ein Export bewahrt eine Kopie.",
     "ask": "Daten dauerhaft behalten"
+  },
+  "restore": {
+    "title": "Export wieder einlesen",
+    "intro": "Fügt aus einer Exportdatei hinzu, was hier fehlt. Vorhandenes wird nicht überschrieben oder gelöscht. Einstellungen, Schlüssel und Bilder werden nicht übernommen.",
+    "choose": "Exportdatei auswählen",
+    "reading": "Die Datei wird gelesen …",
+    "savedAt": "Export vom {{date}}",
+    "row": "{{label}}: {{added}} neu, {{existing}} schon vorhanden",
+    "kind": {
+      "analyses": "Analysen und Notizen",
+      "media_analyses": "Medienanalysen",
+      "chats": "Chats",
+      "satires": "Satire",
+      "own": "Eigene Einträge",
+      "favorites": "Favoriten"
+    },
+    "unreadable": "{{count}} Einträge sind nicht lesbar und werden ausgelassen.",
+    "nothing": "Hier fehlt nichts. Alles aus dieser Datei ist schon vorhanden.",
+    "confirm": "Fehlendes hinzufügen",
+    "cancel": "Abbrechen",
+    "done": "Fertig. {{count}} Einträge wurden hinzugefügt.",
+    "error": {
+      "TOO_LARGE": "Die Datei ist zu groß.",
+      "NOT_JSON": "Die Datei ist beschädigt oder kein Export. Es wurde nichts geändert.",
+      "NOT_AN_EXPORT": "Das ist kein vollständiger Export von DisinfoDesk. Es wurde nichts geändert.",
+      "NEWER_VERSION": "Der Export stammt aus einer neueren Version. Bitte aktualisiere zuerst die App.",
+      "FAILED": "Das hat nicht geklappt. Es wurde nichts hinzugefügt. Bitte versuche es noch einmal."
+    }
   }
 }

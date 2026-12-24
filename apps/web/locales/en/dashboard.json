@@ -88,5 +88,14 @@
   "ticker": {
     "label": "Catalog",
     "description": "A ticker repeats the titles of the {{count}} catalog entries."
+  },
+  "backup": {
+    "never": "You have saved {{count}} items, but there is no copy outside this browser yet.",
+    "since": "Since your last copy of {{date}}, {{count}} items have been added.",
+    "save": "Save a copy",
+    "notNow": "Later",
+    "saved": "The copy is in your downloads. It is not encrypted.",
+    "later": "All right. The reminder will not come back for at least 30 days.",
+    "failed": "The copy could not be created. You can try again in the settings under \"Privacy\"."
   }
 }

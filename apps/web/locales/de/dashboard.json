@@ -88,5 +88,14 @@
   "ticker": {
     "label": "Katalog",
     "description": "Ein Laufband wiederholt die Titel der {{count}} Katalogeinträge."
+  },
+  "backup": {
+    "never": "Du hast {{count}} Einträge gespeichert, aber noch keine Kopie außerhalb dieses Browsers.",
+    "since": "Seit deiner letzten Kopie vom {{date}} sind {{count}} Einträge dazugekommen.",
+    "save": "Kopie speichern",
+    "notNow": "Später",
+    "saved": "Die Kopie liegt in deinen Downloads. Sie ist nicht verschlüsselt.",
+    "later": "In Ordnung. Die Erinnerung kommt frühestens in 30 Tagen wieder.",
+    "failed": "Die Kopie konnte nicht erstellt werden. In den Einstellungen unter „Datenschutz“ kannst du es noch einmal versuchen."
   }
 }

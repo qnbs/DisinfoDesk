@@ -15,6 +15,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
+- **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
+  below your analyses. After "Later" or an export it stays away for 30 days ([#PRNO]).
 
 ### Fixed
 

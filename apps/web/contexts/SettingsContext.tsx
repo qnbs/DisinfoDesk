@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AppSettings, SystemLog } from '../types';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateSetting, addLog as reduxAddLog, setActiveTab as reduxSetActiveTab } from '../store/slices/settingsSlice';
+import { downloadExport } from '../services/backupReminder';
 import { dbService } from '../services/dbService';
 import { persistor } from '../store/store';
 import { useOptionalToast } from '@/contexts/useOptionalToast';
@@ -78,13 +79,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const clearData = useClearData({ clearing, addLog, showToast, t });
 
   const exportData = useCallback(async () => {
-    const blob = await dbService.exportFullDatabase();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `disinfodesk_vault_export_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    await downloadExport();
     addLog('Vault exported as unencrypted JSON.', 'success');
   }, [addLog]);
 

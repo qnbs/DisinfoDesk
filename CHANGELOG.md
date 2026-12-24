@@ -56,6 +56,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- **Requests are counted once.** Analyses, satire and enhancements with every provider except Google Gemini counted twice, so
+  the hourly limit was reached after half the requests ([#590]).
 - **Before an analysis with OpenRouter, the entry says where its text goes:** to OpenRouter and to the host of the model.
   Until now, it wrongly said that the text does not leave the device ([#583]).
 - **Settings with a screen reader or a keyboard:** headings follow each other without gaps, and the system output can be

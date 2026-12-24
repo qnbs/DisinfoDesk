@@ -242,7 +242,8 @@ export async function callProvider(
 ): Promise<ProviderResponse> {
   if (provider === 'gemini') throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
   config = { ...config, signal: requireProvider(config.task ?? 'enhanceTheory', { ...config, provider }) };
-  checkRateLimit(provider);
+  // Each request counts once. The Chrome service counts its own, also those that do not pass here.
+  if (provider !== 'chrome') checkRateLimit(provider);
   const guarded = messages.map(guardMessage);
   switch (provider) {
     case 'chrome': return callChrome(guarded, config);

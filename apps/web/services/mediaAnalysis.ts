@@ -2,7 +2,6 @@
 import type { Language, MediaAnalysisResponse, MediaItem } from '../types';
 import { cleanJsonOutput } from '../utils/aiJsonParsing';
 import { madeByOf } from '../utils/madeBy';
-import { checkRateLimit } from './aiCostService';
 import { sanitizeAIOutput } from './aiGuardService';
 import type { AIRequestConfig } from './aiOrchestrationService';
 import { callProvider } from './aiProviderService';
@@ -26,8 +25,9 @@ function partsOf(text: string): MediaAnalysisResponse {
   const answer = JSON.parse(cleanJsonOutput(text)) as Record<string, unknown> | null;
   return Object.fromEntries(PARTS.map((part) => {
     const value = answer?.[part];
-    if (typeof value !== 'string' || !value.trim()) throw new Error('PROVIDER_INVALID_ANSWER');
-    return [part, sanitizeAIOutput(value)];
+    const text = typeof value === 'string' ? sanitizeAIOutput(value) : '';
+    if (!text.trim()) throw new Error('PROVIDER_INVALID_ANSWER');
+    return [part, text];
   }));
 }
 
@@ -36,7 +36,6 @@ export async function analyzeMediaWithProvider(
   language: Language,
   { provider, model, signal }: AIRequestConfig & { signal: AbortSignal },
 ): Promise<MediaAnalysisResponse> {
-  checkRateLimit(provider);
   const messages = [{ role: 'user' as const, content: mediaPrompt(item, language) }];
   const result = await callProvider(provider, messages, { model, signal, maxTokens: 4096, schema: SCHEMA });
   const data = { ...partsOf(result.text), madeBy: madeByOf(result) };

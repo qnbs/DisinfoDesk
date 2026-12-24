@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '@/i18n/init';
 import { RestoreExport } from '@/components/settings/RestoreExport';
+import { LAST_EXPORT_KEY } from '@/config/storageNames';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import en from '@/locales/en/settings.json';
 import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
@@ -32,6 +33,7 @@ const choose = (content: string) =>
   fireEvent.change(screen.getByLabelText(texts.choose, { selector: 'input' }), { target: { files: [new File([content], 'export.json')] } });
 
 beforeEach(() => {
+  localStorage.clear();
   db.idsOf.mockImplementation(async (store: string) => new Set(store === 'chats' ? ['c1'] : []));
   db.addMissing.mockResolvedValue(1);
 });
@@ -60,6 +62,22 @@ it('adds what is missing and keeps an own entry that was changed since', async (
   const { favorites, entitiesEn } = store.getState().theories;
   expect(favorites).toEqual(['t4', 't5']);
   expect(entitiesEn.entities.custom_1.shortDescription).toBe('Changed here');
+});
+
+it('counts the file as a copy only if it has everything that is stored here', async () => {
+  const restoreFile = async () => {
+    await show();
+    choose(JSON.stringify(exported));
+    fireEvent.click(await screen.findByRole('button', { name: texts.confirm }));
+    await screen.findByText(texts.done.replace('{{count}}', '4'));
+    cleanup();
+  };
+  db.idsOf.mockImplementation(async (store: string) => new Set(store === 'satires' ? ['only-here'] : store === 'chats' ? ['c1'] : []));
+  await restoreFile();
+  expect(localStorage.getItem(LAST_EXPORT_KEY)).toBeNull();
+  db.idsOf.mockImplementation(async (store: string) => new Set(store === 'chats' ? ['c1'] : []));
+  await restoreFile();
+  expect(localStorage.getItem(LAST_EXPORT_KEY)).toBe(String(exported.meta.timestamp));
 });
 
 it('touches neither entries nor favorites if the records cannot be saved', async () => {

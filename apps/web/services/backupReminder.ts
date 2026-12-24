@@ -43,6 +43,11 @@ export async function backupDue(now = Date.now()): Promise<BackupState | null> {
 
 export const pauseReminder = (now = Date.now()): void => writeTime(REMINDER_PAUSE_KEY, now);
 
+/** A file with everything that is stored here is a copy, no matter which device wrote it. */
+export function noteCopy(savedAt: number, now = Date.now()): void {
+  writeTime(LAST_EXPORT_KEY, Math.max(readTime(LAST_EXPORT_KEY), Math.min(savedAt, now)));
+}
+
 /** Writes the export to a file and remembers when. */
 export async function downloadExport(now = Date.now()): Promise<void> {
   const url = URL.createObjectURL(await dbService.exportFullDatabase());

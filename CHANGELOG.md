@@ -42,7 +42,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - **Films and books can be analyzed with OpenRouter too**, and the button names the provider that receives the request
   ([#PRNO7]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
-  encrypted like any other. The desktop app still takes a key by hand ([#PRNO5]).
+  encrypted like any other. The desktop app still takes a key by hand ([#585]).
 
 ### Fixed
 
@@ -752,3 +752,4 @@ commits is open ([#293]).
 [#582]: https://github.com/qnbs/DisinfoDesk/pull/582
 [#583]: https://github.com/qnbs/DisinfoDesk/pull/583
 [#584]: https://github.com/qnbs/DisinfoDesk/pull/584
+[#585]: https://github.com/qnbs/DisinfoDesk/pull/585

@@ -61,6 +61,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- **OpenRouter pauses less often and says why a request was declined.** A repeated request counts once, choosing another model
+  ends the pause, and the message tells the limit of the day, the limit per minute and a busy host apart ([#594]).
 - **The list of OpenRouter models says when the mode blocks it.** It names the mode, for example "Local Only", and leads to the
   setting; before, it only said that loading failed ([#593]).
 - **Requests are counted once.** Analyses, satire and enhancements with every provider except Google Gemini counted twice, so
@@ -780,3 +782,4 @@ commits is open ([#293]).
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593
+[#594]: https://github.com/qnbs/DisinfoDesk/pull/594

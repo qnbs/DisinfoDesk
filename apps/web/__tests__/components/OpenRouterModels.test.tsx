@@ -5,9 +5,10 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { OpenRouterModels } from '@/components/settings/OpenRouterModels';
-import { OPENROUTER_CATALOG_KEY } from '@/config/storageNames';
+import { OPENROUTER_CATALOG_KEY, OPENROUTER_PAUSE_KEY } from '@/config/storageNames';
 import { loadOpenRouterCatalog } from '@/services/aiProviderService';
 import { configurationNetworkAllowed, executionMode } from '@/services/hybrid/executionAccess';
+import { pausedUntil } from '@/services/openRouter/limits';
 import type { CatalogModel } from '@/services/openRouter/catalog';
 import settings from '@/store/slices/settingsSlice';
 
@@ -102,6 +103,17 @@ describe('choosing a model of OpenRouter', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Go to the mode' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Mode' })).toHaveFocus();
+  });
+
+  it('ends a pause with another model, not with the same one', () => {
+    localStorage.setItem(OPENROUTER_CATALOG_KEY, JSON.stringify(catalog()));
+    localStorage.setItem(OPENROUTER_PAUSE_KEY, String(Date.now() + 60_000));
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /z-ai/ }));
+    expect(pausedUntil()).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a model' }));
+    fireEvent.click(screen.getByRole('button', { name: /a\/paid/ }));
+    expect(pausedUntil()).toBeNull();
   });
 
   it('says when the chosen model is no longer listed, and does not replace it', () => {

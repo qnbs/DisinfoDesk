@@ -155,7 +155,7 @@ async function openRouterResponse(messages: ProviderChatMessage[], config: CallC
     signal,
   );
   if (response.ok) return response;
-  throw openRouterError(response.status, await response.text().catch(() => ''));
+  throw openRouterError(response.status, await response.text().catch(() => ''), response.headers);
 }
 
 const isFree = (id: string): boolean => listedModel(id)?.free ?? priceOf(id)?.output === 0;

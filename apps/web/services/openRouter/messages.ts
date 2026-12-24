@@ -112,9 +112,29 @@ const CAUSES: [number[], RegExp, string][] = [
   [[404], /(?:)/, 'PROVIDER_MODEL_NOT_FOUND'],
 ];
 
-/** The error for a status and the text of the provider. The text helps with the search for causes and is never shown. */
-export function openRouterError(status: number, detail = ''): Error {
-  const cause = CAUSES.find(([codes, pattern]) => codes.includes(status) && pattern.test(detail))?.[2];
+/** Limits per minute end within one; what lasts longer is the limit of the day. */
+const LONGEST_MINUTE_MS = 2 * 60_000;
+/** Limits of an account or an organization, which also come without a time. */
+const ACCOUNT_LIMIT = /new accounts|openrouter_guardrail/i;
+
+/**
+ * Who declined an answer with status 429. For its own limits on free models, OpenRouter names the end in a header;
+ * without it, the host of the model has no capacity.
+ */
+function limitCause(detail: string, headers: Headers): string {
+  const end = Number(headers.get('X-RateLimit-Reset'));
+  if (end > 0) return end - Date.now() > LONGEST_MINUTE_MS ? 'PROVIDER_DAILY_LIMIT' : 'PROVIDER_MINUTE_LIMIT';
+  return ACCOUNT_LIMIT.test(detail) ? 'PROVIDER_QUOTA' : 'PROVIDER_BUSY';
+}
+
+/**
+ * The error for a status and the text of the provider. The text helps with the search for causes and is never shown.
+ * The headers of an answer from a model tell the limits apart.
+ */
+export function openRouterError(status: number, detail = '', headers?: Headers): Error {
+  const cause = status === 429 && headers
+    ? limitCause(detail, headers)
+    : CAUSES.find(([codes, pattern]) => codes.includes(status) && pattern.test(detail))?.[2];
   return new Error([cause ?? 'PROVIDER_UNAVAILABLE', `Provider API error ${status}`, detail.slice(0, 200)].filter(Boolean).join(': '));
 }
 

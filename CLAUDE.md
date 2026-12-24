@@ -113,6 +113,8 @@ Rolldown `codeSplitting.groups` in `apps/web/vite.config.ts` (via `apps/web/conf
 - **Never** break GitHub Pages: keep dynamic `base`, hash routing, and `404.html` redirect intact.
 - **Never** comment out, skip, or weaken a failing test to make CI green (see `instructions.md` §6).
 - **Never** commit `graphify-out/cache/` (it regrows; only the final outputs `GRAPH_REPORT.md`, `graph.json`, `graph.html` ship).
+- **Never** remove a catalog entry or propose its removal; only the owner decides that, on the owner's own initiative. Missing sources, a low danger level or overlap are no reasons (`docs/CONTENT_SCHEMA.md`).
+- **Never** reuse the ID of a removed entry (`apps/web/data/retiredEntries.ts`).
 - File size target: **200–700 lines**. Split larger files along domain boundaries (`.cursor/rules/200-architecture-limits.mdc`).
 
 ## Testing notes

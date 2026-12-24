@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_SETTINGS } from '@/config/system';
 import { OPENROUTER_SIGN_IN_KEY } from '@/config/storageNames';
-import { finishOpenRouterSignIn } from '@/services/aiProviderService';
+import { finishOpenRouterSignIn, startOpenRouterSignIn } from '@/services/aiProviderService';
 import { hasSignInReturn, prepareSignIn, receiveSignIn, takeSignInReturn } from '@/services/openRouter/signIn';
+import { updateExecutionSettings } from '@/services/hybrid/executionAccess';
 import { secureApiKeyService } from '@/services/secureApiKeyService';
 
 const START = 1_800_000_000_000;
@@ -69,6 +71,21 @@ describe('the sign-in at OpenRouter', () => {
     expect(location.search).toBe('?source=pwa');
   });
 
+  it('leaves for OpenRouter, but not in a mode that forbids it', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { origin: 'https://example.org', pathname: '/DisinfoDesk/', assign });
+    await startOpenRouterSignIn();
+    expect(assign).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^https:\/\/openrouter\.ai\/auth\?callback_url=https%3A%2F%2Fexample\.org%2FDisinfoDesk%2F&/));
+    updateExecutionSettings({ ...DEFAULT_SETTINGS, hybridExecutionMode: 'heuristics-only' });
+    const network = vi.fn();
+    vi.stubGlobal('fetch', network);
+    await expect(startOpenRouterSignIn()).rejects.toThrow('AI_POLICY_UNAVAILABLE');
+    await expect(finishOpenRouterSignIn({ code: 'abc', verifier: 'secret' })).rejects.toThrow('AI_POLICY_UNAVAILABLE');
+    expect(assign).toHaveBeenCalledOnce();
+    expect(network).not.toHaveBeenCalled();
+    updateExecutionSettings(DEFAULT_SETTINGS);
+  });
+
   it('exchanges the code and stores the key; nothing is stored for any other answer', async () => {
     const network = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(JSON.stringify({ key: KEY })));
     vi.stubGlobal('fetch', network);
@@ -79,7 +96,9 @@ describe('the sign-in at OpenRouter', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ code: 'abc', code_verifier: 'secret', code_challenge_method: 'S256' });
     expect(new Headers(init?.headers).has('Authorization')).toBe(false);
     expect(store).toHaveBeenCalledExactlyOnceWith('openrouter', KEY);
-    network.mockResolvedValueOnce(new Response('{}', { status: 403 }));
+    const broken = new Response(null, { status: 403 });
+    vi.spyOn(broken, 'text').mockRejectedValue(new Error('aborted'));
+    network.mockResolvedValueOnce(broken);
     await expect(finishOpenRouterSignIn({ code: 'abc', verifier: 'secret' })).rejects.toThrow();
     network.mockResolvedValueOnce(new Response(JSON.stringify({ key: 'something else' })));
     await expect(finishOpenRouterSignIn({ code: 'abc', verifier: 'secret' })).rejects.toThrow('PROVIDER_KEY_REJECTED');

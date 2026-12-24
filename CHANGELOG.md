@@ -13,6 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
+  Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
+  from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
 - **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
@@ -747,4 +750,5 @@ commits is open ([#293]).
 [#582]: https://github.com/qnbs/DisinfoDesk/pull/582
 [#583]: https://github.com/qnbs/DisinfoDesk/pull/583
 [#584]: https://github.com/qnbs/DisinfoDesk/pull/584
+[#576]: https://github.com/qnbs/DisinfoDesk/pull/576
 [#585]: https://github.com/qnbs/DisinfoDesk/pull/585

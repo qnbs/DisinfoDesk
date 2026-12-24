@@ -37,8 +37,6 @@ packages were checked. Entries describe what a change does for users; purely int
   training (the default), or all hosts ([#583]).
 - **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
   in the exported report ([#584]).
-- **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
-  app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#PRNO6]).
 - **What the chosen provider cannot do is locked and says why.** Pictures need Google Gemini. The note leads to the
   settings, and nothing is switched for you ([#PRNO7]).
 - **The help explains OpenRouter:** key, model, hosts, costs and what does not work with it ([#PRNO8]).

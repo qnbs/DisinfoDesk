@@ -6,32 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a **pnpm workspace monorepo** (Node `^22.22.2 || ^24.15.0 || ^26.15.1`, `.node-version` 26.15.1, pnpm 12.29.0). The application source lives in `apps/web/`. **Authoritative inventory:** [`docs/CANONICAL_FACTS.md`](docs/CANONICAL_FACTS.md) (checked by `scripts/ci/check-docs.mjs`).
 
-```
-apps/web/           # The React 19 PWA — components/, services/, store/, utils/, hooks/, data/, types/, e2e/, __tests__/
-packages/ui/        # Shared theme/CSS
-src-tauri/          # Tauri desktop wrapper
-docs/               # INDEX.md, CANONICAL_FACTS.md, GRAPHIFY_MCP.md, INDEXEDDB.md, release_checklist.md
-graphify-out/       # Committed graph artifacts (GRAPH_REPORT.md, graph.json/html); cache/ is gitignored
-.cursor/rules/      # Cursor agent rules — also useful guardrails for Claude
-```
-
 The root `package.json` holds **all** scripts, dependencies, and tooling — `apps/web/package.json` does not exist. Vite, Vitest, ESLint, and the dev server all run from the repo root but operate on `apps/web/` content (see `apps/web/vite.config.ts`, `apps/web/tsconfig.json`).
 
 ## Commands
 
 ```bash
 pnpm install --frozen-lockfile        # Match CI install
-pnpm run dev                          # Vite dev server, port 3000, host 0.0.0.0
 pnpm run build                        # Production build with CSP injection + manual chunks
-pnpm run preview                      # Preview production bundle
 pnpm run lint                         # ESLint — 0 warnings allowed (--max-warnings 0)
-pnpm run lint:fix
-pnpm run typecheck                    # tsc --noEmit (strict, app)
-pnpm run test                         # Vitest watch
-pnpm run test:ci                      # Vitest single run (verbose)
-pnpm run test:coverage                # Vitest with v8 coverage
 pnpm run test:e2e                     # Playwright (requires `pnpm exec playwright install chromium` first)
-pnpm run test:e2e:ui                  # Playwright UI mode
 # Run `corepack enable` once for the active Node.js prefix before these combined scripts; they invoke nested `pnpm` commands.
 pnpm run ci:local                     # Local CI parity: lint + typecheck + coverage + builds + bundle/offline checks
 pnpm run predeploy                    # ci:local + lighthouse:ci (gate before deploy)
@@ -47,12 +30,7 @@ pnpm run build:analyze                # Build + bundle visualizer (apps/web/dist
 `apps/web/index.tsx` → `App.tsx` → `components/Layout.tsx`. Routing is **hash-based** (`createHashRouter`) for GitHub Pages deep-link compatibility — combined with `404.html` redirect fallback and a dynamic `base` in Vite. Routes are lazy-loaded via `React.lazy()` + `Suspense`.
 
 ### State management
-**Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`):
-
-- `rootPersistConfig` (key `root_settings`, v8) — whitelists `config`, `language`, `logs`, `activeTab`
-- `theoriesPersistConfig` (key `theory_data`, v5) — whitelists `favorites`, `entitiesDe`, `entitiesEn`
-- `uiPersistConfig` (key `ui_state`, v3) — whitelists `chat`, `activeFileId`
-- `satirePersistConfig` (key `satire_data`, v2) — whitelists `data`, `format`, `params`
+**Redux Toolkit** with four persistence partitions wired through `redux-persist` against an IndexedDB-backed storage adapter (`dbService.reduxStorage`).
 
 **When you add a persisted field, bump the relevant `version` and add it to `whitelist`** — see `apps/web/store/store.ts`. The `simulation` slice is wrapped in `redux-undo` (limit 50, excludes `resetParams`). RTK Query lives in `apps/web/store/api/aiApi.ts` with `fakeBaseQuery` + `queryFn` wrapping AI service calls; cache tags: `Analysis`, `Image`, `Satire`, `keepUnusedDataFor: 600`.
 

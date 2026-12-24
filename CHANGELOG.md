@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Radio plays, documentaries and famous hoaxes in the media section.** The first ten works, among them "The War of the
+  Worlds" of 1938, the Great Moon Hoax and "Plandemic", each with sources and a note on what is true. New buttons filter by
+  radio, documentaries, hoaxes and comics. Films that spread false claims carry a notice, and the app does not link to places
+  to watch or buy them. Entries and profiles show the works about them ([#589]).
 - **Five more channels, podcasts and shows:** ExoMagazin, Dark Journalist, Reality Check, Coast to Coast AM and Ancient
   Aliens, with ten episodes. Formats that stand for the narratives themselves are marked "Scene" ([#588]).
 - **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
@@ -769,4 +773,5 @@ commits is open ([#293]).
 [#586]: https://github.com/qnbs/DisinfoDesk/pull/586
 [#587]: https://github.com/qnbs/DisinfoDesk/pull/587
 [#588]: https://github.com/qnbs/DisinfoDesk/pull/588
+[#589]: https://github.com/qnbs/DisinfoDesk/pull/589
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590

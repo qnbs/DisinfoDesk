@@ -31,6 +31,7 @@ const primaryRoutes = [
   { name: 'theory archive', path: '#/archive', heading: { de: 'Das Archiv', en: 'The Archive' } },
   { name: 'editor', path: '#/editor', heading: { de: 'NEUE THEORIE', en: 'NEW THEORY' } },
   { name: 'media culture', path: '#/media', heading: { de: 'Fiktionen der Wahrheit', en: 'Fictions of Truth' } },
+  { name: 'online format', path: '#/media/formats/the-why-files', heading: { de: 'The Why Files', en: 'The Why Files' } },
   { name: 'author library', path: '#/authors', heading: { de: 'Autoren-Bibliothek', en: 'Author Library' } },
   { name: 'dangerous narratives', path: '#/dangerous', heading: { de: 'Folgenreiche Erzählungen', en: 'Consequential narratives' } },
   { name: 'virality simulator', path: '#/virality', heading: { de: 'VIRALE MECHANIK', en: 'VIRAL MECHANICS' } },

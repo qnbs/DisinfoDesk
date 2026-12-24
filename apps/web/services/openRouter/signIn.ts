@@ -57,7 +57,7 @@ function takeAttempt(): Attempt | null {
 }
 
 /**
- * Runs before everything else at the start: takes the code out of the address, so that it is neither in the history
+ * Runs before the router reads the address: takes the code out of the address, so that it is neither in the history
  * nor copied with the address, and opens the settings.
  */
 export function receiveSignIn(now = Date.now()): void {

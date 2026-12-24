@@ -11,6 +11,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
+  Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
+  from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#PRNO]).
+
 ### Fixed
 
 - **Two German spelling mistakes** in the descriptions of films and games ([#572]).

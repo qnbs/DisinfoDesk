@@ -64,5 +64,44 @@
   },
   "charts": {
     "distribution": "Media Distribution"
+  },
+  "formats": {
+    "title": "Channels, podcasts and shows",
+    "noEvidence": "To watch and listen, not as evidence. Title, date and length come from the official channel. We have not checked the episodes themselves.",
+    "watch": "Watch and listen",
+    "kind": {
+      "STORY": "Storytelling",
+      "TALK": "Conversation"
+    },
+    "kindNote": {
+      "STORY": "Tells a legend and then puts it into context.",
+      "TALK": "Guests state their own views. Not everything is checked."
+    },
+    "role": {
+      "LEGEND": "Tells the legend",
+      "GUEST_CLAIMS": "Guest supports the claim",
+      "GUEST_DISPUTES": "Guest disputes the claim",
+      "BOTH_SIDES": "Opposing positions"
+    },
+    "language": {
+      "de": "German",
+      "en": "English"
+    },
+    "since": "since {{year}}",
+    "minutes": "{{minutes}} minutes",
+    "guests": "Guests",
+    "sourcesHere": "The sources of this entry say what is documented.",
+    "sourcesIn": "What is documented, see the archive",
+    "alsoIn": "Also fits",
+    "opensYouTube": "(opens YouTube)",
+    "about": "What it is about",
+    "strengths": "Strengths",
+    "limits": "Limits",
+    "episodes": "Selected episodes",
+    "platforms": "Official channels",
+    "sources": "Sources about the format",
+    "checked": "Checked on {{date}}",
+    "ownStatement": "own statement",
+    "notFound": "This format does not exist here."
   }
 }

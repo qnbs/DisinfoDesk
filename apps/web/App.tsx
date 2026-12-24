@@ -20,6 +20,7 @@ const TheoryList = React.lazy(() => import('./components/TheoryList').then(modul
 const TheoryDetail = React.lazy(() => import('./components/TheoryDetail').then(module => ({ default: module.TheoryDetail })));
 const TheoryEditor = React.lazy(() => import('./components/TheoryEditor').then(module => ({ default: module.TheoryEditor })));
 const MediaDetail = React.lazy(() => import('./components/MediaDetail').then(module => ({ default: module.MediaDetail })));
+const FormatDetail = React.lazy(() => import('./components/formats/FormatDetail').then(module => ({ default: module.FormatDetail })));
 const DebunkChat = React.lazy(() => import('./components/DebunkChat').then(module => ({ default: module.DebunkChat })));
 const SatireGenerator = React.lazy(() => import('./components/SatireGenerator').then(module => ({ default: module.SatireGenerator })));
 const Settings = React.lazy(() => import('./components/Settings').then(module => ({ default: module.Settings })));
@@ -86,6 +87,10 @@ const router = createHashRouter([
       {
         path: "media",
         element: <MediaCulture />,
+      },
+      {
+        path: "media/formats/:formatId",
+        element: <FormatDetail />,
       },
       {
         path: "media/:mediaId",

@@ -21,7 +21,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - **OpenRouter as a provider.** With your own key you can use models of many companies, including free ones; a free model
   is preset. Your text goes to OpenRouter and to the company that runs the model. The app demands companies that,
   according to OpenRouter, do not collect it for training, and never switches to another model on its own. OpenRouter is
-  off until you choose it, and the privacy notice asks for your consent again ([#PRNO]).
+  off until you choose it, and the privacy notice asks for your consent again ([#579]).
 
 ### Fixed
 
@@ -720,3 +720,4 @@ commits is open ([#293]).
 [#575]: https://github.com/qnbs/DisinfoDesk/pull/575
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573
 [#577]: https://github.com/qnbs/DisinfoDesk/pull/577
+[#579]: https://github.com/qnbs/DisinfoDesk/pull/579

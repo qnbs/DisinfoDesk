@@ -8,6 +8,7 @@ import type { OnlineFormat } from '../../types/formats';
 import { pickLocalized, toLocaleTag } from '../../utils/localizedContent';
 import { PageFrame, PageHeader, SectionPanel } from '../ui/Common';
 import { EpisodeList } from './EpisodeList';
+import { FormatBadges } from './FormatBadges';
 
 const BackLink: React.FC = () => {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ const About: React.FC<{ format: OnlineFormat }> = ({ format }) => {
   ] as const;
   return (
     <SectionPanel headingId="format-about" title={t(`mediaPage.formats.kind.${format.kind}`)} subtitle={t(`mediaPage.formats.kindNote.${format.kind}`)} accent="purple">
+      <div className="mb-4"><FormatBadges format={format} /></div>
       <dl className="space-y-4">
         {parts.map(([key, text]) => (
           <div key={key}>

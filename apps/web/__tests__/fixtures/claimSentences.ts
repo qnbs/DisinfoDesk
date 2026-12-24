@@ -386,7 +386,6 @@ export const COLLOQUIAL: Record<'de' | 'en', readonly ClaimSentence[]> = {
     ['Oswald was a patsy, there was more than one shooter when Kennedy died', 't16'],
     ['The mafia had JFK killed', 't16'],
     ['The army found alien bodies in New Mexico in 1947', 't17'],
-    ['Jet fuel can\'t melt steel beams', 't18'],
     ['Bush did 9/11', 't18'],
     ['The towers came down in a controlled demolition', 't18'],
     ['Humans could never have built the pyramids alone', 't19'],

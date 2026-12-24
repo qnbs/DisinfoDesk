@@ -182,8 +182,8 @@ button, a[role="button"], [role="button"] {
     line-height: 1.7;
   }
 
-  /* Touch-friendly hit areas */
-  button, a, [role="button"], input, select, textarea {
+  /* Touch-friendly hit areas. Checkboxes and radio buttons keep their size: their label is the hit area. */
+  button, a, [role="button"], input:not([type="checkbox"], [type="radio"]), select, textarea {
     min-height: 44px;
     min-width: 44px;
   }

@@ -33,6 +33,7 @@ packages were checked. Entries describe what a change does for users; purely int
   one shared word, such as "water" or "history". A plain fact about a subject, such as the Agenda 2030, is no claim
   either. If nothing is recognized, the app says so and offers the search of the archive. It works with fixed rules on your device and still says nothing about
   whether a claim is true. It will miss some ways to put a claim ([#573]).
+- **Radio buttons and checkboxes were far too large on phones**, for example under "Appearance" ([#PRNO]).
 - A date such as "11. September" no longer splits a German sentence in two ([#573]).
 - **Two German spelling mistakes** in the descriptions of films and games ([#572]).
 

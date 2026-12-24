@@ -24,6 +24,8 @@ export function buildTheoryReportMetadata(
   const metadata: Record<string, unknown> = {};
   if (origin?.provider) metadata.provider = origin.provider;
   if (origin?.model) metadata.model = origin.model;
+  if (origin?.host) metadata.host = origin.host;
+  if (origin?.costUsd !== undefined) metadata.reportedCost = `${origin.costUsd} USD`;
   if (execution) {
     metadata.analysisId = execution.analysisId;
     metadata.executionMode = execution.requestedMode;
@@ -78,6 +80,8 @@ const escapeMarkdownText = (value: string): string =>
 const PROVENANCE_FIELDS = {
   provider: 'Provider',
   model: 'Model',
+  host: 'Host of the Model',
+  reportedCost: 'Reported Cost',
   actualEngine: 'Execution Engine',
   executionMode: 'Execution Mode',
   modelOrRuleVersion: 'Model or Rule Version',

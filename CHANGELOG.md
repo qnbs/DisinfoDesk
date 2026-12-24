@@ -32,6 +32,8 @@ packages were checked. Entries describe what a change does for users; purely int
   requests that cost money once it is reached; free models still work ([#582]).
 - **You decide who receives your inputs with OpenRouter:** only hosts that store nothing, no hosts that collect inputs for
   training (the default), or all hosts ([#583]).
+- **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
+  in the exported report ([#584]).
 
 ### Fixed
 
@@ -740,3 +742,4 @@ commits is open ([#293]).
 [#580]: https://github.com/qnbs/DisinfoDesk/pull/580
 [#582]: https://github.com/qnbs/DisinfoDesk/pull/582
 [#583]: https://github.com/qnbs/DisinfoDesk/pull/583
+[#584]: https://github.com/qnbs/DisinfoDesk/pull/584

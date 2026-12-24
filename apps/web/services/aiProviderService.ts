@@ -32,6 +32,9 @@ export interface ProviderResponse {
   text: string;
   provider: AIProvider;
   model: string;
+  /** As the provider reported them; missing if it did not. */
+  host?: string;
+  costUsd?: number;
 }
 
 // --- HTTP providers ---
@@ -181,10 +184,12 @@ async function callOpenRouter(messages: ProviderChatMessage[], config: CallConfi
   try {
     const response = await openRouterResponse(messages, config, false, signal);
     const payload = (await response.json()) as OpenRouterPayload;
-    recordOpenRouter({ model: requested, input: inputOf(messages), output: textOf(payload), endpoint: 'callProvider', actual: detailsOf(payload) });
+    const actual = detailsOf(payload);
+    recordOpenRouter({ model: requested, input: inputOf(messages), output: textOf(payload), endpoint: 'callProvider', actual });
     const { text, model = requested } = readAnswer(payload);
     signal.throwIfAborted();
-    return { text: sanitizeAIOutput(text), provider: 'openrouter', model };
+    const { host, costUsd } = actual;
+    return { text: sanitizeAIOutput(text), provider: 'openrouter', model, ...(host && { host }), ...(costUsd !== undefined && { costUsd }) };
   } finally {
     cleanup();
   }

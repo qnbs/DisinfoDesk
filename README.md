@@ -155,7 +155,8 @@ is asked when you request it. The [checked-in model catalog](apps/web/config/aiM
 prices and is used while no list is available. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
 provider may incur charges on your account. Media analysis, image generation and live voice use Gemini-specific
 paths. Unsupported operation and mode combinations report that they are unavailable.
-First-party OpenAI and OpenRouter providers are not included in this release; their roadmap issues remain open.
+A first-party OpenAI provider is not included; its roadmap issue remains open. OpenRouter is on `main` and not yet part of a
+release.
 
 ### Execution modes
 

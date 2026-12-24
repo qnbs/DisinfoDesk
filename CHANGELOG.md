@@ -22,6 +22,9 @@ packages were checked. Entries describe what a change does for users; purely int
   is preset. Your text goes to OpenRouter and to the company that runs the model. The app demands companies that,
   according to OpenRouter, do not collect it for training, and never switches to another model on its own. OpenRouter is
   off until you choose it, and the privacy notice asks for your consent again ([#579]).
+- **All models of OpenRouter to choose from.** The list shows price, length and planned removals, and can be searched and
+  filtered, for example by free models. It is loaded without your key. A model that is no longer listed is reported, not
+  replaced ([#PRNO]).
 
 ### Fixed
 

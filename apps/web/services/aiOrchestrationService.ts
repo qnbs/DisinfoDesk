@@ -18,7 +18,6 @@ import { dbService } from './dbService';
 import { sanitizeAIOutput } from './aiGuardService';
 import { madeByOf } from '../utils/madeBy';
 import { callProvider } from './aiProviderService';
-import { checkRateLimit } from './aiCostService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
   hasSatireContent,
@@ -30,6 +29,7 @@ import { cleanJsonOutput } from '../utils/aiJsonParsing';
 import { sourcesOf } from '@/data/references';
 import { normalizeSources } from '@/utils/sourceAttribution';
 import { toTheoryDetail } from './analysisResult';
+import { analyzeMediaWithProvider } from './mediaAnalysis';
 import { PROMPT_VERSION, enhancePrompt, satirePrompt, theoryPrompt } from './prompts';
 
 import type { HybridExecutionMode, HybridResultEnvelope } from './hybrid/types';
@@ -79,7 +79,6 @@ async function analyzeTheoryViaProviders(
 ): Promise<TheoryDetail> {
   config.signal?.throwIfAborted();
   const prompt = theoryPrompt(theory, language, 'retrievalOff');
-  checkRateLimit(config.provider);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
@@ -298,7 +297,6 @@ export async function generateSatireRouted(
     return await (await gemini()).generateSatireTheory(language, options, config.signal);
   }
 
-  checkRateLimit(config.provider);
   const prompt = satirePrompt(language, options);
 
   if (config.provider === 'chrome') {
@@ -339,7 +337,6 @@ export async function enhanceTheoryContentRouted(
 
   const prompt = enhancePrompt(mode, { title: currentTitle, draft: currentDesc }, language);
 
-  checkRateLimit(config.provider);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
@@ -399,5 +396,6 @@ export async function generateTheoryImageRouted(
 
 export async function analyzeMediaRouted(item: MediaItem, language: Language, config: AIRequestConfig): Promise<MediaAnalysisResponse> {
   const signal = requireProvider('analyzeMedia', config);
+  if (config.provider !== 'gemini') return analyzeMediaWithProvider(item, language, { ...config, signal });
   return (await gemini()).analyzeMediaWithGemini(item, language, { model: config.model, thinkingBudget: config.thinkingBudget, signal });
 }

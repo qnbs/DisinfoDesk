@@ -10,6 +10,7 @@ import { namedProviderError } from '../utils/providerErrors';
 import type { Theory } from '../types';
 import { useMissingKey } from '../hooks/useMissingKey';
 import { NoKeyNotice } from './ui/NoKeyNotice';
+import { UnavailableNote } from './ui/UnavailableNote';
 import { Destination } from './TheoryAnalysis';
 import { AIDisclaimer, Button } from './ui/Common';
 
@@ -23,7 +24,7 @@ const ImageRequest: React.FC<{ isRunning: boolean; onCreate: () => void }> = ({ 
   const available = planForTask('generateImage', aiConfigFromSettings(settings)).primary === 'provider';
   return (
     <>
-      {available ? <Destination provider={settings.aiProvider} /> : <p>{t('services.routing.policyUnavailable')}</p>}
+      {available ? <Destination provider={settings.aiProvider} /> : <UnavailableNote task="generateImage" />}
       {available && <p className="text-sm text-slate-400">{t('detail.image.quotaNote')}</p>}
       <Button variant="secondary" size="sm" onClick={onCreate} disabled={isRunning || !available || missingKey === undefined} isLoading={isRunning} icon={<ImageIcon size={16} />}>
         {t('detail.image.create')}
@@ -40,7 +41,6 @@ export const TheoryImage: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { showToast } = useToast();
   const [image, setImage] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
-  if (settings.aiProvider !== 'gemini') return null;
 
   const create = async () => {
     const signal = executionSignal();

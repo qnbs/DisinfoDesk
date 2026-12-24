@@ -182,7 +182,7 @@ const PROVIDER_TASKS: Partial<Record<ExtendedProviderId, readonly HybridTaskId[]
   gemini: GEMINI_TASKS,
   xai: TEXT_TASKS,
   anthropic: TEXT_TASKS,
-  openrouter: TEXT_TASKS,
+  openrouter: [...TEXT_TASKS, 'analyzeMedia'],
   ollama: TEXT_TASKS,
   chrome: TEXT_TASKS,
 };

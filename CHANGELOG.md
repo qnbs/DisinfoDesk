@@ -39,21 +39,25 @@ packages were checked. Entries describe what a change does for users; purely int
   training (the default), or all hosts ([#583]).
 - **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
   in the exported report ([#584]).
-- **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
-  app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#587]).
+- **What the chosen provider cannot do is locked and says why.** Pictures need Google Gemini. The note leads to the
+  settings, and nothing is switched for you ([#590]).
+- **Films and books can be analyzed with OpenRouter too**, and the button names the provider that receives the request
+  ([#590]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
   encrypted like any other. The desktop app still takes a key by hand ([#585]).
 - **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
   Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
   from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
-- **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
-  encrypted like any other. The desktop app still takes a key by hand ([#585]).
+- **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
+  app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#587]).
 - **New logo: an eye in an open triangle, its pupil is a magnifying glass.** One drawing is the source for the app, the start
   screen, the browser tab, phones and the desktop app; the old icons had cut-off letters. Shared links have a preview picture
   of their own ([#586]).
 
 ### Fixed
 
+- **Requests are counted once.** Analyses, satire and enhancements with every provider except Google Gemini counted twice, so
+  the hourly limit was reached after half the requests ([#590]).
 - **Before an analysis with OpenRouter, the entry says where its text goes:** to OpenRouter and to the host of the model.
   Until now, it wrongly said that the text does not leave the device ([#583]).
 - **Settings with a screen reader or a keyboard:** headings follow each other without gaps, and the system output can be
@@ -765,3 +769,4 @@ commits is open ([#293]).
 [#586]: https://github.com/qnbs/DisinfoDesk/pull/586
 [#587]: https://github.com/qnbs/DisinfoDesk/pull/587
 [#588]: https://github.com/qnbs/DisinfoDesk/pull/588
+[#590]: https://github.com/qnbs/DisinfoDesk/pull/590

@@ -13,6 +13,9 @@ import {
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
+import { PROVIDER_NAMES } from '../config/providerNames';
+import { MadeByNote } from './ui/MadeByNote';
+import { UnavailableNote } from './ui/UnavailableNote';
 import { Button, Card, Badge, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { ReferencesModal } from './ui/ReferencesModal';
@@ -64,6 +67,7 @@ const useMediaDetailLogic = () => {
         loading,
         analysisAvailable: available,
         createAnalysis: create,
+        providerName: PROVIDER_NAMES[settings.aiProvider],
         isHistorical,
         analysisError: error,
         language,
@@ -234,8 +238,20 @@ const MediaAnalysisFailure: React.FC = () => {
     );
 };
 
+/** Who receives the request and the button for it, or why it is locked. */
+const MediaAnalysisRequest: React.FC = () => {
+    const { analysisAvailable, createAnalysis, providerName, t } = useMediaDetail();
+    if (!analysisAvailable) return <UnavailableNote task="analyzeMedia" />;
+    return (
+        <div className="space-y-2">
+            <p className="text-sm text-slate-400">{t('mediaPage.detail.analysisDestination', { provider: providerName })}</p>
+            <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis', { provider: providerName })}</Button>
+        </div>
+    );
+};
+
 const MediaDetailAnalysis: React.FC = () => {
-    const { item, analysis, loading, analysisAvailable, createAnalysis, isHistorical, t } = useMediaDetail();
+    const { item, analysis, loading, isHistorical, t } = useMediaDetail();
     if (!item) return null;
 
     if (loading) {
@@ -248,14 +264,10 @@ const MediaDetailAnalysis: React.FC = () => {
 
     return (
         <div className="lg:col-span-2 space-y-6">
-            {analysisAvailable ? (
-                <div className="space-y-2">
-                    <p className="text-sm text-slate-400">{t('mediaPage.detail.analysisDestination')}</p>
-                    <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis')}</Button>
-                </div>
-            ) : <p className="text-sm text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+            <MediaAnalysisRequest />
             <MediaAnalysisFailure />
             {isHistorical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
+            <MadeByNote madeBy={analysis?.madeBy} className="text-slate-400" />
             {/* Plot / Narrative */}
             <Card className="p-6 relative overflow-hidden group">
                 <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform">

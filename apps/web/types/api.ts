@@ -25,6 +25,7 @@ export interface RawMediaAnalysisJSON {
 }
 
 export interface MediaAnalysisResponse {
+  madeBy?: MadeBy;
   plotSummary?: string;
   hiddenSymbolism?: string;
   predictiveProgramming?: string;

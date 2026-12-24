@@ -169,7 +169,7 @@ export const OpenRouterCosts: React.FC<{ selected: string }> = ({ selected }) =>
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-5 text-sm leading-relaxed text-slate-300">
-      <h4 id={titleId} className="text-sm font-bold text-white">{t('settings.openRouter.costs.title')}</h4>
+      <h2 id={titleId} className="text-sm font-bold text-white">{t('settings.openRouter.costs.title')}</h2>
       <Pause />
       <Estimate model={resolveModel('openrouter', selected)} />
       <MonthlyLimit />

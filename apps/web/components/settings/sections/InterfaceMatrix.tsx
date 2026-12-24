@@ -92,9 +92,9 @@ export const InterfaceMatrix: React.FC = () => {
       </fieldset>
 
       <div className="pt-4 border-t border-slate-800">
-        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
+        <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
           {t('settings.labels.localization')}
-        </h4>
+        </h2>
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
           <button
             type="button"

@@ -40,9 +40,9 @@ packages were checked. Entries describe what a change does for users; purely int
 - **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
   in the exported report ([#584]).
 - **What the chosen provider cannot do is locked and says why.** Pictures need Google Gemini. The note leads to the
-  settings, and nothing is switched for you ([#PRNO7]).
+  settings, and nothing is switched for you ([#590]).
 - **Films and books can be analyzed with OpenRouter too**, and the button names the provider that receives the request
-  ([#PRNO7]).
+  ([#590]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
   encrypted like any other. The desktop app still takes a key by hand ([#585]).
 - **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the

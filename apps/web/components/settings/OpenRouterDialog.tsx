@@ -58,7 +58,7 @@ const Filters: React.FC<FiltersProps> = ({ filter, onChange }) => {
           type="checkbox"
           checked={filter.structured}
           onChange={({ target }) => onChange({ structured: target.checked })}
-          className="h-5 w-5 shrink-0 accent-violet-400"
+          className="h-6 min-h-0! w-6 min-w-0! shrink-0 accent-violet-400"
         />
         {t('settings.openRouter.structured')}
       </label>

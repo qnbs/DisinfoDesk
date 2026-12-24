@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "To cite DisinfoDesk, include the release tag or commit you used. Releases since v2.2.0 are licensed under Apache-2.0 (see LICENSE and NOTICE); v2.1.0 and earlier remain under their original MIT grant."
 title: "DisinfoDesk"
 type: software
-version: "2.3.0"
+version: "2.3.1"
 date-released: "2026-12-23"
 authors:
   - name: "DisinfoDesk contributors"

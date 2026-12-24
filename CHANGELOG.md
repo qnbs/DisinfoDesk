@@ -13,10 +13,56 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
+  data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
+- **An export can be read back in.** Settings show first what would be new, then add only what is missing. Nothing is
+  overwritten or deleted. Analyses with notes, media analyses, chats, satire, own entries and favorites come back;
+  settings, keys and pictures do not ([#577]).
 - **OpenRouter as a provider.** With your own key you can use models of many companies, including free ones; a free model
   is preset. Your text goes to OpenRouter and to the company that runs the model. The app demands companies that,
   according to OpenRouter, do not collect it for training, and never switches to another model on its own. OpenRouter is
-  off until you choose it, and the privacy notice asks for your consent again ([#567]).
+  off until you choose it, and the privacy notice asks for your consent again ([#579]).
+- **All models of OpenRouter to choose from.** The list shows price, length and planned removals, and can be searched and
+  filtered, for example by free models. It is loaded without your key. A model that is no longer listed is reported, not
+  replaced ([#PRNO]).
+
+### Fixed
+
+- **The check of your own claim recognizes other words.** It now finds the entry for "The population is to be replaced by
+  immigrants" or "Planes are spraying chemicals on us", and no longer offers entries for everyday sentences because of
+  one shared word, such as "water" or "history". A plain fact about a subject, such as the Agenda 2030, is no claim
+  either. If nothing is recognized, the app says so and offers the search of the archive. It works with fixed rules on your device and still says nothing about
+  whether a claim is true. It will miss some ways to put a claim ([#573]).
+- A date such as "11. September" no longer splits a German sentence in two ([#573]).
+- **Two German spelling mistakes** in the descriptions of films and games ([#572]).
+
+### Removed
+
+- **The "virality" percentage of the archive**, its average and its sort order. Nobody had measured it. The archive now says
+  whether an entry has sources that were read, counts these entries and sorts by title. Entries of your own keep the
+  stored number, but the editor no longer asks for it ([#574]).
+- **Seven entries that are jokes or celebrity legends:** flat Earth, the Bielefeld conspiracy, Birds Aren't Real, Paul is
+  dead, Avril Lavigne, Walt Disney and Polybius. The archive now holds 69 entries, 50 of them with sources. Stored
+  analyses, notes and favorites are kept. Old links explain that the entry is gone and show your stored analysis. The
+  check of your own claim has no entry for a flat Earth any more ([#567]).
+- **The "reality index" of films, books and games**, its average and its chart. The percentages had no method behind them.
+  Files with the old value can still be imported ([#572]).
+
+## [2.3.1] - 2026-12-23
+
+Known limits:
+
+- The desktop packages are not signed, macOS packages are not notarized, and there is no automatic updater. Install a
+  new version by hand.
+- The way back to an older version is not tested. Export your data before you upgrade ([#214]).
+- 24 of the 76 entries have no sources yet. The danger rating has no documented method, and no specialist has reviewed
+  the content ([#368], [#146]).
+- The comparison of a claim of your own finds similar words, not the same meaning, and says nothing about whether the
+  claim is true.
+- Analysis, chat, voice mode and images were tested with simulated answers of the providers, not with real keys.
+
+### Added
+
 - **Sources for four more entries:** the Electric Universe, ancient astronauts, the Black Knight satellite and Loch Ness
   now cite sources that were read, and chemtrails have a second one. Their descriptions say only what these sources
   support ([#562]).
@@ -29,8 +75,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- "Load more" adds one batch of entries. Pressed right after scrolling, it could add two ([#563]).
 - The chat with Gemini sends its instructions, the safety settings and the chosen effort with every message. They were
-  missing in all earlier versions, so the model answered without the role and the rules of the app ([#560]).
+  missing in 2.1.0, 2.2.0 and 2.3.0, so the model answered without the role and the rules of the app ([#560]).
 - "Delete all data" now also removes the texts of the fact check in other open tabs of the app, even in tabs that the
   browser had suspended. In a suspended tab, a text that you last changed in an earlier version stays until you close
   the tab ([#559]).
@@ -504,7 +551,8 @@ of March 2026 describe the PWA, search and settings, tests, the Docker, Tauri an
 on-device provider. These descriptions were not verified and are not repeated here as facts. A reconstruction from the
 commits is open ([#293]).
 
-[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/qnbs/DisinfoDesk/compare/v2.3.1...HEAD
+[2.3.1]: https://github.com/qnbs/DisinfoDesk/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/qnbs/DisinfoDesk/compare/v2.1.0-rc.2...v2.1.0
@@ -603,7 +651,6 @@ commits is open ([#293]).
 [#450]: https://github.com/qnbs/DisinfoDesk/pull/450
 [#451]: https://github.com/qnbs/DisinfoDesk/pull/451
 [#452]: https://github.com/qnbs/DisinfoDesk/pull/452
-
 [#453]: https://github.com/qnbs/DisinfoDesk/pull/453
 [#146]: https://github.com/qnbs/DisinfoDesk/issues/146
 [#214]: https://github.com/qnbs/DisinfoDesk/issues/214
@@ -669,4 +716,11 @@ commits is open ([#293]).
 [#559]: https://github.com/qnbs/DisinfoDesk/pull/559
 [#560]: https://github.com/qnbs/DisinfoDesk/pull/560
 [#562]: https://github.com/qnbs/DisinfoDesk/pull/562
+[#563]: https://github.com/qnbs/DisinfoDesk/pull/563
 [#567]: https://github.com/qnbs/DisinfoDesk/pull/567
+[#572]: https://github.com/qnbs/DisinfoDesk/pull/572
+[#574]: https://github.com/qnbs/DisinfoDesk/pull/574
+[#575]: https://github.com/qnbs/DisinfoDesk/pull/575
+[#573]: https://github.com/qnbs/DisinfoDesk/pull/573
+[#577]: https://github.com/qnbs/DisinfoDesk/pull/577
+[#579]: https://github.com/qnbs/DisinfoDesk/pull/579

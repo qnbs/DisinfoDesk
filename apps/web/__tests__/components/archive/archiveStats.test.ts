@@ -1,7 +1,8 @@
 /** The archive counts severe entries from the catalog's own levels (#302). */
 import { describe, expect, it } from 'vitest';
-import { archiveStats, dangerBadgeClass, isSevere } from '@/components/archive/archiveStats';
+import { archiveStats, dangerBadgeClass, isSevere, sourceStateOf } from '@/components/archive/archiveStats';
 import { countTiers, tiersOf } from '@/components/dashboard/catalog';
+import { sourcesOf } from '@/data/references';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 describe.each(['de', 'en'] as const)('archive stats (%s)', (language) => {
@@ -13,11 +14,16 @@ describe.each(['de', 'en'] as const)('archive stats (%s)', (language) => {
     expect(severe).toBeGreaterThan(0);
   });
 
-  it('averages the spread values and copes with an empty list', () => {
+  it('counts the entries with sources that were read and copes with an empty list', () => {
     const theories = getStaticTheories(language);
-    const mean = Math.round(theories.reduce((sum, { popularity }) => sum + popularity, 0) / theories.length);
-    expect(archiveStats(theories).avgViral).toBe(mean);
-    expect(archiveStats([])).toEqual({ avgViral: 0, severe: 0 });
+    expect(archiveStats(theories).sourced).toBe(theories.filter((theory) => sourcesOf(theory).length > 0).length);
+    expect(archiveStats([])).toEqual({ sourced: 0, severe: 0 });
+  });
+
+  it('never says that an entry of the user has sources of the app', () => {
+    expect(sourceStateOf({ id: 't4', isUserCreated: true })).toBe('own');
+    expect(sourceStateOf({ id: 't4' })).toBe('sourced');
+    expect(sourceStateOf({ id: 'unknown' })).toBe('unsourced');
   });
 
   it('colours every level of the data differently, and never a severe one like a harmless one', () => {

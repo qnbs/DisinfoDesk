@@ -1,3 +1,4 @@
+import { SOURCED_ENTRY_IDS } from '../../data/sourcedEntries';
 import type { Theory } from '../../types';
 import { tierOf, type Tier } from '../dashboard/catalog';
 
@@ -6,9 +7,14 @@ import { tierOf, type Tier } from '../dashboard/catalog';
  * democracy; the levels are the catalog's own words in either language (the old count looked for "High" and
  * "Extreme", which no entry says, and showed 0).
  */
-export function archiveStats(theories: readonly Theory[]): { avgViral: number; severe: number } {
-  const avgViral = theories.length === 0 ? 0 : Math.round(theories.reduce((sum, { popularity }) => sum + popularity, 0) / theories.length);
-  return { avgViral, severe: theories.filter(isSevere).length };
+export function archiveStats(theories: readonly Theory[]): { sourced: number; severe: number } {
+  return { sourced: theories.filter((theory) => sourceStateOf(theory) === 'sourced').length, severe: theories.filter(isSevere).length };
+}
+
+/** Whether the app lists sources that were read for an entry. Entries of the user have their own. */
+export function sourceStateOf({ id, isUserCreated }: Pick<Theory, 'id' | 'isUserCreated'>): 'own' | 'sourced' | 'unsourced' {
+  if (isUserCreated) return 'own';
+  return SOURCED_ENTRY_IDS.has(id) ? 'sourced' : 'unsourced';
 }
 
 /** Rated dangerous or a threat to democracy. */

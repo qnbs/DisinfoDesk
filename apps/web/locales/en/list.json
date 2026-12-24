@@ -9,7 +9,11 @@
   "filterTags": "Filter by Tags:",
   "allTags": "All Tags",
   "localBadge": "LOCAL",
-  "viralLoad": "Viral Load",
+  "sources": {
+    "sourced": "With sources read",
+    "unsourced": "No sources yet",
+    "own": "Your own entry"
+  },
   "toggleFilters": "Toggle Filters",
   "closeFilter": "Close Filter",
   "resetQueryParameters": "Reset Query Parameters",
@@ -23,7 +27,7 @@
   "databaseQueryNull": "DATABASE QUERY: NULL",
   "telemetry": {
     "totalRecords": "Total Records",
-    "avgVirality": "Avg. Virality",
+    "sourced": "With sources",
     "activeThreats": "Active Threats",
     "systemStatus": "Connection",
     "online": "ONLINE",
@@ -32,7 +36,7 @@
   "labels": {
     "category": "Category",
     "origin": "Origin",
-    "virality": "Virality"
+    "sources": "Sources"
   },
   "compact": {
     "id": "ID",
@@ -65,8 +69,6 @@
     "compact": "Table View"
   },
   "sort": {
-    "viralHigh": "Viral (High)",
-    "viralLow": "Viral (Low)",
     "newest": "Newest",
     "oldest": "Oldest",
     "az": "A-Z",

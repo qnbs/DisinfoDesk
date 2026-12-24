@@ -31,9 +31,21 @@ You will receive an acknowledgement within 7 days and an initial assessment with
 
 We follow **coordinated disclosure**: we will work with you on a fix, agree on a publication date, and credit you (if you wish) in the release notes and the GitHub Security Advisory. The default embargo is 90 days from initial report, shortened only if the issue is already public or actively exploited.
 
+## Threat Model
+
+| | |
+| --- | --- |
+| **What we protect** | API keys, which can cost money; chats, notes and analyses, which can reveal political or health-related interests; the integrity of the catalog and its sources |
+| **Whom we expect** | Authors of hostile text that a user pastes or an AI returns; a compromised package or build; other pages on the same origin; people with access to the device |
+| **Where trust ends** | Text of users, shared links and AI answers are untrusted until they are validated and sanitized. AI providers read what is sent to them. The desktop shell gives the page no more rights than a browser does |
+| **What we rely on** | The browser and its Web Crypto, the operating system, GitHub for source, builds and hosting |
+| **What we do not defend against** | A compromised browser, extension or device, and a provider that breaks its own terms. Pinned packages, reviews and attestations make a compromised build less likely and easier to detect. Once such a build runs, it can use the stored keys and data as the app does |
+
+How each threat is met is described in [Hardening](#hardening-already-in-place); what remains open is in [Known and Accepted Limits](#known-and-accepted-limits).
+
 ## In Scope
 
-DisinfoDesk is a **client-only PWA** (no backend, no server). The threat model centers on:
+DisinfoDesk is a **client-only PWA** (no backend, no server). Reports are welcome on:
 
 - **Client-side XSS** in any component that renders user-controlled or AI-returned content.
 - **CSP bypasses** via inline scripts, plugin XSS, or unsafe `dangerouslySetInnerHTML` usage.

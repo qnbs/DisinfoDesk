@@ -110,12 +110,6 @@ const generateProceduralConfig = (id: string, seedStr: string): ArtConfig => {
 
 const THEORY_ART_CONFIG: Record<string, ArtConfig> = {
   // --- HISTORICAL & SCIENCE ---
-  't1': { // Flat Earth
-    bgGradient: ['#0f172a', '#1e293b'],
-    accentColor: '#38bdf8',
-    shapes: `<ellipse cx="400" cy="450" rx="300" ry="100" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2" opacity="0.8"/><path d="M100 450 Q400 250 700 450" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-dasharray="10 5" opacity="0.5"/><rect x="395" y="200" width="10" height="250" fill="#38bdf8" opacity="0.5"/><circle cx="400" cy="200" r="40" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="400" cy="200" r="5" fill="#fff" filter="url(#glow-t1)"/>`,
-    overlay: GRIDS.polar
-  },
   't2': { // Chemtrails
     bgGradient: ['#3b82f6', '#93c5fd'],
     accentColor: '#fff',
@@ -146,12 +140,6 @@ const THEORY_ART_CONFIG: Record<string, ArtConfig> = {
     shapes: `<rect x="250" y="100" width="80" height="500" fill="#1c1917"/><rect x="470" y="100" width="80" height="500" fill="#1c1917"/><circle cx="290" cy="300" r="5" fill="#f97316" filter="url(#glow-t18)"/><circle cx="290" cy="350" r="5" fill="#f97316" filter="url(#glow-t18)"/><path d="M600 100 Q500 150 290 200" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10" opacity="0.3"/>`,
     overlay: GRIDS.dots
   },
-  't23': { // Birds Aren't Real
-    bgGradient: ['#bae6fd', '#f1f5f9'],
-    accentColor: '#38bdf8',
-    shapes: `<path d="M300 300 Q350 200 450 250 L550 220 L500 300 Q450 350 300 300" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="500" cy="250" r="10" fill="#000"/><circle cx="500" cy="250" r="4" fill="#ef4444" filter="url(#glow-t23)"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></circle><line x1="0" y1="500" x2="800" y2="500" stroke="#000" stroke-width="2"/>`,
-    overlay: GRIDS.standard
-  },
   't24': { // Titanic
     bgGradient: ['#0f172a', '#020617'],
     accentColor: '#94a3b8',
@@ -163,12 +151,6 @@ const THEORY_ART_CONFIG: Record<string, ArtConfig> = {
     accentColor: '#e879f9',
     shapes: `<rect x="350" y="200" width="100" height="100" fill="none" stroke="#e879f9" stroke-width="2" stroke-dasharray="10 5"/><line x1="300" y1="250" x2="500" y2="250" stroke="#e879f9" stroke-width="1"/><text x="380" y="260" fill="#e879f9" font-family="monospace" font-size="20">NULL</text>`,
     overlay: GRIDS.hex
-  },
-  't27': { // Paul is Dead
-    bgGradient: ['#fff', '#e5e5e5'],
-    accentColor: '#000',
-    shapes: `<rect x="100" y="400" width="100" height="200" fill="#000"/><rect x="300" y="400" width="100" height="200" fill="#000"/><rect x="500" y="400" width="100" height="200" fill="#000"/><rect x="700" y="400" width="100" height="200" fill="#000"/><path d="M320 450 Q330 430 350 450 L350 480 Q330 500 320 480 Z" fill="#000" opacity="0.8"/><rect x="600" y="300" width="80" height="30" fill="#fbbf24" stroke="#000"/><text x="610" y="320" font-family="monospace" font-size="12" fill="#000">28IF</text>`,
-    overlay: GRIDS.standard
   },
   't34': { // Freemasons
     bgGradient: ['#1e1b4b', '#0f172a'],
@@ -338,12 +320,6 @@ const THEORY_ART_CONFIG: Record<string, ArtConfig> = {
   },
 
   // --- MODERN MYTHS ---
-  't8': { // Bielefeld
-    bgGradient: ['#f1f5f9', '#cbd5e1'],
-    accentColor: '#64748b',
-    shapes: `<rect x="200" y="200" width="400" height="200" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="20 20"/><line x1="200" y1="200" x2="600" y2="400" stroke="#64748b" stroke-width="2"/><line x1="600" y1="200" x2="200" y2="400" stroke="#64748b" stroke-width="2"/><text x="400" y="310" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#94a3b8">404</text>`,
-    overlay: GRIDS.checkers
-  },
   't13': { // MJ-12
     bgGradient: ['#000', '#1c1917'],
     accentColor: '#a3e635',

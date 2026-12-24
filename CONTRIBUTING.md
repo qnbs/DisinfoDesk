@@ -171,7 +171,7 @@ Workflows under [`.github/workflows/`](.github/workflows/):
 | Workflow | Trigger | Role |
 | --- | --- | --- |
 | **`ci-cd.yml`** | `push`/`pull_request` to `main` | Lint (**0 warnings**), **typecheck**, unit tests + coverage, **production build**, bundle/offline checks, Lighthouse, PR `docker-smoke`; on `main`, runs `e2e.yml` and `tauri-smoke.yml` in parallel with `ci` and gates Docker push + Pages deploy on all three passing. |
-| **`e2e.yml`** | `pull_request` to `main` + `workflow_call` | Playwright E2E; uploads `apps/web/playwright-report/` and (on failure) `apps/web/test-results/`. |
+| **`e2e.yml`** | `pull_request` to `main` + `workflow_call` | Playwright E2E, divided among three machines; the check `e2e` passes only if all parts pass. Uploads `apps/web/playwright-report/` and (on failure) `apps/web/test-results/`. |
 | **`tauri-smoke.yml`** | `pull_request` to `main` + `workflow_call` + manual | Linux Tauri build, Rust tests, and desktop WebDriver smoke check. |
 | **CodeQL default setup** | same + weekly | Static analysis for Actions, JS/TS and Rust (extended suite). Configured in repository settings; there is no workflow file. |
 | **`tauri.yml`** | tags `v*` / manual | Desktop builds. |

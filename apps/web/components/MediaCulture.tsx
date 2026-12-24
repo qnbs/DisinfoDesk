@@ -4,9 +4,6 @@ import React, {
 } from 'react';
 import { ChartSuspense } from './charts/ChartSuspense';
 
-const LazyMediaScatterChart = lazy(() =>
-  import('./charts/LazyMediaCultureCharts').then((m) => ({ default: m.LazyMediaScatterChart }))
-);
 const LazyMediaBarChart = lazy(() =>
   import('./charts/LazyMediaCultureCharts').then((m) => ({ default: m.LazyMediaBarChart }))
 );
@@ -16,7 +13,7 @@ import { MEDIA_ITEMS } from '../constants';
 import { MediaItem, MediaType } from '../types';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
-  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Activity, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload
+  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload
 } from 'lucide-react';
 import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
@@ -75,11 +72,10 @@ function matchesMediaCriteria(item: MediaItem, criteria: MediaFilterCriteria): b
 function computeMediaStats(items: readonly MediaItem[]) {
     if (items.length === 0) return null;
     const total = items.length;
-    const avgReality = Math.round(items.reduce((acc, i) => acc + i.realityScore, 0) / total);
     const complexityCounts: Record<string, number> = {};
     items.forEach((i) => { complexityCounts[i.complexity] = (complexityCounts[i.complexity] || 0) + 1; });
     const topComplexity = Object.entries(complexityCounts).sort((a, b) => b[1] - a[1])[0][0];
-    return { total, avgReality, topComplexity };
+    return { total, topComplexity };
 }
 
 function parseDroppedMediaItems(text: string): MediaItem[] {
@@ -390,7 +386,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
             
             <div className="pointer-events-none relative z-20 flex flex-1 flex-col bg-slate-900 p-4">
                 <div className="flex justify-between items-center mb-3 text-[10px] font-mono text-slate-400 border-b border-slate-800 pb-2">
-                    <span className="flex items-center gap-1"><Activity size={12} className="text-accent-cyan"/> {t('mediaPage.labels.realityScore').toUpperCase()}: {item.realityScore}%</span>
+                    <span className="uppercase">{t('mediaPage.labels.complexity')}</span>
                     <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
                 </div>
                 {item.factCheckVerdict && (
@@ -437,15 +433,6 @@ const StatsCard: React.FC<{ label: string, value: string | number, icon: React.R
 const MediaAnalytics: React.FC = () => {
     const { filteredMedia, stats, t } = useMediaCulture();
     
-    // Prepare Data
-    const scatterData = useMemo(() => filteredMedia.map(m => ({
-        x: m.year,
-        y: m.realityScore,
-        z: m.complexity === 'MINDBENDING' ? 20 : 10,
-        title: m.title,
-        type: m.type
-    })), [filteredMedia]);
-
     const typeDistribution = useMemo(() => {
         const dist: Record<string, number> = {};
         filteredMedia.forEach(m => dist[m.type] = (dist[m.type] || 0) + 1);
@@ -455,42 +442,23 @@ const MediaAnalytics: React.FC = () => {
     return (
         <div className="animate-fade-in space-y-6">
             {stats && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <StatsCard label={t('mediaPage.stats.itemsIndexed')} value={stats.total} icon={<DatabaseIcon size={20} />} color="text-slate-300" />
-                    <StatsCard label={t('mediaPage.stats.avgReality')} value={`${stats.avgReality}%`} icon={<Activity size={20} />} color="text-accent-cyan" />
                     <StatsCard label={t('mediaPage.stats.topComplexity')} value={stats.topComplexity} icon={<BrainIcon size={20} />} color="text-accent-purple" />
                     <StatsCard label={t('mediaPage.stats.avgYear')} value={Math.round(filteredMedia.reduce((acc, i) => acc + i.year, 0) / stats.total) || '-'} icon={<Clock size={20} />} color="text-yellow-500" />
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="min-h-[400px] p-5 flex flex-col" contentClassName="flex flex-1 flex-col">
-                    <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <Activity size={16} className="text-accent-cyan" /> {t('mediaPage.charts.fictionReality')}
-                    </h3>
-                    <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
-                        <ChartSuspense minHeight={300}>
-                            <LazyMediaScatterChart
-                                data={scatterData}
-                                axisYearLabel={t('mediaPage.charts.axisYear')}
-                                axisRealityLabel={t('mediaPage.charts.axisRealityScore')}
-                                seriesLabel={t('mediaPage.charts.seriesMedia')}
-                            />
-                        </ChartSuspense>
-                    </div>
-                </Card>
-
-                <Card className="min-h-[400px] p-5 flex flex-col" contentClassName="flex flex-1 flex-col">
-                    <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
-                        <PieChart size={16} className="text-accent-purple" /> {t('mediaPage.charts.distribution')}
-                    </h3>
-                    <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
-                        <ChartSuspense minHeight={300}>
-                            <LazyMediaBarChart data={typeDistribution} />
-                        </ChartSuspense>
-                    </div>
-                </Card>
-            </div>
+            <Card className="min-h-[400px] p-5 flex flex-col" contentClassName="flex flex-1 flex-col">
+                <h3 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                    <PieChart size={16} className="text-accent-purple" /> {t('mediaPage.charts.distribution')}
+                </h3>
+                <div className="flex-1 w-full" style={{ minHeight: '300px', width: '100%' }}>
+                    <ChartSuspense minHeight={300}>
+                        <LazyMediaBarChart data={typeDistribution} />
+                    </ChartSuspense>
+                </div>
+            </Card>
         </div>
     );
 };

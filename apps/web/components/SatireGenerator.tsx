@@ -10,6 +10,8 @@ import {
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import type { SatireParams, StoredSatire } from '../types';
+import { MadeByNote } from './ui/MadeByNote';
+import { madeByParts } from '../utils/madeBy';
 import { Button, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
@@ -214,7 +216,7 @@ const useSatireLogic = () => {
     result
       ? formatSafeExportText(result, {
           banner: t('satire.export.banner'),
-          footer: t('satire.export.footer'),
+          footer: [t('satire.export.footer'), ...madeByParts(result.madeBy, language)].join('\n'),
           formatLabel: t(`satire.formats.${activeFormat.toLowerCase()}`),
         })
       : ''
@@ -489,6 +491,7 @@ const ResultViewer: React.FC = () => {
         title={result.title}
         content={result.content}
       />
+      <MadeByNote madeBy={result.madeBy} className="text-slate-400" />
       <AIDisclaimer />
     </div>
   );

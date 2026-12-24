@@ -213,14 +213,18 @@ export interface MediaItem {
 export const EVIDENCE_TIERS = ['STRONG', 'LIMITED', 'WEAK', 'CONTRADICTED', 'DOCUMENTED', 'INSUFFICIENT'] as const;
 export type EvidenceTier = (typeof EVIDENCE_TIERS)[number];
 
-/** How an analysis came about. Analyses from before 2.1.0 have none. */
-export interface AnalysisOrigin {
+/** Which model wrote a text, as far as the provider said so. */
+export interface MadeBy {
   provider: AIProvider;
   model: string;
   /** The company that ran the model, if an intermediary such as OpenRouter named it. */
   host?: string;
   /** What the provider reported as cost, in US dollars; never an estimate. */
   costUsd?: number;
+}
+
+/** How an analysis came about. Analyses from before 2.1.0 have none. */
+export interface AnalysisOrigin extends MadeBy {
   promptVersion: number;
   /** A search returned pages. Without it, the model answered from what it has stored. */
   retrieved: boolean;

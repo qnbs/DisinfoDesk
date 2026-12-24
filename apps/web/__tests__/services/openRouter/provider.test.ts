@@ -98,13 +98,29 @@ describe('OpenRouter as a provider', () => {
     const part = (content: string) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
     network.mockResolvedValue(new Response(`${part('One ')}${part('two')}`));
     const received: string[] = [];
-    for await (const text of streamOpenRouter(QUESTION)) {
+    const onMadeBy = vi.fn();
+    for await (const text of streamOpenRouter(QUESTION, { onMadeBy })) {
       received.push(text);
       break;
     }
     expect(received).toEqual(['One ']);
+    expect(onMadeBy).toHaveBeenCalledExactlyOnceWith({ provider: 'openrouter', model: MODEL });
     expect(sent().body).toMatchObject({ stream: true, provider: { data_collection: 'deny' } });
     expect(getCostSummary().byProvider.openrouter?.calls).toBe(1);
+  });
+
+  it('names the model, the host and the cost after a streamed answer, and nothing without an answer', async () => {
+    const line = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`;
+    const onMadeBy = vi.fn();
+    const read = async () => { for await (const text of streamOpenRouter(QUESTION, { onMadeBy })) void text; };
+    network.mockResolvedValueOnce(new Response(
+      line({ model: 'a/real', provider: 'Example Host', choices: [{ delta: { content: 'No.' } }] })
+      + line({ choices: [{ delta: {}, finish_reason: 'stop' }], usage: { cost: 0.002 } }) + 'data: [DONE]\n\n'));
+    await read();
+    expect(onMadeBy).toHaveBeenCalledExactlyOnceWith({ provider: 'openrouter', model: 'a/real', host: 'Example Host', costUsd: 0.002 });
+    network.mockResolvedValueOnce(new Response('{}', { status: 500 }));
+    await expect(read()).rejects.toThrow();
+    expect(onMadeBy).toHaveBeenCalledOnce();
   });
 
   it('asks for the list of models without the key', async () => {

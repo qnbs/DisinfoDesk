@@ -13,13 +13,15 @@ import { MEDIA_ITEMS } from '../constants';
 import { MediaItem, MediaType } from '../types';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
-  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload, Headphones, Video, Drama, MessagesSquare
+  LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload
 } from 'lucide-react';
 import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
 import { FormatsSection } from './formats/FormatsSection';
 import { ContextNotice } from './media/MediaContext';
+import { CardFacts } from './media/MediaFacts';
+import { MediaTypeIcon } from './media/MediaTypeIcon';
 import { mediaTitle } from '../utils/mediaItems';
 import { CollectionFooter } from './ui/CollectionFooter';
 import { useNavigate } from 'react-router-dom';
@@ -111,17 +113,17 @@ function mergeUniqueMediaItems(prev: readonly MediaItem[], incoming: readonly Me
 function buildMediaTypeFilters(t: ReturnType<typeof useTranslation>['t']): { id: MediaType | 'ALL'; label: string; icon: React.ReactNode }[] {
     return [
         { id: 'ALL', label: t('mediaPage.filter.all'), icon: <LayoutGrid size={14} /> },
-        { id: 'MOVIE', label: t('mediaPage.filter.movie'), icon: <Film size={14} /> },
-        { id: 'SERIES', label: t('mediaPage.filter.series'), icon: <Tv size={14} /> },
-        { id: 'BOOK', label: t('mediaPage.filter.book'), icon: <Book size={14} /> },
-        { id: 'GAME', label: t('mediaPage.filter.game'), icon: <Gamepad2 size={14} /> },
-        { id: 'VIDEO', label: t('mediaPage.filter.video'), icon: <Play size={14} /> },
-        { id: 'ARTICLE', label: t('mediaPage.filter.article'), icon: <ExternalLink size={14} /> },
-        { id: 'COMIC', label: t('mediaPage.filter.comic'), icon: <MessagesSquare size={14} /> },
-        { id: 'AUDIO', label: t('mediaPage.filter.audio'), icon: <Headphones size={14} /> },
-        { id: 'DOCUMENTARY', label: t('mediaPage.filter.documentary'), icon: <Video size={14} /> },
-        { id: 'HOAX', label: t('mediaPage.filter.hoax'), icon: <Drama size={14} /> },
-        { id: 'IMAGE', label: t('mediaPage.filter.image'), icon: <LayoutGrid size={14} /> },
+        { id: 'MOVIE', label: t('mediaPage.filter.movie'), icon: <MediaTypeIcon type="MOVIE" size={14} /> },
+        { id: 'SERIES', label: t('mediaPage.filter.series'), icon: <MediaTypeIcon type="SERIES" size={14} /> },
+        { id: 'BOOK', label: t('mediaPage.filter.book'), icon: <MediaTypeIcon type="BOOK" size={14} /> },
+        { id: 'GAME', label: t('mediaPage.filter.game'), icon: <MediaTypeIcon type="GAME" size={14} /> },
+        { id: 'VIDEO', label: t('mediaPage.filter.video'), icon: <MediaTypeIcon type="VIDEO" size={14} /> },
+        { id: 'ARTICLE', label: t('mediaPage.filter.article'), icon: <MediaTypeIcon type="ARTICLE" size={14} /> },
+        { id: 'COMIC', label: t('mediaPage.filter.comic'), icon: <MediaTypeIcon type="COMIC" size={14} /> },
+        { id: 'AUDIO', label: t('mediaPage.filter.audio'), icon: <MediaTypeIcon type="AUDIO" size={14} /> },
+        { id: 'DOCUMENTARY', label: t('mediaPage.filter.documentary'), icon: <MediaTypeIcon type="DOCUMENTARY" size={14} /> },
+        { id: 'HOAX', label: t('mediaPage.filter.hoax'), icon: <MediaTypeIcon type="HOAX" size={14} /> },
+        { id: 'IMAGE', label: t('mediaPage.filter.image'), icon: <MediaTypeIcon type="IMAGE" size={14} /> },
     ];
 }
 
@@ -274,29 +276,6 @@ const MediaCultureProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 // --- 3. Sub-Components ---
 
-const MediaTypeIcon: React.FC<{ type: MediaType }> = ({ type }) => {
-    switch(type) {
-        case 'MOVIE': return <Film size={16} />;
-        case 'BOOK': return <Book size={16} />;
-        case 'GAME': return <Gamepad2 size={16} />;
-        case 'SERIES': return <Tv size={16} />;
-        case 'COMIC': return <MessagesSquare size={16} />;
-        case 'AUDIO': return <Headphones size={16} />;
-        case 'DOCUMENTARY': return <Video size={16} />;
-        case 'HOAX': return <Drama size={16} />;
-        default: return <LayoutGrid size={16} />;
-    }
-};
-
-const getComplexityColor = (c: NonNullable<MediaItem['complexity']>) => {
-    switch(c) {
-        case 'LOW': return 'green';
-        case 'MEDIUM': return 'cyan';
-        case 'HIGH': return 'orange';
-        case 'MINDBENDING': return 'purple';
-    }
-};
-
 const FilterChip: React.FC<{ label: string, active: boolean, onClick: () => void, icon?: React.ReactNode }> = ({ label, active, onClick, icon }) => (
     <button
         onClick={onClick}
@@ -397,19 +376,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
             </div>
             
             <div className="pointer-events-none relative z-20 flex flex-1 flex-col bg-slate-900 p-4">
-                <div className="flex justify-between items-center gap-2 mb-3 text-[10px] font-mono text-slate-400 border-b border-slate-800 pb-2">
-                    {item.complexity ? (
-                        <>
-                            <span className="uppercase">{t('mediaPage.labels.complexity')}</span>
-                            <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
-                        </>
-                    ) : (
-                        <>
-                            <span className="uppercase">{t(`mediaPage.type.${item.type}`)}</span>
-                            {item.hoaxForm && <span>{t(`mediaPage.hoaxForm.${item.hoaxForm}`)}</span>}
-                        </>
-                    )}
-                </div>
+                <CardFacts item={item} />
                 <ContextNotice item={item} short />
                 {item.factCheckVerdict && (
                     <div className="mb-2 text-[10px] font-mono text-yellow-300 uppercase">{t('mediaPage.verdictLabel')}: {item.factCheckVerdict}</div>

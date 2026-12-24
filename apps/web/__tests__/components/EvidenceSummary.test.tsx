@@ -45,12 +45,12 @@ describe.each([['de', de], ['en', en]] as const)('EvidenceSummary (%s)', (langua
     const heading = (text: string) => text.split('{{')[0];
     const text = show(<EvidenceSummary detail={{ ...detail, origin: { ...detail.origin!, provider: 'openrouter', host: 'Example Host', costUsd: 0.00042 } }} />);
     expect(text).toContain('OpenRouter');
-    expect(text).toContain(strings.host.replace('{{host}}', 'Example Host'));
+    expect(text).toContain(strings.madeBy.host.replace('{{host}}', 'Example Host'));
     expect(text).toMatch(/0[.,]00042/);
     cleanup();
     const without = show(<EvidenceSummary detail={detail} />);
-    expect(without).not.toContain(heading(strings.host));
-    expect(without).not.toContain(heading(strings.cost));
+    expect(without).not.toContain(heading(strings.madeBy.host));
+    expect(without).not.toContain(heading(strings.madeBy.cost));
   });
 
   it('marks analyses of the earlier method, and invents no assessment for them', async () => {

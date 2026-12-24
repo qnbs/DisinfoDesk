@@ -1,3 +1,5 @@
+import type { MadeBy } from './models';
+
 // --- Navigation & Views ---
 
 export type ViewState = 'DASHBOARD' | 'LIST' | 'DETAIL' | 'MEDIA' | 'MEDIA_DETAIL' | 'AUTHORS' | 'AUTHOR_DETAIL' | 'CHAT' | 'SATIRE' | 'SETTINGS' | 'HELP' | 'DANGEROUS' | 'VIRALITY' | 'DATABASE' | 'EDITOR' | 'PRIVACY';
@@ -12,6 +14,8 @@ export interface Message {
   timestamp?: number;
   /** Who wrote a reply. Without it, an AI model did. */
   origin?: 'rules' | 'system';
+  /** Missing for older replies and for providers that do not say it. */
+  madeBy?: MadeBy;
 }
 
 // --- Visualization ---

@@ -3,6 +3,7 @@ import { CheckSquare, Clock, Cpu, FileText, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { StoredAnalysis, StoredChat, StoredMediaAnalysis, StoredSatire } from '../../types';
 import { ScrambleText } from '../ui/ScrambleText';
+import { MadeByNote } from '../ui/MadeByNote';
 import { Badge } from '../ui/Common';
 import {
   resolveSatireArchetypeLabel,
@@ -132,6 +133,7 @@ const SatireRecordPreview: React.FC<{ record: StoredSatire }> = ({ record }) => 
       </div>
       <h2 className="mb-4 border-b-2 border-black pb-2 text-xl font-black uppercase">{record.title}</h2>
       <div className="text-sm leading-relaxed whitespace-pre-wrap">{record.content}</div>
+      <MadeByNote madeBy={record.madeBy} className="mt-4 border-t border-black/25 pt-2 font-mono" />
     </div>
   );
 };

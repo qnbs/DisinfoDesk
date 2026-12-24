@@ -1,16 +1,16 @@
 
 import React, { useCallback, useState, createContext, useContext, useMemo } from 'react';
-import { MediaItem, MediaType } from '../types';
+import { MediaItem } from '../types';
 import { namedProviderError } from '../utils/providerErrors';
 import { useMediaAnalysis } from './useMediaAnalysis';
 import { MEDIA_ITEMS } from '../constants';
 import { LinkedAuthors } from './LinkedAuthors';
 import { ContextNotice, MediaEntries, MediaSources } from './media/MediaContext';
-import { mediaSources, mediaTitle } from '../utils/mediaItems';
-import { 
-  ArrowLeft, Film, Book, Gamepad2, Tv, LayoutGrid, 
-  Clapperboard, Eye, Calendar, User, Zap, Brain, 
-    ExternalLink, Search, Download, Headphones, Video, Drama, MessagesSquare
+import { ComplexityOfMedia, TitleOfMedia, TypeBadges } from './media/MediaFacts';
+import { MediaTypeIcon } from './media/MediaTypeIcon';
+import { mediaSources } from '../utils/mediaItems';
+import {
+  ArrowLeft, Book, Clapperboard, Eye, Calendar, User, Zap, Brain, ExternalLink, Search, Download
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -93,32 +93,6 @@ const useMediaDetail = () => {
 
 // --- 3. Sub-Components ---
 
-const TYPE_ICONS: Partial<Record<MediaType, React.ElementType>> = {
-    MOVIE: Film,
-    VIDEO: Film,
-    BOOK: Book,
-    ARTICLE: Book,
-    GAME: Gamepad2,
-    SERIES: Tv,
-    IMAGE: Eye,
-    COMIC: MessagesSquare,
-    AUDIO: Headphones,
-    DOCUMENTARY: Video,
-    HOAX: Drama,
-};
-
-const MediaTypeIcon: React.FC<{ type: MediaType, size?: number }> = ({ type, size=24 }) => {
-    const Icon = TYPE_ICONS[type] ?? LayoutGrid;
-    return <Icon size={size} />;
-};
-
-const COMPLEXITY_COLORS: Record<NonNullable<MediaItem['complexity']>, string> = {
-    LOW: 'bg-green-500/20 text-green-400 border-green-500/50',
-    MEDIUM: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/50',
-    HIGH: 'bg-orange-500/20 text-orange-400 border-orange-500/50',
-    MINDBENDING: 'bg-purple-500/20 text-purple-400 border-purple-500/50',
-};
-
 const MediaDetailHeader: React.FC = () => {
     const { item, onBack, backLabelKey, onExportReport, t } = useMediaDetail();
     if (!item) return null;
@@ -194,8 +168,7 @@ const MediaDetailHero: React.FC = () => {
             {/* Info Area */}
             <div className="flex-1 p-6 md:p-10 relative z-10 flex flex-col justify-end md:justify-center">
                 <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <Badge label={t(`mediaPage.type.${item.type}`)} className="bg-slate-800 text-slate-300 border-slate-700" />
-                    {item.hoaxForm && <Badge label={t(`mediaPage.hoaxForm.${item.hoaxForm}`)} className="bg-slate-800 text-slate-300 border-slate-700" />}
+                    <TypeBadges item={item} />
                     {item.factCheckVerdict && (
                         <Badge label={`VERDICT: ${item.factCheckVerdict}`} className="bg-yellow-950/40 text-yellow-300 border-yellow-700/40" />
                     )}
@@ -207,12 +180,7 @@ const MediaDetailHero: React.FC = () => {
                     </span>
                 </div>
 
-                <h1 className="text-3xl md:text-5xl font-black text-white mb-4 tracking-tight leading-none drop-shadow-lg">
-                    {mediaTitle(item, language)}
-                </h1>
-                {mediaTitle(item, language) !== item.title && (
-                    <p className="-mt-2 mb-4 text-sm text-slate-400">{t('mediaPage.context.originalTitle')}: {item.title}</p>
-                )}
+                <TitleOfMedia item={item} />
                 <ContextNotice item={item} />
 
                 <p className="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mb-6">
@@ -221,15 +189,7 @@ const MediaDetailHero: React.FC = () => {
 
                 <SatiricalCounterpart item={item} />
 
-                {/* Metrics */}
-                {item.complexity && <div className="flex flex-col sm:flex-row gap-6 mt-4 border-t border-slate-800/50 pt-6">
-                    <div>
-                        <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.complexity')}</div>
-                        <div className={`px-2 py-0.5 rounded border text-[10px] font-bold inline-block ${COMPLEXITY_COLORS[item.complexity]}`}>
-                            {item.complexity} {t('mediaPage.detail.levelSuffix')}
-                        </div>
-                    </div>
-                </div>}
+                <ComplexityOfMedia complexity={item.complexity} />
             </div>
         </div>
     );

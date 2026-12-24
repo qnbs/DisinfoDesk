@@ -13,9 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
-- **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
-  Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
-  from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
+- **New logo: an eye in an open triangle, its pupil is a magnifying glass.** One drawing is the source for the app, the start
+  screen, the browser tab, phones and the desktop app; the old icons had cut-off letters. Shared links have a preview picture
+  of their own ([#586]).
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
 - **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
@@ -45,6 +45,11 @@ packages were checked. Entries describe what a change does for users; purely int
   ([#PRNO7]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
   encrypted like any other. The desktop app still takes a key by hand ([#585]).
+- **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
+  Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
+  from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
+- **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
+  app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#587]).
 
 ### Fixed
 
@@ -756,3 +761,5 @@ commits is open ([#293]).
 [#584]: https://github.com/qnbs/DisinfoDesk/pull/584
 [#576]: https://github.com/qnbs/DisinfoDesk/pull/576
 [#585]: https://github.com/qnbs/DisinfoDesk/pull/585
+[#586]: https://github.com/qnbs/DisinfoDesk/pull/586
+[#587]: https://github.com/qnbs/DisinfoDesk/pull/587

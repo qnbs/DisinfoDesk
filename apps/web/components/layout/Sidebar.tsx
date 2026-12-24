@@ -1,20 +1,21 @@
 import React from 'react';
-import { Download, GlobeLock, type LucideIcon } from 'lucide-react';
+import { Download, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { APP_VERSION } from '@/config/appInfo';
 import { cn } from '../ui/Common';
+import { Logo } from '../ui/Logo';
 import { ICON_FLOURISH, NAV_EMOJI, NAV_GROUPS } from './navigation';
 
 const LINK = 'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan';
 
-/** The mark of the app: the globe behind its lock, in a tile that lights up when pointed at. */
+/** The mark of the app in a tile that lights up when pointed at. */
 const Brand: React.FC = () => (
   <div className="hidden px-5 pt-6 pb-3 md:block">
     <div className="group flex items-center gap-3">
       <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-inner">
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-accent-cyan/15 to-transparent opacity-60 transition-opacity group-hover:opacity-100" />
-        <GlobeLock size={20} aria-hidden="true" className="relative text-accent-cyan transition-colors group-hover:text-white" />
+        <Logo size={34} className="relative" />
       </div>
       <p className="font-display text-lg leading-none font-bold tracking-tight text-white uppercase">DisinfoDesk</p>
     </div>

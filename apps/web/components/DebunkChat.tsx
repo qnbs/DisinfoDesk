@@ -125,6 +125,18 @@ function useKeyCheck() {
   return { keyNotice: notice, checkKey, clearKeyNotice };
 }
 
+/** Scrolls inside the container; scrollIntoView would make the page jump. */
+const useScrollToEnd = (containerRef: React.RefObject<HTMLDivElement | null>, [messages, loading, notice]: readonly [unknown, unknown, unknown]) => {
+  useEffect(() => {
+    const container = containerRef.current;
+    container?.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+  }, [containerRef, messages, loading, notice]);
+};
+
+const closeAudio = (context: AudioContext | null): void => {
+  if (context && context.state !== 'closed') void context.close().catch(() => undefined);
+};
+
 const useDebunkChatLogic = () => {
   const { language } = useLanguage();
   const { t } = useTranslation();
@@ -167,17 +179,7 @@ const useDebunkChatLogic = () => {
     };
   }, [dispatch, activeContextId, t]);
 
-  // Scroll to bottom on new message (Internal Container only)
-  useEffect(() => {
-      if (chatContainerRef.current) {
-          // Use scrollTop instead of scrollIntoView to prevent page jumps
-          const container = chatContainerRef.current;
-          container.scrollTo({
-              top: container.scrollHeight,
-              behavior: 'smooth'
-          });
-      }
-  }, [messages, loading, keyNotice]);
+  useScrollToEnd(chatContainerRef, [messages, loading, keyNotice]);
 
   // --- LIVE MODE HANDLERS ---
 
@@ -302,9 +304,7 @@ const useDebunkChatLogic = () => {
           processorRef.current.disconnect();
           processorRef.current = null;
       }
-      for (const context of [inputContextRef.current, audioContextRef.current]) {
-          if (context && context.state !== 'closed') void context.close().catch(() => undefined);
-      }
+      [inputContextRef.current, audioContextRef.current].forEach(closeAudio);
       inputContextRef.current = null;
       audioContextRef.current = null;
       nextStartTimeRef.current = 0;

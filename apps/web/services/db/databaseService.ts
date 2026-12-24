@@ -347,6 +347,12 @@ export class DatabaseService extends DatabaseServiceCore {
 
   // === EXPORT/IMPORT ===
 
+  /** How many records of a store were saved after a point in time, counted without reading them. */
+  countSince(storeName: 'analyses' | 'media_analyses' | 'chats' | 'satires', time: number): Promise<number> {
+    return this.executeTransaction([storeName], 'readonly', ([store]) =>
+      requestResult(store.index('timestamp').count(IDBKeyRange.lowerBound(time, true))));
+  }
+
   async exportFullDatabase(): Promise<Blob> {
     const data = {
       analyses: await this.getAll('analyses'),

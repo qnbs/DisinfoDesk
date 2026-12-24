@@ -1,6 +1,7 @@
 import { restoreOwn } from '../store/slices/theoriesSlice';
 import type { AppDispatch, RootState } from '../store/store';
 import type { Theory } from '../types';
+import { noteCopy } from './backupReminder';
 import { dbService } from './dbService';
 import type { ExportContent } from './exportReader';
 
@@ -42,9 +43,20 @@ export async function compareExport(content: ExportContent, state: OwnState): Pr
   return rows.filter(({ added, existing }) => added + existing > 0);
 }
 
+/** Whether the file has every record that is stored here. */
+async function containsAll(content: ExportContent): Promise<boolean> {
+  for (const store of STORES) {
+    const inFile = new Set(idsOf(content[store]));
+    for (const id of await dbService.idsOf(store)) if (!inFile.has(id)) return false;
+  }
+  return true;
+}
+
 /** Records first, in one transaction. If that fails, own entries and favorites are not touched either. */
 export async function restoreExport(content: ExportContent, dispatch: AppDispatch): Promise<void> {
   const { analyses, media_analyses, chats, satires, ownDe, ownEn, favorites } = content;
+  const isCopy = await containsAll(content);
   await dbService.addMissing({ analyses, media_analyses, chats, satires });
   dispatch(restoreOwn({ de: ownDe, en: ownEn, favorites }));
+  if (isCopy && content.savedAt !== null) noteCopy(content.savedAt);
 }

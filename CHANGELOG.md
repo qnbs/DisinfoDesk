@@ -48,6 +48,13 @@ packages were checked. Entries describe what a change does for users; purely int
 - **Channels, podcasts and shows** have their own place on the media page: The Why Files, The Joe Rogan Experience and the
   Danny Jones Podcast. 13 episodes are linked at the entries and profiles they fit, in a box "Watch and listen" apart
   from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
+- **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
+  encrypted like any other. The desktop app still takes a key by hand ([#585]).
+- **New logo: an eye in an open triangle, its pupil is a magnifying glass.** One drawing is the source for the app, the start
+  screen, the browser tab, phones and the desktop app; the old icons had cut-off letters. Shared links have a preview picture
+  of their own ([#586]).
+- **Five more channels, podcasts and shows:** ExoMagazin, Dark Journalist, Reality Check, Coast to Coast AM and Ancient
+  Aliens, with ten episodes. Formats that stand for the narratives themselves are marked "Scene" ([#588]).
 
 ### Fixed
 
@@ -761,4 +768,5 @@ commits is open ([#293]).
 [#585]: https://github.com/qnbs/DisinfoDesk/pull/585
 [#586]: https://github.com/qnbs/DisinfoDesk/pull/586
 [#587]: https://github.com/qnbs/DisinfoDesk/pull/587
+[#588]: https://github.com/qnbs/DisinfoDesk/pull/588
 [#589]: https://github.com/qnbs/DisinfoDesk/pull/589

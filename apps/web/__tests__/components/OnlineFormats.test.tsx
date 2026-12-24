@@ -9,7 +9,7 @@ import { FormatsSection } from '@/components/formats/FormatsSection';
 import { WatchAndListen } from '@/components/formats/WatchAndListen';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { AUTHORS_FULL } from '@/data/enriched';
-import { episodesOfAuthor, episodesOfTheory, ONLINE_FORMATS } from '@/data/onlineFormats';
+import { episodesOfAuthor, episodesOfTheory, formatsFor, ONLINE_FORMATS } from '@/data/onlineFormats';
 import de from '@/locales/de/mediaPage.json';
 import en from '@/locales/en/mediaPage.json';
 import { buildCorpusDocuments, createLocalRetrievalIndex } from '@/services/hybrid/localRetrieval';
@@ -18,6 +18,8 @@ import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 const EPISODES = ONLINE_FORMATS.flatMap(({ episodes }) => episodes);
+/** These wait for an entry of the archive or belong to a profile only. */
+const WITHOUT_ENTRY = ['exo-vallee', 'rc-grusch'];
 const THEORY_IDS = getStaticTheories('en').map(({ id }) => id);
 
 function show(ui: React.ReactElement, language: 'de' | 'en' = 'en', path = '/') {
@@ -43,18 +45,22 @@ afterEach(cleanup);
 describe('data of the channels, podcasts and shows', () => {
   it('links only existing entries and profiles, with at most three episodes per entry', () => {
     const authors = AUTHORS_FULL.map(({ id }) => id);
+    expect(EPISODES.filter(({ theoryIds }) => theoryIds.length === 0).map(({ id }) => id)).toEqual(WITHOUT_ENTRY);
     for (const { theoryIds, guests } of EPISODES) {
-      expect(theoryIds.length).toBeGreaterThan(0);
       for (const id of theoryIds) expect(THEORY_IDS).toContain(id);
       for (const { authorId } of guests) if (authorId) expect(authors).toContain(authorId);
     }
-    for (const id of THEORY_IDS) expect(episodesOfTheory(id).length, id).toBeLessThanOrEqual(3);
+    for (const id of THEORY_IDS) {
+      const episodes = episodesOfTheory(id);
+      expect(episodes.length, id).toBeLessThanOrEqual(3);
+      expect(episodes.filter(({ format }) => format.kind === 'SCENE').length, id).toBeLessThanOrEqual(1);
+    }
   });
 
-  it('links episodes only on YouTube, with a real day and length, and names at least two sources per format', () => {
+  it('links episodes only on the official channels, with a real day and length, and names at least two sources per format', () => {
     expect(new Set(EPISODES.map(({ id }) => id)).size).toBe(EPISODES.length);
     for (const { url, date, seconds } of EPISODES) {
-      expect(url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+      expect(url).toMatch(/^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}|omny\.fm\/shows\/the-best-of-coast-to-coast-am\/[\w-]+)$/);
       expect(new Date(date).toISOString().slice(0, 10)).toBe(date);
       expect(seconds).toBeGreaterThan(0);
     }
@@ -80,7 +86,9 @@ describe.each([['de', de.formats], ['en', en.formats]] as const)('channels, podc
     const { container } = show(<FormatsSection />, language);
     const section = await screen.findByRole('region', { name: texts.title });
     for (const { name, id } of ONLINE_FORMATS) expect(within(section).getByRole('link', { name })).toHaveAttribute('href', `/media/formats/${id}`);
-    expect(within(section).getAllByText(texts.kind.TALK)).toHaveLength(2);
+    expect(within(section).getAllByText(texts.kind.TALK)).toHaveLength(4);
+    expect(within(section).getAllByText(texts.kindNote.SCENE)).toHaveLength(3);
+    expect(within(section).getByText(texts.trait.PARTLY_PAID)).toBeInTheDocument();
     expect(within(section).getByText(texts.noEvidence)).toBeInTheDocument();
     expect(container.querySelector('iframe, img, video, audio')).toBeNull();
   });
@@ -89,13 +97,16 @@ describe.each([['de', de.formats], ['en', en.formats]] as const)('channels, podc
     show(<WatchAndListen episodes={episodesOfTheory('t42')} theoryId="t42" />, language);
     const box = await screen.findByRole('region', { name: texts.watch });
     expect(within(box).getByText(texts.noEvidence)).toBeInTheDocument();
-    expect(within(box).getAllByRole('listitem')).toHaveLength(2);
-    expect(within(box).getAllByText(texts.sourcesHere)).toHaveLength(2);
+    expect(within(box).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(box).getAllByText(texts.sourcesHere)).toHaveLength(3);
+    expect(within(box).getAllByText(texts.kind.SCENE)).toHaveLength(1);
+    expect(within(box).getAllByText(texts.sceneNote)).toHaveLength(1);
     expect(within(box).getAllByText(texts.guestClaimsNote)).toHaveLength(1);
     expect(within(box).getAllByRole('link', { name: 'Bob Lazar' })[0]).toHaveAttribute('href', '/authors/a28');
     const episode = within(box).getByRole('link', { name: /#1315/ });
     expect(episode).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(within(box).getByText(/2019/)).toHaveTextContent(texts.minutes.replace('{{minutes}}', '135'));
+    expect(episode.closest('li')).toHaveTextContent('2019');
+    expect(episode.closest('li')).toHaveTextContent(texts.minutes.replace('{{minutes}}', '135'));
   });
 
   it('describes a format with strengths, limits and sources', async () => {
@@ -114,7 +125,15 @@ it('shows no box where no episode fits, and says so for an unknown format', asyn
   expect(await screen.findByRole('heading', { name: en.formats.notFound })).toBeInTheDocument();
 });
 
+it('puts formats in the language of the reader first', () => {
+  expect(formatsFor('de')[0].id).toBe('exomagazin');
+  expect(formatsFor('en')[0].id).toBe('the-why-files');
+  expect(formatsFor('de')).toHaveLength(ONLINE_FORMATS.length);
+});
+
 it('links guests with a profile in both directions', () => {
+  expect(episodesOfAuthor('a6').map(({ episode }) => episode.id)).toEqual(['c2c-marrs']);
+  expect(episodesOfAuthor('a15').map(({ episode }) => episode.id)).toEqual(['exo-vallee']);
   expect(episodesOfAuthor('a28').map(({ episode }) => episode.id)).toEqual(['jre-1315', 'jre-2479']);
   expect(episodesOfAuthor('a19').map(({ episode }) => episode.id)).toEqual(['jre-2136']);
 });

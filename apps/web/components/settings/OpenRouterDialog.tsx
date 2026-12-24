@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { configurationNetworkAllowed, executionMode } from '../../services/hybrid/executionAccess';
 import { filterCatalog, type Catalog, type CatalogFilter } from '../../services/openRouter/catalog';
 import { Button } from '../ui/Common';
 import { OpenRouterModelList } from './OpenRouterModelList';
@@ -66,6 +67,31 @@ const Filters: React.FC<FiltersProps> = ({ filter, onChange }) => {
   );
 };
 
+/** The heading above the modes, on the same page as the list. */
+export const MODE_HEADING_ID = 'execution-mode';
+
+/** The list failed because the mode allows no request to OpenRouter. The mode is not changed for the user. */
+const BlockedByMode: React.FC<{ onLeave: () => void }> = ({ onLeave }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
+      <p role="alert" className="text-sm text-amber-300">
+        {t('settings.openRouter.blocked', { mode: t(`settings.hybridMode.options.${executionMode()}.label`) })}
+      </p>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => {
+          onLeave();
+          document.getElementById(MODE_HEADING_ID)?.focus();
+        }}
+      >
+        {t('settings.openRouter.toMode')}
+      </Button>
+    </div>
+  );
+};
+
 /** Says what is happening and how many models are left; read aloud when it changes. */
 const ListStatus: React.FC<{ status: DialogProps['status']; known: boolean; count: number }> = ({ status, known, count }) => {
   const { t } = useTranslation();
@@ -94,6 +120,7 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const titleId = useId();
+  const blocked = status === 'failed' && !configurationNetworkAllowed('openrouter');
   const models = useMemo(() => filterCatalog(catalog?.models ?? [], filter), [catalog, filter]);
 
   useEffect(() => {
@@ -129,7 +156,8 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
             </button>
           </div>
           <Filters filter={filter} onChange={(change) => setFilter((before) => ({ ...before, ...change }))} />
-          <ListStatus status={status} known={catalog !== null} count={models.length} />
+          {blocked && <BlockedByMode onLeave={close} />}
+          <ListStatus status={blocked ? 'idle' : status} known={catalog !== null} count={models.length} />
         </div>
         <div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {/* A new filter starts at the top again. */}

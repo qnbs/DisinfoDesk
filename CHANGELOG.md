@@ -61,6 +61,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- **The list of OpenRouter models says when the mode blocks it.** It names the mode, for example "Local Only", and leads to the
+  setting; before, it only said that loading failed ([#PRNO11]).
 - **Requests are counted once.** Analyses, satire and enhancements with every provider except Google Gemini counted twice, so
   the hourly limit was reached after half the requests ([#590]).
 - **Before an analysis with OpenRouter, the entry says where its text goes:** to OpenRouter and to the host of the model.
@@ -777,3 +779,4 @@ commits is open ([#293]).
 [#589]: https://github.com/qnbs/DisinfoDesk/pull/589
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
+[#PRNO11]: https://github.com/qnbs/DisinfoDesk/pull/PRNO11

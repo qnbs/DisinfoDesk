@@ -266,6 +266,12 @@ describe.each(['de', 'en'] as const)('detail page (%s)', (language) => {
     confirm.mockRestore();
   });
 
+  it('says that the text goes to OpenRouter and to the host of the model, not that it stays on the device', async () => {
+    await open(language, { provider: 'openrouter' });
+    expect(screen.getByText(texts.analysis.openrouter)).toBeInTheDocument();
+    expect(screen.queryByText(texts.analysis.onDevice)).toBeNull();
+  });
+
   it('marks a picture as made by an AI', async () => {
     vi.mocked(generateTheoryImageRouted).mockResolvedValue('data:image/png;base64,AA==');
     await open(language);

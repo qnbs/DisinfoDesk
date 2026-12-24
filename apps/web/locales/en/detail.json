@@ -124,6 +124,7 @@
     "title": "Analysis",
     "offer": "An assessment lists the claims of this narrative and what speaks for and against them. The result can be wrong and has no independent verification.",
     "sends": "The text of this entry goes to {{provider}}. Depending on your contract, this costs you money.",
+    "openrouter": "The text of this entry goes to OpenRouter and to the host of the chosen model. Depending on the model, this costs you money.",
     "searchNote": "The analysis uses Google Search. A free key usually has no access to it; then the model answers without looking anything up, and the result says so.",
     "ollama": "The text of this entry goes to your Ollama server. The daemon can forward inference elsewhere.",
     "onDevice": "The analysis is made in this browser; the text does not leave the device.",

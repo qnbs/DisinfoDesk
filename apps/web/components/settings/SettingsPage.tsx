@@ -185,6 +185,10 @@ const LogTerminal: React.FC = () => {
       </div>
       <div
         ref={scrollRef}
+        role="region"
+        aria-label={t('settings.labels.systemOutputStream')}
+        // Reachable by keyboard, because it scrolls.
+        tabIndex={0}
         className="h-32 overflow-y-auto p-4 space-y-1 text-slate-400 scrollbar-thin scrollbar-thumb-slate-800 relative z-10"
       >
         {logs.map((log) => (

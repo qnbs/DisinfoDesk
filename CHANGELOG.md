@@ -16,7 +16,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
 - **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
-  below your analyses. After "Later" or an export it stays away for 30 days ([#PRNO]).
+  below your analyses. After "Later" or an export it stays away for 30 days ([#578]).
 
 ### Fixed
 
@@ -713,4 +713,5 @@ commits is open ([#293]).
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572
 [#574]: https://github.com/qnbs/DisinfoDesk/pull/574
 [#575]: https://github.com/qnbs/DisinfoDesk/pull/575
+[#578]: https://github.com/qnbs/DisinfoDesk/pull/578
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573

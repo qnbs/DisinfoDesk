@@ -449,3 +449,11 @@ describe('expiry', () => {
     expect(cleanup).toHaveBeenCalledOnce();
   });
 });
+
+it('counts the records that were saved after a point in time', async () => {
+  const service = newSession();
+  for (const timestamp of [10, 20, 30]) await service.put('satires', { id: `s${timestamp}`, title: 'S', timestamp, content: 'Text' });
+  expect(await service.countSince('satires', 0)).toBe(3);
+  expect(await service.countSince('satires', 20)).toBe(1);
+  expect(await service.countSince('chats', 0)).toBe(0);
+});

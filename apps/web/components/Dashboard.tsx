@@ -9,6 +9,7 @@ import { selectAllTheories } from '../store/slices/theoriesSlice';
 import type { StoredAnalysis, StoredMediaAnalysis, Theory } from '../types';
 import { mediaPath, theoryPath } from '../utils/analysisLinks';
 import { toLocaleTag } from '../utils/localizedContent';
+import { BackupReminder } from './dashboard/BackupReminder';
 import { CatalogTicker } from './dashboard/CatalogTicker';
 import { tiersOf } from './dashboard/catalog';
 import { CommandDeck } from './dashboard/CommandDeck';
@@ -60,6 +61,7 @@ const Recent: React.FC = () => {
           ))}
         </ul>
       )}
+      <BackupReminder />
     </ConsolePanel>
   );
 };

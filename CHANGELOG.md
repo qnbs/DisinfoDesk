@@ -15,6 +15,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
+- **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
+  below your analyses. After "Later" or an export it stays away for 30 days ([#578]).
 - **An export can be read back in.** Settings show first what would be new, then add only what is missing. Nothing is
   overwritten or deleted. Analyses with notes, media analyses, chats, satire, own entries and favorites come back;
   settings, keys and pictures do not ([#577]).
@@ -725,6 +727,7 @@ commits is open ([#293]).
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572
 [#574]: https://github.com/qnbs/DisinfoDesk/pull/574
 [#575]: https://github.com/qnbs/DisinfoDesk/pull/575
+[#578]: https://github.com/qnbs/DisinfoDesk/pull/578
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573
 [#577]: https://github.com/qnbs/DisinfoDesk/pull/577
 [#579]: https://github.com/qnbs/DisinfoDesk/pull/579

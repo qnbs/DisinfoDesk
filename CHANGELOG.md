@@ -36,6 +36,8 @@ packages were checked. Entries describe what a change does for users; purely int
   report ([#PRNO4]).
 - **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
   app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#PRNO6]).
+- **What the chosen provider cannot do is locked and says why.** Pictures and the analysis of films and books so far need
+  Google Gemini; the note leads to the settings, and nothing is switched for you ([#PRNO7]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
   encrypted like any other. The desktop app still takes a key by hand ([#PRNO5]).
 

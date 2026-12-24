@@ -34,6 +34,8 @@
   },
   "routing": {
     "policyUnavailable": "Dieser Vorgang ist mit den aktuellen KI-Einstellungen nicht verfügbar.",
+    "geminiOnly": "Das geht mit {{provider}} nicht, sondern bisher nur mit Google Gemini.",
+    "chooseProvider": "Anbieter wechseln",
     "analysisSaveFailed": "Die Analyse konnte nicht gespeichert werden.",
     "missingGeminiKey": "Es ist kein Gemini-API-Key gespeichert. Du kannst ihn in den Einstellungen unter Datenschutz eintragen.",
     "missingProviderKey": "Für den gewählten Anbieter ist kein API-Key gespeichert. Du kannst ihn in den Einstellungen unter Datenschutz eintragen.",

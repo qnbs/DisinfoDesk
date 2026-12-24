@@ -13,6 +13,7 @@ import {
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../contexts/SettingsContext';
+import { UnavailableNote } from './ui/UnavailableNote';
 import { Button, Card, Badge, PageFrame, PageHeader, AIDisclaimer } from './ui/Common';
 import { GenerationHUD } from './ui/GenerationHUD';
 import { ReferencesModal } from './ui/ReferencesModal';
@@ -253,7 +254,7 @@ const MediaDetailAnalysis: React.FC = () => {
                     <p className="text-sm text-slate-400">{t('mediaPage.detail.analysisDestination')}</p>
                     <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis')}</Button>
                 </div>
-            ) : <p className="text-sm text-slate-400">{t('services.routing.policyUnavailable')}</p>}
+            ) : <UnavailableNote task="analyzeMedia" />}
             <MediaAnalysisFailure />
             {isHistorical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
             {/* Plot / Narrative */}

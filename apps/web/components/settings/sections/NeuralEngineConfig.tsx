@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Zap, Brain, Shield, Server, Globe, Cpu, Activity, Layers,
+  Zap, Brain, Shield, Server, Waypoints, Globe, Cpu, Activity, Layers,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
 import { useTranslation } from 'react-i18next';
@@ -157,6 +157,13 @@ export const NeuralEngineConfig: React.FC = () => {
       label: 'Anthropic Claude',
       border: 'border-amber-400/60',
       bg: 'bg-amber-400/5',
+    },
+    openrouter: {
+      icon: <Waypoints size={18} />,
+      color: 'text-violet-300',
+      label: 'OpenRouter',
+      border: 'border-violet-400/60',
+      bg: 'bg-violet-400/5',
     },
     ollama: {
       icon: <Server size={18} />,

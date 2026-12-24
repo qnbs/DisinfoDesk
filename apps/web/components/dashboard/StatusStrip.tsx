@@ -10,7 +10,7 @@ import { useOnline } from '../layout/hooks';
 import { cn } from '../ui/Common';
 
 
-const NEEDS_KEY: ReadonlySet<AIProvider> = new Set(['gemini', 'xai', 'anthropic']);
+const NEEDS_KEY: ReadonlySet<AIProvider> = new Set(['gemini', 'xai', 'anthropic', 'openrouter']);
 
 /** Whether a key is stored for the provider: null while checking, undefined if the provider needs none. */
 function useKeyStored(provider: AIProvider): boolean | null | undefined {

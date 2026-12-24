@@ -20,6 +20,10 @@ packages were checked. Entries describe what a change does for users; purely int
 - **An export can be read back in.** Settings show first what would be new, then add only what is missing. Nothing is
   overwritten or deleted. Analyses with notes, media analyses, chats, satire, own entries and favorites come back;
   settings, keys and pictures do not ([#577]).
+- **OpenRouter as a provider.** With your own key you can use models of many companies, including free ones; a free model
+  is preset. Your text goes to OpenRouter and to the company that runs the model. The app demands companies that,
+  according to OpenRouter, do not collect it for training, and never switches to another model on its own. OpenRouter is
+  off until you choose it, and the privacy notice asks for your consent again ([#579]).
 
 ### Fixed
 
@@ -719,3 +723,4 @@ commits is open ([#293]).
 [#578]: https://github.com/qnbs/DisinfoDesk/pull/578
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573
 [#577]: https://github.com/qnbs/DisinfoDesk/pull/577
+[#579]: https://github.com/qnbs/DisinfoDesk/pull/579

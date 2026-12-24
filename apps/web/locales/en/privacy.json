@@ -2,7 +2,7 @@
   "title": "Privacy Policy & Terms of Use",
   "subtitle": "Which data the app stores and where it goes",
   "lastUpdated": "Last updated",
-  "updatedDate": "2026-12-06",
+  "updatedDate": "2026-12-24",
   "sections": [
     {
       "title": "1. Controller & Purpose",
@@ -29,9 +29,10 @@
       "content": "The application communicates directly with AI providers via their APIs. There is no intermediary backend server.",
       "details": [
         "Direct browser-to-API communication (no proxy, no backend)",
-        "Supported providers: Google Gemini, xAI Grok, Anthropic Claude, Ollama (local), Chrome Built-in AI",
+        "Supported providers: Google Gemini, xAI Grok, Anthropic Claude, OpenRouter, Ollama (local), Chrome Built-in AI",
         "Requests to an AI provider contain your API key, the text of the theory or media item and your chat messages, in voice chat also your voice. The terms of the provider apply",
         "Gemini: the app asks Google with every text and image request not to store it in the logs of your project. Google still keeps requests for a limited time to detect abuse. The analysis of an entry uses Google Search where your key allows it; Google stores those requests for 30 days, and this cannot be turned off. Google names no such switch for voice chat. With a key without billing, Google may use your input to improve its products",
+        "OpenRouter is an intermediary for many models. OpenRouter and the host of the chosen model receive your input. With every request, the app demands a host that, according to OpenRouter, does not collect inputs for training; it can still keep them for some time. If there is no such host, the request is declined. According to its own statement, OpenRouter does not store inputs unless you allow it in your account. It does, however, assign a small sample to topics anonymously, screens all requests for child sexual abuse material, may keep suspicious content, and stores data about the request such as its length and duration",
         "AI responses are automatically generated and do not constitute factual advice",
         "Every AI response includes a disclaimer"
       ]
@@ -65,6 +66,7 @@
         "Google Gemini API (ai.google.dev) — when configured",
         "xAI Grok API (api.x.ai) — when configured",
         "Anthropic Claude API (api.anthropic.com) — when configured",
+        "OpenRouter (openrouter.ai) and the host of the chosen model — when configured",
         "Ollama (local endpoint) — when configured",
         "Chrome Built-in AI (local in browser) — no external connection",
         "GitHub Pages (hosting of the web app) — GitHub receives your IP address and keeps web server logs"

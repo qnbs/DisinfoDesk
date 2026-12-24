@@ -140,6 +140,14 @@
       "step3": "3. Go to \"API Keys\" → \"Create Key\"",
       "step4": "4. Copy the key (starts with sk-ant-...) and paste above",
       "free": "Usage is billed by Anthropic. <a>Current prices</a>"
+    },
+    "openrouter": {
+      "title": "Guide: Create OpenRouter API Key",
+      "step1": "1. Open <a>https://openrouter.ai/settings/keys</a> and sign in",
+      "step2": "2. Click \"Create Key\" and give it a name, for example DisinfoDesk",
+      "step3": "3. Set a spending limit for this key there; it protects you from mistakes even with free models",
+      "step4": "4. Copy the key (starts with sk-or-...) and paste above",
+      "free": "Free models have limits per minute and day; OpenRouter bills the others. <a>Models and prices</a>"
     }
   },
   "neural": {

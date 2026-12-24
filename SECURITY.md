@@ -60,7 +60,7 @@ DisinfoDesk is a **client-only PWA** (no backend, no server). Reports are welcom
 
 - **Network-level attacks** against the user's own ISP, browser, or operating system — those are not in our control.
 - **Self-exploits** — actions a user takes against their own browser DevTools (Redux DevTools dispatching, IndexedDB editing) are not vulnerabilities.
-- **API-provider issues** — bugs in Google Gemini, xAI Grok, Anthropic Claude, or Ollama. Report those upstream.
+- **API-provider issues** — bugs in Google Gemini, xAI Grok, Anthropic Claude, OpenRouter, or Ollama. Report those upstream.
 - **Theoretical attacks without a concrete reproduction** — please demonstrate impact.
 - **Vulnerabilities in unsupported versions** (1.x).
 - **Denial of service via large user input** — the app is single-user and client-only; the user can refresh.

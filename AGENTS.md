@@ -70,7 +70,7 @@ E2E (after `corepack pnpm exec playwright install chromium`): `corepack pnpm run
 - **No API keys in env:** Keys go through `apps/web/services/secureApiKeyService.ts` (IndexedDB KeyVault). Do not add `.env` secrets for SPA runtime.
 - **Lint:** ESLint `--max-warnings 0` — do not introduce new warnings.
 - **i18n:** UI strings live in `apps/web/locales/{de,en}/*.json` — see `docs/I18N_MIGRATION.md`; run parity tests after string changes.
-- **AI providers:** five values — `gemini`, `xai`, `anthropic`, `ollama`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
+- **AI providers:** six values — `gemini`, `xai`, `anthropic`, `openrouter`, `ollama`, `chrome`; routing via `aiOrchestrationService` / `chatRoutingService`.
 - **Long-running dev server:** Use tmux (e.g. session `vite-dev-server`) — `corepack pnpm run dev` binds `0.0.0.0:3000`.
 - **Playwright browsers** are not installed by `corepack pnpm install`; run `corepack pnpm exec playwright install chromium` before E2E.
 

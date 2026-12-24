@@ -20,7 +20,7 @@
     "read": "Vollständige Hinweise lesen",
     "points": {
       "local": "Was du speicherst, bleibt in diesem Browser. Es gibt kein Konto und keinen eigenen Server.",
-      "aiDirect": "Nutzt du die KI, geht dein Text an den Anbieter, den du einrichtest, zum Beispiel Google, xAI oder Anthropic. Dort gelten dessen Regeln.",
+      "aiDirect": "Nutzt du die KI, geht dein Text an den Anbieter, den du einrichtest, zum Beispiel Google, xAI oder Anthropic. Bei OpenRouter erhält ihn auch der Betreiber des Modells. Dort gelten deren Regeln.",
       "keys": "Gespeicherte Daten und API-Schlüssel werden verschlüsselt. Das schützt nicht vor Personen oder Programmen mit Zugriff auf diesen Browser.",
       "aiGenerated": "Antworten der KI können falsch sein. Niemand prüft sie, bevor du sie siehst."
     },

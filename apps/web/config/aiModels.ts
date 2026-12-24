@@ -5,6 +5,7 @@ import type { AIProvider } from '../types';
  *   https://aistudio.google.com/docs/models, /docs/pricing, /docs/deprecations, /docs/thinking
  *   https://platform.claude.com/docs/en/about-claude/models/overview, .../model-deprecations
  *   https://docs.grok.com/docs/models
+ *   https://openrouter.ai/api/v1/models (on 2026-12-23; reasons for the default: ADR-0012, section 6)
  * Never add an id that is not on such a page. What a key may use is asked at runtime.
  */
 
@@ -51,6 +52,9 @@ export const PROVIDER_MODEL_OPTIONS: Record<AIProvider, [ModelOption, ...ModelOp
     // Still active: whoever chose one of them keeps it, with price and effort.
     { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', effort: true, prices: [{ input: 2, output: 10 }] },
     { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', effort: true, prices: [{ input: 4, output: 20 }] },
+  ],
+  openrouter: [
+    { id: 'z-ai/glm-5.3:free', label: 'GLM 5.3 (free)', desc: 'Z.ai', prices: [{ input: 0, output: 0 }] },
   ],
   ollama: [
     { id: 'llama3.2', label: 'LLaMA 3.2', desc: 'Meta' },

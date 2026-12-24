@@ -17,7 +17,17 @@ const PRICING_URLS = {
   gemini: 'https://ai.google.dev/gemini-api/docs/pricing',
   xai: 'https://docs.x.ai/docs/models',
   anthropic: 'https://platform.claude.com/docs/en/about-claude/pricing',
+  openrouter: 'https://openrouter.ai/models',
 } as const;
+
+/** The providers whose key is entered in the same form. */
+const KEY_FORMS = {
+  xai: { label: 'xAI Grok API Key', placeholder: 'xai-...', guideUrl: 'https://console.x.ai', tone: 'text-orange-400' },
+  anthropic: { label: 'Anthropic Claude API Key', placeholder: 'sk-ant-...', guideUrl: 'https://console.anthropic.com', tone: 'text-amber-400' },
+  openrouter: { label: 'OpenRouter API Key', placeholder: 'sk-or-...', guideUrl: 'https://openrouter.ai/settings/keys', tone: 'text-violet-300' },
+} as const;
+type FormProvider = keyof typeof KEY_FORMS;
+const FORM_PROVIDERS = Object.keys(KEY_FORMS) as FormProvider[];
 
 export const DataSovereignty: React.FC = () => {
   const {
@@ -39,26 +49,20 @@ export const DataSovereignty: React.FC = () => {
   const { t } = useTranslation();
   useKeyFieldFocus();
 
-  const [xaiKeyInput, setXaiKeyInput] = useState('');
-  const [xaiKeySaved, setXaiKeySaved] = useState(false);
-  const [anthropicKeyInput, setAnthropicKeyInput] = useState('');
-  const [anthropicKeySaved, setAnthropicKeySaved] = useState(false);
+  const [keyInputs, setKeyInputs] = useState<Partial<Record<FormProvider, string>>>({});
+  const [keysSaved, setKeysSaved] = useState<Partial<Record<FormProvider, boolean>>>({});
   const [providerKeyTesting, setProviderKeyTesting] = useState<string | null>(null);
   const [providerKeyStatus, setProviderKeyStatus] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    secureApiKeyService
-      .hasProviderKey('xai')
-      .then(setXaiKeySaved)
-      .catch(() => setXaiKeySaved(false));
-    secureApiKeyService
-      .hasProviderKey('anthropic')
-      .then(setAnthropicKeySaved)
-      .catch(() => setAnthropicKeySaved(false));
+    for (const provider of FORM_PROVIDERS) {
+      const settle = (saved: boolean) => setKeysSaved((prev) => ({ ...prev, [provider]: saved }));
+      secureApiKeyService.hasProviderKey(provider).then(settle, () => settle(false));
+    }
   }, []);
 
   const saveProviderKey = useCallback(
-    async (provider: 'xai' | 'anthropic', key: string) => {
+    async (provider: FormProvider, key: string) => {
       const { valid } = secureApiKeyService.validateKeyFormat(key, provider);
       if (!valid) {
         setProviderKeyStatus((prev) => ({
@@ -79,16 +83,11 @@ export const DataSovereignty: React.FC = () => {
           return;
         }
         await secureApiKeyService.setProviderKey(provider, key);
-        if (provider === 'xai') {
-          setXaiKeySaved(true);
-          setXaiKeyInput('');
-        } else {
-          setAnthropicKeySaved(true);
-          setAnthropicKeyInput('');
-        }
+        setKeysSaved((prev) => ({ ...prev, [provider]: true }));
+        setKeyInputs((prev) => ({ ...prev, [provider]: '' }));
         setProviderKeyStatus((prev) => ({
           ...prev,
-          [provider]: t('settings.apiKeys.encryptedSaved'),
+          [provider]: t(testResult.ok ? 'settings.apiKeys.encryptedSaved' : 'settings.apiKeys.connectionTestFailed'),
         }));
       } catch {
         setProviderKeyStatus((prev) => ({
@@ -103,10 +102,9 @@ export const DataSovereignty: React.FC = () => {
   );
 
   const clearProviderKey = useCallback(
-    async (provider: 'xai' | 'anthropic') => {
+    async (provider: FormProvider) => {
       await secureApiKeyService.clearProviderKey(provider);
-      if (provider === 'xai') setXaiKeySaved(false);
-      else setAnthropicKeySaved(false);
+      setKeysSaved((prev) => ({ ...prev, [provider]: false }));
       setProviderKeyStatus((prev) => ({
         ...prev,
         [provider]: t('settings.apiKeys.providerKeyRemoved'),
@@ -135,33 +133,22 @@ export const DataSovereignty: React.FC = () => {
     );
   };
 
-  const renderProviderKeyInput = ({
-    provider,
-    label,
-    placeholder,
-    value,
-    onChange,
-    saved,
-  }: {
-    provider: 'xai' | 'anthropic';
-    label: string;
-    placeholder: string;
-    value: string;
-    onChange: (v: string) => void;
-    saved: boolean;
-  }) => {
+  const renderProviderKeyInput = (provider: FormProvider) => {
+    const { label, placeholder, guideUrl, tone } = KEY_FORMS[provider];
+    const value = keyInputs[provider] ?? '';
+    const saved = keysSaved[provider] ?? false;
+    const status = providerKeyStatus[provider] ?? '';
     const guideNs = `settings.guides.${provider}` as const;
-    const guideUrl = provider === 'xai' ? 'https://console.x.ai' : 'https://console.anthropic.com';
     const guideSteps = (['step1', 'step2', 'step3', 'step4'] as const).map((key) =>
       t(`${guideNs}.${key}`),
     );
 
     return (
-      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
+      <div key={provider} className="bg-slate-950/60 border border-slate-800 rounded-xl p-4">
         <label htmlFor={`${provider}-api-key`} className="text-xs font-bold text-slate-300 uppercase tracking-widest mb-2 block flex items-center gap-2">
           <Shield
             size={14}
-            className={provider === 'xai' ? 'text-orange-400' : 'text-amber-400'}
+            className={tone}
           />{' '}
           {label}
         </label>
@@ -169,7 +156,7 @@ export const DataSovereignty: React.FC = () => {
           id={`${provider}-api-key`}
           type="password"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={({ target }) => setKeyInputs((prev) => ({ ...prev, [provider]: target.value }))}
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
@@ -215,13 +202,13 @@ export const DataSovereignty: React.FC = () => {
             }
           />
         </div>
-        {providerKeyStatus[provider] && (
-          <p
-            className={`text-[11px] mt-2 ${providerKeyStatus[provider].startsWith('✓') ? 'text-green-400' : 'text-slate-400'}`}
-          >
-            {providerKeyStatus[provider]}
-          </p>
-        )}
+        {/* Always present: a live region added together with its text is often not announced. */}
+        <p
+          role="status"
+          className={`text-[11px] ${status && 'mt-2'} ${status.startsWith('✓') ? 'text-green-400' : 'text-slate-400'}`}
+        >
+          {status}
+        </p>
         <details className="mt-3 group">
           <summary className="flex items-center gap-2 cursor-pointer text-[11px] text-accent-cyan hover:text-white transition-colors select-none">
             <Info size={12} />
@@ -372,23 +359,7 @@ export const DataSovereignty: React.FC = () => {
           </details>
         </div>
 
-        {renderProviderKeyInput({
-          provider: 'xai',
-          label: 'xAI Grok API Key',
-          placeholder: 'xai-...',
-          value: xaiKeyInput,
-          onChange: setXaiKeyInput,
-          saved: xaiKeySaved,
-        })}
-
-        {renderProviderKeyInput({
-          provider: 'anthropic',
-          label: 'Anthropic Claude API Key',
-          placeholder: 'sk-ant-...',
-          value: anthropicKeyInput,
-          onChange: setAnthropicKeyInput,
-          saved: anthropicKeySaved,
-        })}
+        {FORM_PROVIDERS.map(renderProviderKeyInput)}
 
         <PersistentStorage />
 

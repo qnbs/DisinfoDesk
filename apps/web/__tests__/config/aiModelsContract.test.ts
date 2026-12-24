@@ -10,7 +10,7 @@ import { DEFAULT_SETTINGS } from '../../config/system';
 import type { AIProvider } from '../../types';
 
 const providers = Object.keys(PROVIDER_MODEL_OPTIONS) as AIProvider[];
-const cloud: AIProvider[] = ['gemini', 'xai', 'anthropic'];
+const cloud: AIProvider[] = ['gemini', 'xai', 'anthropic', 'openrouter'];
 const offered = (provider: AIProvider) => PROVIDER_MODEL_OPTIONS[provider].map(({ id }) => id);
 const retired = Object.keys(RETIRED_MODEL_IDS);
 

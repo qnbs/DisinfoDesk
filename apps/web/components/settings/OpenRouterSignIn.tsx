@@ -1,15 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { finishOpenRouterSignIn, startOpenRouterSignIn } from '../../services/aiProviderService';
-import { canSignIn, takeSignInReturn } from '../../services/openRouter/signIn';
+import { canSignIn, hasSignInReturn, takeSignInReturn, type SignInReturn } from '../../services/openRouter/signIn';
 import { Button } from '../ui/Common';
 
 type State = 'idle' | 'working' | 'done' | 'foreign' | 'failed';
 
+async function resultOf(answer: SignInReturn): Promise<State> {
+  if (answer === 'foreign') return 'foreign';
+  try {
+    await finishOpenRouterSignIn(answer);
+    return 'done';
+  } catch {
+    return 'failed';
+  }
+}
+
 /** A key from OpenRouter without copying it. Only in the browser; the desktop app takes a key by hand. */
 export const OpenRouterSignIn: React.FC<{ onSignedIn: () => void }> = ({ onSignedIn }) => {
   const { t } = useTranslation();
-  const [state, setState] = useState<State>('idle');
+  const [state, setState] = useState<State>(() => (hasSignInReturn() ? 'working' : 'idle'));
   const status = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -18,15 +28,10 @@ export const OpenRouterSignIn: React.FC<{ onSignedIn: () => void }> = ({ onSigne
     // The way back ends here and not at the top of the page.
     status.current?.scrollIntoView({ block: 'center' });
     status.current?.focus({ preventScroll: true });
-    if (answer === 'foreign') {
-      setState('foreign');
-      return;
-    }
-    setState('working');
-    finishOpenRouterSignIn(answer).then(() => {
-      setState('done');
-      onSignedIn();
-    }, () => setState('failed'));
+    void resultOf(answer).then((result) => {
+      setState(result);
+      if (result === 'done') onSignedIn();
+    });
   }, [onSignedIn]);
 
   const start = () => {

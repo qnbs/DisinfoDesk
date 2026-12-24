@@ -1,9 +1,10 @@
 import React from 'react';
+import { ExternalLink, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
 import type { MediaItem } from '../../types';
 import { mediaTitle } from '../../utils/mediaItems';
-import { Badge } from '../ui/Common';
+import { Badge, Card } from '../ui/Common';
 
 type Complexity = NonNullable<MediaItem['complexity']>;
 
@@ -61,5 +62,30 @@ export const ComplexityOfMedia: React.FC<{ complexity: MediaItem['complexity'] }
         {complexity} {t('mediaPage.detail.levelSuffix')}
       </div>
     </div>
+  );
+};
+
+export const ArchiveTags: React.FC<{ tags: readonly string[]; onOpen: (tag: string) => void }> = ({ tags, onOpen }) => {
+  const { t } = useTranslation();
+  if (tags.length === 0) return null;
+  return (
+    <Card className="p-6">
+      <h3 className="text-xs font-bold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+        <ExternalLink size={14} aria-hidden="true" /> {t('mediaPage.labels.related')}
+      </h3>
+      <div className="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => onOpen(tag)}
+            className="px-3 py-2 rounded bg-slate-900 hover:bg-accent-cyan/10 border border-slate-800 hover:border-accent-cyan text-xs text-slate-400 hover:text-accent-cyan transition-all flex items-center gap-2 group"
+          >
+            <Search size={12} className="group-hover:scale-110 transition-transform" aria-hidden="true" />
+            {tag}
+          </button>
+        ))}
+      </div>
+    </Card>
   );
 };

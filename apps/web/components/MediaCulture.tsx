@@ -22,7 +22,7 @@ import { FormatsSection } from './formats/FormatsSection';
 import { ContextNotice } from './media/MediaContext';
 import { CardFacts } from './media/MediaFacts';
 import { MediaTypeIcon } from './media/MediaTypeIcon';
-import { mediaTitle } from '../utils/mediaItems';
+import { mediaTitle, topComplexity } from '../utils/mediaItems';
 import { CollectionFooter } from './ui/CollectionFooter';
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
@@ -77,12 +77,7 @@ function matchesMediaCriteria(item: MediaItem, criteria: MediaFilterCriteria): b
 }
 
 function computeMediaStats(items: readonly MediaItem[]) {
-    if (items.length === 0) return null;
-    const total = items.length;
-    const complexityCounts: Record<string, number> = {};
-    items.forEach(({ complexity }) => { if (complexity) complexityCounts[complexity] = (complexityCounts[complexity] || 0) + 1; });
-    const topComplexity = Object.entries(complexityCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '-';
-    return { total, topComplexity };
+    return items.length === 0 ? null : { total: items.length, topComplexity: topComplexity(items) };
 }
 
 function parseDroppedMediaItems(text: string): MediaItem[] {

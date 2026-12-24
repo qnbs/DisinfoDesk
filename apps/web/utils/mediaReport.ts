@@ -1,7 +1,7 @@
 import type { Language, MediaAnalysisResponse, MediaItem } from '../types';
 import type { FactCheckReport } from './factCheckReport';
 import { pickLocalized } from './localizedContent';
-import { mediaSources, mediaTitle } from './mediaItems';
+import { mediaReferences, mediaTitle } from './mediaItems';
 
 const isText = (entry: string | undefined): entry is string => Boolean(entry);
 
@@ -12,14 +12,6 @@ export function buildMediaReport(
   language: Language,
   t: (key: string) => string,
 ): FactCheckReport {
-  const sources = mediaSources(item, t('mediaPage.detail.sourceLabel'))
-    .map((source) => ({ ...source, sourceType: 'WEB', provenance: 'CURATED' as const }));
-  const tags = item.relatedTheoryTags.map((tag) => ({
-    title: `${t('mediaPage.detail.archiveTag')}: ${tag}`,
-    sourceType: 'INTERNAL',
-    provenance: 'CURATED' as const,
-  }));
-
   return {
     generatedAt: new Date().toISOString(),
     reportType: 'MEDIA',
@@ -33,7 +25,7 @@ export function buildMediaReport(
       pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn),
       pickLocalized(language, item.whyItSpreadsDe, item.whyItSpreadsEn),
     ].filter(isText),
-    references: [...sources, ...tags],
+    references: mediaReferences(item, t),
     disclaimer: pickLocalized(language, item.disclaimerDe, item.disclaimerEn),
     metadata: { mediaType: item.type, year: item.year, creator: item.creator, verdict: item.factCheckVerdict },
   };

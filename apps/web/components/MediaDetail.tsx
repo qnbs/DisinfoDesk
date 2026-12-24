@@ -6,11 +6,11 @@ import { useMediaAnalysis } from './useMediaAnalysis';
 import { MEDIA_ITEMS } from '../constants';
 import { LinkedAuthors } from './LinkedAuthors';
 import { ContextNotice, MediaEntries, MediaSources } from './media/MediaContext';
-import { ComplexityOfMedia, TitleOfMedia, TypeBadges } from './media/MediaFacts';
+import { ArchiveTags, ComplexityOfMedia, TitleOfMedia, TypeBadges } from './media/MediaFacts';
 import { MediaTypeIcon } from './media/MediaTypeIcon';
-import { mediaSources } from '../utils/mediaItems';
+import { mediaReferences } from '../utils/mediaItems';
 import {
-  ArrowLeft, Book, Clapperboard, Eye, Calendar, User, Zap, Brain, ExternalLink, Search, Download
+  ArrowLeft, Book, Clapperboard, Eye, Calendar, User, Zap, Brain, Search, Download
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -285,24 +285,7 @@ const MediaDetailConnections: React.FC = () => {
 
             <MediaEntries item={item} />
 
-            {/* Tags / Links */}
-            {item.relatedTheoryTags.length > 0 && <Card className="p-6">
-                <h3 className="text-xs font-bold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
-                    <ExternalLink size={14} /> {t('mediaPage.labels.related')}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                    {item.relatedTheoryTags.map(tag => (
-                        <button
-                            key={tag}
-                            onClick={() => onNavigateToArchive(tag)}
-                            className="px-3 py-2 rounded bg-slate-900 hover:bg-accent-cyan/10 border border-slate-800 hover:border-accent-cyan text-xs text-slate-400 hover:text-accent-cyan transition-all flex items-center gap-2 group"
-                        >
-                            <Search size={12} className="group-hover:scale-110 transition-transform" />
-                            {tag}
-                        </button>
-                    ))}
-                </div>
-            </Card>}
+            <ArchiveTags tags={item.relatedTheoryTags} onOpen={onNavigateToArchive} />
 
             <LinkedAuthors ids={item.linkedAuthorIds} onOpen={onNavigateToAuthor} />
 
@@ -342,18 +325,7 @@ export const MediaDetail: React.FC = () => {
                 isOpen={references.isReferencesOpen}
                 onClose={() => references.setIsReferencesOpen(false)}
                 title={references.item?.title || references.t('detail.mediaReferences')}
-                references={[
-                    ...(references.item ? mediaSources(references.item, references.t('mediaPage.detail.sourceLabel')) : []).map((source) => ({
-                        ...source,
-                        sourceType: 'WEB',
-                        provenance: 'CURATED' as const,
-                    })),
-                    ...(references.item?.relatedTheoryTags || []).map((tag) => ({
-                        title: `${references.t('mediaPage.detail.archiveTag')}: ${tag}`,
-                        sourceType: 'INTERNAL',
-                provenance: 'CURATED' as const,
-                    })),
-                ]}
+                references={references.item ? mediaReferences(references.item, references.t) : []}
             />
         </PageFrame>
     </MediaDetailContext.Provider>

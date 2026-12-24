@@ -13,7 +13,7 @@ import en from '@/locales/en/mediaPage.json';
 import { buildCorpusDocuments, createLocalRetrievalIndex } from '@/services/hybrid/localRetrieval';
 import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
 import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
-import { mediaSources, mediaTitle } from '@/utils/mediaItems';
+import { mediaSources, mediaTitle, topComplexity } from '@/utils/mediaItems';
 import { buildMediaReport } from '@/utils/mediaReport';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
@@ -108,6 +108,11 @@ describe('links between works, entries and profiles', () => {
     cleanup();
     expect(show(<RelatedMedia theoryId="t2" />).container).toBeEmptyDOMElement();
   });
+});
+
+it('counts only rated works for the most frequent complexity', () => {
+  expect(topComplexity(HOAX_MEDIA)).toBe('-');
+  expect(topComplexity([item('m1'), ...HOAX_MEDIA])).toBe('MINDBENDING');
 });
 
 describe('titles', () => {

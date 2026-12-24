@@ -247,6 +247,8 @@
     "none": "No model matches these filters.",
     "more": "Show more",
     "loading": "Loading the list of models …",
+    "blocked": "The list of models cannot be loaded, because the mode \"{{mode}}\" does not allow requests to OpenRouter.",
+    "toMode": "Go to the mode",
     "failed": "The list of models could not be loaded. Check your connection and the execution mode.",
     "asOf": "As of {{date}}",
     "reload": "Reload the list",

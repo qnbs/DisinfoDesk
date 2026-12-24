@@ -249,7 +249,7 @@
       "NOT_JSON": "The file is damaged or no export. Nothing was changed.",
       "NOT_AN_EXPORT": "This is not a full export of DisinfoDesk. Nothing was changed.",
       "NEWER_VERSION": "The export comes from a newer version. Please update the app first.",
-      "FAILED": "That did not work. Nothing was added. Please try again."
+      "FAILED": "That did not work. Please try again. What is already here is not added twice."
     }
   }
 }

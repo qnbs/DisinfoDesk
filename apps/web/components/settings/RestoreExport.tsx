@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -87,10 +87,13 @@ export const RestoreExport: React.FC = () => {
     event.target.value = ''; // The same file can be chosen again.
     if (file) void read(file);
   };
-  const leavePreview = (action: () => void) => {
-    action();
-    statusRef.current?.focus(); // The buttons of the preview are gone.
-  };
+
+  // Every step replaces the button that led to it, so the focus follows to the text that says what happened.
+  const lastStep = useRef(step.name);
+  useEffect(() => {
+    if (lastStep.current !== step.name) statusRef.current?.focus();
+    lastStep.current = step.name;
+  }, [step.name]);
 
   return (
     <section aria-labelledby="restore-export" className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/50 p-4">
@@ -100,8 +103,8 @@ export const RestoreExport: React.FC = () => {
       <input ref={inputRef} type="file" accept=".json,application/json" onChange={choose} aria-label={t('settings.restore.choose')} className="hidden" />
       {step.name === 'preview' && sumAdded(step.rows) > 0 ? (
         <div className="flex flex-wrap gap-3">
-          <Button onClick={() => leavePreview(() => void restore(step.content, sumAdded(step.rows)))}>{t('settings.restore.confirm')}</Button>
-          <Button variant="secondary" onClick={() => leavePreview(reset)}>{t('settings.restore.cancel')}</Button>
+          <Button onClick={() => void restore(step.content, sumAdded(step.rows))}>{t('settings.restore.confirm')}</Button>
+          <Button variant="secondary" onClick={reset}>{t('settings.restore.cancel')}</Button>
         </div>
       ) : (
         <Button variant="secondary" icon={<Upload size={16} />} disabled={step.name === 'reading'} onClick={() => inputRef.current?.click()}>{t('settings.restore.choose')}</Button>

@@ -64,6 +64,11 @@ describe('reading an export (#209)', () => {
     expect(JSON.stringify(content)).not.toContain('secret');
   });
 
+  it('leaves out a day that does not exist', () => {
+    for (const timestamp of [9e15, -1, 'yesterday']) expect(parseExport(JSON.stringify({ meta: { ...meta, timestamp } })).savedAt).toBeNull();
+    expect(parseExport(`{"meta":{"app":"DisinfoDesk_Vault","version":4,"timestamp":1e999}}`).savedAt).toBeNull();
+  });
+
   it('survives a damaged saved state', () => {
     expect(parseExport(JSON.stringify({ meta, settings: [{ key: 'persist:theory_data', value: '{' }] }))).toMatchObject({ ownDe: [], favorites: [] });
     expect(parseExport(JSON.stringify({ meta, settings: [theoryData([], 'no list')] })).favorites).toEqual([]);

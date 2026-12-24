@@ -42,6 +42,7 @@ it('shows first what is new, and changes nothing before the confirmation', async
   choose(JSON.stringify(exported));
   expect(await screen.findByText('Chats: 1 new, 1 already here')).toBeInTheDocument();
   expect(screen.getByText('Own entries: 1 new, 0 already here')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toHaveFocus();
   expect(screen.getByText(/December 1, 2026/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: texts.cancel }));
   expect(db.addMissing).not.toHaveBeenCalled();

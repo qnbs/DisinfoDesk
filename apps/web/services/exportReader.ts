@@ -34,7 +34,10 @@ export interface ExportContent {
 /** The version of the database that wrote the file, see DB_VERSION. */
 const NEWEST_VERSION = 4;
 
-const RECORD = { id: z.string().min(1), title: z.string(), timestamp: z.number().positive().max(8.64e15) };
+/** Later or earlier points in time are no valid Date and would make the formatting of the day throw. */
+const TIMESTAMP = z.number().positive().max(8.64e15);
+
+const RECORD = { id: z.string().min(1), title: z.string(), timestamp: TIMESTAMP };
 const LANGUAGE = z.enum(['de', 'en']);
 
 const analysis = z.looseObject({
@@ -67,7 +70,7 @@ const chat = z.looseObject({ ...RECORD, messages: z.array(z.looseObject({ role: 
 const satire = z.looseObject({ ...RECORD, content: z.string() });
 
 const envelope = z.object({
-  meta: z.object({ app: z.literal('DisinfoDesk_Vault'), version: z.number(), timestamp: z.number().optional() }),
+  meta: z.object({ app: z.literal('DisinfoDesk_Vault'), version: z.number(), timestamp: TIMESTAMP.optional().catch(undefined) }),
   analyses: z.array(z.unknown()).default([]),
   media_analyses: z.array(z.unknown()).default([]),
   chats: z.array(z.unknown()).default([]),

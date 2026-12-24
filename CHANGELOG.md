@@ -767,3 +767,4 @@ commits is open ([#293]).
 [#586]: https://github.com/qnbs/DisinfoDesk/pull/586
 [#587]: https://github.com/qnbs/DisinfoDesk/pull/587
 [#588]: https://github.com/qnbs/DisinfoDesk/pull/588
+[#590]: https://github.com/qnbs/DisinfoDesk/pull/590

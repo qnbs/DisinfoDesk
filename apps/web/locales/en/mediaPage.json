@@ -39,7 +39,10 @@
     "comic": "Comics",
     "video": "Videos",
     "article": "Articles",
-    "image": "Images"
+    "image": "Images",
+    "audio": "Radio & audio",
+    "documentary": "Documentaries",
+    "hoax": "Hoaxes"
   },
   "labels": {
     "complexity": "Complexity",
@@ -113,5 +116,34 @@
     "checked": "Checked on {{date}}",
     "ownStatement": "own statement",
     "notFound": "This format does not exist here."
+  },
+  "type": {
+    "MOVIE": "Film",
+    "BOOK": "Book",
+    "SERIES": "Series",
+    "GAME": "Game",
+    "COMIC": "Comic",
+    "IMAGE": "Picture",
+    "VIDEO": "Video",
+    "ARTICLE": "Article",
+    "AUDIO": "Radio & audio",
+    "DOCUMENTARY": "Documentary",
+    "HOAX": "Hoax"
+  },
+  "hoaxForm": {
+    "NEWSPAPER": "Newspaper series",
+    "BOOK": "Book",
+    "TV": "Television programme",
+    "FILM": "Film",
+    "FOOTAGE": "Staged footage"
+  },
+  "context": {
+    "short": "Spreads false claims. Only with context.",
+    "long": "This work presents false claims as facts. We describe and refute it here but do not link to places where it can be watched or bought.",
+    "originalTitle": "Original title",
+    "entries": "In the archive",
+    "related": "Films, books and broadcasts",
+    "relatedNote": "Works on the subject, not evidence.",
+    "whatIsTrue": "What is true"
   }
 }

@@ -32,7 +32,7 @@ Trace a claim through history, culture and evidence. Explore how it spreads, the
 
 # DisinfoDesk
 
-> **Stable release: v2.3.0**, published 2026-12-23. Download the [desktop release and its integrity files](https://github.com/qnbs/DisinfoDesk/releases/latest) or read the [release notes](docs/releases/2.3.0.md). The GitHub Pages app and the GHCR latest image follow qualified builds of main; they can advance independently of the tagged desktop release. The app's Help page shows the version, commit and build date of the running web build.
+> **Stable release: v2.3.1**, published 2026-12-23. Download the [desktop release and its integrity files](https://github.com/qnbs/DisinfoDesk/releases/latest) or read the [release notes](docs/releases/2.3.1.md). The GitHub Pages app and the GHCR latest image follow qualified builds of main; they can advance independently of the tagged desktop release. The app's Help page shows the version, commit and build date of the running web build.
 
 ![Current Situation Report build with the catalog globe, editorial tier gauge, category bars and desktop navigation](docs/assets/readme/situation-report.webp)
 
@@ -194,7 +194,7 @@ saving a key contact the provider's model list, without inference. Follow provid
 | --- | --- |
 | Analyses, chats, custom records and settings | IndexedDB in the active browser profile or desktop WebView. Vault records use compression and AES-GCM. |
 | API keys | A separate encrypted IndexedDB KeyVault. It uses a non-extractable wrapping key where the browser supports storing one. |
-| Settings export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. This database dump is not a restorable backup: Settings has no import or restore flow, and the dump cannot restore API keys or image blobs. |
+| Settings export | Readable JSON under **Settings → Data Sovereignty**. It excludes the separate API KeyVault and image-blob store. Saved theory records can contain image data or URLs in their fields. Review the file before sharing it. The same page reads the file back in: it shows what would be new, then adds only missing analyses, chats, satire, own entries and favorites. Existing records, settings, API keys and image blobs are never changed or restored. |
 | Archive user-theory export | The Archive separately imports and exports user-created theories as validated JSON. This does not restore the rest of the profile, saved analyses, API keys or image blobs. |
 | Deletion | **Delete everything** clears app data, settings, keys and caches. Review the shared-cache limits before using it. |
 
@@ -213,41 +213,41 @@ can read newer persisted data.
 | Way | Status | Notes |
 | --- | --- | --- |
 | **Web / PWA** | [Open the continuously deployed app](https://qnbs.github.io/DisinfoDesk/) | This is the production build of main, deployed only after its CI, E2E and Tauri smoke gates pass. It is not tied to the stable desktop tag. Install from the browser menu where supported. The first visit needs a connection; after the app shell and catalog are cached, supported local features work offline. Cloud providers and external sources need a connection. |
-| **Desktop (Tauri 2)** | [Stable v2.3.0 release](https://github.com/qnbs/DisinfoDesk/releases/latest) | Download the exact asset for your platform from the table below. Installers are unsigned, macOS packages are not notarized, and there is no automatic updater. |
+| **Desktop (Tauri 2)** | [Stable v2.3.1 release](https://github.com/qnbs/DisinfoDesk/releases/latest) | Download the exact asset for your platform from the table below. Installers are unsigned, macOS packages are not notarized, and there is no automatic updater. |
 | **GHCR container** | [ghcr.io/qnbs/disinfodesk:latest](https://github.com/qnbs/DisinfoDesk/pkgs/container/disinfodesk) | A multi-architecture image for linux/amd64 and linux/arm64, published from qualified main builds. The moving latest tag is not a versioned stable release. |
 | **Build a local container** | `pnpm run build:root && docker compose up --build` | Builds the root-path web bundle and local image; nginx listens on port 8080 and adds HTTP security headers unavailable from GitHub Pages. This command does not pull the GHCR image. |
 
 ### Stable desktop and web assets
 
-The published [v2.3.0 release](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.3.0) contains:
+The published [v2.3.1 release](https://github.com/qnbs/DisinfoDesk/releases/tag/v2.3.1) contains:
 
 | Platform or purpose | Exact asset |
 | --- | --- |
-| Linux x64, Debian / Ubuntu | [DisinfoDesk_2.3.0_amd64.deb](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/DisinfoDesk_2.3.0_amd64.deb) |
-| Linux x64, AppImage | [DisinfoDesk_2.3.0_amd64.AppImage](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/DisinfoDesk_2.3.0_amd64.AppImage) |
-| Windows x64, NSIS installer | [DisinfoDesk_2.3.0_x64-setup.exe](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/DisinfoDesk_2.3.0_x64-setup.exe) |
-| macOS Apple silicon | [DisinfoDesk_2.3.0_aarch64.dmg](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/DisinfoDesk_2.3.0_aarch64.dmg) |
-| macOS Intel | [DisinfoDesk_2.3.0_x64.dmg](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/DisinfoDesk_2.3.0_x64.dmg) |
-| Self-hosted root-path web bundle | [DisinfoDesk_2.3.0_web-root.tar.gz](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/DisinfoDesk_2.3.0_web-root.tar.gz) |
-| Integrity and dependency files | [SHA256SUMS](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/SHA256SUMS), [JavaScript SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/sbom-javascript.spdx.json), [Rust SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.0/sbom-rust.spdx.json) |
+| Linux x64, Debian / Ubuntu | [DisinfoDesk_2.3.1_amd64.deb](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/DisinfoDesk_2.3.1_amd64.deb) |
+| Linux x64, AppImage | [DisinfoDesk_2.3.1_amd64.AppImage](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/DisinfoDesk_2.3.1_amd64.AppImage) |
+| Windows x64, NSIS installer | [DisinfoDesk_2.3.1_x64-setup.exe](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/DisinfoDesk_2.3.1_x64-setup.exe) |
+| macOS Apple silicon | [DisinfoDesk_2.3.1_aarch64.dmg](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/DisinfoDesk_2.3.1_aarch64.dmg) |
+| macOS Intel | [DisinfoDesk_2.3.1_x64.dmg](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/DisinfoDesk_2.3.1_x64.dmg) |
+| Self-hosted root-path web bundle | [DisinfoDesk_2.3.1_web-root.tar.gz](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/DisinfoDesk_2.3.1_web-root.tar.gz) |
+| Integrity and dependency files | [SHA256SUMS](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/SHA256SUMS), [JavaScript SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/sbom-javascript.spdx.json), [Rust SPDX SBOM](https://github.com/qnbs/DisinfoDesk/releases/download/v2.3.1/sbom-rust.spdx.json) |
 
-Install the Debian package with `sudo apt install ./DisinfoDesk_2.3.0_amd64.deb`. The AppImage requires the FUSE 2
+Install the Debian package with `sudo apt install ./DisinfoDesk_2.3.1_amd64.deb`. The AppImage requires the FUSE 2
 compatibility library at runtime (`libfuse2` on older Debian/Ubuntu releases, `libfuse2t64` on Ubuntu 24.04); install
 the matching package if needed, then make the file executable and launch it. If FUSE 2 is unavailable, use the DEB
 package. Run the Windows NSIS installer; on macOS, open the matching DMG and install the app from it. The
 qualification matrix records which install and start paths were smoke-tested for each platform.
 
 The nine-asset release includes SHA-256 checksums, SPDX 2.3 SBOMs for JavaScript and Rust dependencies, and a
-GitHub-verified SLSA v1 artifact attestation covering the published asset digests. The v2.3.0 source tag is signed,
+GitHub-verified SLSA v1 artifact attestation covering the published asset digests. The v2.3.1 source tag is signed,
 but desktop installers remain unsigned and macOS packages are not notarized. Checking the checksums verifies file integrity;
 the attestation check verifies its GitHub workflow provenance. These controls do not sign installers for an
 operating system. On a system with GitHub CLI and GNU Coreutils:
 
 ```bash
-gh release download v2.3.0 --repo qnbs/DisinfoDesk --dir ./release-v2.3.0
-cd ./release-v2.3.0
+gh release download v2.3.1 --repo qnbs/DisinfoDesk --dir ./release-v2.3.1
+cd ./release-v2.3.1
 sha256sum --check --strict SHA256SUMS
-gh attestation verify DisinfoDesk_2.3.0_x64-setup.exe --repo qnbs/DisinfoDesk
+gh attestation verify DisinfoDesk_2.3.1_x64-setup.exe --repo qnbs/DisinfoDesk
 ```
 
 The sample verifies the full asset set and the Windows installer attestation. Substitute the exact filename for your
@@ -255,8 +255,8 @@ platform in the attestation command. The GitHub release page is the authority fo
 
 ### Upgrade and rollback limits
 
-The browser rehearsal for v2.3.0 upgrades invented profiles from v2.2.0, v2.1.0 and v2.1.0-rc.2: settings, a favorite,
-a chat, an analysis and a stored key are kept. The Linux package is installed over all three versions in the manual run
+The browser rehearsal for v2.3.1 upgrades invented profiles from v2.3.0, v2.2.0, v2.1.0 and v2.1.0-rc.2: settings, a favorite,
+a chat, an analysis and a stored key are kept. The Linux package is installed over all four versions in the manual run
 of [`tauri.yml`](.github/workflows/tauri.yml). In-place upgrades are not tested on Windows or macOS, where the packages
 are only installed or mounted and started. The stored formats are those of v2.2.0 (settings 8, chat 4). Upgrades from
 v2.0.x are not qualified: the v2.0.2 desktop packages do not start, and earlier 2.0.x builds did not persist records.
@@ -393,9 +393,9 @@ report, and no Codecov bundle report is configured.
 
 The manual desktop workflow builds and smoke-tests all four platform variants without publishing. A version tag runs
 the release builds and prepares a draft for integrity review before publication. Stable desktop packages are
-unsigned and have no automatic updater. The published v2.3.0 release contains SHA-256 checksums, SPDX SBOMs and
+unsigned and have no automatic updater. The published v2.3.1 release contains SHA-256 checksums, SPDX SBOMs and
 GitHub-verified artifact attestations. See the [release index](https://github.com/qnbs/DisinfoDesk/releases),
-[v2.3.0 release notes](docs/releases/2.3.0.md), [changelog](CHANGELOG.md),
+[v2.3.1 release notes](docs/releases/2.3.1.md), [changelog](CHANGELOG.md),
 [release checklist](docs/release_checklist.md) and [Pages/GHCR workflow](.github/workflows/ci-cd.yml).
 
 ## Documentation
@@ -407,7 +407,7 @@ GitHub-verified artifact attestations. See the [release index](https://github.co
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Toolchain, gates, workflows |
 | [`SECURITY.md`](SECURITY.md) | Threat model, limits, how to report a vulnerability |
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Evidence, uncertainty, source provenance and corrections |
-| [`docs/releases/2.3.0.md`](docs/releases/2.3.0.md) | Published stable v2.3.0 release notes and qualified limitations |
+| [`docs/releases/2.3.1.md`](docs/releases/2.3.1.md) | Published stable v2.3.1 release notes and qualified limitations |
 | [`docs/SYSTEM_AUDIT_2026-12-01.md`](docs/SYSTEM_AUDIT_2026-12-01.md) | Dated technical audit and work packages |
 | [`docs/CREATIVE_AUDIT_2026-12-02.md`](docs/CREATIVE_AUDIT_2026-12-02.md) | What the console looked like, what was flattened, what returns |
 | [`docs/I18N_MIGRATION.md`](docs/I18N_MIGRATION.md) | How the translations are organised |

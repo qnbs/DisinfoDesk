@@ -12,7 +12,7 @@ export const TheorySchema = z.object({
   shortDescription: z.string().min(1),
   category: z.string().min(1),
   dangerLevel: z.string().min(1),
-  popularity: z.number().int().min(0).max(100),
+  popularity: z.number().int().min(0).max(100).optional(),
   originYear: z.string().optional(),
   tags: z.array(z.string()),
   imageUrl: z.string().optional(),

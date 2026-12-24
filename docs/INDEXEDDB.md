@@ -860,7 +860,8 @@ await indexedDB.deleteDatabase('DisinfoDesk_CryptoKeys');
 
 // Re-encrypt all data (requires export/import)
 const backup = await dbService.exportFullDatabase();
-// → Save backup, clear database, re-import
+// → Save the file, clear the database, then read it back in: parseExport() and restoreExport()
+// (services/exportReader.ts, services/exportRestore.ts). Settings, keys and image blobs are not restored.
 ```
 
 ---

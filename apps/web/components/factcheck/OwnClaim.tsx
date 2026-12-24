@@ -138,7 +138,12 @@ const CompareStep: React.FC<{ text: string; entries: SimilarEntry[]; onBack: () 
       <Quote text={text} />
       {entries.length > 0
         ? <ul className="space-y-2">{entries.map(entry => <EntryRow key={entry.id} entry={entry} />)}</ul>
-        : <p className="text-sm text-slate-200">{t('factCheck.own.noneFound')}</p>}
+        : (
+          <div className="space-y-3">
+            <p className="text-sm text-slate-200">{t('factCheck.own.noneFound')}</p>
+            <Link to="/archive" className="inline-flex min-h-11 items-center text-sm font-bold text-accent-cyan hover:underline">{t('factCheck.own.searchArchive')}</Link>
+          </div>
+        )}
       <div className="flex flex-wrap justify-between gap-3 pt-3">
         <Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={16} aria-hidden="true" />}>{t('factCheck.own.back')}</Button>
         <Button onClick={onNext} icon={<ArrowRight size={16} aria-hidden="true" />}>{t('factCheck.own.toSheet')}</Button>

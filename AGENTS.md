@@ -50,7 +50,7 @@ corepack pnpm run build
 
 - Before each substantive work package, discover and activate only relevant existing skills; apply them to implementation and verification while grounding decisions in source and repository policy.
 - Search, install, or author a skill only for a genuine recurring capability gap. Inspect provenance, complete instructions, bundled code and dependencies, external access, and tool permissions first; preserve existing skills and avoid duplicates.
-- Reuse shared personal skills for general procedures and keep DisinfoDesk-specific skills in `.agents/skills/`. Skills never override binding repository requirements.
+- Reuse shared personal skills for general procedures and keep DisinfoDesk-specific skills in `.agents/skills/`. For Claude Code, link each one: `ln -s ../../.agents/skills/<name> .claude/skills/<name>` (checked by `check-docs.mjs`). Use `verify` to try a visible change in a real browser. Skills never override binding repository requirements.
 
 E2E (after `corepack pnpm exec playwright install chromium`): `corepack pnpm run test:e2e`.
 

@@ -330,7 +330,7 @@ export class DatabaseServiceCore {
   }
 
   /** Encrypts a record and adds the plain key and index fields IndexedDB needs. */
-  private async seal(storeName: StoreName, data: unknown): Promise<Record<string, unknown>> {
+  protected async seal(storeName: StoreName, data: unknown): Promise<Record<string, unknown>> {
     const record = data as Record<string, unknown>;
     const withTTL = {
       ...record,

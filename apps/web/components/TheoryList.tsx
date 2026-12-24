@@ -4,7 +4,7 @@ import React, {
 import { Theory, SortOption } from '../types';
 import { getCategoriesForLanguage, getDangerLevelsForLanguage } from '../utils/theoryCatalog';
 import {
-  Search, Scroll, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, Database, Activity, ChevronRight, Globe, Download, Upload
+  Search, Scroll, Heart, ArrowUpDown, ShieldAlert, LayoutGrid, List, Table as TableIcon, SlidersHorizontal, ChevronUp, Hash, RefreshCw, Database, BookOpenCheck, ChevronRight, Globe, Download, Upload
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ import {
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { TheoryImportSchema } from '../types/schemas';
 import { DATA_VERSION } from '../data';
-import { archiveStats, dangerBadgeClass, isSevere } from './archive/archiveStats';
+import { archiveStats, dangerBadgeClass, isSevere, sourceStateOf } from './archive/archiveStats';
 import { useOnline } from './layout/hooks';
 import { useArchiveCollectionViewState } from '@/hooks/useCollectionViewState';
 import { useArchiveRouteCommands } from '@/hooks/useRouteCommands';
@@ -197,9 +197,9 @@ const DataTelemetryRibbon: React.FC = React.memo(() => {
                 </div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
-                <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.avgVirality')}</div>
+                <div className="text-[10px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.telemetry.sourced')}</div>
                 <div className="text-xl font-display font-bold text-white flex items-center gap-2">
-                    <Activity size={14} className="text-accent-purple" /> {stats.avgViral}%
+                    <BookOpenCheck size={14} className="text-accent-purple" /> {stats.sourced}
                 </div>
             </div>
             <div className="bg-slate-950/80 border border-slate-800 p-3 rounded-lg flex items-center justify-between shadow-inner">
@@ -302,15 +302,7 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
         
         {/* Footer Metrics */}
         <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-            <div className="flex flex-col gap-0.5 w-full mr-4">
-                <div className="flex justify-between text-[9px] font-mono text-slate-400 uppercase tracking-wider">
-                    <span>{t('list.viralLoad')}</span>
-                    <span className="text-accent-purple">{theory.popularity}%</span>
-                </div>
-                <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-accent-purple to-accent-cyan" style={{ width: `${theory.popularity}%` }}></div>
-                </div>
-            </div>
+            <span className="mr-4 text-xs text-slate-300">{t(`list.sources.${sourceStateOf(theory)}`)}</span>
             <div className="p-1.5 rounded-lg border border-slate-700 text-slate-400 group-hover:text-white group-hover:bg-slate-800 transition-colors">
                 <ChevronRight size={14} aria-hidden="true" />
             </div>
@@ -361,13 +353,8 @@ const ArchiveListRow: React.FC<{ theory: Theory, index: number }> = React.memo((
          </div>
 
          <div className="md:col-span-2 flex flex-col md:items-end">
-            <span className="text-[9px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.labels.virality')}</span>
-            <div className="flex items-center gap-2">
-                <div className="w-16 h-1 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-accent-purple" style={{ width: `${theory.popularity}%` }}></div>
-                </div>
-                <span className="text-xs text-accent-purple font-mono font-bold">{theory.popularity}%</span>
-            </div>
+            <span className="text-[9px] text-slate-400 uppercase font-mono font-bold tracking-wider">{t('list.labels.sources')}</span>
+            <span className="text-xs text-slate-300 md:text-right">{t(`list.sources.${sourceStateOf(theory)}`)}</span>
          </div>
       </div>
     </div>
@@ -396,7 +383,7 @@ const ArchiveTerminalRow: React.FC<{ theory: Theory, index: number }> = React.me
            <span className={`${isDanger ? 'text-red-400' : 'text-green-400'}`}>{isDanger ? t('list.status.critical') : t('list.status.stable')}</span>
        </div>
        <div className="hidden md:block col-span-2 text-right text-slate-400">
-          [{Array.from({length: Math.ceil(theory.popularity/10)}).map(() => '|').join('')}]
+          {t(`list.sources.${sourceStateOf(theory)}`)}
        </div>
     </div>
   );
@@ -647,11 +634,9 @@ const HeaderSection: React.FC = React.memo(() => {
                                     aria-label={t('list.sort.ariaLabel')}
                                     className="w-full h-full appearance-none bg-slate-950/50 border border-slate-700 text-slate-300 pl-3 pr-8 rounded-lg text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-accent-cyan cursor-pointer hover:bg-slate-900 transition-colors"
                                 >
-                                    <option value="POPULARITY_DESC">{t('list.sort.viralHigh')}</option>
-                                    <option value="POPULARITY_ASC">{t('list.sort.viralLow')}</option>
+                                    <option value="TITLE_ASC">{t('list.sort.az')}</option>
                                     <option value="YEAR_DESC">{t('list.sort.newest')}</option>
                                     <option value="YEAR_ASC">{t('list.sort.oldest')}</option>
-                                    <option value="TITLE_ASC">{t('list.sort.az')}</option>
                                 </select>
                                 <ArrowUpDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                             </div>

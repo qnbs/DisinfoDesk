@@ -213,15 +213,6 @@ const MediaDetailHero: React.FC = () => {
                 {/* Metrics */}
                 <div className="flex flex-col sm:flex-row gap-6 mt-4 border-t border-slate-800/50 pt-6">
                     <div>
-                        <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.realityScore')}</div>
-                        <div className="flex items-center gap-2">
-                            <div className="h-2 w-24 bg-slate-800 rounded-full overflow-hidden">
-                                <div className="h-full bg-accent-cyan shadow-[0_0_10px_cyan]" style={{ width: `${item.realityScore}%` }}></div>
-                            </div>
-                            <span className="font-mono text-accent-cyan font-bold">{item.realityScore}%</span>
-                        </div>
-                    </div>
-                    <div>
                         <div className="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">{t('mediaPage.labels.complexity')}</div>
                         <div className={`px-2 py-0.5 rounded border text-[10px] font-bold inline-block ${COMPLEXITY_COLORS[item.complexity]}`}>
                             {item.complexity} {t('mediaPage.detail.levelSuffix')}

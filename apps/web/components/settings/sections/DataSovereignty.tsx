@@ -7,6 +7,8 @@ import { Button, Badge } from '../../ui/Common';
 import { useTranslation } from 'react-i18next';
 import { useKeyFieldFocus } from '../../../hooks/useKeyFieldFocus';
 import { useSettingsPage } from '../useSettingsPage';
+import { PersistentStorage } from '../PersistentStorage';
+import { RestoreExport } from '../RestoreExport';
 import { ControlToggle, HoldButton } from '../SettingsPrimitives';
 import { secureApiKeyService } from '../../../services/secureApiKeyService';
 import { testProviderConnection } from '../../../services/aiProviderService';
@@ -359,6 +361,8 @@ export const DataSovereignty: React.FC = () => {
 
         {FORM_PROVIDERS.map(renderProviderKeyInput)}
 
+        <PersistentStorage />
+
         <Button
           onClick={handleExportData}
           variant="secondary"
@@ -367,6 +371,8 @@ export const DataSovereignty: React.FC = () => {
         >
           {t('settings.labels.exportEncryptedShard')}
         </Button>
+
+        <RestoreExport />
 
         <div className="pt-4">
           <label className="text-xs font-bold text-red-500 uppercase tracking-widest mb-4 block flex items-center gap-2">

@@ -104,7 +104,8 @@ describe('own claim in the fact check (#199)', () => {
     openOwn();
     write('Yesterday my brother baked a cake in the kitchen.');
     next();
-    expect(screen.getByText(/nothing similar.*nothing about whether the claim is true/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing recognized.*nothing about whether it is true/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Search the archive' })).toHaveAttribute('href', '/archive');
   });
 
   it('restores the text after a reload and removes it with a new claim', async () => {

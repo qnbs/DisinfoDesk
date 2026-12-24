@@ -70,6 +70,12 @@ describe('OpenRouter as a provider', () => {
     expect(sent().body.provider).toEqual({ allow_fallbacks: false, data_collection: 'deny' });
   });
 
+  it('hands on the host and the cost that OpenRouter reported, also a cost of zero', async () => {
+    const choices = [{ finish_reason: 'stop', message: { content: 'No.' } }];
+    network.mockResolvedValueOnce(json({ model: 'm', provider: 'Example Host', usage: { cost: 0 }, choices }));
+    await expect(callProvider('openrouter', QUESTION)).resolves.toEqual({ text: 'No.', provider: 'openrouter', model: 'm', host: 'Example Host', costUsd: 0 });
+  });
+
   it('passes the prompt guard like every other provider', async () => {
     network.mockResolvedValue(answer('No.'));
     await callProvider('openrouter', [{ role: 'user', content: 'x'.repeat(9000) }]);

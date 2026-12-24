@@ -2,6 +2,8 @@
   "claims": "What is claimed",
   "tierLabel": "Strength of the evidence, according to the model",
   "origin": "Assessment by an AI model ({{model}}, {{provider}}). Nobody has verified it.",
+  "host": "The model was run by {{host}}.",
+  "cost": "Cost according to OpenRouter: {{cost}}.",
   "retrieved": "The model has used a search. The pages that it returned are listed as sources; whether they support the text has not been checked.",
   "notRetrieved": "The model has not looked anything up. It answers from what it has stored, which can be outdated or wrong.",
   "retrievalUnknown": "Whether the model has looked anything up is not known.",

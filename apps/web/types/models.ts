@@ -202,6 +202,10 @@ export type EvidenceTier = (typeof EVIDENCE_TIERS)[number];
 export interface AnalysisOrigin {
   provider: AIProvider;
   model: string;
+  /** The company that ran the model, if an intermediary such as OpenRouter named it. */
+  host?: string;
+  /** What the provider reported as cost, in US dollars; never an estimate. */
+  costUsd?: number;
   promptVersion: number;
   /** A search returned pages. Without it, the model answered from what it has stored. */
   retrieved: boolean;

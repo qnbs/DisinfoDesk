@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { PROVIDER_NAMES } from '../config/providerNames';
 import { isOutdated } from '../services/analysisResult';
 import type { Language, TheoryDetail } from '../types';
 import { evidenceStrength } from '../utils/evidenceStrength';
@@ -25,12 +26,15 @@ const retrievalText = (origin: TheoryDetail['origin']): string => {
 
 /** Says what the assessment is and where it comes from, before anybody can take it for a verdict. */
 const Origin: React.FC<{ detail: TheoryDetail; deterministic?: boolean }> = ({ detail, deterministic }) => {
-  const { t } = useTranslation();
+  const { t, i18n: { language } } = useTranslation();
   if (deterministic) return <p className="text-xs text-slate-300">{t('detail.analysis.deterministic')}</p>;
   const { origin } = detail;
+  const dollars = new Intl.NumberFormat(language, { style: 'currency', currency: 'USD', maximumFractionDigits: 6 });
   return (
     <div className="text-xs text-slate-300 space-y-1">
-      {origin && <p>{t('evidence.origin', { provider: origin.provider, model: origin.model })}</p>}
+      {origin && <p>{t('evidence.origin', { provider: PROVIDER_NAMES[origin.provider] ?? origin.provider, model: origin.model })}</p>}
+      {origin?.host && <p>{t('evidence.host', { host: origin.host })}</p>}
+      {origin?.costUsd !== undefined && <p>{t('evidence.cost', { cost: dollars.format(origin.costUsd) })}</p>}
       <p>{t(retrievalText(origin))}</p>
       {isOutdated(detail) && <p className="text-yellow-200">{t('evidence.outdated')}</p>}
     </div>

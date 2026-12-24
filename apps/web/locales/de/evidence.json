@@ -2,6 +2,8 @@
   "claims": "Was behauptet wird",
   "tierLabel": "Stärke der Belege nach Angabe des Modells",
   "origin": "Einschätzung eines KI-Modells ({{model}}, {{provider}}). Niemand hat sie geprüft.",
+  "host": "Betrieben wurde das Modell von {{host}}.",
+  "cost": "Kosten laut OpenRouter: {{cost}}.",
   "retrieved": "Das Modell hat eine Suche benutzt. Die gefundenen Seiten stehen unter den Quellen; ob sie den Text stützen, wurde nicht geprüft.",
   "notRetrieved": "Das Modell hat nichts nachgeschlagen. Es antwortet aus dem, was es gespeichert hat, und das kann veraltet oder falsch sein.",
   "retrievalUnknown": "Ob das Modell etwas nachgeschlagen hat, ist nicht bekannt.",

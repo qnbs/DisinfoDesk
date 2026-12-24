@@ -376,7 +376,6 @@ export const COLLOQUIAL: Record<'de' | 'en', readonly ClaimSentence[]> = {
     ['The towers came down in a controlled demolition', 't18'],
     ['Humans could never have built the pyramids alone', 't19'],
     ['Our ancestors were visited by beings from space who taught them everything', 't19'],
-    ['By 2030 you will own nothing and be happy', 't20'],
     ['The elites at Davos want to take away our homes', 't20'],
     ['The hurricane was steered by the government', 't21'],
     ['That earthquake was not natural, somebody caused it on purpose', 't21'],

@@ -74,23 +74,25 @@ function read(text: string): Sentence {
 
 type Test = (sentence: Sentence) => boolean;
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 /** Words of up to three letters have to stand alone: "ki" must not find "Kinder". */
-const isWhole = (word: string) => word.endsWith('$') || word.slice(word.lastIndexOf('_') + 1).length <= 3;
+const WHOLE = /\$$|(?:^|_)[^_]{1,3}$/;
 
 function toExpression(word: string): string {
-  if (word.startsWith('*')) return escapeRegExp(word.slice(1)).replace(/\\\$$/, '(?= )');
-  return `(?<= )${escapeRegExp(word.replace(/\$$/, '').replaceAll('_', ' '))}${isWhole(word) ? '(?= )' : ''}`;
+  const plain = word.replace(/^\*|\$$/g, '').replaceAll('_', ' ').replace(SPECIAL, '\\$&');
+  return `${word.startsWith('*') ? '' : '(?<= )'}${plain}${WHOLE.test(word) ? '(?= )' : ''}`;
 }
 
 const anyOf = (words: readonly string[]): RegExp | null => words.length > 0 ? new RegExp(words.map(toExpression).join('|')) : null;
 
+type Concepts = (typeof CLAIM_CONCEPTS)[Language];
+
 /** One group: any of its words, or with "!" in front none of them. */
-function toGroup(group: string, language: Language): Test {
+function toGroup(group: string, concepts: Concepts): Test {
   const isExcluded = group.startsWith('!');
   const words = group.slice(isExcluded ? 1 : 0).split('|')
-    .flatMap((word) => word.startsWith('@') ? CLAIM_CONCEPTS[language][word.slice(1)].split('|') : [word]);
+    .flatMap((word) => word.startsWith('@') ? concepts[word.slice(1)].split('|') : [word]);
   const phrases = anyOf(words.filter((word) => word.includes('_')));
   const single = anyOf(words.filter((word) => !word.includes('_')));
   return ({ plain, forms }) => Boolean(single?.test(forms) || phrases?.test(plain)) !== isExcluded;
@@ -106,10 +108,11 @@ const compiled = new Map<Language, Rules>();
 function rulesFor(language: Language): Rules {
   const existing = compiled.get(language);
   if (existing) return existing;
+  const concepts = CLAIM_CONCEPTS[language];
   const rules = {
-    isSuspicious: toGroup(SUSPICION, language),
+    isSuspicious: toGroup(SUSPICION, concepts),
     patterns: new Map(Object.entries(CLAIM_PATTERNS).map(([id, byLanguage]) =>
-      [id, (byLanguage[language] ?? []).map((line) => line.split(' + ').map((group) => toGroup(group, language)))])),
+      [id, (byLanguage[language] ?? []).map((line) => line.split(' + ').map((group) => toGroup(group, concepts)))])),
   };
   compiled.set(language, rules);
   return rules;

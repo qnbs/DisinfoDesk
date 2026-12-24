@@ -28,7 +28,7 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
       'himmel|sonne$ + geoengineering|verdunkel|abgedunkelt + @intent|@agency|@elite|flugzeug|gates',
     ],
     en: [
-      'contrail|contrails|chemtrail|trails$|white_trails|behind_jets|behind_planes|behind_the_planes|lines_in_the_sky|lines_behind|stripes_in_the_sky|clouds$_from_planes|vapor_trail|vapour_trail|white_lines|streaks + chemical|poison|toxic|toxin|toxins|spray|aluminum|aluminium|barium|@intent|@control|sick|@hide|@depopulate',
+      'contrail|contrails|chemtrail|trails$|white_trails|behind_jets|behind_planes|behind_the_planes|lines_in_the_sky|lines_behind|stripes_in_the_sky|clouds_from_planes|vapor_trail|vapour_trail|white_lines|streaks + chemical|poison|toxic|toxin|toxins|spray|aluminum|aluminium|barium|@intent|@control|sick|@hide|@depopulate',
       'plane|planes|airplane|aircraft|jets$|airliner|airline|pilots|sky$|skies$|air$ + spray|sprayed|spraying + !crop|field|perfume|paint|mosquito',
       'plane|planes|airplane|aircraft|jets$|sky$|skies$ + chemical|poison|toxic|toxin|toxins|barium|heavy_metal|nanoparticle + us$|our$|trail|people|population|@intent|@hide|drop|dump|release',
       'sky$|sun$ + geoengineer|dimming|blocking|block_out + @intent|@agency|@elite|gates|planes',
@@ -193,7 +193,7 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   },
   t22: {
     de: [
-      'simulation|computersimulation|simuliert|simulierte|simulierten + leben$|wir$|welt$|realitat|wirklichkeit|universum|alles$|dasein|existenz + leben$|nur$|echt$|in_einer|ist$_eine|simuliert|eigentlich|wahrheit|wirklichkeit|blosse|teil$',
+      'simulation|computersimulation|simuliert|simulierte|simulierten + leben$|wir$|welt$|realitat|wirklichkeit|universum|alles$|dasein|existenz + leben$|nur$|echt$|in_einer|ist_eine|simuliert|eigentlich|wahrheit|wirklichkeit|blosse|teil$',
       'welt$|realitat|wirklichkeit|universum|leben$|alles$ + in_einem_computerspiel|ist_ein_computerspiel|nur_ein_computerspiel|computerprogramm|in_einem_videospiel|ist_ein_videospiel|in_der_matrix|programmiert|nicht_echt|nicht_real|figuren_in|spielfiguren',
       'wir$|leben$ + in_der_matrix|in_einer_matrix|spielfiguren|computerspielfiguren|programmcode|figuren_in_einem|in_einem_computerspiel|in_einem_videospiel|in_einem_computer$',
     ],

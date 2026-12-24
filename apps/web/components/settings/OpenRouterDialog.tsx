@@ -93,14 +93,18 @@ const BlockedByMode: React.FC<{ onLeave: () => void }> = ({ onLeave }) => {
 };
 
 /** Says what is happening and how many models are left; read aloud when it changes. */
-const ListStatus: React.FC<{ status: DialogProps['status']; known: boolean; count: number }> = ({ status, known, count }) => {
+const ListStatus: React.FC<{ status: DialogProps['status']; known: boolean; count: number; onLeave: () => void }> = ({ status, known, count, onLeave }) => {
   const { t } = useTranslation();
+  const blocked = status === 'failed' && !configurationNetworkAllowed('openrouter');
   const found = count > 0 ? t('settings.openRouter.found', { count }) : t('settings.openRouter.none');
   return (
-    <p role="status" className="text-xs text-slate-300">
-      {status !== 'idle' && `${t(`settings.openRouter.${status}`)} `}
-      {known && found}
-    </p>
+    <>
+      {blocked && <BlockedByMode onLeave={onLeave} />}
+      <p role="status" className="text-xs text-slate-300">
+        {status !== 'idle' && !blocked && `${t(`settings.openRouter.${status}`)} `}
+        {known && found}
+      </p>
+    </>
   );
 };
 
@@ -120,7 +124,6 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const blocked = status === 'failed' && !configurationNetworkAllowed('openrouter');
   const models = useMemo(() => filterCatalog(catalog?.models ?? [], filter), [catalog, filter]);
 
   useEffect(() => {
@@ -156,8 +159,7 @@ export const OpenRouterDialog: React.FC<DialogProps> = ({ catalog, status, selec
             </button>
           </div>
           <Filters filter={filter} onChange={(change) => setFilter((before) => ({ ...before, ...change }))} />
-          {blocked && <BlockedByMode onLeave={close} />}
-          <ListStatus status={blocked ? 'idle' : status} known={catalog !== null} count={models.length} />
+          <ListStatus status={status} onLeave={close} known={catalog !== null} count={models.length} />
         </div>
         <div className="custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {/* A new filter starts at the top again. */}

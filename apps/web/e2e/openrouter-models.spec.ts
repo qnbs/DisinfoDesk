@@ -15,6 +15,9 @@ const MODELS = {
   ],
 };
 
+// Requests of the service worker would pass by the simulated list.
+test.use({ serviceWorkers: 'block' });
+
 for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { colorScheme: 'light', width: 390 }] as const) {
   test(`chooses a model of OpenRouter from the list (${colorScheme}, ${width} px)`, async ({ page }, testInfo) => {
     const headers: Record<string, string>[] = [];

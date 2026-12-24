@@ -11,6 +11,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ## [Unreleased]
 
+### Added
+
+- **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
+  data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
+
 ### Fixed
 
 - **The check of your own claim recognizes other words.** It now finds the entry for "The population is to be replaced by
@@ -705,4 +710,5 @@ commits is open ([#293]).
 [#567]: https://github.com/qnbs/DisinfoDesk/pull/567
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572
 [#574]: https://github.com/qnbs/DisinfoDesk/pull/574
+[#575]: https://github.com/qnbs/DisinfoDesk/pull/575
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573

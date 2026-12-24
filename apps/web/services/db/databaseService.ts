@@ -8,6 +8,7 @@ import type { StoreName, StorageStats, PerformanceMetrics } from './types';
 import { DatabaseServiceCore } from './databaseServiceCore';
 import { requestResult } from './records';
 import { redactProviderKeys } from '../../utils/redactSecrets';
+import { askOnceAfterSaving } from '../persistentStorage';
 
 const ROOT_SETTINGS_STORAGE_KEY = 'persist:root_settings';
 type JsonRecord = Record<string, unknown>;
@@ -409,7 +410,8 @@ export class DatabaseService extends DatabaseServiceCore {
   // === CONVENIENCE METHODS ===
 
   async saveAnalysis(item: StoredAnalysis, signal?: AbortSignal): Promise<void> {
-    return signal ? this.put('analyses', item, signal) : this.put('analyses', item);
+    await (signal ? this.put('analyses', item, signal) : this.put('analyses', item));
+    void askOnceAfterSaving();
   }
 
   async getAnalysis(id: string): Promise<StoredAnalysis | undefined> {
@@ -417,7 +419,8 @@ export class DatabaseService extends DatabaseServiceCore {
   }
 
   async saveMediaAnalysis(item: StoredMediaAnalysis, signal?: AbortSignal): Promise<void> {
-    return signal ? this.put('media_analyses', item, signal) : this.put('media_analyses', item);
+    await (signal ? this.put('media_analyses', item, signal) : this.put('media_analyses', item));
+    void askOnceAfterSaving();
   }
 
   async getMediaAnalysis(id: string): Promise<StoredMediaAnalysis | undefined> {
@@ -425,11 +428,13 @@ export class DatabaseService extends DatabaseServiceCore {
   }
 
   async saveChat(item: StoredChat): Promise<void> {
-    return this.put('chats', item);
+    await this.put('chats', item);
+    void askOnceAfterSaving();
   }
 
   async saveSatire(item: StoredSatire): Promise<void> {
-    return this.put('satires', item);
+    await this.put('satires', item);
+    void askOnceAfterSaving();
   }
 
   /**

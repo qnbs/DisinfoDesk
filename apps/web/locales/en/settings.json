@@ -215,5 +215,13 @@
     "loopback": "Loopback address. The daemon can still forward inference.",
     "lan-or-remote": "LAN / Remote host (off-device — blocked in Local-Only mode)",
     "invalid": "Invalid endpoint URL — enter an http:// or https:// address"
+  },
+  "storage": {
+    "title": "Keep stored data",
+    "persistent": "The browser keeps your data until you delete it.",
+    "temporary": "If the device runs out of space, the browser may delete your analyses, notes and settings without asking.",
+    "refused": "The browser did not agree. Some browsers only do so when you use a page often or add it as an app. An export keeps a copy.",
+    "unsupported": "This browser cannot promise to keep your data. An export keeps a copy.",
+    "ask": "Keep data permanently"
   }
 }

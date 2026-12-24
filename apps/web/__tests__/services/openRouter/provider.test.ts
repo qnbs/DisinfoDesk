@@ -94,6 +94,12 @@ describe('OpenRouter as a provider', () => {
     expect(network).toHaveBeenCalledOnce();
   });
 
+  it('names the limit of the day, which only the headers of the answer tell', async () => {
+    const headers = { 'X-RateLimit-Reset': String(Date.now() + 5 * 3_600_000) };
+    network.mockResolvedValue(new Response('{"error":{"code":429,"message":"Rate limit exceeded"}}', { status: 429, headers }));
+    await expect(callProvider('openrouter', QUESTION)).rejects.toThrow('PROVIDER_DAILY_LIMIT');
+  });
+
   it('streams the chat and counts a cancelled answer', async () => {
     const part = (content: string) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
     network.mockResolvedValue(new Response(`${part('One ')}${part('two')}`));

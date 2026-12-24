@@ -1,3 +1,4 @@
+import { mustBeReported, namedProviderError } from '@/utils/providerErrors';
 import { describe, expect, it } from 'vitest';
 import { openRouterBody, openRouterError, readAnswer } from '@/services/openRouter/messages';
 
@@ -72,5 +73,17 @@ describe('errors of OpenRouter', () => {
     [500, '', 'PROVIDER_UNAVAILABLE'],
   ])('%i "%s" becomes %s', (status, detail, code) => {
     expect(openRouterError(status, detail).message).toMatch(new RegExp(`^${code}: Provider API error ${status}`));
+  });
+
+  it.each([
+    ['the limit of the day', { 'X-RateLimit-Reset': String(Date.now() + 5 * 3_600_000) }, 'free-models-per-day', 'PROVIDER_DAILY_LIMIT'],
+    ['the limit per minute', { 'X-RateLimit-Reset': String(Date.now() + 30_000) }, 'free-models-per-min', 'PROVIDER_MINUTE_LIMIT'],
+    ['a host without capacity', {}, 'Provider returned error', 'PROVIDER_BUSY'],
+    ['a new account', {}, 'Rate limit reached: new accounts are limited to 5', 'PROVIDER_QUOTA'],
+  ])('status 429 names %s', (_, headers, detail, code) => {
+    const { message } = openRouterError(429, detail, new Headers(headers));
+    expect(message).toMatch(new RegExp(`^${code}: Provider API error 429`));
+    expect(namedProviderError(message, 'en')).not.toBeNull();
+    expect(mustBeReported(new Error(message)) || code === 'PROVIDER_QUOTA').toBe(true);
   });
 });

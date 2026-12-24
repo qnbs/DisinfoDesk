@@ -59,6 +59,36 @@ describe('limits of OpenRouter', () => {
     expect(pausedUntil()).toBeNull();
   });
 
+  it('counts a request once, even if it was repeated or cancelled while waiting', async () => {
+    const send = vi.fn().mockImplementation(async () => answer(429, { 'Retry-After': '1' }));
+    const ask = async (request: Promise<unknown>) => {
+      const done = request.catch(() => undefined);
+      await vi.advanceTimersByTimeAsync(1000);
+      await done;
+    };
+    await ask(sendWithinLimits(send, signal()));
+    expect(send).toHaveBeenCalledTimes(2);
+    const cancelled = new AbortController();
+    const second = sendWithinLimits(send, cancelled.signal);
+    setTimeout(() => cancelled.abort(), 500);
+    await ask(second);
+    expect(pausedUntil()).toBeNull();
+    await ask(sendWithinLimits(send, signal()));
+    expect(pausedUntil()).not.toBeNull();
+  });
+
+  it('forgets earlier refusals if the repetition succeeds', async () => {
+    const refuse = async () => answer(429);
+    await sendWithinLimits(refuse, signal());
+    await sendWithinLimits(refuse, signal());
+    const send = vi.fn().mockResolvedValueOnce(answer(429, { 'Retry-After': '0' })).mockResolvedValueOnce(answer(200));
+    const result = sendWithinLimits(send, signal());
+    await vi.advanceTimersByTimeAsync(0);
+    expect((await result).status).toBe(200);
+    await sendWithinLimits(refuse, signal());
+    expect(pausedUntil()).toBeNull();
+  });
+
   it('pauses in this tab if the pause cannot be stored', async () => {
     const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError');

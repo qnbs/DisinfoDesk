@@ -102,8 +102,10 @@ and offers others. It never picks one itself.
    as an explicit choice.
 3. **Strict by default.** Every request sends `data_collection: "deny"`; one choice with three levels adds `zdr` or
    allows all hosts, because two switches could contradict each other. Only the user can loosen this. If no host is left, the app names the setting as the cause.
-4. **Limits.** `Retry-After` is respected. A request is repeated only if no output has arrived. After repeated 429
-   answers the provider pauses for five minutes; the pause survives a restart and can be ended by hand.
+4. **Limits.** `Retry-After` is respected. A request is repeated only if no output has arrived. After three
+   requests in a row that end with 429, the provider pauses for five minutes; a repetition does not count twice. The
+   pause survives a restart and ends early by hand or with another model. `X-RateLimit-Reset` tells OpenRouter's own
+   limits on free models from a host without capacity, which sends no such time.
 5. **Catalog.** Only a list loaded without a key is stored. One loaded with a key stays in memory and belongs to that key.
 6. **Provenance.** The model and the host named in the answer are recorded with the result, in the history and in
    exports. An answer of a model is never a source that was read.

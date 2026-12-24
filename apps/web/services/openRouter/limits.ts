@@ -78,21 +78,27 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-function count(response: Response): Response {
+function count(response: Response): void {
   if (response.status === 429) countRefusal();
   else if (response.ok) refusals = 0;
-  return response;
 }
 
 /** Sends a request, at most twice. Nothing has been shown yet at this point, so a repetition cannot double any text. */
 export async function sendWithinLimits(send: () => Promise<Response>, signal: AbortSignal): Promise<Response> {
   signal.throwIfAborted();
   if (pausedUntil()) throw new Error('PROVIDER_PAUSED');
-  const response = count(await send());
-  const ms = repeatAfter(response);
-  if (ms === null || pausedUntil()) return response;
-  await response.body?.cancel();
-  signal.throwIfAborted();
-  await wait(ms, signal);
-  return count(await send());
+  let response = await send();
+  try {
+    const ms = repeatAfter(response);
+    if (ms !== null && !pausedUntil()) {
+      await response.body?.cancel();
+      signal.throwIfAborted();
+      await wait(ms, signal);
+      response = await send();
+    }
+    return response;
+  } finally {
+    // Once for both attempts: the user asked for one answer.
+    count(response);
+  }
 }

@@ -1,5 +1,6 @@
 
 import React, { useLayoutEffect } from 'react';
+import { receiveSignIn } from './services/openRouter/signIn';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { RouteError } from './components/RouteError';
@@ -51,6 +52,9 @@ const RouteScrollController: React.FC = () => {
 };
 
 // Router Configuration
+// The router reads the address as soon as it is created, so the way back from OpenRouter must be handled before.
+receiveSignIn();
+
 const router = createHashRouter([
   {
     path: "/",

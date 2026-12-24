@@ -238,8 +238,20 @@ const MediaAnalysisFailure: React.FC = () => {
     );
 };
 
+/** Who receives the request and the button for it, or why it is locked. */
+const MediaAnalysisRequest: React.FC = () => {
+    const { analysisAvailable, createAnalysis, providerName, t } = useMediaDetail();
+    if (!analysisAvailable) return <UnavailableNote task="analyzeMedia" />;
+    return (
+        <div className="space-y-2">
+            <p className="text-sm text-slate-400">{t('mediaPage.detail.analysisDestination', { provider: providerName })}</p>
+            <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis', { provider: providerName })}</Button>
+        </div>
+    );
+};
+
 const MediaDetailAnalysis: React.FC = () => {
-    const { item, analysis, loading, analysisAvailable, createAnalysis, providerName, isHistorical, t } = useMediaDetail();
+    const { item, analysis, loading, isHistorical, t } = useMediaDetail();
     if (!item) return null;
 
     if (loading) {
@@ -252,12 +264,7 @@ const MediaDetailAnalysis: React.FC = () => {
 
     return (
         <div className="lg:col-span-2 space-y-6">
-            {analysisAvailable ? (
-                <div className="space-y-2">
-                    <p className="text-sm text-slate-400">{t('mediaPage.detail.analysisDestination', { provider: providerName })}</p>
-                    <Button size="sm" variant="secondary" onClick={createAnalysis}>{t('mediaPage.detail.runAnalysis', { provider: providerName })}</Button>
-                </div>
-            ) : <UnavailableNote task="analyzeMedia" />}
+            <MediaAnalysisRequest />
             <MediaAnalysisFailure />
             {isHistorical && <p className="text-sm text-amber-200">{t('detail.analysis.historical')}</p>}
             <MadeByNote madeBy={analysis?.madeBy} className="text-slate-400" />

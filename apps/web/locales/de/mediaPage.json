@@ -112,7 +112,6 @@
     "sources": "Quellen zum Format",
     "checked": "Geprüft am {{date}}",
     "ownStatement": "eigene Angabe",
-    "notFound": "Dieses Format gibt es hier nicht.",
-    "warning": "Warnung"
+    "notFound": "Dieses Format gibt es hier nicht."
   }
 }

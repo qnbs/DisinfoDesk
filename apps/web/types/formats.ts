@@ -47,9 +47,6 @@ export interface OnlineFormat {
   readonly since: number;
   readonly language: 'de' | 'en';
   readonly platforms: readonly { readonly name: string; readonly url: string }[];
-  /** A danger the reader must know before anything else. Such a format is described, but its website is not linked. */
-  readonly warningDe?: string;
-  readonly warningEn?: string;
   readonly aboutDe: string;
   readonly aboutEn: string;
   readonly strengthsDe: string;

@@ -76,15 +76,6 @@ describe('data of the channels, podcasts and shows', () => {
     expect(screen.queryByText(en.formats.guestClaimsNote)).toBeNull();
   });
 
-  it('links neither website nor episodes of a format with a warning', () => {
-    const warned = ONLINE_FORMATS.filter(({ warningDe, warningEn }) => warningDe || warningEn);
-    expect(warned.map(({ id }) => id)).toEqual(['project-camelot']);
-    for (const { platforms, episodes, warningDe, warningEn } of warned) {
-      expect([...platforms, ...episodes]).toEqual([]);
-      expect(warningDe && warningEn).toBeTruthy();
-    }
-  });
-
   it('has no percentages and no rating', () => {
     expect(JSON.stringify(ONLINE_FORMATS)).not.toMatch(/\d ?%|percent|Prozent|score|rating/i);
   });
@@ -96,21 +87,10 @@ describe.each([['de', de.formats], ['en', en.formats]] as const)('channels, podc
     const section = await screen.findByRole('region', { name: texts.title });
     for (const { name, id } of ONLINE_FORMATS) expect(within(section).getByRole('link', { name })).toHaveAttribute('href', `/media/formats/${id}`);
     expect(within(section).getAllByText(texts.kind.TALK)).toHaveLength(4);
-    expect(within(section).getAllByText(texts.kindNote.SCENE)).toHaveLength(4);
+    expect(within(section).getAllByText(texts.kindNote.SCENE)).toHaveLength(3);
     expect(within(section).getByText(texts.trait.PARTLY_PAID)).toBeInTheDocument();
     expect(within(section).getByText(texts.noEvidence)).toBeInTheDocument();
     expect(container.querySelector('iframe, img, video, audio')).toBeNull();
-  });
-
-  it('warns of a danger to life on the card and on the page, and links nothing of that format', async () => {
-    show(<FormatsSection />, language);
-    expect(await screen.findByRole('note', { name: texts.warning })).toHaveTextContent('MMS');
-    cleanup();
-    const { container } = show(<div />, language, '/media/formats/project-camelot');
-    expect(await screen.findByRole('note', { name: texts.warning })).toHaveTextContent('CDL');
-    expect(screen.queryByRole('region', { name: texts.platforms })).toBeNull();
-    expect(screen.queryByRole('region', { name: texts.episodes })).toBeNull();
-    expect(container.innerHTML).not.toMatch(/projectcamelot/);
   });
 
   it('shows an episode at its entry, points to the sources there and says that it is no evidence', async () => {

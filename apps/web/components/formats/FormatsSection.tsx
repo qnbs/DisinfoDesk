@@ -8,7 +8,6 @@ import type { OnlineFormat } from '../../types/formats';
 import { pickLocalized } from '../../utils/localizedContent';
 import { SectionPanel } from '../ui/Common';
 import { FormatBadges } from './FormatBadges';
-import { FormatWarning } from './FormatWarning';
 
 const FormatCard: React.FC<{ format: OnlineFormat }> = ({ format }) => {
   const { t } = useTranslation();
@@ -22,7 +21,6 @@ const FormatCard: React.FC<{ format: OnlineFormat }> = ({ format }) => {
       <p className="text-xs text-slate-400">
         {[format.makers, t('mediaPage.formats.since', { year: format.since }), t(`mediaPage.formats.language.${format.language}`)].join(' · ')}
       </p>
-      <FormatWarning format={format} />
       {format.kind === 'SCENE' && <p className="text-xs text-amber-300">{t('mediaPage.formats.kindNote.SCENE')}</p>}
       <p className="text-sm leading-relaxed text-slate-300">{pickLocalized(language, format.aboutDe, format.aboutEn)}</p>
     </li>

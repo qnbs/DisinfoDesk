@@ -112,7 +112,6 @@
     "sources": "Sources about the format",
     "checked": "Checked on {{date}}",
     "ownStatement": "own statement",
-    "notFound": "This format does not exist here.",
-    "warning": "Warning"
+    "notFound": "This format does not exist here."
   }
 }

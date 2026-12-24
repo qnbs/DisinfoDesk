@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 import { chooseAppearance } from './chooseAppearance';
 import { dismissOnboarding } from './onboarding';
 
+// Requests of the service worker would pass by the block below.
+test.use({ serviceWorkers: 'block' });
+
 for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { colorScheme: 'light', width: 390 }] as const) {
   test(`keeps the privacy requirement and the limit for OpenRouter (${colorScheme}, ${width} px)`, async ({ page }, testInfo) => {
     await page.route('https://openrouter.ai/**', (route) => route.abort());

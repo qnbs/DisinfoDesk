@@ -18,6 +18,7 @@ import { listedModel, loadCatalog, type Catalog } from './openRouter/catalog';
 import { keyLimitsOf, type KeyLimits } from './openRouter/keyLimits';
 import { sendWithinLimits } from './openRouter/limits';
 import { requestedPrivacy } from './openRouter/privacy';
+import { prepareSignIn, type SignInAnswer } from './openRouter/signIn';
 import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
 import { secureApiKeyService } from './secureApiKeyService';
@@ -326,6 +327,28 @@ export async function loadKeyLimits(): Promise<KeyLimits> {
   const response = await fetch(url, { headers, redirect: 'error', signal });
   if (!response.ok) throw openRouterError(response.status, await response.text().catch(() => ''));
   return keyLimitsOf(await response.json());
+}
+
+/** Leaves the app for the sign-in at OpenRouter. */
+export async function startOpenRouterSignIn(): Promise<void> {
+  if (!configurationNetworkAllowed('openrouter')) throw new Error('AI_POLICY_UNAVAILABLE');
+  location.assign(await prepareSignIn());
+}
+
+/** Exchanges the code for a key and stores it like one that was entered by hand. */
+export async function finishOpenRouterSignIn({ code, verifier }: SignInAnswer): Promise<void> {
+  if (!configurationNetworkAllowed('openrouter')) throw new Error('AI_POLICY_UNAVAILABLE');
+  const response = await fetch(`${OPENROUTER_URL}/auth/keys`, {
+    method: 'POST',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: 'S256' }),
+    signal: combineSignals([executionSignal(), AbortSignal.timeout(20_000)]),
+  });
+  if (!response.ok) throw openRouterError(response.status, await response.text().catch(() => ''));
+  const { key } = (await response.json()) as { key?: unknown };
+  if (typeof key !== 'string' || !secureApiKeyService.validateKeyFormat(key, 'openrouter').valid) throw new Error('PROVIDER_KEY_REJECTED');
+  await secureApiKeyService.setProviderKey('openrouter', key);
 }
 
 /** The public list of OpenRouter. It needs no key, and none is sent, so that it can be stored. */

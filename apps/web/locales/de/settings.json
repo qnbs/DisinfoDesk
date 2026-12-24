@@ -296,6 +296,15 @@
         "text": "Mehr Modelle sind nutzbar."
       },
       "warning": "Betreiber dürfen deine Eingaben jetzt sammeln und zum Beispiel für das Training verwenden. Schreibe nichts Vertrauliches."
+    },
+    "signIn": {
+      "start": "Bei OpenRouter anmelden",
+      "hint": "Du wechselst zu OpenRouter und bestätigst dort, dass ein Schlüssel für diese App erstellt wird. Danach kommst du hierher zurück. Der Schlüssel wird verschlüsselt in diesem Browser gespeichert und ersetzt einen vorhandenen. Lege bei OpenRouter ein Ausgabenlimit für ihn fest.",
+      "or": "Oder füge einen Schlüssel von Hand ein:",
+      "working": "Einen Moment …",
+      "done": "Angemeldet. Der Schlüssel ist gespeichert.",
+      "foreign": "Die Anmeldung ist abgelaufen oder wurde nicht in diesem Tab begonnen. Es wurde nichts gespeichert. Bitte beginne noch einmal.",
+      "failed": "Die Anmeldung hat nicht geklappt. Es wurde kein Schlüssel gespeichert. Prüfe die Verbindung und den Ausführungsmodus und beginne noch einmal."
     }
   },
   "storage": {

@@ -7,6 +7,7 @@ import App from './App';
 import { FramedNotice } from './components/FramedNotice';
 import './i18n/init';
 import { translate } from './i18n/translate';
+import { receiveSignIn } from './services/openRouter/signIn';
 import { startServiceWorker } from './services/appUpdate';
 import { renameStoredItems } from './services/localData';
 import { watchForDeletedData } from './utils/factCheckDraft';
@@ -17,6 +18,7 @@ import './styles.css';
 const refused = import.meta.env.PROD && isFramed();
 
 if (!refused) {
+  receiveSignIn();
   renameStoredItems();
   renameStoredItems(() => sessionStorage);
   watchForDeletedData();

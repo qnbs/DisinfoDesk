@@ -16,6 +16,7 @@ import { NeuralEngineConfig } from './sections/NeuralEngineConfig';
 import { InterfaceMatrix } from './sections/InterfaceMatrix';
 import { DataSovereignty } from './sections/DataSovereignty';
 import { SystemDiagnostics } from './sections/SystemDiagnostics';
+import { hasSignInReturn } from '../../services/openRouter/signIn';
 import { useSettingsRouteCommands } from '../../hooks/useWorkspaceRouteCommands';
 
 const TAB_LOOK: Record<SettingsTab, { icon: React.ReactNode; color: string }> = {
@@ -217,6 +218,10 @@ const SettingsCommandBridge: React.FC = () => {
     activeTab,
     onSelectTab: handleSetActiveTab,
   });
+  useEffect(() => {
+    // Back from the sign-in at OpenRouter: the form that finishes it is on the first tab and under "Privacy".
+    if (hasSignInReturn() && activeTab !== 'GENERAL') handleSetActiveTab('PRIVACY');
+  }, [activeTab, handleSetActiveTab]);
   return null;
 };
 

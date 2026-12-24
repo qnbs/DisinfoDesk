@@ -82,6 +82,7 @@
         "title": "Neuronale Module",
         "content": [
           { "subtitle": "Gemini", "text": "Anfragen laufen über das @google/genai-SDK. Die Modelle stehen in den Einstellungen, mit dem Preis, soweit er bekannt ist; der Denkaufwand hat drei Stufen.", "details": ["Safety: BLOCK_ONLY_HIGH"] },
+          {"subtitle": "OpenRouter", "text": "OpenRouter vermittelt mit einem Schlüssel zwischen vielen Modellen, darunter kostenlosen. Jede Eingabe geht an OpenRouter und an den Betreiber des gewählten Modells.", "details": ["Schlüssel: im Browser über die Anmeldung bei OpenRouter oder von Hand, in der Desktop-App nur von Hand", "Modell: Voreingestellt ist ein festes kostenloses Modell. Die App wechselt nie von selbst zu einem anderen Modell oder Anbieter", "Betreiber: In der Voreinstellung sind Betreiber ausgeschlossen, die Eingaben zum Training sammeln. In den Einstellungen lässt sich das verschärfen oder lockern. Passt keiner, wird die Anfrage abgelehnt", "Kosten: Die Schätzung steht vor der Anfrage in den Einstellungen, die gemeldeten Kosten stehen beim Ergebnis. Ein Monatslimit gilt nur in diesem Browser; ein festes Limit lässt sich bei OpenRouter für den Schlüssel einstellen", "Guthaben: Das Guthaben des Kontos kann die App nicht anzeigen, nur das Limit des Schlüssels", "Nicht möglich: Bilder und Sprachgespräche brauchen Google Gemini"]},
           { "subtitle": "Dr. Veritas Persona", "text": "System-Prompt Injektion zwingt das Modell in die Rolle eines wissenschaftlichen Skeptikers. Antworten werden in Echtzeit gestreamt." }
         ]
       },

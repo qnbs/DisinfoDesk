@@ -38,6 +38,7 @@ packages were checked. Entries describe what a change does for users; purely int
   app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#PRNO6]).
 - **What the chosen provider cannot do is locked and says why.** Pictures need Google Gemini. The note leads to the
   settings, and nothing is switched for you ([#PRNO7]).
+- **The help explains OpenRouter:** key, model, hosts, costs and what does not work with it ([#PRNO8]).
 - **Films and books can be analyzed with OpenRouter too**, and the button names the provider that receives the request
   ([#PRNO7]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored

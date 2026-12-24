@@ -100,8 +100,8 @@ and offers others. It never picks one itself.
    to another provider. It also sends `allow_fallbacks: false`, so that another host does not step in unnoticed; if the
    host fails, the app says so and offers to try again. `openrouter/free` picks a model at random and is available only
    as an explicit choice.
-3. **Strict by default.** Every request sends `data_collection: "deny"`; a switch adds `zdr`. Only the user can loosen
-   this. If no host is left, the app names the setting as the cause.
+3. **Strict by default.** Every request sends `data_collection: "deny"`; one choice with three levels adds `zdr` or
+   allows all hosts, because two switches could contradict each other. Only the user can loosen this. If no host is left, the app names the setting as the cause.
 4. **Limits.** `Retry-After` is respected. A request is repeated only if no output has arrived. After repeated 429
    answers the provider pauses for five minutes; the pause survives a restart and can be ended by hand.
 5. **Catalog.** Only a list loaded without a key is stored. One loaded with a key stays in memory and belongs to that key.
@@ -130,11 +130,13 @@ and offers others. It never picks one itself.
 | --- | --- |
 | Theory analysis, enhancement, generator | structured or text output, only with models that support it |
 | Chat | streamed |
-| Media analysis | today only Gemini; decided with #327 |
+| Media analysis | structured output with a strict schema; an incomplete answer is reported, not filled in |
 | Images, voice, web search | not supported; shown as unavailable with the reason |
 
 ### Order of the pull requests
 
 Requests, streams, errors and pause (#324, #325) → key, address and consent (#322) → catalog (#323) → model picker
-(#328) → costs (#326) → all AI features and provenance (#327) → sign-in → qualification and help (#329, #330). Until the
-key exists, OpenRouter cannot be selected. It never becomes active by itself, and stored choices stay unchanged.
+(#328) → costs (#326) → all AI features and provenance (#327) → sign-in → qualification and help (#329, #330). OpenRouter
+never becomes active by itself, and stored choices stay unchanged.
+
+All automated tests use simulated answers. A sign-in and a request with a real key must be tried by hand.

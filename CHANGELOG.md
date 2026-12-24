@@ -45,6 +45,7 @@ packages were checked. Entries describe what a change does for users; purely int
   in the exported report ([#584]).
 - **What the chosen provider cannot do is locked and says why.** Pictures need Google Gemini. The note leads to the
   settings, and nothing is switched for you ([#590]).
+- **The help explains OpenRouter:** key, model, hosts, costs and what does not work with it ([#591]).
 - **Films and books can be analyzed with OpenRouter too**, and the button names the provider that receives the request
   ([#590]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored
@@ -775,3 +776,4 @@ commits is open ([#293]).
 [#588]: https://github.com/qnbs/DisinfoDesk/pull/588
 [#589]: https://github.com/qnbs/DisinfoDesk/pull/589
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
+[#591]: https://github.com/qnbs/DisinfoDesk/pull/591

@@ -82,6 +82,7 @@
         "title": "Neural Modules",
         "content": [
           { "subtitle": "Gemini", "text": "Requests go through the @google/genai SDK. The models are listed in the settings, with the price where it is known; the reasoning effort has three levels.", "details": ["Safety: BLOCK_ONLY_HIGH"] },
+          {"subtitle": "OpenRouter", "text": "With one key, OpenRouter gives access to many models, some of them free. Every input goes to OpenRouter and to the host of the chosen model.", "details": ["Key: in the browser by signing in at OpenRouter or by hand, in the desktop app only by hand", "Model: a fixed free model is preset. The app never changes to another model or provider by itself", "Host: by default, hosts that collect inputs for training are excluded. The settings can make this stricter or looser. If no host fits, the request is declined", "Costs: the estimate is in the settings before a request, the reported cost is next to the result. A monthly limit applies to this browser only; a firm limit can be set for the key at OpenRouter", "Balance: the app cannot show the balance of the account, only the limit of the key", "Not possible: pictures and voice conversations need Google Gemini"]},
           { "subtitle": "Dr. Veritas Persona", "text": "System prompt injection forces the model into the role of a scientific skeptic. Responses are streamed in real-time." }
         ]
       },

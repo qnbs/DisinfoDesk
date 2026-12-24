@@ -1,5 +1,6 @@
 import React from 'react';
-import { GlobeLock, Menu, Terminal, X } from 'lucide-react';
+import { Menu, Terminal, X } from 'lucide-react';
+import { Logo } from '../ui/Logo';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '../ui/Common';
@@ -35,8 +36,8 @@ export const ShellHeader: React.FC<ShellHeaderProps> = ({ onOpenCommandPalette, 
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent-cyan/35 to-transparent" />
       <div className="flex items-center gap-2.5 md:hidden">
-        <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/90 text-accent-cyan shadow-inner">
-          <GlobeLock size={16} />
+        <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/90 shadow-inner">
+          <Logo size={24} />
         </span>
         <p className="font-display text-sm font-bold tracking-wider text-white uppercase">DisinfoDesk</p>
       </div>

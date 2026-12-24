@@ -1,0 +1,15 @@
+{
+  "size": 100,
+  "colors": { "ground": "#0b1526", "main": "#f1f5f9", "accent": "#22d3ee" },
+  "full": [
+    { "color": "main", "width": 6.5, "d": "M61 84H14L53 14L81 64" },
+    { "color": "main", "width": 4.5, "d": "M36 62Q53 41 70 62Q53 83 36 62Z" },
+    { "color": "accent", "width": 4.5, "d": "M45.5 62a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0" },
+    { "color": "accent", "width": 6.5, "d": "M59 68L84 89" }
+  ],
+  "small": [
+    { "color": "main", "width": 10, "d": "M53 87H13L53 12L82 62" },
+    { "color": "accent", "width": 8, "d": "M41 62a10 10 0 1 0 20 0a10 10 0 1 0 -20 0" },
+    { "color": "accent", "width": 10, "d": "M59 70L87 92" }
+  ]
+}

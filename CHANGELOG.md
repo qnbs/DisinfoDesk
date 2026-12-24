@@ -26,7 +26,7 @@ packages were checked. Entries describe what a change does for users; purely int
   off until you choose it, and the privacy notice asks for your consent again ([#579]).
 - **All models of OpenRouter to choose from.** The list shows price, length and planned removals, and can be searched and
   filtered, for example by free models. It is loaded without your key. A model that is no longer listed is reported, not
-  replaced ([#PRNO]).
+  replaced ([#580]).
 
 ### Fixed
 
@@ -35,7 +35,7 @@ packages were checked. Entries describe what a change does for users; purely int
   one shared word, such as "water" or "history". A plain fact about a subject, such as the Agenda 2030, is no claim
   either. If nothing is recognized, the app says so and offers the search of the archive. It works with fixed rules on your device and still says nothing about
   whether a claim is true. It will miss some ways to put a claim ([#573]).
-- **Radio buttons and checkboxes were far too large on phones**, for example under "Appearance" ([#PRNO]).
+- **Radio buttons and checkboxes were far too large on phones**, for example under "Appearance" ([#580]).
 - A date such as "11. September" no longer splits a German sentence in two ([#573]).
 - **Two German spelling mistakes** in the descriptions of films and games ([#572]).
 
@@ -728,3 +728,4 @@ commits is open ([#293]).
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573
 [#577]: https://github.com/qnbs/DisinfoDesk/pull/577
 [#579]: https://github.com/qnbs/DisinfoDesk/pull/579
+[#580]: https://github.com/qnbs/DisinfoDesk/pull/580

@@ -10,8 +10,7 @@
     "threat": "Gefahrenstufe",
     "origin": "Ursprungsjahr",
     "tags": "Meta-Tags",
-    "cover": "Cover Visualisierung",
-    "virality": "Viralitäts-Index"
+    "cover": "Cover Visualisierung"
   },
   "placeholders": {
     "title": "z.B. Der Mond ist aus Käse",

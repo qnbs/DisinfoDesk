@@ -27,6 +27,8 @@ for (const { colorScheme, width } of [{ colorScheme: 'dark', width: 1280 }, { co
     await page.goto('./#/settings');
     await dismissOnboarding(page);
     await chooseAppearance(page, colorScheme);
+    // A rule for touch targets once enlarged radio buttons and checkboxes on phones.
+    expect((await page.locator('input[name="appearancePreference"]').first().boundingBox())!.height).toBeLessThan(32);
     await page.locator('#settings-tab-intelligence').click();
     await page.getByRole('button', { name: /OpenRouter/ }).first().click();
     const choose = page.getByRole('button', { name: /^(Modell wählen|Choose a model)$/ });

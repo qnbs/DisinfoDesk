@@ -87,4 +87,27 @@ describe('pdfExportService', () => {
     expect(save).toHaveBeenCalledWith(expect.stringMatching(/^DisinfoDesk_Chat_\d+\.pdf$/));
     expect(mockDoc.roundedRect).toHaveBeenCalled();
   });
+
+  it('names the model of a reply, but not for a message of the app', async () => {
+    const madeBy = { provider: 'openrouter', model: 'a/m', host: 'Example Host', costUsd: 0.002 } as const;
+    await exportChatPDF([{ role: 'model', text: 'Answer.', madeBy }, { role: 'model', text: 'Stopped.', origin: 'system', madeBy }]);
+    const printed = mockDoc.text.mock.calls.flatMap(([text]) => text);
+    expect(printed).toContain('DR. VERITAS · Model: a/m (OpenRouter) · Host: Example Host · Reported cost: $0.002');
+    expect(printed).toContain('DR. VERITAS');
+  });
+
+  it('wraps a long model name and moves the text of the message down', async () => {
+    const positionOf = (wanted: string): number => mockDoc.text.mock.calls.find(([text]) => [text].flat().includes(wanted))?.[2];
+    const madeBy = { provider: 'ollama', model: 'w'.repeat(200) } as const;
+    await exportChatPDF([{ role: 'model', text: 'Answer.', madeBy }]);
+    const short = positionOf('Answer.');
+    const [, , , height] = mockDoc.roundedRect.mock.calls[0];
+    mockDoc.text.mockClear();
+    mockDoc.roundedRect.mockClear();
+    splitTextToSize.mockImplementation((text: string) => (text.startsWith('DR.') ? ['DR. VERITAS', 'www', 'www'] : [text]));
+    await exportChatPDF([{ role: 'model', text: 'Answer.', madeBy }]);
+    splitTextToSize.mockImplementation((text: string) => [text]);
+    expect(positionOf('Answer.') - short).toBe(5);
+    expect(mockDoc.roundedRect.mock.calls[0][3] - height).toBe(5);
+  });
 });

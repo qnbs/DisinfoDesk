@@ -17,7 +17,7 @@ packages were checked. Entries describe what a change does for users; purely int
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
 - **An export can be read back in.** Settings show first what would be new, then add only what is missing. Nothing is
   overwritten or deleted. Analyses with notes, media analyses, chats, satire, own entries and favorites come back;
-  settings, keys and pictures do not ([#PRNO]).
+  settings, keys and pictures do not ([#577]).
 
 ### Fixed
 
@@ -708,3 +708,4 @@ commits is open ([#293]).
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572
 [#574]: https://github.com/qnbs/DisinfoDesk/pull/574
 [#575]: https://github.com/qnbs/DisinfoDesk/pull/575
+[#577]: https://github.com/qnbs/DisinfoDesk/pull/577

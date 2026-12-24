@@ -39,7 +39,10 @@
     "comic": "Comics",
     "video": "Videos",
     "article": "Artikel",
-    "image": "Bilder"
+    "image": "Bilder",
+    "audio": "Hörspiel & Radio",
+    "documentary": "Dokus",
+    "hoax": "Schwindel"
   },
   "labels": {
     "complexity": "Komplexität",
@@ -104,5 +107,33 @@
     "checked": "Geprüft am {{date}}",
     "ownStatement": "eigene Angabe",
     "notFound": "Dieses Format gibt es hier nicht."
+  },
+  "type": {
+    "MOVIE": "Film",
+    "BOOK": "Buch",
+    "SERIES": "Serie",
+    "GAME": "Spiel",
+    "COMIC": "Comic",
+    "IMAGE": "Bild",
+    "VIDEO": "Video",
+    "ARTICLE": "Artikel",
+    "AUDIO": "Hörspiel & Radio",
+    "DOCUMENTARY": "Doku",
+    "HOAX": "Schwindel"
+  },
+  "hoaxForm": {
+    "NEWSPAPER": "Zeitungsserie",
+    "BOOK": "Buch",
+    "TV": "Fernsehsendung",
+    "FILM": "Film",
+    "FOOTAGE": "Gestellte Aufnahmen"
+  },
+  "context": {
+    "short": "Verbreitet Falsches. Nur mit Einordnung.",
+    "long": "Dieses Werk stellt falsche Behauptungen als Tatsachen dar. Wir beschreiben und widerlegen es hier, verlinken aber nicht, wo man es sehen oder kaufen kann.",
+    "originalTitle": "Originaltitel",
+    "entries": "Dazu im Archiv",
+    "related": "Filme, Bücher und Sendungen dazu",
+    "relatedNote": "Werke zum Thema, nicht als Beleg."
   }
 }

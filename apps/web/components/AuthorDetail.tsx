@@ -25,6 +25,7 @@ import {
   type CoIndexedAuthor,
 } from '../utils/authorConnections';
 import { WatchAndListen } from './formats/WatchAndListen';
+import { RelatedMedia } from './media/MediaContext';
 import { PageFrame, PageHeader, Card, Button, Badge } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllAuthors, selectAuthorById } from '../store/slices/authorsSlice';
@@ -389,6 +390,8 @@ const DetailContent: React.FC = () => {
         {author.sources && author.sources.length > 0 && <AuthorSources sources={author.sources} />}
 
         <WatchAndListen episodes={episodesOfAuthor(author.id)} />
+
+        <RelatedMedia authorId={author.id} />
 
         <RelatedArchiveCard theories={relatedTheories} onSearchRelated={onSearchRelated} />
 

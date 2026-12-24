@@ -15,6 +15,7 @@ import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
 import { WatchAndListen } from './formats/WatchAndListen';
+import { RelatedMedia } from './media/MediaContext';
 import { EvidenceRubricPanel } from './theory/EvidenceRubricPanel';
 import { RetiredEntry } from './theory/RetiredEntry';
 import { ResearchLandscapePanel } from './theory/ResearchLandscapePanel';
@@ -135,6 +136,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
           <EvidenceRubricPanel references={references} />
           {references.length > 0 && <TheoryReferences references={references} language={language} />}
           <WatchAndListen episodes={episodesOfTheory(theory.id)} theoryId={theory.id} />
+          <RelatedMedia theoryId={theory.id} />
           <TheoryAnalysis theory={theory} />
           <ResearchLandscapePanel language={language} />
         </div>

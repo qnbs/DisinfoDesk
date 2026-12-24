@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Radio plays, documentaries and famous hoaxes in the media section.** The first ten works, among them "The War of the
+  Worlds" of 1938, the Great Moon Hoax and "Plandemic", each with sources and a note on what is true. New buttons filter by
+  radio, documentaries, hoaxes and comics. Films that spread false claims carry a notice, and the app does not link to places
+  to watch or buy them. Entries and profiles show the works about them ([#PRNO9]).
 - **New logo: an eye in an open triangle, its pupil is a magnifying glass.** One drawing is the source for the app, the start
   screen, the browser tab, phones and the desktop app; the old icons had cut-off letters. Shared links have a preview picture
   of their own ([#586]).
@@ -754,3 +758,4 @@ commits is open ([#293]).
 [#576]: https://github.com/qnbs/DisinfoDesk/pull/576
 [#585]: https://github.com/qnbs/DisinfoDesk/pull/585
 [#586]: https://github.com/qnbs/DisinfoDesk/pull/586
+[#PRNO9]: https://github.com/qnbs/DisinfoDesk/pull/PRNO9

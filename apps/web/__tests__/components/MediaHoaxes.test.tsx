@@ -1,0 +1,128 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it } from 'vitest';
+import '@/i18n/init';
+import { ContextNotice, MediaEntries, MediaSources, RelatedMedia } from '@/components/media/MediaContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { MEDIA_ITEMS } from '@/data/media';
+import { HOAX_MEDIA } from '@/data/media.hoaxes';
+import de from '@/locales/de/mediaPage.json';
+import en from '@/locales/en/mediaPage.json';
+import { buildCorpusDocuments, createLocalRetrievalIndex } from '@/services/hybrid/localRetrieval';
+import settingsReducer, { setLanguage } from '@/store/slices/settingsSlice';
+import theoriesReducer, { syncStaticData } from '@/store/slices/theoriesSlice';
+import { mediaSources, mediaTitle } from '@/utils/mediaItems';
+import { buildMediaReport } from '@/utils/mediaReport';
+import { getStaticTheories } from '@/utils/theoryCatalog';
+
+const item = (id: string) => MEDIA_ITEMS.find((candidate) => candidate.id === id)!;
+
+function show(ui: React.ReactElement, language: 'de' | 'en' = 'de') {
+  const store = configureStore({ reducer: { settings: settingsReducer, theories: theoriesReducer } });
+  store.dispatch(setLanguage(language));
+  store.dispatch(syncStaticData());
+  return render(<Provider store={store}><LanguageProvider><MemoryRouter>{ui}</MemoryRouter></LanguageProvider></Provider>);
+}
+
+afterEach(cleanup);
+
+describe('data of the radio plays, documentaries and hoaxes', () => {
+  it('has ids of its own, a source, and texts in both languages', () => {
+    expect(new Set(MEDIA_ITEMS.map(({ id }) => id)).size).toBe(MEDIA_ITEMS.length);
+    for (const entry of HOAX_MEDIA) {
+      expect(mediaSources(entry, '').length, entry.id).toBeGreaterThan(0);
+      for (const text of [entry.descriptionDe, entry.descriptionEn, entry.factCheckNoteDe, entry.factCheckNoteEn]) {
+        expect(text?.length, entry.id).toBeGreaterThan(40);
+      }
+    }
+  });
+
+  it('refers to existing entries and has no rating and no percentage', () => {
+    const entries = getStaticTheories('en').map(({ id }) => id);
+    for (const entry of HOAX_MEDIA) {
+      expect((entry.theoryIds ?? []).filter((id) => !entries.includes(id)), entry.id).toEqual([]);
+      expect([entry.complexity, entry.realityScore, entry.factCheckVerdict], entry.id).toEqual([undefined, undefined, undefined]);
+    }
+  });
+
+  it('says for every hoax what it was made as, in both languages', () => {
+    for (const { type, hoaxForm, id } of HOAX_MEDIA) {
+      expect(Boolean(hoaxForm), id).toBe(type === 'HOAX');
+      if (hoaxForm) expect([de.hoaxForm[hoaxForm], en.hoaxForm[hoaxForm]].every(Boolean)).toBe(true);
+      expect([de.type[type], en.type[type]].every(Boolean)).toBe(true);
+    }
+  });
+});
+
+describe('works that are shown only with context', () => {
+  const shown = MEDIA_ITEMS.filter(({ contextOnly }) => contextOnly);
+
+  it('are films that spread false claims, each linked to its entry', () => {
+    expect(shown.map(({ title }) => title)).toEqual(['Loose Change', 'Plandemic']);
+    for (const { theoryIds } of shown) expect(theoryIds).toHaveLength(1);
+  });
+
+  it('link only to pages that explain or refute them, never to a place to watch or buy', () => {
+    const allowed = ['www.nist.gov', 'www.factcheck.org', 'en.wikipedia.org', 'de.wikipedia.org'];
+    for (const entry of shown) {
+      expect(entry.sourceUrl).toBeUndefined();
+      for (const { url } of entry.sources!) expect(allowed).toContain(new URL(url).hostname);
+      show(<><MediaSources item={entry} /><ContextNotice item={entry} /></>);
+      expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(entry.sources!.map(({ url }) => url));
+      cleanup();
+    }
+  });
+
+  it('carry the notice on the card, on the page and in the report; other works do not', () => {
+    show(<><ContextNotice item={item('m35')} short /><ContextNotice item={item('m35')} /></>);
+    expect(screen.getByText(de.context.short)).toBeInTheDocument();
+    expect(screen.getByText(de.context.long)).toBeInTheDocument();
+    const t = (key: string) => key;
+    expect(buildMediaReport(item('m35'), null, 'de', t).findings[0]).toBe('mediaPage.context.long');
+    expect(buildMediaReport(item('m26'), null, 'de', t).findings).not.toContain('mediaPage.context.long');
+    cleanup();
+    expect(show(<ContextNotice item={item('m26')} />).container).toBeEmptyDOMElement();
+  });
+});
+
+describe('links between works, entries and profiles', () => {
+  it('lead from a work to its entry', () => {
+    show(<MediaEntries item={item('m32')} />);
+    expect(screen.getByRole('link', { name: 'Roswell-Zwischenfall' })).toHaveAttribute('href', '/archive/t17');
+    cleanup();
+    expect(show(<MediaEntries item={item('m1')} />).container).toBeEmptyDOMElement();
+  });
+
+  it('lead from an entry and from a profile to the work, with the notice where it is needed', () => {
+    show(<RelatedMedia theoryId="t48" />);
+    const [podcast, film] = screen.getAllByRole('listitem');
+    expect(within(podcast).getByRole('link')).toHaveAttribute('href', '/media/m28');
+    expect(within(podcast).queryByText(de.context.short)).toBeNull();
+    expect(within(film).getByRole('link', { name: 'Plandemic' })).toBeInTheDocument();
+    expect(within(film).getByText(de.context.short)).toBeInTheDocument();
+    cleanup();
+    show(<RelatedMedia authorId="a62" />, 'en');
+    expect(screen.getByRole('link', { name: /Ken Jebsen/ })).toHaveAttribute('href', '/media/m28');
+    cleanup();
+    expect(show(<RelatedMedia theoryId="t2" />).container).toBeEmptyDOMElement();
+  });
+});
+
+describe('titles', () => {
+  it('are German in German and original in English, and the search knows both', () => {
+    const film = item('m33');
+    expect(mediaTitle(film, 'de')).toBe('Kubrick, Nixon und der Mann im Mond');
+    expect(mediaTitle(film, 'en')).toBe('Opération Lune');
+    const documents = buildCorpusDocuments({ language: 'de', theories: [], authors: [], media: MEDIA_ITEMS, formats: [] });
+    const found = createLocalRetrievalIndex(documents);
+    expect(JSON.stringify(documents.find(({ id }) => id === 'm33'))).toContain('Opération Lune');
+    expect(found).toBeDefined();
+  });
+
+  it('of older items with a single address get the label of the source', () => {
+    expect(mediaSources({ ...item('m1'), sourceUrl: 'https://example.org/' }, 'Quelle')).toEqual([{ title: 'The Matrix Quelle', url: 'https://example.org/' }]);
+    expect(mediaSources(item('m1'), 'Quelle')).toEqual([]);
+  });
+});

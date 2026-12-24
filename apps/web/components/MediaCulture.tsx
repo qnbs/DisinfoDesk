@@ -13,12 +13,14 @@ import { MEDIA_ITEMS } from '../constants';
 import { MediaItem, MediaType } from '../types';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
-  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload
+  Film, Book, Gamepad2, Tv, LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload, Headphones, Video, Drama, MessagesSquare
 } from 'lucide-react';
 import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
 import { FormatsSection } from './formats/FormatsSection';
+import { ContextNotice } from './media/MediaContext';
+import { mediaTitle } from '../utils/mediaItems';
 import { CollectionFooter } from './ui/CollectionFooter';
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
@@ -45,8 +47,10 @@ function collectMediaTheoryTags(items: readonly MediaItem[]): string[] {
 function collectMediaAuthors(items: readonly MediaItem[]): { authorId: string; name: string }[] {
     const set = new Set<string>();
     items.forEach((item) => (item.linkedAuthorIds || []).forEach((authorId) => set.add(authorId)));
-    return Array.from(set)
-        .map((authorId) => ({ authorId, name: AUTHORS_FULL.find((author) => author.id === authorId)?.name || authorId }))
+    // A profile that is hidden until its review is not in the list.
+    return AUTHORS_FULL
+        .filter(({ id }) => set.has(id))
+        .map(({ id, name }) => ({ authorId: id, name }))
         .sort((a, b) => a.name.localeCompare(b.name))
         .slice(0, 120);
 }
@@ -58,7 +62,7 @@ function matchesListFilter(list: readonly string[] | undefined, selected: string
 
 function matchesMediaSearch(item: MediaItem, search: string, language: 'de' | 'en'): boolean {
     if (!search) return true;
-    if (item.title.toLowerCase().includes(search)) return true;
+    if ([item.title, item.titleDe ?? ''].some((title) => title.toLowerCase().includes(search))) return true;
     return pickLocalized(language, item.descriptionDe, item.descriptionEn).toLowerCase().includes(search);
 }
 
@@ -74,8 +78,8 @@ function computeMediaStats(items: readonly MediaItem[]) {
     if (items.length === 0) return null;
     const total = items.length;
     const complexityCounts: Record<string, number> = {};
-    items.forEach((i) => { complexityCounts[i.complexity] = (complexityCounts[i.complexity] || 0) + 1; });
-    const topComplexity = Object.entries(complexityCounts).sort((a, b) => b[1] - a[1])[0][0];
+    items.forEach(({ complexity }) => { if (complexity) complexityCounts[complexity] = (complexityCounts[complexity] || 0) + 1; });
+    const topComplexity = Object.entries(complexityCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '-';
     return { total, topComplexity };
 }
 
@@ -113,6 +117,10 @@ function buildMediaTypeFilters(t: ReturnType<typeof useTranslation>['t']): { id:
         { id: 'GAME', label: t('mediaPage.filter.game'), icon: <Gamepad2 size={14} /> },
         { id: 'VIDEO', label: t('mediaPage.filter.video'), icon: <Play size={14} /> },
         { id: 'ARTICLE', label: t('mediaPage.filter.article'), icon: <ExternalLink size={14} /> },
+        { id: 'COMIC', label: t('mediaPage.filter.comic'), icon: <MessagesSquare size={14} /> },
+        { id: 'AUDIO', label: t('mediaPage.filter.audio'), icon: <Headphones size={14} /> },
+        { id: 'DOCUMENTARY', label: t('mediaPage.filter.documentary'), icon: <Video size={14} /> },
+        { id: 'HOAX', label: t('mediaPage.filter.hoax'), icon: <Drama size={14} /> },
         { id: 'IMAGE', label: t('mediaPage.filter.image'), icon: <LayoutGrid size={14} /> },
     ];
 }
@@ -272,12 +280,15 @@ const MediaTypeIcon: React.FC<{ type: MediaType }> = ({ type }) => {
         case 'BOOK': return <Book size={16} />;
         case 'GAME': return <Gamepad2 size={16} />;
         case 'SERIES': return <Tv size={16} />;
-        case 'COMIC': return <LayoutGrid size={16} />;
+        case 'COMIC': return <MessagesSquare size={16} />;
+        case 'AUDIO': return <Headphones size={16} />;
+        case 'DOCUMENTARY': return <Video size={16} />;
+        case 'HOAX': return <Drama size={16} />;
         default: return <LayoutGrid size={16} />;
     }
 };
 
-const getComplexityColor = (c: MediaItem['complexity']) => {
+const getComplexityColor = (c: NonNullable<MediaItem['complexity']>) => {
     switch(c) {
         case 'LOW': return 'green';
         case 'MEDIUM': return 'cyan';
@@ -380,16 +391,26 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                     <MediaTypeIcon type={item.type} />
                  </div>
                  <div className="absolute bottom-2 left-4 right-4">
-                    <h3 className="text-lg font-bold text-white leading-tight drop-shadow-md truncate">{item.title}</h3>
+                    <h3 className="text-lg font-bold text-white leading-tight drop-shadow-md truncate">{mediaTitle(item, language)}</h3>
                     <div className="text-[10px] text-slate-400 font-mono mt-0.5">{item.year} // {item.creator}</div>
                  </div>
             </div>
             
             <div className="pointer-events-none relative z-20 flex flex-1 flex-col bg-slate-900 p-4">
-                <div className="flex justify-between items-center mb-3 text-[10px] font-mono text-slate-400 border-b border-slate-800 pb-2">
-                    <span className="uppercase">{t('mediaPage.labels.complexity')}</span>
-                    <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
+                <div className="flex justify-between items-center gap-2 mb-3 text-[10px] font-mono text-slate-400 border-b border-slate-800 pb-2">
+                    {item.complexity ? (
+                        <>
+                            <span className="uppercase">{t('mediaPage.labels.complexity')}</span>
+                            <span className={`px-1.5 py-0.5 rounded border ${getComplexityColor(item.complexity)}`}>{item.complexity}</span>
+                        </>
+                    ) : (
+                        <>
+                            <span className="uppercase">{t(`mediaPage.type.${item.type}`)}</span>
+                            {item.hoaxForm && <span>{t(`mediaPage.hoaxForm.${item.hoaxForm}`)}</span>}
+                        </>
+                    )}
                 </div>
+                <ContextNotice item={item} short />
                 {item.factCheckVerdict && (
                     <div className="mb-2 text-[10px] font-mono text-yellow-300 uppercase">{t('mediaPage.verdictLabel')}: {item.factCheckVerdict}</div>
                 )}

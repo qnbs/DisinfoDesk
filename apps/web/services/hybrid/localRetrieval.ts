@@ -510,15 +510,15 @@ function mediaToDocument(params: { item: MediaItem; language: Language }): Retri
     id: item.id,
     entityId: item.id,
     entityType: 'media',
-    title: item.title,
+    title: (language === 'de' && item.titleDe) || item.title,
     subtitle: `${item.type} (${item.year})${item.factCheckVerdict ? ` · ${item.factCheckVerdict}` : ''}`,
-    body: [pickLocalized(language, item.descriptionDe, item.descriptionEn), item.creator, String(item.year)]
+    body: [pickLocalized(language, item.descriptionDe, item.descriptionEn), pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn), item.creator, String(item.year)]
       .filter(Boolean)
       .join(' '),
     tags: [...item.tags, ...item.relatedTheoryTags],
-    aliases: [item.id, item.creator, item.type, ...(item.linkedAuthorIds ?? [])],
+    aliases: [item.id, item.title, item.creator, item.type, ...(item.linkedAuthorIds ?? [])],
     link: `/media/${item.id}`,
-    sourceUrl: item.sourceUrl,
+    sourceUrl: item.sourceUrl ?? item.sources?.[0]?.url,
   };
 }
 

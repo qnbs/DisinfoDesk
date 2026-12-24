@@ -38,7 +38,8 @@ export enum CategoryEn {
 export const SORT_OPTIONS = ['TITLE_ASC', 'YEAR_DESC', 'YEAR_ASC'] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];
 export type Language = 'de' | 'en';
-export type MediaType = 'MOVIE' | 'BOOK' | 'SERIES' | 'GAME' | 'COMIC' | 'IMAGE' | 'VIDEO' | 'ARTICLE';
+export type MediaType = 'MOVIE' | 'BOOK' | 'SERIES' | 'GAME' | 'COMIC' | 'IMAGE' | 'VIDEO' | 'ARTICLE' | 'AUDIO' | 'DOCUMENTARY' | 'HOAX';
+export type HoaxForm = 'NEWSPAPER' | 'BOOK' | 'TV' | 'FILM' | 'FOOTAGE';
 export type FactCheckVerdict = 'VERIFIED' | 'MISLEADING' | 'UNVERIFIED' | 'SATIRE' | 'FICTION';
 
 // --- Theory v2 supporting types (Phase 1 schema extension) ---
@@ -161,9 +162,23 @@ export interface AuthorSource {
 export type PoliticalLean = 'L' | 'CL' | 'C' | 'CR' | 'R' | 'NONE';
 export type BiasMethodology = 'AllSides' | 'MBFC' | 'AdFontes' | 'editorial';
 
+export interface MediaSource {
+  title: string;
+  url: string;
+}
+
 export interface MediaItem {
   id: string;
+  /** The original title. */
   title: string;
+  titleDe?: string;
+  /** What a hoax was made as. */
+  hoaxForm?: HoaxForm;
+  /** Spreads false claims as fact: shown with a notice and without a way to watch or buy it. */
+  contextOnly?: boolean;
+  /** Entries of the archive that the work is about. */
+  theoryIds?: string[];
+  sources?: MediaSource[];
   type: MediaType;
   year: number;
   creator: string;
@@ -172,7 +187,8 @@ export interface MediaItem {
   tags: string[];
   /** A percentage without a method that earlier versions showed. Only imported items have it; nothing reads it. */
   realityScore?: number;
-  complexity: 'LOW' | 'MEDIUM' | 'HIGH' | 'MINDBENDING';
+  /** Missing when nobody has rated the item. */
+  complexity?: 'LOW' | 'MEDIUM' | 'HIGH' | 'MINDBENDING';
   relatedTheoryTags: string[];
   sourceUrl?: string;
   factCheckVerdict?: FactCheckVerdict;

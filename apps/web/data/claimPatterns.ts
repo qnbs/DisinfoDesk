@@ -360,7 +360,7 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   },
   t66: {
     de: ['satellit|flugobjekt|objekt + erdumlaufbahn|umlaufbahn|kreist|orbit|satellit + ausserirdisch|ausserirdischer|ausserirdischen|alien|aliens|13000|13_000|jahrtausende|uralter|uralt'],
-    en: ['satellite|object + orbit|orbits|orbiting|circling|satellite + alien|aliens|extraterrestrial|13,000|13000|13_000|thousands_of_years|ancient'],
+    en: ['satellite|object + orbit|orbits|orbiting|circling|satellite + alien|aliens|extraterrestrial|13000|13_000|thousands_of_years|ancient'],
   },
   t67: {
     de: ['kosmonaut|kosmonauten|sowjets|sowjetunion|sowjetisch|russen + weltall|all$|gagarin|kosmonaut|kosmonauten|raumkapsel + @hide|vor_gagarin|verloren|im_all_gestorben|tote_kosmonauten|umgekommen'],

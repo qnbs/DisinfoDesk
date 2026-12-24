@@ -124,6 +124,7 @@
     "title": "Analyse",
     "offer": "Eine Analyse erfasst die Behauptungen dieser Erzählung und was dafür und dagegen spricht. Das Ergebnis kann falsch sein und wurde nicht unabhängig geprüft.",
     "sends": "Dabei geht der Text dieses Eintrags an {{provider}}. Je nach Vertrag entstehen dir Kosten.",
+    "openrouter": "Der Text dieses Eintrags geht an OpenRouter und an den Betreiber des gewählten Modells. Je nach Modell entstehen dir Kosten.",
     "searchNote": "Die Analyse benutzt die Google-Suche. Ein Gratis-Schlüssel hat darauf in der Regel keinen Zugriff; dann antwortet das Modell, ohne etwas nachzuschlagen, und das Ergebnis sagt das.",
     "ollama": "Der Text dieses Eintrags wird an deinen Ollama-Server gesendet. Der Dienst kann Inferenz weiterleiten.",
     "onDevice": "Die Analyse entsteht in diesem Browser; der Text verlässt das Gerät nicht.",

@@ -1,13 +1,15 @@
 import type { FormatEpisode, OnlineFormat } from '../types/formats';
+import { MORE_FORMATS } from './onlineFormats.more';
 
 const youTube = (id: string): string => `https://www.youtube.com/watch?v=${id}`;
 
 /**
  * Channels, podcasts and shows, chosen by the owner. Title, date and length of every episode come from the page of
  * the official channel, opened on the day in `checkedOn`. Nobody has watched the episodes for this list, so a note says
- * only what the official title and description say. At most three episodes per entry of the archive.
+ * only what the official title and description say. At most three episodes per entry of the archive, at most one of them
+ * from a format of the kind SCENE.
  */
-export const ONLINE_FORMATS: readonly OnlineFormat[] = [
+const FIRST_FORMATS: readonly OnlineFormat[] = [
   {
     id: 'the-why-files',
     name: 'The Why Files',
@@ -171,6 +173,12 @@ export const ONLINE_FORMATS: readonly OnlineFormat[] = [
     ],
   },
 ];
+
+export const ONLINE_FORMATS: readonly OnlineFormat[] = [...FIRST_FORMATS, ...MORE_FORMATS];
+
+/** Formats in the language of the reader come first. */
+export const formatsFor = (language: string): OnlineFormat[] =>
+  [...ONLINE_FORMATS].sort((a, b) => Number(b.language === language) - Number(a.language === language));
 
 export interface EpisodeWithFormat {
   readonly format: OnlineFormat;

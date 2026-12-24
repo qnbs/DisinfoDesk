@@ -35,7 +35,7 @@ describe('the analysis of a film or a book with OpenRouter', () => {
     expect(analyzeMediaWithGemini).not.toHaveBeenCalled();
   });
 
-  it.each([{ ...PARTS, plotSummary: ' ' }, { plotSummary: 'Only the plot.' }, []])('reports and does not save an incomplete answer (%j)', async (parts) => {
+  it.each([{ ...PARTS, plotSummary: ' ' }, { ...PARTS, plotSummary: '<script>x</script>' }, { plotSummary: 'Only the plot.' }, []])('reports and does not save an incomplete answer (%j)', async (parts) => {
     answer(parts);
     await expect(analyze()).rejects.toThrow('PROVIDER_INVALID_ANSWER');
     expect(dbService.saveMediaAnalysis).not.toHaveBeenCalled();

@@ -18,7 +18,6 @@ import { dbService } from './dbService';
 import { sanitizeAIOutput } from './aiGuardService';
 import { madeByOf } from '../utils/madeBy';
 import { callProvider } from './aiProviderService';
-import { checkRateLimit } from './aiCostService';
 import { generateChromeBuiltInText, type ChromeModelId } from './chromeBuiltInService';
 import {
   hasSatireContent,
@@ -80,7 +79,6 @@ async function analyzeTheoryViaProviders(
 ): Promise<TheoryDetail> {
   config.signal?.throwIfAborted();
   const prompt = theoryPrompt(theory, language, 'retrievalOff');
-  checkRateLimit(config.provider);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';
@@ -299,7 +297,6 @@ export async function generateSatireRouted(
     return await (await gemini()).generateSatireTheory(language, options, config.signal);
   }
 
-  checkRateLimit(config.provider);
   const prompt = satirePrompt(language, options);
 
   if (config.provider === 'chrome') {
@@ -340,7 +337,6 @@ export async function enhanceTheoryContentRouted(
 
   const prompt = enhancePrompt(mode, { title: currentTitle, draft: currentDesc }, language);
 
-  checkRateLimit(config.provider);
 
   if (config.provider === 'chrome') {
     const modelId = isChromeModel(config.model) ? config.model : 'chrome-gemini-nano';

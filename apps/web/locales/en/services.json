@@ -34,7 +34,7 @@
   },
   "routing": {
     "policyUnavailable": "This operation is unavailable with the current AI settings.",
-    "geminiOnly": "This does not work with {{provider}}, so far only with Google Gemini.",
+    "onlyWith": "This does not work with {{provider}}, so far only with {{others}}.",
     "chooseProvider": "Change the provider",
     "analysisSaveFailed": "The analysis could not be saved.",
     "missingGeminiKey": "No Gemini API key is stored. You can add one in Settings under Privacy.",

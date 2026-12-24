@@ -12,7 +12,7 @@ import {
   anthropicBody, anthropicText, openAIBody, openAIText,
   type ProviderChatMessage, type ProviderConfig, providerCause,
 } from './providerMessages';
-import { detailsOf, openRouterBody, openRouterError, readAnswer, textOf, type AnswerDetails, type OpenRouterPayload } from './openRouter/messages';
+import { detailsOf, openRouterBody, openRouterError, readAnswer, textOf, type AnswerDetails, type OpenRouterPayload, type OpenRouterRequest } from './openRouter/messages';
 import { addCost, requireBudget } from './openRouter/budget';
 import { listedModel, loadCatalog, type Catalog } from './openRouter/catalog';
 import { keyLimitsOf, type KeyLimits } from './openRouter/keyLimits';
@@ -37,7 +37,7 @@ export interface ProviderResponse extends MadeBy {
 // --- HTTP providers ---
 
 type HttpProvider = 'xai' | 'anthropic' | 'ollama';
-type CallConfig = ProviderConfig & { ollamaEndpoint?: string; signal?: AbortSignal; task?: HybridTaskId };
+type CallConfig = ProviderConfig & Pick<OpenRouterRequest, 'schema'> & { ollamaEndpoint?: string; signal?: AbortSignal; task?: HybridTaskId };
 
 function ollamaUrl(endpoint: string | undefined, path: string): string {
   const url = parseOllamaEndpoint(endpoint);

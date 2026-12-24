@@ -29,6 +29,7 @@ import { cleanJsonOutput } from '../utils/aiJsonParsing';
 import { sourcesOf } from '@/data/references';
 import { normalizeSources } from '@/utils/sourceAttribution';
 import { toTheoryDetail } from './analysisResult';
+import { analyzeMediaWithProvider } from './mediaAnalysis';
 import { PROMPT_VERSION, enhancePrompt, satirePrompt, theoryPrompt } from './prompts';
 
 import type { HybridExecutionMode, HybridResultEnvelope } from './hybrid/types';
@@ -397,5 +398,6 @@ export async function generateTheoryImageRouted(
 
 export async function analyzeMediaRouted(item: MediaItem, language: Language, config: AIRequestConfig): Promise<MediaAnalysisResponse> {
   const signal = requireProvider('analyzeMedia', config);
+  if (config.provider !== 'gemini') return analyzeMediaWithProvider(item, language, { ...config, signal });
   return (await gemini()).analyzeMediaWithGemini(item, language, { model: config.model, thinkingBudget: config.thinkingBudget, signal });
 }

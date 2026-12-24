@@ -39,12 +39,19 @@ async function* payloadsOf(body: ReadableStream<Uint8Array>): AsyncGenerator<Ope
   }
 }
 
-/** Yields the text and returns the details. Fails if the answer is not complete, even after text has arrived. */
-export async function* readStream(body: ReadableStream<Uint8Array>): AsyncGenerator<string, AnswerDetails> {
+/**
+ * Yields the text and returns the details. Fails if the answer is not complete, even after text has arrived.
+ * `report` gets the details as they arrive, because an answer that fails can cost money too.
+ */
+export async function* readStream(
+  body: ReadableStream<Uint8Array>,
+  report?: (details: AnswerDetails) => void,
+): AsyncGenerator<string, AnswerDetails> {
   let details: AnswerDetails = {};
   let finish = '';
   for await (const payload of payloadsOf(body)) {
     details = { ...details, ...detailsOf(payload) };
+    report?.(details);
     const text = textOf(payload);
     if (text) yield text;
     assertUsable(payload);

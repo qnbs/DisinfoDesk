@@ -1,8 +1,11 @@
 import React from 'react';
 import {
-  Zap, Brain, Shield, Server, Globe, Cpu, Activity, Layers,
+  Zap, Brain, Shield, Server, Waypoints, Globe, Cpu, Activity, Layers,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
+import { OpenRouterCosts } from '../OpenRouterCosts';
+import { OpenRouterPrivacy } from '../OpenRouterPrivacy';
+import { OpenRouterModels } from '../OpenRouterModels';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
 import { RangeSlider } from '../SettingsPrimitives';
@@ -56,10 +59,10 @@ const HybridModeSelector: React.FC<{
   return (
     <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-3">
       <div className="space-y-1">
-        <h4 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
+        <h2 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
           <Layers size={14} className="text-accent-cyan" aria-hidden="true" />
           {t('settings.hybridMode.title')}
-        </h4>
+        </h2>
         <p className="text-xs text-slate-400 leading-relaxed">{t('settings.hybridMode.subtitle')}</p>
         <p className="text-xs text-slate-400 leading-relaxed">{t('settings.hybridMode.configuration')}</p>
       </div>
@@ -104,10 +107,10 @@ const GenerationParameters: React.FC<{ provider: AIProvider }> = ({ provider }) 
         <Cpu size={120} />
       </div>
 
-      <h4 className="text-xs font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
+      <h2 className="text-xs font-bold text-white uppercase tracking-widest mb-6 flex items-center gap-2">
         <Activity size={14} className="text-accent-cyan" />{' '}
         {t('settings.labels.synapticConfiguration')}
-      </h4>
+      </h2>
 
       <div className="space-y-6 relative z-10">
         {takesTemperature && (
@@ -127,6 +130,32 @@ const GenerationParameters: React.FC<{ provider: AIProvider }> = ({ provider }) 
         )}
       </div>
     </div>
+  );
+};
+
+/** OpenRouter offers hundreds of models and needs a search; the others fit on cards. */
+const ModelChoice: React.FC<{ look: React.ComponentProps<typeof ModelPicker>['look'] }> = ({ look }) => {
+  const { settings, handleUpdate } = useSettingsPage();
+  const { aiProvider: provider = 'gemini', aiModelVersion, ollamaEndpoint, hybridExecutionMode } = settings;
+  const onSelect = (id: string) => handleUpdate('aiModelVersion', id);
+  if (provider === 'openrouter') {
+    return (
+      <>
+        <OpenRouterModels selected={aiModelVersion} onSelect={onSelect} />
+        <OpenRouterPrivacy />
+        <OpenRouterCosts selected={aiModelVersion} />
+      </>
+    );
+  }
+  return (
+    <ModelPicker
+      provider={provider}
+      selected={aiModelVersion}
+      look={look}
+      ollamaEndpoint={ollamaEndpoint}
+      hybridExecutionMode={hybridExecutionMode}
+      onSelect={onSelect}
+    />
   );
 };
 
@@ -157,6 +186,13 @@ export const NeuralEngineConfig: React.FC = () => {
       label: 'Anthropic Claude',
       border: 'border-amber-400/60',
       bg: 'bg-amber-400/5',
+    },
+    openrouter: {
+      icon: <Waypoints size={18} />,
+      color: 'text-violet-300',
+      label: 'OpenRouter',
+      border: 'border-violet-400/60',
+      bg: 'bg-violet-400/5',
     },
     ollama: {
       icon: <Server size={18} />,
@@ -216,15 +252,7 @@ export const NeuralEngineConfig: React.FC = () => {
         })}
       </div>
 
-      <ModelPicker
-        key={currentProvider}
-        provider={currentProvider}
-        selected={settings.aiModelVersion}
-        look={meta}
-        ollamaEndpoint={settings.ollamaEndpoint}
-        hybridExecutionMode={settings.hybridExecutionMode}
-        onSelect={(id) => handleUpdate('aiModelVersion', id)}
-      />
+      <ModelChoice key={currentProvider} look={meta} />
 
       {currentProvider === 'ollama' && (
         <OllamaEndpointPanel

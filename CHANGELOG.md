@@ -18,17 +18,38 @@ packages were checked. Entries describe what a change does for users; purely int
   from the sources, because they are no evidence. The app only links them and loads nothing from YouTube ([#576]).
 - **The app asks the browser to keep your data**, once, after you saved something. Without this, a browser may delete stored
   data when the device runs out of space. Settings show whether the browser agreed and can ask again ([#575]).
+- **A quiet reminder of a copy.** If at least three items were saved since the last export, the start page says so in one line
+  below your analyses. After "Later" or an export it stays away for 30 days ([#578]).
 - **An export can be read back in.** Settings show first what would be new, then add only what is missing. Nothing is
   overwritten or deleted. Analyses with notes, media analyses, chats, satire, own entries and favorites come back;
   settings, keys and pictures do not ([#577]).
+- **OpenRouter as a provider.** With your own key you can use models of many companies, including free ones; a free model
+  is preset. Your text goes to OpenRouter and to the company that runs the model. The app demands companies that,
+  according to OpenRouter, do not collect it for training, and never switches to another model on its own. OpenRouter is
+  off until you choose it, and the privacy notice asks for your consent again ([#579]).
+- **All models of OpenRouter to choose from.** The list shows price, length and planned removals, and can be searched and
+  filtered, for example by free models. It is loaded without your key. A model that is no longer listed is reported, not
+  replaced ([#580]).
+- **Costs of OpenRouter with a monthly limit.** Settings show what OpenRouter reported as cost in this browser this month and
+  an estimate for the chosen model, and can ask for the limits of your key. If you set a monthly limit, the app stops
+  requests that cost money once it is reached; free models still work ([#582]).
+- **You decide who receives your inputs with OpenRouter:** only hosts that store nothing, no hosts that collect inputs for
+  training (the default), or all hosts ([#583]).
+- **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
+  in the exported report ([#584]).
 
 ### Fixed
 
+- **Before an analysis with OpenRouter, the entry says where its text goes:** to OpenRouter and to the host of the model.
+  Until now, it wrongly said that the text does not leave the device ([#583]).
+- **Settings with a screen reader or a keyboard:** headings follow each other without gaps, and the system output can be
+  scrolled with the keyboard ([#583]).
 - **The check of your own claim recognizes other words.** It now finds the entry for "The population is to be replaced by
   immigrants" or "Planes are spraying chemicals on us", and no longer offers entries for everyday sentences because of
   one shared word, such as "water" or "history". A plain fact about a subject, such as the Agenda 2030, is no claim
   either. If nothing is recognized, the app says so and offers the search of the archive. It works with fixed rules on your device and still says nothing about
   whether a claim is true. It will miss some ways to put a claim ([#573]).
+- **Radio buttons and checkboxes were far too large on phones**, for example under "Appearance" ([#580]).
 - A date such as "11. September" no longer splits a German sentence in two ([#573]).
 - **Two German spelling mistakes** in the descriptions of films and games ([#572]).
 
@@ -717,6 +738,12 @@ commits is open ([#293]).
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572
 [#574]: https://github.com/qnbs/DisinfoDesk/pull/574
 [#575]: https://github.com/qnbs/DisinfoDesk/pull/575
+[#578]: https://github.com/qnbs/DisinfoDesk/pull/578
 [#573]: https://github.com/qnbs/DisinfoDesk/pull/573
 [#577]: https://github.com/qnbs/DisinfoDesk/pull/577
+[#579]: https://github.com/qnbs/DisinfoDesk/pull/579
+[#580]: https://github.com/qnbs/DisinfoDesk/pull/580
+[#582]: https://github.com/qnbs/DisinfoDesk/pull/582
+[#583]: https://github.com/qnbs/DisinfoDesk/pull/583
+[#584]: https://github.com/qnbs/DisinfoDesk/pull/584
 [#576]: https://github.com/qnbs/DisinfoDesk/pull/576

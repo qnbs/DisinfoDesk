@@ -5,7 +5,7 @@ import type { AIProvider, Language, Theory } from '../types';
 import { ExecutionUnavailableError, executionMode, executionSignal, planForTask } from './hybrid/executionAccess';
 import type { HybridExecutionMode } from './hybrid/types';
 import { streamChatWithSkeptic, resetChatSession } from './geminiService';
-import { callProvider, type ProviderChatMessage } from './aiProviderService';
+import { callProvider, streamOpenRouter, type ProviderChatMessage } from './aiProviderService';
 import { streamChromeBuiltInChat, resetChromeSession, type ChromeModelId } from './chromeBuiltInService';
 import { guardPromptInput } from './aiGuardService';
 import { validateChatResponse } from './aiValidationSchemas';
@@ -97,7 +97,7 @@ async function* streamOfflineCatalogAssistant(params: {
   });
 }
 
-async function* streamSelectedProviderChat(params: {
+interface ProviderChatParams {
   history: string[];
   message: string;
   sanitized: string;
@@ -105,8 +105,28 @@ async function* streamSelectedProviderChat(params: {
   config: ChatRouteConfig;
   contextBrief?: string;
   signal?: AbortSignal;
-}): AsyncGenerator<string> {
-  const { history, message, sanitized, language, config, contextBrief, signal } = params;
+}
+
+/** Providers that are reached over HTTP. Ollama is one of them, though it usually runs on the same computer. */
+async function* streamHttpChat(
+  provider: Exclude<AIProvider, 'gemini' | 'chrome'>,
+  { history, sanitized, language, config, contextBrief, signal }: ProviderChatParams,
+): AsyncGenerator<string> {
+  const messages = historyToMessages(history, sanitized, language, contextBrief);
+  const request = { model: config.model, maxTokens: 2048, task: 'debunkChat', signal } as const;
+  if (provider === 'openrouter') {
+    // Unchanged, as with Gemini: a part can be only a line break, and the chat shows text, never markup.
+    yield* streamOpenRouter(messages, request);
+    return;
+  }
+  const { temperature, thinkingBudget, ollamaEndpoint } = config;
+  const result = await callProvider(provider, messages, { ...request, temperature, thinkingBudget, ollamaEndpoint });
+  if (signal?.aborted) return;
+  yield* yieldChunked(validateChatResponse(result.text), 24, signal);
+}
+
+async function* streamSelectedProviderChat(params: ProviderChatParams): AsyncGenerator<string> {
+  const { history, message, language, config, contextBrief, signal } = params;
   switch (config.provider) {
     case 'gemini':
       yield* streamChatWithSkeptic(
@@ -123,22 +143,8 @@ async function* streamSelectedProviderChat(params: {
       yield* streamChromeBuiltInChat(history, message, language, chromeModel, contextBrief, signal);
       return;
     }
-    case 'xai':
-    case 'anthropic':
-    case 'ollama': {
-      const messages = historyToMessages(history, sanitized, language, contextBrief);
-      const result = await callProvider(config.provider, messages, {
-        model: config.model,
-        temperature: config.temperature,
-        maxTokens: 2048,
-        task: 'debunkChat',
-        thinkingBudget: config.thinkingBudget,
-        ollamaEndpoint: config.ollamaEndpoint,
-        signal,
-      });
-      if (signal?.aborted) return;
-      yield* yieldChunked(validateChatResponse(result.text), 24, signal);
-    }
+    default:
+      yield* streamHttpChat(config.provider, params);
   }
 }
 

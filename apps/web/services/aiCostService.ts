@@ -8,7 +8,7 @@
  * - Budget alerts when thresholds are exceeded
  */
 import { AIProvider } from '../types';
-import { priceOf } from '../config/aiModels';
+import { priceOf, type ModelPrice } from '../config/aiModels';
 import { LIFETIME_COST_KEY as LIFETIME_KEY, SESSION_COST_KEY as SESSION_KEY } from '../config/storageNames';
 
 // --- Rate Limiter ---
@@ -23,6 +23,7 @@ const RATE_LIMITS: Record<AIProvider, { maxCalls: number; windowMs: number }> = 
   gemini: { maxCalls: 60, windowMs: 3600000 },    // 60/hour
   xai: { maxCalls: 40, windowMs: 3600000 },        // 40/hour
   anthropic: { maxCalls: 40, windowMs: 3600000 },  // 40/hour
+  openrouter: { maxCalls: 60, windowMs: 3600000 }, // 60/hour
   ollama: { maxCalls: 200, windowMs: 3600000 },    // 200/hour (local, generous)
   chrome: { maxCalls: 120, windowMs: 3600000 },   // 120/hour (on-device, generous)
 };
@@ -83,6 +84,8 @@ export interface CostEntry {
   outputTokens: number;
   /** null: the price of the model is not known. */
   costUSD: number | null;
+  /** The provider reported the cost; otherwise it is an estimate from the length of the texts. */
+  reported?: boolean;
   endpoint: string;
 }
 
@@ -105,6 +108,10 @@ export function estimateTokens(text: string): number {
 
 const FREE_PROVIDERS: readonly string[] = ['ollama', 'chrome'];
 
+/** The cost at a price per million tokens; null stays unknown. */
+export const costAt = (price: ModelPrice | null, inputTokens: number, outputTokens: number): number | null =>
+  price && (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
+
 /**
  * Estimated cost of a call in USD, or null if the price of the model is not known.
  */
@@ -115,8 +122,7 @@ export function calculateCost(
   outputTokens: number
 ): number | null {
   if (FREE_PROVIDERS.includes(provider)) return 0;
-  const price = priceOf(model);
-  return price && (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
+  return costAt(priceOf(model), inputTokens, outputTokens);
 }
 
 interface TrackedCall {
@@ -125,15 +131,21 @@ interface TrackedCall {
   input: string;
   output: string;
   endpoint?: string;
+  /** What the provider says about the call. Each value replaces the estimate. */
+  actual?: { costUsd?: number; inputTokens?: number; outputTokens?: number };
+  /** For models that are not in the app's own list. */
+  price?: ModelPrice | null;
 }
 
 /**
  * Record a completed API call's cost
  */
-export function trackCost({ provider, model, input, output, endpoint = '' }: TrackedCall): CostEntry {
-  const inputTokens = estimateTokens(input);
-  const outputTokens = estimateTokens(output);
-  const costUSD = calculateCost(provider, model, inputTokens, outputTokens);
+export function trackCost({ provider, model, input, output, endpoint = '', actual = {}, price }: TrackedCall): CostEntry {
+  const { inputTokens = estimateTokens(input), outputTokens = estimateTokens(output), costUsd } = actual;
+  const estimate = price === undefined
+    ? calculateCost(provider, model, inputTokens, outputTokens)
+    : costAt(price, inputTokens, outputTokens);
+  const costUSD = costUsd ?? estimate;
 
   const entry: CostEntry = {
     timestamp: Date.now(),
@@ -142,6 +154,7 @@ export function trackCost({ provider, model, input, output, endpoint = '' }: Tra
     inputTokens,
     outputTokens,
     costUSD,
+    reported: costUsd !== undefined,
     endpoint,
   };
 

@@ -2,7 +2,7 @@
   "title": "Datenschutz & Nutzungsbedingungen",
   "subtitle": "Welche Daten die App speichert und wohin sie gehen",
   "lastUpdated": "Letzte Aktualisierung",
-  "updatedDate": "2026-12-06",
+  "updatedDate": "2026-12-24",
   "sections": [
     {
       "title": "1. Verantwortlicher & Zweck",
@@ -29,9 +29,10 @@
       "content": "Die Anwendung kommuniziert direkt mit KI-Anbietern über deren APIs. Es gibt keinen zwischengeschalteten Backend-Server.",
       "details": [
         "Direkte Browser-zu-API-Kommunikation (kein Proxy, kein Backend)",
-        "Unterstützte Anbieter: Google Gemini, xAI Grok, Anthropic Claude, Ollama (lokal), Chrome Built-in AI",
+        "Unterstützte Anbieter: Google Gemini, xAI Grok, Anthropic Claude, OpenRouter, Ollama (lokal), Chrome Built-in AI",
         "Anfragen an einen KI-Anbieter enthalten deinen API-Schlüssel, den Text der Theorie oder des Mediums und deine Chat-Nachrichten, im Sprach-Chat auch deine Stimme. Es gelten die Bedingungen des Anbieters",
         "Gemini: Die App bittet Google bei jeder Text- und Bildanfrage, sie nicht in den Protokollen deines Projekts zu speichern. Google bewahrt Anfragen trotzdem eine begrenzte Zeit auf, um Missbrauch zu erkennen. Die Analyse eines Eintrags nutzt die Google-Suche, wenn dein Schlüssel das erlaubt; diese Anfragen speichert Google 30 Tage, das lässt sich nicht abschalten. Für den Sprachchat nennt Google keinen solchen Schalter. Bei einem Schlüssel ohne Abrechnung darf Google deine Eingaben zur Verbesserung seiner Produkte nutzen",
+        "OpenRouter vermittelt zwischen vielen Modellen. Deine Eingabe erhalten OpenRouter und der Betreiber des gewählten Modells. Die App verlangt bei jeder Anfrage einen Betreiber, der Eingaben nach Angabe von OpenRouter nicht zum Training sammelt; er kann sie aber eine Zeit lang aufbewahren. Gibt es keinen solchen Betreiber, wird die Anfrage abgelehnt. In den Einstellungen kannst du Betreiber verlangen, die nichts speichern, oder alle Betreiber zulassen; diese dürfen deine Eingaben dann sammeln. OpenRouter selbst speichert Eingaben nach eigener Angabe nicht, außer du erlaubst es in deinem Konto. Es ordnet aber eine kleine Stichprobe anonym Themen zu, prüft alle Anfragen auf Darstellungen von Kindesmissbrauch, darf verdächtige Inhalte aufbewahren und speichert Daten über die Anfrage wie Länge und Dauer",
         "KI-Antworten sind automatisch generiert und keine faktische Beratung",
         "Jede KI-Antwort wird mit einem Haftungsausschluss versehen"
       ]
@@ -65,6 +66,7 @@
         "Google Gemini API (ai.google.dev) — wenn konfiguriert",
         "xAI Grok API (api.x.ai) — wenn konfiguriert",
         "Anthropic Claude API (api.anthropic.com) — wenn konfiguriert",
+        "OpenRouter (openrouter.ai) und der Betreiber des gewählten Modells — wenn konfiguriert",
         "Ollama (lokaler Endpunkt) — wenn konfiguriert",
         "Chrome Built-in AI (lokal im Browser) — keine externe Verbindung",
         "GitHub Pages (Hosting der Web-App) — GitHub erhält deine IP-Adresse und führt Webserver-Logs"

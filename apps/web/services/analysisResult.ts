@@ -8,6 +8,8 @@ interface Answer {
   text: string;
   provider: AIProvider;
   model: string;
+  host?: string;
+  costUsd?: number;
   /** Pages that a search returned; empty for providers without search. */
   sources?: SourceItem[];
 }
@@ -33,7 +35,7 @@ const unreadable = (text: string): TheoryAnalysis => ({
 });
 
 /** What an answer contributes to a theory. */
-export function toTheoryDetail(theory: Theory, { text, provider, model, sources = [] }: Answer): TheoryDetail {
+export function toTheoryDetail(theory: Theory, { text, sources = [], ...madeBy }: Answer): TheoryDetail {
   const { evidenceAgainst, expertView, ...analysis } = parse(text) ?? unreadable(text);
   return {
     ...theory,
@@ -41,7 +43,7 @@ export function toTheoryDetail(theory: Theory, { text, provider, model, sources 
     debunking: evidenceAgainst,
     scientificConsensus: expertView,
     sources,
-    origin: { provider, model, promptVersion: PROMPT_VERSION, retrieved: sources.length > 0 },
+    origin: { ...madeBy, promptVersion: PROMPT_VERSION, retrieved: sources.length > 0 },
   };
 }
 

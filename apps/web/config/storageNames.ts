@@ -12,6 +12,12 @@ export const RECENT_COMMANDS_KEY = `${STORAGE_PREFIX}recent-commands`;
 export const FACT_CHECK_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-draft`;
 export const CLAIM_DRAFT_KEY = `${STORAGE_PREFIX}factcheck-claim`;
 export const OPENROUTER_PAUSE_KEY = `${STORAGE_PREFIX}openrouter-pause`;
+export const OPENROUTER_BUDGET_KEY = `${STORAGE_PREFIX}openrouter-budget`;
+export const OPENROUTER_CATALOG_KEY = `${STORAGE_PREFIX}openrouter-catalog`;
+export const OPENROUTER_PRIVACY_KEY = `${STORAGE_PREFIX}openrouter-privacy`;
+/** When the last export was written, and when the reminder of it was put off. */
+export const LAST_EXPORT_KEY = `${STORAGE_PREFIX}last-export`;
+export const REMINDER_PAUSE_KEY = `${STORAGE_PREFIX}backup-reminder-paused`;
 /** In both storages: ties the drafts of a tab to the data that "delete all data" removes. */
 export const DRAFT_OWNER_KEY = `${STORAGE_PREFIX}draft-owner`;
 

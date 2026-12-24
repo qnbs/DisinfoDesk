@@ -140,6 +140,14 @@
       "step3": "3. Gehe zu \"API Keys\" → \"Create Key\"",
       "step4": "4. Kopiere den Key (beginnt mit sk-ant-...) und füge ihn oben ein",
       "free": "Die Nutzung wird von Anthropic abgerechnet. <a>Aktuelle Preise</a>"
+    },
+    "openrouter": {
+      "title": "Anleitung: OpenRouter API-Key erstellen",
+      "step1": "1. Öffne <a>https://openrouter.ai/settings/keys</a> und melde dich an",
+      "step2": "2. Klicke \"Create Key\" und gib ihm einen Namen, zum Beispiel DisinfoDesk",
+      "step3": "3. Setze dort ein Ausgabenlimit für diesen Key; auch bei kostenlosen Modellen schützt es dich vor Versehen",
+      "step4": "4. Kopiere den Key (beginnt mit sk-or-...) und füge ihn oben ein",
+      "free": "Kostenlose Modelle haben Limits pro Minute und Tag, andere rechnet OpenRouter ab. <a>Modelle und Preise</a>"
     }
   },
   "neural": {
@@ -215,6 +223,81 @@
     "loopback": "Loopback-Adresse. Der Dienst kann Inferenz trotzdem weiterleiten.",
     "lan-or-remote": "LAN / Entfernter Host (nicht lokal — im Modus „Nur Lokal“ blockiert)",
     "invalid": "Ungültige Endpunkt-URL — bitte eine http://- oder https://-Adresse eingeben"
+  },
+  "openRouter": {
+    "current": "Modell bei OpenRouter",
+    "choose": "Modell wählen",
+    "title": "Modell wählen",
+    "search": "Name oder Kennung suchen",
+    "price": "Preis",
+    "anyPrice": "Alle Preise",
+    "freeOnly": "Nur kostenlose",
+    "upTo": "Ausgabe bis {{price}}",
+    "context": "Länge",
+    "anyContext": "Jede Länge",
+    "atLeast": "Ab {{tokens}} Token",
+    "structured": "Nur mit festem Format (für Analysen nötig)",
+    "free": "kostenlos",
+    "prices": "{{input}} Eingabe, {{output}} Ausgabe je Million Token",
+    "tokens": "{{tokens}} Token",
+    "noFormat": "ohne festes Format: Analysen können scheitern",
+    "ends": "wird am {{date}} entfernt",
+    "found_one": "{{count}} Modell",
+    "found_other": "{{count}} Modelle",
+    "none": "Kein Modell passt zu diesen Filtern.",
+    "more": "Weitere anzeigen",
+    "loading": "Die Modellliste wird geladen …",
+    "failed": "Die Modellliste konnte nicht geladen werden. Prüfe die Verbindung und den Ausführungsmodus.",
+    "asOf": "Stand: {{date}}",
+    "reload": "Liste neu laden",
+    "unlisted": "Dieses Modell steht nicht in der aktuellen Liste. Es wird nicht von selbst ersetzt; wähle bitte ein anderes.",
+    "note": "Die Liste kommt von OpenRouter und wird ohne deinen Schlüssel geladen. Ob ein Betreiber deine Vorgaben zum Datenschutz erfüllt, zeigt sich erst bei der Anfrage; wenn nicht, wird sie abgelehnt.",
+    "router": "wählt bei jeder Anfrage selbst ein Modell; die Ergebnisse schwanken",
+    "costs": {
+      "title": "Kosten und Grenzen",
+      "free": "Das gewählte Modell ist kostenlos.",
+      "unknownPrice": "Der Preis des gewählten Modells ist nicht bekannt. Öffne die Modellliste, um ihn zu laden.",
+      "example": "Mit dem gewählten Modell kostet eine lange Antwort etwa {{cost}} (gerechnet mit {{input}} Token Eingabe und {{output}} Token Ausgabe).",
+      "spent": "In diesem Monat in diesem Browser: {{spent}}",
+      "unknown_one": "Bei {{count}} Antwort ist der Preis nicht bekannt; sie fehlt in der Summe.",
+      "unknown_other": "Bei {{count}} Antworten ist der Preis nicht bekannt; sie fehlen in der Summe.",
+      "reached": "Dein Monatslimit ist erreicht. Bis zum nächsten Monat sendet die App nur noch Anfragen an kostenlose Modelle.",
+      "limit": "Monatslimit in US-Dollar",
+      "noLimit": "Kein Limit",
+      "saveLimit": "Limit speichern",
+      "limitSaved": "Gespeichert. Ab {{limit}} sendet die App keine kostenpflichtigen Anfragen mehr.",
+      "limitRemoved": "Gespeichert. Es gibt kein Monatslimit in der App.",
+      "limitInvalid": "Bitte gib einen Betrag ab 0 ein. Es wurde nichts geändert.",
+      "limitNote": "Die App prüft das Limit vor jeder Anfrage, die letzte Antwort kann es also überschreiten. Es gilt nur in diesem Browser. Sicher wirkt nur ein Limit, das du bei OpenRouter für den Schlüssel festlegst.",
+      "checkKey": "Grenzen des Schlüssels abfragen",
+      "checking": "Wird abgefragt …",
+      "keyNoLimit": "Der Schlüssel hat bei OpenRouter kein Limit.",
+      "keyRemaining": "Vom Limit des Schlüssels übrig: {{amount}}",
+      "keyUsed": "Mit diesem Schlüssel in diesem Monat verbraucht: {{amount}}",
+      "keyFree": "Heute übrige Anfragen an kostenlose Modelle: {{count}}",
+      "keyNothing": "OpenRouter hat keine Angaben zu diesem Schlüssel gemacht.",
+      "keyFailed": "Die Grenzen konnten nicht abgefragt werden. Prüfe die Verbindung und den Ausführungsmodus.",
+      "paused": "OpenRouter hat mehrere Anfragen nacheinander abgelehnt. Die App wartet deshalb bis {{time}}.",
+      "endPause": "Pause beenden",
+      "pauseEnded": "Die Pause ist beendet."
+    },
+    "privacy": {
+      "title": "Wer deine Eingaben erhalten darf",
+      "intro": "Die Modelle laufen bei verschiedenen Firmen. OpenRouter wählt nur solche aus, die nach seinen Angaben deine Vorgabe erfüllen. Gibt es für ein Modell keine, wird die Anfrage abgelehnt.",
+      "nothingStored": {
+        "label": "Nur Betreiber, die nichts speichern",
+        "text": "Die strengste Vorgabe. Viele Modelle, vor allem kostenlose, sind damit nicht nutzbar."
+      },
+      "noCollection": {
+        "label": "Keine Betreiber, die Eingaben für das Training sammeln",
+        "text": "Voreinstellung. Manche Betreiber bewahren Eingaben trotzdem eine Zeit lang auf, zum Beispiel gegen Missbrauch."
+      },
+      "any": {
+        "label": "Alle Betreiber",
+        "text": "Mehr Modelle sind nutzbar."
+      },
+      "warning": "Betreiber dürfen deine Eingaben jetzt sammeln und zum Beispiel für das Training verwenden. Schreibe nichts Vertrauliches."
+    }
   },
   "storage": {
     "title": "Gespeicherte Daten behalten",

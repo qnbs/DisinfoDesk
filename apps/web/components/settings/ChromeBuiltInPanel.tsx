@@ -86,7 +86,7 @@ export const ChromeBuiltInPanel: React.FC<ChromeBuiltInPanelProps> = ({ modelId,
       <div className="flex items-start gap-3">
         <Globe size={22} className="text-sky-400 mt-0.5 shrink-0" aria-hidden />
         <div>
-          <h4 className="text-sm font-bold text-sky-300 mb-1">{t('settings.chrome.title')}</h4>
+          <h2 className="text-sm font-bold text-sky-300 mb-1">{t('settings.chrome.title')}</h2>
           <p className="text-[11px] text-slate-400 leading-relaxed">{t('settings.chrome.desc')}</p>
         </div>
       </div>

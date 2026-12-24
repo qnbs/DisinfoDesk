@@ -159,6 +159,8 @@ export function resolveExecutionPlan(params: ResolveExecutionPlanParams): Execut
 
 const FALLBACK_PROVIDER_MODES = new Set<HybridExecutionMode>(['opt-in-hybrid', 'local-only']);
 
+const STREAMING_PROVIDERS: ReadonlySet<ExtendedProviderId> = new Set(['gemini', 'openrouter', 'chrome']);
+
 const TEXT_TASKS: readonly HybridTaskId[] = ['analyzeTheory', 'debunkChat', 'enhanceTheory', 'generateSatire'];
 const GEMINI_TASKS: readonly HybridTaskId[] = [...TEXT_TASKS, 'analyzeMedia', 'generateImage', 'liveAudioSession'];
 
@@ -168,7 +170,7 @@ function providerCapability(provider: ExtendedProviderId, endpoint?: string): En
     engine,
     providerId: provider,
     supportedTasks: PROVIDER_TASKS[provider] ?? [],
-    supportsStreaming: provider === 'gemini' || provider === 'chrome',
+    supportsStreaming: STREAMING_PROVIDERS.has(provider),
     requiresNetwork: engine === 'cloud-api' || engine === 'local-endpoint',
     requiresApiKey: engine === 'cloud-api',
     onDevice: engine === 'browser-builtin',
@@ -180,6 +182,7 @@ const PROVIDER_TASKS: Partial<Record<ExtendedProviderId, readonly HybridTaskId[]
   gemini: GEMINI_TASKS,
   xai: TEXT_TASKS,
   anthropic: TEXT_TASKS,
+  openrouter: TEXT_TASKS,
   ollama: TEXT_TASKS,
   chrome: TEXT_TASKS,
 };

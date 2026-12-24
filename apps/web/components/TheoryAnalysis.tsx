@@ -20,7 +20,15 @@ import { planForTask } from '../services/hybrid/executionAccess';
 import { resolveExecutionPlan } from '../services/hybrid/executionPlan';
 import type { HybridExecutionMode } from '../services/hybrid/types';
 
-const PROVIDER_NAMES: Partial<Record<AIProvider, string>> = { gemini: 'Google', xai: 'xAI', anthropic: 'Anthropic' };
+/** Where the text goes. Every provider must be listed; a missing one would pass for a model on the device. */
+const DESTINATIONS: Readonly<Record<AIProvider, { text: string; provider?: string }>> = {
+  gemini: { text: 'sends', provider: 'Google' },
+  xai: { text: 'sends', provider: 'xAI' },
+  anthropic: { text: 'sends', provider: 'Anthropic' },
+  openrouter: { text: 'openrouter' },
+  ollama: { text: 'ollama' },
+  chrome: { text: 'onDevice' },
+};
 
 /** Said before the button, because afterwards it is too late. */
 export const Destination: React.FC<{
@@ -42,9 +50,8 @@ export const Destination: React.FC<{
   if (plan.primary === 'heuristic') {
     return <p className="text-sm text-slate-400">{t('detail.analysis.onDevice')}</p>;
   }
-  const name = PROVIDER_NAMES[provider];
-  if (name) return <p className="text-sm text-slate-400">{t('detail.analysis.sends', { provider: name })}</p>;
-  return <p className="text-sm text-slate-400">{t(provider === 'ollama' ? 'detail.analysis.ollama' : 'detail.analysis.onDevice')}</p>;
+  const { text, provider: name } = DESTINATIONS[provider];
+  return <p className="text-sm text-slate-400">{t(`detail.analysis.${text}`, { provider: name })}</p>;
 };
 
 const Text: React.FC<{ title: string; text: string; language: Language }> = ({ title, text, language }) => {

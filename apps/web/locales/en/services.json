@@ -43,6 +43,7 @@
     "keyRejected": "The provider did not accept your API key, or the key may not be used for this. Check it in Settings under Privacy.",
     "quota": "The quota of your API key is used up, or it does not include this function. Google's free quota, for example, has no image creation. Check your plan with the provider, or try again later.",
     "ownLimit": "You have reached the hourly limit that the app sets for this provider. It protects you from unexpected costs. Try again later.",
+    "budget": "The monthly limit for OpenRouter that you set in the settings is reached. Nothing was sent. You can change the limit or choose a free model.",
     "noHost": "No host of this model meets your privacy requirements or the needs of this function. The request was not answered. Choose another model or another provider.",
     "paused": "OpenRouter declined several requests in a row because a limit is reached. The app therefore waits for up to five minutes. After that, you can try again or choose another provider.",
     "providerUnavailable": "The provider is disrupted or overloaded at the moment. Try again or choose another model.",

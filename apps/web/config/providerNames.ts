@@ -5,6 +5,7 @@ export const PROVIDER_NAMES: Readonly<Record<AIProvider, string>> = {
   gemini: 'Google Gemini',
   xai: 'xAI Grok',
   anthropic: 'Anthropic Claude',
+  openrouter: 'OpenRouter',
   ollama: 'Ollama',
   chrome: 'Chrome Built-in',
 };

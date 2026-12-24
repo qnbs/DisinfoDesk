@@ -22,6 +22,9 @@ vi.mock('../../services/chromeBuiltInService', () => ({
 
 vi.mock('../../services/aiProviderService', () => ({
   callProvider: vi.fn().mockResolvedValue({ text: 'provider answer' }),
+  streamOpenRouter: vi.fn(async function* () {
+    yield* ['One.', '\n\n', 'a < b'];
+  }),
 }));
 
 import { resetChatSession, streamChatWithSkeptic } from '../../services/geminiService';
@@ -96,6 +99,13 @@ describe('chatRoutingService', () => {
       for await (const chunk of gen) out += chunk;
       return out;
     }
+
+    it('passes on the parts of an OpenRouter answer unchanged, also a mere line break', async () => {
+      const parts: string[] = [];
+      for await (const part of streamRoutedChat([], 'question', 'en', { provider: 'openrouter', model: 'z-ai/glm-5.3:free' })) parts.push(part);
+      expect(parts).toEqual(['One.', '\n\n', 'a < b']);
+      expect(callProvider).not.toHaveBeenCalled();
+    });
 
     it('routes xai through callProvider with chunked output and forwards AbortSignal', async () => {
       const controller = new AbortController();

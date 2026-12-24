@@ -297,6 +297,15 @@
         "text": "More models can be used."
       },
       "warning": "Hosts may now collect your inputs and use them, for example, for training. Do not write anything confidential."
+    },
+    "signIn": {
+      "start": "Sign in at OpenRouter",
+      "hint": "You go to OpenRouter and confirm there that a key is created for this app. Then you come back here. The key is stored encrypted in this browser and replaces an existing one. Set a spending limit for it at OpenRouter.",
+      "or": "Or paste a key by hand:",
+      "working": "One moment …",
+      "done": "Signed in. The key is stored.",
+      "foreign": "The sign-in has expired or was not started in this tab. Nothing was stored. Please start again.",
+      "failed": "The sign-in did not work. No key was stored. Check the connection and the execution mode and start again."
     }
   },
   "storage": {

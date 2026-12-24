@@ -15,6 +15,8 @@ export const OPENROUTER_PAUSE_KEY = `${STORAGE_PREFIX}openrouter-pause`;
 export const OPENROUTER_BUDGET_KEY = `${STORAGE_PREFIX}openrouter-budget`;
 export const OPENROUTER_CATALOG_KEY = `${STORAGE_PREFIX}openrouter-catalog`;
 export const OPENROUTER_PRIVACY_KEY = `${STORAGE_PREFIX}openrouter-privacy`;
+/** Only in the storage of the tab, while the user is at OpenRouter to sign in. */
+export const OPENROUTER_SIGN_IN_KEY = `${STORAGE_PREFIX}openrouter-sign-in`;
 /** When the last export was written, and when the reminder of it was put off. */
 export const LAST_EXPORT_KEY = `${STORAGE_PREFIX}last-export`;
 export const REMINDER_PAUSE_KEY = `${STORAGE_PREFIX}backup-reminder-paused`;

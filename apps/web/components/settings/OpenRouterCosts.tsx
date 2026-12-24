@@ -1,10 +1,10 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveModel } from '../../config/aiModels';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { costAt } from '../../services/aiCostService';
 import { loadKeyLimits, openRouterPrice } from '../../services/aiProviderService';
-import { readBudget, setLimit } from '../../services/openRouter/budget';
+import { isLimit, readBudget, setLimit } from '../../services/openRouter/budget';
 import type { KeyLimits } from '../../services/openRouter/keyLimits';
 import { endPause, pausedUntil } from '../../services/openRouter/limits';
 import { namedProviderError } from '../../utils/providerErrors';
@@ -12,6 +12,21 @@ import { Button } from '../ui/Common';
 
 /** A long question and a long answer, in tokens; an analysis stays below it. */
 const EXAMPLE = { input: 3000, output: 2000 };
+
+const REFRESH_MS = 2000;
+
+function subscribe(onChange: () => void): () => void {
+  const timer = setInterval(onChange, REFRESH_MS);
+  return () => clearInterval(timer);
+}
+
+/**
+ * The stored state while the card is open: answers add costs, the list of models brings prices, a month or a pause ends,
+ * and other tabs write as well. The text of the state tells React whether anything has changed.
+ */
+function useStored<T>(read: () => T): T {
+  return JSON.parse(useSyncExternalStore(subscribe, () => JSON.stringify(read()))) as T;
+}
 
 function useDollars() {
   const { i18n: { language } } = useTranslation();
@@ -23,7 +38,8 @@ function useDollars() {
 const Estimate: React.FC<{ model: string }> = ({ model }) => {
   const { t, i18n: { language } } = useTranslation();
   const dollars = useDollars();
-  const cost = costAt(openRouterPrice(model), EXAMPLE.input, EXAMPLE.output);
+  const price = useStored(() => openRouterPrice(model));
+  const cost = costAt(price, EXAMPLE.input, EXAMPLE.output);
   if (cost === null) return <p>{t('settings.openRouter.costs.unknownPrice')}</p>;
   if (cost === 0) return <p>{t('settings.openRouter.costs.free')}</p>;
   return (
@@ -35,22 +51,29 @@ const Estimate: React.FC<{ model: string }> = ({ model }) => {
   );
 };
 
+interface Saved {
+  readonly text: 'limitSaved' | 'limitRemoved' | 'limitInvalid';
+  readonly limit?: number;
+}
+
 /** The sum of this month and the limit the user sets for it. */
 const MonthlyLimit: React.FC = () => {
   const { t } = useTranslation();
   const dollars = useDollars();
   const inputId = useId();
-  const [budget, setBudget] = useState(readBudget);
-  const [input, setInput] = useState(budget.limitUsd === null ? '' : String(budget.limitUsd));
-  const [message, setMessage] = useState('');
-  const { spentUsd, unknown, limitUsd } = budget;
+  const { spentUsd, unknown, limitUsd } = useStored(readBudget);
+  const [input, setInput] = useState(limitUsd === null ? '' : String(limitUsd));
+  const [saved, setSaved] = useState<Saved | null>(null);
 
   const save = (event: React.FormEvent) => {
     event.preventDefault();
     const limit = input.trim() === '' ? null : Number(input);
+    if (!isLimit(limit)) {
+      setSaved({ text: 'limitInvalid' });
+      return;
+    }
     setLimit(limit);
-    setBudget(readBudget());
-    setMessage(limit === null ? t('settings.openRouter.costs.limitRemoved') : t('settings.openRouter.costs.limitSaved', { limit: dollars(limit) }));
+    setSaved(limit === null ? { text: 'limitRemoved' } : { text: 'limitSaved', limit });
   };
 
   return (
@@ -75,7 +98,7 @@ const MonthlyLimit: React.FC = () => {
         </label>
         <Button type="submit" variant="secondary">{t('settings.openRouter.costs.saveLimit')}</Button>
       </form>
-      <p role="status" className="text-slate-200">{message}</p>
+      <p role="status" className="text-slate-200">{saved && t(`settings.openRouter.costs.${saved.text}`, { limit: dollars(saved.limit ?? 0) })}</p>
       <p className="text-xs text-slate-400">{t('settings.openRouter.costs.limitNote')}</p>
     </>
   );
@@ -103,14 +126,14 @@ const KeyLimitCheck: React.FC = () => {
   const check = () => {
     setAnswer('loading');
     loadKeyLimits().then(setAnswer, (error: unknown) =>
-      setAnswer({ error: namedProviderError(error instanceof Error ? error.message : undefined, language) ?? t('settings.openRouter.costs.keyFailed') }));
+      setAnswer({ error: error instanceof Error ? error.message : '' }));
   };
   return (
     <>
       <Button size="sm" variant="secondary" disabled={answer === 'loading'} onClick={check}>{t('settings.openRouter.costs.checkKey')}</Button>
       <div role="status">
         {answer === 'loading' && <p>{t('settings.openRouter.costs.checking')}</p>}
-        {answer !== null && typeof answer === 'object' && ('error' in answer ? <p className="text-yellow-200">{answer.error}</p> : <LimitFacts limits={answer} />)}
+        {answer !== null && typeof answer === 'object' && ('error' in answer ? <p className="text-yellow-200">{namedProviderError(answer.error, language) ?? t('settings.openRouter.costs.keyFailed')}</p> : <LimitFacts limits={answer} />)}
       </div>
     </>
   );
@@ -119,11 +142,10 @@ const KeyLimitCheck: React.FC = () => {
 /** After repeated refusals the app sends nothing for some minutes; whoever knows better can end that. */
 const Pause: React.FC = () => {
   const { t, i18n: { language } } = useTranslation();
-  const [until, setUntil] = useState(() => pausedUntil());
+  const until = useStored(() => pausedUntil());
   const [ended, setEnded] = useState(false);
   const end = () => {
     endPause();
-    setUntil(null);
     setEnded(true);
   };
   return (

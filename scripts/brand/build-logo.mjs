@@ -2,6 +2,8 @@
  * Creates every icon and the preview picture for shared links from apps/web/config/logo.json.
  * Run `pnpm run logo` after a change of the drawing. `__tests__/config/logo.test.ts` fails if this was forgotten.
  */
+import { Buffer } from 'node:buffer';
+import console from 'node:console';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { SMALL_UP_TO, logoSvg, sha256, svgFiles } from './logo.mjs';
@@ -26,7 +28,7 @@ const page = await browser.newPage();
 async function render(html, width, height) {
   await page.setViewportSize({ width, height });
   await page.setContent(`<style>*{margin:0}svg{display:block}</style>${html}`);
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => globalThis.document.fonts.ready);
   return page.screenshot({ omitBackground: true, type: 'png' });
 }
 const square = (svg, size) => render(svg.replace('<svg ', `<svg width="${size}" height="${size}" `), size, size);

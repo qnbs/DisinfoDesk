@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from 'react';
 import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { episodesOfTheory } from '../data/onlineFormats';
 import { sourcesOf } from '../data/references';
 import { retiredTitle } from '../data/retiredEntries';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -13,6 +14,7 @@ import { resolveLinkedTheories } from '../utils/theoryCatalog';
 import { ShareButton } from './ShareButton';
 import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
+import { WatchAndListen } from './formats/WatchAndListen';
 import { EvidenceRubricPanel } from './theory/EvidenceRubricPanel';
 import { RetiredEntry } from './theory/RetiredEntry';
 import { ResearchLandscapePanel } from './theory/ResearchLandscapePanel';
@@ -132,6 +134,7 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
           <Summary theory={theory} />
           <EvidenceRubricPanel references={references} />
           {references.length > 0 && <TheoryReferences references={references} language={language} />}
+          <WatchAndListen episodes={episodesOfTheory(theory.id)} theoryId={theory.id} />
           <TheoryAnalysis theory={theory} />
           <ResearchLandscapePanel language={language} />
         </div>

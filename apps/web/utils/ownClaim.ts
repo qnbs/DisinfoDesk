@@ -3,13 +3,7 @@ import { sourcesOf } from '../data/references';
 import { translate } from '../i18n/translate';
 import { MAX_CLAIM_LENGTH } from './factCheckDraft';
 import { buildEvidenceChecklist, extractStructuralSignals } from '../services/hybrid/evidenceHeuristics';
-import {
-  getCachedRetrievalIndex,
-  MAX_QUERY_CHARS,
-  MAX_SEARCH_RESULTS,
-  tokenizeForIndex,
-  type RetrievalHit,
-} from '../services/hybrid/localRetrieval';
+import { matchEntries } from './claimMatching';
 
 /** Works on the device only: compares a text with the archive and lists what would have to be checked. It never judges. */
 
@@ -33,8 +27,8 @@ export interface ClaimSheet {
   questions: string[];
 }
 
-/** After the end of a sentence, but not after "z. B." or a common abbreviation. */
-const AFTER_SENTENCE = /(?<=[^\s.]{2}[.!?…]+)(?<!\b(?:Dr|Prof|Nr|St|Mr|Mrs|ca|bzw|usw|vs)\.)\s+/u;
+/** After the end of a sentence, but not after "z. B.", a common abbreviation or a number as in "11. September". */
+const AFTER_SENTENCE = /(?<=[^\s.]{2}[.!?…]+)(?<!\b(?:Dr|Prof|Nr|St|Mr|Mrs|ca|bzw|usw|vs)\.)(?!(?<=\b\d{1,3}\.)\s+(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jahrhundert|Jahrtausend|Weltkrieg)\b)\s+/u;
 /** After a quoted sentence, unless the sentence around it goes on. */
 const AFTER_QUOTE = /(?<=[.!?…]["”“»«’')\]]+)\s+(?!\p{Ll})/u;
 const SENTENCE_END = new RegExp(`${AFTER_SENTENCE.source}|${AFTER_QUOTE.source}|\\n+`, 'u');
@@ -42,36 +36,17 @@ const SENTENCE_END = new RegExp(`${AFTER_SENTENCE.source}|${AFTER_QUOTE.source}|
 const splitStatements = (text: string): string[] =>
   text.slice(0, MAX_CLAIM_LENGTH).split(SENTENCE_END).map(part => part.trim()).filter(Boolean);
 
-/** One everyday word in a description is no similarity: the title or a keyword has to match, or several words. */
-function isSimilar(hit: RetrievalHit, theory: Theory): boolean {
-  if (hit.matchedTerms.length >= 3) return true;
-  const names = new Set(tokenizeForIndex([theory.title, ...theory.tags].join(' ')));
-  return hit.matchedTerms.some(term => names.has(term));
-}
-
-/** The search cuts long queries. The parts overlap, so that a word at the border is complete in one of them. */
-const PART_STEP = MAX_QUERY_CHARS - 100;
-
+/** The entries that the statements name or paraphrase, the strongest match first. */
 function rankEntries(statements: string[], { theories, language }: Archive): SimilarEntry[] {
-  const index = getCachedRetrievalIndex({ language, theories, authors: [], media: [] });
-  const byId = new Map(theories.map(theory => [theory.id, theory]));
-  const best = new Map<string, { theory: Theory; score: number }>();
-  const keepBest = (theory: Theory, score: number) => {
-    if (score > (best.get(theory.id)?.score ?? 0)) best.set(theory.id, { theory, score });
-  };
-  // The search takes straight quotation marks as "exactly this wording"; here they are only part of the text.
-  const queries = statements.map(statement => statement.replaceAll('"', ' ')).flatMap(plain =>
-    Array.from({ length: Math.ceil(plain.length / PART_STEP) }, (_, i) => plain.slice(i * PART_STEP, i * PART_STEP + MAX_QUERY_CHARS)));
-  for (const query of queries) {
-    for (const hit of index.search(query, { entityTypes: ['theory'], includeExcerpts: false, limit: MAX_SEARCH_RESULTS }).hits) {
-      const theory = byId.get(hit.entityId);
-      if (theory && isSimilar(hit, theory)) keepBest(theory, hit.score);
-    }
+  const best = new Map<string, number>();
+  for (const statement of statements) {
+    for (const [id, strength] of matchEntries(statement, theories, language)) best.set(id, Math.max(strength, best.get(id) ?? 0));
   }
-  return [...best.values()]
-    .sort((a, b) => b.score - a.score || a.theory.id.localeCompare(b.theory.id))
+  return theories
+    .filter(({ id }) => best.has(id))
+    .sort((a, b) => best.get(b.id)! - best.get(a.id)! || a.id.localeCompare(b.id))
     .slice(0, MAX_ENTRIES)
-    .map(({ theory }) => ({ id: theory.id, title: theory.title, sourceCount: sourcesOf(theory).length }));
+    .map((theory) => ({ id: theory.id, title: theory.title, sourceCount: sourcesOf(theory).length }));
 }
 
 export const findSimilarEntries = (text: string, archive: Archive): SimilarEntry[] =>

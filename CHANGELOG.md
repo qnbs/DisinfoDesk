@@ -32,8 +32,8 @@ packages were checked. Entries describe what a change does for users; purely int
   requests that cost money once it is reached; free models still work ([#582]).
 - **You decide who receives your inputs with OpenRouter:** only hosts that store nothing, no hosts that collect inputs for
   training (the default), or all hosts ([#583]).
-- **Analyses with OpenRouter name the company that ran the model and the reported cost**, in the app and in the exported
-  report ([#584]).
+- **Analyses with OpenRouter name the company that ran the model and the cost**, if OpenRouter reports them, in the app and
+  in the exported report ([#584]).
 - **Chat replies and satire name the model that wrote them**, with OpenRouter also the host and the reported cost, in the
   app, the storage and the exports. Gemini and the model built into Chrome do not have this note yet ([#PRNO6]).
 - **Sign in at OpenRouter instead of copying a key**, in the browser. The key is created at OpenRouter for this app and stored

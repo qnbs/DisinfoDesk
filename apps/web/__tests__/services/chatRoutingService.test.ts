@@ -107,6 +107,14 @@ describe('chatRoutingService', () => {
       expect(callProvider).not.toHaveBeenCalled();
     });
 
+    it('names no model when the provider sent no text', async () => {
+      const onMadeBy = vi.fn();
+      vi.mocked(callProvider).mockResolvedValueOnce({ text: ' ', provider: 'xai', model: 'grok-real' });
+      const result = await collect(streamRoutedChat([], 'question', 'de', { provider: 'xai', model: 'grok', onMadeBy }));
+      expect(result).toContain('No response received.');
+      expect(onMadeBy).not.toHaveBeenCalled();
+    });
+
     it('routes xai through callProvider with chunked output, names the model and forwards AbortSignal', async () => {
       const onMadeBy = vi.fn();
       const controller = new AbortController();

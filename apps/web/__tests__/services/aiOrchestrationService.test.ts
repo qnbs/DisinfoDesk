@@ -195,6 +195,13 @@ describe('aiOrchestrationService', () => {
       expect(result.title).toBe('Ollama Satire');
       expect(result.madeBy).toEqual({ provider: 'ollama', model: 'llama3' });
     });
+
+    it.each(['{}', '{"title":"","content":""}', '{"title":"Only a title"}'])('does not name a model for a text of the app: %s', async (text) => {
+      vi.mocked(callProvider).mockResolvedValue({ text, model: 'llama3', provider: 'ollama' });
+      const result = await generateSatireRouted('en', undefined, aiConfigFromSettings({ ...baseSettings, aiProvider: 'ollama' }));
+      expect(result.content).toMatch(/Content generation failed|could not be validated/);
+      expect(result).not.toHaveProperty('madeBy');
+    });
   });
 
   describe('enhanceTheoryContentRouted', () => {

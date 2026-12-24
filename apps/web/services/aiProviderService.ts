@@ -213,7 +213,7 @@ export async function* streamOpenRouter(
   } finally {
     cleanup();
     // Also for an answer that ended early: what is shown of it was written by this model.
-    if (output) config.onMadeBy?.(madeByOf({ model: resolveModel('openrouter', config.model), ...actual, provider: 'openrouter' }));
+    if (output.trim()) config.onMadeBy?.(madeByOf({ model: resolveModel('openrouter', config.model), ...actual, provider: 'openrouter' }));
     recordOpenRouter({ model: resolveModel('openrouter', config.model), input: inputOf(guarded), output, endpoint: 'chat', actual });
   }
 }

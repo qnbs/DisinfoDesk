@@ -86,6 +86,10 @@ export function markSatire(content: string): string {
   return `${SATIRE_MARK}\n\n${text}\n\n${SATIRE_MARK}`;
 }
 
+/** False means that the content from `validateSatireResponse` is a text of the app: its error or the default above. */
+export const hasSatireContent = (data: unknown): boolean =>
+  SatireResponseSchema.extend({ content: z.string().trim().min(1) }).safeParse(data).success;
+
 export function validateSatireResponse(data: unknown): ValidatedSatireResponse {
   const result = SatireResponseSchema.safeParse(data);
   if (result.success) {

@@ -108,7 +108,6 @@ export interface Theory {
   originYear?: string;
   tags: string[];
   imageUrl?: string;
-  videoUrl?: string;
   relatedIds?: string[];
   isUserCreated?: boolean;
   lastEdited?: number;

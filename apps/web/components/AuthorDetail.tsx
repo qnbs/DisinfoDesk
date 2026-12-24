@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { episodesOfAuthor } from '../data/onlineFormats';
 import type { Author, AuthorSource, Theory } from '../types';
 import { pickLocalized, toLocaleTag } from '../utils/localizedContent';
 import {
@@ -23,6 +24,7 @@ import {
   findCoIndexedAuthors,
   type CoIndexedAuthor,
 } from '../utils/authorConnections';
+import { WatchAndListen } from './formats/WatchAndListen';
 import { PageFrame, PageHeader, Card, Button, Badge } from './ui/Common';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectAllAuthors, selectAuthorById } from '../store/slices/authorsSlice';
@@ -385,6 +387,8 @@ const DetailContent: React.FC = () => {
         </Card>
 
         {author.sources && author.sources.length > 0 && <AuthorSources sources={author.sources} />}
+
+        <WatchAndListen episodes={episodesOfAuthor(author.id)} />
 
         <RelatedArchiveCard theories={relatedTheories} onSearchRelated={onSearchRelated} />
 

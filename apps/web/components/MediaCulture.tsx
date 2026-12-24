@@ -18,6 +18,7 @@ import {
 import {
   Card, Button, Badge, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
+import { FormatsSection } from './formats/FormatsSection';
 import { CollectionFooter } from './ui/CollectionFooter';
 import { useNavigate } from 'react-router-dom';
 import { pickLocalized } from '../utils/localizedContent';
@@ -631,7 +632,7 @@ const ContentSwitcher: React.FC = () => {
     return (
         <div className="animate-fade-in pb-12">
             {/* Show Spotlight only if no search filters active */}
-            {filter === 'ALL' && !searchTerm && <SpotlightHero />}
+            {filter === 'ALL' && !searchTerm && <><FormatsSection /><SpotlightHero /></>}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {displayedMedia.map(item => (

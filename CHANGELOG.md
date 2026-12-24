@@ -21,6 +21,12 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Fixed
 
+- **The check of your own claim recognizes other words.** It now finds the entry for "The population is to be replaced by
+  immigrants" or "Planes are spraying chemicals on us", and no longer offers entries for everyday sentences because of
+  one shared word, such as "water" or "history". A plain fact about a subject, such as the Agenda 2030, is no claim
+  either. If nothing is recognized, the app says so and offers the search of the archive. It works with fixed rules on your device and still says nothing about
+  whether a claim is true. It will miss some ways to put a claim ([#573]).
+- A date such as "11. September" no longer splits a German sentence in two ([#573]).
 - **Two German spelling mistakes** in the descriptions of films and games ([#572]).
 
 ### Removed
@@ -708,4 +714,5 @@ commits is open ([#293]).
 [#572]: https://github.com/qnbs/DisinfoDesk/pull/572
 [#574]: https://github.com/qnbs/DisinfoDesk/pull/574
 [#575]: https://github.com/qnbs/DisinfoDesk/pull/575
+[#573]: https://github.com/qnbs/DisinfoDesk/pull/573
 [#576]: https://github.com/qnbs/DisinfoDesk/pull/576

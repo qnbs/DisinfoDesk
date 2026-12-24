@@ -115,6 +115,9 @@ export function storedCatalog(): Catalog | null {
   }
 }
 
+/** The model in the stored list, or undefined if it is not known. */
+export const listedModel = (id: string): CatalogModel | undefined => storedCatalog()?.models.find((model) => model.id === id);
+
 /** A date in the future comes from a clock that was set back. */
 export const isFresh = ({ loadedAt }: Catalog, now = Date.now()): boolean => loadedAt <= now && now - loadedAt < CATALOG_MAX_AGE_MS;
 

@@ -11,6 +11,7 @@ const NAMED_ERRORS: Record<string, string> = {
   MISSING_XAI_API_KEY: 'services.routing.missingProviderKey',
   MODEL_UNAVAILABLE: 'services.routing.chromeUnavailable',
   OLLAMA_ENDPOINT_INVALID: 'settings.ollamaLocality.invalid',
+  PROVIDER_BUDGET: 'services.routing.budget',
   PROVIDER_KEY_REJECTED: 'services.routing.keyRejected',
   PROVIDER_MODEL_NOT_FOUND: 'services.routing.modelNotFound',
   PROVIDER_NO_HOST: 'services.routing.noHost',
@@ -26,7 +27,7 @@ const NAMED_ERRORS: Record<string, string> = {
 /** Causes that must be reported: a substitute result would hide what the user has to change. */
 export function mustBeReported(error: unknown): boolean {
   const message = error instanceof Error ? error.message : '';
-  return /AI_POLICY_UNAVAILABLE|MISSING_|RATE_LIMIT|CHROME_AI|PROVIDER_(KEY_REJECTED|MODEL_NOT_FOUND|NO_HOST|PAUSED|QUOTA|REFUSED|TRUNCATED|UNAVAILABLE)/.test(message);
+  return /AI_POLICY_UNAVAILABLE|MISSING_|RATE_LIMIT|CHROME_AI|PROVIDER_(BUDGET|KEY_REJECTED|MODEL_NOT_FOUND|NO_HOST|PAUSED|QUOTA|REFUSED|TRUNCATED|UNAVAILABLE)/.test(message);
 }
 
 /** The text for a cause that the user can act on, or null. */

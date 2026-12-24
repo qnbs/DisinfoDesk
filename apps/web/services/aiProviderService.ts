@@ -7,13 +7,15 @@ import type { HybridTaskId } from './hybrid/types';
  * Hardened with prompt injection guard, rate limiting, cost tracking, Zod validation, and DOMPurify.
  */
 import { AIProvider } from '../types';
-import { resolveModel } from '../config/aiModels';
+import { priceOf, resolveModel, type ModelPrice } from '../config/aiModels';
 import {
   anthropicBody, anthropicText, openAIBody, openAIText,
   type ProviderChatMessage, type ProviderConfig, providerCause,
 } from './providerMessages';
-import { openRouterBody, openRouterError, readAnswer, type OpenRouterPayload } from './openRouter/messages';
-import { loadCatalog, type Catalog } from './openRouter/catalog';
+import { detailsOf, openRouterBody, openRouterError, readAnswer, textOf, type AnswerDetails, type OpenRouterPayload } from './openRouter/messages';
+import { addCost, requireBudget } from './openRouter/budget';
+import { listedModel, loadCatalog, type Catalog } from './openRouter/catalog';
+import { keyLimitsOf, type KeyLimits } from './openRouter/keyLimits';
 import { sendWithinLimits } from './openRouter/limits';
 import { readStream } from './openRouter/stream';
 import { availableModels, type AvailableModel } from './modelLists';
@@ -145,6 +147,7 @@ async function callHttp(provider: HttpProvider, messages: ProviderChatMessage[],
 /** The signal must stay in force until the answer has been read, so the caller ends it. */
 async function openRouterResponse(messages: ProviderChatMessage[], config: CallConfig, stream: boolean, signal: AbortSignal) {
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${await requireKey('openrouter')}` };
+  requireBudget(isFree(resolveModel('openrouter', config.model)));
   const body = JSON.stringify(openRouterBody(messages, { ...config, stream }, resolveModel('openrouter', config.model)));
   const response = await sendWithinLimits(
     () => fetch(`${OPENROUTER_URL}/chat/completions`, { method: 'POST', redirect: 'error', headers, body, signal }),
@@ -154,6 +157,21 @@ async function openRouterResponse(messages: ProviderChatMessage[], config: CallC
   throw openRouterError(response.status, await response.text().catch(() => ''));
 }
 
+const isFree = (id: string): boolean => listedModel(id)?.free ?? priceOf(id)?.output === 0;
+
+/** The price in the current list, or the one the app knows. */
+export function openRouterPrice(id: string): ModelPrice | null {
+  const { input, output } = listedModel(id) ?? priceOf(id) ?? {};
+  return input === undefined || output === undefined ? null : { input, output };
+}
+
+/** Also for answers that failed or were cancelled: they can be billed. Nothing is recorded if nothing arrived. */
+function recordOpenRouter(call: { model: string; input: string; output: string; endpoint: string; actual: AnswerDetails }): void {
+  if (!call.output && call.actual.costUsd === undefined) return;
+  const { costUSD } = trackCost({ ...call, provider: 'openrouter', price: openRouterPrice(call.model) });
+  addCost(costUSD);
+}
+
 const inputOf = (messages: ProviderChatMessage[]) => messages.map(({ content }) => content).join('\n');
 
 async function callOpenRouter(messages: ProviderChatMessage[], config: CallConfig): Promise<ProviderResponse> {
@@ -161,9 +179,10 @@ async function callOpenRouter(messages: ProviderChatMessage[], config: CallConfi
   const { signal, cleanup } = createRequestAbort(TIMEOUT_MS, config.signal);
   try {
     const response = await openRouterResponse(messages, config, false, signal);
-    const { text, model = requested } = readAnswer((await response.json()) as OpenRouterPayload);
+    const payload = (await response.json()) as OpenRouterPayload;
+    recordOpenRouter({ model: requested, input: inputOf(messages), output: textOf(payload), endpoint: 'callProvider', actual: detailsOf(payload) });
+    const { text, model = requested } = readAnswer(payload);
     signal.throwIfAborted();
-    trackCost({ provider: 'openrouter', model: requested, input: inputOf(messages), output: text, endpoint: 'callProvider' });
     return { text: sanitizeAIOutput(text), provider: 'openrouter', model };
   } finally {
     cleanup();
@@ -177,18 +196,18 @@ export async function* streamOpenRouter(messages: ProviderChatMessage[], config:
   const guarded = messages.map(guardMessage);
   const { signal, cleanup } = createRequestAbort(STREAM_TIMEOUT_MS, permitted);
   let output = '';
+  let actual: AnswerDetails = {};
   try {
     const { body } = await openRouterResponse(guarded, config, true, signal);
     if (!body) throw new Error('PROVIDER_TRUNCATED');
-    for await (const text of readStream(body)) {
+    for await (const text of readStream(body, (details) => { actual = details; })) {
       signal.throwIfAborted();
       output += text;
       yield text;
     }
   } finally {
     cleanup();
-    // A cancelled answer can be billed as well.
-    if (output) trackCost({ provider: 'openrouter', model: resolveModel('openrouter', config.model), input: inputOf(guarded), output, endpoint: 'chat' });
+    recordOpenRouter({ model: resolveModel('openrouter', config.model), input: inputOf(guarded), output, endpoint: 'chat', actual });
   }
 }
 
@@ -291,6 +310,16 @@ const storedKey = {
 async function listModels(provider: AIProvider, { apiKey, ollamaEndpoint }: Credentials): Promise<AvailableModel[] | null> {
   const { models = [] } = await testProviderConnection(provider, apiKey, ollamaEndpoint);
   return models.length > 0 ? models : null;
+}
+
+/** The limits of the stored key. The balance of the account is not among them: only a management key may read it. */
+export async function loadKeyLimits(): Promise<KeyLimits> {
+  if (!configurationNetworkAllowed('openrouter')) throw new Error('AI_POLICY_UNAVAILABLE');
+  const { url, headers } = testTargetOf('openrouter', { apiKey: await requireKey('openrouter') });
+  const signal = combineSignals([executionSignal(), AbortSignal.timeout(10_000)]);
+  const response = await fetch(url, { headers, redirect: 'error', signal });
+  if (!response.ok) throw openRouterError(response.status, await response.text().catch(() => ''));
+  return keyLimitsOf(await response.json());
 }
 
 /** The public list of OpenRouter. It needs no key, and none is sent, so that it can be stored. */

@@ -3,6 +3,7 @@ import {
   Zap, Brain, Shield, Server, Waypoints, Globe, Cpu, Activity, Layers,
 } from 'lucide-react';
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
+import { OpenRouterCosts } from '../OpenRouterCosts';
 import { OpenRouterModels } from '../OpenRouterModels';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
@@ -136,7 +137,14 @@ const ModelChoice: React.FC<{ look: React.ComponentProps<typeof ModelPicker>['lo
   const { settings, handleUpdate } = useSettingsPage();
   const { aiProvider: provider = 'gemini', aiModelVersion, ollamaEndpoint, hybridExecutionMode } = settings;
   const onSelect = (id: string) => handleUpdate('aiModelVersion', id);
-  if (provider === 'openrouter') return <OpenRouterModels selected={aiModelVersion} onSelect={onSelect} />;
+  if (provider === 'openrouter') {
+    return (
+      <>
+        <OpenRouterModels selected={aiModelVersion} onSelect={onSelect} />
+        <OpenRouterCosts selected={aiModelVersion} />
+      </>
+    );
+  }
   return (
     <ModelPicker
       provider={provider}

@@ -27,6 +27,9 @@ packages were checked. Entries describe what a change does for users; purely int
 - **All models of OpenRouter to choose from.** The list shows price, length and planned removals, and can be searched and
   filtered, for example by free models. It is loaded without your key. A model that is no longer listed is reported, not
   replaced ([#580]).
+- **Costs of OpenRouter with a monthly limit.** Settings show what OpenRouter reported as cost in this browser this month and
+  an estimate for the chosen model, and can ask for the limits of your key. If you set a monthly limit, the app stops
+  requests that cost money once it is reached; free models still work ([#582]).
 
 ### Fixed
 
@@ -729,3 +732,4 @@ commits is open ([#293]).
 [#577]: https://github.com/qnbs/DisinfoDesk/pull/577
 [#579]: https://github.com/qnbs/DisinfoDesk/pull/579
 [#580]: https://github.com/qnbs/DisinfoDesk/pull/580
+[#582]: https://github.com/qnbs/DisinfoDesk/pull/582

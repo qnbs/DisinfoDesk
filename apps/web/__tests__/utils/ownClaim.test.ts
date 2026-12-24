@@ -101,6 +101,11 @@ describe('own claims on the device', () => {
     expect(buildClaimSheet(text, de).statements.map((statement) => statement.text)).toEqual([text]);
   });
 
+  it('splits after a number that ends a sentence', () => {
+    const parts = ['Ich bin 30.', 'Danach gehe ich nach Hause.'];
+    expect(buildClaimSheet(parts.join(' '), de).statements.map(({ text }) => text)).toEqual(parts);
+  });
+
   it('cuts the text at the limit', () => {
     const sheet = buildClaimSheet('a'.repeat(MAX_CLAIM_LENGTH + 50), de);
     expect(sheet.statements.map(({ text }) => text).join('').length).toBeLessThanOrEqual(MAX_CLAIM_LENGTH);

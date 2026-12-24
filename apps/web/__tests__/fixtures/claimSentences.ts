@@ -174,6 +174,10 @@ export const HELD_OUT: Record<'de' | 'en', readonly ClaimSentence[]> = {
  */
 export const COLLOQUIAL: Record<'de' | 'en', readonly ClaimSentence[]> = {
   de: [
+    ['Die Regierung besucht heute die Freimaurer in Berlin', null],
+    ['Lee Harvey Oswald erschoss Präsident Kennedy in Dallas', null],
+    ['Kerosin lagert in Tanks aus Stahl', null],
+    ['Die Jesuiten betreiben Schulen auf der ganzen Welt', null],
     ['Viele Flugzeuge versprühen Wasser, um Waldbrände zu löschen', null],
     ['Das Militär half nach der Flut und kontrollierte die Deiche', null],
     ['Das Forum in Davos sprach über die Kontrolle von Banken', null],
@@ -351,6 +355,12 @@ export const COLLOQUIAL: Record<'de' | 'en', readonly ClaimSentence[]> = {
     ['Das Internet wird von Maschinen und Menschen genutzt', null],
   ],
   en: [
+    ['Lee Harvey Oswald shot and killed President Kennedy in Dallas', null],
+    ['Kerosene is stored in steel tanks', null],
+    ['Freemasons have lodges around the world', null],
+    ['Politicians from around the world met at the Bilderberg hotel', null],
+    ['The 1% control the world', 't5'],
+    ["Jet fuel can't melt steel beams", 't18'],
     ['Firefighting planes spray water on the forest', null],
     ['She runs a small company with a handful of people around the world', null],
     ['I love video games and live alone', null],

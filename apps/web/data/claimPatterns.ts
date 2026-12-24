@@ -60,7 +60,7 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
   },
   t5: {
     de: [
-      'weltregierung|weltherrschaft|eine-welt-regierung|einheitsregierung|neue_weltordnung|neuen_weltordnung|weltdiktatur|weltstaat',
+      'weltregierung|weltherrschaft|eine-welt-regierung|einheitsregierung|neue_weltordnung|neuen_weltordnung|weltdiktatur|weltstaat|hinter_allen_regierungen|hinter_den_regierungen|hinter_jeder_regierung',
       '@elite + @world + @ruling|@intent + !kleine_firma|kleinen_firma|kleines_unternehmen|familienbetrieb',
       'eine$|einzige|einzigen|gemeinsame + regierung$|staat$ + fur_alle|ganze_welt|ganzen_welt|alle_lander|gesamte_welt|gesamten_planeten|alle_menschen + eine_regierung|einzige|einzigen|ein_staat|einem_staat|errichten',
       'regierungen|politiker|staatschefs|parteien|kanzler|prasident + marionette|puppen$|ferngesteuert|handlanger|befehle_von|ausfuhrende',
@@ -131,8 +131,8 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
     en: ['psychic|remote_view|clairvoyan|telepath|esp$|mind_power|mental_powers|extrasensory + cia$|spy$|spies$|spying|military|army$|agents|intelligence_agenc|pentagon'],
   },
   t16: {
-    de: ['kennedy|kennedys|jfk + @agency|@intent|@hide|oswald|mafia|zweiter_schutze|zweiten_schutzen|mehrere_schutzen|nicht_allein|johnson|kuba|castro + @kill|schutze|schutzen|tod$|tater|oswald|dahinter|@hide|sterben|schoss$|schuss|schusse'],
-    en: ['kennedy|kennedy\'s|jfk|jfk\'s + @agency|@intent|@hide|oswald|mafia|second_gunman|second_shooter|more_than_one|didn\'t_act_alone|not_act_alone|lyndon|johnson|cuba|castro + @kill|shooter|gunman|death$|oswald|behind|shot|@hide|bullet|die$'],
+    de: ['kennedy|kennedys|jfk + @agency|@intent|@hide|oswald|mafia|zweiter_schutze|zweiten_schutzen|mehrere_schutzen|nicht_allein|johnson|kuba|castro + @kill|schutze|schutzen|tod$|tater|dahinter|@hide|sterben|schoss$|schuss|schusse + !oswald_hat|oswald_schoss|oswald_erschoss|oswald_totete|von_oswald', 'oswald + nicht_allein|nicht_der_tater|unschuldig|sundenbock|bauernopfer|nur_ein_werkzeug'],
+    en: ['kennedy|kennedy\'s|jfk|jfk\'s + @agency|@intent|@hide|oswald|mafia|second_gunman|second_shooter|more_than_one|didn\'t_act_alone|not_act_alone|lyndon|johnson|cuba|castro + @kill|shooter|gunman|death$|behind|shot|@hide|bullet|die$ + !oswald_shot|oswald_killed|oswald_assassinated|by_oswald|by_lee_harvey', 'oswald + not_act_alone|didn\'t_act_alone|did_not_shoot|didn\'t_shoot|patsy|scapegoat|innocent|framed'],
   },
   t17: {
     de: ['@alien + @space_crash|leiche|leichen|autopsie|obduk|1947|geborgen + !film$|roman$|kino', 'roswell + @alien|@hide|@fake|wetterballon'],
@@ -143,13 +143,13 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
       '11_september|elften_september|11_9|9/11|nine_eleven|world_trade_center|zwillingsturm|zwillingsturme|twin_towers|wtc|geb_7|gebaude_7 + sprengung|gesprengt|sprengstoff|sprengladung|sprengsatz|inszen|insider|selbst|@intent|@hide|@fake|mossad|geheimdienst|cia$|wusste|gewusst|inside + !terroristen_planten|al-qaida|al_qaida',
       '11_september|elften_september|11_9|9/11|world_trade_center|zwillingsturm|zwillingsturme|twin_towers|wtc + regierung|bush$|us-regierung|eigene$|eigenen$ + war$|waren$|verubt|steckt|stecken|hat$|haben$ + anschlag|dahinter|verubt|selbst|schuld|verantwortlich|werk$|verursacht',
       'turme$|hochhauser|wolkenkratzer + sprengung|gesprengt|sprengladung|sprengstoff + new_york|2001|world_trade|flugzeug|feuer$|september|kontrolliert|zwilling',
-      'kerosin|feuer$ + stahl|stahltrager + schmelz|schmilzt|geschmolzen|turme|sprengung',
+      'kerosin|feuer$ + stahl|stahltrager + schmelz|schmilzt|geschmolzen|turme|sprengung + nicht$|kein$|keinen$|nie$|niemals|unmoglich',
     ],
     en: [
       'september_11|september_11th|11_september|9/11|11th_of_september|twin_towers|world_trade_center|world_trade_centre|wtc|building_7|building_seven + explosives|explosive|demolition|demolish|inside$|staged|blown_up|bombs|@intent|@hide|@fake|mossad|cia$|knew$|let_it_happen + !al-qaeda|al_qaeda',
       'september_11|september_11th|9/11|twin_towers|world_trade_center|wtc + government|bush$|own_government|americans_themselves + did$|behind|carried_out|responsible|involved|attack|blew|job$|themselves|itself',
       'towers$|skyscrapers + controlled_demolition|explosives|demolition|blown_up + new_york|2001|plane|planes|fire$|september|jet_fuel|controlled_demolition|twin',
-      'jet_fuel|kerosene + steel|beams|melt',
+      'jet_fuel|kerosene + steel|beams + melt|weaken + @never|can\'t|cannot|can_not|couldn\'t|could_not|impossible',
     ],
   },
   t19: {
@@ -250,16 +250,16 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
     en: ['abominable_snowman|abominable_snowmen', 'himalaya|himalayas|tibet|nepal|everest + ape$|monster|creature|hairy|apelike|ape-like'],
   },
   t34: {
-    de: ['freimaurer|freimaurern|freimaurerei|logenbruder + @ruling|@hide|@intent|@control|@world|unterwander|symbole|satan'],
-    en: ['freemason|freemasons|masonic|masons$ + @ruling|@hide|@intent|@control|@world|infiltrat|symbols|satan'],
+    de: ['freimaurer|freimaurern|freimaurerei|logenbruder + @ruling|@hide|@intent|@control|unterwander|symbole|satan'],
+    en: ['freemason|freemasons|masonic|masons$ + @ruling|@hide|@intent|@control|infiltrat|symbols|satan'],
   },
   t35: {
     de: ['illuminaten + @ruling|@hide|@intent|@control|@world|musik|promis|symbol|zeichen|satan|gibt_es|existier', 'allsehende_auge|allsehendes_auge|auge_auf_der_pyramide|auge_in_der_pyramide + dollar|elite|geheim|pyramide|symbol'],
     en: ['illuminati + @ruling|@hide|@intent|@control|@world|music|celebrit|symbol|sign$|satan|exist|real$', 'all-seeing_eye|all_seeing_eye|eye_on_the_pyramid + dollar|elite|secret|symbol|bill$'],
   },
   t36: {
-    de: ['jesuit|jesuiten|jesuitenorden|schwarzer_papst|schwarze_papst + @hide|@ruling|@control|@intent|@world|@kill|in_wahrheit'],
-    en: ['jesuit|jesuits|black_pope + @hide|@ruling|@control|@intent|@world|@kill|really'],
+    de: ['jesuit|jesuiten|jesuitenorden|schwarzer_papst|schwarze_papst + @hide|@ruling|@control|@intent|@kill|in_wahrheit'],
+    en: ['jesuit|jesuits|black_pope + @hide|@ruling|@control|@intent|@kill|really'],
   },
   t37: {
     de: ['@alien|graue_wesen|grauen_wesen|graue_manner|grosse_augen + entfuhr|entfuhrt|verschlepp|mitgenommen|holen$|untersuchen_sie|nachts$|experiment|experimente|implantat|untersucht_menschen + !film$|roman$', 'graue_wesen|grauen_wesen|kleine_graue|kleinen_grauen'],
@@ -278,8 +278,8 @@ export const CLAIM_PATTERNS: Readonly<Record<string, Patterns>> = {
     en: ['@alien + nevada|desert$|military_base|air_force_base|secret_base|reverse-engineer|reverse_engineer|reverse-engineering|hangar|stored|keeps$|keeping|kept$|locked_up|captured|held$|hides|hiding|hidden + !movie|novel$|film$'],
   },
   t43: {
-    de: ['bilderberg|bilderberger|bilderberg-konferenz|bilderberg-treffen + @ruling|@hide|@intent|@control|@world|heimlich|bestimmen'],
-    en: ['bilderberg|bilderbergers + @ruling|@hide|@intent|@control|@world'],
+    de: ['bilderberg|bilderberger|bilderberg-konferenz|bilderberg-treffen + @ruling|@hide|@intent|@control|heimlich|bestimmen'],
+    en: ['bilderberg|bilderbergers + @ruling|@hide|@intent|@control'],
   },
   t44: {
     de: ['kriegsschiff|zerstorer|marineschiff|marine$|schiff$ + unsichtbar|teleport|teleportiert|verschwand_und|zeitreise|durch_die_zeit|tarnkappe + !film$|roman$'],

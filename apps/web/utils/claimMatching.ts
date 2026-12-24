@@ -5,7 +5,7 @@ import type { Language, Theory } from '../types';
 /** Finds the entries that a sentence names or paraphrases. On the device, with fixed rules; it never judges. */
 
 const normalize = (text: string): string =>
-  ` ${text.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}/'.-]+/gu, ' ').replace(/[.'-]+(?= |$)/g, '').trim()} `;
+  ` ${text.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}/'.%-]+/gu, ' ').replace(/[.'-]+(?= |$)/g, '').trim()} `;
 
 /**
  * Keywords of entries that people also use for other things. Alone they say nothing. Names of people and

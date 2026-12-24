@@ -28,7 +28,7 @@ export interface ClaimSheet {
 }
 
 /** After the end of a sentence, but not after "z. B.", a common abbreviation or a number as in "11. September". */
-const AFTER_SENTENCE = /(?<=[^\s.]{2}[.!?…]+)(?<!\b(?:Dr|Prof|Nr|St|Mr|Mrs|ca|bzw|usw|vs|\d{1,3})\.)\s+/u;
+const AFTER_SENTENCE = /(?<=[^\s.]{2}[.!?…]+)(?<!\b(?:Dr|Prof|Nr|St|Mr|Mrs|ca|bzw|usw|vs)\.)(?!(?<=\b\d{1,3}\.)\s+(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jahrhundert|Jahrtausend|Weltkrieg)\b)\s+/u;
 /** After a quoted sentence, unless the sentence around it goes on. */
 const AFTER_QUOTE = /(?<=[.!?…]["”“»«’')\]]+)\s+(?!\p{Ll})/u;
 const SENTENCE_END = new RegExp(`${AFTER_SENTENCE.source}|${AFTER_QUOTE.source}|\\n+`, 'u');

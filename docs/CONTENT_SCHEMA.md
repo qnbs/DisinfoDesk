@@ -29,7 +29,7 @@ valid (`schemaVersion: 1`).
 | `title` | `string` | ✅ | Language-specific. |
 | `shortDescription` | `string` | ✅ | Target: 150–300 characters. |
 | `category` | `string` | ✅ | The value of a member of the `Category` enum (`HISTORICAL`, `MODERN_MYTHS`, `PSEUDOSCIENCE`, `GEOPOLITICS`, `HEALTH`, `ESOTERIC`). |
-| `dangerLevel` | `string` | ✅ | The value of a member of the `DangerLevel` enum. **It represents spread and reach**, not individual harm. |
+| `dangerLevel` | `string?` | — | The value of a member of the `DangerLevel` enum. **Optional since Step 6 (ADR-0013)**: represents spread and reach for misinformation narratives; omitted on `documented_case` entries, which are excluded from Threats. |
 | `popularity` | `number?` | — | **Not used.** A percentage without a method that earlier versions showed as "virality". Stored and imported entries may have it. |
 | `originYear` | `string?` | — | Free text (a year or a period such as "1990s"). |
 | `tags` | `string[]` | ✅ | Recommended: 4–10 tags. |
@@ -53,6 +53,9 @@ valid (`schemaVersion: 1`).
 | `relatedTheories` | `RelatedTheoryLink[]` | Weighted, typed cross-references. Replaces `relatedIds` in the long run. |
 | `linkedAuthorIds` | `string[]` | Bidirectional to author records. |
 | `linkedMediaIds` | `string[]` | Bidirectional to media records. |
+| `entryType` | `'documented_case' \| 'true_core' \| 'open_question' \| 'without_evidence' \| 'belief_and_worldview' \| 'legend'` | Editorial classification checked against `assessedClaims` (ADR-0013, `#569`); never a numeric score. |
+| `assessedClaims` | `TheoryClaim[]` | 2–6 single-claim assessments (`core` or `embellishment`), default result `'pending'`. Every `'documented'` claim requires `>= 2` distinct publishers including `>= 1` `primary` or `official` source. Named `assessedClaims` (not `claims`) to avoid collision with `TheoryDetail.claims: string[]` in stored AI analyses. |
+| `documentedHarm` | `DocumentedHarm` | For `documented_case` entries (`#146`): who was harmed, who was responsible, and what followed, with sources. |
 
 ### Subtypes
 

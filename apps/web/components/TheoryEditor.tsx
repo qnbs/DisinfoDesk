@@ -557,7 +557,7 @@ const MetadataPanel: React.FC = () => {
                     <label htmlFor="theory-editor-threat" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.threat')}</label>
                     <select 
                         id="theory-editor-threat"
-                        value={formState.dangerLevel}
+                        value={formState.dangerLevel ?? ''}
                         onChange={(e) => handleChange('dangerLevel', e.target.value)}
                         className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-accent-cyan outline-none transition-all hover:bg-slate-800"
                     >

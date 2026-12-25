@@ -90,6 +90,58 @@ export interface TheorySource {
   checkedOn?: string;
 }
 
+export const CLAIM_ROLES = ['core', 'embellishment'] as const;
+export type ClaimRole = (typeof CLAIM_ROLES)[number];
+
+export const CLAIM_RESULTS = [
+  'documented',
+  'disputed',
+  'unsupported',
+  'refuted',
+  'untestable',
+  'pending',
+] as const;
+export type ClaimResult = (typeof CLAIM_RESULTS)[number];
+
+export const ENTRY_TYPES = [
+  'documented_case',
+  'true_core',
+  'open_question',
+  'without_evidence',
+  'belief_and_worldview',
+  'legend',
+] as const;
+export type TheoryEntryType = (typeof ENTRY_TYPES)[number];
+
+export interface TheoryClaim {
+  /** Stable identifier shared across German and English entries (e.g. 't15-c1'). */
+  id: string;
+  textDe: string;
+  textEn: string;
+  role: ClaimRole;
+  /** Default start value is 'pending', rendered neutrally and never as 'refuted' (#153, #569). */
+  result: ClaimResult;
+  sources: TheorySource[];
+  reasonDe: string;
+  reasonEn: string;
+  checkedOn?: string;
+  wouldChangeDe: string;
+  wouldChangeEn: string;
+  /** Required when result === 'unsupported': records which reliable sources were searched. */
+  searchNoteDe?: string;
+  searchNoteEn?: string;
+}
+
+export interface DocumentedHarm {
+  harmedDe: string;
+  harmedEn: string;
+  responsibleDe: string;
+  responsibleEn: string;
+  outcomeDe: string;
+  outcomeEn: string;
+  sources: TheorySource[];
+}
+
 export interface RelatedTheoryLink {
   id: string;
   relation: RelatedTheoryRelation;
@@ -103,7 +155,8 @@ export interface Theory {
   title: string;
   shortDescription: string;
   category: string;
-  dangerLevel: string;
+  /** Optional since Step 6 (#146): documented real conspiracies omit dangerLevel and are excluded from Threats. */
+  dangerLevel?: string;
   /** A number without a method that earlier versions showed as "virality". Only stored and imported entries have it; nothing reads it. */
   popularity?: number;
   originYear?: string;
@@ -130,6 +183,16 @@ export interface Theory {
   relatedTheories?: RelatedTheoryLink[];
   linkedAuthorIds?: string[];
   linkedMediaIds?: string[];
+  /** Additive editorial classification checked against assessedClaims (#153, #569). */
+  entryType?: TheoryEntryType;
+  /**
+   * Curated single-claim assessments (2–6 per assessed entry; #153, #569).
+   * Named `assessedClaims` (not `claims`) to avoid colliding with `TheoryDetail.claims?: string[]`
+   * in stored AI analyses, following the same pattern as `references` vs `TheoryDetail.sources`.
+   */
+  assessedClaims?: TheoryClaim[];
+  /** Harm and accountability record for documented real conspiracies (#146, #569). */
+  documentedHarm?: DocumentedHarm;
 }
 
 export interface Author {

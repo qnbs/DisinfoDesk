@@ -9,8 +9,9 @@ export type Tier = (typeof TIERS)[number];
 const GERMAN = Object.values(DangerLevel);
 const ENGLISH = Object.values(DangerLevelEn);
 
-/** The level of an entry, whichever language its data is in; null for a value outside the four. */
+/** The level of an entry, whichever language its data is in; null when omitted or outside the four. */
 export function tierOf({ dangerLevel }: Pick<Theory, 'dangerLevel'>): Tier | null {
+  if (!dangerLevel) return null;
   const index = Math.max(GERMAN.indexOf(dangerLevel as DangerLevel), ENGLISH.indexOf(dangerLevel as DangerLevelEn));
   return index < 0 ? null : TIERS[index];
 }

@@ -74,15 +74,17 @@ export const NarrativeDossierCard: React.FC<NarrativeDossierCardProps> = ({ theo
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span
-            className={cn(
-              'appearance-tier-badge inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase',
-              style.badge,
-            )}
-          >
-            <TierIcon size={11} aria-hidden="true" />
-            {dangerLevel}
-          </span>
+          {dangerLevel && (
+            <span
+              className={cn(
+                'appearance-tier-badge inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase',
+                style.badge,
+              )}
+            >
+              <TierIcon size={11} aria-hidden="true" />
+              {dangerLevel}
+            </span>
+          )}
           {originYear && (
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-400">
               <Clock size={11} aria-hidden="true" />

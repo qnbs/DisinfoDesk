@@ -173,7 +173,7 @@ export const DangerousNarratives: React.FC = () => {
   const consequential = useMemo(() => {
     const { compare } = new Intl.Collator(language);
     return theories
-      .filter(({ dangerLevel }) => dangerLevel === extremeLevel || dangerLevel === highLevel)
+      .filter(({ dangerLevel, entryType }) => entryType !== 'documented_case' && (dangerLevel === extremeLevel || dangerLevel === highLevel))
       .sort((a, b) => compare(a.title, b.title));
   }, [theories, extremeLevel, highLevel, language]);
 

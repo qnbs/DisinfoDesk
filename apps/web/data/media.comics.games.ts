@@ -94,7 +94,7 @@ export const COMICS_GAMES_MEDIA: MediaItem[] = [
     relatedTheoryTags: [],
     theoryIds: ['t19'],
     sources: [
-      { title: 'The Zak McKracken Archive (mckracken.net)', url: 'https://www.mckracken.net/' },
+      { title: 'mckracken.net: Zak McKracken and the Alien Mindbenders – Original', url: 'https://www.mckracken.net/alien-mindbenders' },
       wiki('en', 'Zak McKracken and the Alien Mindbenders', 'Zak_McKracken_and_the_Alien_Mindbenders'),
       wiki('de', 'Zak McKracken and the Alien Mindbenders', 'Zak_McKracken_and_the_Alien_Mindbenders'),
     ],

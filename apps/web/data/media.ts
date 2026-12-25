@@ -1,5 +1,6 @@
 import { MediaItem } from '../types';
 import { generateArt } from '../utils/artEngine';
+import { COMICS_GAMES_MEDIA } from './media.comics.games';
 import { DOCUMENTARY_MEDIA } from './media.documentaries';
 import { FILMS_A_MEDIA } from './media.films.a';
 import { FILMS_B_MEDIA } from './media.films.b';
@@ -276,6 +277,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
   ...FILMS_B_MEDIA,
   ...FILMS_C_MEDIA,
   ...SERIES_MEDIA,
+  ...COMICS_GAMES_MEDIA,
 ].map(item => ({
     ...item,
     imageUrl: generateArt(item.id, item.type, item.title)

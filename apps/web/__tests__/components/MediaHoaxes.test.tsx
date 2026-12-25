@@ -8,6 +8,7 @@ import { ContextNotice, MediaEntries, MediaSources, RelatedMedia, WhatIsTrue } f
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { MEDIA_ITEMS } from '@/data/media';
 import { DOCUMENTARY_MEDIA } from '@/data/media.documentaries';
+import { FILMS_A_MEDIA } from '@/data/media.films.a';
 import { HOAX_MEDIA } from '@/data/media.hoaxes';
 import de from '@/locales/de/mediaPage.json';
 import en from '@/locales/en/mediaPage.json';
@@ -19,7 +20,11 @@ import { buildMediaReport } from '@/utils/mediaReport';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 /** Every work that was added with sources. */
-const SOURCED = [...HOAX_MEDIA, ...DOCUMENTARY_MEDIA];
+const SOURCED = [...HOAX_MEDIA, ...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA];
+const sourceSite = (url: string) => {
+  const host = new URL(url).hostname;
+  return host.endsWith('.wikipedia.org') ? 'wikipedia.org' : host;
+};
 const item = (id: string) => MEDIA_ITEMS.find((candidate) => candidate.id === id)!;
 
 function show(ui: React.ReactElement, language: 'de' | 'en' = 'de') {
@@ -62,10 +67,10 @@ describe('data of the radio plays, documentaries and hoaxes', () => {
 describe('works that are shown only with context', () => {
   const shown = MEDIA_ITEMS.filter(({ contextOnly }) => contextOnly);
 
-  it('requires at least two independent source hosts for every documentary in group 2', () => {
-    for (const entry of DOCUMENTARY_MEDIA) {
-      const hosts = new Set((entry.sources ?? []).map(({ url }) => new URL(url).hostname));
-      expect(hosts.size, entry.id).toBeGreaterThanOrEqual(2);
+  it('requires at least two independent source sites for every documentary and film batch added here', () => {
+    for (const entry of [...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA]) {
+      const sites = new Set((entry.sources ?? []).map(({ url }) => sourceSite(url)));
+      expect(sites.size, entry.id).toBeGreaterThanOrEqual(2);
     }
   });
 

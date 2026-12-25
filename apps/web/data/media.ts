@@ -1,11 +1,13 @@
 import { MediaItem } from '../types';
 import { generateArt } from '../utils/artEngine';
+import { EXPLAINER_BOOKS_MEDIA } from './media.books.explainers';
 import { COMICS_GAMES_MEDIA } from './media.comics.games';
 import { DOCUMENTARY_MEDIA } from './media.documentaries';
 import { FILMS_A_MEDIA } from './media.films.a';
 import { FILMS_B_MEDIA } from './media.films.b';
 import { FILMS_C_MEDIA } from './media.films.c';
 import { HOAX_MEDIA } from './media.hoaxes';
+import { NOVELS_MEDIA } from './media.novels';
 import { SERIES_MEDIA } from './media.series';
 
 const RAW_MEDIA_ITEMS: MediaItem[] = [
@@ -278,6 +280,8 @@ export const MEDIA_ITEMS: MediaItem[] = [
   ...FILMS_C_MEDIA,
   ...SERIES_MEDIA,
   ...COMICS_GAMES_MEDIA,
+  ...NOVELS_MEDIA,
+  ...EXPLAINER_BOOKS_MEDIA,
 ].map(item => ({
     ...item,
     imageUrl: generateArt(item.id, item.type, item.title)

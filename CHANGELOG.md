@@ -13,6 +13,9 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Six novels and five explanatory non-fiction books in the media section**, among them "The Coming Race", "Libra",
+  "Il cimitero di Praga", "The Paranoid Style in American Politics", "The Demon-Haunted World" and "Fake Facts", each
+  checked against at least two independent sources ([#600]).
 - **Four comics and four games in the media section**, among them "Vol 714 pour Sydney", "Watchmen", "The Department of
   Truth", "Illuminati: New World Order" and "Bad News", each checked against at least two independent sources ([#599]).
 - **Final five feature films and seven television series in the media section**, among them "The Men Who Stare at
@@ -796,6 +799,7 @@ commits is open ([#293]).
 [#597]: https://github.com/qnbs/DisinfoDesk/pull/597
 [#598]: https://github.com/qnbs/DisinfoDesk/pull/598
 [#599]: https://github.com/qnbs/DisinfoDesk/pull/599
+[#600]: https://github.com/qnbs/DisinfoDesk/pull/600
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593

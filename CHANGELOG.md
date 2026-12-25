@@ -13,6 +13,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Modern `<CyberSelect>` dropdowns and Media & Culture header polish.** All eleven native `<select>` menus across
+  Media & Culture, Archive, Threats, Saved Analyses, Theory Editor, and AI Settings now use the shared `<CyberSelect>`
+  component with progressive `appearance: base-select` / `::picker(select)` styling, Dark/Light parity, active-filter
+  highlighting, and a calm reduced-motion fallback. Localized Media verdicts, updated the Media page title to "Media &
+  Culture" / "Medien & Kultur", and added `text-wrap: balance`/`pretty` typography refinements ([#606]).
 - **Final seven context-only scene books in the media section**, completing all 87 selected media works: "We Never Went
   to the Moon", "The Philadelphia Experiment", "The Holy Blood and the Holy Grail", "Crossfire", "Behold a Pale Horse",
   "Fingerprints of the Gods" and "Das erfundene Mittelalter", each with at least two independent explanatory sources and
@@ -814,3 +819,4 @@ commits is open ([#293]).
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593
 [#594]: https://github.com/qnbs/DisinfoDesk/pull/594
+[#606]: https://github.com/qnbs/DisinfoDesk/pull/606

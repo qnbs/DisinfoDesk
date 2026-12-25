@@ -1,6 +1,6 @@
 {
-  "title": "Fictions of Truth",
-  "subtitle": "Pop Culture Archive",
+  "title": "Media & Culture",
+  "subtitle": "Films, Books, Games, Formats & Hoaxes",
   "status": "DECODING...",
   "noSignal": "No Signal",
   "access": "Access File",
@@ -8,6 +8,14 @@
   "featuredSelection": "Featured Selection",
   "analyzeFile": "Analyze File",
   "verdictLabel": "Verdict",
+  "verdict": {
+    "VERIFIED": "Verified",
+    "MISLEADING": "Misleading",
+    "UNVERIFIED": "Unverified",
+    "SATIRE": "Satire",
+    "FICTION": "Fiction"
+  },
+  "resultsCount": "{{shown}} of {{total}} works",
   "allVerdicts": "All Verdicts",
   "allAuthors": "All Authors",
   "allTheoryLinks": "All Theory Links",

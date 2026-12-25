@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { configurationNetworkAllowed, executionMode } from '../../services/hybrid/executionAccess';
 import { filterCatalog, type Catalog, type CatalogFilter } from '../../services/openRouter/catalog';
-import { Button } from '../ui/Common';
+import { Button, CyberSelect } from '../ui/Common';
 import { OpenRouterModelList } from './OpenRouterModelList';
 
 const NO_FILTER: CatalogFilter = { search: '', maxPrice: null, minContext: 0, structured: false };
@@ -35,24 +35,30 @@ const Filters: React.FC<FiltersProps> = ({ filter, onChange }) => {
       />
       <label className="text-xs text-slate-300">
         {t('settings.openRouter.price')}
-        <select
+        <CyberSelect
+          active={filter.maxPrice !== null}
           value={filter.maxPrice ?? ''}
           onChange={({ target }) => onChange({ maxPrice: target.value === '' ? null : Number(target.value) })}
-          className={`${FIELD} mt-1`}
+          wrapperClassName="mt-1"
         >
           <option value="">{t('settings.openRouter.anyPrice')}</option>
           <option value={0}>{t('settings.openRouter.freeOnly')}</option>
           {PRICE_STEPS.map((step) => <option key={step} value={step}>{t('settings.openRouter.upTo', { price: price(step) })}</option>)}
-        </select>
+        </CyberSelect>
       </label>
       <label className="text-xs text-slate-300">
         {t('settings.openRouter.context')}
-        <select value={filter.minContext} onChange={({ target }) => onChange({ minContext: Number(target.value) })} className={`${FIELD} mt-1`}>
+        <CyberSelect
+          active={filter.minContext > 0}
+          value={filter.minContext}
+          onChange={({ target }) => onChange({ minContext: Number(target.value) })}
+          wrapperClassName="mt-1"
+        >
           <option value={0}>{t('settings.openRouter.anyContext')}</option>
           {CONTEXT_STEPS.map((step) => (
             <option key={step} value={step}>{t('settings.openRouter.atLeast', { tokens: step.toLocaleString(language) })}</option>
           ))}
-        </select>
+        </CyberSelect>
       </label>
       <label className="col-span-2 flex min-h-11 items-center gap-3 text-sm text-slate-200">
         <input

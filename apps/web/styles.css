@@ -556,6 +556,198 @@ button, a {
   }
 }
 
+:root {
+  interpolate-size: allow-keywords;
+  accent-color: var(--dd-color-focus);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--dd-color-focus) 26%, transparent);
+  color: var(--dd-color-ink);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* ── Modern CyberSelect (progressive enhancement with appearance: base-select) ── */
+.cyber-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.cyber-select {
+  width: 100%;
+  min-height: 2.75rem;
+  appearance: none;
+  border-radius: 0.75rem;
+  border: 1px solid var(--dd-color-line);
+  background-color: var(--dd-color-surface);
+  color: var(--dd-color-ink);
+  box-shadow: inset 0 1px 0 var(--dd-color-glass-line), 0 1px 2px rgb(2 6 23 / 0.16);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cyber-select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--dd-color-focus) 55%, var(--dd-color-line));
+  background-color: var(--dd-color-surface-raised);
+}
+
+.cyber-select:focus-visible {
+  outline: none;
+  border-color: var(--dd-color-focus);
+  box-shadow:
+    inset 0 1px 0 var(--dd-color-glass-line),
+    0 0 0 3px color-mix(in srgb, var(--dd-color-focus) 24%, transparent);
+}
+
+.cyber-select[data-active='true'] {
+  border-color: color-mix(in srgb, var(--dd-color-focus) 68%, var(--dd-color-line));
+  background-color: color-mix(in srgb, var(--dd-color-focus) 9%, var(--dd-color-surface));
+}
+
+.cyber-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cyber-select option {
+  background-color: var(--dd-color-surface);
+  color: var(--dd-color-ink);
+}
+
+@supports (appearance: base-select) {
+  .cyber-select,
+  .cyber-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .cyber-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline-end: 0.75rem;
+  }
+
+  .cyber-select-chevron {
+    display: none;
+  }
+
+  .cyber-select::picker-icon {
+    color: var(--dd-color-ink-subtle);
+    font-size: 0.72em;
+    margin-inline-start: auto;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+  }
+
+  .cyber-select:hover::picker-icon,
+  .cyber-select:open::picker-icon,
+  .cyber-select[data-active='true']::picker-icon {
+    color: var(--dd-color-focus);
+  }
+
+  .cyber-select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .cyber-select::picker(select) {
+    background-color: var(--dd-color-surface);
+    color: var(--dd-color-ink);
+    border: 1px solid color-mix(in srgb, var(--dd-color-focus) 34%, var(--dd-color-line));
+    border-radius: 0.875rem;
+    padding: 0.375rem;
+    margin-block: 0.375rem;
+    min-inline-size: anchor-size(width);
+    max-inline-size: min(26rem, 92vw);
+    max-block-size: min(22rem, 55dvb);
+    overflow-y: auto;
+    box-shadow:
+      0 18px 40px -10px rgb(2 6 23 / 0.55),
+      0 0 0 1px var(--dd-color-glass-line),
+      inset 0 1px 0 var(--dd-color-glass-line);
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+    transition:
+      display 0.2s ease,
+      overlay 0.2s ease,
+      opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  :root[data-appearance='light'] .cyber-select::picker(select) {
+    box-shadow:
+      0 16px 34px -10px rgb(15 23 42 / 0.18),
+      0 2px 6px rgb(15 23 42 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+
+  .cyber-select:open::picker(select) {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .cyber-select:open::picker(select) {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.985);
+    }
+  }
+
+  .cyber-select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.5rem;
+    color: var(--dd-color-ink);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .cyber-select option:hover,
+  .cyber-select option:focus-visible {
+    background-color: var(--dd-color-surface-raised);
+    outline: none;
+  }
+
+  .cyber-select option:checked {
+    font-weight: 700;
+    background-color: color-mix(in srgb, var(--dd-color-focus) 14%, var(--dd-color-surface));
+    color: var(--dd-color-ink);
+  }
+
+  .cyber-select option::checkmark {
+    color: var(--dd-color-focus);
+    font-weight: 700;
+    margin-inline-end: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-select,
+  .cyber-select::picker(select),
+  .cyber-select::picker-icon,
+  .cyber-select option {
+    transition: none !important;
+  }
+
+  .cyber-select:open::picker-icon,
+  .cyber-select::picker(select) {
+    transform: none !important;
+  }
+}
+
 /* ── Decorative weave: drawn here, so it needs no image, request or license ── */
 .texture-weave {
   background-image:

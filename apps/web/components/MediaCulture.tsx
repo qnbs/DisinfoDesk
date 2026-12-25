@@ -13,10 +13,10 @@ import { MEDIA_ITEMS } from '../constants';
 import { MediaItem, MediaType } from '../types';
 import { AUTHORS_FULL } from '../data/enriched';
 import {
-  LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload
+  LayoutGrid, Search, ExternalLink, BarChart2, PieChart, Sliders, X, Clapperboard, FilterX, Star, Clock, Play, Upload, ShieldCheck, User, Link2
 } from 'lucide-react';
 import {
-  Card, Button, Badge, PageFrame, PageHeader, EmptyState
+  Card, Button, Badge, CyberSelect, PageFrame, PageHeader, EmptyState
 } from './ui/Common';
 import { FormatsSection } from './formats/FormatsSection';
 import { ContextNotice } from './media/MediaContext';
@@ -239,6 +239,7 @@ const useMediaCultureLogic = () => {
         setTheoryTagFilter,
         allTheoryTags,
         importedCount: importedMedia.length,
+        totalCount: allMedia.length,
         handleDropImport,
         filteredMedia,
         displayedMedia,
@@ -366,7 +367,7 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                  </div>
                  <div className="absolute bottom-2 left-4 right-4">
                     <h3 className="text-lg font-bold text-white leading-tight drop-shadow-md truncate">{mediaTitle(item, language)}</h3>
-                    <div className="text-[10px] text-slate-400 font-mono mt-0.5">{item.year} // {item.creator}</div>
+                    <div className="text-[10px] text-slate-400 font-mono tabular-nums mt-0.5">{item.year} // {item.creator}</div>
                  </div>
             </div>
             
@@ -374,7 +375,10 @@ const MediaGridCard: React.FC<{ item: MediaItem, onTagClick: (tag: string) => vo
                 <CardFacts item={item} />
                 <ContextNotice item={item} short />
                 {item.factCheckVerdict && (
-                    <div className="mb-2 text-[10px] font-mono text-yellow-300 uppercase">{t('mediaPage.verdictLabel')}: {item.factCheckVerdict}</div>
+                    <div className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-md border border-amber-500/35 bg-slate-950/75 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
+                        <ShieldCheck size={11} aria-hidden="true" className="shrink-0" />
+                        <span>{t('mediaPage.verdictLabel')}: {t(`mediaPage.verdict.${item.factCheckVerdict}`, { defaultValue: item.factCheckVerdict })}</span>
+                    </div>
                 )}
                 <p className="text-xs text-slate-400 leading-relaxed line-clamp-3 mb-4 flex-1">
                     {pickLocalized(language, item.descriptionDe, item.descriptionEn)}
@@ -451,17 +455,88 @@ const MediaAnalytics: React.FC = () => {
 const DatabaseIcon = ({ size }: { size: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s 9-1.34 9-3V5"></path></svg>;
 const BrainIcon = ({ size }: { size: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path></svg>;
 
-const MediaHeader: React.FC = () => {
+const MediaAdvancedFilters: React.FC = () => {
     const {
-        t, filters, filter, setFilter, searchTerm, setSearchTerm, handleClearFilters, viewMode, setViewMode,
-        verdictFilter, setVerdictFilter, authorFilter, setAuthorFilter, allAuthors, theoryTagFilter, setTheoryTagFilter, allTheoryTags, importedCount, handleDropImport
+        t, verdictFilter, setVerdictFilter, authorFilter, setAuthorFilter, allAuthors,
+        theoryTagFilter, setTheoryTagFilter, allTheoryTags, importedCount, handleDropImport,
     } = useMediaCulture();
+    const [dragOver, setDragOver] = React.useState(false);
 
     const onDropFile: React.DragEventHandler<HTMLDivElement> = async (event) => {
         event.preventDefault();
+        setDragOver(false);
         const file = event.dataTransfer.files?.[0];
         if (file) await handleDropImport(file);
     };
+
+    return (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <CyberSelect
+                size="sm"
+                icon={<ShieldCheck size={14} />}
+                active={verdictFilter !== 'ALL'}
+                value={verdictFilter}
+                aria-label={t('mediaPage.allVerdicts')}
+                onChange={(e) => setVerdictFilter(e.target.value as NonNullable<MediaItem['factCheckVerdict']> | 'ALL')}
+            >
+                <option value="ALL">{t('mediaPage.allVerdicts')}</option>
+                <option value="VERIFIED">{t('mediaPage.verdict.VERIFIED')}</option>
+                <option value="MISLEADING">{t('mediaPage.verdict.MISLEADING')}</option>
+                <option value="UNVERIFIED">{t('mediaPage.verdict.UNVERIFIED')}</option>
+                <option value="SATIRE">{t('mediaPage.verdict.SATIRE')}</option>
+                <option value="FICTION">{t('mediaPage.verdict.FICTION')}</option>
+            </CyberSelect>
+
+            <CyberSelect
+                size="sm"
+                icon={<User size={14} />}
+                active={authorFilter !== 'ALL'}
+                value={authorFilter}
+                aria-label={t('mediaPage.allAuthors')}
+                onChange={(e) => setAuthorFilter(e.target.value)}
+            >
+                <option value="ALL">{t('mediaPage.allAuthors')}</option>
+                {allAuthors.map((author) => <option key={author.authorId} value={author.authorId}>{author.name}</option>)}
+            </CyberSelect>
+
+            <CyberSelect
+                size="sm"
+                icon={<Link2 size={14} />}
+                active={theoryTagFilter !== 'ALL'}
+                value={theoryTagFilter}
+                aria-label={t('mediaPage.allTheoryLinks')}
+                onChange={(e) => setTheoryTagFilter(e.target.value)}
+            >
+                <option value="ALL">{t('mediaPage.allTheoryLinks')}</option>
+                {allTheoryTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+            </CyberSelect>
+
+            <div
+                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={onDropFile}
+                className={`flex min-h-11 items-center gap-2.5 rounded-xl border border-dashed px-3.5 py-2 font-mono text-xs tabular-nums transition-colors ${
+                    dragOver
+                        ? 'border-accent-cyan bg-accent-cyan/10 text-accent-cyan'
+                        : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-500'
+                }`}
+            >
+                <Upload size={14} aria-hidden="true" className="shrink-0 text-accent-cyan" />
+                <span className="truncate">
+                    {t('mediaPage.dropMediaJson')} ({importedCount} {t('mediaPage.importedSuffix')})
+                </span>
+            </div>
+        </div>
+    );
+};
+
+const MediaHeader: React.FC = () => {
+    const {
+        t, filters, filter, setFilter, searchTerm, setSearchTerm, handleClearFilters, viewMode, setViewMode,
+        verdictFilter, authorFilter, theoryTagFilter, totalCount, filteredMedia,
+    } = useMediaCulture();
+
+    const hasActiveFilters = filter !== 'ALL' || verdictFilter !== 'ALL' || authorFilter !== 'ALL' || theoryTagFilter !== 'ALL' || Boolean(searchTerm);
 
     return (
         <PageHeader 
@@ -469,41 +544,48 @@ const MediaHeader: React.FC = () => {
             subtitle={t('mediaPage.subtitle')}
             icon={Clapperboard}
             actions={
-                <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-800">
-                    <button 
-                        onClick={() => setViewMode('GRID')}
-                        aria-pressed={viewMode === 'GRID'}
-                        aria-label="Grid view"
-                        className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
-                    >
-                        <LayoutGrid size={18} />
-                    </button>
-                    <button 
-                        onClick={() => setViewMode('ANALYTICS')}
-                        aria-pressed={viewMode === 'ANALYTICS'}
-                        aria-label="Analytics view"
-                        className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded transition-colors ${viewMode === 'ANALYTICS' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
-                    >
-                        <BarChart2 size={18} />
-                    </button>
+                <div className="flex items-center gap-3">
+                    <span className="hidden sm:inline-flex items-center rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 font-mono text-[11px] font-semibold tabular-nums text-slate-300">
+                        {t('mediaPage.resultsCount', { shown: filteredMedia.length, total: totalCount })}
+                    </span>
+                    <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button 
+                            type="button"
+                            onClick={() => setViewMode('GRID')}
+                            aria-pressed={viewMode === 'GRID'}
+                            aria-label="Grid view"
+                            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+                        >
+                            <LayoutGrid size={18} />
+                        </button>
+                        <button 
+                            type="button"
+                            onClick={() => setViewMode('ANALYTICS')}
+                            aria-pressed={viewMode === 'ANALYTICS'}
+                            aria-label="Analytics view"
+                            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors ${viewMode === 'ANALYTICS' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+                        >
+                            <BarChart2 size={18} />
+                        </button>
+                    </div>
                 </div>
             }
         >
             <div className="flex flex-col gap-4">
-                {/* Search Bar */}
                 <div className="relative w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} aria-hidden="true" />
                     <input 
                         type="text" 
                         placeholder={t('mediaPage.searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-slate-900/50 border border-slate-700 text-white pl-12 pr-10 py-3 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-all text-sm font-mono shadow-inner"
+                        className="w-full min-h-11 bg-slate-900/70 border border-slate-700 text-white pl-12 pr-10 py-3 rounded-xl focus:outline-none focus:border-accent-cyan focus:ring-2 focus:ring-accent-cyan/25 transition-all text-sm font-mono shadow-inner"
                     />
                     {searchTerm && (
                         <button 
+                            type="button"
                             onClick={() => setSearchTerm('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg"
                             aria-label="Clear search"
                         >
                             <X size={16} />
@@ -511,10 +593,9 @@ const MediaHeader: React.FC = () => {
                     )}
                 </div>
 
-                {/* Filters */}
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="mr-2 text-slate-400 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-                        <Sliders size={12} /> {t('common.filter')}:
+                        <Sliders size={12} aria-hidden="true" /> {t('common.filter')}:
                     </div>
                     {filters.map(f => (
                         <FilterChip 
@@ -525,56 +606,18 @@ const MediaHeader: React.FC = () => {
                             onClick={() => setFilter(f.id as MediaType | 'ALL')} 
                         />
                     ))}
-                    {(filter !== 'ALL' || searchTerm) && (
+                    {hasActiveFilters && (
                         <button 
+                            type="button"
                             onClick={handleClearFilters}
-                            className="ml-auto text-xs text-red-400 hover:text-red-300 flex items-center gap-1 font-bold uppercase tracking-wide px-3 py-2 hover:bg-red-950/30 rounded transition-colors"
+                            className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-500/35 bg-slate-950/70 px-3 py-2 font-mono text-xs font-bold tracking-wide text-red-400 uppercase transition-colors hover:border-red-400 hover:text-red-300"
                         >
-                            <FilterX size={12} /> {t('common.clear')}
+                            <FilterX size={13} aria-hidden="true" /> {t('common.clear')}
                         </button>
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <select
-                        value={verdictFilter} aria-label={t('mediaPage.allVerdicts')}
-                        onChange={(e) => setVerdictFilter(e.target.value as NonNullable<MediaItem['factCheckVerdict']> | 'ALL')}
-                        className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
-                    >
-                        <option value="ALL">{t('mediaPage.allVerdicts')}</option>
-                        <option value="VERIFIED">VERIFIED</option>
-                        <option value="MISLEADING">MISLEADING</option>
-                        <option value="UNVERIFIED">UNVERIFIED</option>
-                        <option value="SATIRE">SATIRE</option>
-                        <option value="FICTION">FICTION</option>
-                    </select>
-
-                    <select
-                        value={authorFilter} aria-label={t('mediaPage.allAuthors')}
-                        onChange={(e) => setAuthorFilter(e.target.value)}
-                        className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
-                    >
-                        <option value="ALL">{t('mediaPage.allAuthors')}</option>
-                        {allAuthors.map((author) => <option key={author.authorId} value={author.authorId}>{author.name}</option>)}
-                    </select>
-
-                    <select
-                        value={theoryTagFilter} aria-label={t('mediaPage.allTheoryLinks')}
-                        onChange={(e) => setTheoryTagFilter(e.target.value)}
-                        className="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-slate-200"
-                    >
-                        <option value="ALL">{t('mediaPage.allTheoryLinks')}</option>
-                        {allTheoryTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
-                    </select>
-
-                    <div
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={onDropFile}
-                        className="border border-dashed border-slate-600 rounded px-3 py-2 text-xs text-slate-400 flex items-center gap-2"
-                    >
-                        <Upload size={14} /> {t('mediaPage.dropMediaJson')} ({importedCount} {t('mediaPage.importedSuffix')})
-                    </div>
-                </div>
+                <MediaAdvancedFilters />
             </div>
         </PageHeader>
     );

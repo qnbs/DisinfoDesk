@@ -9,6 +9,7 @@ import { LanguageProvider } from '@/contexts/LanguageContext';
 import { MEDIA_ITEMS } from '@/data/media';
 import { EXPLAINER_BOOKS_MEDIA } from '@/data/media.books.explainers';
 import { SCENE_BOOKS_A_MEDIA } from '@/data/media.books.scene.a';
+import { SCENE_BOOKS_B_MEDIA } from '@/data/media.books.scene.b';
 import { COMICS_GAMES_MEDIA } from '@/data/media.comics.games';
 import { DOCUMENTARY_MEDIA } from '@/data/media.documentaries';
 import { FILMS_A_MEDIA } from '@/data/media.films.a';
@@ -38,6 +39,7 @@ const SOURCED = [
   ...NOVELS_MEDIA,
   ...EXPLAINER_BOOKS_MEDIA,
   ...SCENE_BOOKS_A_MEDIA,
+  ...SCENE_BOOKS_B_MEDIA,
 ];
 const sourceSite = (url: string) => {
   const host = new URL(url).hostname;
@@ -56,6 +58,7 @@ afterEach(cleanup);
 
 describe('data of the radio plays, documentaries and hoaxes', () => {
   it('has ids of its own, a source, and texts in both languages', () => {
+    expect(SOURCED).toHaveLength(87);
     expect(new Set(MEDIA_ITEMS.map(({ id }) => id)).size).toBe(MEDIA_ITEMS.length);
     for (const entry of SOURCED) {
       expect(mediaSources(entry, '').length, entry.id).toBeGreaterThan(0);
@@ -96,6 +99,7 @@ describe('works that are shown only with context', () => {
       ...NOVELS_MEDIA,
       ...EXPLAINER_BOOKS_MEDIA,
       ...SCENE_BOOKS_A_MEDIA,
+      ...SCENE_BOOKS_B_MEDIA,
     ]) {
       const sites = new Set((entry.sources ?? []).map(({ url }) => sourceSite(url)));
       expect(sites.size, entry.id).toBeGreaterThanOrEqual(2);
@@ -109,6 +113,13 @@ describe('works that are shown only with context', () => {
       'The Protocols of the Elders of Zion', 'Worlds in Collision', 'They Knew Too Much About Flying Saucers',
       "Earth's Shifting Crust", 'Le Matin des magiciens', 'Erinnerungen an die Zukunft',
       'None Dare Call It Conspiracy', 'The 12th Planet',
+      "We Never Went to the Moon: America's Thirty Billion Dollar Swindle",
+      'The Philadelphia Experiment: Project Invisibility',
+      'The Holy Blood and the Holy Grail',
+      'Crossfire: The Plot That Killed Kennedy',
+      'Behold a Pale Horse',
+      'Fingerprints of the Gods',
+      'Das erfundene Mittelalter',
     ]);
   });
 
@@ -130,6 +141,9 @@ describe('works that are shown only with context', () => {
       'skeptoid.com',
       'www.scientificamerican.com',
       'www.salon.com',
+      'archive.nytimes.com',
+      'www.deutschlandfunk.de',
+      'taz.de',
     ];
     for (const entry of shown) {
       expect(entry.sourceUrl).toBeUndefined();

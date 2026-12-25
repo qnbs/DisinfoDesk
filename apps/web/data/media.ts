@@ -2,6 +2,7 @@ import { MediaItem } from '../types';
 import { generateArt } from '../utils/artEngine';
 import { EXPLAINER_BOOKS_MEDIA } from './media.books.explainers';
 import { SCENE_BOOKS_A_MEDIA } from './media.books.scene.a';
+import { SCENE_BOOKS_B_MEDIA } from './media.books.scene.b';
 import { COMICS_GAMES_MEDIA } from './media.comics.games';
 import { DOCUMENTARY_MEDIA } from './media.documentaries';
 import { FILMS_A_MEDIA } from './media.films.a';
@@ -284,6 +285,7 @@ export const MEDIA_ITEMS: MediaItem[] = [
   ...NOVELS_MEDIA,
   ...EXPLAINER_BOOKS_MEDIA,
   ...SCENE_BOOKS_A_MEDIA,
+  ...SCENE_BOOKS_B_MEDIA,
 ].map(item => ({
     ...item,
     imageUrl: generateArt(item.id, item.type, item.title)

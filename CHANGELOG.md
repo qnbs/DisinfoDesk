@@ -13,6 +13,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Second ten feature films in the media section**, among them "Men in Black", "Enemy of the State", "Das Leben der
+  Anderen" and "Angels & Demons", each checked against at least two independent sources ([#597]).
 - **First ten feature films in the media section**, among them "The Manchurian Candidate", "Welt am Draht", "All the
   President's Men" and "Stargate", each checked against at least two independent sources ([#596]).
 - **Eleven more documentaries in the media section**, among them "Zeitgeist: The Movie", "Wormwood" and "Q: Into the Storm",
@@ -786,6 +788,7 @@ commits is open ([#293]).
 [#589]: https://github.com/qnbs/DisinfoDesk/pull/589
 [#595]: https://github.com/qnbs/DisinfoDesk/pull/595
 [#596]: https://github.com/qnbs/DisinfoDesk/pull/596
+[#597]: https://github.com/qnbs/DisinfoDesk/pull/597
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593

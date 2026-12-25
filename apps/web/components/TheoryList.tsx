@@ -10,7 +10,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../contexts/ToastContext';
 import {
-  Button, Badge, PageFrame, PageHeader, EmptyState, Skeleton
+  Button, Badge, CyberSelect, PageFrame, PageHeader, EmptyState, Skeleton
 } from './ui/Common';
 import { CollectionFooter } from './ui/CollectionFooter';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -629,19 +629,19 @@ const HeaderSection: React.FC = React.memo(() => {
                             </div>
 
                             {/* Sort Dropdown */}
-                            <div className="relative min-w-[140px]">
-                                <select 
-                                    value={sortOption}
-                                    onChange={(e) => handleSetSort(e.target.value as SortOption)}
-                                    aria-label={t('list.sort.ariaLabel')}
-                                    className="w-full h-full appearance-none bg-slate-950/50 border border-slate-700 text-slate-300 pl-3 pr-8 rounded-lg text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-accent-cyan cursor-pointer hover:bg-slate-900 transition-colors"
-                                >
-                                    <option value="TITLE_ASC">{t('list.sort.az')}</option>
-                                    <option value="YEAR_DESC">{t('list.sort.newest')}</option>
-                                    <option value="YEAR_ASC">{t('list.sort.oldest')}</option>
-                                </select>
-                                <ArrowUpDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                            </div>
+                            <CyberSelect
+                                size="sm"
+                                icon={<ArrowUpDown size={13} />}
+                                value={sortOption}
+                                onChange={(e) => handleSetSort(e.target.value as SortOption)}
+                                aria-label={t('list.sort.ariaLabel')}
+                                wrapperClassName="min-w-[164px]"
+                                className="font-bold uppercase tracking-wider"
+                            >
+                                <option value="TITLE_ASC">{t('list.sort.az')}</option>
+                                <option value="YEAR_DESC">{t('list.sort.newest')}</option>
+                                <option value="YEAR_ASC">{t('list.sort.oldest')}</option>
+                            </CyberSelect>
                         </div>
                     </div>
                 </div>

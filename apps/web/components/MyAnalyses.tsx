@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-  Button, Card, Badge, PageHeader, PageFrame, EmptyState, AIDisclaimer,
+  Button, Card, Badge, CyberSelect, PageHeader, PageFrame, EmptyState, AIDisclaimer,
 } from './ui/Common';
 import { CollectionFooter } from './ui/CollectionFooter';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -344,15 +344,16 @@ const Toolbar: React.FC<{ logic: AnalysesLogic }> = ({ logic }) => {
           {sortDir === 'desc' ? <SortDesc size={14} aria-hidden="true" /> : <SortAsc size={14} aria-hidden="true" />}
         </button>
 
-        <select
+        <CyberSelect
+          size="sm"
           value={sortField}
           onChange={e => setSortField(e.target.value as SortField)}
           aria-label={t('analyses.sort.fieldLabel')}
-          className="min-h-11 bg-slate-900/70 border border-slate-700 rounded-lg px-2.5 py-2 text-[10px] font-mono text-slate-300 outline-none focus:border-accent-cyan"
+          wrapperClassName="min-w-[128px]"
         >
           <option value="timestamp">{t('analyses.sort.date')}</option>
           <option value="title">{t('analyses.sort.title')}</option>
-        </select>
+        </CyberSelect>
       </div>
     </div>
   );

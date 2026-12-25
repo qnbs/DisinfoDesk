@@ -1,6 +1,6 @@
 {
-  "title": "Fiktionen der Wahrheit",
-  "subtitle": "Popkultur Archiv",
+  "title": "Medien & Kultur",
+  "subtitle": "Filme, Bücher, Spiele, Formate & Schwindel",
   "status": "DECODIERE...",
   "noSignal": "Kein Signal",
   "access": "Akte öffnen",
@@ -8,6 +8,14 @@
   "featuredSelection": "Ausgewählte Datei",
   "analyzeFile": "Datei analysieren",
   "verdictLabel": "Urteil",
+  "verdict": {
+    "VERIFIED": "Belegt",
+    "MISLEADING": "Irreführend",
+    "UNVERIFIED": "Ungeprüft",
+    "SATIRE": "Satire",
+    "FICTION": "Fiktion"
+  },
+  "resultsCount": "{{shown}} von {{total}} Werken",
   "allVerdicts": "Alle Urteile",
   "allAuthors": "Alle Autoren",
   "allTheoryLinks": "Alle Theorie-Links",

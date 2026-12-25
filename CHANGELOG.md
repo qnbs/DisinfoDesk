@@ -13,6 +13,8 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Four comics and four games in the media section**, among them "Vol 714 pour Sydney", "Watchmen", "The Department of
+  Truth", "Illuminati: New World Order" and "Bad News", each checked against at least two independent sources ([#599]).
 - **Final five feature films and seven television series in the media section**, among them "The Men Who Stare at
   Goats", "Kill the Messenger", "The Lone Gunmen", "Person of Interest" and "Project Blue Book", each checked against at
   least two independent sources ([#598]).
@@ -793,6 +795,7 @@ commits is open ([#293]).
 [#596]: https://github.com/qnbs/DisinfoDesk/pull/596
 [#597]: https://github.com/qnbs/DisinfoDesk/pull/597
 [#598]: https://github.com/qnbs/DisinfoDesk/pull/598
+[#599]: https://github.com/qnbs/DisinfoDesk/pull/599
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593

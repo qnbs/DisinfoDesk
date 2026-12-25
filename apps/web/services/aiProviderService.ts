@@ -12,7 +12,7 @@ import {
   anthropicBody, anthropicText, openAIBody, openAIText,
   type ProviderChatMessage, type ProviderConfig, providerCause,
 } from './providerMessages';
-import { detailsOf, openRouterBody, openRouterError, readAnswer, textOf, type AnswerDetails, type OpenRouterPayload } from './openRouter/messages';
+import { detailsOf, openRouterBody, openRouterError, readAnswer, textOf, type AnswerDetails, type OpenRouterPayload, type OpenRouterRequest } from './openRouter/messages';
 import { addCost, requireBudget } from './openRouter/budget';
 import { listedModel, loadCatalog, type Catalog } from './openRouter/catalog';
 import { keyLimitsOf, type KeyLimits } from './openRouter/keyLimits';
@@ -37,7 +37,7 @@ export interface ProviderResponse extends MadeBy {
 // --- HTTP providers ---
 
 type HttpProvider = 'xai' | 'anthropic' | 'ollama';
-type CallConfig = ProviderConfig & { ollamaEndpoint?: string; signal?: AbortSignal; task?: HybridTaskId };
+type CallConfig = ProviderConfig & Pick<OpenRouterRequest, 'schema'> & { ollamaEndpoint?: string; signal?: AbortSignal; task?: HybridTaskId };
 
 function ollamaUrl(endpoint: string | undefined, path: string): string {
   const url = parseOllamaEndpoint(endpoint);
@@ -155,7 +155,7 @@ async function openRouterResponse(messages: ProviderChatMessage[], config: CallC
     signal,
   );
   if (response.ok) return response;
-  throw openRouterError(response.status, await response.text().catch(() => ''));
+  throw openRouterError(response.status, await response.text().catch(() => ''), response.headers);
 }
 
 const isFree = (id: string): boolean => listedModel(id)?.free ?? priceOf(id)?.output === 0;
@@ -242,7 +242,8 @@ export async function callProvider(
 ): Promise<ProviderResponse> {
   if (provider === 'gemini') throw new Error('GEMINI_USE_NATIVE_SDK: Use geminiService.ts for Gemini calls.');
   config = { ...config, signal: requireProvider(config.task ?? 'enhanceTheory', { ...config, provider }) };
-  checkRateLimit(provider);
+  // Each request counts once. The Chrome service counts its own, also those that do not pass here.
+  if (provider !== 'chrome') checkRateLimit(provider);
   const guarded = messages.map(guardMessage);
   switch (provider) {
     case 'chrome': return callChrome(guarded, config);

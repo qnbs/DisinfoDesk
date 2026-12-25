@@ -143,7 +143,7 @@ Settings at runtime. Use the provider's own console to create a key.
 | Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) | Cloud text and chat, media analysis, image generation and live voice. Model capabilities vary. |
 | xAI Grok | [xAI Console](https://console.x.ai/) | Cloud text, chat, theory enhancement and satire generation. |
 | Anthropic Claude | [Anthropic Console](https://console.anthropic.com/) | Cloud text, chat, theory enhancement and satire generation. |
-| OpenRouter | [OpenRouter Keys](https://openrouter.ai/settings/keys) | Cloud text, chat, theory enhancement and satire generation. OpenRouter passes the input on to the host of the model. |
+| OpenRouter | Sign in from Settings (web app) or [OpenRouter Keys](https://openrouter.ai/settings/keys) | Cloud text, chat, media analysis, theory enhancement and satire generation with a choice of many models. OpenRouter passes the input on to the host of the model. |
 | Ollama | Run [Ollama](https://ollama.com/) and configure its endpoint and a pulled model. | Text, chat, theory enhancement and satire generation through the configured endpoint. |
 | Chrome Built-in | Use a browser with the Chrome Prompt API and check model availability in Settings. | Browser-native text tasks when a compatible model is installed. A download starts only from the explicit Settings action. |
 
@@ -154,8 +154,14 @@ also affect whether an endpoint can be reached.
 With a stored key, the model picker loads the current model list from the cloud provider when you open it; Ollama
 is asked when you request it. The [checked-in model catalog](apps/web/config/aiModels.ts) supplies the defaults and
 prices and is used while no list is available. A listed model is subject to provider access, compatibility and availability. Requests to a cloud
-provider may incur charges on your account. Media analysis, image generation and live voice use Gemini-specific
-paths. Unsupported operation and mode combinations report that they are unavailable.
+provider may incur charges on your account. Image generation and live voice need Google Gemini, media analysis
+needs Google Gemini or OpenRouter. Unsupported operation and mode combinations report that they are unavailable.
+
+With OpenRouter, a fixed free model is preset. The app never changes to another model, host or provider by itself.
+Requests demand a host that, according to OpenRouter, does not collect inputs for training; Settings can demand hosts
+that store nothing, or allow all. Settings show an estimate and an optional monthly limit for this browser. Results
+name the model, the host and the reported cost. The app cannot read the balance of an OpenRouter account.
+
 A first-party OpenAI provider is not included; its roadmap issue remains open. OpenRouter is on `main` and not yet part of a
 release.
 

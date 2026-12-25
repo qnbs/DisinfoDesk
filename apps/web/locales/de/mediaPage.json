@@ -16,8 +16,8 @@
   "noMediaRecords": "Keine Medieneinträge passend zur Suche gefunden.",
   "loadMoreEntries": "Mehr Einträge laden",
   "detail": {
-    "runAnalysis": "Mit Google Gemini analysieren",
-    "analysisDestination": "Eine neue Analyse sendet den ausgewählten Katalogeintrag an Google Gemini.",
+    "runAnalysis": "Mit {{provider}} analysieren",
+    "analysisDestination": "Eine neue Analyse sendet Titel, Art und Jahr dieses Werks an {{provider}}.",
     "databaseTitle": "MEDIA DATENBANK",
     "filePrefix": "DATEI",
     "decoding": "DECODIERE...",
@@ -143,6 +143,7 @@
     "originalTitle": "Originaltitel",
     "entries": "Dazu im Archiv",
     "related": "Filme, Bücher und Sendungen dazu",
-    "relatedNote": "Werke zum Thema, nicht als Beleg."
+    "relatedNote": "Werke zum Thema, nicht als Beleg.",
+    "whatIsTrue": "Was stimmt"
   }
 }

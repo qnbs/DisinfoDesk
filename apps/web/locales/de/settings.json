@@ -247,6 +247,8 @@
     "none": "Kein Modell passt zu diesen Filtern.",
     "more": "Weitere anzeigen",
     "loading": "Die Modellliste wird geladen …",
+    "blocked": "Die Modellliste lässt sich nicht laden, weil der Modus „{{mode}}“ keine Anfragen an OpenRouter erlaubt.",
+    "toMode": "Zum Modus",
     "failed": "Die Modellliste konnte nicht geladen werden. Prüfe die Verbindung und den Ausführungsmodus.",
     "asOf": "Stand: {{date}}",
     "reload": "Liste neu laden",

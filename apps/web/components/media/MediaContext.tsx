@@ -6,6 +6,7 @@ import { MEDIA_ITEMS } from '../../data/media';
 import { useAppSelector } from '../../store/hooks';
 import { selectAllTheories } from '../../store/slices/theoriesSlice';
 import type { MediaItem } from '../../types';
+import { pickLocalized } from '../../utils/localizedContent';
 import { mediaSources, mediaTitle } from '../../utils/mediaItems';
 import { Card, SectionPanel } from '../ui/Common';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -18,10 +19,24 @@ export const ContextNotice: React.FC<{ item: MediaItem; short?: boolean }> = ({ 
   const { t } = useTranslation();
   if (!item.contextOnly) return null;
   return (
-    <p className={`flex items-start gap-2 rounded border border-amber-700 bg-amber-950/40 text-amber-200 ${short ? 'mb-2 px-2 py-1 text-[11px]' : 'mb-6 max-w-2xl p-3 text-sm'}`}>
+    <p className={`flex items-start gap-2 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 ${short ? 'mb-2 px-2 py-1 text-[11px]' : 'mb-6 max-w-2xl p-3 text-sm'}`}>
       <AlertTriangle size={short ? 12 : 16} className="mt-0.5 shrink-0" aria-hidden="true" />
       {t(short ? 'mediaPage.context.short' : 'mediaPage.context.long')}
     </p>
+  );
+};
+
+/** Directly below the description, because a claim without its answer must not stand alone. */
+export const WhatIsTrue: React.FC<{ item: MediaItem }> = ({ item }) => {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const note = pickLocalized(language, item.factCheckNoteDe, item.factCheckNoteEn);
+  if (!note) return null;
+  return (
+    <div className="mb-2 max-w-2xl">
+      <h2 className="mb-1 text-sm font-bold text-white">{t('mediaPage.context.whatIsTrue')}</h2>
+      <p className="text-sm md:text-base leading-relaxed text-slate-300">{note}</p>
+    </div>
   );
 };
 

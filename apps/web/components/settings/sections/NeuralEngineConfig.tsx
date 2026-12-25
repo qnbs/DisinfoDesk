@@ -5,6 +5,7 @@ import {
 import { ChromeBuiltInPanel } from '../ChromeBuiltInPanel';
 import { OpenRouterCosts } from '../OpenRouterCosts';
 import { OpenRouterPrivacy } from '../OpenRouterPrivacy';
+import { MODE_HEADING_ID } from '../OpenRouterDialog';
 import { OpenRouterModels } from '../OpenRouterModels';
 import { useTranslation } from 'react-i18next';
 import { useSettingsPage } from '../useSettingsPage';
@@ -59,7 +60,7 @@ const HybridModeSelector: React.FC<{
   return (
     <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-3">
       <div className="space-y-1">
-        <h2 className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
+        <h2 id={MODE_HEADING_ID} tabIndex={-1} className="scroll-mt-24 rounded text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2 outline-none focus:ring-2 focus:ring-accent-cyan">
           <Layers size={14} className="text-accent-cyan" aria-hidden="true" />
           {t('settings.hybridMode.title')}
         </h2>

@@ -33,6 +33,7 @@ import { pickLocalized } from '../utils/localizedContent';
 import { executionSignal, planForTask } from '../services/hybrid/executionAccess';
 import { useMissingKey } from '../hooks/useMissingKey';
 import { NoKeyNotice } from './ui/NoKeyNotice';
+import { UnavailableNote } from './ui/UnavailableNote';
 import { namedProviderError } from '../utils/providerErrors';
 
 // --- 1. Logic Hook ---
@@ -367,7 +368,7 @@ const ImageProvider: React.FC<{ available: boolean; missingKey: ReturnType<typeo
     const { t } = useTranslation();
     if (missingKey === undefined) return null;
     if (available) return 'Google Gemini';
-    return t(missingKey ? 'services.noKey.title' : 'services.routing.policyUnavailable');
+    return missingKey ? t('services.noKey.title') : <UnavailableNote task="generateImage" textOnly />;
 };
 
 const EditorHeader: React.FC = () => {
@@ -596,7 +597,7 @@ const MetadataPanel: React.FC = () => {
 };
 
 const CoverArtTerminal: React.FC = () => {
-    const { formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, missingImageKey } = useTheoryEditor();
+    const { t, formState, handleGenerateImage, handleProceduralArt, imagePrompt, setImagePrompt, aiMode, canGenerateImage, missingImageKey } = useTheoryEditor();
 
     return (
         <Card className="appearance-dark-island p-0 overflow-hidden border-slate-800 bg-black relative group">
@@ -635,14 +636,14 @@ const CoverArtTerminal: React.FC = () => {
                                     disabled={!canGenerateImage || Boolean(aiMode)}
                                     onClick={handleGenerateImage}
                                     className="bg-accent-purple hover:bg-purple-400 text-slate-950 p-1.5 rounded"
-                                    title="Generate with Gemini Imagen"
+                                    title={t('detail.image.create')}
                                 >
-                                    <ImagePlus size={14} />
+                                    <ImagePlus size={14} aria-hidden="true" />
                                 </button>
                             </div>
                         </div>
                         <div className="flex justify-between items-center border-t border-white/10 pt-2">
-                            <span className="text-[9px] text-slate-400"><ImageProvider available={canGenerateImage} missingKey={missingImageKey} /></span>
+                            <div className="text-[9px] text-slate-400"><ImageProvider available={canGenerateImage} missingKey={missingImageKey} /></div>
                             <button onClick={handleProceduralArt} className="text-[9px] text-accent-cyan hover:underline flex items-center gap-1">
                                 <RefreshCw size={10} /> Reset to Procedural
                             </button>

@@ -16,8 +16,8 @@
   "noMediaRecords": "No media records found matching your query.",
   "loadMoreEntries": "Load More Entries",
   "detail": {
-    "runAnalysis": "Analyze with Google Gemini",
-    "analysisDestination": "Creating a new analysis sends the selected catalog entry to Google Gemini.",
+    "runAnalysis": "Analyze with {{provider}}",
+    "analysisDestination": "A new analysis sends the title, type and year of this work to {{provider}}.",
     "databaseTitle": "MEDIA DATABASE",
     "filePrefix": "FILE",
     "decoding": "DECODING...",
@@ -143,6 +143,7 @@
     "originalTitle": "Original title",
     "entries": "In the archive",
     "related": "Films, books and broadcasts",
-    "relatedNote": "Works on the subject, not evidence."
+    "relatedNote": "Works on the subject, not evidence.",
+    "whatIsTrue": "What is true"
   }
 }

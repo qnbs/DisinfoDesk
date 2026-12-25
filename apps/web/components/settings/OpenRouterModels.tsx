@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveModel } from '../../config/aiModels';
 import type { Catalog, CatalogModel } from '../../services/openRouter/catalog';
+import { endPause } from '../../services/openRouter/limits';
 import { Button } from '../ui/Common';
 import { OpenRouterDialog } from './OpenRouterDialog';
 import { ModelFacts } from './OpenRouterModelList';
@@ -27,6 +28,12 @@ export const OpenRouterModels: React.FC<{ selected: string; onSelect: (id: strin
   const [open, setOpen] = useState(false);
   const current = resolveModel('openrouter', selected);
 
+  /** Another model can have another host, so the refusals so far say nothing about it. */
+  const choose = (id: string) => {
+    if (id !== current) endPause();
+    onSelect(id);
+  };
+
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-violet-400/40 bg-slate-950/50 p-5 sm:flex-row sm:items-center sm:justify-between">
       <Current id={current} catalog={catalog} />
@@ -47,7 +54,7 @@ export const OpenRouterModels: React.FC<{ selected: string; onSelect: (id: strin
           selected={current}
           onReload={() => void reload()}
           onClose={() => setOpen(false)}
-          onSelect={onSelect}
+          onSelect={choose}
         />
       )}
     </div>

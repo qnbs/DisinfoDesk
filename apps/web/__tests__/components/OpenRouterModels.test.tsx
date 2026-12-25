@@ -5,12 +5,18 @@ import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/init';
 import { OpenRouterModels } from '@/components/settings/OpenRouterModels';
-import { OPENROUTER_CATALOG_KEY } from '@/config/storageNames';
+import { OPENROUTER_CATALOG_KEY, OPENROUTER_PAUSE_KEY } from '@/config/storageNames';
 import { loadOpenRouterCatalog } from '@/services/aiProviderService';
+import { configurationNetworkAllowed, executionMode } from '@/services/hybrid/executionAccess';
+import { pausedUntil } from '@/services/openRouter/limits';
 import type { CatalogModel } from '@/services/openRouter/catalog';
 import settings from '@/store/slices/settingsSlice';
 
 vi.mock('@/services/aiProviderService', () => ({ loadOpenRouterCatalog: vi.fn() }));
+
+vi.mock('@/services/hybrid/executionAccess', async (original) => ({
+  ...(await original<typeof import('@/services/hybrid/executionAccess')>()), configurationNetworkAllowed: vi.fn(), executionMode: vi.fn(),
+}));
 
 const model = (id: string, changes: Partial<CatalogModel> = {}): CatalogModel =>
   ({ id, name: `Name ${id}`, context: 128_000, input: 1, output: 4, free: false, structured: true, ...changes });
@@ -36,6 +42,7 @@ beforeEach(async () => {
     this.dispatchEvent(new Event('close'));
   };
   localStorage.clear();
+  vi.mocked(configurationNetworkAllowed).mockReturnValue(true);
   load.mockReset().mockResolvedValue(catalog());
 });
 afterEach(() => localStorage.clear());
@@ -83,6 +90,30 @@ describe('choosing a model of OpenRouter', () => {
     open();
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('could not be loaded'));
     expect(listed()).toHaveLength(3);
+  });
+
+  it('names the mode that blocks the request and leads to it', async () => {
+    vi.mocked(configurationNetworkAllowed).mockReturnValue(false);
+    vi.mocked(executionMode).mockReturnValue('local-only');
+    load.mockRejectedValue(new Error('AI_POLICY_UNAVAILABLE'));
+    render(<><h2 id="execution-mode" tabIndex={-1}>Mode</h2><OpenRouterModels selected="" onSelect={vi.fn()} /></>);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a model' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('the mode "Local Only" does not allow requests');
+    expect(screen.getByRole('status')).not.toHaveTextContent('could not be loaded');
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the mode' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Mode' })).toHaveFocus();
+  });
+
+  it('ends a pause with another model, not with the same one', () => {
+    localStorage.setItem(OPENROUTER_CATALOG_KEY, JSON.stringify(catalog()));
+    localStorage.setItem(OPENROUTER_PAUSE_KEY, String(Date.now() + 60_000));
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /z-ai/ }));
+    expect(pausedUntil()).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a model' }));
+    fireEvent.click(screen.getByRole('button', { name: /a\/paid/ }));
+    expect(pausedUntil()).toBeNull();
   });
 
   it('says when the chosen model is no longer listed, and does not replace it', () => {

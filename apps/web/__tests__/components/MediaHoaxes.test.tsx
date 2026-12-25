@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import '@/i18n/init';
-import { ContextNotice, MediaEntries, MediaSources, RelatedMedia } from '@/components/media/MediaContext';
+import { ContextNotice, MediaEntries, MediaSources, RelatedMedia, WhatIsTrue } from '@/components/media/MediaContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { MEDIA_ITEMS } from '@/data/media';
 import { DOCUMENTARY_MEDIA } from '@/data/media.documentaries';
@@ -62,6 +62,13 @@ describe('data of the radio plays, documentaries and hoaxes', () => {
 describe('works that are shown only with context', () => {
   const shown = MEDIA_ITEMS.filter(({ contextOnly }) => contextOnly);
 
+  it('requires at least two independent source hosts for every documentary in group 2', () => {
+    for (const entry of DOCUMENTARY_MEDIA) {
+      const hosts = new Set((entry.sources ?? []).map(({ url }) => new URL(url).hostname));
+      expect(hosts.size, entry.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('are the films that the owner marked', () => {
     expect(shown.map(({ title }) => title)).toEqual([
       'Loose Change', 'Plandemic', 'Zeitgeist: The Movie', 'Unacknowledged', 'Bob Lazar: Area 51 & Flying Saucers',
@@ -70,7 +77,19 @@ describe('works that are shown only with context', () => {
   });
 
   it('link only to pages that explain or refute them, never to a place to watch or buy', () => {
-    const allowed = ['www.nist.gov', 'www.factcheck.org', 'en.wikipedia.org', 'de.wikipedia.org'];
+    const allowed = [
+      'www.nist.gov',
+      'www.factcheck.org',
+      'en.wikipedia.org',
+      'de.wikipedia.org',
+      'archive.skeptic.com',
+      'www.skeptic.com',
+      'www.hollywoodreporter.com',
+      'pmc.ncbi.nlm.nih.gov',
+      'www.vice.com',
+      'www.theguardian.com',
+      'variety.com',
+    ];
     for (const entry of shown) {
       expect(entry.sourceUrl).toBeUndefined();
       for (const { url } of entry.sources!) expect(allowed).toContain(new URL(url).hostname);
@@ -90,6 +109,14 @@ describe('works that are shown only with context', () => {
     cleanup();
     expect(show(<ContextNotice item={item('m26')} />).container).toBeEmptyDOMElement();
   });
+});
+
+it('says what is true, in the language of the reader, and nothing for works without a note', () => {
+  show(<WhatIsTrue item={item('m35')} />, 'en');
+  expect(screen.getByRole('heading', { name: en.context.whatIsTrue })).toBeInTheDocument();
+  expect(screen.getByText(item('m35').factCheckNoteEn!)).toBeInTheDocument();
+  cleanup();
+  expect(show(<WhatIsTrue item={item('m1')} />).container).toBeEmptyDOMElement();
 });
 
 describe('links between works, entries and profiles', () => {

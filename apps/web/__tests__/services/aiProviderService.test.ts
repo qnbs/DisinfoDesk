@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { callProvider, listAvailableModels, testProviderConnection } from '../../services/aiProviderService';
+import { checkRateLimit } from '../../services/aiCostService';
 import { generateChromeBuiltInText, testChromeBuiltInConnection } from '../../services/chromeBuiltInService';
 
 vi.mock('../../services/secureApiKeyService', () => ({
@@ -87,6 +88,12 @@ describe('aiProviderService', () => {
         'http://127.0.0.1:11434/v1/chat/completions',
         expect.any(Object)
       );
+    });
+
+    it('counts a request once: here, or in the Chrome service for Chrome', async () => {
+      vi.mocked(checkRateLimit).mockClear();
+      await callProvider('chrome', [{ role: 'user', content: 'hello' }]);
+      expect(checkRateLimit).not.toHaveBeenCalled();
     });
 
     it('routes chrome provider through generateChromeBuiltInText', async () => {

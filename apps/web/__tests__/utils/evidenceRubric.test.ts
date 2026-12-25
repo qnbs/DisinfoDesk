@@ -141,6 +141,41 @@ describe('evaluateTheoryEvidence (#144, #145, #153, #569)', () => {
     expect(overall.claimProfiles[1].profile.posture).toBe('CONVERGENT_REFUTATION');
   });
 
+  it('preserves NO_CURATED_SOURCES and CURATION_PENDING when all assessed claims lack sources', () => {
+    const pendingClaim = makeClaim({ id: 'p1', result: 'pending', sources: [] });
+    const profile = evaluateTheoryEvidence([], [pendingClaim]);
+    expect(profile.posture).toBe('NO_CURATED_SOURCES');
+    expect(profile.curatedCount).toBe(0);
+    expect(profile.updateTriggers).toContain('CURATION_PENDING');
+    expect(profile.claimProfiles).toHaveLength(1);
+  });
+
+  it('keeps distinct relations for shared URLs, case-sensitive URL paths, and order-independent publisher counts', () => {
+    const sharedUrl = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12345/';
+    const c1 = makeClaim({
+      id: 'c-support',
+      sources: [
+        makeSource({ url: 'https://pmc.ncbi.nlm.nih.gov/articles/Unnamed', publisher: undefined, claimRelation: 'supports' }),
+        makeSource({ url: sharedUrl, publisher: 'Journal A', claimRelation: 'supports' }),
+        makeSource({ url: 'https://pmc.ncbi.nlm.nih.gov/articles/pmc12345/', publisher: 'Journal B', claimRelation: 'supports' }),
+      ],
+    });
+    const c2 = makeClaim({
+      id: 'c-refute',
+      role: 'embellishment',
+      result: 'refuted',
+      sources: [
+        makeSource({ url: sharedUrl, publisher: 'Journal A', claimRelation: 'refutes' }),
+      ],
+    });
+
+    const profile = evaluateTheoryEvidence([], [c1, c2]);
+    expect(profile.distinctOriginCount).toBe(2);
+    expect(profile.curatedCount).toBe(3);
+    expect(profile.relationCounts.supports).toBe(3);
+    expect(profile.relationCounts.refutes).toBe(1);
+  });
+
   it('surfaces single-origin limitation when multiple sources share one publisher (circular/single-outlet guard)', () => {
     const profile = evaluateTheoryEvidence([
       makeSource({ url: 'https://a.example/1', publisher: 'Same Outlet', claimRelation: 'refutes' }),

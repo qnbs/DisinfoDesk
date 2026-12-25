@@ -7,7 +7,11 @@ import type {
   TheoryClaim,
   TheorySource,
 } from '../types';
-import { countDistinctPublishers, hasPrimaryOrOfficialSource } from './claimAssessment';
+import {
+  DEFAULT_CLAIM_RELATION,
+  countDistinctPublishers,
+  hasPrimaryOrOfficialSource,
+} from './claimAssessment';
 
 /**
  * Qualitative, directional evidence posture (#144, #145, #153, #569).
@@ -80,7 +84,7 @@ function countClaimRelations(references: readonly TheorySource[]): ClaimRelation
     lead: 0,
   };
   for (const ref of references) {
-    const relation: ClaimRelation = ref.claimRelation ?? 'contextualizes';
+    const relation: ClaimRelation = ref.claimRelation ?? DEFAULT_CLAIM_RELATION;
     counts[relation] += 1;
   }
   return counts;
@@ -144,11 +148,25 @@ function resolveUpdateTriggers(
   return ['NEW_PRIMARY_RECORD', 'METHODOLOGICAL_REVIEW'];
 }
 
-function deduplicateSourcesByUrl(sources: readonly TheorySource[]): TheorySource[] {
+/** Normalizes scheme and host (case-insensitive) while preserving case-sensitive path/query. */
+function normalizeUrlKey(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}${parsed.pathname}${parsed.search}`;
+  } catch {
+    return trimmed;
+  }
+}
+
+function deduplicateSourcesByKey(
+  sources: readonly TheorySource[],
+  keyOf: (source: TheorySource) => string,
+): TheorySource[] {
   const seen = new Set<string>();
   const unique: TheorySource[] = [];
   for (const source of sources) {
-    const key = source.url.trim().toLowerCase();
+    const key = keyOf(source);
     if (!seen.has(key)) {
       seen.add(key);
       unique.push(source);
@@ -161,8 +179,9 @@ function buildSourceProfile(
   references: readonly TheorySource[],
   claimProfiles: readonly ClaimEvidenceSummary[],
   postureOverride?: EvidencePosture,
+  relationSources: readonly TheorySource[] = references,
 ): EvidenceProfile {
-  const relationCounts = countClaimRelations(references);
+  const relationCounts = countClaimRelations(relationSources);
   const distinctOriginCount = countDistinctPublishers(references);
   const hasContestedSources = references.some((ref) => ref.verificationStatus === 'CONTESTED');
   const hasLimitationNotes = references.some((ref) => Boolean(ref.limitationsDe || ref.limitationsEn));
@@ -210,11 +229,17 @@ export function evaluateTheoryEvidence(
     return buildSourceProfile(references, []);
   }
   const claimProfiles = assessedClaims.map(evaluateClaimEvidence);
-  const combined = deduplicateSourcesByUrl([
+  const allSources = [
     ...references,
     ...assessedClaims.flatMap((claim) => claim.sources),
-  ]);
-  return buildSourceProfile(combined, claimProfiles, 'SEPARATED_BY_CLAIM');
+  ];
+  const uniqueUrls = deduplicateSourcesByKey(allSources, (s) => normalizeUrlKey(s.url));
+  const uniqueUrlRelations = deduplicateSourcesByKey(
+    allSources,
+    (s) => `${normalizeUrlKey(s.url)}::${s.claimRelation ?? DEFAULT_CLAIM_RELATION}`,
+  );
+  const postureOverride: EvidencePosture = uniqueUrls.length > 0 ? 'SEPARATED_BY_CLAIM' : 'NO_CURATED_SOURCES';
+  return buildSourceProfile(uniqueUrls, claimProfiles, postureOverride, uniqueUrlRelations);
 }
 
 /**

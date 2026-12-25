@@ -140,4 +140,37 @@ describe('Step 6.3 directional evidence profile and claim panels (#569)', () => 
       'https://www.govinfo.gov/record-1',
     );
   });
+
+  it('blocks non-http(s) URLs with toWebUrl and displays source scope, note, and limitations', () => {
+    const claims: TheoryClaim[] = [
+      {
+        id: 'c-guard',
+        role: 'core',
+        textDe: 'Prüft sichere Links.',
+        textEn: 'Checks safe links.',
+        result: 'documented',
+        reasonDe: 'Begründung.',
+        reasonEn: 'Reason.',
+        wouldChangeDe: 'Neue Akten.',
+        wouldChangeEn: 'New files.',
+        sources: [
+          makeSource({
+            url: 'javascript:alert(1)',
+            titleEn: 'Unsafe scheme source',
+            titleDe: 'Unsafe scheme source',
+            claimScopeEn: 'Covers archival hearing scope only.',
+            noteEn: 'Explains committee findings.',
+            limitationsEn: 'Records from 1973 were partially destroyed.',
+          }),
+        ],
+      },
+    ];
+
+    render(<AssessedClaimsPanel entryType="documented_case" assessedClaims={claims} language="en" />);
+    expect(screen.queryByRole('link', { name: /Unsafe scheme source/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Unsafe scheme source')).toBeInTheDocument();
+    expect(screen.getByText(/Covers archival hearing scope only\./)).toBeInTheDocument();
+    expect(screen.getByText(/Explains committee findings\./)).toBeInTheDocument();
+    expect(screen.getByText(/Records from 1973 were partially destroyed\./)).toBeInTheDocument();
+  });
 });

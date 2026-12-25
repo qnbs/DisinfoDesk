@@ -1,7 +1,10 @@
-import type { ClaimResult, Theory, TheoryClaim, TheoryEntryType, TheorySource } from '../types';
+import type { ClaimRelation, ClaimResult, Theory, TheoryClaim, TheoryEntryType, TheorySource } from '../types';
 
 /** Default start value for newly created or unassessed claims (#153, #569). */
 export const DEFAULT_CLAIM_RESULT: ClaimResult = 'pending';
+
+/** Shared default when a source omits `claimRelation`: never assumes support or refutation. */
+export const DEFAULT_CLAIM_RELATION: ClaimRelation = 'contextualizes';
 
 /** Extracts a normalized hostname without leading `www.`, or null when URL is invalid. */
 function normalizeHostname(url: string): string | null {
@@ -18,10 +21,6 @@ function normalizePublisher(publisher?: string): string | null {
   return normalized.length > 0 ? normalized : null;
 }
 
-function hasValue(set: ReadonlySet<string>, value: string | null): boolean {
-  return value !== null && set.has(value);
-}
-
 function addIfPresent(set: Set<string>, value: string | null): void {
   if (value) set.add(value);
 }
@@ -31,31 +30,43 @@ export function normalizeOriginKey(source: Pick<TheorySource, 'publisher' | 'url
   return normalizePublisher(source.publisher) ?? normalizeHostname(source.url) ?? source.url.trim().toLowerCase();
 }
 
+function collectNamedOrigins(
+  sources: readonly Pick<TheorySource, 'publisher' | 'url'>[],
+): { publishers: Set<string>; hosts: Set<string> } {
+  const publishers = new Set<string>();
+  const hosts = new Set<string>();
+  for (const source of sources) {
+    const publisher = normalizePublisher(source.publisher);
+    if (!publisher) continue;
+    publishers.add(publisher);
+    addIfPresent(hosts, normalizeHostname(source.url));
+  }
+  return { publishers, hosts };
+}
+
+function collectUnnamedOnlyOrigins(
+  sources: readonly Pick<TheorySource, 'publisher' | 'url'>[],
+  namedHosts: ReadonlySet<string>,
+): Set<string> {
+  const origins = new Set<string>();
+  for (const source of sources) {
+    if (normalizePublisher(source.publisher)) continue;
+    const host = normalizeHostname(source.url);
+    if (host !== null && namedHosts.has(host)) continue;
+    origins.add(host ?? source.url.trim().toLowerCase());
+  }
+  return origins;
+}
+
 /**
- * Counts distinct publishers/origins across a source list.
- * When two sources name distinct publishers (for example separate journals hosted on PMC or
- * separate official commissions hosted on archives.gov), they remain distinct. When a source
- * omits publisher metadata, its hostname is deduplicated against all seen hostnames so one
- * site cannot double-count itself.
+ * Counts distinct publishers/origins across a source list independent of input order.
+ * Distinct named publishers on a shared repository (e.g. PMC or National Archives) stay separate,
+ * while publisher-less sources on an already-covered hostname never double-count that site.
  */
 export function countDistinctPublishers(sources: readonly Pick<TheorySource, 'publisher' | 'url'>[]): number {
-  const seenPublishers = new Set<string>();
-  const seenAllHosts = new Set<string>();
-  const seenHostOnly = new Set<string>();
-  let distinct = 0;
-
-  for (const source of sources) {
-    const host = normalizeHostname(source.url);
-    const publisher = normalizePublisher(source.publisher);
-    const seen = publisher
-      ? seenPublishers.has(publisher) || hasValue(seenHostOnly, host)
-      : hasValue(seenAllHosts, host);
-    if (!seen) distinct += 1;
-    addIfPresent(seenPublishers, publisher);
-    addIfPresent(seenAllHosts, host);
-    if (!publisher) addIfPresent(seenHostOnly, host);
-  }
-  return distinct;
+  const { publishers, hosts } = collectNamedOrigins(sources);
+  const unnamedOnly = collectUnnamedOnlyOrigins(sources, hosts);
+  return publishers.size + unnamedOnly.size;
 }
 
 function isPrimaryOrOfficial(source: Pick<TheorySource, 'kind' | 'verificationStatus'>): boolean {
@@ -71,7 +82,7 @@ export function hasPrimaryOrOfficialSource(
 }
 
 function isSupportingSource(source: TheorySource): boolean {
-  return (source.claimRelation ?? 'supports') === 'supports';
+  return (source.claimRelation ?? DEFAULT_CLAIM_RELATION) === 'supports';
 }
 
 function validateDocumentedClaim(claim: TheoryClaim): string[] {

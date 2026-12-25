@@ -26,6 +26,7 @@ import type {
   TheorySource,
 } from '../../types';
 import { evaluateClaimEvidence } from '../../utils/evidenceRubric';
+import { toWebUrl } from '../../utils/sourceAttribution';
 import { SectionPanel, type SectionAccent } from '../ui/Common';
 
 interface BadgeMeta {
@@ -108,6 +109,54 @@ function pickText(language: Language, de?: string, en?: string): string {
   return language === 'de' ? (de ?? en ?? '') : (en ?? de ?? '');
 }
 
+const SourceTitleLink: React.FC<{ url: string; title: string }> = ({ url, title }) => {
+  const safeUrl = toWebUrl(url);
+  if (!safeUrl) {
+    return <span className="min-w-0 break-words font-medium text-slate-100">{title}</span>;
+  }
+  return (
+    <a
+      href={safeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-w-0 items-start gap-1.5 break-words font-medium text-slate-100 underline decoration-slate-600 underline-offset-2 hover:text-accent-cyan"
+    >
+      <span>{title}</span>
+      <ExternalLink size={12} aria-hidden="true" className="mt-0.5 shrink-0 text-slate-400" />
+    </a>
+  );
+};
+
+const SourceQualificationNotes: React.FC<{ source: TheorySource; language: Language }> = ({ source, language }) => {
+  const { t } = useTranslation();
+  const claimScope = pickText(language, source.claimScopeDe, source.claimScopeEn);
+  const note = pickText(language, source.noteDe, source.noteEn);
+  const limitations = pickText(language, source.limitationsDe, source.limitationsEn);
+  if (![claimScope, note, limitations].some(Boolean)) return null;
+
+  return (
+    <div className="space-y-1 border-t border-slate-800/70 pt-1.5 text-[11px] leading-relaxed text-slate-300">
+      {claimScope && (
+        <p>
+          <strong className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+            {t('detail.claimScopeLabel')}:{' '}
+          </strong>
+          {claimScope}
+        </p>
+      )}
+      {note && <p>{note}</p>}
+      {limitations && (
+        <p className="text-slate-400">
+          <strong className="font-mono text-[10px] tracking-wider uppercase">
+            {t('detail.sourceLimitationsLabel')}:{' '}
+          </strong>
+          {limitations}
+        </p>
+      )}
+    </div>
+  );
+};
+
 const ClaimSourceList: React.FC<{ sources: readonly TheorySource[]; language: Language }> = ({ sources, language }) => {
   const { t } = useTranslation();
   if (sources.length === 0) {
@@ -121,30 +170,25 @@ const ClaimSourceList: React.FC<{ sources: readonly TheorySource[]; language: La
         return (
           <li
             key={source.url}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-800/80 bg-slate-950/60 px-2.5 py-1.5 text-xs"
+            className="space-y-1.5 rounded-md border border-slate-800/80 bg-slate-950/60 px-2.5 py-2 text-xs"
           >
-            <a
-              href={source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-w-0 items-center gap-1.5 font-medium text-slate-100 underline decoration-slate-600 underline-offset-2 hover:text-accent-cyan"
-            >
-              <span className="truncate">{title}</span>
-              <ExternalLink size={12} aria-hidden="true" className="shrink-0 text-slate-400" />
-            </a>
-            <span className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-slate-400">
-              {meta && <span>{meta}</span>}
-              {source.kind && (
-                <span className="rounded border border-slate-700/80 bg-slate-900/80 px-1.5 py-0.5 text-slate-300">
-                  {t(`detail.sourceKind.${source.kind}`)}
-                </span>
-              )}
-              {source.claimRelation && (
-                <span className="rounded border border-slate-700/80 bg-slate-900/80 px-1.5 py-0.5 text-slate-200">
-                  {t(`detail.claimRelation.${source.claimRelation}`)}
-                </span>
-              )}
-            </span>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <SourceTitleLink url={source.url} title={title} />
+              <span className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-slate-400">
+                {meta && <span>{meta}</span>}
+                {source.kind && (
+                  <span className="rounded border border-slate-700/80 bg-slate-900/80 px-1.5 py-0.5 text-slate-300">
+                    {t(`detail.sourceKind.${source.kind}`)}
+                  </span>
+                )}
+                {source.claimRelation && (
+                  <span className="rounded border border-slate-700/80 bg-slate-900/80 px-1.5 py-0.5 text-slate-200">
+                    {t(`detail.claimRelation.${source.claimRelation}`)}
+                  </span>
+                )}
+              </span>
+            </div>
+            <SourceQualificationNotes source={source} language={language} />
           </li>
         );
       })}

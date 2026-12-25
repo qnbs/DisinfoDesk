@@ -50,21 +50,33 @@
         "label": "Ohne kuratierte Quellen",
         "description": "Für diesen Katalogeintrag wurden noch keine direkt gelesenen Primär- oder Fachquellen hinterlegt."
       },
-      "SINGLE_SOURCE": {
-        "label": "Einzelbeleg geprüft",
-        "description": "Eine direkt gelesene richtungsgebende Quelle ist dokumentiert; für eine konvergente Einordnung bleiben weitere unabhängige Belege erforderlich."
+      "SINGLE_SUPPORT": {
+        "label": "Einzelbeleg stützt",
+        "description": "Eine direkt gelesene Quelle stützt diese Behauptung; für eine belegte Einordnung bleiben weitere unabhängige Quellen erforderlich."
+      },
+      "SINGLE_REFUTATION": {
+        "label": "Einzelbeleg widerspricht",
+        "description": "Eine direkt gelesene Quelle widerspricht dieser Behauptung; weitere unabhängige Prüfungen stärken die Einordnung."
       },
       "COMPETING_EVIDENCE": {
         "label": "Konkurrierende Befunde",
-        "description": "Die kuratierten Quellen dokumentieren gegensätzliche oder umstrittene Befunde; methodische Grenzen und offene Fragen sind getrennt zu gewichten."
+        "description": "Die kuratierten Quellen dokumentieren gegensätzliche oder umstrittene Befunde zur selben Behauptung; methodische Grenzen und offene Fragen sind getrennt zu gewichten."
       },
-      "CONVERGENT_EVIDENCE": {
-        "label": "Konvergente Belege",
-        "description": "Mehrere geprüfte Quellen stützen dieselbe Richtung der Einordnung; die jeweils genannten Grenzen bleiben maßgeblich."
+      "CONVERGENT_SUPPORT": {
+        "label": "Quellen stützen",
+        "description": "Mehrere geprüfte Quellen stützen diese Behauptung; die jeweils genannten Grenzen bleiben maßgeblich."
+      },
+      "CONVERGENT_REFUTATION": {
+        "label": "Quellen widersprechen",
+        "description": "Mehrere geprüfte Quellen widersprechen dieser Behauptung; die jeweils genannten Grenzen bleiben maßgeblich."
       },
       "CONTEXT_ONLY": {
         "label": "Kontext- & Narrativdokumentation",
         "description": "Die kuratierten Quellen ordnen Herkunft, Verlauf oder Rahmenbedingungen ein, ohne eine abschließende Tatsachenbewertung zu beanspruchen."
+      },
+      "SEPARATED_BY_CLAIM": {
+        "label": "Nach Behauptung getrennt",
+        "description": "Kernbehauptungen und spätere Ausschmückungen werden getrennt bewertet, damit belegte Tatsachen und widerlegte Zusätze nicht als Widerspruch zusammenfallen."
       }
     },
     "directness": {
@@ -151,5 +163,62 @@
   },
   "mediaReferences": "Quellen zum Medium",
   "backToLibrary": "Zurück zu den Personen",
-  "backToAnalyses": "Zurück zu meinen Analysen"
+  "backToAnalyses": "Zurück zu meinen Analysen",
+  "entryType": {
+    "documented_case": {
+      "label": "Belegter Fall",
+      "description": "Die zentralen Vorgänge sind durch amtliche oder Primärquellen belegt; spätere Ausschmückungen werden unten getrennt eingeordnet."
+    },
+    "true_core": {
+      "label": "Belegter Kern, strittige Zusätze",
+      "description": "Es gibt einen belegbaren historischen Kern, während weitergehende Behauptungen unbelegt oder widerlegt sind."
+    },
+    "open_question": {
+      "label": "Offene Frage",
+      "description": "Wesentliche Punkte bleiben zwischen amtlichen Berichten und unabhängigen Untersuchungen offen oder umstritten."
+    },
+    "without_evidence": {
+      "label": "Ohne Belege",
+      "description": "Für die Kernbehauptung fehlen belastbare Belege oder geprüfte Quellen widersprechen ihr."
+    },
+    "belief_and_worldview": {
+      "label": "Glaube und Weltbild",
+      "description": "Betrifft weltanschauliche oder metaphysische Deutungen, die als Ganzes nicht empirisch prüfbar sind."
+    },
+    "legend": {
+      "label": "Legende und Überlieferung",
+      "description": "Kulturelle Erzählung oder Überlieferung, deren möglicher historischer Kern von späterer Ausschmückung getrennt wird."
+    }
+  },
+  "claims": {
+    "eyebrow": "Einzelprüfung nach Behauptung",
+    "title": "Belegt oder erfunden?",
+    "subtitle": "Jede Behauptung wird anhand eigener Quellen geprüft, damit belegte Tatsachen und unbelegte Zusätze sauber getrennt bleiben.",
+    "role": {
+      "core": "Kernbehauptung",
+      "embellishment": "Ausschmückung"
+    },
+    "result": {
+      "documented": "Belegt",
+      "disputed": "Umstritten",
+      "unsupported": "Unbelegt",
+      "refuted": "Widerlegt",
+      "untestable": "Nicht prüfbar",
+      "pending": "Noch nicht geprüft"
+    },
+    "searchNoteLabel": "Wo gesucht wurde",
+    "wouldChangeLabel": "Was diese Einordnung ändern würde",
+    "checkedOnLabel": "Geprüft am {{date}}",
+    "sourcesLabel": "Quellen zu dieser Behauptung",
+    "noClaimSources": "Dieser Behauptung sind noch keine Quellen zugeordnet."
+  },
+  "documentedHarm": {
+    "eyebrow": "Dokumentierter Fall",
+    "title": "Dokumentierter Schaden und Verantwortung",
+    "subtitle": "Belegter Schaden aus realen, nachgewiesenen Vorgängen – getrennt von der Gefahrenstufe für unbelegte Verschwörungserzählungen.",
+    "affectedLabel": "Wer geschädigt wurde",
+    "responsibleLabel": "Wer verantwortlich war",
+    "consequencesLabel": "Was danach geschah",
+    "sourcesLabel": "Amtliche und Primärquellen"
+  }
 }

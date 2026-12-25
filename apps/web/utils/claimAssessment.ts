@@ -33,21 +33,27 @@ export function normalizeOriginKey(source: Pick<TheorySource, 'publisher' | 'url
 
 /**
  * Counts distinct publishers/origins across a source list.
- * Deduplicates sources that share either the same normalized hostname OR the same normalized publisher
- * so missing publisher metadata on one URL from the same site can never double-count one outlet.
+ * When two sources name distinct publishers (for example separate journals hosted on PMC or
+ * separate official commissions hosted on archives.gov), they remain distinct. When a source
+ * omits publisher metadata, its hostname is deduplicated against all seen hostnames so one
+ * site cannot double-count itself.
  */
 export function countDistinctPublishers(sources: readonly Pick<TheorySource, 'publisher' | 'url'>[]): number {
-  const seenHosts = new Set<string>();
   const seenPublishers = new Set<string>();
+  const seenAllHosts = new Set<string>();
+  const seenHostOnly = new Set<string>();
   let distinct = 0;
 
   for (const source of sources) {
     const host = normalizeHostname(source.url);
     const publisher = normalizePublisher(source.publisher);
-    const seen = hasValue(seenHosts, host) || hasValue(seenPublishers, publisher);
+    const seen = publisher
+      ? seenPublishers.has(publisher) || hasValue(seenHostOnly, host)
+      : hasValue(seenAllHosts, host);
     if (!seen) distinct += 1;
-    addIfPresent(seenHosts, host);
     addIfPresent(seenPublishers, publisher);
+    addIfPresent(seenAllHosts, host);
+    if (!publisher) addIfPresent(seenHostOnly, host);
   }
   return distinct;
 }

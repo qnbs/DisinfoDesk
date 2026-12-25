@@ -50,21 +50,33 @@
         "label": "No curated sources yet",
         "description": "No directly read primary or scholarly references have been curated for this catalog entry yet."
       },
-      "SINGLE_SOURCE": {
-        "label": "Single directional source",
-        "description": "One directly read directional reference is recorded; additional independent directional sources are required for convergence."
+      "SINGLE_SUPPORT": {
+        "label": "Single supporting source",
+        "description": "One directly read source supports this claim; additional independent supporting sources are required before treating it as documented."
+      },
+      "SINGLE_REFUTATION": {
+        "label": "Single contradicting source",
+        "description": "One directly read source contradicts this claim; additional independent verification strengthens the assessment."
       },
       "COMPETING_EVIDENCE": {
         "label": "Competing findings",
-        "description": "Curated references document competing or contested findings; methodological scope and open disputes should be weighed separately."
+        "description": "Curated references document competing or contested findings on the same claim; methodological scope and open disputes should be weighed separately."
       },
-      "CONVERGENT_EVIDENCE": {
-        "label": "Convergent evidence",
-        "description": "Multiple checked sources point in the same evidential direction; each source's stated scope and limitations still apply."
+      "CONVERGENT_SUPPORT": {
+        "label": "Sources support",
+        "description": "Multiple checked sources support this claim; each source's stated scope and limitations still apply."
+      },
+      "CONVERGENT_REFUTATION": {
+        "label": "Sources contradict",
+        "description": "Multiple checked sources contradict this claim; each source's stated scope and limitations still apply."
       },
       "CONTEXT_ONLY": {
         "label": "Context & narrative record",
         "description": "Curated references document origin, context, or narrative history without claiming a final factual verdict."
+      },
+      "SEPARATED_BY_CLAIM": {
+        "label": "Evaluated per claim",
+        "description": "Core claims and further embellishments are evaluated separately so documented facts and refuted additions do not cancel each other out."
       }
     },
     "directness": {
@@ -151,5 +163,62 @@
   },
   "mediaReferences": "Sources on the medium",
   "backToLibrary": "Back to the people",
-  "backToAnalyses": "Back to Saved Analyses"
+  "backToAnalyses": "Back to Saved Analyses",
+  "entryType": {
+    "documented_case": {
+      "label": "Documented case",
+      "description": "Core events are documented by official or primary records; later myths or embellishments are separated below."
+    },
+    "true_core": {
+      "label": "Documented core, disputed extensions",
+      "description": "A verifiable historical core exists, while broader claims built around it lack evidence or are refuted."
+    },
+    "open_question": {
+      "label": "Open question",
+      "description": "Key parts remain unresolved or disputed among official records and independent investigators."
+    },
+    "without_evidence": {
+      "label": "Without evidence",
+      "description": "The central claim has no reliable evidence or is contradicted by checked sources."
+    },
+    "belief_and_worldview": {
+      "label": "Belief and worldview",
+      "description": "Centers on metaphysical or ideological interpretations that cannot be tested empirically as a whole."
+    },
+    "legend": {
+      "label": "Legend and folklore",
+      "description": "Cultural narrative or folklore whose historical core, if any, is separated from oral tradition."
+    }
+  },
+  "claims": {
+    "eyebrow": "Claim-by-Claim Assessment",
+    "title": "Documented or invented?",
+    "subtitle": "Each claim is assessed on its own sources so documented facts and unfounded embellishments stay clearly separated.",
+    "role": {
+      "core": "Core claim",
+      "embellishment": "Embellishment"
+    },
+    "result": {
+      "documented": "Documented",
+      "disputed": "Disputed",
+      "unsupported": "Unsupported",
+      "refuted": "Refuted",
+      "untestable": "Untestable",
+      "pending": "Not yet reviewed"
+    },
+    "searchNoteLabel": "Where we looked",
+    "wouldChangeLabel": "What would change this",
+    "checkedOnLabel": "Checked on {{date}}",
+    "sourcesLabel": "Sources for this claim",
+    "noClaimSources": "No sources linked to this claim yet."
+  },
+  "documentedHarm": {
+    "eyebrow": "Documented Case Record",
+    "title": "Documented harm and accountability",
+    "subtitle": "Recorded harm from real, documented actions — separate from threat ratings for unverified conspiracy narratives.",
+    "affectedLabel": "Who was harmed",
+    "responsibleLabel": "Who was responsible",
+    "consequencesLabel": "What followed",
+    "sourcesLabel": "Official and primary records"
+  }
 }

@@ -12,11 +12,23 @@ function normalizeHostname(url: string): string | null {
   }
 }
 
+function normalizePublisher(publisher?: string): string | null {
+  if (!publisher) return null;
+  const normalized = publisher.trim().toLowerCase();
+  return normalized.length > 0 ? normalized : null;
+}
+
+function hasValue(set: ReadonlySet<string>, value: string | null): boolean {
+  return value !== null && set.has(value);
+}
+
+function addIfPresent(set: Set<string>, value: string | null): void {
+  if (value) set.add(value);
+}
+
 /** Normalizes a source's publisher/origin key. */
 export function normalizeOriginKey(source: Pick<TheorySource, 'publisher' | 'url'>): string {
-  const pub = source.publisher?.trim().toLowerCase();
-  if (pub) return pub;
-  return normalizeHostname(source.url) ?? source.url.trim().toLowerCase();
+  return normalizePublisher(source.publisher) ?? normalizeHostname(source.url) ?? source.url.trim().toLowerCase();
 }
 
 /**
@@ -31,37 +43,49 @@ export function countDistinctPublishers(sources: readonly Pick<TheorySource, 'pu
 
   for (const source of sources) {
     const host = normalizeHostname(source.url);
-    const pub = source.publisher?.trim().toLowerCase() || null;
-    const duplicate = (host !== null && seenHosts.has(host)) || (pub !== null && seenPublishers.has(pub));
-    if (!duplicate) distinct += 1;
-    if (host) seenHosts.add(host);
-    if (pub) seenPublishers.add(pub);
+    const publisher = normalizePublisher(source.publisher);
+    const seen = hasValue(seenHosts, host) || hasValue(seenPublishers, publisher);
+    if (!seen) distinct += 1;
+    addIfPresent(seenHosts, host);
+    addIfPresent(seenPublishers, publisher);
   }
   return distinct;
+}
+
+function isPrimaryOrOfficial(source: Pick<TheorySource, 'kind' | 'verificationStatus'>): boolean {
+  if (source.verificationStatus === 'PRIMARY') return true;
+  return source.kind === 'primary' || source.kind === 'official';
 }
 
 /** True if at least one source is a primary archival document or official record. */
 export function hasPrimaryOrOfficialSource(
   sources: readonly Pick<TheorySource, 'kind' | 'verificationStatus'>[],
 ): boolean {
-  return sources.some(
-    (source) => source.kind === 'primary' || source.kind === 'official' || source.verificationStatus === 'PRIMARY',
-  );
+  return sources.some(isPrimaryOrOfficial);
+}
+
+function isSupportingSource(source: TheorySource): boolean {
+  return (source.claimRelation ?? 'supports') === 'supports';
 }
 
 function validateDocumentedClaim(claim: TheoryClaim): string[] {
-  const supporting = claim.sources.filter((s) => (s.claimRelation ?? 'supports') === 'supports');
+  const supporting = claim.sources.filter(isSupportingSource);
   const pool = supporting.length > 0 ? supporting : claim.sources;
-  const issues: string[] = [];
-  if (supporting.length === 0) issues.push(`${claim.id}: documented claim requires at least one supporting source`);
-  if (countDistinctPublishers(pool) < 2) issues.push(`${claim.id}: documented claim requires at least two distinct publishers`);
-  if (!hasPrimaryOrOfficialSource(pool)) issues.push(`${claim.id}: documented claim requires at least one primary or official source`);
-  return issues;
+  const rules: readonly [boolean, string][] = [
+    [supporting.length === 0, `${claim.id}: documented claim requires at least one supporting source`],
+    [countDistinctPublishers(pool) < 2, `${claim.id}: documented claim requires at least two distinct publishers`],
+    [!hasPrimaryOrOfficialSource(pool), `${claim.id}: documented claim requires at least one primary or official source`],
+  ];
+  return rules.filter(([failed]) => failed).map(([, message]) => message);
+}
+
+function hasNonEmptyText(value?: string): boolean {
+  return Boolean(value && value.trim().length > 0);
 }
 
 function validateUnsupportedClaim(claim: TheoryClaim): string[] {
-  const hasBoth = Boolean(claim.searchNoteDe?.trim() && claim.searchNoteEn?.trim());
-  return hasBoth ? [] : [`${claim.id}: unsupported claim must note the search in both German and English`];
+  const complete = hasNonEmptyText(claim.searchNoteDe) && hasNonEmptyText(claim.searchNoteEn);
+  return complete ? [] : [`${claim.id}: unsupported claim must note the search in both German and English`];
 }
 
 /**
@@ -75,6 +99,12 @@ export function validateClaimEvidence(claim: TheoryClaim): string[] {
   return [];
 }
 
+const CORE_REQUIRED_TYPES = new Set<TheoryEntryType>(['documented_case', 'true_core']);
+
+function isDocumentedCoreClaim(claim: TheoryClaim): boolean {
+  return claim.role === 'core' && claim.result === 'documented';
+}
+
 /**
  * Editorial consistency check between `entryType` and assessed `claims` (#569).
  * `entryType` is editorial, never a numeric score, but must not contradict the claim results.
@@ -83,12 +113,9 @@ export function checkEntryTypeConsistency(
   entryType: TheoryEntryType,
   claims: readonly TheoryClaim[],
 ): string[] {
-  const hasDocumentedCore = claims.some((c) => c.role === 'core' && c.result === 'documented');
-  if (entryType === 'documented_case' && !hasDocumentedCore) {
-    return ['documented_case requires at least one documented core claim'];
-  }
-  if (entryType === 'true_core' && !hasDocumentedCore) {
-    return ['true_core requires at least one documented core claim'];
+  const hasDocumentedCore = claims.some(isDocumentedCoreClaim);
+  if (CORE_REQUIRED_TYPES.has(entryType) && !hasDocumentedCore) {
+    return [`${entryType} requires at least one documented core claim`];
   }
   if (entryType === 'without_evidence' && hasDocumentedCore) {
     return ['without_evidence cannot have a documented core claim'];
@@ -96,16 +123,22 @@ export function checkEntryTypeConsistency(
   return [];
 }
 
+function validateDocumentedHarm(theory: Theory): string[] {
+  if (!theory.documentedHarm) {
+    return [`${theory.id}: documented_case must include documentedHarm with sources`];
+  }
+  if (theory.documentedHarm.sources.length === 0) {
+    return [`${theory.id}: documentedHarm must cite at least one source`];
+  }
+  return [];
+}
+
 function validateDocumentedCaseRules(theory: Theory): string[] {
   if (theory.entryType !== 'documented_case') return [];
-  const issues: string[] = [];
-  if (theory.dangerLevel) issues.push(`${theory.id}: documented_case must not carry a dangerLevel`);
-  if (!theory.documentedHarm) {
-    issues.push(`${theory.id}: documented_case must include documentedHarm with sources`);
-  } else if (theory.documentedHarm.sources.length === 0) {
-    issues.push(`${theory.id}: documentedHarm must cite at least one source`);
-  }
-  return issues;
+  const dangerIssues = theory.dangerLevel
+    ? [`${theory.id}: documented_case must not carry a dangerLevel`]
+    : [];
+  return [...dangerIssues, ...validateDocumentedHarm(theory)];
 }
 
 function findDuplicateClaimIds(theoryId: string, claims: readonly TheoryClaim[]): string[] {
@@ -121,19 +154,23 @@ function findDuplicateClaimIds(theoryId: string, claims: readonly TheoryClaim[])
 /** Validates an entire theory's Step 6 assessment fields (assessedClaims, entryType, dangerLevel, documentedHarm). */
 export function validateTheoryAssessment(theory: Theory): string[] {
   const claims = theory.assessedClaims ?? [];
-  const issues: string[] = [
+  const typeIssues = theory.entryType
+    ? checkEntryTypeConsistency(theory.entryType, claims).map((msg) => `${theory.id}: ${msg}`)
+    : [];
+  return [
     ...validateDocumentedCaseRules(theory),
     ...findDuplicateClaimIds(theory.id, claims),
     ...claims.flatMap(validateClaimEvidence),
+    ...typeIssues,
   ];
-  if (theory.entryType) {
-    issues.push(...checkEntryTypeConsistency(theory.entryType, claims).map((msg) => `${theory.id}: ${msg}`));
-  }
-  return issues;
 }
 
 function isMatchingClaim(de: TheoryClaim, en: TheoryClaim): boolean {
   return de.id === en.id && de.role === en.role && de.result === en.result;
+}
+
+function formatClaimMismatch(id: string, index: number, dc: TheoryClaim, ec: TheoryClaim): string {
+  return `${id}: claim[${index}] mismatch (de=${dc.id}/${dc.role}/${dc.result}, en=${ec.id}/${ec.role}/${ec.result})`;
 }
 
 function checkClaimListParity(id: string, deClaims: readonly TheoryClaim[], enClaims: readonly TheoryClaim[]): string[] {
@@ -142,18 +179,28 @@ function checkClaimListParity(id: string, deClaims: readonly TheoryClaim[], enCl
   }
   return deClaims.flatMap((dc, index) => {
     const ec = enClaims[index];
-    return isMatchingClaim(dc, ec)
-      ? []
-      : [`${id}: claim[${index}] mismatch (de=${dc.id}/${dc.role}/${dc.result}, en=${ec.id}/${ec.role}/${ec.result})`];
+    return isMatchingClaim(dc, ec) ? [] : [formatClaimMismatch(id, index, dc, ec)];
   });
 }
 
 function checkEntryPairParity(de: Theory, en: Theory): string[] {
-  const issues: string[] = [];
-  if (de.entryType !== en.entryType) {
-    issues.push(`${de.id}: entryType mismatch (de=${de.entryType ?? 'none'}, en=${en.entryType ?? 'none'})`);
-  }
-  return [...issues, ...checkClaimListParity(de.id, de.assessedClaims ?? [], en.assessedClaims ?? [])];
+  const typeIssues = de.entryType === en.entryType
+    ? []
+    : [`${de.id}: entryType mismatch (de=${de.entryType ?? 'none'}, en=${en.entryType ?? 'none'})`];
+  return [...typeIssues, ...checkClaimListParity(de.id, de.assessedClaims ?? [], en.assessedClaims ?? [])];
+}
+
+function checkGermanSideParity(deTheories: readonly Theory[], enById: ReadonlyMap<string, Theory>): string[] {
+  return deTheories.flatMap((de) => {
+    const en = enById.get(de.id);
+    return en ? checkEntryPairParity(de, en) : [`${de.id}: missing English counterpart`];
+  });
+}
+
+function checkMissingGermanCounterparts(enTheories: readonly Theory[], deIds: ReadonlySet<string>): string[] {
+  return enTheories
+    .filter((en) => !deIds.has(en.id))
+    .map((en) => `${en.id}: missing German counterpart`);
 }
 
 /**
@@ -166,14 +213,8 @@ export function checkBilingualClaimParity(
 ): string[] {
   const enById = new Map(enTheories.map((t) => [t.id, t]));
   const deIds = new Set(deTheories.map((t) => t.id));
-  const issues: string[] = [];
-
-  for (const de of deTheories) {
-    const en = enById.get(de.id);
-    issues.push(...(en ? checkEntryPairParity(de, en) : [`${de.id}: missing English counterpart`]));
-  }
-  for (const en of enTheories) {
-    if (!deIds.has(en.id)) issues.push(`${en.id}: missing German counterpart`);
-  }
-  return issues;
+  return [
+    ...checkGermanSideParity(deTheories, enById),
+    ...checkMissingGermanCounterparts(enTheories, deIds),
+  ];
 }

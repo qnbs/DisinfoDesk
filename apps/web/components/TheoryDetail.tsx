@@ -16,6 +16,8 @@ import { TheoryAnalysis } from './TheoryAnalysis';
 import { TheoryImage } from './TheoryImage';
 import { WatchAndListen } from './formats/WatchAndListen';
 import { RelatedMedia } from './media/MediaContext';
+import { AssessedClaimsPanel } from './theory/AssessedClaimsPanel';
+import { DocumentedHarmPanel } from './theory/DocumentedHarmPanel';
 import { EvidenceRubricPanel } from './theory/EvidenceRubricPanel';
 import { RetiredEntry } from './theory/RetiredEntry';
 import { ResearchLandscapePanel } from './theory/ResearchLandscapePanel';
@@ -114,7 +116,13 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   });
 
   const references = sourcesOf(theory);
-  const facts = [theory.category, theory.dangerLevel, theory.originYear && t('detail.since', { year: theory.originYear })];
+  const entryTypeLabel = theory.entryType ? t(`detail.entryType.${theory.entryType}.label`) : undefined;
+  const facts = [
+    theory.category,
+    entryTypeLabel,
+    theory.dangerLevel,
+    theory.originYear && t('detail.since', { year: theory.originYear }),
+  ];
 
   return (
     <PageFrame>
@@ -133,7 +141,13 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <Summary theory={theory} />
-          <EvidenceRubricPanel references={references} />
+          <DocumentedHarmPanel harm={theory.documentedHarm} language={language} />
+          <AssessedClaimsPanel
+            entryType={theory.entryType}
+            assessedClaims={theory.assessedClaims}
+            language={language}
+          />
+          <EvidenceRubricPanel references={references} assessedClaims={theory.assessedClaims} />
           {references.length > 0 && <TheoryReferences references={references} language={language} />}
           <WatchAndListen episodes={episodesOfTheory(theory.id)} theoryId={theory.id} />
           <RelatedMedia theoryId={theory.id} />

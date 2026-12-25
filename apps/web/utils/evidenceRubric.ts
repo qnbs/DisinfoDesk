@@ -1,16 +1,33 @@
-import type { ClaimRelation, SourceItem, SourceProvenance, TheorySource } from '../types';
+import type {
+  ClaimRelation,
+  ClaimResult,
+  ClaimRole,
+  SourceItem,
+  SourceProvenance,
+  TheoryClaim,
+  TheorySource,
+} from '../types';
+import {
+  DEFAULT_CLAIM_RELATION,
+  countDistinctPublishers,
+  hasPrimaryOrOfficialSource,
+} from './claimAssessment';
 
 /**
- * Qualitative evidence posture (#144, #145, #153).
+ * Qualitative, directional evidence posture (#144, #145, #153, #569).
  * Deliberately avoids numerical confidence percentages or domain-wide trust rankings:
- * absence of curated citations never implies falsity, and source count alone never proves consensus.
+ * direction is always explicit, absence of curated citations never implies falsity,
+ * and entries with assessed claims evaluate each claim independently.
  */
 export type EvidencePosture =
   | 'NO_CURATED_SOURCES'
   | 'COMPETING_EVIDENCE'
-  | 'CONVERGENT_EVIDENCE'
-  | 'SINGLE_SOURCE'
-  | 'CONTEXT_ONLY';
+  | 'CONVERGENT_SUPPORT'
+  | 'CONVERGENT_REFUTATION'
+  | 'SINGLE_SUPPORT'
+  | 'SINGLE_REFUTATION'
+  | 'CONTEXT_ONLY'
+  | 'SEPARATED_BY_CLAIM';
 
 /** Highest evidentiary directness represented in the curated reference set. */
 export type EvidenceDirectness =
@@ -34,6 +51,13 @@ export type EvidenceUpdateTrigger =
 
 export type ClaimRelationCounts = Readonly<Record<ClaimRelation, number>>;
 
+export interface ClaimEvidenceSummary {
+  readonly claimId: string;
+  readonly role: ClaimRole;
+  readonly result: ClaimResult;
+  readonly profile: EvidenceProfile;
+}
+
 export interface EvidenceProfile {
   readonly posture: EvidencePosture;
   readonly directness: EvidenceDirectness;
@@ -46,6 +70,7 @@ export interface EvidenceProfile {
   /** Invariant: missing curated references never establish that a claim is false (#145). */
   readonly absenceIsNotFalsity: true;
   readonly updateTriggers: readonly EvidenceUpdateTrigger[];
+  readonly claimProfiles: readonly ClaimEvidenceSummary[];
 }
 
 export type ProvenanceBuckets = Readonly<Record<SourceProvenance, readonly SourceItem[]>>;
@@ -59,29 +84,15 @@ function countClaimRelations(references: readonly TheorySource[]): ClaimRelation
     lead: 0,
   };
   for (const ref of references) {
-    const relation: ClaimRelation = ref.claimRelation ?? 'contextualizes';
+    const relation: ClaimRelation = ref.claimRelation ?? DEFAULT_CLAIM_RELATION;
     counts[relation] += 1;
   }
   return counts;
 }
 
-function normalizeOriginKey(source: TheorySource): string {
-  if (source.publisher) {
-    return source.publisher.trim().toLowerCase();
-  }
-  try {
-    return new URL(source.url).hostname.replace(/^www\./, '').toLowerCase();
-  } catch {
-    return source.url;
-  }
-}
-
 function resolveDirectness(references: readonly TheorySource[]): EvidenceDirectness {
   if (references.length === 0) return 'UNASSESSED';
-  const hasPrimary = references.some(
-    (ref) => ref.kind === 'primary' || ref.kind === 'official' || ref.verificationStatus === 'PRIMARY',
-  );
-  if (hasPrimary) return 'PRIMARY_RECORD';
+  if (hasPrimaryOrOfficialSource(references)) return 'PRIMARY_RECORD';
   const hasScholarly = references.some((ref) => ref.kind === 'scholarly');
   return hasScholarly ? 'PEER_REVIEWED' : 'SECONDARY_ONLY';
 }
@@ -103,6 +114,14 @@ function hasCompetingFindings(
   return hasBothDirections || (hasContested && curatedCount >= 2);
 }
 
+function resolveDirectionalPosture(counts: ClaimRelationCounts): EvidencePosture {
+  if (counts.supports >= 2) return 'CONVERGENT_SUPPORT';
+  if (counts.refutes >= 2) return 'CONVERGENT_REFUTATION';
+  if (counts.supports === 1) return 'SINGLE_SUPPORT';
+  if (counts.refutes === 1) return 'SINGLE_REFUTATION';
+  return 'CONTEXT_ONLY';
+}
+
 function resolvePosture(
   curatedCount: number,
   counts: ClaimRelationCounts,
@@ -110,9 +129,7 @@ function resolvePosture(
 ): EvidencePosture {
   if (curatedCount === 0) return 'NO_CURATED_SOURCES';
   if (hasCompetingFindings(curatedCount, counts, hasContested)) return 'COMPETING_EVIDENCE';
-  const maxDirectional = Math.max(counts.supports, counts.refutes);
-  if (maxDirectional >= 2) return 'CONVERGENT_EVIDENCE';
-  return maxDirectional === 1 ? 'SINGLE_SOURCE' : 'CONTEXT_ONLY';
+  return resolveDirectionalPosture(counts);
 }
 
 function resolveUpdateTriggers(
@@ -131,34 +148,98 @@ function resolveUpdateTriggers(
   return ['NEW_PRIMARY_RECORD', 'METHODOLOGICAL_REVIEW'];
 }
 
-/**
- * Evaluates a theory's curated bibliography into a qualitative, outcome-open evidence profile.
- * Separates directness, source independence, claim-relative roles, and update triggers without
- * emitting uncalibrated percentages or inferring falsehood from uncurated entries (#144, #145, #153).
- */
-export function evaluateTheoryEvidence(
-  references: readonly TheorySource[] = [],
+/** Normalizes scheme and host (case-insensitive) while preserving case-sensitive path/query. */
+function normalizeUrlKey(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed);
+    return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}${parsed.pathname}${parsed.search}`;
+  } catch {
+    return trimmed;
+  }
+}
+
+function deduplicateSourcesByKey(
+  sources: readonly TheorySource[],
+  keyOf: (source: TheorySource) => string,
+): TheorySource[] {
+  const seen = new Set<string>();
+  const unique: TheorySource[] = [];
+  for (const source of sources) {
+    const key = keyOf(source);
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(source);
+    }
+  }
+  return unique;
+}
+
+function buildSourceProfile(
+  references: readonly TheorySource[],
+  claimProfiles: readonly ClaimEvidenceSummary[],
+  postureOverride?: EvidencePosture,
+  relationSources: readonly TheorySource[] = references,
 ): EvidenceProfile {
-  const relationCounts = countClaimRelations(references);
-  const distinctOrigins = new Set(references.map(normalizeOriginKey));
+  const relationCounts = countClaimRelations(relationSources);
+  const distinctOriginCount = countDistinctPublishers(references);
   const hasContestedSources = references.some((ref) => ref.verificationStatus === 'CONTESTED');
   const hasLimitationNotes = references.some((ref) => Boolean(ref.limitationsDe || ref.limitationsEn));
   const directness = resolveDirectness(references);
-  const independence = resolveIndependence(references.length, distinctOrigins.size);
-  const posture = resolvePosture(references.length, relationCounts, hasContestedSources);
+  const independence = resolveIndependence(references.length, distinctOriginCount);
+  const posture = postureOverride ?? resolvePosture(references.length, relationCounts, hasContestedSources);
 
   return {
     posture,
     directness,
     independence,
     curatedCount: references.length,
-    distinctOriginCount: distinctOrigins.size,
+    distinctOriginCount,
     relationCounts,
     hasContestedSources,
     hasLimitationNotes,
     absenceIsNotFalsity: true,
     updateTriggers: resolveUpdateTriggers(posture, independence),
+    claimProfiles,
   };
+}
+
+/**
+ * Evaluates a single assessed claim's sources independently (#569) so a documented core claim
+ * and a refuted embellishment on the same entry never collapse into competing findings.
+ */
+export function evaluateClaimEvidence(claim: TheoryClaim): ClaimEvidenceSummary {
+  return {
+    claimId: claim.id,
+    role: claim.role,
+    result: claim.result,
+    profile: buildSourceProfile(claim.sources, []),
+  };
+}
+
+/**
+ * Evaluates a theory's curated bibliography (and optional per-claim assessments) into a
+ * qualitative, directional, outcome-open evidence profile (#144, #145, #153, #569).
+ */
+export function evaluateTheoryEvidence(
+  references: readonly TheorySource[] = [],
+  assessedClaims?: readonly TheoryClaim[],
+): EvidenceProfile {
+  if (!assessedClaims || assessedClaims.length === 0) {
+    return buildSourceProfile(references, []);
+  }
+  const claimProfiles = assessedClaims.map(evaluateClaimEvidence);
+  const allSources = [
+    ...references,
+    ...assessedClaims.flatMap((claim) => claim.sources),
+  ];
+  const uniqueUrls = deduplicateSourcesByKey(allSources, (s) => normalizeUrlKey(s.url));
+  const uniqueUrlRelations = deduplicateSourcesByKey(
+    allSources,
+    (s) => `${normalizeUrlKey(s.url)}::${s.claimRelation ?? DEFAULT_CLAIM_RELATION}`,
+  );
+  const postureOverride: EvidencePosture = uniqueUrls.length > 0 ? 'SEPARATED_BY_CLAIM' : 'NO_CURATED_SOURCES';
+  return buildSourceProfile(uniqueUrls, claimProfiles, postureOverride, uniqueUrlRelations);
 }
 
 /**

@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Directional evidence profile and per-claim assessments on entry pages.** The Evidence Profile now states explicitly
+  whether sources support or contradict a claim, evaluates entries with assessed claims per claim so a documented core
+  and a refuted embellishment never collapse into competing findings, and displays per-claim assessments and documented
+  harm records with icon-and-text labels distinguishable without color ([#605]).
 - **Final seven context-only scene books in the media section**, completing all 87 selected media works: "We Never Went
   to the Moon", "The Philadelphia Experiment", "The Holy Blood and the Holy Grail", "Crossfire", "Behold a Pale Horse",
   "Fingerprints of the Gods" and "Das erfundene Mittelalter", each with at least two independent explanatory sources and
@@ -814,3 +818,4 @@ commits is open ([#293]).
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593
 [#594]: https://github.com/qnbs/DisinfoDesk/pull/594
+[#605]: https://github.com/qnbs/DisinfoDesk/pull/605

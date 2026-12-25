@@ -7,6 +7,7 @@ import '@/i18n/init';
 import { ContextNotice, MediaEntries, MediaSources, RelatedMedia, WhatIsTrue } from '@/components/media/MediaContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { MEDIA_ITEMS } from '@/data/media';
+import { DOCUMENTARY_MEDIA } from '@/data/media.documentaries';
 import { HOAX_MEDIA } from '@/data/media.hoaxes';
 import de from '@/locales/de/mediaPage.json';
 import en from '@/locales/en/mediaPage.json';
@@ -17,6 +18,8 @@ import { mediaSources, mediaTitle, topComplexity } from '@/utils/mediaItems';
 import { buildMediaReport } from '@/utils/mediaReport';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
+/** Every work that was added with sources. */
+const SOURCED = [...HOAX_MEDIA, ...DOCUMENTARY_MEDIA];
 const item = (id: string) => MEDIA_ITEMS.find((candidate) => candidate.id === id)!;
 
 function show(ui: React.ReactElement, language: 'de' | 'en' = 'de') {
@@ -31,7 +34,7 @@ afterEach(cleanup);
 describe('data of the radio plays, documentaries and hoaxes', () => {
   it('has ids of its own, a source, and texts in both languages', () => {
     expect(new Set(MEDIA_ITEMS.map(({ id }) => id)).size).toBe(MEDIA_ITEMS.length);
-    for (const entry of HOAX_MEDIA) {
+    for (const entry of SOURCED) {
       expect(mediaSources(entry, '').length, entry.id).toBeGreaterThan(0);
       for (const text of [entry.descriptionDe, entry.descriptionEn, entry.factCheckNoteDe, entry.factCheckNoteEn]) {
         expect(text?.length, entry.id).toBeGreaterThan(40);
@@ -41,14 +44,14 @@ describe('data of the radio plays, documentaries and hoaxes', () => {
 
   it('refers to existing entries and has no rating and no percentage', () => {
     const entries = getStaticTheories('en').map(({ id }) => id);
-    for (const entry of HOAX_MEDIA) {
+    for (const entry of SOURCED) {
       expect((entry.theoryIds ?? []).filter((id) => !entries.includes(id)), entry.id).toEqual([]);
       expect([entry.complexity, entry.realityScore, entry.factCheckVerdict], entry.id).toEqual([undefined, undefined, undefined]);
     }
   });
 
   it('says for every hoax what it was made as, in both languages', () => {
-    for (const { type, hoaxForm, id } of HOAX_MEDIA) {
+    for (const { type, hoaxForm, id } of SOURCED) {
       expect(Boolean(hoaxForm), id).toBe(type === 'HOAX');
       if (hoaxForm) expect([de.hoaxForm[hoaxForm], en.hoaxForm[hoaxForm]].every(Boolean)).toBe(true);
       expect([de.type[type], en.type[type]].every(Boolean)).toBe(true);
@@ -59,13 +62,34 @@ describe('data of the radio plays, documentaries and hoaxes', () => {
 describe('works that are shown only with context', () => {
   const shown = MEDIA_ITEMS.filter(({ contextOnly }) => contextOnly);
 
-  it('are films that spread false claims, each linked to its entry', () => {
-    expect(shown.map(({ title }) => title)).toEqual(['Loose Change', 'Plandemic']);
-    for (const { theoryIds } of shown) expect(theoryIds).toHaveLength(1);
+  it('requires at least two independent source hosts for every documentary in group 2', () => {
+    for (const entry of DOCUMENTARY_MEDIA) {
+      const hosts = new Set((entry.sources ?? []).map(({ url }) => new URL(url).hostname));
+      expect(hosts.size, entry.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('are the films that the owner marked', () => {
+    expect(shown.map(({ title }) => title)).toEqual([
+      'Loose Change', 'Plandemic', 'Zeitgeist: The Movie', 'Unacknowledged', 'Bob Lazar: Area 51 & Flying Saucers',
+      'Ancient Apocalypse', 'The Age of Disclosure',
+    ]);
   });
 
   it('link only to pages that explain or refute them, never to a place to watch or buy', () => {
-    const allowed = ['www.nist.gov', 'www.factcheck.org', 'en.wikipedia.org', 'de.wikipedia.org'];
+    const allowed = [
+      'www.nist.gov',
+      'www.factcheck.org',
+      'en.wikipedia.org',
+      'de.wikipedia.org',
+      'archive.skeptic.com',
+      'www.skeptic.com',
+      'www.hollywoodreporter.com',
+      'pmc.ncbi.nlm.nih.gov',
+      'www.vice.com',
+      'www.theguardian.com',
+      'variety.com',
+    ];
     for (const entry of shown) {
       expect(entry.sourceUrl).toBeUndefined();
       for (const { url } of entry.sources!) expect(allowed).toContain(new URL(url).hostname);

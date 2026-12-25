@@ -8,6 +8,7 @@ import { ContextNotice, MediaEntries, MediaSources, RelatedMedia, WhatIsTrue } f
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { MEDIA_ITEMS } from '@/data/media';
 import { EXPLAINER_BOOKS_MEDIA } from '@/data/media.books.explainers';
+import { SCENE_BOOKS_A_MEDIA } from '@/data/media.books.scene.a';
 import { COMICS_GAMES_MEDIA } from '@/data/media.comics.games';
 import { DOCUMENTARY_MEDIA } from '@/data/media.documentaries';
 import { FILMS_A_MEDIA } from '@/data/media.films.a';
@@ -36,6 +37,7 @@ const SOURCED = [
   ...COMICS_GAMES_MEDIA,
   ...NOVELS_MEDIA,
   ...EXPLAINER_BOOKS_MEDIA,
+  ...SCENE_BOOKS_A_MEDIA,
 ];
 const sourceSite = (url: string) => {
   const host = new URL(url).hostname;
@@ -93,16 +95,20 @@ describe('works that are shown only with context', () => {
       ...COMICS_GAMES_MEDIA,
       ...NOVELS_MEDIA,
       ...EXPLAINER_BOOKS_MEDIA,
+      ...SCENE_BOOKS_A_MEDIA,
     ]) {
       const sites = new Set((entry.sources ?? []).map(({ url }) => sourceSite(url)));
       expect(sites.size, entry.id).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it('are the films that the owner marked', () => {
+  it('are the works that the owner marked', () => {
     expect(shown.map(({ title }) => title)).toEqual([
       'Loose Change', 'Plandemic', 'Zeitgeist: The Movie', 'Unacknowledged', 'Bob Lazar: Area 51 & Flying Saucers',
       'Ancient Apocalypse', 'The Age of Disclosure',
+      'The Protocols of the Elders of Zion', 'Worlds in Collision', 'They Knew Too Much About Flying Saucers',
+      "Earth's Shifting Crust", 'Le Matin des magiciens', 'Erinnerungen an die Zukunft',
+      'None Dare Call It Conspiracy', 'The 12th Planet',
     ]);
   });
 
@@ -119,6 +125,11 @@ describe('works that are shown only with context', () => {
       'www.vice.com',
       'www.theguardian.com',
       'variety.com',
+      'encyclopedia.ushmm.org',
+      'www.smithsonianmag.com',
+      'skeptoid.com',
+      'www.scientificamerican.com',
+      'crdl.usg.edu',
     ];
     for (const entry of shown) {
       expect(entry.sourceUrl).toBeUndefined();
@@ -127,6 +138,15 @@ describe('works that are shown only with context', () => {
       expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(entry.sources!.map(({ url }) => url));
       cleanup();
     }
+  });
+
+  it('explains the antisemitic forgery background of The Protocols on the card in both languages', () => {
+    const protocols = item('m98');
+    expect(protocols.contextOnly).toBe(true);
+    expect(protocols.descriptionDe.toLowerCase()).toContain('antisemit');
+    expect(protocols.descriptionDe.toLowerCase()).toContain('fälschung');
+    expect(protocols.descriptionEn.toLowerCase()).toContain('antisemit');
+    expect(protocols.descriptionEn.toLowerCase()).toContain('forgery');
   });
 
   it('carry the notice on the card, on the page and in the report; other works do not', () => {

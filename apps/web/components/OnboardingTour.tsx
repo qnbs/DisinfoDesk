@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../contexts/LanguageContext';
-import { PRIVACY_POLICY_VERSION } from '../constants';
+import { PRIVACY_POLICY_VERSION } from '../config/system';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { completeOnboarding, updateSetting } from '../store/slices/settingsSlice';
 import type { Language } from '../types';

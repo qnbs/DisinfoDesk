@@ -1,7 +1,7 @@
 
 import { createSlice, createEntityAdapter, createSelector, PayloadAction } from '@reduxjs/toolkit';
 import { SORT_OPTIONS, type SortOption, type Theory } from '../../types';
-import { THEORIES_DE_FULL as THEORIES_DE, THEORIES_EN_FULL as THEORIES_EN } from '../../constants';
+import { THEORIES_DE_FULL as THEORIES_DE, THEORIES_EN_FULL as THEORIES_EN } from '../../data/enriched';
 
 // 1. Setup Entity Adapter for Normalized State
 export const theoriesAdapter = createEntityAdapter<Theory>({

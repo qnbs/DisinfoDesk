@@ -129,7 +129,7 @@ describe('works that are shown only with context', () => {
       'www.smithsonianmag.com',
       'skeptoid.com',
       'www.scientificamerican.com',
-      'crdl.usg.edu',
+      'www.salon.com',
     ];
     for (const entry of shown) {
       expect(entry.sourceUrl).toBeUndefined();

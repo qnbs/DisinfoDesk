@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **First eight context-only scene books in the media section**, among them "The Protocols of the Elders of Zion" (with
+  the antisemitic forgery background explained on the card and explanatory links only), "Worlds in Collision",
+  "Erinnerungen an die Zukunft" and "The 12th Planet", each with at least two independent explanatory sources and no
+  purchase or text links ([#601]).
 - **Six novels and five explanatory non-fiction books in the media section**, among them "The Coming Race", "Libra",
   "Il cimitero di Praga", "The Paranoid Style in American Politics", "The Demon-Haunted World" and "Fake Facts", each
   checked against at least two independent sources ([#600]).
@@ -800,6 +804,7 @@ commits is open ([#293]).
 [#598]: https://github.com/qnbs/DisinfoDesk/pull/598
 [#599]: https://github.com/qnbs/DisinfoDesk/pull/599
 [#600]: https://github.com/qnbs/DisinfoDesk/pull/600
+[#601]: https://github.com/qnbs/DisinfoDesk/pull/601
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593

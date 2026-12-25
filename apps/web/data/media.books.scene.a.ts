@@ -140,7 +140,7 @@ export const SCENE_BOOKS_A_MEDIA: MediaItem[] = [
     relatedTheoryTags: [],
     theoryIds: ['t5'],
     sources: [
-      { title: 'University System of Georgia CRDL: None Dare Call It Conspiracy record', url: 'https://crdl.usg.edu/record/wau_protests_389' },
+      { title: 'Salon (2016): A short history of fake news', url: 'https://www.salon.com/2016/11/25/a-short-history-of-fake-news-conservatives-believed-all-sorts-of-crap-long-before-facebook/' },
       wiki('en', 'None Dare Call It Conspiracy', 'None_Dare_Call_It_Conspiracy'),
       wiki('de', 'Gary Allen', 'Gary_Allen'),
     ],

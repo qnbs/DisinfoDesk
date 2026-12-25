@@ -558,9 +558,10 @@ const MetadataPanel: React.FC = () => {
                     <select 
                         id="theory-editor-threat"
                         value={formState.dangerLevel ?? ''}
-                        onChange={(e) => handleChange('dangerLevel', e.target.value)}
+                        onChange={(e) => handleChange('dangerLevel', e.target.value || undefined)}
                         className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-accent-cyan outline-none transition-all hover:bg-slate-800"
                     >
+                        {!formState.dangerLevel && <option value="">—</option>}
                         {dangerLevels.map(l => <option key={l} value={l}>{l}</option>)}
                     </select>
                 </div>

@@ -31,7 +31,7 @@ describe.each(['de', 'en'] as const)('archive stats (%s)', (language) => {
     const byLevel = new Map(theories.map((theory) => [theory.dangerLevel, dangerBadgeClass(theory)]));
     expect(byLevel.size).toBe(4);
     expect(new Set(byLevel.values()).size).toBe(4);
-    const harmless = theories.find((theory) => !isSevere(theory) && /Harmless|Harmlos/.test(theory.dangerLevel));
+    const harmless = theories.find((theory) => !isSevere(theory) && Boolean(theory.dangerLevel && /Harmless|Harmlos/.test(theory.dangerLevel)));
     for (const theory of theories.filter(isSevere)) expect(dangerBadgeClass(theory)).not.toBe(dangerBadgeClass(harmless ?? theory));
   });
 });

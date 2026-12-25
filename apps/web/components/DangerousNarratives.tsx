@@ -157,6 +157,12 @@ function levelFromTier(tier: SelectedTier, pair: LevelPair): string {
  * Consequential narratives console (#379).
  * Uses only real catalog fields and integer counts, sorted alphabetically by title (no invented ranking or scores).
  */
+const isConsequentialTheory = (
+  { dangerLevel, entryType }: Pick<Theory, 'dangerLevel' | 'entryType'>,
+  extremeLevel: string,
+  highLevel: string,
+): boolean => entryType !== 'documented_case' && (dangerLevel === extremeLevel || dangerLevel === highLevel);
+
 export const DangerousNarratives: React.FC = () => {
   const { t } = useTranslation();
   const { language } = useLanguage();
@@ -173,7 +179,7 @@ export const DangerousNarratives: React.FC = () => {
   const consequential = useMemo(() => {
     const { compare } = new Intl.Collator(language);
     return theories
-      .filter(({ dangerLevel, entryType }) => entryType !== 'documented_case' && (dangerLevel === extremeLevel || dangerLevel === highLevel))
+      .filter((theory) => isConsequentialTheory(theory, extremeLevel, highLevel))
       .sort((a, b) => compare(a.title, b.title));
   }, [theories, extremeLevel, highLevel, language]);
 

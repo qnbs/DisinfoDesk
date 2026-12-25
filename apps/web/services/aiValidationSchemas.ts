@@ -178,8 +178,8 @@ export const TheoryClaimSchema = z.object({
   checkedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((day) => !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day)).optional(),
   wouldChangeDe: z.string().min(1),
   wouldChangeEn: z.string().min(1),
-  searchNoteDe: z.string().min(1).optional(),
-  searchNoteEn: z.string().min(1).optional(),
+  searchNoteDe: z.string().trim().min(1).optional(),
+  searchNoteEn: z.string().trim().min(1).optional(),
 }).superRefine((claim, ctx) => {
   if (claim.result === 'documented') {
     const supporting = claim.sources.filter((s) => (s.claimRelation ?? 'supports') === 'supports');
@@ -206,7 +206,7 @@ export const TheoryClaimSchema = z.object({
       });
     }
   }
-  if (claim.result === 'unsupported' && (!claim.searchNoteDe || !claim.searchNoteEn)) {
+  if (claim.result === 'unsupported' && (!claim.searchNoteDe?.trim() || !claim.searchNoteEn?.trim())) {
     ctx.addIssue({
       code: 'custom',
       path: ['searchNoteEn'],

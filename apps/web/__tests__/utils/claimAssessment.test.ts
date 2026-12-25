@@ -93,6 +93,16 @@ describe('Step 6.2 claim model, schema and rules (ADR-0013, #146, #153, #569)', 
     expect(TheoryClaimSchema.safeParse(singlePublisher).success).toBe(false);
     expect(validateClaimEvidence(singlePublisher).join(' ')).toContain('two distinct publishers');
 
+    // Fails when one URL has a publisher and another URL from the same host omits publisher
+    const sameHostMissingPublisher = baseClaim({
+      sources: [
+        officialSource({ url: 'https://www.govinfo.gov/a', publisher: 'GovInfo' }),
+        officialSource({ url: 'https://www.govinfo.gov/b', publisher: undefined }),
+      ],
+    });
+    expect(TheoryClaimSchema.safeParse(sameHostMissingPublisher).success).toBe(false);
+    expect(validateClaimEvidence(sameHostMissingPublisher).join(' ')).toContain('two distinct publishers');
+
     // Fails when two distinct publishers have no primary or official record
     const secondaryOnly = baseClaim({
       sources: [
@@ -104,10 +114,13 @@ describe('Step 6.2 claim model, schema and rules (ADR-0013, #146, #153, #569)', 
     expect(validateClaimEvidence(secondaryOnly).join(' ')).toContain('primary or official');
   });
 
-  it('requires documented search notes for unsupported claims', () => {
+  it('requires documented non-blank search notes for unsupported claims', () => {
     const missingNote = baseClaim({ result: 'unsupported', sources: [] });
     expect(TheoryClaimSchema.safeParse(missingNote).success).toBe(false);
     expect(validateClaimEvidence(missingNote).join(' ')).toContain('note the search');
+
+    const blankNote = baseClaim({ result: 'unsupported', sources: [], searchNoteDe: '   ', searchNoteEn: '   ' });
+    expect(TheoryClaimSchema.safeParse(blankNote).success).toBe(false);
 
     const withNote = baseClaim({
       result: 'unsupported',
@@ -126,7 +139,12 @@ describe('Step 6.2 claim model, schema and rules (ADR-0013, #146, #153, #569)', 
       assessedClaims: [baseClaim(), baseClaim({ id: 'c2', role: 'embellishment', result: 'refuted', sources: [secondarySource({ claimRelation: 'refutes' })] })],
     });
     expect(TheoryV2Schema.safeParse(documentedWithDanger).success).toBe(false);
+    expect(TheorySchema.safeParse(documentedWithDanger).success).toBe(false);
     expect(validateTheoryAssessment(documentedWithDanger).join(' ')).toContain('must not carry a dangerLevel');
+
+    // Import schema enforces 2..6 claim count and evidence rules
+    const singleClaimImport = baseTheory({ assessedClaims: [baseClaim()] });
+    expect(TheorySchema.safeParse(singleClaimImport).success).toBe(false);
 
     const documentedClean = baseTheory({
       id: 't-mkultra',
@@ -164,13 +182,18 @@ describe('Step 6.2 claim model, schema and rules (ADR-0013, #146, #153, #569)', 
     const refCore = baseClaim({ id: 'c1', role: 'core', result: 'refuted', sources: [secondarySource({ claimRelation: 'refutes' })] });
     expect(checkEntryTypeConsistency('without_evidence', [docCore])).toHaveLength(1);
     expect(checkEntryTypeConsistency('documented_case', [refCore])).toHaveLength(1);
+    expect(checkEntryTypeConsistency('documented_case', [])).toHaveLength(1);
+    expect(checkEntryTypeConsistency('true_core', [])).toHaveLength(1);
     expect(checkEntryTypeConsistency('true_core', [docCore])).toEqual([]);
 
     const deEntry = baseTheory({ id: 't15', entryType: 'true_core', assessedClaims: [docCore] });
     const enMatch = baseTheory({ id: 't15', entryType: 'true_core', assessedClaims: [docCore] });
     const enMismatch = baseTheory({ id: 't15', entryType: 'true_core', assessedClaims: [refCore] });
+    const enExtra = baseTheory({ id: 't99', entryType: 'legend' });
     expect(checkBilingualClaimParity([deEntry], [enMatch])).toEqual([]);
     expect(checkBilingualClaimParity([deEntry], [enMismatch])).toHaveLength(1);
+    expect(checkBilingualClaimParity([deEntry], [enMatch, enExtra]).join(' ')).toContain('missing German counterpart');
+    expect(checkBilingualClaimParity([deEntry], []).join(' ')).toContain('missing English counterpart');
   });
 
   it('preserves v2.3.x legacy exports and stored user theories without data loss', () => {

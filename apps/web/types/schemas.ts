@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CLAIM_RESULTS, CLAIM_ROLES, ENTRY_TYPES } from './models';
+import { validateClaimEvidence, validateTheoryAssessment } from '../utils/claimAssessment';
 
 // Runtime validation for user-imported theories. The Theory interface in
 // types/models.ts is the type-system contract; this is the wire-format guard.
@@ -40,8 +41,12 @@ const ImportTheoryClaimSchema = z.object({
   checkedOn: z.string().optional(),
   wouldChangeDe: z.string().min(1),
   wouldChangeEn: z.string().min(1),
-  searchNoteDe: z.string().optional(),
-  searchNoteEn: z.string().optional(),
+  searchNoteDe: z.string().trim().min(1).optional(),
+  searchNoteEn: z.string().trim().min(1).optional(),
+}).superRefine((claim, ctx) => {
+  for (const message of validateClaimEvidence(claim)) {
+    ctx.addIssue({ code: 'custom', message });
+  }
 });
 
 const ImportDocumentedHarmSchema = z.object({
@@ -68,8 +73,12 @@ export const TheorySchema = z.object({
   isUserCreated: z.boolean().optional(),
   lastEdited: z.number().optional(),
   entryType: z.enum(ENTRY_TYPES).optional(),
-  assessedClaims: z.array(ImportTheoryClaimSchema).optional(),
+  assessedClaims: z.array(ImportTheoryClaimSchema).min(2).max(6).optional(),
   documentedHarm: ImportDocumentedHarmSchema.optional(),
+}).superRefine((theory, ctx) => {
+  for (const message of validateTheoryAssessment(theory)) {
+    ctx.addIssue({ code: 'custom', message });
+  }
 });
 
 export type TheorySchemaT = z.infer<typeof TheorySchema>;

@@ -25,7 +25,7 @@ DisinfoDesk catalogs both unfounded conspiracy narratives (e.g., Chemtrails) and
 
 ### 3.1 Claim-Level Assessments (`#153`)
 
-An entry may carry `claims?: TheoryClaim[]` (target: 2 to 6 claims per assessed entry). Each claim contains:
+An entry may carry `assessedClaims?: TheoryClaim[]` (target: 2 to 6 claims per assessed entry; named `assessedClaims` rather than `claims` to avoid colliding with `TheoryDetail.claims?: string[]` in stored AI analyses, following the same pattern as `references` vs. `TheoryDetail.sources`). Each claim contains:
 
 - `id`: stable identifier unique within the entry (e.g., `t15-c1`), identical across German and English.
 - `textDe` / `textEn`: concise single factual statement in German and English.
@@ -61,7 +61,7 @@ An entry may carry an additive `entryType?: TheoryEntryType`:
 
 ### 3.3 Harm & Accountability Separation (`#146`)
 
-- `dangerLevel` becomes optional (`dangerLevel?: string`) on `Theory` and `TheorySchema`.
+- `dangerLevel` becomes optional (`dangerLevel?: string`) across `Theory`, `TheorySchema`, and `TheoryV2Schema` (`apps/web/services/aiValidationSchemas.ts`).
 - Entries with `entryType === 'documented_case'` omit `dangerLevel` and are excluded from the "Threats" (`DangerousNarratives`) deck and severe-threat counters.
 - Instead, documented cases may carry `documentedHarm?: DocumentedHarm`, recording with sources:
   - `harmedDe` / `harmedEn`: who was harmed,
@@ -87,14 +87,17 @@ Per `#569`, rollout proceeds in small, reviewable pull requests:
 4. **6.4:** Four complete worked examples (**MK-Ultra**, **Remote Viewing**, **JFK**, **Chemtrails**) presented with screenshots for owner review before further catalog rollout.
 5. **6.5–6.9 (after owner sign-off):** Archive/search/dashboard/export integration, AI/chat precedence notices, "Documented conspiracies" entrance and further documented cases, learning page, and gradual review of the 69 core catalog entries.
 
-## 5. Verification Invariants
+## 5. Verification Invariants by Delivery Phase
 
-The following automated tests must hold before and after rollout:
+Automated tests enforce each invariant in the phase that introduces it (and must keep passing in every subsequent phase):
 
-- Two supporting sources evaluate as supporting (`support`), two refuting sources as contradicting (`contradict`).
-- A `documented` core claim combined with a `refuted` embellishment claim does not evaluate as `COMPETING_EVIDENCE`.
-- Every `documented` claim passes the schema test requiring `>= 2` distinct publishers and `>= 1` `primary` or `official` source.
-- A missing `dangerLevel` never crashes any component, selector, or validator, never renders as "harmless" / "low", and is excluded from "Threats".
-- German and English datasets expose identical claim IDs, roles, and results.
-- Every claim result and posture is distinguishable without relying on color alone.
-- Stored and exported `v2.3.x` payloads load cleanly without data loss.
+- **Step 6.2 (model, schema & rules):**
+  - Every `documented` claim passes the schema test requiring `>= 2` distinct publishers and `>= 1` `primary` or `official` supporting source; `unsupported` claims require German and English search notes; omitted results default to `pending`.
+  - A missing `dangerLevel` never crashes any component, selector, or validator (`TheorySchema`, `TheoryV2Schema`), never renders as "harmless" / "low", and `documented_case` entries are excluded from "Threats".
+  - Stored and exported `v2.3.x` payloads load cleanly without data loss.
+- **Step 6.3 (evidence profile & claim UI):**
+  - Two supporting sources evaluate as supporting (`support`), two refuting sources as contradicting (`contradict`), replacing the pre-6.3 directionless `CONVERGENT_EVIDENCE` output.
+  - A `documented` core claim combined with a `refuted` embellishment claim does not evaluate as `COMPETING_EVIDENCE`.
+  - Every claim result and directional posture is distinguishable without relying on color alone.
+- **Step 6.4 (four worked examples):**
+  - German and English datasets expose identical `assessedClaims` IDs, roles, results, and `entryType` values across all assessed entries.

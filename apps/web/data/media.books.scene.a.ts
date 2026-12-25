@@ -100,7 +100,7 @@ export const SCENE_BOOKS_A_MEDIA: MediaItem[] = [
     relatedTheoryTags: [],
     theoryIds: ['t19'],
     sources: [
-      { title: 'Skeptoid #814: The Morning of the Magicians', url: 'https://skeptoid.com/episodes/814' },
+      { title: 'Skeptoid #814: Nazis and the Occult', url: 'https://skeptoid.com/episodes/814' },
       wiki('en', 'The Morning of the Magicians', 'The_Morning_of_the_Magicians'),
       wiki('de', 'Aufbruch ins dritte Jahrtausend', 'Aufbruch_ins_dritte_Jahrtausend'),
     ],

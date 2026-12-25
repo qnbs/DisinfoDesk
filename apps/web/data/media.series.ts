@@ -12,7 +12,7 @@ export const SERIES_MEDIA: MediaItem[] = [
     creator: 'Bryce Zabel / Brent V. Friedman',
     descriptionDe: 'US-amerikanische Science-Fiction-Serie in einer Staffel (1996–1997). Sie verwebt reale Ereignisse des 20. Jahrhunderts mit der fiktiven Geschichte einer geheimen Behörde namens Majestic 12 und einer außerirdischen Bedrohung.',
     descriptionEn: 'American science-fiction series lasting one season (1996–1997). It weaves real 20th-century events into a fictional plot involving a secret agency called Majestic 12 and an extraterrestrial threat.',
-    factCheckNoteDe: 'Reine Fiktion. Der Serienname Majestic 12 greift ein bekanntes UFO-Dokumenten-Narrativ auf, für dessen Echtheit es keine verlässlichen Belege gibt.',
+    factCheckNoteDe: 'Reine Fiktion. Der Behördenname Majestic 12 greift ein bekanntes UFO-Dokumenten-Narrativ auf, für dessen Echtheit es keine verlässlichen Belege gibt.',
     factCheckNoteEn: 'Pure fiction. The Majestic 12 agency borrows from a well-known UFO document narrative for which there is no reliable evidence.',
     tags: ['UFO', 'Majestic 12', 'Cold War', 'NBC'],
     relatedTheoryTags: [],
@@ -71,7 +71,7 @@ export const SERIES_MEDIA: MediaItem[] = [
     descriptionDe: 'Krimi- und Science-Fiction-Serie in fünf Staffeln (2011–2016). Ein zurückgezogen lebender Programmierer und ein früherer Agent verhindern Verbrechen mithilfe einer KI, die Massenüberwachungsdaten auswertet.',
     descriptionEn: 'Five-season crime and science-fiction series (2011–2016). A reclusive programmer and a former operative prevent crimes with the help of an AI that analyzes mass surveillance data.',
     factCheckNoteDe: 'Die KI-Systeme der Serie sind fiktiv. Sie griff jedoch Fragen automatisierter Massenüberwachung auf, die während ihrer Laufzeit durch reale Enthüllungen über Nachrichtendienste stark in die öffentliche Debatte rückten.',
-    factCheckNoteEn: 'The AI systems shown are fictional, though the series explored questions of automated mass surveillance that entered wider public debate during its run.',
+    factCheckNoteEn: 'The AI systems shown are fictional, though the series explored questions of automated mass surveillance that entered wider public debate during its run through real disclosures about intelligence agencies.',
     tags: ['AI', 'Surveillance', 'Privacy', 'CBS'],
     relatedTheoryTags: [],
     sources: [

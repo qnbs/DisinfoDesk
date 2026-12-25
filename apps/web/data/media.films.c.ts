@@ -51,7 +51,7 @@ export const FILMS_C_MEDIA: MediaItem[] = [
     creator: 'Michael Cuesta',
     descriptionDe: 'Biografischer Thriller mit Jeremy Renner nach dem Buch von Nick Schou und dem Buch Dark Alliance von Gary Webb. Er erzählt, wie der Journalist Gary Webb 1996 über Verbindungen zwischen Kokainhandel, den nicaraguanischen Contras und der CIA berichtete.',
     descriptionEn: 'Biographical thriller starring Jeremy Renner, based on Nick Schou’s book and Gary Webb’s Dark Alliance. It portrays how journalist Gary Webb reported in 1996 on links between cocaine trafficking, the Nicaraguan Contras and the CIA.',
-    factCheckNoteDe: 'Webbs Recherche löste eine heftige Kontroverse aus und führte zu internen Untersuchungen von US-Behörden. Die Filme und Debatten trennen dabei teils nicht scharf zwischen belegten Vorgängen rund um die Contra-Unterstützung und weitergehenden Behauptungen über eine direkte Steuerung durch die CIA.',
+    factCheckNoteDe: 'Webbs Recherche löste eine heftige Kontroverse aus und führte zu internen Untersuchungen von US-Behörden. Die öffentliche Debatte trennt dabei teils nicht scharf zwischen belegten Vorgängen rund um die Contra-Unterstützung und weitergehenden Behauptungen über eine direkte Steuerung durch die CIA.',
     factCheckNoteEn: 'Webb’s reporting sparked intense controversy and led to internal US government inquiries. Public debate around the story often blurs documented issues surrounding Contra support with broader claims of direct CIA orchestration.',
     tags: ['CIA', 'Iran-Contra', 'Journalism', 'Whistleblower'],
     relatedTheoryTags: [],

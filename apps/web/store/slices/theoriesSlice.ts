@@ -178,7 +178,7 @@ export const selectFilteredTheories = createSelector(
             }
             
             if (hasCats && !cats.includes(t.category)) return false;
-            if (hasDanger && !danger.includes(t.dangerLevel)) return false;
+            if (hasDanger && (!t.dangerLevel || !danger.includes(t.dangerLevel))) return false;
             if (hasTag && !t.tags.includes(tag)) return false;
             
             return true;

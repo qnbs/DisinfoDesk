@@ -33,7 +33,8 @@ afterEach(cleanup);
 
 describe.each([['de', de], ['en', en]] as const)('narratives (%s)', (language, texts) => {
   const { HIGH, EXTREME } = LEVELS[language];
-  const expected = (...levels: string[]) => getStaticTheories(language).filter(({ dangerLevel }) => levels.includes(dangerLevel))
+  const expected = (...levels: string[]) => getStaticTheories(language)
+    .filter(({ dangerLevel }) => Boolean(dangerLevel && levels.includes(dangerLevel)))
     .map(({ title }) => title).sort(new Intl.Collator(language).compare);
   beforeEach(() => show(language));
 

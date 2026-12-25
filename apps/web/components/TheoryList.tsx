@@ -287,9 +287,11 @@ const ArchiveGridCard: React.FC<{ theory: Theory, index: number }> = React.memo(
            <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
               <Globe size={10} aria-hidden="true" /> {theory.originYear}
            </span>
-           <span className={`appearance-tier-badge text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
-              {theory.dangerLevel}
-           </span>
+           {theory.dangerLevel && (
+             <span className={`appearance-tier-badge text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${dangerBadgeClass(theory)}`}>
+                {theory.dangerLevel}
+             </span>
+           )}
         </div>
 
         {/* Title & Desc - Improved Line Height & Padding for Descenders */}

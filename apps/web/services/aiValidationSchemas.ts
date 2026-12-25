@@ -6,7 +6,8 @@
  * Each schema has a safe parse function that returns validated data or a fallback.
  */
 import { z } from 'zod';
-import { EVIDENCE_TIERS } from '../types/models';
+import { CLAIM_RESULTS, CLAIM_ROLES, ENTRY_TYPES, EVIDENCE_TIERS } from '../types/models';
+import { countDistinctPublishers, hasPrimaryOrOfficialSource } from '../utils/claimAssessment';
 import { sanitizeAIOutput, sanitizeToPlainText } from './aiGuardService';
 
 // --- Theory Analysis Schema ---
@@ -163,17 +164,78 @@ export const RelatedTheoryLinkSchema = z.object({
   weight: z.number().min(0).max(100),
 });
 
+export const TheoryEntryTypeSchema = z.enum(ENTRY_TYPES);
+
+export const TheoryClaimSchema = z.object({
+  id: z.string().min(1),
+  textDe: z.string().min(1),
+  textEn: z.string().min(1),
+  role: z.enum(CLAIM_ROLES),
+  result: z.enum(CLAIM_RESULTS).default('pending'),
+  sources: z.array(TheorySourceSchema).default([]),
+  reasonDe: z.string().min(1),
+  reasonEn: z.string().min(1),
+  checkedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((day) => !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day)).optional(),
+  wouldChangeDe: z.string().min(1),
+  wouldChangeEn: z.string().min(1),
+  searchNoteDe: z.string().trim().min(1).optional(),
+  searchNoteEn: z.string().trim().min(1).optional(),
+}).superRefine((claim, ctx) => {
+  if (claim.result === 'documented') {
+    const supporting = claim.sources.filter((s) => (s.claimRelation ?? 'supports') === 'supports');
+    if (supporting.length === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sources'],
+        message: 'A documented claim requires at least one supporting source.',
+      });
+    }
+    const pool = supporting.length > 0 ? supporting : claim.sources;
+    if (countDistinctPublishers(pool) < 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sources'],
+        message: 'A documented claim requires at least two distinct publishers.',
+      });
+    }
+    if (!hasPrimaryOrOfficialSource(pool)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sources'],
+        message: 'A documented claim requires at least one primary or official source.',
+      });
+    }
+  }
+  if (claim.result === 'unsupported' && (!claim.searchNoteDe?.trim() || !claim.searchNoteEn?.trim())) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['searchNoteEn'],
+      message: 'An unsupported claim must note the search in both German and English.',
+    });
+  }
+});
+
+export const DocumentedHarmSchema = z.object({
+  harmedDe: z.string().min(1),
+  harmedEn: z.string().min(1),
+  responsibleDe: z.string().min(1),
+  responsibleEn: z.string().min(1),
+  outcomeDe: z.string().min(1),
+  outcomeEn: z.string().min(1),
+  sources: z.array(TheorySourceSchema).min(1),
+});
+
 /**
- * Full Theory schema (v1 + v2 fields). All v2 fields are optional so a v1 entry
- * (`schemaVersion: 1` or undefined) still validates. AI enrichment output is
- * validated against TheoryEnrichmentSchema below, which is a subset.
+ * Full Theory schema (v1 + v2 + Step 6 additive fields). All v2 and Step 6 fields are optional
+ * so v1/v2.3.x entries remain valid. AI enrichment output is validated against
+ * TheoryEnrichmentSchema below, which is a subset.
  */
 export const TheoryV2Schema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   shortDescription: z.string().min(1),
   category: z.string().min(1),
-  dangerLevel: z.string().min(1),
+  dangerLevel: z.string().min(1).optional(),
   popularity: z.number().min(0).max(100).optional(),
   originYear: z.string().optional(),
   tags: z.array(z.string()).default([]),
@@ -197,6 +259,32 @@ export const TheoryV2Schema = z.object({
   relatedTheories: z.array(RelatedTheoryLinkSchema).optional(),
   linkedAuthorIds: z.array(z.string()).optional(),
   linkedMediaIds: z.array(z.string()).optional(),
+
+  // Step 6 ("Documented or invented?", ADR-0013)
+  entryType: TheoryEntryTypeSchema.optional(),
+  assessedClaims: z.array(TheoryClaimSchema).min(2).max(6).optional(),
+  documentedHarm: DocumentedHarmSchema.optional(),
+}).superRefine((theory, ctx) => {
+  if (theory.entryType === 'documented_case' && theory.dangerLevel) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['dangerLevel'],
+      message: 'A documented_case entry must not carry a dangerLevel.',
+    });
+  }
+  if (theory.assessedClaims) {
+    const seen = new Set<string>();
+    for (const claim of theory.assessedClaims) {
+      if (seen.has(claim.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['assessedClaims'],
+          message: `Duplicate claim id "${claim.id}".`,
+        });
+      }
+      seen.add(claim.id);
+    }
+  }
 });
 
 /**

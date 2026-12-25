@@ -10,7 +10,9 @@ import { MEDIA_ITEMS } from '@/data/media';
 import { DOCUMENTARY_MEDIA } from '@/data/media.documentaries';
 import { FILMS_A_MEDIA } from '@/data/media.films.a';
 import { FILMS_B_MEDIA } from '@/data/media.films.b';
+import { FILMS_C_MEDIA } from '@/data/media.films.c';
 import { HOAX_MEDIA } from '@/data/media.hoaxes';
+import { SERIES_MEDIA } from '@/data/media.series';
 import de from '@/locales/de/mediaPage.json';
 import en from '@/locales/en/mediaPage.json';
 import { buildCorpusDocuments, createLocalRetrievalIndex } from '@/services/hybrid/localRetrieval';
@@ -21,7 +23,7 @@ import { buildMediaReport } from '@/utils/mediaReport';
 import { getStaticTheories } from '@/utils/theoryCatalog';
 
 /** Every work that was added with sources. */
-const SOURCED = [...HOAX_MEDIA, ...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA, ...FILMS_B_MEDIA];
+const SOURCED = [...HOAX_MEDIA, ...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA, ...FILMS_B_MEDIA, ...FILMS_C_MEDIA, ...SERIES_MEDIA];
 const sourceSite = (url: string) => {
   const host = new URL(url).hostname;
   return host.endsWith('.wikipedia.org') ? 'wikipedia.org' : host;
@@ -68,8 +70,8 @@ describe('data of the radio plays, documentaries and hoaxes', () => {
 describe('works that are shown only with context', () => {
   const shown = MEDIA_ITEMS.filter(({ contextOnly }) => contextOnly);
 
-  it('requires at least two independent source sites for every documentary and film batch added here', () => {
-    for (const entry of [...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA, ...FILMS_B_MEDIA]) {
+  it('requires at least two independent source sites for every documentary, film and series batch added here', () => {
+    for (const entry of [...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA, ...FILMS_B_MEDIA, ...FILMS_C_MEDIA, ...SERIES_MEDIA]) {
       const sites = new Set((entry.sources ?? []).map(({ url }) => sourceSite(url)));
       expect(sites.size, entry.id).toBeGreaterThanOrEqual(2);
     }

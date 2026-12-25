@@ -3,7 +3,9 @@ import { generateArt } from '../utils/artEngine';
 import { DOCUMENTARY_MEDIA } from './media.documentaries';
 import { FILMS_A_MEDIA } from './media.films.a';
 import { FILMS_B_MEDIA } from './media.films.b';
+import { FILMS_C_MEDIA } from './media.films.c';
 import { HOAX_MEDIA } from './media.hoaxes';
+import { SERIES_MEDIA } from './media.series';
 
 const RAW_MEDIA_ITEMS: MediaItem[] = [
   {
@@ -266,7 +268,15 @@ const RAW_MEDIA_ITEMS: MediaItem[] = [
 ];
 
 // Enrich with generated art
-export const MEDIA_ITEMS: MediaItem[] = [...RAW_MEDIA_ITEMS, ...HOAX_MEDIA, ...DOCUMENTARY_MEDIA, ...FILMS_A_MEDIA, ...FILMS_B_MEDIA].map(item => ({
+export const MEDIA_ITEMS: MediaItem[] = [
+  ...RAW_MEDIA_ITEMS,
+  ...HOAX_MEDIA,
+  ...DOCUMENTARY_MEDIA,
+  ...FILMS_A_MEDIA,
+  ...FILMS_B_MEDIA,
+  ...FILMS_C_MEDIA,
+  ...SERIES_MEDIA,
+].map(item => ({
     ...item,
     imageUrl: generateArt(item.id, item.type, item.title)
 }));

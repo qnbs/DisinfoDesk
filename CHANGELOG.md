@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Final seven context-only scene books in the media section**, completing all 87 selected media works: "We Never Went
+  to the Moon", "The Philadelphia Experiment", "The Holy Blood and the Holy Grail", "Crossfire", "Behold a Pale Horse",
+  "Fingerprints of the Gods" and "Das erfundene Mittelalter", each with at least two independent explanatory sources and
+  no purchase or text links ([#602]).
 - **First eight context-only scene books in the media section**, among them "The Protocols of the Elders of Zion" (with
   the antisemitic forgery background explained on the card and explanatory links only), "Worlds in Collision",
   "Erinnerungen an die Zukunft" and "The 12th Planet", each with at least two independent explanatory sources and no
@@ -805,6 +809,7 @@ commits is open ([#293]).
 [#599]: https://github.com/qnbs/DisinfoDesk/pull/599
 [#600]: https://github.com/qnbs/DisinfoDesk/pull/600
 [#601]: https://github.com/qnbs/DisinfoDesk/pull/601
+[#602]: https://github.com/qnbs/DisinfoDesk/pull/602
 [#590]: https://github.com/qnbs/DisinfoDesk/pull/590
 [#591]: https://github.com/qnbs/DisinfoDesk/pull/591
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593

@@ -1,4 +1,4 @@
-import { THEORIES_DE_FULL, THEORIES_EN_FULL } from '../constants';
+import { THEORIES_DE_FULL, THEORIES_EN_FULL } from '../data/enriched';
 import {
   Category,
   CategoryEn,

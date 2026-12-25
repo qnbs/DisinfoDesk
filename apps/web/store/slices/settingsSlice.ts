@@ -1,7 +1,7 @@
 
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AppSettings, SystemLog, Language } from '../../types';
-import { DEFAULT_SETTINGS, PRIVACY_POLICY_VERSION } from '../../constants';
+import { DEFAULT_SETTINGS, PRIVACY_POLICY_VERSION } from '../../config/system';
 import { resolveInitialLanguage } from '../../utils/languageResolution';
 import { redactSecrets } from '../../utils/redactSecrets';
 

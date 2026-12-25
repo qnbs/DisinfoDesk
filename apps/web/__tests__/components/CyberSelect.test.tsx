@@ -21,6 +21,7 @@ describe('CyberSelect modern dropdown system', () => {
     );
 
     const select = screen.getByRole('combobox', { name: 'Verdict filter' });
+    expect(select.parentElement?.tagName).toBe('SPAN');
     expect(select).toHaveClass('cyber-select');
     expect(select).toHaveAttribute('data-active', 'true');
     fireEvent.change(select, { target: { value: 'ALL' } });

@@ -26,7 +26,7 @@ const SIZE_CLASSES: Readonly<Record<'sm' | 'md', string>> = {
 export const CyberSelect = React.memo(
   forwardRef<HTMLSelectElement, CyberSelectProps>(
     ({ icon, size = 'md', active = false, className = '', wrapperClassName = '', children, ...props }, ref) => (
-      <div className={cn('cyber-select-wrap', wrapperClassName)}>
+      <span className={cn('cyber-select-wrap', wrapperClassName)}>
         {icon && (
           <span
             aria-hidden="true"
@@ -59,7 +59,7 @@ export const CyberSelect = React.memo(
             active ? 'text-accent-cyan' : 'text-slate-400',
           )}
         />
-      </div>
+      </span>
     ),
   ),
 );

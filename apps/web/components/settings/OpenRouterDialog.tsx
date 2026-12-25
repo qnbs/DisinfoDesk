@@ -40,6 +40,7 @@ const Filters: React.FC<FiltersProps> = ({ filter, onChange }) => {
           value={filter.maxPrice ?? ''}
           onChange={({ target }) => onChange({ maxPrice: target.value === '' ? null : Number(target.value) })}
           wrapperClassName="mt-1"
+          className="text-base md:text-sm"
         >
           <option value="">{t('settings.openRouter.anyPrice')}</option>
           <option value={0}>{t('settings.openRouter.freeOnly')}</option>
@@ -53,6 +54,7 @@ const Filters: React.FC<FiltersProps> = ({ filter, onChange }) => {
           value={filter.minContext}
           onChange={({ target }) => onChange({ minContext: Number(target.value) })}
           wrapperClassName="mt-1"
+          className="text-base md:text-sm"
         >
           <option value={0}>{t('settings.openRouter.anyContext')}</option>
           {CONTEXT_STEPS.map((step) => (

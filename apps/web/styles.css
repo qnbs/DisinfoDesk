@@ -715,10 +715,14 @@ p {
     transition: background-color 0.14s ease, color 0.14s ease;
   }
 
-  .cyber-select option:hover,
+  .cyber-select option:hover {
+    background-color: var(--dd-color-surface-raised);
+  }
+
   .cyber-select option:focus-visible {
     background-color: var(--dd-color-surface-raised);
-    outline: none;
+    outline: 2px solid var(--dd-color-focus);
+    outline-offset: -2px;
   }
 
   .cyber-select option:checked {

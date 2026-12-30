@@ -58,6 +58,7 @@ change.
 ## GitHub Workflows (`.github/workflows/`)
 
 - `ci-cd.yml`
+- `dependency-audit.yml`
 - `e2e.yml`
 - `graphify-graph.yml`
 - `pages-retention.yml`

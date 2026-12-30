@@ -189,6 +189,7 @@ describe('buildClaimNarrationSections (#619)', () => {
 
   it('strips raw URLs while preserving surrounding punctuation', () => {
     expect(sanitizeForSpeech('See https://example.com/a?x=1 for details.')).toBe('See for details.');
+    expect(sanitizeForSpeech('See www.example.com/path for details.')).toBe('See for details.');
     expect(sanitizeForSpeech('See https://example.org. It is not proven.')).toBe('See. It is not proven.');
     expect(sanitizeForSpeech('Details (https://example.org/doc) stay clear.')).toBe('Details stay clear.');
     expect(sanitizeForSpeech('Archive (see https://example.org/doc) stays clear.')).toBe('Archive (see) stays clear.');

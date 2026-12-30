@@ -181,38 +181,17 @@ function useLiveAudioLease() {
   }), []);
 }
 
-const useDebunkChatLogic = () => {
-  const { language } = useLanguage();
-  const { t } = useTranslation();
-  const { settings } = useSettings();
-  const dispatch = useAppDispatch();
-  const { showToast } = useToast();
-  
-  const messages: Message[] = useAppSelector(state => state.ui.chat.messages);
-  const input = useAppSelector(state => state.ui.chat.input);
-  const loading = useAppSelector(state => state.ui.chat.isThinking);
-  const activeContextId = useAppSelector(state => state.ui.chat.activeContextId);
-  const allTheories = useAppSelector(state => (state.theories ? selectAllTheories(state) : undefined));
-  
-  const { keyNotice, checkKey, clearKeyNotice } = useKeyCheck();
-
-  // LIVE MODE STATE
+function useLiveSessionState() {
   const [mode, setMode] = useState<'TEXT' | 'LIVE'>('TEXT');
   const [liveStatus, setLiveStatus] = useState<'IDLE' | 'CONNECTING' | 'CONNECTED'>('IDLE');
   const [liveState, setLiveState] = useState<LiveActivity>('IDLE');
-  
-  const abortControllerRef = useRef<AbortController | null>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
   const liveRequestRef = useRef<AbortController | null>(null);
-  const liveLease = useLiveAudioLease();
   const inputContextRef = useRef<AudioContext | null>(null);
-  const voiceAvailable = planForTask('liveAudioSession', aiConfigFromSettings(settings)).primary === 'provider';
-  
-  // Audio Context Refs for Live Mode
   const audioContextRef = useRef<AudioContext | null>(null);
   const nextStartTimeRef = useRef<number>(0);
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const liveLease = useLiveAudioLease();
 
   const stopLiveSession = useCallback(() => {
     liveLease.release();
@@ -230,6 +209,37 @@ const useDebunkChatLogic = () => {
       },
     });
   }, [liveLease]);
+
+  return {
+    mode, setMode, liveStatus, setLiveStatus, liveState, setLiveState,
+    liveRequestRef, inputContextRef, audioContextRef, nextStartTimeRef,
+    processorRef, streamRef, liveLease, stopLiveSession,
+  };
+}
+
+const useDebunkChatLogic = () => {
+  const { language } = useLanguage();
+  const { t } = useTranslation();
+  const { settings } = useSettings();
+  const dispatch = useAppDispatch();
+  const { showToast } = useToast();
+  
+  const messages: Message[] = useAppSelector(state => state.ui.chat.messages);
+  const input = useAppSelector(state => state.ui.chat.input);
+  const loading = useAppSelector(state => state.ui.chat.isThinking);
+  const activeContextId = useAppSelector(state => state.ui.chat.activeContextId);
+  const allTheories = useAppSelector(state => (state.theories ? selectAllTheories(state) : undefined));
+  
+  const { keyNotice, checkKey, clearKeyNotice } = useKeyCheck();
+
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const voiceAvailable = planForTask('liveAudioSession', aiConfigFromSettings(settings)).primary === 'provider';
+  const {
+    mode, setMode, liveStatus, setLiveStatus, liveState, setLiveState,
+    liveRequestRef, inputContextRef, audioContextRef, nextStartTimeRef,
+    processorRef, streamRef, liveLease, stopLiveSession,
+  } = useLiveSessionState();
 
   // Cleanup
   useEffect(() => {

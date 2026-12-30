@@ -232,7 +232,7 @@ const STRINGS: Readonly<Record<Language, NarrationStrings>> = {
 /** Removes raw URLs and normalizes whitespace while keeping trailing prose punctuation and negations intact. */
 export function sanitizeForSpeech(text: string): string {
   return text
-    .replace(/https?:\/\/[^\s)]+?(?=[.,;:!?)]*(?:\s|$))/gi, '')
+    .replace(/(?:https?:\/\/|\bwww\.)[^\s)]+?(?=[.,;:!?)]*(?:\s|$))/gi, '')
     .replace(/\(\s*\)/g, '')
     .replace(/\s+([.,;:!?)])/g, '$1')
     .replace(/\s+/g, ' ')

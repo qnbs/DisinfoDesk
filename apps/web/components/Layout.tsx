@@ -181,7 +181,7 @@ const SearchOverlay: React.FC = () => {
   );
 };
 
-/** What is new, once per version and only after consent. */
+/** What is new, once per version after an update — never on first visit or after clearing all data (#611). */
 const News: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isOpen } = useAppSelector((state) => state.ui.updateModal);
@@ -189,7 +189,13 @@ const News: React.FC = () => {
   const closeModal = useCallback(() => dispatch(hideUpdateModal()), [dispatch]);
 
   useEffect(() => {
-    if (hasConsent && readItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) dispatch(showUpdateModal());
+    if (!hasConsent) return;
+    const seen = readItem(LAST_SEEN_VERSION_KEY);
+    if (!seen) {
+      writeItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+      return;
+    }
+    if (seen !== APP_VERSION) dispatch(showUpdateModal());
   }, [dispatch, hasConsent]);
 
   if (!hasConsent || !isOpen) return null;
@@ -206,6 +212,41 @@ const News: React.FC = () => {
     </ModalChunkBoundary>
   );
 };
+
+function useShellActions(
+  menu: ReturnType<typeof useMenu>,
+  main: React.RefObject<HTMLElement | null>,
+) {
+  const dispatch = useAppDispatch();
+  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
+  const { close: closeMenu } = menu;
+  // The search lies above the menu; two things that Escape closes must not be open at once.
+  const openSearch = useCallback(() => {
+    closeMenu();
+    dispatch(setSearchOpen(true));
+  }, [closeMenu, dispatch]);
+  const toggleSearch = useCallback(() => {
+    if (isSearchOpen) {
+      dispatch(setSearchOpen(false));
+      return;
+    }
+    closeMenu();
+    dispatch(setSearchOpen(true));
+  }, [closeMenu, dispatch, isSearchOpen]);
+  // Move focus to a connected shell element before closing the mobile sheet so modal close restores focus.
+  const openReleaseNotes = useCallback(() => {
+    if (menu.isOpen) (menu.button.current ?? main.current)?.focus();
+    closeMenu();
+    dispatch(showUpdateModal());
+  }, [closeMenu, dispatch, main, menu.button, menu.isOpen]);
+  // On small screens the sheet disappears together with the link that had the focus.
+  const afterNavigation = useCallback(() => {
+    if (menu.isOpen) main.current?.focus();
+    closeMenu();
+  }, [closeMenu, main, menu.isOpen]);
+
+  return { openSearch, toggleSearch, openReleaseNotes, afterNavigation };
+}
 
 /** Bars, menu and the page. Nothing here records which pages are visited. */
 export const Layout: React.FC = () => {
@@ -225,28 +266,9 @@ export const Layout: React.FC = () => {
   const page = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const menu = useMenu(pathname);
-  const { close: closeMenu } = menu;
   const install = useInstallPrompt();
   const reducedMotion = useAppSelector((state) => state.settings.config.reducedMotion);
-  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
-  // The search lies above the menu; two things that Escape closes must not be open at once.
-  const openSearch = useCallback(() => {
-    closeMenu();
-    dispatch(setSearchOpen(true));
-  }, [closeMenu, dispatch]);
-  const toggleSearch = useCallback(() => {
-    if (isSearchOpen) {
-      dispatch(setSearchOpen(false));
-      return;
-    }
-    closeMenu();
-    dispatch(setSearchOpen(true));
-  }, [closeMenu, dispatch, isSearchOpen]);
-  // On small screens the sheet disappears together with the link that had the focus.
-  const afterNavigation = () => {
-    if (menu.isOpen) main.current?.focus();
-    closeMenu();
-  };
+  const { openSearch, toggleSearch, openReleaseNotes, afterNavigation } = useShellActions(menu, main);
 
   useSearchShortcut(toggleSearch);
   useEffect(() => void dispatch(syncStaticData()), [dispatch]);
@@ -260,7 +282,7 @@ export const Layout: React.FC = () => {
       <OnboardingTour />
       <SearchOverlay />
       <News />
-      <Sidebar onNavigate={afterNavigation} onInstall={install} />
+      <Sidebar onNavigate={afterNavigation} onInstall={install} onShowReleaseNotes={openReleaseNotes} />
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
         <ShellHeader onOpenCommandPalette={openSearch} inert={menu.isOpen} />
         {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page.
@@ -297,6 +319,7 @@ export const Layout: React.FC = () => {
         onClose={menu.dismiss}
         onNavigate={afterNavigation}
         onInstall={install}
+        onShowReleaseNotes={openReleaseNotes}
       />
     </div>
   );

@@ -69,9 +69,10 @@ interface SidebarProps {
   readonly onNavigate: () => void;
   /** Only while the browser offers to install the app. */
   readonly onInstall: (() => void) | null;
+  readonly onShowReleaseNotes: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall, onShowReleaseNotes }) => {
   const { t } = useTranslation();
 
   return (
@@ -99,7 +100,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onInstall }) => {
           </button>
         )}
       </div>
-      <p className="border-t border-slate-800/70 px-6 py-3 font-mono text-[11px] tracking-widest text-slate-400 uppercase">{t('layout.version', { version: APP_VERSION })}</p>
+      <button
+        type="button"
+        onClick={onShowReleaseNotes}
+        aria-label={t('layout.openReleaseNotes', { version: APP_VERSION })}
+        className="flex min-h-11 w-full items-center border-t border-slate-800/70 px-6 py-3 text-left font-mono text-[11px] tracking-widest text-slate-400 uppercase transition-colors hover:bg-slate-900/60 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-cyan"
+      >
+        {t('layout.version', { version: APP_VERSION })}
+      </button>
     </nav>
   );
 };

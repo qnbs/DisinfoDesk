@@ -6,6 +6,7 @@
   "closeMenu": "Close menu",
   "install": "Install app",
   "version": "Version {{version}}",
+  "openReleaseNotes": "Version {{version}} — What's new",
   "offline": "No connection. Stored content is available, AI requests are not.",
   "groups": {
     "research": "Research",

@@ -89,12 +89,12 @@ export const PageHeader: React.FC<PageHeaderProps> = React.memo(({ title, subtit
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-noise opacity-[0.03]" />
       <HeaderTrace />
       <div className="relative flex flex-col items-start justify-between gap-4 p-5 md:flex-row md:items-center">
-        <div className="flex min-w-0 items-center gap-4">
+        <div className="flex w-full min-w-0 items-center gap-4 md:w-auto md:flex-1">
           <TechIconBox icon={Icon} className="hidden h-12 w-12 sm:flex" />
-          <div className="min-w-0">
-            <p aria-hidden="true" className="mb-1 flex items-center gap-1 truncate font-mono text-[10px] tracking-[0.2em] text-accent-cyan">
+          <div className="min-w-0 flex-1">
+            <p aria-hidden="true" className="mb-1 flex w-full items-center gap-1 overflow-hidden whitespace-nowrap font-mono text-[10px] tracking-[0.2em] text-accent-cyan [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]">
               <ScrambleText text={address} step={2} intervalMs={18} />
-              <span className="animate-pulse">▍</span>
+              <span className="shrink-0 animate-pulse">▍</span>
             </p>
             <div className="flex flex-wrap items-center gap-2 md:gap-3">
               <h1 className="font-display text-2xl leading-tight font-bold tracking-tight text-white uppercase drop-shadow-[0_0_18px_rgba(6,182,212,0.25)] md:text-3xl">{title}</h1>

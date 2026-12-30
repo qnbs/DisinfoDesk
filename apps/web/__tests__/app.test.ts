@@ -57,7 +57,11 @@ describe('Data structures', () => {
       expect(t.title).toBeTruthy();
       expect(t.shortDescription).toBeTruthy();
       expect(t.category).toBeTruthy();
-      expect(t.dangerLevel).toBeTruthy();
+      if (t.entryType === 'documented_case') {
+        expect(t.dangerLevel).toBeUndefined();
+      } else {
+        expect(t.dangerLevel).toBeTruthy();
+      }
       // A percentage without a method (#302); only stored and imported entries may still have it.
       expect(t).not.toHaveProperty('popularity');
       expect(Array.isArray(t.tags)).toBe(true);

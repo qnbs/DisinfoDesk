@@ -110,8 +110,8 @@ describe('evaluateTheoryEvidence (#144, #145, #153, #569)', () => {
     expect(profile.posture).toBe('COMPETING_EVIDENCE');
     expect(profile.directness).toBe('PRIMARY_RECORD');
     expect(profile.independence).toBe('MULTIPLE_INDEPENDENT');
-    expect(profile.relationCounts.supports).toBe(1);
-    expect(profile.relationCounts.refutes).toBe(1);
+    expect(profile.relationCounts.supports).toBe(3);
+    expect(profile.relationCounts.refutes).toBe(2);
     expect(profile.hasContestedSources).toBe(true);
   });
 

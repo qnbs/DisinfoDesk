@@ -148,12 +148,12 @@ const MKULTRA_ASSESSMENT: CatalogAssessment = {
       textDe: 'Mit MKULTRA gelang der CIA eine zuverlässige Bewusstseinskontrolle, mit der sich Menschen auf Abruf wie programmierte Attentäter steuern ließen.',
       textEn: 'MKULTRA enabled the CIA to build reliable mind-control programming capable of turning people into remote-controlled assassins on cue.',
       role: 'embellishment',
-      result: 'refuted',
+      result: 'unsupported',
       sources: [
         cite('t79', MKULTRA_NSA_2025, {
-          claimRelation: 'refutes',
-          claimScopeDe: 'In seiner freigegebenen Senatsaussage von 1975 erklärte MKULTRA-Leiter Sidney Gottlieb, das Programm habe ebenso viele Misserfolge wie Erfolge gehabt und sei wohl kein lohnendes Programm gewesen.',
-          claimScopeEn: 'In declassified 1975 Senate testimony, MKULTRA chief Sidney Gottlieb stated the program saw “as many failures as successes” and was “probably not a high pay-off program.”',
+          claimRelation: 'contextualizes',
+          claimScopeDe: 'In seiner freigegebenen Senatsaussage von 1975 erklärte Sidney Gottlieb zu den LSD- und Drogenversuchen, sie hätten ebenso viele Misserfolge wie Erfolge gehabt und seien wohl kein lohnendes Programm gewesen.',
+          claimScopeEn: 'In declassified 1975 Senate testimony on the CIA’s LSD and drug trials, Sidney Gottlieb stated they saw “as many failures as successes” and were “probably not a high pay-off program.”',
         }),
         cite('t79', MKULTRA_SENATE, {
           claimRelation: 'contextualizes',
@@ -161,8 +161,10 @@ const MKULTRA_ASSESSMENT: CatalogAssessment = {
           claimScopeEn: 'Documents the program’s broad operational shortcomings alongside severe abuses of human subjects.',
         }),
       ],
-      reasonDe: 'Selbst der Programmleiter Sidney Gottlieb bewertete den praktischen Nutzen in seiner Senatsaussage als gering. Die Versuche fügten realen Schaden zu, lieferten aber keine zuverlässige Gedankensteuerung im Stil des „Manchurian Candidate“.',
-      reasonEn: 'Even program chief Sidney Gottlieb testified that the operational payoff was low. The experiments inflicted real harm, but did not produce reliable “Manchurian Candidate” mind control.',
+      searchNoteDe: 'Geprüft wurden das Urteil CIA v. Sims (1985), die US-Senatsanhörung zu MKULTRA (1977) sowie die Briefing Books #880 und #907 des National Security Archive (2024/2025): Die zugänglichen Akten belegen gefährliche Drogen- und Verhaltensexperimente, enthalten aber keinen Nachweis für eine zuverlässige Fernsteuerung von Menschen auf Abruf.',
+      searchNoteEn: 'Reviewed CIA v. Sims (1985), the 1977 U.S. Senate MKULTRA hearing record, and National Security Archive Briefing Books #880 and #907 (2024/2025): available records document abusive drug and behavioral experiments but contain no evidence of reliable remote-controlled assassin programming.',
+      reasonDe: 'In den freigegebenen Kongress- und Archivunterlagen gibt es keinen Beleg für eine zuverlässige Gedankensteuerung im Stil des „Manchurian Candidate“; selbst Programmleiter Sidney Gottlieb bewertete den Nutzen der LSD- und Drogenversuche als gering.',
+      reasonEn: 'Declassified congressional and archival records provide no evidence of reliable “Manchurian Candidate” mind control; even program chief Sidney Gottlieb assessed the operational payoff of the LSD and drug trials as low.',
       checkedOn: '2026-12-30',
       wouldChangeDe: 'Verifizierbare Primärdokumente und unabhängig replizierte verhaltenswissenschaftliche Belege dafür, dass eine solche Fernsteuerung tatsächlich erreicht wurde.',
       wouldChangeEn: 'Verifiable primary documentation and independently replicated behavioral-science evidence demonstrating that reliable remote programming was actually achieved.',
@@ -236,7 +238,7 @@ const REMOTE_VIEWING_ASSESSMENT: CatalogAssessment = {
       reasonDe: 'Die beiden herangezogenen Gutachter von 1995 zogen gegensätzliche Schlüsse aus denselben Labordaten (Utts pro statistischer Effekt, Hyman contra zwingender Nachweis und Verweis auf methodische Lücken).',
       reasonEn: 'The two 1995 reviewers drew opposing conclusions from the same laboratory record: Utts viewed the statistical effect as established, whereas Hyman cited methodological gaps and saw no compelling proof.',
       checkedOn: '2026-12-30',
-      wouldChangeDe: 'Präregistrierte, unabhängig in mehreren Laboren replizierte Doppelblindstudien mit lückenloser Kontrolle von Zufalls- und Auswertungsfehlern.',
+      wouldChangeDe: 'Präregistrierte, unabhängig in mehreren Laboren replizierte Doppelblindstudien mit strenger Kontrolle gegen sensorische Informationslecks und Auswertungsverzerrungen.',
       wouldChangeEn: 'Preregistered, independently replicated double-blind studies across multiple laboratories with strict controls against sensory leakage and scoring bias.',
     },
     {

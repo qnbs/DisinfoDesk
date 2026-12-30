@@ -53,18 +53,16 @@ const STATUS_MESSAGE_KEYS: Readonly<Partial<Record<NarrationReason, string>>> = 
 
 function prefersReducedMotion(settingValue: boolean): boolean {
   if (settingValue) return true;
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof window === 'undefined') return false;
+  return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 }
 
 function jumpToEvidenceElement(targetId: string, reducedMotion: boolean): void {
   if (typeof document === 'undefined') return;
   const target = document.getElementById(targetId);
   if (!target) return;
-  target.scrollIntoView?.({
-    behavior: prefersReducedMotion(reducedMotion) ? 'auto' : 'smooth',
-    block: 'center',
-  });
+  const behavior = prefersReducedMotion(reducedMotion) ? 'auto' : 'smooth';
+  target.scrollIntoView?.({ behavior, block: 'center' });
   target.focus?.({ preventScroll: true });
 }
 
@@ -152,6 +150,26 @@ interface ActiveTransportProps {
   readonly onJump: () => void;
 }
 
+const PlayPauseButton: React.FC<{
+  readonly isPlaying: boolean;
+  readonly onPause: () => void;
+  readonly onResume: () => void;
+}> = ({ isPlaying, onPause, onResume }) => {
+  const { t } = useTranslation();
+  if (isPlaying) {
+    return (
+      <Button type="button" variant="secondary" size="sm" onClick={onPause} icon={<Pause size={15} aria-hidden="true" />}>
+        {t('detail.narration.pause')}
+      </Button>
+    );
+  }
+  return (
+    <Button type="button" variant="primary" size="sm" onClick={onResume} icon={<Play size={15} aria-hidden="true" />}>
+      {t('detail.narration.resume')}
+    </Button>
+  );
+};
+
 const ActiveTransportButtons: React.FC<ActiveTransportProps> = ({ snapshot, controller, onJump }) => {
   const { t } = useTranslation();
   const isPlaying = snapshot.status === 'playing';
@@ -160,15 +178,7 @@ const ActiveTransportButtons: React.FC<ActiveTransportProps> = ({ snapshot, cont
 
   return (
     <>
-      <Button
-        type="button"
-        variant={isPlaying ? 'secondary' : 'primary'}
-        size="sm"
-        onClick={isPlaying ? controller.pause : controller.resume}
-        icon={isPlaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-      >
-        {t(isPlaying ? 'detail.narration.pause' : 'detail.narration.resume')}
-      </Button>
+      <PlayPauseButton isPlaying={isPlaying} onPause={controller.pause} onResume={controller.resume} />
       <Button
         type="button"
         variant="ghost"
@@ -270,6 +280,57 @@ interface NarrationOptionsRowProps {
   readonly onSelectVoice: (uri: string) => void;
 }
 
+function formatVoiceOptionLabel(
+  voice: SpeechVoiceInfo,
+  t: ReturnType<typeof useTranslation>['t'],
+): string {
+  const localityTag = t(voice.localService ? 'detail.narration.voiceLocalTag' : 'detail.narration.voiceRemoteTag');
+  return `${voice.name} (${voice.lang} · ${localityTag})`;
+}
+
+const FullReferencesCheckbox: React.FC<{
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}> = ({ checked, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs text-slate-300">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan"
+      />
+      <span>{t('detail.narration.includeFullReferences')}</span>
+    </label>
+  );
+};
+
+const VoiceSelectField: React.FC<{
+  readonly voices: readonly SpeechVoiceInfo[];
+  readonly selectedVoiceUri: string;
+  readonly onSelectVoice: (uri: string) => void;
+}> = ({ voices, selectedVoiceUri, onSelectVoice }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="min-w-[200px]">
+      <CyberSelect
+        size="sm"
+        aria-label={t('detail.narration.voiceLabel')}
+        value={selectedVoiceUri}
+        onChange={(event) => onSelectVoice(event.target.value)}
+      >
+        <option value="">{t('detail.narration.voiceAuto')}</option>
+        {voices.map((voice) => (
+          <option key={voice.voiceURI} value={voice.voiceURI}>
+            {formatVoiceOptionLabel(voice, t)}
+          </option>
+        ))}
+      </CyberSelect>
+    </div>
+  );
+};
+
 const NarrationOptionsRow: React.FC<NarrationOptionsRowProps> = ({
   hasReferences,
   includeFullReferences,
@@ -278,40 +339,15 @@ const NarrationOptionsRow: React.FC<NarrationOptionsRowProps> = ({
   selectedVoiceUri,
   onSelectVoice,
 }) => {
-  const { t } = useTranslation();
   if (!hasReferences && voices.length === 0) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/70 pt-3">
       {hasReferences && (
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs text-slate-300">
-          <input
-            type="checkbox"
-            checked={includeFullReferences}
-            onChange={(event) => onToggleFullReferences(event.target.checked)}
-            className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-accent-cyan focus-visible:ring-2 focus-visible:ring-accent-cyan"
-          />
-          <span>{t('detail.narration.includeFullReferences')}</span>
-        </label>
+        <FullReferencesCheckbox checked={includeFullReferences} onChange={onToggleFullReferences} />
       )}
       {voices.length > 0 && (
-        <div className="min-w-[200px]">
-          <CyberSelect
-            size="sm"
-            aria-label={t('detail.narration.voiceLabel')}
-            value={selectedVoiceUri}
-            onChange={(event) => onSelectVoice(event.target.value)}
-          >
-            <option value="">{t('detail.narration.voiceAuto')}</option>
-            {voices.map((voice) => (
-              <option key={voice.voiceURI} value={voice.voiceURI}>
-                {`${voice.name} (${voice.lang} · ${t(
-                  voice.localService ? 'detail.narration.voiceLocalTag' : 'detail.narration.voiceRemoteTag',
-                )})`}
-              </option>
-            ))}
-          </CyberSelect>
-        </div>
+        <VoiceSelectField voices={voices} selectedVoiceUri={selectedVoiceUri} onSelectVoice={onSelectVoice} />
       )}
     </div>
   );

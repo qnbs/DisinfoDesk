@@ -50,21 +50,20 @@ interface NarrationStrings {
   readonly harmedPrefix: string;
   readonly responsiblePrefix: string;
   readonly outcomePrefix: string;
-  readonly claimLabel: (index: number, role: ClaimRole) => string;
-  readonly attributedClaimPrefix: (role: ClaimRole) => string;
-  readonly assessmentLabel: (index: number) => string;
+  readonly claimRoleLabels: Readonly<Record<ClaimRole, string>>;
+  readonly claimRolePrefixes: Readonly<Record<ClaimRole, string>>;
+  readonly assessmentBaseLabel: string;
   readonly assessmentPrefix: string;
-  readonly supportingLabel: (index?: number) => string;
-  readonly contradictingLabel: (index?: number) => string;
-  readonly unknownsLabel: (index?: number) => string;
+  readonly supportingBaseLabel: string;
+  readonly contradictingBaseLabel: string;
+  readonly unknownsBaseLabel: string;
   readonly searchNotePrefix: string;
   readonly wouldChangePrefix: string;
   readonly contextSourcesPrefix: string;
   readonly contestedCaveat: string;
   readonly evidenceProfileLabel: string;
   readonly absenceRule: string;
-  readonly sourceLabel: (index: number) => string;
-  readonly referencePrefix: (index: number) => string;
+  readonly sourceBaseLabel: string;
   readonly scopePrefix: string;
   readonly limitationsPrefix: string;
   readonly entryTypes: Readonly<Record<TheoryEntryType, string>>;
@@ -79,6 +78,22 @@ interface NarrationContext {
   readonly strings: NarrationStrings;
 }
 
+interface LocalizedPair {
+  readonly de?: string;
+  readonly en?: string;
+}
+
+interface IndexedClaim {
+  readonly claim: TheoryClaim;
+  readonly position: number;
+}
+
+interface IndexedReference {
+  readonly theory: Theory;
+  readonly source: TheorySource;
+  readonly position: number;
+}
+
 const STRINGS: Readonly<Record<Language, NarrationStrings>> = {
   en: {
     overviewLabel: 'Overview',
@@ -89,21 +104,20 @@ const STRINGS: Readonly<Record<Language, NarrationStrings>> = {
     harmedPrefix: 'Who was harmed:',
     responsiblePrefix: 'Who was responsible:',
     outcomePrefix: 'What followed:',
-    claimLabel: (index, role) => `${role === 'core' ? 'Core claim' : 'Further claim'} ${index}`,
-    attributedClaimPrefix: (role) => (role === 'core' ? 'Attributed core claim:' : 'Attributed further claim:'),
-    assessmentLabel: (index) => `Assessment ${index}`,
+    claimRoleLabels: { core: 'Core claim', embellishment: 'Further claim' },
+    claimRolePrefixes: { core: 'Attributed core claim:', embellishment: 'Attributed further claim:' },
+    assessmentBaseLabel: 'Assessment',
     assessmentPrefix: 'Assessment:',
-    supportingLabel: (index) => (index ? `Supporting sources (${index})` : 'Supporting sources'),
-    contradictingLabel: (index) => (index ? `Contradicting sources (${index})` : 'Contradicting sources'),
-    unknownsLabel: (index) => (index ? `Unknowns and limits (${index})` : 'Unknowns and limits'),
+    supportingBaseLabel: 'Supporting sources',
+    contradictingBaseLabel: 'Contradicting sources',
+    unknownsBaseLabel: 'Unknowns and limits',
     searchNotePrefix: 'Search record:',
     wouldChangePrefix: 'What would change this assessment:',
     contextSourcesPrefix: 'Additional context sources:',
     contestedCaveat: 'Marked as contested.',
     evidenceProfileLabel: 'Evidence profile',
     absenceRule: 'The absence of curated references establishes neither truth nor falsehood.',
-    sourceLabel: (index) => `Source ${index}`,
-    referencePrefix: (index) => `Source ${index}:`,
+    sourceBaseLabel: 'Source',
     scopePrefix: 'Scope:',
     limitationsPrefix: 'Limitations:',
     entryTypes: {
@@ -156,21 +170,20 @@ const STRINGS: Readonly<Record<Language, NarrationStrings>> = {
     harmedPrefix: 'Wer geschädigt wurde:',
     responsiblePrefix: 'Wer verantwortlich war:',
     outcomePrefix: 'Was danach geschah:',
-    claimLabel: (index, role) => `${role === 'core' ? 'Kernbehauptung' : 'Zusatzbehauptung'} ${index}`,
-    attributedClaimPrefix: (role) => (role === 'core' ? 'Zugeschriebene Kernbehauptung:' : 'Zugeschriebene Zusatzbehauptung:'),
-    assessmentLabel: (index) => `Einordnung ${index}`,
+    claimRoleLabels: { core: 'Kernbehauptung', embellishment: 'Zusatzbehauptung' },
+    claimRolePrefixes: { core: 'Zugeschriebene Kernbehauptung:', embellishment: 'Zugeschriebene Zusatzbehauptung:' },
+    assessmentBaseLabel: 'Einordnung',
     assessmentPrefix: 'Einordnung:',
-    supportingLabel: (index) => (index ? `Stützende Quellen (${index})` : 'Stützende Quellen'),
-    contradictingLabel: (index) => (index ? `Widersprechende Quellen (${index})` : 'Widersprechende Quellen'),
-    unknownsLabel: (index) => (index ? `Offene Fragen & Grenzen (${index})` : 'Offene Fragen & Grenzen'),
+    supportingBaseLabel: 'Stützende Quellen',
+    contradictingBaseLabel: 'Widersprechende Quellen',
+    unknownsBaseLabel: 'Offene Fragen & Grenzen',
     searchNotePrefix: 'Suchnotiz:',
     wouldChangePrefix: 'Was diese Einordnung ändern würde:',
     contextSourcesPrefix: 'Einordnende Quellen:',
     contestedCaveat: 'Als umstritten gekennzeichnet.',
     evidenceProfileLabel: 'Evidenzprofil',
     absenceRule: 'Das Fehlen kuratierter Quellen belegt weder Wahrheit noch Falschheit.',
-    sourceLabel: (index) => `Quelle ${index}`,
-    referencePrefix: (index) => `Quelle ${index}:`,
+    sourceBaseLabel: 'Quelle',
     scopePrefix: 'Geltungsbereich:',
     limitationsPrefix: 'Grenzen:',
     entryTypes: {
@@ -226,8 +239,8 @@ export function sanitizeForSpeech(text: string): string {
     .trim();
 }
 
-function pick(language: Language, de?: string, en?: string): string {
-  return sanitizeForSpeech(language === 'de' ? (de ?? en ?? '') : (en ?? de ?? ''));
+function pickLocalized(ctx: NarrationContext, pair: LocalizedPair): string {
+  return sanitizeForSpeech(ctx.language === 'de' ? (pair.de ?? pair.en ?? '') : (pair.en ?? pair.de ?? ''));
 }
 
 function joinParts(parts: readonly (string | undefined | null | false)[]): string {
@@ -238,10 +251,10 @@ function joinParts(parts: readonly (string | undefined | null | false)[]): strin
 }
 
 function describeSourceBrief(source: TheorySource, ctx: NarrationContext): string {
-  const title = pick(ctx.language, source.titleDe, source.titleEn);
+  const title = pickLocalized(ctx, { de: source.titleDe, en: source.titleEn });
   const meta = [source.publisher, source.publishedYear ? String(source.publishedYear) : ''].filter(Boolean).join(', ');
   const kind = source.kind ? ctx.strings.sourceKinds[source.kind] : '';
-  const scope = pick(ctx.language, source.claimScopeDe, source.claimScopeEn);
+  const scope = pickLocalized(ctx, { de: source.claimScopeDe, en: source.claimScopeEn });
   const contested = source.verificationStatus === 'CONTESTED' ? ctx.strings.contestedCaveat : '';
   const header = [title, meta, kind].filter(Boolean).join(' — ');
   return joinParts([`${header}.`, contested, scope]);
@@ -262,16 +275,16 @@ function buildOverviewSection(theory: Theory, ctx: NarrationContext): NarrationS
   };
 }
 
-function buildHarmSection(theoryId: string, harm: DocumentedHarm, ctx: NarrationContext): NarrationSection {
+function buildHarmSection(theory: Theory, harm: DocumentedHarm, ctx: NarrationContext): NarrationSection {
   return {
-    id: `${theoryId}-harm`,
+    id: `${theory.id}-harm`,
     kind: 'documented_harm',
     label: ctx.strings.documentedHarmLabel,
     spokenText: joinParts([
       ctx.strings.documentedHarmPrefix,
-      `${ctx.strings.harmedPrefix} ${pick(ctx.language, harm.harmedDe, harm.harmedEn)}`,
-      `${ctx.strings.responsiblePrefix} ${pick(ctx.language, harm.responsibleDe, harm.responsibleEn)}`,
-      `${ctx.strings.outcomePrefix} ${pick(ctx.language, harm.outcomeDe, harm.outcomeEn)}`,
+      `${ctx.strings.harmedPrefix} ${pickLocalized(ctx, { de: harm.harmedDe, en: harm.harmedEn })}`,
+      `${ctx.strings.responsiblePrefix} ${pickLocalized(ctx, { de: harm.responsibleDe, en: harm.responsibleEn })}`,
+      `${ctx.strings.outcomePrefix} ${pickLocalized(ctx, { de: harm.outcomeDe, en: harm.outcomeEn })}`,
     ]),
     targetId: 'documented-harm',
   };
@@ -320,13 +333,13 @@ function buildDirectionSection(params: {
 }
 
 function buildUnknownsSection(
-  claim: TheoryClaim,
-  index: number,
+  entry: IndexedClaim,
   contextSources: readonly TheorySource[],
   ctx: NarrationContext,
 ): NarrationSection | null {
-  const searchNote = pick(ctx.language, claim.searchNoteDe, claim.searchNoteEn);
-  const wouldChange = pick(ctx.language, claim.wouldChangeDe, claim.wouldChangeEn);
+  const { claim, position } = entry;
+  const searchNote = pickLocalized(ctx, { de: claim.searchNoteDe, en: claim.searchNoteEn });
+  const wouldChange = pickLocalized(ctx, { de: claim.wouldChangeDe, en: claim.wouldChangeEn });
   const contextLine = contextSources.length > 0
     ? `${ctx.strings.contextSourcesPrefix} ${contextSources.map((s) => describeSourceBrief(s, ctx)).join(' ')}`
     : '';
@@ -336,7 +349,7 @@ function buildUnknownsSection(
     wouldChange && `${ctx.strings.wouldChangePrefix} ${wouldChange}`,
   ]);
   if (!body) return null;
-  const label = ctx.strings.unknownsLabel(index);
+  const label = `${ctx.strings.unknownsBaseLabel} (${position})`;
   return {
     id: `${claim.id}-unknowns`,
     kind: 'unknowns',
@@ -347,7 +360,8 @@ function buildUnknownsSection(
   };
 }
 
-function buildSingleClaimSections(claim: TheoryClaim, index: number, ctx: NarrationContext): NarrationSection[] {
+function buildSingleClaimSections(entry: IndexedClaim, ctx: NarrationContext): NarrationSection[] {
+  const { claim, position } = entry;
   const targetId = `claim-${claim.id}`;
   const { profile } = evaluateClaimEvidence(claim);
   const groups = partitionSources(claim.sources);
@@ -356,20 +370,23 @@ function buildSingleClaimSections(claim: TheoryClaim, index: number, ctx: Narrat
     {
       id: `${claim.id}-claim`,
       kind: 'claim',
-      label: ctx.strings.claimLabel(index, claim.role),
-      spokenText: joinParts([ctx.strings.attributedClaimPrefix(claim.role), pick(ctx.language, claim.textDe, claim.textEn)]),
+      label: `${ctx.strings.claimRoleLabels[claim.role]} ${position}`,
+      spokenText: joinParts([
+        ctx.strings.claimRolePrefixes[claim.role],
+        pickLocalized(ctx, { de: claim.textDe, en: claim.textEn }),
+      ]),
       targetId,
       claimId: claim.id,
     },
     {
       id: `${claim.id}-assessment`,
       kind: 'assessment',
-      label: ctx.strings.assessmentLabel(index),
+      label: `${ctx.strings.assessmentBaseLabel} ${position}`,
       spokenText: joinParts([
         ctx.strings.assessmentPrefix,
         ctx.strings.claimResults[claim.result],
         ctx.strings.postures[profile.posture],
-        pick(ctx.language, claim.reasonDe, claim.reasonEn),
+        pickLocalized(ctx, { de: claim.reasonDe, en: claim.reasonEn }),
       ]),
       targetId,
       claimId: claim.id,
@@ -377,7 +394,7 @@ function buildSingleClaimSections(claim: TheoryClaim, index: number, ctx: Narrat
     buildDirectionSection({
       id: `${claim.id}-supporting`,
       kind: 'supporting',
-      label: ctx.strings.supportingLabel(index),
+      label: `${ctx.strings.supportingBaseLabel} (${position})`,
       sources: groups.supporting,
       targetId,
       claimId: claim.id,
@@ -386,20 +403,20 @@ function buildSingleClaimSections(claim: TheoryClaim, index: number, ctx: Narrat
     buildDirectionSection({
       id: `${claim.id}-contradicting`,
       kind: 'contradicting',
-      label: ctx.strings.contradictingLabel(index),
+      label: `${ctx.strings.contradictingBaseLabel} (${position})`,
       sources: groups.contradicting,
       targetId,
       claimId: claim.id,
       ctx,
     }),
-    buildUnknownsSection(claim, index, groups.context, ctx),
+    buildUnknownsSection(entry, groups.context, ctx),
   ];
 
   return candidates.filter((section): section is NarrationSection => section !== null);
 }
 
 function buildUnassessedEvidenceSections(
-  theoryId: string,
+  theory: Theory,
   references: readonly TheorySource[],
   ctx: NarrationContext,
 ): NarrationSection[] {
@@ -407,7 +424,7 @@ function buildUnassessedEvidenceSections(
   const groups = partitionSources(references);
   const candidates: Array<NarrationSection | null> = [
     {
-      id: `${theoryId}-evidence-profile`,
+      id: `${theory.id}-evidence-profile`,
       kind: 'evidence_profile',
       label: ctx.strings.evidenceProfileLabel,
       spokenText: joinParts([
@@ -418,24 +435,24 @@ function buildUnassessedEvidenceSections(
       targetId: 'evidence-rubric',
     },
     buildDirectionSection({
-      id: `${theoryId}-supporting`,
+      id: `${theory.id}-supporting`,
       kind: 'supporting',
-      label: ctx.strings.supportingLabel(),
+      label: ctx.strings.supportingBaseLabel,
       sources: groups.supporting,
       targetId: 'curated-references',
       ctx,
     }),
     buildDirectionSection({
-      id: `${theoryId}-contradicting`,
+      id: `${theory.id}-contradicting`,
       kind: 'contradicting',
-      label: ctx.strings.contradictingLabel(),
+      label: ctx.strings.contradictingBaseLabel,
       sources: groups.contradicting,
       targetId: 'curated-references',
       ctx,
     }),
     groups.context.length > 0
       ? {
-          id: `${theoryId}-context-sources`,
+          id: `${theory.id}-context-sources`,
           kind: 'sources',
           label: ctx.strings.contextSourcesPrefix.replace(/:$/, ''),
           spokenText: joinParts([
@@ -450,27 +467,24 @@ function buildUnassessedEvidenceSections(
   return candidates.filter((section): section is NarrationSection => section !== null);
 }
 
-function buildReferenceSection(
-  theoryId: string,
-  source: TheorySource,
-  number: number,
-  ctx: NarrationContext,
-): NarrationSection {
-  const title = pick(ctx.language, source.titleDe, source.titleEn);
+function buildReferenceSection(entry: IndexedReference, ctx: NarrationContext): NarrationSection {
+  const { theory, source, position } = entry;
+  const title = pickLocalized(ctx, { de: source.titleDe, en: source.titleEn });
   const meta = [source.authors, source.publisher, source.publishedYear ? String(source.publishedYear) : ''].filter(Boolean).join(', ');
   const kind = source.kind ? ctx.strings.sourceKinds[source.kind] : '';
   const relation = source.claimRelation ? ctx.strings.claimRelations[source.claimRelation] : '';
-  const scope = pick(ctx.language, source.claimScopeDe, source.claimScopeEn);
-  const note = pick(ctx.language, source.noteDe, source.noteEn);
-  const limitations = pick(ctx.language, source.limitationsDe, source.limitationsEn);
+  const scope = pickLocalized(ctx, { de: source.claimScopeDe, en: source.claimScopeEn });
+  const note = pickLocalized(ctx, { de: source.noteDe, en: source.noteEn });
+  const limitations = pickLocalized(ctx, { de: source.limitationsDe, en: source.limitationsEn });
   const contested = source.verificationStatus === 'CONTESTED' ? ctx.strings.contestedCaveat : '';
+  const label = `${ctx.strings.sourceBaseLabel} ${position}`;
 
   return {
-    id: `${theoryId}-ref-${number}`,
+    id: `${theory.id}-ref-${position}`,
     kind: 'sources',
-    label: ctx.strings.sourceLabel(number),
+    label,
     spokenText: joinParts([
-      ctx.strings.referencePrefix(number),
+      `${label}:`,
       `${[title, meta, kind].filter(Boolean).join(' — ')}.`,
       relation && `${relation}.`,
       contested,
@@ -478,7 +492,7 @@ function buildReferenceSection(
       note,
       limitations && `${ctx.strings.limitationsPrefix} ${limitations}`,
     ]),
-    targetId: `ref-${number}`,
+    targetId: `ref-${position}`,
   };
 }
 
@@ -498,20 +512,20 @@ export function buildClaimNarrationSections({
   const sections: NarrationSection[] = [buildOverviewSection(theory, ctx)];
 
   if (documentedHarm) {
-    sections.push(buildHarmSection(theory.id, documentedHarm, ctx));
+    sections.push(buildHarmSection(theory, documentedHarm, ctx));
   }
 
   if (assessedClaims && assessedClaims.length > 0) {
     assessedClaims.forEach((claim, index) => {
-      sections.push(...buildSingleClaimSections(claim, index + 1, ctx));
+      sections.push(...buildSingleClaimSections({ claim, position: index + 1 }, ctx));
     });
   } else {
-    sections.push(...buildUnassessedEvidenceSections(theory.id, references, ctx));
+    sections.push(...buildUnassessedEvidenceSections(theory, references, ctx));
   }
 
   if (includeFullReferences && references.length > 0) {
     references.forEach((source, index) => {
-      sections.push(buildReferenceSection(theory.id, source, index + 1, ctx));
+      sections.push(buildReferenceSection({ theory, source, position: index + 1 }, ctx));
     });
   }
 

@@ -138,6 +138,35 @@ const closeAudio = (context: AudioContext | null): void => {
   if (context && context.state !== 'closed') void context.close().catch(() => undefined);
 };
 
+interface LiveSessionResources {
+  readonly requestRef: React.MutableRefObject<AbortController | null>;
+  readonly streamRef: React.MutableRefObject<MediaStream | null>;
+  readonly processorRef: React.MutableRefObject<ScriptProcessorNode | null>;
+  readonly inputContextRef: React.MutableRefObject<AudioContext | null>;
+  readonly audioContextRef: React.MutableRefObject<AudioContext | null>;
+  readonly nextStartTimeRef: React.MutableRefObject<number>;
+  readonly onReset: () => void;
+}
+
+function teardownLiveSession(resources: LiveSessionResources): void {
+  const request = resources.requestRef.current;
+  resources.requestRef.current = null;
+  if (!request) return;
+  request.abort();
+  resources.streamRef.current?.getTracks().forEach((track) => track.stop());
+  resources.streamRef.current = null;
+  if (resources.processorRef.current) {
+    resources.processorRef.current.onaudioprocess = null;
+    resources.processorRef.current.disconnect();
+    resources.processorRef.current = null;
+  }
+  [resources.inputContextRef.current, resources.audioContextRef.current].forEach(closeAudio);
+  resources.inputContextRef.current = null;
+  resources.audioContextRef.current = null;
+  resources.nextStartTimeRef.current = 0;
+  resources.onReset();
+}
+
 function useLiveAudioLease() {
   const leaseRef = useRef<AudioLease | null>(null);
   return useMemo(() => ({
@@ -186,25 +215,20 @@ const useDebunkChatLogic = () => {
   const streamRef = useRef<MediaStream | null>(null);
 
   const stopLiveSession = useCallback(() => {
-    const request = liveRequestRef.current;
-    liveRequestRef.current = null;
     liveLease.release();
-    if (!request) return;
-    request.abort();
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    if (processorRef.current) {
-      processorRef.current.onaudioprocess = null;
-      processorRef.current.disconnect();
-      processorRef.current = null;
-    }
-    [inputContextRef.current, audioContextRef.current].forEach(closeAudio);
-    inputContextRef.current = null;
-    audioContextRef.current = null;
-    nextStartTimeRef.current = 0;
-    setLiveStatus('IDLE');
-    setLiveState('IDLE');
-    setMode('TEXT');
+    teardownLiveSession({
+      requestRef: liveRequestRef,
+      streamRef,
+      processorRef,
+      inputContextRef,
+      audioContextRef,
+      nextStartTimeRef,
+      onReset: () => {
+        setLiveStatus('IDLE');
+        setLiveState('IDLE');
+        setMode('TEXT');
+      },
+    });
   }, [liveLease]);
 
   // Cleanup

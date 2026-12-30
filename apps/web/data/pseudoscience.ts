@@ -8,6 +8,7 @@ export const PSEUDOSCIENCE_THEORIES_DE: Theory[] = [
     shortDescription: 'Behauptung, die Streifen hinter Flugzeugen seien versprühte Chemikalien, etwa um das Wetter, die Bevölkerung oder das Denken zu steuern. Kondensstreifen entstehen, wenn Wasserdampf aus den Triebwerken in kalter Luft zu Eis gefriert. In trockener Luft verschwinden sie schnell, in feuchter können sie sich ausbreiten und lange bleiben. In einer Befragung von 77 Fachleuten für Atmosphäre und Geochemie sagten 76, sie hätten keine Belege für ein geheimes Sprühprogramm gefunden. Flugzeuge versprühen durchaus Stoffe, etwa beim Löschen und in der Landwirtschaft, aber offen und aus geringer Höhe.',
     category: Category.PSEUDOSCIENCE,
     dangerLevel: DangerLevel.MEDIUM,
+    entryType: 'without_evidence',
     originYear: '1996',
     tags: ['Geo-Engineering', 'Regierung', 'Gift', 'Aluminium', 'Barium', 'Contrails', 'Wetterkontrolle'],
     relatedIds: ['t5', 't6', 't14', 't21', 't29', 't64']
@@ -131,6 +132,7 @@ export const PSEUDOSCIENCE_THEORIES_EN: Theory[] = [
     shortDescription: 'Claim that the trails behind aircraft are sprayed chemicals, for example to control the weather, the population or thought. Contrails form when water vapor from the engines freezes to ice in cold air. In dry air they vanish quickly; in humid air they can spread and last for a long time. In a survey of 77 experts on the atmosphere and geochemistry, 76 said they had found no evidence of a secret spraying program. Aircraft do spray substances, for example in firefighting and farming, but openly and from low altitude.',
     category: CategoryEn.PSEUDOSCIENCE,
     dangerLevel: DangerLevelEn.MEDIUM,
+    entryType: 'without_evidence',
     originYear: '1996',
     tags: ['Geo-Engineering', 'Government', 'Poison', 'Aluminum', 'Barium', 'Contrails', 'Weather Control'],
     relatedIds: ['t5', 't6', 't14', 't21', 't29', 't64']

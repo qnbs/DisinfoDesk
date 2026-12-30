@@ -150,6 +150,7 @@ export const DOCUMENTARY_MEDIA: MediaItem[] = [
     factCheckNoteDe: 'Belegt ist, dass die CIA Olson im Projekt MKUltra heimlich LSD gab und er neun Tage später aus einem Hotelfenster in New York stürzte. Die US-Regierung sprach erst von einem Unfall, später von einem wahrscheinlichen Suizid. Ob es Mord war, ist nicht geklärt.',
     factCheckNoteEn: 'It is documented that the CIA secretly gave Olson LSD under project MKUltra and that he fell from a New York hotel window nine days later. The US government first spoke of an accident, later of a likely suicide. Whether it was murder has not been settled.',
     tags: ['CIA', 'MKUltra', 'Cold War'],
+    theoryIds: ['t79'],
     relatedTheoryTags: [],
     sources: [
       { title: 'The Guardian (2017): Wormwood review', url: 'https://www.theguardian.com/tv-and-radio/2017/sep/02/wormwood-review-errol-morriss-splendidly-spooky-doc-about-death-lsd-and-the-cia' },

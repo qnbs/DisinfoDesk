@@ -34,6 +34,23 @@ export const pseudoscienceReferences: CatalogReferences = {
       verificationStatus: 'VERIFIED',
       checkedOn: '2026-12-23',
     },
+    {
+      kind: 'official',
+      claimRelation: 'refutes',
+      claimScopeEn: 'Evaluates claims that aircraft secretly spray aluminum and barium compounds as “chemtrails.”',
+      claimScopeDe: 'Bewertet Behauptungen, Flugzeuge versprühten heimlich Aluminium- und Bariumverbindungen als sogenannte Chemtrails.',
+      url: 'https://www.umweltbundesamt.de/publikationen/chemtrails-gefaehrliche-experimente-atmosphaere',
+      titleEn: 'Chemtrails — Gefährliche Experimente mit der Atmosphäre oder bloße Fiktion?',
+      titleDe: 'Chemtrails — Gefährliche Experimente mit der Atmosphäre oder bloße Fiktion?',
+      publisher: 'Umweltbundesamt (UBA)',
+      publishedYear: 2023,
+      noteEn: 'German Federal Environment Agency background publication (originally 2011, updated September 2023) reviewing claims of secret aluminum and barium spraying by aircraft and concluding that claims of the existence of chemtrails are neither accurate nor credible.',
+      noteDe: 'Hintergrundpapier des Umweltbundesamtes (ursprünglich 2011, aktualisiert September 2023): Prüft Behauptungen über heimlich versprühte Aluminium- und Bariumverbindungen durch Flugzeuge und kommt zu dem Schluss, dass Behauptungen zur Existenz sogenannter Chemtrails nicht zutreffend und nicht glaubwürdig sind.',
+      limitationsEn: 'Summary statement by a German federal agency rather than a new primary atmospheric measurement study; published in German.',
+      limitationsDe: 'Einordnendes Hintergrundpapier einer Bundesbehörde, keine eigene neue Atmosphären-Messkampagne.',
+      verificationStatus: 'VERIFIED',
+      checkedOn: '2026-12-30',
+    },
   ],
   t6: [
     {

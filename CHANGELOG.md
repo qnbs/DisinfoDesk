@@ -13,6 +13,10 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Four complete worked examples for "Documented or invented?" (Step 6.4):** added Project MKUltra (`t79`, documented
+  case with documented harm and no threat level) alongside full single-claim assessments for Remote Viewing (`t15`, true
+  core), JFK Assassination (`t16`, open question), and Chemtrails (`t2`, without evidence), backed by directly verified
+  primary, official, and independent sources in German and English ([#569]).
 - **Modern `<CyberSelect>` dropdowns and Media & Culture header polish.** All eleven native `<select>` menus across
   Media & Culture, Archive, Threats, Saved Analyses, Theory Editor, and AI Settings now use the shared `<CyberSelect>`
   component with progressive `appearance: base-select` / `::picker(select)` styling, Dark/Light parity, active-filter
@@ -831,3 +835,4 @@ commits is open ([#293]).
 [#606]: https://github.com/qnbs/DisinfoDesk/pull/606
 [#611]: https://github.com/qnbs/DisinfoDesk/issues/611
 [#618]: https://github.com/qnbs/DisinfoDesk/pull/618
+[#569]: https://github.com/qnbs/DisinfoDesk/issues/569

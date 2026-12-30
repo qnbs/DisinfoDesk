@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from 'react';
 import { ArrowLeft, BookOpen, Edit3, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { assessedClaimsOf, documentedHarmOf } from '../data/assessments';
 import { episodesOfTheory } from '../data/onlineFormats';
 import { sourcesOf } from '../data/references';
 import { retiredTitle } from '../data/retiredEntries';
@@ -116,6 +117,8 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
   });
 
   const references = sourcesOf(theory);
+  const assessedClaims = assessedClaimsOf(theory);
+  const documentedHarm = documentedHarmOf(theory);
   const entryTypeLabel = theory.entryType ? t(`detail.entryType.${theory.entryType}.label`) : undefined;
   const facts = [
     theory.category,
@@ -141,13 +144,13 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <Summary theory={theory} />
-          <DocumentedHarmPanel harm={theory.documentedHarm} language={language} />
+          <DocumentedHarmPanel harm={documentedHarm} language={language} />
           <AssessedClaimsPanel
             entryType={theory.entryType}
-            assessedClaims={theory.assessedClaims}
+            assessedClaims={assessedClaims}
             language={language}
           />
-          <EvidenceRubricPanel references={references} assessedClaims={theory.assessedClaims} />
+          <EvidenceRubricPanel references={references} assessedClaims={assessedClaims} />
           {references.length > 0 && <TheoryReferences references={references} language={language} />}
           <WatchAndListen episodes={episodesOfTheory(theory.id)} theoryId={theory.id} />
           <RelatedMedia theoryId={theory.id} />

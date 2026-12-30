@@ -109,6 +109,23 @@ export const esotericReferences: CatalogReferences = {
       verificationStatus: 'VERIFIED',
       checkedOn: '2026-12-23',
     },
+    {
+      kind: 'journalism',
+      claimRelation: 'supports',
+      claimScopeEn: 'Documents the CIA’s 2017 public online release of declassified Stargate Project files.',
+      claimScopeDe: 'Dokumentiert die 2017 erfolgte Online-Freigabe geheimer Stargate-Akten durch die CIA.',
+      url: 'https://www.bbc.com/news/world-us-canada-38663522',
+      titleEn: 'CIA releases 13m pages of declassified documents online',
+      titleDe: 'CIA releases 13m pages of declassified documents online',
+      publisher: 'BBC News',
+      publishedYear: 2017,
+      noteEn: 'Reports that the CIA published roughly 13 million pages of declassified records online following FOIA litigation, including files from the Stargate Project on psychic powers and remote-viewing tests from 1973 onward.',
+      noteDe: 'Berichtet über die Online-Veröffentlichung von rund 13 Millionen Seiten freigegebener CIA-Dokumente nach einer Informationsfreiheitsklage, darunter Akten des Stargate-Projekts zu parapsychologischen Tests ab 1973.',
+      limitationsEn: 'News report summarizing the archive release; it describes historical CIA test memos rather than independently verifying psychic claims.',
+      limitationsDe: 'Nachrichtenbericht über die Aktenfreigabe; beschreibt historische CIA-Vermerke, überprüft parapsychologische Behauptungen aber nicht selbst.',
+      verificationStatus: 'VERIFIED',
+      checkedOn: '2026-12-30',
+    },
   ],
   t22: [
     {

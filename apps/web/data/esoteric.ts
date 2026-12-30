@@ -27,9 +27,10 @@ export const ESOTERIC_THEORIES_DE: Theory[] = [
     shortDescription: 'Behauptung, Menschen könnten entfernte Orte allein mit dem Geist wahrnehmen. Wahr ist: US-Geheimdienste und das Militär ließen das ab den 1970er Jahren untersuchen, zuletzt unter dem Namen Star Gate. Das Gutachten von 1995 kam zu dem Schluss, dass die Angaben zu vage waren und in den untersuchten, neueren Einsätzen nie eine brauchbare Grundlage lieferten. Über die Laborversuche stritten die Gutachter: Jessica Utts hielt den Effekt für bewiesen, Ray Hyman nicht.',
     category: Category.ESOTERIC,
     dangerLevel: DangerLevel.LOW,
+    entryType: 'true_core',
     originYear: '1970er',
     tags: ['CIA', 'Psi-Kräfte', 'Spionage', 'Russell Targ', 'Stargate Project', 'Parapsychologie', 'SRI'],
-    relatedIds: ['t13', 't57', 't78', 't22']
+    relatedIds: ['t13', 't57', 't78', 't22', 't79']
   },
   {
     id: 't22',
@@ -191,9 +192,10 @@ export const ESOTERIC_THEORIES_EN: Theory[] = [
     shortDescription: 'Claim that people can perceive distant places with the mind alone. It is true that US intelligence agencies and the military had this investigated from the 1970s on, most recently under the name Star Gate. The evaluation of 1995 concluded that the information was too vague and, in the recent operations it examined, never provided an adequate basis for action. The reviewers disagreed about the laboratory experiments: Jessica Utts considered the effect proven, Ray Hyman did not.',
     category: CategoryEn.ESOTERIC,
     dangerLevel: DangerLevelEn.LOW,
+    entryType: 'true_core',
     originYear: '1970s',
     tags: ['CIA', 'Psi Powers', 'Espionage', 'Russell Targ', 'Stargate Project', 'Parapsychology', 'SRI'],
-    relatedIds: ['t13', 't57', 't78', 't22']
+    relatedIds: ['t13', 't57', 't78', 't22', 't79']
   },
   {
     id: 't22',

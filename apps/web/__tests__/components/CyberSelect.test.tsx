@@ -43,6 +43,7 @@ describe('CyberSelect modern dropdown system', () => {
     expect(css).toContain('transition-behavior: allow-discrete');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('.motion-reduce .cyber-select:open::picker-icon');
+    expect(css).toContain('@layer components {\n  .cyber-select-wrap {');
     expect(css).toContain('.cyber-select:focus-visible {\n  outline: 2px solid var(--dd-color-focus);');
   });
 

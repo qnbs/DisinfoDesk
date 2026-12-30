@@ -575,11 +575,13 @@ button, a {
 }
 
 /* ── Modern CyberSelect (progressive enhancement with appearance: base-select) ── */
-.cyber-select-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
+@layer components {
+  .cyber-select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
 }
 
 .cyber-select {

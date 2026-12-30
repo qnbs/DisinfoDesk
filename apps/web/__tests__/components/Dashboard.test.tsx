@@ -80,8 +80,9 @@ describe.each([['de', de], ['en', en]] as const)('dashboard (%s)', (language, te
   it('colours the globe by the levels of the data and counts the severe share from them', async () => {
     await show(language);
     const theories = getStaticTheories(language);
+    const ratedCount = theories.filter((theory) => Boolean(theory.dangerLevel)).length;
     const tiers = tiersOf(theories);
-    expect(tiers).toHaveLength(theories.length);
+    expect(tiers).toHaveLength(ratedCount);
     const counts = countTiers(tiers);
     const legend = section(texts.globe.title);
     for (const tier of TIERS) {

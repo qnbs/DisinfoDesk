@@ -15,7 +15,7 @@ const RETIRED = Object.keys(RETIRED_ENTRIES);
 describe('entries that the owner removed', () => {
   it.each(['de', 'en'] as const)('are not in the catalog and nothing refers to them (%s)', (language) => {
     const catalog = getStaticTheories(language);
-    expect(catalog).toHaveLength(69);
+    expect(catalog).toHaveLength(70);
     const used = [
       ...catalog.flatMap(({ id, relatedIds = [] }) => [id, ...relatedIds]),
       ...Object.keys(CATALOG_REFERENCES), ...Object.keys(CATALOG_PLACES), ...SOURCED_ENTRY_IDS,

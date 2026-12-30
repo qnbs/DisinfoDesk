@@ -14,12 +14,13 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
   {
     id: 't16',
     title: 'JFK Attentat',
-    shortDescription: 'Zapruder-Film Frame 313: Der Kopfschuss, der eine Nation traumatisierte. Warren Commission (1964): Oswald allein. House Select Committee (1979): „wahrscheinlich Verschwörung“. CIA-Mafia-Nexus (Operation Mongoose), Jack Rubys Live-TV-Mord, „Grassy Knoll“-Zeugen, „Magic Bullet“-Theorie (CE 399). Oliver Stones Film (1991) prägte öffentliche Wahrnehmung stärker als Fakten. Ur-Trauma des institutionellen Vertrauensverlusts.',
+    shortDescription: 'Am 22. November 1963 wurde US-Präsident John F. Kennedy in Dallas erschossen. Zwei amtliche Untersuchungen kamen zu dem Schluss, dass Lee Harvey Oswald aus dem sechsten Stock des Texas School Book Depository schoss. Die Warren-Kommission fand 1964 keine Belege für eine Verschwörung; der Sonderausschuss des Repräsentantenhauses hielt 1979 wegen akustischer Gutachten eine Verschwörung für wahrscheinlich, schloss aber eine Beteiligung von CIA, FBI, Secret Service, Sowjetunion oder Kuba aus. Ein Gremium der National Academy of Sciences widersprach 1982 der Akustikanalyse. Über Jahrzehnte zurückgehaltene Akten wurden erst ab dem JFK Records Act von 1992 schrittweise freigegeben.',
     category: Category.HISTORICAL,
     dangerLevel: DangerLevel.MEDIUM,
+    entryType: 'open_question',
     originYear: '1963',
     tags: ['CIA', 'Deep State', 'Kalter Krieg', 'Grassy Knoll', 'Warren Commission', 'Zapruder', 'Magic Bullet', 'Oliver Stone'],
-    relatedIds: ['t5', 't7', 't18', 'm6']
+    relatedIds: ['t5', 't7', 't18', 't79', 'm6']
   },
   {
     id: 't24',
@@ -130,6 +131,16 @@ export const HISTORICAL_THEORIES_DE: Theory[] = [
     originYear: '1941',
     tags: ['Krieg', 'False Flag', 'USA', 'Militär', 'McCollum-Memo', 'MAGIC', 'Robert Stinnett', 'Isolationismus'],
     relatedIds: ['t18', 't16']
+  },
+  {
+    id: 't79',
+    title: 'Projekt MKUltra',
+    shortDescription: 'Dokumentiertes Geheimprogramm der CIA von 1953 bis in die 1960er Jahre zur Erforschung chemischer, biologischer und psychologischer Mittel der Verhaltensbeeinflussung. In rund 149 Teilprojekten an mindestens 80 Einrichtungen wurden unter anderem LSD und andere Substanzen auch ahnungslosen Menschen verabreicht; mindestens zwei Menschen starben infolge von Versuchen. 1973 ließ CIA-Direktor Richard Helms die meisten Originalakten vernichten. Spätere Untersuchungen im US-Kongress und ein Urteil des Supreme Court machten den Kern öffentlich, während Popkultur-Mythen über perfekt ferngesteuerte Attentäter nicht belegt sind.',
+    category: Category.HISTORICAL,
+    entryType: 'documented_case',
+    originYear: '1953',
+    tags: ['MK-Ultra', 'MKUltra', 'CIA', 'LSD', 'Kalter Krieg', 'Menschenversuche', 'Sidney Gottlieb', 'Frank Olson'],
+    relatedIds: ['t15', 't16']
   }
 ];
 
@@ -147,12 +158,13 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
   {
     id: 't16',
     title: 'JFK Assassination',
-    shortDescription: 'Zapruder Film Frame 313: The headshot that traumatized a nation. Warren Commission (1964): Oswald alone. House Select Committee (1979): "probably conspiracy." CIA-Mafia nexus (Operation Mongoose), Jack Ruby\'s live TV murder, "Grassy Knoll" witnesses, "Magic Bullet" theory (CE 399). Oliver Stone\'s film (1991) shaped public perception more than facts. Ur-trauma of institutional trust collapse.',
+    shortDescription: 'On 22 November 1963, U.S. President John F. Kennedy was shot dead in Dallas. Two official inquiries concluded that Lee Harvey Oswald fired from the sixth floor of the Texas School Book Depository. In 1964, the Warren Commission found no evidence of a conspiracy; in 1979, the House Select Committee on Assassinations judged a conspiracy probable on the basis of acoustical analysis while ruling out institutional involvement by the CIA, FBI, Secret Service, Soviet Union, or Cuba. A 1982 National Academy of Sciences panel challenged that acoustical timing. Records withheld for decades were gradually released following the 1992 JFK Records Act.',
     category: CategoryEn.HISTORICAL,
     dangerLevel: DangerLevelEn.MEDIUM,
+    entryType: 'open_question',
     originYear: '1963',
     tags: ['CIA', 'Deep State', 'Cold War', 'Grassy Knoll', 'Warren Commission', 'Zapruder', 'Magic Bullet', 'Oliver Stone'],
-    relatedIds: ['t5', 't7', 't18', 'm6']
+    relatedIds: ['t5', 't7', 't18', 't79', 'm6']
   },
   {
     id: 't24',
@@ -263,5 +275,15 @@ export const HISTORICAL_THEORIES_EN: Theory[] = [
     originYear: '1941',
     tags: ['War', 'False Flag', 'USA', 'Military', 'McCollum Memo', 'MAGIC', 'Robert Stinnett', 'Isolationism'],
     relatedIds: ['t18', 't16']
+  },
+  {
+    id: 't79',
+    title: 'Project MKUltra',
+    shortDescription: 'Documented covert CIA program running from 1953 into the 1960s to research chemical, biological, and psychological means of influencing human behavior. Across roughly 149 subprojects at at least 80 institutions, drugs including LSD were surreptitiously administered to unwitting people; at least two people died as a result of experiments. In 1973, CIA Director Richard Helms ordered most original records destroyed. Congressional inquiries and a U.S. Supreme Court ruling documented the core program, whereas pop-culture claims of reliably remote-controlled assassins remain unsupported by the record.',
+    category: CategoryEn.HISTORICAL,
+    entryType: 'documented_case',
+    originYear: '1953',
+    tags: ['MK-Ultra', 'MKUltra', 'CIA', 'LSD', 'Cold War', 'Human Experiments', 'Sidney Gottlieb', 'Frank Olson'],
+    relatedIds: ['t15', 't16']
   }
 ];

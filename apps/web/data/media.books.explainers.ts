@@ -69,6 +69,7 @@ export const EXPLAINER_BOOKS_MEDIA: MediaItem[] = [
     factCheckNoteDe: 'MKUltra und die Rolle Sidney Gottliebs sind durch freigegebene US-Regierungsakten und Kongressuntersuchungen historisch belegt. Im Fall des Todes von Frank Olson bleiben einzelne Umstände bis heute umstritten.',
     factCheckNoteEn: 'MKUltra and Sidney Gottlieb’s role are historically documented through declassified US government records and congressional inquiries. Specific circumstances surrounding Frank Olson’s death remain disputed.',
     tags: ['MKUltra', 'CIA', 'Cold War', 'History'],
+    theoryIds: ['t79'],
     relatedTheoryTags: [],
     sources: [
       { title: 'The Guardian (2019): Review of Poisoner in Chief by Stephen Kinzer', url: 'https://www.theguardian.com/us-news/2019/sep/06/from-mind-control-to-murder-how-a-deadly-fall-revealed-the-cias-darkest-secrets' },

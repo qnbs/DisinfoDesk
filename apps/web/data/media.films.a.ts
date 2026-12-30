@@ -15,6 +15,7 @@ export const FILMS_A_MEDIA: MediaItem[] = [
     factCheckNoteDe: 'Die Handlung ist Fiktion. Das Bild eines durch Hypnose ferngesteuerten Attentäters prägte spätere Popkultur und Verschwörungserzählungen rund um das reale CIA-Programm MKUltra. Eine zuverlässige Steuerung dieser Art ist wissenschaftlich nicht belegt.',
     factCheckNoteEn: 'The plot is fiction. The image of an assassin remotely triggered through hypnosis shaped later pop culture and conspiracy narratives surrounding the real CIA program MKUltra. Reliable control of this kind is not scientifically documented.',
     tags: ['Mind Control', 'Cold War', 'Assassination', 'Hypnosis'],
+    theoryIds: ['t79'],
     relatedTheoryTags: [],
     sources: [
       { title: 'Filmdienst: Botschafter der Angst', url: 'https://www.filmdienst.de/film/details/26652/botschafter-der-angst' },
@@ -188,6 +189,7 @@ export const FILMS_A_MEDIA: MediaItem[] = [
     factCheckNoteDe: 'Die Geschichte ist Fiktion. Der Film spielt mit dem Motiv der Gedankenkontrolle im Stil von MKUltra und zeigt die weit verbreitete Erzählung, hinter vielen abwegigen Vermutungen stecke ein wahrer Kern.',
     factCheckNoteEn: 'The story is fiction. The film plays on MKUltra-style mind-control motifs and reflects the common trope that a kernel of truth hides beneath many wild suspicions.',
     tags: ['Paranoia', 'Mind Control', 'Thriller', 'Government'],
+    theoryIds: ['t79'],
     relatedTheoryTags: [],
     sources: [
       { title: 'Filmdienst: Fletcher’s Visionen', url: 'https://www.filmdienst.de/film/details/507392/fletchers-visionen' },

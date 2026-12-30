@@ -111,6 +111,7 @@ export const SERIES_MEDIA: MediaItem[] = [
     factCheckNoteDe: 'Die Handlung ist Fiktion. Sie lehnt sich motivisch an Popkultur der 1980er Jahre sowie an bekannte Erzählungen rund um geheime Experimente wie MKUltra und das Montauk-Projekt an.',
     factCheckNoteEn: 'The plot is fiction. It draws on 1980s pop culture and folklore surrounding secret government experiments such as MKUltra and the Montauk Project.',
     tags: ['MKUltra', 'Cold War', '1980s', 'Netflix'],
+    theoryIds: ['t79'],
     relatedTheoryTags: [],
     sources: [
       { title: 'fernsehserien.de: Stranger Things', url: 'https://www.fernsehserien.de/stranger-things' },

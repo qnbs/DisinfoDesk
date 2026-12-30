@@ -8,7 +8,7 @@ import { DangerLevel, DangerLevelEn, type Language, type Theory } from '../types
 import { countLinkedTheories } from '../utils/theoryCatalog';
 import { NarrativeDossierCard } from './dangerous/NarrativeDossierCard';
 import { ThreatSummaryDeck, type CategoryBucket } from './dangerous/ThreatSummaryDeck';
-import { Button, PageFrame, PageHeader } from './ui/Common';
+import { Button, CyberSelect, PageFrame, PageHeader } from './ui/Common';
 
 interface LevelPair {
   readonly extreme: string;
@@ -95,16 +95,18 @@ const FilterToolbar: React.FC<{
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-sm text-slate-300">
           {t('dangerPage.filter')}
-          <select
+          <CyberSelect
+            icon={<ShieldAlert size={14} />}
+            active={Boolean(activeLevel)}
             value={activeLevel}
             onChange={(event) => onLevelChange(event.target.value)}
-            className="min-h-11 rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-accent-cyan"
+            wrapperClassName="min-w-[180px]"
           >
             <option value="">{t('dangerPage.all')}</option>
             {levels.map((name) => (
               <option key={name} value={name}>{name}</option>
             ))}
-          </select>
+          </CyberSelect>
         </label>
 
         <p aria-live="polite" className="font-mono text-xs font-semibold tracking-wider text-slate-300 uppercase">

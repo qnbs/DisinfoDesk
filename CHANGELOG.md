@@ -13,6 +13,11 @@ packages were checked. Entries describe what a change does for users; purely int
 
 ### Added
 
+- **Modern `<CyberSelect>` dropdowns and Media & Culture header polish.** All eleven native `<select>` menus across
+  Media & Culture, Archive, Threats, Saved Analyses, Theory Editor, and AI Settings now use the shared `<CyberSelect>`
+  component with progressive `appearance: base-select` / `::picker(select)` styling, Dark/Light parity, active-filter
+  highlighting, and a calm reduced-motion fallback. Localized Media verdicts, updated the Media page title to "Media &
+  Culture" / "Medien & Kultur", and added `text-wrap: balance`/`pretty` typography refinements ([#606]).
 - **Directional evidence profile and per-claim assessments on entry pages.** The Evidence Profile now states explicitly
   whether sources support or contradict a claim, evaluates entries with assessed claims per claim so a documented core
   and a refuted embellishment never collapse into competing findings, and displays per-claim assessments and documented
@@ -819,3 +824,4 @@ commits is open ([#293]).
 [#593]: https://github.com/qnbs/DisinfoDesk/pull/593
 [#594]: https://github.com/qnbs/DisinfoDesk/pull/594
 [#605]: https://github.com/qnbs/DisinfoDesk/pull/605
+[#606]: https://github.com/qnbs/DisinfoDesk/pull/606

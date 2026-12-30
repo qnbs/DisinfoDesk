@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PRICES_CHECKED_ON, PROVIDER_MODEL_OPTIONS, priceOf, resolveModel, type ModelOption } from '../../config/aiModels';
 import type { HybridExecutionMode } from '../../services/hybrid/types';
-import { Button } from '../ui/Common';
+import { Button, CyberSelect } from '../ui/Common';
 import type { AvailableModel } from '../../services/modelLists';
 import { useAppSelector } from '../../store/hooks';
 import { MODEL_REPLACED_LOG_ID } from '../../store/migrations/settingsV4';
@@ -76,14 +76,14 @@ const OtherModels: React.FC<OtherModelsProps> = ({ models, selected, onSelect })
   return (
     <label className="block text-xs text-slate-300">
       {t('settings.neural.otherModels')}
-      <select
+      <CyberSelect
         value={models.some(({ id }) => id === selected) ? selected : ''}
         onChange={(event) => onSelect(event.target.value)}
-        className="mt-1 w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white"
+        wrapperClassName="mt-1"
       >
         <option value="" disabled>{t('settings.neural.otherModelsNone')}</option>
         {models.map(({ id, label }) => <option key={id} value={id}>{label ? `${label} (${id})` : id}</option>)}
-      </select>
+      </CyberSelect>
     </label>
   );
 };

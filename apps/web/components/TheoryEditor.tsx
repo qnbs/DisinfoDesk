@@ -14,7 +14,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { addTheory, updateTheory, selectAllTheories } from '../store/slices/theoriesSlice';
 import {
-  PageFrame, PageHeader, Card, Button, Badge
+  PageFrame, PageHeader, Card, Button, Badge, CyberSelect
 } from './ui/Common';
 import { GenerationHUD, HUDMode } from './ui/GenerationHUD';
 import {
@@ -544,26 +544,26 @@ const MetadataPanel: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                     <label htmlFor="theory-editor-category" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.category')}</label>
-                    <select 
+                    <CyberSelect
                         id="theory-editor-category"
+                        size="sm"
                         value={formState.category}
                         onChange={(e) => handleChange('category', e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-accent-cyan outline-none transition-all hover:bg-slate-800"
                     >
                         {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                    </CyberSelect>
                 </div>
                 <div className="space-y-1">
                     <label htmlFor="theory-editor-threat" className="text-[10px] font-bold text-slate-400 uppercase">{t('editor.labels.threat')}</label>
-                    <select 
+                    <CyberSelect
                         id="theory-editor-threat"
+                        size="sm"
                         value={formState.dangerLevel ?? ''}
                         onChange={(e) => handleChange('dangerLevel', e.target.value || undefined)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-accent-cyan outline-none transition-all hover:bg-slate-800"
                     >
                         {!formState.dangerLevel && <option value="">—</option>}
                         {dangerLevels.map(l => <option key={l} value={l}>{l}</option>)}
-                    </select>
+                    </CyberSelect>
                 </div>
             </div>
 

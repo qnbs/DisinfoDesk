@@ -16,6 +16,12 @@
     "FICTION": "Fiktion"
   },
   "resultsCount": "{{shown}} von {{total}} Werken",
+  "gridView": "Rasteransicht",
+  "analyticsView": "Analyseansicht",
+  "clearSearch": "Suche leeren",
+  "filterByVerdict": "Nach Urteil filtern",
+  "filterByAuthor": "Nach Autor filtern",
+  "filterByTheoryLink": "Nach Theorie-Link filtern",
   "allVerdicts": "Alle Urteile",
   "allAuthors": "Alle Autoren",
   "allTheoryLinks": "Alle Theorie-Links",

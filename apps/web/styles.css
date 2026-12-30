@@ -151,6 +151,14 @@ body {
     letter-spacing: -0.015em;
   }
 
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   h1 {
     font-size: 2rem;
     font-weight: 700;
@@ -566,14 +574,6 @@ button, a {
   color: var(--dd-color-ink);
 }
 
-h1, h2, h3 {
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
 /* ── Modern CyberSelect (progressive enhancement with appearance: base-select) ── */
 .cyber-select-wrap {
   position: relative;
@@ -601,11 +601,18 @@ p {
 }
 
 .cyber-select:focus-visible {
-  outline: none;
+  outline: 2px solid var(--dd-color-focus);
+  outline-offset: 2px;
   border-color: var(--dd-color-focus);
   box-shadow:
     inset 0 1px 0 var(--dd-color-glass-line),
     0 0 0 3px color-mix(in srgb, var(--dd-color-focus) 24%, transparent);
+}
+
+@media (forced-colors: active) {
+  .cyber-select:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 .cyber-select[data-active='true'] {
@@ -634,6 +641,9 @@ p {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
     padding-inline-end: 0.75rem;
   }
 
@@ -750,6 +760,11 @@ p {
   .cyber-select::picker(select) {
     transform: none !important;
   }
+}
+
+.motion-reduce .cyber-select:open::picker-icon,
+.motion-reduce .cyber-select::picker(select) {
+  transform: none !important;
 }
 
 /* ── Decorative weave: drawn here, so it needs no image, request or license ── */

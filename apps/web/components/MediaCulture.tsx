@@ -476,7 +476,7 @@ const MediaAdvancedFilters: React.FC = () => {
                 icon={<ShieldCheck size={14} />}
                 active={verdictFilter !== 'ALL'}
                 value={verdictFilter}
-                aria-label={t('mediaPage.allVerdicts')}
+                aria-label={t('mediaPage.filterByVerdict')}
                 onChange={(e) => setVerdictFilter(e.target.value as NonNullable<MediaItem['factCheckVerdict']> | 'ALL')}
             >
                 <option value="ALL">{t('mediaPage.allVerdicts')}</option>
@@ -492,7 +492,7 @@ const MediaAdvancedFilters: React.FC = () => {
                 icon={<User size={14} />}
                 active={authorFilter !== 'ALL'}
                 value={authorFilter}
-                aria-label={t('mediaPage.allAuthors')}
+                aria-label={t('mediaPage.filterByAuthor')}
                 onChange={(e) => setAuthorFilter(e.target.value)}
             >
                 <option value="ALL">{t('mediaPage.allAuthors')}</option>
@@ -504,7 +504,7 @@ const MediaAdvancedFilters: React.FC = () => {
                 icon={<Link2 size={14} />}
                 active={theoryTagFilter !== 'ALL'}
                 value={theoryTagFilter}
-                aria-label={t('mediaPage.allTheoryLinks')}
+                aria-label={t('mediaPage.filterByTheoryLink')}
                 onChange={(e) => setTheoryTagFilter(e.target.value)}
             >
                 <option value="ALL">{t('mediaPage.allTheoryLinks')}</option>
@@ -545,7 +545,13 @@ const MediaHeader: React.FC = () => {
             icon={Clapperboard}
             actions={
                 <div className="flex items-center gap-3">
-                    <span className="hidden sm:inline-flex items-center rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 font-mono text-[11px] font-semibold tabular-nums text-slate-300">
+                    <span
+                        aria-hidden="true"
+                        className="hidden sm:inline-flex items-center rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 font-mono text-[11px] font-semibold tabular-nums text-slate-300"
+                    >
+                        {t('mediaPage.resultsCount', { shown: filteredMedia.length, total: totalCount })}
+                    </span>
+                    <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
                         {t('mediaPage.resultsCount', { shown: filteredMedia.length, total: totalCount })}
                     </span>
                     <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
@@ -553,19 +559,19 @@ const MediaHeader: React.FC = () => {
                             type="button"
                             onClick={() => setViewMode('GRID')}
                             aria-pressed={viewMode === 'GRID'}
-                            aria-label="Grid view"
+                            aria-label={t('mediaPage.gridView')}
                             className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors ${viewMode === 'GRID' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
                         >
-                            <LayoutGrid size={18} />
+                            <LayoutGrid size={18} aria-hidden="true" />
                         </button>
                         <button 
                             type="button"
                             onClick={() => setViewMode('ANALYTICS')}
                             aria-pressed={viewMode === 'ANALYTICS'}
-                            aria-label="Analytics view"
+                            aria-label={t('mediaPage.analyticsView')}
                             className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors ${viewMode === 'ANALYTICS' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
                         >
-                            <BarChart2 size={18} />
+                            <BarChart2 size={18} aria-hidden="true" />
                         </button>
                     </div>
                 </div>
@@ -586,9 +592,9 @@ const MediaHeader: React.FC = () => {
                             type="button"
                             onClick={() => setSearchTerm('')}
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg"
-                            aria-label="Clear search"
+                            aria-label={t('mediaPage.clearSearch')}
                         >
-                            <X size={16} />
+                            <X size={16} aria-hidden="true" />
                         </button>
                     )}
                 </div>

@@ -35,12 +35,29 @@ describe('CyberSelect modern dropdown system', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('provides progressive base-select picker styling with reduced-motion fallback in styles.css', () => {
+  it('provides progressive base-select picker styling with reduced-motion and high-contrast focus fallbacks in styles.css', () => {
     const css = readFileSync(resolve(__dirname, '../../styles.css'), 'utf8');
     expect(css).toContain('@supports (appearance: base-select)');
     expect(css).toContain('::picker(select)');
     expect(css).toContain('@starting-style');
     expect(css).toContain('transition-behavior: allow-discrete');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('.motion-reduce .cyber-select:open::picker-icon');
+    expect(css).toContain('.cyber-select:focus-visible {\n  outline: 2px solid var(--dd-color-focus);');
+  });
+
+  it('uses mobile-safe 16px base font size on standard form selects and associates cleanly with wrapping labels', () => {
+    render(
+      <label>
+        Price limit
+        <CyberSelect defaultValue="">
+          <option value="">Any</option>
+          <option value="0">Free only</option>
+        </CyberSelect>
+      </label>,
+    );
+
+    const select = screen.getByRole('combobox', { name: 'Price limit' });
+    expect(select).toHaveClass('text-base', 'md:text-sm');
   });
 });

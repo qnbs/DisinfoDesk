@@ -15,7 +15,7 @@ export interface CyberSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSe
 
 const SIZE_CLASSES: Readonly<Record<'sm' | 'md', string>> = {
   sm: 'py-2 text-xs font-mono tracking-wide',
-  md: 'py-2.5 text-sm',
+  md: 'py-2.5 text-base md:text-sm',
 };
 
 /**

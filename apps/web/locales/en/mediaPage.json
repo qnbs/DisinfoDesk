@@ -16,6 +16,12 @@
     "FICTION": "Fiction"
   },
   "resultsCount": "{{shown}} of {{total}} works",
+  "gridView": "Grid view",
+  "analyticsView": "Analytics view",
+  "clearSearch": "Clear search",
+  "filterByVerdict": "Filter by verdict",
+  "filterByAuthor": "Filter by author",
+  "filterByTheoryLink": "Filter by theory link",
   "allVerdicts": "All Verdicts",
   "allAuthors": "All Authors",
   "allTheoryLinks": "All Theory Links",

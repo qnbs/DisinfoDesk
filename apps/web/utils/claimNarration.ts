@@ -216,10 +216,12 @@ const STRINGS: Readonly<Record<Language, NarrationStrings>> = {
   },
 };
 
-/** Removes raw URLs and normalizes whitespace while keeping punctuation and negations intact. */
+/** Removes raw URLs and normalizes whitespace while keeping trailing prose punctuation and negations intact. */
 export function sanitizeForSpeech(text: string): string {
   return text
-    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/https?:\/\/[^\s)]+?(?=[.,;:!?)]*(?:\s|$))/gi, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+([.,;:!?)])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -431,6 +433,18 @@ function buildUnassessedEvidenceSections(
       targetId: 'curated-references',
       ctx,
     }),
+    groups.context.length > 0
+      ? {
+          id: `${theoryId}-context-sources`,
+          kind: 'sources',
+          label: ctx.strings.contextSourcesPrefix.replace(/:$/, ''),
+          spokenText: joinParts([
+            ctx.strings.contextSourcesPrefix,
+            ...groups.context.map((source) => describeSourceBrief(source, ctx)),
+          ]),
+          targetId: 'curated-references',
+        }
+      : null,
   ];
 
   return candidates.filter((section): section is NarrationSection => section !== null);

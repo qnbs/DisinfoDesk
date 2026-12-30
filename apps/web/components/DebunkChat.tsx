@@ -1,6 +1,6 @@
 
 import React, {
-  useState, useRef, useEffect, useCallback, createContext, useContext
+  useState, useRef, useEffect, useCallback, useMemo, createContext, useContext
 } from 'react';
 import { executionSignal, planForTask, requireProvider } from '../services/hybrid/executionAccess';
 import { claimAudioOwner, type AudioLease } from '../services/audioOwnership';
@@ -138,6 +138,20 @@ const closeAudio = (context: AudioContext | null): void => {
   if (context && context.state !== 'closed') void context.close().catch(() => undefined);
 };
 
+function useLiveAudioLease() {
+  const leaseRef = useRef<AudioLease | null>(null);
+  return useMemo(() => ({
+    claim: (onPreempt: () => void) => {
+      leaseRef.current = claimAudioOwner('debunk-live', onPreempt);
+    },
+    release: () => {
+      const current = leaseRef.current;
+      leaseRef.current = null;
+      current?.release();
+    },
+  }), []);
+}
+
 const useDebunkChatLogic = () => {
   const { language } = useLanguage();
   const { t } = useTranslation();
@@ -161,7 +175,7 @@ const useDebunkChatLogic = () => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const liveRequestRef = useRef<AbortController | null>(null);
-  const liveAudioLeaseRef = useRef<AudioLease | null>(null);
+  const liveLease = useLiveAudioLease();
   const inputContextRef = useRef<AudioContext | null>(null);
   const voiceAvailable = planForTask('liveAudioSession', aiConfigFromSettings(settings)).primary === 'provider';
   
@@ -171,6 +185,28 @@ const useDebunkChatLogic = () => {
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  const stopLiveSession = useCallback(() => {
+    const request = liveRequestRef.current;
+    liveRequestRef.current = null;
+    liveLease.release();
+    if (!request) return;
+    request.abort();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (processorRef.current) {
+      processorRef.current.onaudioprocess = null;
+      processorRef.current.disconnect();
+      processorRef.current = null;
+    }
+    [inputContextRef.current, audioContextRef.current].forEach(closeAudio);
+    inputContextRef.current = null;
+    audioContextRef.current = null;
+    nextStartTimeRef.current = 0;
+    setLiveStatus('IDLE');
+    setLiveState('IDLE');
+    setMode('TEXT');
+  }, [liveLease]);
+
   // Cleanup
   useEffect(() => {
     return () => {
@@ -179,7 +215,7 @@ const useDebunkChatLogic = () => {
       abortControllerRef.current = null;
       dispatch(cancelStreamingReply(t('chat.stoppedNote')));
     };
-  }, [dispatch, activeContextId, t]);
+  }, [dispatch, activeContextId, t, stopLiveSession]);
 
   useScrollToEnd(chatContainerRef, [messages, loading, keyNotice]);
 
@@ -265,9 +301,7 @@ const useDebunkChatLogic = () => {
           return;
       }
       liveRequestRef.current = request;
-      liveAudioLeaseRef.current = claimAudioOwner('debunk-live', () => {
-        if (liveRequestRef.current === request) stopLiveSession();
-      });
+      liveLease.claim(() => { if (liveRequestRef.current === request) stopLiveSession(); });
       signal.addEventListener('abort', stopLiveSession, { once: true });
       setMode('LIVE');
       setLiveStatus('CONNECTING');
@@ -296,30 +330,6 @@ const useDebunkChatLogic = () => {
           showToast(namedProviderError((e as Error).message, language) ?? t('chat.liveFailed'), 'error');
       }
   };
-
-  function stopLiveSession() {
-      const request = liveRequestRef.current;
-      liveRequestRef.current = null;
-      const lease = liveAudioLeaseRef.current;
-      liveAudioLeaseRef.current = null;
-      lease?.release();
-      if (!request) return;
-      request.abort();
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-      if (processorRef.current) {
-          processorRef.current.onaudioprocess = null;
-          processorRef.current.disconnect();
-          processorRef.current = null;
-      }
-      [inputContextRef.current, audioContextRef.current].forEach(closeAudio);
-      inputContextRef.current = null;
-      audioContextRef.current = null;
-      nextStartTimeRef.current = 0;
-      setLiveStatus('IDLE');
-      setLiveState('IDLE');
-      setMode('TEXT');
-  }
 
   // --- TEXT MODE LOGIC ---
 

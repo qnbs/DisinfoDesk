@@ -224,7 +224,7 @@
   "narration": {
     "eyebrow": "Lokales Vorlesen",
     "title": "Behauptung und Beleglage vorlesen",
-    "subtitle": "Liest zugeschriebene Behauptungen, Einordnung, Gegenbelege und offene Fragen abschnittsweise über die lokale Sprachausgabe vor — ohne Mikrofon und ohne externen Versand.",
+    "subtitle": "Liest zugeschriebene Behauptungen, Einordnung, Gegenbelege und offene Fragen abschnittsweise über die Browser-Sprachausgabe vor (im Modus „Nur lokal“ nur lokale Stimmen; sonst können Browser-Sprachdienste Text verarbeiten) — ohne Mikrofon und ohne KI-Sitzung.",
     "start": "Vorlesen",
     "pause": "Pause",
     "resume": "Fortsetzen",
@@ -239,7 +239,7 @@
     "voiceLocalTag": "lokal",
     "voiceRemoteTag": "Browser-Dienst",
     "sectionProgress": "Abschnitt {{current}} von {{total}}: {{label}}",
-    "readySummary": "{{count}} beschriftete Abschnitte bereit — kein externer Versand.",
+    "readySummary": "{{count}} beschriftete Abschnitte bereit — ohne Mikrofon und ohne KI-Anbieter.",
     "localityLocal": "Lokale Systemstimme",
     "localityRemote": "Browser-/System-Sprachdienst",
     "localityUnknown": "System-Standardstimme (Herkunft nicht gemeldet)",

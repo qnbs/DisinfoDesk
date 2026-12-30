@@ -17,6 +17,7 @@ import {
   matchesLanguageVoice,
   waitForVoices,
   type NarrationController,
+  type NarrationReason,
   type NarrationSnapshot,
   type SpeechSynthesisAdapter,
   type SpeechVoiceInfo,
@@ -36,28 +37,35 @@ export interface NarrationBarProps {
   readonly speechAdapter?: SpeechSynthesisAdapter;
 }
 
-function jumpToEvidenceElement(targetId: string): void {
+const LOCALITY_LABEL_KEYS: Readonly<Partial<Record<VoiceLocality, string>>> = {
+  local: 'detail.narration.localityLocal',
+  remote: 'detail.narration.localityRemote',
+  unknown: 'detail.narration.localityUnknown',
+};
+
+const STATUS_MESSAGE_KEYS: Readonly<Partial<Record<NarrationReason, string>>> = {
+  unsupported_browser: 'detail.narration.statusUnsupported',
+  no_local_voice: 'detail.narration.statusNoLocalVoice',
+  no_matching_voice: 'detail.narration.statusNoMatchingVoice',
+  speech_error: 'detail.narration.statusError',
+  preempted: 'detail.narration.statusPreempted',
+};
+
+function prefersReducedMotion(settingValue: boolean): boolean {
+  if (settingValue) return true;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function jumpToEvidenceElement(targetId: string, reducedMotion: boolean): void {
   if (typeof document === 'undefined') return;
   const target = document.getElementById(targetId);
   if (!target) return;
-  target.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-  if (typeof target.focus === 'function') target.focus({ preventScroll: true });
-}
-
-function localityLabelKey(locality: VoiceLocality): string | null {
-  if (locality === 'local') return 'detail.narration.localityLocal';
-  if (locality === 'remote') return 'detail.narration.localityRemote';
-  if (locality === 'unknown') return 'detail.narration.localityUnknown';
-  return null;
-}
-
-function statusMessageKey(snapshot: NarrationSnapshot): string | null {
-  if (snapshot.reason === 'unsupported_browser') return 'detail.narration.statusUnsupported';
-  if (snapshot.reason === 'no_local_voice') return 'detail.narration.statusNoLocalVoice';
-  if (snapshot.reason === 'no_matching_voice') return 'detail.narration.statusNoMatchingVoice';
-  if (snapshot.reason === 'speech_error') return 'detail.narration.statusError';
-  if (snapshot.reason === 'preempted') return 'detail.narration.statusPreempted';
-  return null;
+  target.scrollIntoView?.({
+    behavior: prefersReducedMotion(reducedMotion) ? 'auto' : 'smooth',
+    block: 'center',
+  });
+  target.focus?.({ preventScroll: true });
 }
 
 function useAvailableVoices(
@@ -83,7 +91,7 @@ function useAvailableVoices(
   }, [adapter]);
 
   return useMemo(() => {
-    const matching = voices.filter((voice) => matchesLanguageVoice(voice.lang, language));
+    const matching = voices.filter((voice) => matchesLanguageVoice(voice, language));
     return strictLocalOnly ? matching.filter((voice) => voice.localService === true) : matching;
   }, [language, strictLocalOnly, voices]);
 }
@@ -93,7 +101,7 @@ function formatBannerHeadline(
   sectionCount: number,
   t: ReturnType<typeof useTranslation>['t'],
 ): string {
-  const reasonKey = statusMessageKey(snapshot);
+  const reasonKey = STATUS_MESSAGE_KEYS[snapshot.reason];
   if (reasonKey) return t(reasonKey);
   if (!snapshot.activeSection) {
     return t('detail.narration.readySummary', { count: sectionCount });
@@ -110,7 +118,7 @@ function formatLocalityLine(
   snapshot: NarrationSnapshot,
   t: ReturnType<typeof useTranslation>['t'],
 ): string | null {
-  const localityKey = localityLabelKey(snapshot.voiceLocality);
+  const localityKey = LOCALITY_LABEL_KEYS[snapshot.voiceLocality];
   if (!localityKey) return null;
   const label = t(localityKey);
   return snapshot.voice ? `${label} · ${snapshot.voice.name}` : label;
@@ -138,6 +146,83 @@ const NarrationStatusBanner: React.FC<{
   );
 };
 
+interface ActiveTransportProps {
+  readonly snapshot: NarrationSnapshot;
+  readonly controller: NarrationController;
+  readonly onJump: () => void;
+}
+
+const ActiveTransportButtons: React.FC<ActiveTransportProps> = ({ snapshot, controller, onJump }) => {
+  const { t } = useTranslation();
+  const isPlaying = snapshot.status === 'playing';
+  const atStart = snapshot.currentIndex <= 0;
+  const atEnd = snapshot.currentIndex >= snapshot.totalSections - 1;
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant={isPlaying ? 'secondary' : 'primary'}
+        size="sm"
+        onClick={isPlaying ? controller.pause : controller.resume}
+        icon={isPlaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+      >
+        {t(isPlaying ? 'detail.narration.pause' : 'detail.narration.resume')}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => controller.stop()}
+        icon={<Square size={14} aria-hidden="true" />}
+      >
+        {t('detail.narration.stop')}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={atStart}
+        onClick={controller.previous}
+        aria-label={t('detail.narration.previous')}
+        icon={<SkipBack size={15} aria-hidden="true" />}
+      >
+        <span className="hidden sm:inline">{t('detail.narration.previous')}</span>
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={controller.repeatSection}
+        aria-label={t('detail.narration.repeat')}
+        icon={<RotateCcw size={15} aria-hidden="true" />}
+      >
+        <span className="hidden sm:inline">{t('detail.narration.repeat')}</span>
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={atEnd}
+        onClick={controller.next}
+        aria-label={t('detail.narration.next')}
+        icon={<SkipForward size={15} aria-hidden="true" />}
+      >
+        <span className="hidden sm:inline">{t('detail.narration.next')}</span>
+      </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        onClick={onJump}
+        icon={<Crosshair size={14} aria-hidden="true" />}
+      >
+        {t('detail.narration.jumpToEvidence')}
+      </Button>
+    </>
+  );
+};
+
 interface NarrationControlsProps {
   readonly snapshot: NarrationSnapshot;
   readonly controller: NarrationController;
@@ -154,15 +239,13 @@ const NarrationControls: React.FC<NarrationControlsProps> = ({
   onJump,
 }) => {
   const { t } = useTranslation();
-  const isPlaying = snapshot.status === 'playing';
-  const isPaused = snapshot.status === 'paused';
-  const isActive = isPlaying || isPaused;
-  const atStart = snapshot.currentIndex <= 0;
-  const atEnd = snapshot.currentIndex >= snapshot.totalSections - 1;
+  const isActive = snapshot.status === 'playing' || snapshot.status === 'paused';
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {!isActive && (
+      {isActive ? (
+        <ActiveTransportButtons snapshot={snapshot} controller={controller} onJump={onJump} />
+      ) : (
         <Button
           type="button"
           variant="primary"
@@ -173,82 +256,6 @@ const NarrationControls: React.FC<NarrationControlsProps> = ({
         >
           {t('detail.narration.start')}
         </Button>
-      )}
-      {isPlaying && (
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={controller.pause}
-          icon={<Pause size={15} aria-hidden="true" />}
-        >
-          {t('detail.narration.pause')}
-        </Button>
-      )}
-      {isPaused && (
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          onClick={controller.resume}
-          icon={<Play size={15} aria-hidden="true" />}
-        >
-          {t('detail.narration.resume')}
-        </Button>
-      )}
-      {isActive && (
-        <>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => controller.stop()}
-            icon={<Square size={14} aria-hidden="true" />}
-          >
-            {t('detail.narration.stop')}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={atStart}
-            onClick={controller.previous}
-            aria-label={t('detail.narration.previous')}
-            icon={<SkipBack size={15} aria-hidden="true" />}
-          >
-            <span className="hidden sm:inline">{t('detail.narration.previous')}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={controller.repeatSection}
-            aria-label={t('detail.narration.repeat')}
-            icon={<RotateCcw size={15} aria-hidden="true" />}
-          >
-            <span className="hidden sm:inline">{t('detail.narration.repeat')}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={atEnd}
-            onClick={controller.next}
-            aria-label={t('detail.narration.next')}
-            icon={<SkipForward size={15} aria-hidden="true" />}
-          >
-            <span className="hidden sm:inline">{t('detail.narration.next')}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={onJump}
-            icon={<Crosshair size={14} aria-hidden="true" />}
-          >
-            {t('detail.narration.jumpToEvidence')}
-          </Button>
-        </>
       )}
     </div>
   );
@@ -331,7 +338,6 @@ export const NarrationBar: React.FC<NarrationBarProps> = ({
 
   const adapter = useMemo(() => speechAdapter ?? createBrowserSpeechAdapter(), [speechAdapter]);
   const controller = useMemo<NarrationController>(() => createNarrationController(adapter), [adapter]);
-
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const voices = useAvailableVoices(adapter, language, strictLocalOnly);
 
@@ -364,7 +370,7 @@ export const NarrationBar: React.FC<NarrationBarProps> = ({
 
   const handleJump = () => {
     const targetId = snapshot.activeSection?.targetId;
-    if (targetId) jumpToEvidenceElement(targetId);
+    if (targetId) jumpToEvidenceElement(targetId, settings.reducedMotion);
   };
 
   return (

@@ -71,6 +71,30 @@ export interface VoiceResolution {
   readonly reason: NarrationReason;
 }
 
+export interface VoiceResolutionParams {
+  readonly voices: readonly SpeechVoiceInfo[];
+  readonly language: Language;
+  readonly strictLocalOnly: boolean;
+  readonly preferredVoiceUri?: string;
+}
+
+interface UtteranceBinding {
+  readonly utterance: UtteranceHandle;
+  readonly job: number;
+  readonly token: number;
+  readonly index: number;
+}
+
+interface SpeakStep {
+  readonly job: number;
+  readonly index: number;
+}
+
+interface VoiceWaitRequest {
+  readonly adapter: SpeechSynthesisAdapter;
+  readonly timeoutMs?: number;
+}
+
 const PREFERRED_LOCALES: Readonly<Record<Language, readonly string[]>> = {
   en: ['en-us', 'en-gb'],
   de: ['de-de', 'de-at', 'de-ch'],
@@ -91,8 +115,8 @@ function normalizeLang(lang: string): string {
   return lang.trim().replace(/_/g, '-').toLowerCase();
 }
 
-export function matchesLanguageVoice(voiceLang: string, language: Language): boolean {
-  const norm = normalizeLang(voiceLang);
+export function matchesLanguageVoice(voice: Pick<SpeechVoiceInfo, 'lang'>, language: Language): boolean {
+  const norm = normalizeLang(voice.lang);
   return norm === language || norm.startsWith(`${language}-`);
 }
 
@@ -110,11 +134,11 @@ function localityOf(voice: SpeechVoiceInfo | null): VoiceLocality {
   return voice.localService ? 'local' : 'remote';
 }
 
-function missingVoiceResolution(strictLocalOnly: boolean, totalVoices: number): VoiceResolution {
-  if (strictLocalOnly) {
+function missingVoiceResolution(params: Pick<VoiceResolutionParams, 'strictLocalOnly' | 'voices'>): VoiceResolution {
+  if (params.strictLocalOnly) {
     return { voice: null, voiceLocality: 'none', reason: 'no_local_voice' };
   }
-  const hasAnyVoices = totalVoices > 0;
+  const hasAnyVoices = params.voices.length > 0;
   return {
     voice: null,
     voiceLocality: hasAnyVoices ? 'none' : 'unknown',
@@ -127,18 +151,13 @@ function missingVoiceResolution(strictLocalOnly: boolean, totalVoices: number): 
  * manual choice -> exact language region -> compatible base language.
  * In strict local-only mode, only explicitly local voices (`localService === true`) are allowed (#619).
  */
-export function resolveNarrationVoice(params: {
-  readonly voices: readonly SpeechVoiceInfo[];
-  readonly language: Language;
-  readonly strictLocalOnly: boolean;
-  readonly preferredVoiceUri?: string;
-}): VoiceResolution {
+export function resolveNarrationVoice(params: VoiceResolutionParams): VoiceResolution {
   const { voices, language, strictLocalOnly, preferredVoiceUri } = params;
-  const compatible = voices.filter((voice) => matchesLanguageVoice(voice.lang, language));
+  const compatible = voices.filter((voice) => matchesLanguageVoice(voice, language));
   const eligible = strictLocalOnly ? compatible.filter((voice) => voice.localService === true) : compatible;
 
   if (eligible.length === 0) {
-    return missingVoiceResolution(strictLocalOnly, voices.length);
+    return missingVoiceResolution(params);
   }
 
   const manual = preferredVoiceUri ? eligible.find((voice) => voice.voiceURI === preferredVoiceUri) : undefined;
@@ -151,6 +170,10 @@ export function waitForVoices(
   adapter: SpeechSynthesisAdapter,
   timeoutMs = 600,
 ): Promise<readonly SpeechVoiceInfo[]> {
+  return waitForVoicesWithRequest({ adapter, timeoutMs });
+}
+
+function waitForVoicesWithRequest({ adapter, timeoutMs = 600 }: VoiceWaitRequest): Promise<readonly SpeechVoiceInfo[]> {
   const existing = adapter.getVoices();
   const shouldWait = existing.length === 0 && adapter.isSupported && timeoutMs > 0;
   if (!shouldWait) return Promise.resolve(existing);
@@ -172,28 +195,14 @@ export function waitForVoices(
 }
 
 function readNativeVoices(synth?: SpeechSynthesis): readonly SpeechVoiceInfo[] {
-  if (!synth) return [];
-  return synth.getVoices().map((voice) => ({
-    voiceURI: voice.voiceURI,
-    name: voice.name,
-    lang: voice.lang,
-    localService: voice.localService,
-    default: voice.default,
-  }));
+  // Preserve native SpeechSynthesisVoice instances so assigning `utterance.voice` never throws TypeError.
+  return synth ? synth.getVoices() : [];
 }
 
 function subscribeVoicesChanged(synth: SpeechSynthesis | undefined, listener: () => void): () => void {
   if (!synth || typeof synth.addEventListener !== 'function') return () => undefined;
   synth.addEventListener('voiceschanged', listener);
   return () => synth.removeEventListener('voiceschanged', listener);
-}
-
-function buildNativeUtterance(
-  UtteranceCtor: typeof SpeechSynthesisUtterance | undefined,
-  text: string,
-): UtteranceHandle {
-  if (!UtteranceCtor) throw new Error('SPEECH_SYNTHESIS_UNAVAILABLE');
-  return new UtteranceCtor(text) as unknown as UtteranceHandle;
 }
 
 function speakNativeUtterance(synth: SpeechSynthesis | undefined, utterance: UtteranceHandle): void {
@@ -209,21 +218,39 @@ function readMonotonicNow(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
+function createNativeUtterance(
+  UtteranceCtor: typeof SpeechSynthesisUtterance | undefined,
+  text: string,
+): UtteranceHandle {
+  if (!UtteranceCtor) throw new Error('SPEECH_SYNTHESIS_UNAVAILABLE');
+  return new UtteranceCtor(text) as unknown as UtteranceHandle;
+}
+
+function invokeSynthAction(synth: SpeechSynthesis | undefined, action: 'pause' | 'resume' | 'cancel'): void {
+  synth?.[action]();
+}
+
+function readBrowserSpeechGlobals(): {
+  synth: SpeechSynthesis | undefined;
+  UtteranceCtor: typeof SpeechSynthesisUtterance | undefined;
+} {
+  if (typeof window === 'undefined') return { synth: undefined, UtteranceCtor: undefined };
+  return { synth: window.speechSynthesis, UtteranceCtor: window.SpeechSynthesisUtterance };
+}
+
 /** Builds the default Web Speech API adapter without requesting any microphone or network access. */
 export function createBrowserSpeechAdapter(): SpeechSynthesisAdapter {
-  const hasWindow = typeof window !== 'undefined';
-  const synth = hasWindow ? window.speechSynthesis : undefined;
-  const UtteranceCtor = hasWindow ? window.SpeechSynthesisUtterance : undefined;
+  const { synth, UtteranceCtor } = readBrowserSpeechGlobals();
 
   return {
     isSupported: Boolean(synth && UtteranceCtor),
     getVoices: () => readNativeVoices(synth),
     onVoicesChanged: (listener) => subscribeVoicesChanged(synth, listener),
-    createUtterance: (text) => buildNativeUtterance(UtteranceCtor, text),
+    createUtterance: (text) => createNativeUtterance(UtteranceCtor, text),
     speak: (utterance) => speakNativeUtterance(synth, utterance),
-    pause: () => synth?.pause(),
-    resume: () => synth?.resume(),
-    cancel: () => synth?.cancel(),
+    pause: () => invokeSynthAction(synth, 'pause'),
+    resume: () => invokeSynthAction(synth, 'resume'),
+    cancel: () => invokeSynthAction(synth, 'cancel'),
     now: readMonotonicNow,
   };
 }
@@ -276,8 +303,8 @@ class NarrationSession implements NarrationController {
     current?.release();
   }
 
-  private isCurrent(job: number, token: number): boolean {
-    return job === this.activeJob && token === this.activeUtterance;
+  private isCurrent(binding: Pick<UtteranceBinding, 'job' | 'token'>): boolean {
+    return binding.job === this.activeJob && binding.token === this.activeUtterance;
   }
 
   private isActivePlayback(): boolean {
@@ -312,7 +339,7 @@ class NarrationSession implements NarrationController {
   readonly jumpToSection = (index: number): void => {
     if (this.sections.length === 0 || !this.isActivePlayback()) return;
     const bounded = Math.min(Math.max(index, 0), this.sections.length - 1);
-    this.speakIndex(this.activeJob, bounded);
+    this.speakStep({ job: this.activeJob, index: bounded });
   };
 
   readonly next = (): void => this.jumpToSection(this.snapshot.currentIndex + 1);
@@ -321,27 +348,27 @@ class NarrationSession implements NarrationController {
 
   readonly repeatSection = (): void => this.jumpToSection(this.snapshot.currentIndex);
 
-  private bindUtterance(utterance: UtteranceHandle, job: number, token: number, index: number): void {
+  private bindUtterance(binding: UtteranceBinding): void {
     let settled = false;
-    utterance.onstart = () => {
-      if (!this.isCurrent(job, token) || this.snapshot.firstAudioLatencyMs !== null) return;
+    binding.utterance.onstart = () => {
+      if (!this.isCurrent(binding) || this.snapshot.firstAudioLatencyMs !== null) return;
       const elapsed = Math.max(0, Math.round(this.adapter.now() - this.startedAt));
       this.emit({ ...this.snapshot, firstAudioLatencyMs: elapsed });
     };
-    utterance.onend = () => {
-      if (settled || !this.isCurrent(job, token)) return;
+    binding.utterance.onend = () => {
+      if (settled || !this.isCurrent(binding)) return;
       settled = true;
-      this.speakIndex(job, index + 1);
+      this.speakStep({ job: binding.job, index: binding.index + 1 });
     };
-    utterance.onerror = () => {
-      if (settled || !this.isCurrent(job, token)) return;
+    binding.utterance.onerror = () => {
+      if (settled || !this.isCurrent(binding)) return;
       settled = true;
       this.releaseLease();
       this.emit({ ...this.snapshot, status: 'error', reason: 'speech_error' });
     };
   }
 
-  private speakIndex(job: number, index: number): void {
+  private speakStep({ job, index }: SpeakStep): void {
     if (job !== this.activeJob) return;
     if (index < 0 || index >= this.sections.length) {
       this.releaseLease();
@@ -367,8 +394,10 @@ class NarrationSession implements NarrationController {
     utterance.lang = this.voice?.lang ?? (this.options?.language === 'de' ? 'de-DE' : 'en-US');
     utterance.rate = this.options?.rate ?? 1;
     utterance.voice = this.voice;
-    this.bindUtterance(utterance, job, token, index);
+    this.bindUtterance({ utterance, job, token, index });
     this.adapter.speak(utterance);
+    // Explicitly resume because some browsers keep synthesis paused after cancel() + speak().
+    this.adapter.resume();
   }
 
   readonly start = async (
@@ -389,8 +418,14 @@ class NarrationSession implements NarrationController {
       return this.snapshot;
     }
 
+    // Claim ownership BEFORE awaiting voices so a newer audio action (e.g. DebunkChat live)
+    // immediately preempts this pending start instead of being overwritten when voices resolve.
+    this.lease = claimAudioOwner('claim-narration', () => {
+      if (job === this.activeJob) this.stop('preempted');
+    });
+
     this.startedAt = this.adapter.now();
-    const voices = await waitForVoices(this.adapter, options.voiceWaitTimeoutMs ?? 600);
+    const voices = await waitForVoicesWithRequest({ adapter: this.adapter, timeoutMs: options.voiceWaitTimeoutMs ?? 600 });
     if (job !== this.activeJob) return this.snapshot;
 
     const resolution = resolveNarrationVoice({
@@ -403,6 +438,7 @@ class NarrationSession implements NarrationController {
     this.locality = resolution.voiceLocality;
 
     if (resolution.reason !== 'ok') {
+      this.releaseLease();
       this.emit({
         ...IDLE_SNAPSHOT,
         status: 'unavailable',
@@ -415,13 +451,9 @@ class NarrationSession implements NarrationController {
 
     this.sections = nextSections;
     this.options = options;
-    this.lease = claimAudioOwner('claim-narration', () => {
-      if (job === this.activeJob) this.stop('preempted');
-    });
-
     const initialIndex = Math.min(Math.max(options.startIndex ?? 0, 0), this.sections.length - 1);
     this.snapshot = { ...IDLE_SNAPSHOT, firstAudioLatencyMs: null };
-    this.speakIndex(job, initialIndex);
+    this.speakStep({ job, index: initialIndex });
     return this.snapshot;
   };
 }

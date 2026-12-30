@@ -126,7 +126,8 @@ export const EvidenceRubricPanel: React.FC<EvidenceRubricPanelProps> = ({ refere
   const PostureIcon = meta.icon;
 
   return (
-    <SectionPanel
+    <div id="evidence-rubric" tabIndex={-1} className="scroll-mt-6 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-cyan">
+      <SectionPanel
       eyebrow={t('detail.rubric.eyebrow')}
       title={t('detail.rubric.title')}
       subtitle={t(`detail.rubric.posture.${profile.posture}.description`)}
@@ -176,5 +177,6 @@ export const EvidenceRubricPanel: React.FC<EvidenceRubricPanelProps> = ({ refere
         </div>
       </div>
     </SectionPanel>
+    </div>
   );
 };

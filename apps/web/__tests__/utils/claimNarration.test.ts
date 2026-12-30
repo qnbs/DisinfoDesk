@@ -156,7 +156,41 @@ describe('buildClaimNarrationSections (#619)', () => {
     expect(disputedAssessment.spokenText).toContain('Disputed.');
   });
 
+  it('includes contextual and narrative-documenting references on unassessed entries without requiring full references', () => {
+    const unassessed: Theory = {
+      id: 'fixture-context',
+      title: 'Contextual Topic',
+      shortDescription: 'Historical legend with contextual sources only.',
+      category: 'Test',
+      tags: [],
+    };
+    const contextSource: TheorySource = {
+      url: 'https://example.org/history-overview',
+      titleDe: 'Historischer Überblick',
+      titleEn: 'Historical Overview',
+      publisher: 'Archive Press',
+      publishedYear: 2024,
+      kind: 'reference',
+      claimRelation: 'documents_narrative',
+      verificationStatus: 'VERIFIED',
+      checkedOn: '2026-12-30',
+    };
+
+    const sections = buildClaimNarrationSections({
+      theory: unassessed,
+      language: 'en',
+      references: [contextSource],
+    });
+    const contextSection = sections.find((s) => s.id === 'fixture-context-context-sources');
+    expect(contextSection).toBeDefined();
+    expect(contextSection?.spokenText).toContain('Historical Overview');
+    expect(contextSection?.targetId).toBe('curated-references');
+  });
+
   it('strips raw URLs while preserving surrounding punctuation', () => {
     expect(sanitizeForSpeech('See https://example.com/a?x=1 for details.')).toBe('See for details.');
+    expect(sanitizeForSpeech('See https://example.org. It is not proven.')).toBe('See. It is not proven.');
+    expect(sanitizeForSpeech('Details (https://example.org/doc) stay clear.')).toBe('Details stay clear.');
+    expect(sanitizeForSpeech('Archive (see https://example.org/doc) stays clear.')).toBe('Archive (see) stays clear.');
   });
 });

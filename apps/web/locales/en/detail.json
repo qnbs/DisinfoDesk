@@ -224,7 +224,7 @@
   "narration": {
     "eyebrow": "Local Audio Reading",
     "title": "Read claim and evidence aloud",
-    "subtitle": "Reads attributed claims, assessment, contradicting sources, and unknowns in labeled sections using local browser speech — never sends text externally or opens a microphone.",
+    "subtitle": "Reads attributed claims, assessment, contradicting sources, and unknowns in labeled sections via browser speech (local voices only in Local-Only mode; browser voice services may process text otherwise) — never opens a microphone or AI session.",
     "start": "Read aloud",
     "pause": "Pause",
     "resume": "Resume",
@@ -239,7 +239,7 @@
     "voiceLocalTag": "local",
     "voiceRemoteTag": "browser service",
     "sectionProgress": "Section {{current}} of {{total}}: {{label}}",
-    "readySummary": "{{count}} labeled sections ready — no audio sent externally.",
+    "readySummary": "{{count}} labeled sections ready — no microphone or AI provider session.",
     "localityLocal": "Local system voice",
     "localityRemote": "Browser/OS voice service",
     "localityUnknown": "System default voice (origin unspecified)",

@@ -17,7 +17,7 @@ packages were checked. Entries describe what a change does for users; purely int
   labeled sections (overview, documented harm, attributed claims, assessment, supporting/contradicting sources, unknowns,
   and optional full source notes without raw URLs) in English and German using local browser speech synthesis, with
   Start, Pause, Resume, Stop, Previous, Repeat, Next, Jump-to-evidence, strict local-only voice checks, and single-owner
-  audio coordination with DebunkChat Live Audio ([#619]).
+  audio coordination with DebunkChat Live Audio ([#619], [#622]).
 - **Four complete worked examples for "Documented or invented?" (Step 6.4):** added Project MKUltra (`t79`, documented
   case with documented harm and no threat level) alongside full single-claim assessments for Remote Viewing (`t15`, true
   core), JFK Assassination (`t16`, open question), and Chemtrails (`t2`, without evidence), backed by directly verified
@@ -843,3 +843,4 @@ commits is open ([#293]).
 [#569]: https://github.com/qnbs/DisinfoDesk/issues/569
 [#621]: https://github.com/qnbs/DisinfoDesk/pull/621
 [#619]: https://github.com/qnbs/DisinfoDesk/issues/619
+[#622]: https://github.com/qnbs/DisinfoDesk/pull/622

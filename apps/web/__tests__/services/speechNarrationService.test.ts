@@ -46,7 +46,6 @@ function createFakeAdapter(initialVoices: readonly SpeechVoiceInfo[] = VOICES) {
       onerror: null,
     }),
     speak: (utterance) => {
-      paused = false;
       spoken.push(utterance);
     },
     pause: () => {
@@ -136,8 +135,12 @@ describe('createNarrationController & audioOwnership (#619)', () => {
     fake.spoken[0].onerror?.({ error: 'canceled' });
     expect(controller.getSnapshot().status).toBe('playing');
 
-    // Repeat section 2 only
+    // Pause and navigate (repeat/next) must resume the synthesizer so playback does not stay silent
+    controller.pause();
+    expect(fake.paused).toBe(true);
     controller.repeatSection();
+    expect(fake.paused).toBe(false);
+    expect(controller.getSnapshot().status).toBe('playing');
     expect(controller.getSnapshot().activeSection?.id).toBe('s2');
     expect(fake.spoken).toHaveLength(3);
     expect(fake.spoken[2].text).toBe('Quelle zwei widerspricht ihr.');
@@ -184,5 +187,29 @@ describe('createNarrationController & audioOwnership (#619)', () => {
     expect(getActiveAudioOwner()).toBe('debunk-live');
     liveLease.release();
     expect(getActiveAudioOwner()).toBeNull();
+  });
+
+  it('does not preempt a newer live audio session when narration was still awaiting voices', async () => {
+    const fake = createFakeAdapter([]);
+    const controller = createNarrationController(fake.adapter);
+
+    const pendingStart = controller.start(SECTIONS, {
+      language: 'de',
+      strictLocalOnly: true,
+      voiceWaitTimeoutMs: 200,
+    });
+    // Newer user action claims audio ownership while narration is waiting for voiceschanged
+    const liveRelease = vi.fn();
+    const liveLease = claimAudioOwner('debunk-live', liveRelease);
+
+    fake.emitVoices([VOICES[2]]);
+    await pendingStart;
+
+    expect(liveRelease).not.toHaveBeenCalled();
+    expect(liveLease.isActive()).toBe(true);
+    expect(getActiveAudioOwner()).toBe('debunk-live');
+    expect(controller.getSnapshot().status).toBe('idle');
+    expect(controller.getSnapshot().reason).toBe('preempted');
+    liveLease.release();
   });
 });

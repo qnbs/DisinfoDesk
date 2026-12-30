@@ -3,6 +3,7 @@ import React, {
   useState, useRef, useEffect, useCallback, createContext, useContext
 } from 'react';
 import { executionSignal, planForTask, requireProvider } from '../services/hybrid/executionAccess';
+import { claimAudioOwner, type AudioLease } from '../services/audioOwnership';
 import { aiConfigFromSettings } from '../services/aiOrchestrationService';
 import { connectLiveSession, base64ToUint8Array, blobToB64 } from '../services/geminiService';
 import { namedProviderError } from '../utils/providerErrors';
@@ -160,6 +161,7 @@ const useDebunkChatLogic = () => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const liveRequestRef = useRef<AbortController | null>(null);
+  const liveAudioLeaseRef = useRef<AudioLease | null>(null);
   const inputContextRef = useRef<AudioContext | null>(null);
   const voiceAvailable = planForTask('liveAudioSession', aiConfigFromSettings(settings)).primary === 'provider';
   
@@ -263,6 +265,9 @@ const useDebunkChatLogic = () => {
           return;
       }
       liveRequestRef.current = request;
+      liveAudioLeaseRef.current = claimAudioOwner('debunk-live', () => {
+        if (liveRequestRef.current === request) stopLiveSession();
+      });
       signal.addEventListener('abort', stopLiveSession, { once: true });
       setMode('LIVE');
       setLiveStatus('CONNECTING');
@@ -295,6 +300,9 @@ const useDebunkChatLogic = () => {
   function stopLiveSession() {
       const request = liveRequestRef.current;
       liveRequestRef.current = null;
+      const lease = liveAudioLeaseRef.current;
+      liveAudioLeaseRef.current = null;
+      lease?.release();
       if (!request) return;
       request.abort();
       streamRef.current?.getTracks().forEach((track) => track.stop());

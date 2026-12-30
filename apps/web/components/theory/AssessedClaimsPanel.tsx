@@ -210,7 +210,11 @@ const ClaimCard: React.FC<{ claim: TheoryClaim; language: Language }> = ({ claim
   const searchNote = pickText(language, claim.searchNoteDe, claim.searchNoteEn);
 
   return (
-    <li className="rounded-xl border border-slate-800/90 bg-slate-900/55 p-4 space-y-3">
+    <li
+      id={`claim-${claim.id}`}
+      tabIndex={-1}
+      className="scroll-mt-6 rounded-xl border border-slate-800/90 bg-slate-900/55 p-4 space-y-3 focus:outline-none focus:ring-2 focus:ring-accent-cyan"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span

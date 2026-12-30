@@ -20,6 +20,7 @@ import { RelatedMedia } from './media/MediaContext';
 import { AssessedClaimsPanel } from './theory/AssessedClaimsPanel';
 import { DocumentedHarmPanel } from './theory/DocumentedHarmPanel';
 import { EvidenceRubricPanel } from './theory/EvidenceRubricPanel';
+import { NarrationBar } from './theory/NarrationBar';
 import { RetiredEntry } from './theory/RetiredEntry';
 import { ResearchLandscapePanel } from './theory/ResearchLandscapePanel';
 import { TheoryReferences } from './theory/TheoryReferences';
@@ -60,7 +61,7 @@ const Summary: React.FC<{ theory: Theory }> = ({ theory }) => {
   const { t } = useTranslation();
   const { shortDescription, tags, isUserCreated } = theory;
   return (
-    <section className="space-y-4">
+    <section id="entry-summary" tabIndex={-1} className="scroll-mt-6 space-y-4 focus:outline-none focus:ring-2 focus:ring-accent-cyan">
       <p className="max-w-prose text-lg leading-relaxed text-slate-100">{shortDescription}</p>
       {tags.length > 0 && <p className="text-sm text-slate-400">{tags.join(' · ')}</p>}
       <p role="note" className="max-w-prose border-l-2 border-slate-600 pl-3 text-sm leading-relaxed text-slate-400">
@@ -144,6 +145,13 @@ const TheoryPage: React.FC<{ theory: Theory }> = ({ theory }) => {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
           <Summary theory={theory} />
+          <NarrationBar
+            theory={theory}
+            language={language}
+            references={references}
+            assessedClaims={assessedClaims}
+            documentedHarm={documentedHarm}
+          />
           <DocumentedHarmPanel harm={documentedHarm} language={language} />
           <AssessedClaimsPanel
             entryType={theory.entryType}

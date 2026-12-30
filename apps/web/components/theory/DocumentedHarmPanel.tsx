@@ -38,8 +38,9 @@ export const DocumentedHarmPanel: React.FC<DocumentedHarmPanelProps> = ({ harm, 
   ];
 
   return (
-    <SectionPanel
-      headingId="documented-harm"
+    <div id="documented-harm" tabIndex={-1} className="scroll-mt-6 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent-cyan">
+      <SectionPanel
+        headingId="documented-harm-heading"
       eyebrow={t('detail.documentedHarm.eyebrow')}
       title={t('detail.documentedHarm.title')}
       subtitle={t('detail.documentedHarm.subtitle')}
@@ -94,5 +95,6 @@ export const DocumentedHarmPanel: React.FC<DocumentedHarmPanelProps> = ({ harm, 
         </div>
       </div>
     </SectionPanel>
+    </div>
   );
 };

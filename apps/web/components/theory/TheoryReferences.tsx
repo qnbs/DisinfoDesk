@@ -72,7 +72,7 @@ const SourceNoteBox: React.FC<{ label: string; text: string }> = ({ label, text 
   </p>
 );
 
-const ReferenceItem: React.FC<{ source: TheorySource; language: Language; day: Intl.DateTimeFormat }> = ({ source, language, day }) => {
+const ReferenceItem: React.FC<{ source: TheorySource; index: number; language: Language; day: Intl.DateTimeFormat }> = ({ source, index, language, day }) => {
   const { t } = useTranslation();
   const note = pickLocalized(language, source.noteDe, source.noteEn);
   const claimScope = pickLocalized(language, source.claimScopeDe, source.claimScopeEn);
@@ -83,7 +83,11 @@ const ReferenceItem: React.FC<{ source: TheorySource; language: Language; day: I
   const title = pickLocalized(language, source.titleDe, source.titleEn);
 
   return (
-    <li className="rounded-lg border border-slate-800/80 bg-slate-900/45 p-4 transition-colors hover:border-slate-700/90 motion-reduce:transition-none">
+    <li
+      id={`ref-${index + 1}`}
+      tabIndex={-1}
+      className="scroll-mt-6 rounded-lg border border-slate-800/80 bg-slate-900/45 p-4 transition-colors hover:border-slate-700/90 focus:outline-none focus:ring-2 focus:ring-accent-cyan motion-reduce:transition-none"
+    >
       <div className="border-l-2 border-accent-cyan/45 pl-3.5">
         <SourceMetaBadges source={source} />
         {safeHref ? (
@@ -136,9 +140,9 @@ export const TheoryReferences: React.FC<{ references: readonly TheorySource[]; l
         </span>
       )}
     >
-      <ol className="space-y-4">
-        {references.map((source) => (
-          <ReferenceItem key={source.url} source={source} language={language} day={day} />
+      <ol id="curated-references" tabIndex={-1} className="scroll-mt-6 space-y-4 focus:outline-none focus:ring-2 focus:ring-accent-cyan">
+        {references.map((source, index) => (
+          <ReferenceItem key={source.url} source={source} index={index} language={language} day={day} />
         ))}
       </ol>
     </SectionPanel>

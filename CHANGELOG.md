@@ -96,7 +96,7 @@ packages were checked. Entries describe what a change does for users; purely int
 - **"What's new" no longer pops up immediately for new users or after deleting all data.** Completing the first-time
   introduction now records the current version without covering the start page; release notes still open once after an
   update from an older version and remain reachable via the version button in the navigation menu. The decorative header
-  address line also fades gently on narrow mobile screens instead of clipping mid-character ([#611]).
+  address line also fades gently on narrow mobile screens instead of clipping mid-character ([#611], [#618]).
 - **OpenRouter pauses less often and says why a request was declined.** A repeated request counts once, choosing another model
   ends the pause, and the message tells the limit of the day, the limit per minute and a busy host apart ([#594]).
 - **The list of OpenRouter models says when the mode blocks it.** It names the mode, for example "Local Only", and leads to the
@@ -830,3 +830,4 @@ commits is open ([#293]).
 [#605]: https://github.com/qnbs/DisinfoDesk/pull/605
 [#606]: https://github.com/qnbs/DisinfoDesk/pull/606
 [#611]: https://github.com/qnbs/DisinfoDesk/issues/611
+[#618]: https://github.com/qnbs/DisinfoDesk/pull/618

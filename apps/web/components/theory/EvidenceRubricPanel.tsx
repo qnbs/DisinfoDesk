@@ -1,7 +1,15 @@
 import React, { useMemo } from 'react';
-import { Scale } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  HelpCircle,
+  Layers,
+  Scale,
+  XCircle,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ClaimRelation, TheorySource } from '../../types';
+import type { ClaimRelation, TheoryClaim, TheorySource } from '../../types';
 import {
   evaluateTheoryEvidence,
   type ClaimRelationCounts,
@@ -9,12 +17,53 @@ import {
 } from '../../utils/evidenceRubric';
 import { SectionPanel, type SectionAccent } from '../ui/Common';
 
-const POSTURE_ACCENT: Readonly<Record<EvidencePosture, SectionAccent>> = {
-  NO_CURATED_SOURCES: 'neutral',
-  SINGLE_SOURCE: 'cyan',
-  COMPETING_EVIDENCE: 'amber',
-  CONVERGENT_EVIDENCE: 'cyan',
-  CONTEXT_ONLY: 'purple',
+interface PostureDisplayMeta {
+  readonly accent: SectionAccent;
+  readonly icon: React.ElementType;
+  readonly badgeTone: string;
+}
+
+const POSTURE_META: Readonly<Record<EvidencePosture, PostureDisplayMeta>> = {
+  NO_CURATED_SOURCES: {
+    accent: 'neutral',
+    icon: HelpCircle,
+    badgeTone: 'border-slate-700 bg-slate-900/85 text-slate-200',
+  },
+  SINGLE_SUPPORT: {
+    accent: 'cyan',
+    icon: CheckCircle2,
+    badgeTone: 'border-emerald-500/45 bg-slate-900/85 text-emerald-300',
+  },
+  SINGLE_REFUTATION: {
+    accent: 'amber',
+    icon: XCircle,
+    badgeTone: 'border-rose-500/45 bg-slate-900/85 text-rose-300',
+  },
+  COMPETING_EVIDENCE: {
+    accent: 'amber',
+    icon: AlertTriangle,
+    badgeTone: 'border-amber-500/45 bg-slate-900/85 text-amber-300',
+  },
+  CONVERGENT_SUPPORT: {
+    accent: 'cyan',
+    icon: CheckCircle2,
+    badgeTone: 'border-emerald-500/50 bg-slate-900/85 text-emerald-300',
+  },
+  CONVERGENT_REFUTATION: {
+    accent: 'amber',
+    icon: XCircle,
+    badgeTone: 'border-rose-500/50 bg-slate-900/85 text-rose-300',
+  },
+  CONTEXT_ONLY: {
+    accent: 'purple',
+    icon: BookOpen,
+    badgeTone: 'border-purple-500/45 bg-slate-900/85 text-purple-300',
+  },
+  SEPARATED_BY_CLAIM: {
+    accent: 'cyan',
+    icon: Layers,
+    badgeTone: 'border-cyan-500/45 bg-slate-900/85 text-cyan-300',
+  },
 };
 
 const RELATION_ORDER: readonly ClaimRelation[] = [
@@ -57,14 +106,24 @@ const RubricCell: React.FC<RubricCellProps> = ({ label, children }) => (
   </div>
 );
 
+interface EvidenceRubricPanelProps {
+  readonly references?: readonly TheorySource[];
+  readonly assessedClaims?: readonly TheoryClaim[];
+}
+
 /**
- * Qualitative Evidence & Uncertainty Rubric panel (#144, #145, #153, #221).
- * Evaluates curated references on TheoryDetail without uncalibrated percentages, separating
- * evidence posture, directness, origin independence, claim roles, and explicit update triggers.
+ * Qualitative Evidence & Uncertainty Rubric panel (#144, #145, #153, #221, #569).
+ * Evaluates curated references and optional assessed claims with explicit directional labels
+ * distinguishable without color, without uncalibrated percentages.
  */
-export const EvidenceRubricPanel: React.FC<{ references?: readonly TheorySource[] }> = ({ references }) => {
+export const EvidenceRubricPanel: React.FC<EvidenceRubricPanelProps> = ({ references, assessedClaims }) => {
   const { t } = useTranslation();
-  const profile = useMemo(() => evaluateTheoryEvidence(references), [references]);
+  const profile = useMemo(
+    () => evaluateTheoryEvidence(references, assessedClaims),
+    [references, assessedClaims],
+  );
+  const meta = POSTURE_META[profile.posture];
+  const PostureIcon = meta.icon;
 
   return (
     <SectionPanel
@@ -72,10 +131,13 @@ export const EvidenceRubricPanel: React.FC<{ references?: readonly TheorySource[
       title={t('detail.rubric.title')}
       subtitle={t(`detail.rubric.posture.${profile.posture}.description`)}
       icon={Scale}
-      accent={POSTURE_ACCENT[profile.posture]}
+      accent={meta.accent}
       badge={(
-        <span className="rounded-md border border-slate-700 bg-slate-900/80 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-slate-200 uppercase">
-          {t(`detail.rubric.posture.${profile.posture}.label`)}
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider uppercase ${meta.badgeTone}`}
+        >
+          <PostureIcon size={12} aria-hidden="true" className="shrink-0" />
+          <span>{t(`detail.rubric.posture.${profile.posture}.label`)}</span>
         </span>
       )}
     >

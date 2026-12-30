@@ -48,24 +48,5 @@ export async function dismissOnboarding(page: Page): Promise<void> {
     }
   }
 
-  await page.waitForTimeout(500);
-
-  const whatsNewDialog = page.locator('dialog[open]');
-  await whatsNewDialog.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
-  if (await whatsNewDialog.isVisible()) {
-    const gotItBtn = whatsNewDialog
-      .locator('button')
-      .filter({ hasText: /verstanden|got it/i })
-      .first();
-    if (await gotItBtn.isVisible().catch(() => false)) {
-      await gotItBtn.click();
-      await page.waitForTimeout(500);
-    } else {
-      const closeBtn = whatsNewDialog.locator('button').first();
-      if (await closeBtn.isVisible().catch(() => false)) {
-        await closeBtn.click();
-        await page.waitForTimeout(500);
-      }
-    }
-  }
+  await page.waitForTimeout(300);
 }

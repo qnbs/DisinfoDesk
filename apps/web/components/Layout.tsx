@@ -181,7 +181,7 @@ const SearchOverlay: React.FC = () => {
   );
 };
 
-/** What is new, once per version and only after consent. */
+/** What is new, once per version after an update — never on first visit or after clearing all data (#611). */
 const News: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isOpen } = useAppSelector((state) => state.ui.updateModal);
@@ -189,7 +189,13 @@ const News: React.FC = () => {
   const closeModal = useCallback(() => dispatch(hideUpdateModal()), [dispatch]);
 
   useEffect(() => {
-    if (hasConsent && readItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) dispatch(showUpdateModal());
+    if (!hasConsent) return;
+    const seen = readItem(LAST_SEEN_VERSION_KEY);
+    if (!seen) {
+      writeItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+      return;
+    }
+    if (seen !== APP_VERSION) dispatch(showUpdateModal());
   }, [dispatch, hasConsent]);
 
   if (!hasConsent || !isOpen) return null;
@@ -242,6 +248,10 @@ export const Layout: React.FC = () => {
     closeMenu();
     dispatch(setSearchOpen(true));
   }, [closeMenu, dispatch, isSearchOpen]);
+  const openReleaseNotes = useCallback(() => {
+    closeMenu();
+    dispatch(showUpdateModal());
+  }, [closeMenu, dispatch]);
   // On small screens the sheet disappears together with the link that had the focus.
   const afterNavigation = () => {
     if (menu.isOpen) main.current?.focus();
@@ -260,7 +270,7 @@ export const Layout: React.FC = () => {
       <OnboardingTour />
       <SearchOverlay />
       <News />
-      <Sidebar onNavigate={afterNavigation} onInstall={install} />
+      <Sidebar onNavigate={afterNavigation} onInstall={install} onShowReleaseNotes={openReleaseNotes} />
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
         <ShellHeader onOpenCommandPalette={openSearch} inert={menu.isOpen} />
         {/* min-w-0: no page may widen the layout beyond the window; wide content scrolls or wraps inside the page.
@@ -297,6 +307,7 @@ export const Layout: React.FC = () => {
         onClose={menu.dismiss}
         onNavigate={afterNavigation}
         onInstall={install}
+        onShowReleaseNotes={openReleaseNotes}
       />
     </div>
   );

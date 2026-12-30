@@ -11,6 +11,7 @@ interface MobileNavSheetProps {
   readonly onClose: () => void;
   readonly onNavigate: () => void;
   readonly onInstall: (() => void) | null;
+  readonly onShowReleaseNotes: () => void;
 }
 
 interface SheetLinkProps {
@@ -83,6 +84,7 @@ export const MobileNavSheet: React.FC<MobileNavSheetProps> = ({
   onClose,
   onNavigate,
   onInstall,
+  onShowReleaseNotes,
 }) => {
   const { t } = useTranslation();
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -166,9 +168,14 @@ export const MobileNavSheet: React.FC<MobileNavSheetProps> = ({
             </button>
           )}
 
-          <p className="border-t border-slate-800/80 pt-3 text-center font-mono text-[11px] tracking-widest text-slate-400 uppercase">
+          <button
+            type="button"
+            onClick={onShowReleaseNotes}
+            aria-label={t('layout.openReleaseNotes', { version: APP_VERSION })}
+            className="flex min-h-11 w-full items-center justify-center rounded-xl border-t border-slate-800/80 pt-3 font-mono text-[11px] tracking-widest text-slate-400 uppercase transition-colors hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+          >
             {t('layout.version', { version: APP_VERSION })}
-          </p>
+          </button>
         </div>
       </div>
     </div>

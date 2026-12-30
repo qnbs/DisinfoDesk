@@ -6,6 +6,7 @@
   "closeMenu": "Menü schließen",
   "install": "App installieren",
   "version": "Version {{version}}",
+  "openReleaseNotes": "Version {{version}} — Was ist neu",
   "offline": "Keine Verbindung. Gespeicherte Inhalte sind verfügbar, KI-Anfragen nicht.",
   "groups": {
     "research": "Recherchieren",

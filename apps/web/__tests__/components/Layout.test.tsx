@@ -11,7 +11,8 @@ import i18n from '@/i18n/init';
 import { Layout } from '@/components/Layout';
 import { Activity, Feather, Scroll, Skull } from 'lucide-react';
 import { MOBILE_PAGES, NAV_GROUPS } from '@/components/layout/navigation';
-import { readItem } from '@/utils/safeStorage';
+import { readItem, writeItem } from '@/utils/safeStorage';
+import { LAST_SEEN_VERSION_KEY } from '@/config/storageNames';
 import { APP_VERSION } from '@/config/appInfo';
 import { PRIVACY_POLICY_VERSION } from '@/config/system';
 import { LanguageProvider } from '@/contexts/LanguageContext';
@@ -267,8 +268,8 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
     expect(store.getState().ui.isSearchOpen).toBe(true);
   });
 
-  it('waits for renewed privacy consent before showing release notes', async () => {
-    vi.mocked(readItem).mockReturnValue(null);
+  it('waits for renewed privacy consent before showing release notes after an update', async () => {
+    vi.mocked(readItem).mockReturnValue('2.3.0');
     try {
       await open(language, true, 'previous-policy');
       expect(store.getState().ui.updateModal.isOpen).toBe(false);
@@ -278,6 +279,58 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
         store.dispatch(updateSetting({ key: 'hasSeenOnboarding', value: true }));
       });
       expect(store.getState().ui.updateModal.isOpen).toBe(true);
+    } finally {
+      vi.mocked(readItem).mockReturnValue(APP_VERSION);
+    }
+  });
+
+  it('stores the current version without auto-opening What\'s New for new users and keeps it reachable from the menu (#611)', async () => {
+    vi.mocked(readItem).mockReturnValue(null);
+    vi.mocked(writeItem).mockClear();
+    try {
+      await open(language, false);
+      expect(store.getState().ui.updateModal.isOpen).toBe(false);
+      expect(writeItem).not.toHaveBeenCalledWith(LAST_SEEN_VERSION_KEY, APP_VERSION);
+
+      await act(async () => {
+        store.dispatch(updateSetting({ key: 'hasAgeConsent', value: true }));
+        store.dispatch(updateSetting({ key: 'hasAcceptedPrivacy', value: true }));
+        store.dispatch(updateSetting({ key: 'acceptedPrivacyVersion', value: PRIVACY_POLICY_VERSION }));
+        store.dispatch(updateSetting({ key: 'hasSeenOnboarding', value: true }));
+      });
+
+      expect(writeItem).toHaveBeenCalledWith(LAST_SEEN_VERSION_KEY, APP_VERSION);
+      expect(store.getState().ui.updateModal.isOpen).toBe(false);
+
+      // Still reachable manually from the sidebar version button
+      const versionButton = main(language).getByRole('button', {
+        name: layout.openReleaseNotes.replace('{{version}}', APP_VERSION),
+      });
+      await act(async () => void fireEvent.click(versionButton));
+      expect(store.getState().ui.updateModal.isOpen).toBe(true);
+    } finally {
+      vi.mocked(readItem).mockReturnValue(APP_VERSION);
+    }
+  });
+
+  it('shows What\'s New once when updating from an older stored version (#611)', async () => {
+    vi.mocked(readItem).mockReturnValue('2.3.0');
+    try {
+      await open(language);
+      expect(store.getState().ui.updateModal.isOpen).toBe(true);
+    } finally {
+      vi.mocked(readItem).mockReturnValue(APP_VERSION);
+    }
+  });
+
+  it('treats users who cleared all data as new users and does not auto-open What\'s New (#611)', async () => {
+    vi.mocked(readItem).mockReturnValue(null);
+    vi.mocked(writeItem).mockClear();
+    try {
+      // After "Delete all data", LAST_SEEN_VERSION_KEY is absent and onboarding runs again
+      await open(language);
+      expect(writeItem).toHaveBeenCalledWith(LAST_SEEN_VERSION_KEY, APP_VERSION);
+      expect(store.getState().ui.updateModal.isOpen).toBe(false);
     } finally {
       vi.mocked(readItem).mockReturnValue(APP_VERSION);
     }

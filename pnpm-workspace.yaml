@@ -48,7 +48,10 @@ overrides:
   "browserslist@4": "^4.28.7"
   "cross-spawn@7": "^7.1.0"
   "fflate@0.8": "^0.8.4"
-  "minimatch@11": "^11.0.10"
+  # Temporary cross-major override (2026-12-30, #610): workbox-build@7.4.1 still requests glob ^11,
+  # pulling vulnerable glob@11.1.0 and minimatch@10.2.6. Remove once Workbox upgrades glob itself.
+  "glob@11": "^15.0.16"
+  "minimatch@11": "^11.0.28"
   "protobufjs@7": "^7.6.5"
   "source-map-js@1": "^1.2.2"
   "ws@8": "^8.21.0"

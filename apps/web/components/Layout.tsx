@@ -213,6 +213,41 @@ const News: React.FC = () => {
   );
 };
 
+function useShellActions(
+  menu: ReturnType<typeof useMenu>,
+  main: React.RefObject<HTMLElement | null>,
+) {
+  const dispatch = useAppDispatch();
+  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
+  const { close: closeMenu } = menu;
+  // The search lies above the menu; two things that Escape closes must not be open at once.
+  const openSearch = useCallback(() => {
+    closeMenu();
+    dispatch(setSearchOpen(true));
+  }, [closeMenu, dispatch]);
+  const toggleSearch = useCallback(() => {
+    if (isSearchOpen) {
+      dispatch(setSearchOpen(false));
+      return;
+    }
+    closeMenu();
+    dispatch(setSearchOpen(true));
+  }, [closeMenu, dispatch, isSearchOpen]);
+  // Move focus to a connected shell element before closing the mobile sheet so modal close restores focus.
+  const openReleaseNotes = useCallback(() => {
+    if (menu.isOpen) (menu.button.current ?? main.current)?.focus();
+    closeMenu();
+    dispatch(showUpdateModal());
+  }, [closeMenu, dispatch, main, menu.button, menu.isOpen]);
+  // On small screens the sheet disappears together with the link that had the focus.
+  const afterNavigation = useCallback(() => {
+    if (menu.isOpen) main.current?.focus();
+    closeMenu();
+  }, [closeMenu, main, menu.isOpen]);
+
+  return { openSearch, toggleSearch, openReleaseNotes, afterNavigation };
+}
+
 /** Bars, menu and the page. Nothing here records which pages are visited. */
 export const Layout: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -231,33 +266,9 @@ export const Layout: React.FC = () => {
   const page = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const menu = useMenu(pathname);
-  const { close: closeMenu } = menu;
   const install = useInstallPrompt();
   const reducedMotion = useAppSelector((state) => state.settings.config.reducedMotion);
-  const isSearchOpen = useAppSelector((state) => state.ui.isSearchOpen);
-  // The search lies above the menu; two things that Escape closes must not be open at once.
-  const openSearch = useCallback(() => {
-    closeMenu();
-    dispatch(setSearchOpen(true));
-  }, [closeMenu, dispatch]);
-  const toggleSearch = useCallback(() => {
-    if (isSearchOpen) {
-      dispatch(setSearchOpen(false));
-      return;
-    }
-    closeMenu();
-    dispatch(setSearchOpen(true));
-  }, [closeMenu, dispatch, isSearchOpen]);
-  const openReleaseNotes = useCallback(() => {
-    if (menu.isOpen) (menu.button.current ?? main.current)?.focus();
-    closeMenu();
-    dispatch(showUpdateModal());
-  }, [closeMenu, dispatch, menu.button, menu.isOpen]);
-  // On small screens the sheet disappears together with the link that had the focus.
-  const afterNavigation = () => {
-    if (menu.isOpen) main.current?.focus();
-    closeMenu();
-  };
+  const { openSearch, toggleSearch, openReleaseNotes, afterNavigation } = useShellActions(menu, main);
 
   useSearchShortcut(toggleSearch);
   useEffect(() => void dispatch(syncStaticData()), [dispatch]);

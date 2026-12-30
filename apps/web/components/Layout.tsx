@@ -249,9 +249,10 @@ export const Layout: React.FC = () => {
     dispatch(setSearchOpen(true));
   }, [closeMenu, dispatch, isSearchOpen]);
   const openReleaseNotes = useCallback(() => {
+    if (menu.isOpen) (menu.button.current ?? main.current)?.focus();
     closeMenu();
     dispatch(showUpdateModal());
-  }, [closeMenu, dispatch]);
+  }, [closeMenu, dispatch, menu.button, menu.isOpen]);
   // On small screens the sheet disappears together with the link that had the focus.
   const afterNavigation = () => {
     if (menu.isOpen) main.current?.focus();

@@ -241,6 +241,17 @@ describe.each(['de', 'en'] as const)('layout (%s)', (language) => {
       isClosed();
       expect(store.getState().ui.isSearchOpen).toBe(true);
     });
+
+    it('moves focus to the menu trigger before opening release notes from the bottom sheet', () => {
+      const dialog = within(screen.getByRole('dialog', { name: layout.mainNavigation }));
+      const versionButton = dialog.getByRole('button', {
+        name: layout.openReleaseNotes.replace('{{version}}', APP_VERSION),
+      });
+      fireEvent.click(versionButton);
+      isClosed();
+      expect(screen.getByRole('button', { name: layout.openMenu })).toHaveFocus();
+      expect(store.getState().ui.updateModal.isOpen).toBe(true);
+    });
   });
 
   it('opens the search with the keyboard', async () => {

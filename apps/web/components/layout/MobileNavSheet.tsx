@@ -168,14 +168,16 @@ export const MobileNavSheet: React.FC<MobileNavSheetProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onShowReleaseNotes}
-            aria-label={t('layout.openReleaseNotes', { version: APP_VERSION })}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl border-t border-slate-800/80 pt-3 font-mono text-[11px] tracking-widest text-slate-400 uppercase transition-colors hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
-          >
-            {t('layout.version', { version: APP_VERSION })}
-          </button>
+          <div className="border-t border-slate-800/80 pt-2">
+            <button
+              type="button"
+              onClick={onShowReleaseNotes}
+              aria-label={t('layout.openReleaseNotes', { version: APP_VERSION })}
+              className="flex min-h-11 w-full items-center justify-center rounded-xl font-mono text-[11px] tracking-widest text-slate-400 uppercase transition-colors hover:bg-slate-900/60 hover:text-accent-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan"
+            >
+              {t('layout.version', { version: APP_VERSION })}
+            </button>
+          </div>
         </div>
       </div>
     </div>

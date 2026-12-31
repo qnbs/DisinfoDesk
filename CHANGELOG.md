@@ -137,6 +137,15 @@ packages were checked. Entries describe what a change does for users; purely int
 - **The "reality index" of films, books and games**, its average and its chart. The percentages had no method behind them.
   Files with the old value can still be imported ([#572]).
 
+### Security
+
+- **`ws` is pinned to 8.23.4 or newer.** This closes four high-severity denial-of-service advisories in the WebSocket
+  library used by the Gemini SDK and by the Lighthouse tooling
+  ([GHSA-rx28-c24h-x234](https://github.com/advisories/GHSA-rx28-c24h-x234),
+  [GHSA-w7p6-25gg-jppr](https://github.com/advisories/GHSA-w7p6-25gg-jppr),
+  [GHSA-8862-65x6-997w](https://github.com/advisories/GHSA-8862-65x6-997w),
+  [GHSA-25qv-j4h4-x525](https://github.com/advisories/GHSA-25qv-j4h4-x525); [#623]).
+
 ## [2.3.1] - 2026-12-23
 
 Known limits:
@@ -844,3 +853,4 @@ commits is open ([#293]).
 [#621]: https://github.com/qnbs/DisinfoDesk/pull/621
 [#619]: https://github.com/qnbs/DisinfoDesk/issues/619
 [#622]: https://github.com/qnbs/DisinfoDesk/pull/622
+[#623]: https://github.com/qnbs/DisinfoDesk/pull/623

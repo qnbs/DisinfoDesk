@@ -7,7 +7,6 @@ allowBuilds:
 
 # ─── Determinism & performance ───────────────────────────────────────────────
 autoInstallPeers: true
-dedupePeerDependents: true
 # pnpm v11+ settings (camelCase) — replaces classic .npmrc.
 # Single-package repo: no 'packages:' list required.
 
@@ -27,13 +26,6 @@ onlyBuiltDependencies:
   - esbuild
 
 # ─── Peer-dependency resolution (no shamefully-hoist) ────────────────────────
-peerDependencyRules:
-  allowedVersions:
-    react: "19"
-    react-dom: "19"
-  ignoreMissing:
-    - "@types/react"
-    - "@types/react-dom"
 resolutionMode: highest
 strictPeerDependencies: false
 verifyDepsBeforeRun: warn
